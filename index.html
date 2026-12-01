@@ -256,17 +256,31 @@ body.inwar .floorbar { display: none; }
 .aimtip { position: fixed; z-index: 6; top: calc(120px + env(safe-area-inset-top, 0px)); left: calc((100% - var(--panel) - var(--gap)) / 2); transform: translateX(-50%); background: var(--glass); border: 1px solid var(--ember); padding: 6px 12px; border-radius: 6px; font-size: 13px; pointer-events: none; }
 #sky.aiming { cursor: crosshair; }
 @media (max-width: 860px) { .spellbar { left: 50%; bottom: calc(var(--sheet) + 8px); } .sp { width: 54px; height: 54px; } .aimtip { left: 50%; top: calc(180px + env(safe-area-inset-top, 0px)); } }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; pointer-events: none; }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; border-radius: 22px; background: color-mix(in srgb, var(--night) 78%, transparent); border: 1.5px solid #05060c; box-shadow: 0 2px 0 rgba(0,0,0,.35); text-shadow: none; }
+.chip[hidden] { display: none; }
+.chip .ic { width: 30px; height: 30px; flex: none; filter: drop-shadow(0 0 6px color-mix(in srgb, currentColor 40%, transparent)); }
+.chip .v { font-family: var(--f-num); font-weight: 600; font-size: 24px; line-height: 1; font-variant-numeric: tabular-nums; }
+.chip.mana { color: var(--mana); } .chip.shard { color: var(--shard); }
+.chip .r { font-family: var(--f-num); font-size: 12px; color: var(--parchment); opacity: .8; }
+.zoom { display: none !important; }
+.help { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--night); color: var(--ember); font: 700 13px/1 var(--f-display); cursor: pointer; display: inline-grid; place-items: center; padding: 0; flex: none; vertical-align: middle; margin-left: 6px; }
+.help:hover, .help[aria-expanded="true"] { border-color: var(--ember); }
+.help:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+.helppop { position: fixed; z-index: 30; max-width: min(320px, calc(100vw - 24px)); background: var(--slate); border: 1px solid var(--ember); border-radius: 8px; padding: 10px 12px; font-size: 14px; line-height: 1.45; color: var(--parchment); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+.hrow { display: flex; align-items: center; gap: 4px; }
+@media (max-width: 860px) { .chip .v { font-size: 20px; } .chip .ic { width: 26px; height: 26px; } .topbar { top: calc(58px + env(safe-area-inset-top, 0px)) !important; } .wall { top: calc(104px + env(safe-area-inset-top, 0px)) !important; } }
+@media (min-width: 861px) { .debug { top: calc(64px + env(safe-area-inset-top, 0px)); } .wall { top: calc(60px + env(safe-area-inset-top, 0px)); } }
 </style>
 
 <div class="wrap">
   <header class="top">
-    <div class="brand">
-      <h1>Torre das Runas</h1>
-      <p>Você é o arquimago no topo da torre: canalize mana no cristal, crie familiares e defenda-se das hordas.</p>
-    </div>
-    <div class="purse">
-      <div class="amt"><span id="mana">0</span><small>mana</small></div>
-      <div class="rate"><b id="mps">0</b> por segundo · <b id="mpc">1</b> por toque<span id="shardLine" hidden> · <b class="sh" id="shards">0</b> fragmentos</span></div>
+    <h1 class="sr">Torre das Runas</h1>
+    <div class="chips">
+      <div class="chip mana" title="Mana"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 18.5 11 12 21.5 5.5 11Z" fill="#7fe3d4" stroke="#05060c" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 5.5 15 11 12 9.8Z" fill="#e6fffb"/><path d="M5.5 11 12 13 18.5 11 12 21.5Z" fill="#3fbfae" stroke="#05060c" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="v" id="mana">0</span><span class="r">+<span id="mps">0</span>/s</span><span class="sr">de mana</span></div>
+      <div class="chip shard" id="shardLine" hidden title="Fragmentos Sombrios"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2.5 15.5 6 19 14 12.5 21.5 6 17 4.5 8Z" fill="#ff7a9c" stroke="#05060c" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 2.5 12 12 19 14M12 12 6 17M12 12 4.5 8" fill="none" stroke="#a83a5d" stroke-width="1.3"/><path d="M9.5 5 11 9.5 7 8.5Z" fill="#ffd0dc"/></svg><span class="v" id="shards">0</span><span class="sr">fragmentos</span></div>
+      <span id="mpc" hidden></span>
     </div>
   </header>
 
@@ -280,7 +294,7 @@ body.inwar .floorbar { display: none; }
         <div class="aimtip" id="aimTip" hidden>Clique no chão para lançar · Esc cancela</div>
         <div class="topbar"><span class="clock" id="clock">Dia</span><span class="tright"><button class="btn small" id="waitBtn" type="button">Esperar até a noite</button><span class="zoom"><button type="button" id="zoomIn" aria-label="Aproximar câmera">+</button><button type="button" id="zoomOut" aria-label="Afastar câmera">−</button></span></span></div>
         <div class="wall" id="wallBox" hidden><span id="wallTxt">Escudo</span><div class="meter"><i id="wallFill"></i></div></div>
-        <div class="hint" id="hint"><span id="hintLine"><b>Clique na torre</b> para canalizar mana · arraste para girar a câmera</span><span id="buffline"></span></div>
+        <div class="hint" id="hint"><span id="hintLine"><b>Toque na torre</b> para canalizar mana</span><span id="buffline"></span></div>
       </div>
       <div class="floorbar">
         <div class="row"><span class="name" id="floorName">Círculo 1 · Fundação</span><span class="bonus" id="floorBonus">+0% produção</span></div>
@@ -305,40 +319,36 @@ body.inwar .floorbar { display: none; }
 
       <div class="panel" id="panel-upg" role="tabpanel" hidden>
         <div class="list" id="upgList"></div>
-        <div class="sub">Ainda bloqueadas</div>
+        <div class="sub hrow">Ainda bloqueadas<button class="help" type="button" data-help="locked" aria-label="Como liberar melhorias">?</button></div>
         <div class="list" id="lockList"></div>
       </div>
 
       <div class="panel" id="panel-war" role="tabpanel" hidden>
         <div class="war-head">
-          <h3 id="warTitle">Hordas da Névoa</h3>
-          <p id="warDesc"></p>
+          <div class="hrow"><h3 id="warTitle">Hordas da Névoa</h3><button class="help" type="button" data-help="war" aria-label="Como funcionam as hordas">?</button></div>
+          <p id="warDesc" hidden></p>
           <div class="stats" id="warStats"></div>
           <div class="btnrow"><button class="btn war" id="waitBtn2" type="button">Esperar até a noite</button><span id="warStatus" style="color:var(--muted);font-size:13px"></span></div>
 
         </div>
-        <div class="sub">Feitiços de batalha · aprenda com Fragmentos</div>
-        <p style="margin:0;color:var(--muted);font-size:13px">Durante a horda aparecem botões na parte de baixo da tela (ou use as teclas 1 a 4). Cada nível deixa o feitiço mais forte e recarregando mais rápido.</p>
+        <div class="sub hrow">Feitiços de batalha<button class="help" type="button" data-help="spells" aria-label="Como funcionam os feitiços">?</button></div>
         <div class="list" id="spellList"></div>
-        <div class="sub">Arsenal · melhore a defesa com Fragmentos</div>
+        <div class="sub hrow">Arsenal<button class="help" type="button" data-help="arsenal" aria-label="O que é o Arsenal">?</button></div>
         <div class="list" id="armList"></div>
-        <div class="sub">Pactos da Névoa · inimigos mais fortes, recompensas maiores</div>
-        <p style="margin:0;color:var(--muted);font-size:13px">Pactos só podem ser feitos ou desfeitos durante o dia. Desfazer um pacto não devolve os fragmentos.</p>
+        <div class="sub hrow">Pactos da Névoa<button class="help" type="button" data-help="pacts" aria-label="Como funcionam os pactos">?</button></div>
         <div class="list" id="pactList"></div>
       </div>
 
       <div class="panel" id="panel-rel" role="tabpanel" hidden>
-        <p style="margin:0;color:var(--muted);font-size:14px">Relíquias caem dos inimigos (chefes sempre deixam uma). Cada relíquia repetida sobe de nível, e raridades maiores dão mais níveis: comum +1, rara +2, épica +4, lendária +8. Elas continuam com você depois do Despertar.</p>
+        <div class="sub hrow">Relíquias<button class="help" type="button" data-help="relics" aria-label="Como funcionam as relíquias">?</button></div>
         <div class="list" id="relList"></div>
       </div>
 
       <div class="panel" id="panel-awk" role="tabpanel" hidden>
         <div class="awake">
-          <h3>O Despertar</h3>
-          <p>Quando a torre brilha forte o bastante, você pode deixá-la ruir e recomeçar. As memórias do arquimago viram <b style="color:var(--rune)">Runas Ancestrais</b>, e cada runa dá +5% de produção para sempre. Relíquias, Fragmentos e o Arsenal ficam com você; a horda volta para a 1.</p>
+          <div class="hrow"><h3>O Despertar</h3><button class="help" type="button" data-help="awake" aria-label="Como funciona o Despertar">?</button></div>
           <div><div style="color:var(--muted);font-size:13px">Runas que você ganharia agora</div><div class="big" id="runeGain">0</div><div style="color:var(--muted);font-size:13px" id="runeNeed"></div></div>
           <div class="btnrow"><button class="btn" id="awakeBtn" disabled>Despertar</button><button class="btn ghost" id="awakeCancel" hidden>Cancelar</button></div>
-          <p style="font-size:13px">O progresso fica salvo neste navegador.</p>
           <button class="wipe" id="wipeBtn" type="button">Apagar progresso</button>
           <div class="stats" id="stats"></div>
         </div>
@@ -581,7 +591,8 @@ GENS.forEach(g => { const b = makeItem(g.shape, g.color, true); b.addEventListen
 function buyGen(g) {
   const n = buyQty === 'max' ? maxAfford(g) : buyQty; if (n <= 0) return;
   const c = costOf(g, n); if (c > S.mana + 1e-9) return;
-  S.mana -= c; S.gens[g.id] += n; renderShop(true);
+  const first = S.gens[g.id] === 0;
+  S.mana -= c; S.gens[g.id] += n; renderShop(true); if (THREEOK) summon(g, first);
 }
 document.querySelectorAll('.qty button').forEach(b => b.addEventListener('click', () => {
   buyQty = b.dataset.q === 'max' ? 'max' : +b.dataset.q;
@@ -929,9 +940,39 @@ function layoutHouses(announce) {
   const before = houseKey ? houseKey.split(',') : []; houseKey = key;
   if (houseG) { scene.remove(houseG); disposeTree(houseG); }
   houseG = new THREE.Group();
-  key.split(',').filter(Boolean).forEach(id => houseG.add(buildHouse(id)));
+  key.split(',').filter(Boolean).forEach(id => { const hg = buildHouse(id); if (announce && !before.includes(id)) { hg.userData.rise = -SUMMON_T; hg.scale.set(1, 0.001, 1); risers.push(hg); } houseG.add(hg); });
   outline(houseG); scene.add(houseG);
   if (announce) key.split(',').filter(id => id && !before.includes(id)).forEach(id => toast(`Nova construção: ${HOMES[id].name}! Os familiares agora moram lá.`, 4000));
+}
+const SUMMON_T = 0.9; let camLook = null; const risers = [], summons = [];
+// o mago ergue o cajado e lança um orbe de mana até onde o familiar vai morar
+function summon(g, first) {
+  pulse = 1.4;
+  const H = HOMES[g.id], to = H ? new THREE.Vector3(H.x, 0.2, H.z) : new THREE.Vector3(0, TH + CRY_Y, 0);
+  const orb = new THREE.Sprite(new THREE.SpriteMaterial({ map: spriteTex('rgba(200,255,248,1)', 'rgba(127,227,212,.35)'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+  orb.scale.setScalar(first ? 3.2 : 2.2); fxLayer.add(orb);
+  summons.push({ orb, from: crystal.position.clone(), to, t: 0, first, color: g.color || '#7fe3d4', home: !!H });
+  if (H && !H_.active) { const dd = y => { const v = y - camYaw; return Math.atan2(Math.sin(v), Math.cos(v)); }; const d1 = dd(H.a + 2.4), d2 = dd(H.a - 2.4), d = Math.abs(d1) < Math.abs(d2) ? d1 : d2; camLook = { yaw: camYaw + d, until: performance.now() + 2600 }; lastDrag = Date.now(); if (first) setZoom(0.75); } // a câmera vira para mostrar a invocação
+}
+function updateSummons(dt) {
+  for (let i = summons.length - 1; i >= 0; i--) {
+    const s = summons[i]; s.t += dt; const k = Math.min(1, s.t / SUMMON_T);
+    s.orb.position.lerpVectors(s.from, s.to, k); s.orb.position.y += Math.sin(k * Math.PI) * (s.home ? 9 : 2);
+    if (Math.random() < 0.5) burst3(s.orb.position, 1, '#bff7ef');
+    if (k >= 1) {
+      fxLayer.remove(s.orb); s.orb.material.dispose(); summons.splice(i, 1);
+      if (s.home) { ringFx(s.to, s.first ? 6 : 3.5, '#7fe3d4'); ringFx(s.to, s.first ? 4 : 2.2, '#b59cff'); }
+      burst3(s.to.clone().setY(s.home ? 0.8 : s.to.y), s.first ? 46 : 18, '#7fe3d4'); burst3(s.to.clone().setY(1), s.first ? 20 : 8, '#e9e1cc');
+    }
+  }
+  for (let i = risers.length - 1; i >= 0; i--) { // casa nova subindo do chão
+    const h = risers[i]; h.userData.rise += dt; const q = h.userData.rise;
+    if (q < 0) continue;
+    const x = Math.min(1, q / 1.1), e = 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2);
+    h.scale.set(1, Math.max(0.001, e), 1);
+    if (q < 0.05) burst3(new THREE.Vector3().setFromMatrixPosition(h.matrixWorld).setY(0.5), 30, '#b9a88a');
+    if (x >= 1) { h.scale.set(1, 1, 1); risers.splice(i, 1); }
+  }
 }
 let HM = null;
 function houseMats() {
@@ -1324,7 +1365,7 @@ function layoutFamiliars() {
   GENS.forEach(g => {
     const want = Math.min(S.gens[g.id], SHOW_MAX); const arr = famG[g.id]; const fancy = has('look_' + g.id);
     if (arr.length && arr[0].userData.fancy !== fancy) while (arr.length) { const m = arr.pop(); scene.remove(m); disposeTree(m); }
-    while (arr.length < want) { const m = MODELS[g.id](fancy); m.userData.fancy = fancy; outline(m); m.visible = !famHidden; scene.add(m); arr.push(m); }
+    while (arr.length < want) { const m = MODELS[g.id](fancy); m.userData.fancy = fancy; outline(m); m.visible = !famHidden; m.userData.bs = m.scale.x; if (window.__booted) { m.userData.spawn = -SUMMON_T; m.scale.setScalar(0.001); } scene.add(m); arr.push(m); }
     while (arr.length > want) { const m = arr.pop(); scene.remove(m); disposeTree(m); }
   });
 }
@@ -1357,6 +1398,12 @@ function animateFamiliars(t) {
         m.position.set(ox + Math.sin(a) * r, y, oz + Math.cos(a) * r);
         const dir = (g.id === 'coruja' || g.id === 'sala') ? -1 : 1; // sentido do movimento
         m.rotation.y = a + dir * Math.PI / 2;
+      }
+      if (m.userData.spawn !== undefined) { // nascendo da mana: cresce girando
+        m.userData.spawn += 1 / 60; const q = m.userData.spawn;
+        if (q >= 0.7) { delete m.userData.spawn; m.scale.setScalar(m.userData.bs); }
+        else if (q < 0) m.scale.setScalar(0.001);
+        else { const x = q / 0.7, e = 1 + 2.7 * Math.pow(x - 1, 3) + 1.7 * Math.pow(x - 1, 2); m.scale.setScalar(m.userData.bs * Math.max(0.001, e)); m.rotation.y += (1 - x) * 0.5; }
       }
       if (m.userData.anim) m.userData.anim(t, k);
     });
@@ -1505,6 +1552,7 @@ function updateWorld(dt, t) {
   const h = TH + 7; const aspect = W / Math.max(H, 1);
   let dist = Math.max(36, h * 1.55 + 14); if (aspect < 1) dist /= Math.max(0.55, aspect);
   camZoom += (camZoomT - camZoom) * Math.min(1, dt * 6); dist *= camZoom;
+  if (camLook) { if (dragState || performance.now() > camLook.until) camLook = null; else camYaw += (camLook.yaw - camYaw) * Math.min(1, dt * 3); }
   if (!dragState && Date.now() - lastDrag > 6000) camYaw += dt * 0.02; // gira bem devagar quando ninguém mexe
   const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
   _camA.set(Math.sin(camYaw) * dist * cp, h * 0.45 + dist * sp, Math.cos(camYaw) * dist * cp); _lookA.set(0, h * 0.45, 0);
@@ -1860,6 +1908,33 @@ document.querySelectorAll('[data-dbg]').forEach(b => b.addEventListener('click',
   renderUI();
 }));
 
+/* ================= AJUDA ("?") ================= */
+const HELP = {
+  war: () => hordesOpen()
+    ? `Toda noite as criaturas saem da floresta. Você, o arquimago, ataca sozinho pelo cristal; toque nos inimigos para golpes extras. Sem mana durante a horda. Se o escudo cair, levam 10% da sua mana. A horda fica mais forte a cada vitória e a cada Círculo.`
+    : `As hordas despertam no Círculo ${HORDE_FLOOR + 1}. Inimigos deixam Fragmentos e Relíquias.`,
+  spells: 'Aprenda com Fragmentos. Na horda, use os botões embaixo da tela ou as teclas 1 a 4. Cada nível deixa o feitiço mais forte e mais rápido.',
+  arsenal: 'Melhorias permanentes de defesa, compradas com Fragmentos. Ficam com você depois do Despertar.',
+  pacts: 'Deixam os inimigos mais fortes e as recompensas maiores. Só podem ser feitos ou desfeitos de dia. Desfazer não devolve os fragmentos.',
+  relics: 'Caem dos inimigos (chefes sempre deixam uma). Repetidas sobem de nível: comum +1, rara +2, épica +4, lendária +8. Ficam com você depois do Despertar.',
+  awake: 'Recomece a torre e ganhe Runas Ancestrais: cada uma dá +5% de produção para sempre. Relíquias, Fragmentos, Arsenal e Feitiços ficam com você. O progresso fica salvo neste aparelho.',
+  locked: 'Melhorias se liberam com toques no cristal, quantidade de familiares e Círculos alcançados.',
+};
+let helpEl = null, helpBtn = null;
+function closeHelp() { if (helpEl) { helpEl.remove(); helpEl = null; } if (helpBtn) { helpBtn.setAttribute('aria-expanded', 'false'); helpBtn = null; } }
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.help');
+  if (!b) { if (helpEl && !helpEl.contains(e.target)) closeHelp(); return; }
+  e.stopPropagation(); const same = helpBtn === b; closeHelp(); if (same) return;
+  const t = HELP[b.dataset.help]; helpEl = document.createElement('div'); helpEl.className = 'helppop'; helpEl.setAttribute('role', 'tooltip');
+  helpEl.textContent = typeof t === 'function' ? t() : t; document.body.appendChild(helpEl); helpBtn = b; b.setAttribute('aria-expanded', 'true');
+  const r = b.getBoundingClientRect(), w = helpEl.offsetWidth, h = helpEl.offsetHeight;
+  let x = Math.min(window.innerWidth - w - 12, Math.max(12, r.left + r.width / 2 - w / 2)); let y = r.bottom + 8; if (y + h > window.innerHeight - 12) y = Math.max(12, r.top - h - 8);
+  helpEl.style.left = x + 'px'; helpEl.style.top = y + 'px';
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeHelp(); });
+document.querySelector('.book').addEventListener('scroll', closeHelp, true);
+
 /* ================= PAINÉIS ================= */
 function renderStats() {
   const g = runesFor(S.lifeMana); $('runeGain').textContent = g ? `+${g}` : '0';
@@ -1881,7 +1956,7 @@ function renderWar() {
     : `As hordas despertam quando você chegar ao Círculo ${HORDE_FLOOR + 1}. Inimigos derrotados deixam Fragmentos Sombrios e Relíquias.`;
   const f0 = FOES[0];
   $('warStats').innerHTML = open ? [
-    ['Dano da torre', `${fmt(towerDps())}/s`], ['Dano do seu clique', fmt(clickDmg())], ['Escudo', fmt(wallMax())],
+    ['Dano da torre', `${fmt(towerDps())}/s`], ['Dano do seu toque', fmt(clickDmg())], ['Escudo', fmt(wallMax())],
     ['Vida dos inimigos', fmt(waveHp(hordeLvl()) * pactMul.hp())], ['Dano dos inimigos', `${fmt(foeAtk(f0))}/s`],
     ['Inimigos na horda', (waveCount(S.wave) + 2 * pactLvl('multidao')) + (S.wave % 5 === 0 ? ' + chefe' : '')],
     ['Recompensa', `×${pactMul.loot().toLocaleString('pt-BR', { maximumFractionDigits: 2 })}`], ['Fragmentos', fmt(S.shards)], ['Melhor horda', S.bestWave],
@@ -1909,7 +1984,7 @@ function renderUI() {
   const m = mps(); const left = b - S.lifeMana;
   $('floorNext').textContent = `Próximo círculo em ${fmt(left)} de mana` + (m > 0 ? ` (cerca de ${fmtTime(left / m)})` : '');
   $('buffline').textContent = buffMult() > 1 ? `Fúria Arcana ×7 · ${Math.ceil((S.buff.until - Date.now())/1000)}s` : '';
-  const hintTxt = H_.active ? `<span class="war">Horda ${S.wave}!</span> <b>Clique nos inimigos</b> para atacar` : S.totalClicks < 8 ? '<b>Clique na torre</b> para canalizar mana · arraste para girar a câmera' : '';
+  const hintTxt = H_.active ? `<span class="war">Horda ${S.wave}!</span> <b>Clique nos inimigos</b> para atacar` : S.totalClicks < 8 ? '<b>Toque na torre</b> para canalizar mana' : '';
   if ($('hintLine').innerHTML !== hintTxt) $('hintLine').innerHTML = hintTxt;
   $('hint').classList.toggle('off', !hintTxt && !$('buffline').textContent);
   $('clock').textContent = CYC.phase === 'day' ? `Dia · anoitece em ${fmtTime(CYC.left)}` : H_.active ? `Noite · horda ${S.wave}` : 'Noite calma';
@@ -1932,7 +2007,7 @@ function frame(now) {
   updateHorde(dt, t);
   if (THREEOK) {
     const sig = GENS.map(g => Math.min(S.gens[g.id], SHOW_MAX) + (has('look_' + g.id) ? 'f' : '')).join(','); if (sig !== famCount) { famCount = sig; layoutFamiliars(); }
-    updateWorld(dt, t); updateParts(dt); updateFx(dt); renderer.render(scene, camera);
+    updateWorld(dt, t); updateParts(dt); updateFx(dt); updateSummons(dt); renderer.render(scene, camera);
   }
   uiAcc += dt; saveAcc += dt;
   if (uiAcc > 0.1) { uiAcc = 0; renderUI(); }

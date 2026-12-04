@@ -407,6 +407,7 @@ const GENS = [
   { id:'fantasma',name:'Bibliotecário Fantasma',desc:'Copia grimórios que ninguém lembra.',         base:1.4e6, rate:1400,  atk:400,  color:'#b59cff', shape:'ghost' },
   { id:'wyrm',    name:'Wyrm de Cristal',       desc:'Um dragão jovem que dorme sobre mana pura.',  base:2e7,   rate:7800,  atk:1600, color:'#5fd0ff', shape:'gem' },
   { id:'estrela', name:'Estrela Cativa',        desc:'Uma estrela convencida a morar no telhado.',  base:3.3e8, rate:44000, atk:6000, color:'#fff1a8', shape:'star' },
+  { id:'fenix',   name:'Fênix Rúnica',          desc:'Renasce das cinzas a cada amanhecer, mais brilhante.', base:5.5e9, rate:250000, atk:22000, color:'#ff6b3d', shape:'flame' },
 ];
 const G = Object.fromEntries(GENS.map(g => [g.id, g]));
 const FLOORS = ['Fundação','Sala das Velas','Biblioteca Esquecida','Viveiro das Corujas','Forja Rúnica','Galeria dos Ecos','Jardim Suspenso','Observatório','Câmara dos Cristais','Ninho do Wyrm','Sala do Tempo','Coroa Estelar'];
@@ -429,6 +430,7 @@ U('enxame','Enxame de Faíscas','Cada Faísca Errante soma +1 mana a cada toque.
 U('vigilia','Vigília Noturna','Aprendizes de Vela e Corujas Rúnicas produzem ×2.', 3e5, s=>s.gens.vela>=25&&s.gens.coruja>=10, 'Tenha 25 Aprendizes de Vela e 10 Corujas Rúnicas', {kind:'pair', gens:['vela','coruja'], mult:2, icon:'owl'});
 U('forjados','Golems Forjados','Golems e Salamandras produzem ×2.', 5e7, s=>s.gens.golem>=25&&s.gens.sala>=10, 'Tenha 25 Golems e 10 Salamandras', {kind:'pair', gens:['golem','sala'], mult:2, icon:'golem'});
 U('biblio','Biblioteca Viva','Fantasmas e Wyrms produzem ×2.', 2e10, s=>s.gens.fantasma>=25&&s.gens.wyrm>=10, 'Tenha 25 Fantasmas e 10 Wyrms', {kind:'pair', gens:['fantasma','wyrm'], mult:2, icon:'ghost'});
+U('ceu','Céu em Chamas','Estrelas Cativas e Fênix Rúnicas produzem ×2.', 5e13, s=>s.gens.estrela>=25&&s.gens.fenix>=10, 'Tenha 25 Estrelas Cativas e 10 Fênix Rúnicas', {kind:'pair', gens:['estrela','fenix'], mult:2, icon:'flame'});
 // por andar
 U('and3','Pedra Fundamental','Toda a produção ×1,25.',            3000,  s=>fi(s)>=2,  'Chegue ao Círculo 3', {kind:'global', mult:1.25, icon:'star'});
 U('and5','Bênção da Biblioteca','Toda a produção ×1,5.',          4e5,   s=>fi(s)>=4,  'Chegue ao Círculo 5', {kind:'global', mult:1.5, icon:'star'});
@@ -443,7 +445,7 @@ U('sangue','Runa de Batalha','A torre causa o dobro de dano nas hordas.', 5e4, s
 U('sangue2','Runa de Guerra','A torre causa o triplo de dano nas hordas.', 5e8, s=>s.bestWave>=15, 'Vença a horda 15', {kind:'dmg', mult:3, icon:'flame'});
 // níveis de cada familiar
 const TIERS = [ {n:10, mult:2, costX:12, label:'Treino'}, {n:25, mult:2, costX:150, label:'Maestria'}, {n:50, mult:3, costX:6000, label:'Lenda'}, {n:100, mult:4, costX:4e5, label:'Mito'} ];
-const LOOKS = { faisca:'Coroa de Fogo-Fátuo', vela:'Manto do Arquimago', coruja:'Elmo de Penas Rúnicas', golem:'Geodo Vivo', sala:'Chama Azul', fantasma:'Lanterna Espectral', wyrm:'Asas de Aurora', estrela:'Coroa Solar' };
+const LOOKS = { faisca:'Coroa de Fogo-Fátuo', vela:'Manto do Arquimago', coruja:'Elmo de Penas Rúnicas', golem:'Geodo Vivo', sala:'Chama Azul', fantasma:'Lanterna Espectral', wyrm:'Asas de Aurora', estrela:'Coroa Solar', fenix:'Chama Renascida' };
 GENS.forEach(g => U(`look_${g.id}`, LOOKS[g.id], `${g.name} ganha uma nova aparência e produz ×1,5.`, g.base * 300, s => s.gens[g.id] >= 15, `Tenha 15 ${g.name}`, { kind:'look', gen:g.id, mult:1.5, icon:g.shape, color:'#f2b45a' }));
 GENS.forEach(g => TIERS.forEach((t, ti) => U(`${g.id}_${ti}`, `${g.name}: ${t.label}`, `${g.name} produz ×${t.mult}.`, g.base * t.costX, s => s.gens[g.id] >= t.n, `Tenha ${t.n} ${g.name}`, { kind:'gen', gen:g.id, mult:t.mult, icon:g.shape, color:g.color })));
 
@@ -939,7 +941,7 @@ function buildEntrance() {
   scene.add(mergeByMat(g));
 }
 // junta as peças paradas que usam o mesmo material numa malha só (menos draw calls)
-function mergeByMat(g) {
+function mergeByMat(g, noOutline) {
   g.updateMatrixWorld(true); const by = new Map();
   g.children.forEach(m => { if (!by.has(m.material)) by.set(m.material, []); by.get(m.material).push(m); });
   const out = new THREE.Group();
@@ -951,7 +953,7 @@ function mergeByMat(g) {
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3));
     list.forEach(m => m.geometry.dispose()); out.add(new THREE.Mesh(geo, mat));
   }
-  return outline(out);
+  return noOutline ? out : outline(out);
 }
 function disposeTree(o) {
   o.traverse(n => {
@@ -997,6 +999,7 @@ const HOMES = {
   fantasma: { kind: 0, name: 'Biblioteca' },
   wyrm:     { kind: 3, name: 'Santuário de Cristal' },
   estrela:  { kind: 2, name: 'Observatório' },
+  fenix:    { kind: 5, name: 'Ninho de Brasas' },
 };
 const HOME_R = 16, HS = 1.5; // HS: escala das casas (na medida do mago)
 Object.keys(HOMES).forEach((id, i, all) => { const a = 0.35 + i / all.length * Math.PI * 2; HOMES[id].a = a; HOMES[id].x = Math.sin(a) * HOME_R; HOMES[id].z = Math.cos(a) * HOME_R; });
@@ -1082,6 +1085,12 @@ function buildHouse(id) {
     const rock = mesh(new THREE.DodecahedronGeometry(2.6, 0), std('#5a5f75'), 0, 1.3, -0.4); rock.scale.set(1.2, 0.9, 1); g.add(rock);
     g.add(mesh(new THREE.BoxGeometry(1.6, 1.8, 0.4), M.wood, 0, 0.9, 1.75), mesh(new THREE.BoxGeometry(1.1, 1.4, 0.2), std('#120f1c'), 0, 0.7, 1.9));
     g.add(mesh(new THREE.BoxGeometry(0.12, 0.08, 3), M.wood, -0.4, 0.04, 3.2), mesh(new THREE.BoxGeometry(0.12, 0.08, 3), M.wood, 0.4, 0.04, 3.2));
+  } else if (kind === 5) { // ninho de brasas: pilar de pedra com ninho aceso no topo
+    g.add(mesh(new THREE.CylinderGeometry(0.9, 1.3, 3.6, 8), M.wall2, 0, 1.8, 0));
+    g.add(mesh(new THREE.CylinderGeometry(1.5, 1.0, 0.6, 10), M.wood, 0, 3.9, 0));
+    const em = mesh(new THREE.SphereGeometry(1.1, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), M.ember, 0, 4.1, 0); em.scale.y = 0.35; g.add(em);
+    for (let k = 0; k < 3; k++) { const b = k / 3 * Math.PI * 2 + 0.5; const r = mesh(new THREE.DodecahedronGeometry(0.55, 0), M.wall, Math.sin(b) * 1.3, 0.3, Math.cos(b) * 1.3); r.scale.y = 0.6; g.add(r); }
+    g.add(win(0, 1.4, 1.02, 0.4, 0.7));
   } else { // celeiro de mana: largo, telhado verde
     g.add(mesh(new THREE.BoxGeometry(5, 2.4, 3.6), M.wood, 0, 1.2, 0));
     const rf = mesh(new THREE.CylinderGeometry(0.01, 3.1, 1.6, 4, 1), M.roof2, 0, 3.2, 0); rf.rotation.y = Math.PI / 4; rf.scale.set(1.15, 1, 0.85); g.add(rf);
@@ -1425,6 +1434,26 @@ const MODELS = {
   },
 };
 
+MODELS.fenix = function (fancy) {
+  const g = new THREE.Group();
+  const c1 = fancy ? '#3a7fd6' : '#e2402a', c2 = fancy ? '#9fe6ff' : '#ffb347', em = fancy ? '#2a6fd0' : '#ff4a1a';
+  const bodyM = std(c1, { emissive: em, emissiveIntensity: 0.35 }), featM = glow(c2, 0.7);
+  const st = new THREE.Group(), eyeM = std('#1a1030'); // partes paradas: juntadas por material (menos draw calls)
+  const body = mesh(new THREE.SphereGeometry(0.34, 10, 8), bodyM, 0, 0, 0); body.scale.set(0.85, 0.85, 1.35); st.add(body);
+  st.add(mesh(new THREE.SphereGeometry(0.22, 10, 8), bodyM, 0, 0.3, 0.42));
+  { const b = mesh(new THREE.ConeGeometry(0.07, 0.24, 5), std('#f2c45a'), 0, 0.27, 0.68); b.rotation.x = Math.PI / 2; st.add(b); }
+  for (const s of [-1, 1]) st.add(mesh(new THREE.SphereGeometry(0.04, 6, 4), eyeM, s * 0.1, 0.36, 0.6));
+  for (let i = 0; i < 3; i++) { const c = mesh(new THREE.ConeGeometry(0.06, 0.34, 5), featM, (i - 1) * 0.08, 0.55, 0.36 - i * 0.06); c.rotation.x = -0.5 - i * 0.2; st.add(c); } // crista
+  const tl = [-0.25, 0, 0.25].map((r, i) => { const t = mesh(new THREE.ConeGeometry(0.07, 1.1, 5), i === 1 ? featM : bodyM, r * 0.6, -0.05, -0.85); t.rotation.x = -Math.PI / 2 - 0.15; t.rotation.z = r; st.add(t); return t; });
+  const stm = mergeByMat(st, true); while (stm.children.length) g.add(stm.children[0]);
+  const wShape = new THREE.Shape(); wShape.moveTo(0, 0.15); wShape.lineTo(1.1, 0.35); wShape.lineTo(1.4, 0.0); wShape.lineTo(1.0, -0.15); wShape.lineTo(0.7, -0.35); wShape.lineTo(0.35, -0.2); wShape.lineTo(0, -0.3);
+  const wingM = toonMat({ color: fancy ? '#7fc8ff' : '#ff8a3d', emissive: em, emissiveIntensity: 0.45, side: THREE.DoubleSide, flatShading: true });
+  const wings = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s * 0.22, 0.12, 0.05); const w = new THREE.Mesh(new THREE.ShapeGeometry(wShape), wingM); w.rotation.x = -Math.PI / 2; w.scale.set(s * 0.75, 0.75, 1); pv.add(w); g.add(pv); return pv; });
+  const fs = glowSprite(fancy ? 'rgba(200,240,255,.7)' : 'rgba(255,190,110,.7)', fancy ? 'rgba(80,170,255,.2)' : 'rgba(255,110,50,.2)', fancy ? 2.4 : 1.8); g.add(fs);
+  g.userData.anim = (t, k) => { const f = Math.sin(t * 6 + k) * 0.7; wings[0].rotation.z = f; wings[1].rotation.z = -f; fs.scale.setScalar((fancy ? 2.4 : 1.8) * (1 + Math.sin(t * 8 + k) * 0.08)); };
+  g.scale.setScalar(1.3);
+  return g;
+};
 const SHOW_MAX = 6;
 function layoutFamiliars() {
   if (!THREEOK) return;
@@ -1459,6 +1488,7 @@ function animateFamiliars(t) {
         case 'fantasma':a = t * 0.35 + base; r = 5; y = 1.2 + (j % 3) * 1.2 + Math.sin(t * 1.3 + k) * 0.3; break;
         case 'wyrm':    a = t * 0.3 + base; r = 5.5; y = 8 + Math.sin(t * 0.8 + k) * 0.8; break;
         case 'estrela': a = t * 0.4 + base; r = 2.4; y = 9.6 + Math.sin(t + k) * 0.3; break;
+        case 'fenix':   a = t * 0.55 + base; r = 3.4 + (j % 2) * 0.8; y = 8.2 + Math.sin(t * 1.4 + k) * 0.6; break;
       }
       if (face) {
         const Hm = HOMES[g.id], ox = Hm ? Hm.x : 0, oz = Hm ? Hm.z : 0;
@@ -2143,7 +2173,7 @@ window.addEventListener('beforeunload', save);
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
-window.__t3 = { MODELS, renderer: () => renderer };
+window.__t3 = { MODELS, outline, renderer: () => renderer };
 window.__torre = { cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet };
 })();
 </script>

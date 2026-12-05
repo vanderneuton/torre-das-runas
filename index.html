@@ -907,8 +907,11 @@ function initScene() {
   // árvores e pedras
   buildForest();
   buildEntrance();
-  const rockG = new THREE.DodecahedronGeometry(0.6, 0), rockM = std('#4a4f63');
-  for (let i = 0; i < 30; i++) { const a = Math.random() * 6.28, r = SR + 2 + Math.random() * (FOREST_R - SR - 6); const k = mesh(rockG, rockM, Math.cos(a) * r, 0.2, Math.sin(a) * r); k.scale.set(0.5 + Math.random(), 0.4 + Math.random() * 0.6, 0.5 + Math.random()); k.rotation.y = Math.random() * 6; outline(k); scene.add(k); }
+  // pedras: uma InstancedMesh só (antes eram 30 peças, ~60 draw calls com contorno)
+  { const rockG = new THREE.DodecahedronGeometry(0.6, 0), rockM = std('#4a4f63'), rocks = new THREE.InstancedMesh(rockG, rockM, 30), d = new THREE.Object3D();
+    for (let i = 0; i < 30; i++) { const a = Math.random() * 6.28, r = SR + 2 + Math.random() * (FOREST_R - SR - 6); d.position.set(Math.cos(a) * r, 0.2, Math.sin(a) * r); d.scale.set(0.5 + Math.random(), 0.4 + Math.random() * 0.6, 0.5 + Math.random()); d.rotation.set(0, Math.random() * 6, 0); d.updateMatrix(); rocks.setMatrixAt(i, d.matrix); }
+    rocks.instanceMatrix.needsUpdate = true; outline(rocks); scene.add(rocks); }
+  buildMeadow();
   // montanhas grandes fechando o horizonte
   // uma peça só por montanha: a neve vai pintada nas faces de cima, sem tampa separada
   const mtMat = toonMat({ color: '#ffffff', vertexColors: true }); mtMat.userData.keep = true;
@@ -1174,6 +1177,32 @@ function updateMage(dt, t) {
     _mv.copy(crystal.position).sub(beam.position); const L = _mv.length();
     beam.quaternion.setFromUnitVectors(_mu, _mv.normalize()); beam.scale.set(1 + k, L, 1 + k);
   }
+}
+
+/* ---------- Gramado: tufos de grama e flores (2 draw calls, sem contorno para não poluir) ---------- */
+function buildMeadow() {
+  const free = (x, z) => { // fora da torre, do caminho da entrada, das casas e da muralha
+    const r = Math.hypot(x, z); if (r < R0 + 2.6 || (r > SR - 1.2 && r < SR + 1.5) || r > FOREST_R - 2) return false;
+    if (z > 0 && Math.abs(x) < 2.6 && r < SR + 2) return false;
+    for (const id in HOMES) { const h = HOMES[id]; if (Math.hypot(x - h.x, z - h.z) < 5.2) return false; }
+    return true;
+  };
+  const pick = (n, inner) => { const out = []; let guard = 0; while (out.length < n && guard++ < n * 20) { const a = Math.random() * 6.28, r = inner ? R0 + 2.6 + Math.random() * (SR - R0 - 3.8) : SR + 1.5 + Math.random() * (FOREST_R - SR - 3.5); const x = Math.sin(a) * r, z = Math.cos(a) * r; if (free(x, z)) out.push([x, z]); } return out; };
+  const d = new THREE.Object3D(), col = new THREE.Color();
+  // tufos: 3 folhinhas por tufo
+  const spots = pick(90, true).concat(pick(140, false)), NB = spots.length * 3;
+  const blade = new THREE.ConeGeometry(0.13, 0.75, 4).translate(0, 0.375, 0), grass = new THREE.InstancedMesh(blade, std('#4f8a4a'), NB);
+  spots.forEach(([x, z], i) => { for (let k = 0; k < 3; k++) {
+    const a = k / 3 * 6.28 + Math.random(); d.position.set(x + Math.cos(a) * 0.14, 0.1, z + Math.sin(a) * 0.14); d.rotation.set(Math.sin(a) * 0.35, Math.random() * 6, Math.cos(a) * 0.35); d.scale.setScalar(0.7 + Math.random() * 0.6); d.updateMatrix(); grass.setMatrixAt(i * 3 + k, d.matrix);
+    grass.setColorAt(i * 3 + k, col.set(['#447f45', '#4f8c4b', '#386c3d'][(i + k) % 3])); } });
+  grass.instanceMatrix.needsUpdate = true; grass.instanceColor.needsUpdate = true; scene.add(grass);
+  // flores em grupinhos, cores de desenho animado
+  const FL = ['#fff4d6', '#ffd447', '#ff8fb8', '#b59cff', '#ff7a5c'], fspots = pick(26, true).concat(pick(44, false)), per = 4;
+  const fg = new THREE.IcosahedronGeometry(0.17, 0), fm = std('#ffffff', { emissive: '#3a3020', emissiveIntensity: 0.4 }), flowers = new THREE.InstancedMesh(fg, fm, fspots.length * per);
+  fspots.forEach(([x, z], i) => { const c = FL[i % FL.length]; for (let k = 0; k < per; k++) {
+    d.position.set(x + (Math.random() - 0.5) * 1.1, 0.28 + Math.random() * 0.12, z + (Math.random() - 0.5) * 1.1); d.rotation.set(0, Math.random() * 6, 0); d.scale.set(1, 0.6, 1).multiplyScalar(0.8 + Math.random() * 0.5); d.updateMatrix();
+    flowers.setMatrixAt(i * per + k, d.matrix); flowers.setColorAt(i * per + k, col.set(c)); } });
+  flowers.instanceMatrix.needsUpdate = true; flowers.instanceColor.needsUpdate = true; scene.add(flowers);
 }
 
 /* ---------- Floresta e escudo ---------- */

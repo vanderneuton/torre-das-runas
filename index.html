@@ -278,6 +278,21 @@ body.inwar .floorbar { display: none; }
 .help { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--night); color: var(--ember); font: 700 13px/1 var(--f-display); cursor: pointer; display: inline-grid; place-items: center; padding: 0; flex: none; vertical-align: middle; margin-left: 6px; }
 .help:hover, .help[aria-expanded="true"] { border-color: var(--ember); }
 .help:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+.mtag { position: absolute; left: 0; top: 0; z-index: 3; transform: translate(-50%, -100%); background: var(--slate); border: 1.5px solid var(--ember); color: var(--parchment); border-radius: 999px; padding: 6px 12px 6px 10px; font: 700 14px/1 var(--f-display); cursor: pointer; display: flex; gap: 6px; align-items: center; box-shadow: 0 6px 18px rgba(0,0,0,.45); white-space: nowrap; }
+.mtag:hover { border-color: #fff1a8; }
+.mtag:focus-visible { outline: 2px solid var(--parchment); outline-offset: 3px; }
+.mtag i { width: 14px; height: 14px; border-radius: 3px 3px 6px 6px; background: var(--ember); border: 2px solid #1a1630; display: inline-block; }
+.mshop { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 6; width: min(380px, calc(100% - 24px)); background: var(--slate); border: 1.5px solid var(--ember); border-radius: 12px; padding: 14px; box-shadow: 0 14px 40px rgba(0,0,0,.6); color: var(--parchment); display: grid; gap: 8px; }
+.mshop h3 { margin: 0; font: 800 19px/1.1 var(--f-display); color: var(--ember); }
+.mshop p { margin: 0 0 4px; font-size: 14px; opacity: .85; }
+.moffer { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; text-align: left; background: var(--night); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; color: inherit; font: inherit; cursor: pointer; min-height: 44px; }
+.moffer:hover:not(:disabled) { border-color: var(--ember); }
+.moffer:disabled { opacity: .45; cursor: default; }
+.moffer b { font: 700 15px/1.2 var(--f-display); }
+.moffer small { grid-column: 1; font-size: 13px; opacity: .8; }
+.moffer span { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-weight: 700; color: #7fe3d4; }
+.moffer.sold span { color: var(--ember); }
+.mshop .close { justify-self: end; }
 .helppop { position: fixed; z-index: 30; max-width: min(320px, calc(100vw - 24px)); background: var(--slate); border: 1px solid var(--ember); border-radius: 8px; padding: 10px 12px; font-size: 14px; line-height: 1.45; color: var(--parchment); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
 .hrow { display: flex; align-items: center; gap: 4px; }
 @media (max-width: 860px) { .chip .v { font-size: 20px; } .chip .ic { width: 26px; height: 26px; } .topbar { top: calc(58px + env(safe-area-inset-top, 0px)) !important; } .wall { top: calc(104px + env(safe-area-inset-top, 0px)) !important; } }
@@ -382,6 +397,7 @@ body.inwar .floorbar { display: none; }
       <button class="btn small" data-dbg="rel">Ganhar relíquia</button>
       <button class="btn small" data-dbg="clk">+500 toques</button>
       <button class="btn small" data-dbg="cmt">Chamar cometa</button>
+      <button class="btn small" data-dbg="mer">Chamar mercador</button>
       <button class="btn small" data-dbg="reset" id="dbgReset">Resetar progresso</button>
     </div>
   </details>
@@ -511,8 +527,18 @@ function load() {
   let raw = null; try { raw = localStorage.getItem(SAVE_KEY); } catch (e) {}
   if (!raw) return false;
   try {
-    const d = JSON.parse(raw); const b = fresh();
-    S = Object.assign(b, d); S.gens = Object.assign(b.gens, d.gens || {});
+    const d = JSON.parse(raw); const b = fresh(), gens0 = b.gens;
+    S = Object.assign(b, d); S.gens = Object.assign(gens0, d.gens || {}); // familiares novos começam em 0 em saves antigos
+    GENS.forEach(g => { if (!Number.isFinite(S.gens[g.id])) S.gens[g.id] = 0; });
+    // conserto: na v20 saves antigos ficavam sem a Fênix e a mana virava "nada"; recupera uma estimativa pelo que já foi gasto
+    if (!Number.isFinite(S.lifeMana) || !Number.isFinite(S.mana) || !Number.isFinite(S.allTimeMana)) {
+      let spent = 0; GENS.forEach(g => { const n = S.gens[g.id]; if (n > 0) spent += g.base * (Math.pow(GROW, n) - 1) / (GROW - 1); });
+      UPGRADES.forEach(u => { if (S.upgrades && S.upgrades[u.id]) spent += u.cost; });
+      if (!Number.isFinite(S.mana)) S.mana = 0;
+      if (!Number.isFinite(S.lifeMana)) S.lifeMana = spent + S.mana;
+      if (!Number.isFinite(S.allTimeMana)) S.allTimeMana = S.lifeMana;
+      S.repaired = true;
+    }
     S.upgrades = d.upgrades || {}; S.relics = d.relics || {}; S.arsenal = d.arsenal || {}; S.pacts = d.pacts || {}; S.spells = d.spells || {};
     if (!d.v || d.v < 2) { // ajuste de ritmo da v2: ninguém perde andares já conquistados no protótipo
       S.v = 2;
@@ -541,7 +567,7 @@ function genMult(id) {
 }
 const manaMult = () => floorMult() * runeMult() * buffMult() * globalMult() * (1 + relicVal('mana')) * (1 + armVal('altar'));
 function genRate(g) { return g.rate * genMult(g.id) * manaMult(); }
-function mps() { let t = 0; for (const g of GENS) t += S.gens[g.id] * genRate(g); return t; }
+function mps() { let t = 0; for (const g of GENS) t += (S.gens[g.id] || 0) * genRate(g); return t; }
 function mpc() {
   let c = 1, reso = 0, mult = 1;
   for (const u of UPGRADES) if (has(u.id)) { if (u.kind === 'click') mult *= u.mult; if (u.kind === 'reso') reso += u.add; }
@@ -580,7 +606,7 @@ function fmtTime(sec) { sec = Math.max(0, Math.floor(sec)); const h = Math.floor
 
 /* ================= UTILIDADES DE UI ================= */
 const $ = id => document.getElementById(id);
-function gain(x) { S.mana += x; S.lifeMana += x; S.allTimeMana += x; }
+function gain(x) { if (!Number.isFinite(x)) return; S.mana += x; S.lifeMana += x; S.allTimeMana += x; }
 function floatText(txt, x, y, color) {
   const el = document.createElement('div'); el.className = 'floater'; el.textContent = txt;
   el.style.left = x + 'px'; el.style.top = y + 'px'; if (color) el.style.color = color;
@@ -1963,6 +1989,97 @@ function catchComet() {
   else { S.buff = { mult: 7, until: Date.now() + 25000 }; toast('Fúria Arcana! Toda a produção ×7 por 25 segundos.'); }
 }
 
+/* ================= MERCADOR VIAJANTE ================= */
+// de dia, depois que as hordas despertam, um mercador visita a entrada da torre por pouco tempo
+const MER = { model: null, tag: null, shop: null, until: 0, next: Date.now() + 120000 + Math.random() * 120000, sold: {}, force: false };
+const merCanCome = () => MER.force || (hordesOpen() && CYC.phase === 'day' && !H_.active);
+function merOffers() {
+  const m = Math.max(mps(), 1), war = S.bestWave || 0;
+  return [
+    { id: 'pocao', name: 'Poção Borbulhante', txt: 'Toda a produção ×3 por 3 minutos', mana: Math.max(m * 300, 500), ok: () => !(S.buff && S.buff.until > Date.now()),
+      buy: () => { S.buff = { mult: 3, until: Date.now() + 180000, name: 'Poção Borbulhante' }; toast('Poção Borbulhante! Toda a produção ×3 por 3 minutos.'); } },
+    { id: 'saco', name: 'Saco de Fragmentos', txt: `+${fmt(15 + 4 * war)} Fragmentos`, mana: Math.max(m * 600, 1000), ok: () => true,
+      buy: () => { const v = 15 + 4 * war; S.shards += v; toast(`+${fmt(v)} Fragmentos do mercador.`); } },
+    { id: 'reliq', name: 'Caixa Misteriosa', txt: 'Uma relíquia aleatória', shards: 60 + 12 * war, ok: () => true, buy: () => grantRelic(false) },
+  ];
+}
+function merModel() {
+  const g = new THREE.Group(), st = new THREE.Group();
+  const cloak = std('#3f6a5a'), cloak2 = std('#2f5246'), skin = std('#f1c9a5'), bag = std('#8a5a3a'), strap = std('#5a3f2e'), gold = std('#f2c45a');
+  st.add(mesh(new THREE.ConeGeometry(0.75, 1.8, 10), cloak, 0, 0.9, 0));
+  st.add(mesh(new THREE.SphereGeometry(0.36, 10, 8), cloak2, 0, 1.6, -0.05));
+  st.add(mesh(new THREE.SphereGeometry(0.29, 10, 8), skin, 0, 2.0, 0.14));
+  { const h = mesh(new THREE.ConeGeometry(0.4, 0.7, 10), cloak2, 0, 2.42, -0.06); h.rotation.x = -0.45; st.add(h); } // capuz
+  st.add(mesh(new THREE.SphereGeometry(0.09, 6, 5), std('#c98a6a'), 0, 1.97, 0.44)); // nariz
+  for (const sx of [-1, 1]) st.add(mesh(new THREE.SphereGeometry(0.045, 6, 4), std('#1a1630'), sx * 0.11, 2.07, 0.39)); // olhos
+  { const bd = mesh(new THREE.ConeGeometry(0.2, 0.45, 8), std('#b9a88a'), 0, 1.72, 0.3); bd.rotation.x = Math.PI + 0.3; st.add(bd); } // barba
+  st.add(mesh(new THREE.BoxGeometry(0.95, 1.15, 0.6), bag, 0, 1.55, -0.6)); // mochila enorme
+  st.add(mesh(new THREE.BoxGeometry(1.05, 0.2, 0.7), strap, 0, 2.15, -0.6));
+  { const r = mesh(new THREE.CylinderGeometry(0.22, 0.22, 1.1, 8), std('#b9a88a'), 0, 2.4, -0.6); r.rotation.z = Math.PI / 2; st.add(r); } // tapete enrolado
+  st.add(mesh(new THREE.CylinderGeometry(0.05, 0.06, 2.4, 6), strap, 0.6, 1.2, 0.25)); // cajado
+  st.add(mesh(new THREE.TorusGeometry(0.12, 0.03, 5, 10), gold, 0.6, 2.38, 0.25));
+  st.add(mesh(new THREE.SphereGeometry(0.11, 8, 6), glow('#ffd76b', 1.6), 0.6, 2.2, 0.25)); // lanterna
+  const mm = mergeByMat(st, true); while (mm.children.length) g.add(mm.children[0]);
+  const sp = glowSprite('rgba(255,230,150,.8)', 'rgba(255,190,90,.2)', 1.4); sp.position.set(0.6, 2.2, 0.25); g.add(sp);
+  outline(g); g.scale.setScalar(1.1); return g;
+}
+function spawnMerchant() {
+  MER.force = false; MER.sold = {}; MER.until = Date.now() + 80000; MER.t = 0;
+  if (THREEOK) { MER.model = merModel(); MER.model.position.set(5.4, 0, 3.4); MER.model.rotation.y = 0.5; scene.add(MER.model); burst3(new THREE.Vector3(5.4, 1, 3.4), 24, '#f2b45a'); }
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'mtag'; b.innerHTML = '<i></i>Mercador'; b.setAttribute('aria-label', 'Mercador Viajante: ver ofertas');
+  b.addEventListener('pointerdown', e => e.stopPropagation()); b.addEventListener('click', e => { e.stopPropagation(); openMerShop(); });
+  $('view').appendChild(b); MER.tag = b;
+  toast('Um Mercador Viajante chegou à entrada da torre! Toque nele para ver as ofertas.', 4500); SND.play('cometa');
+}
+function leaveMerchant(silent) {
+  if (MER.model) { scene.remove(MER.model); disposeTree(MER.model); MER.model = null; }
+  if (MER.tag) { MER.tag.remove(); MER.tag = null; } closeMerShop();
+  MER.next = Date.now() + 240000 + Math.random() * 180000;
+  if (!silent) toast('O Mercador Viajante seguiu viagem.');
+}
+function closeMerShop() { if (MER.shop) { MER.shop.remove(); MER.shop = null; } }
+function openMerShop() {
+  if (MER.shop) { closeMerShop(); return; }
+  const d = document.createElement('div'); d.className = 'mshop'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Mercador Viajante');
+  d.addEventListener('pointerdown', e => e.stopPropagation()); d.addEventListener('click', e => e.stopPropagation());
+  d.innerHTML = '<h3>Mercador Viajante</h3><p>"Coisas raras, preços justos! Cada oferta só uma vez."</p><div class="mlist" style="display:grid;gap:8px"></div><button class="btn small close" type="button">Fechar</button>';
+  d.querySelector('.close').addEventListener('click', closeMerShop);
+  $('view').appendChild(d); MER.shop = d; renderMerShop();
+}
+function renderMerShop() { // cria os botões uma vez e depois só atualiza (não recriar: o toque se perderia)
+  if (!MER.shop) return; const list = MER.shop.querySelector('.mlist');
+  merOffers().forEach(o => {
+    let b = list.querySelector(`[data-o="${o.id}"]`);
+    if (!b) {
+      b = document.createElement('button'); b.type = 'button'; b.className = 'moffer'; b.dataset.o = o.id;
+      b.innerHTML = '<b></b><small></small><span></span>'; b.querySelector('b').textContent = o.name;
+      b.addEventListener('click', () => {
+        const of = merOffers().find(x => x.id === o.id);
+        if (MER.sold[of.id] || !of.ok()) return;
+        if (of.mana) { if (S.mana < of.mana) return; S.mana -= of.mana; } else { if (S.shards < of.shards) return; S.shards -= of.shards; }
+        MER.sold[of.id] = true; of.buy(); SND.play('melhoria'); renderMerShop();
+        if (Object.keys(MER.sold).length >= 3) setTimeout(() => leaveMerchant(), 1200);
+      });
+      list.appendChild(b);
+    }
+    const sold = MER.sold[o.id], price = o.mana ? fmt(o.mana) + ' mana' : fmt(o.shards) + ' fragmentos';
+    const afford = o.mana ? S.mana >= o.mana : S.shards >= o.shards;
+    b.querySelector('small').textContent = o.txt; b.querySelector('span').textContent = sold ? 'Vendido' : price;
+    b.classList.toggle('sold', !!sold); b.disabled = !!sold || !afford || !o.ok();
+  });
+}
+let merUi = 0;
+function updateMerchant(dt, t) {
+  const here = !!MER.tag;
+  if (!here) { if (Date.now() > MER.next && merCanCome()) spawnMerchant(); return; }
+  if (Date.now() > MER.until || H_.active || CYC.phase !== 'day') { leaveMerchant(); return; }
+  if (MER.model) { MER.t += dt; MER.model.position.y = Math.abs(Math.sin(MER.t * 3)) * 0.06; }
+  const p = MER.model ? toScreen(_mtv.set(5.4, 3.4, 3.4)) : { x: W / 2, y: H - 120 };
+  const off = !MER.model || p.x < 0 || p.x > W || p.y < 30 || p.y > H; // fora da tela: etiqueta presa embaixo
+  MER.tag.style.transform = `translate(${off ? W / 2 : p.x}px, ${off ? H - 90 : p.y}px) translate(-50%, -100%)`;
+  if (MER.shop && (merUi += dt) > 0.5) { merUi = 0; renderMerShop(); }
+}
+const _mtv = THREEOK ? new THREE.Vector3() : null;
 
 /* ================= SOM E MÚSICA ================= */
 // o áudio só é criado no primeiro toque/tecla (regra dos navegadores) e fica pausado com a aba escondida ou com o som desligado
@@ -2044,6 +2161,7 @@ document.querySelectorAll('[data-dbg]').forEach(b => b.addEventListener('click',
   if (k === 'rel') grantRelic(false);
   if (k === 'clk') S.totalClicks += 500;
   if (k === 'cmt') { if (comet) { comet.el.remove(); comet = null; } spawnComet(); }
+  if (k === 'mer') { if (MER.model || MER.tag) leaveMerchant(); MER.next = 0; MER.force = true; }
   if (k === 'reset') {
     if (!dbgArmed) { dbgArmed = true; b.textContent = 'Clique de novo para confirmar'; setTimeout(() => { dbgArmed = false; b.textContent = 'Resetar progresso'; }, 4000); return; }
     dbgArmed = false; b.textContent = 'Resetar progresso'; wipeAll();
@@ -2126,7 +2244,7 @@ function renderUI() {
   const a = floorReq(f), b = floorReq(f + 1); $('floorMeter').style.width = (Math.min(1, (S.lifeMana - a) / (b - a)) * 100).toFixed(1) + '%';
   const m = mps(); const left = b - S.lifeMana;
   $('floorNext').textContent = `Próximo círculo em ${fmt(left)} de mana` + (m > 0 ? ` (cerca de ${fmtTime(left / m)})` : '');
-  $('buffline').textContent = buffMult() > 1 ? `Fúria Arcana ×7 · ${Math.ceil((S.buff.until - Date.now())/1000)}s` : '';
+  $('buffline').textContent = buffMult() > 1 ? `${S.buff.name || 'Fúria Arcana'} ×${S.buff.mult} · ${Math.ceil((S.buff.until - Date.now())/1000)}s` : '';
   const hintTxt = H_.active ? `<span class="war">Horda ${S.wave}!</span> <b>Clique nos inimigos</b> para atacar` : S.totalClicks < 8 ? '<b>Toque na torre</b> para canalizar mana' : '';
   if ($('hintLine').innerHTML !== hintTxt) $('hintLine').innerHTML = hintTxt;
   $('hint').classList.toggle('off', !hintTxt && !$('buffline').textContent);
@@ -2146,6 +2264,7 @@ function frame(now) {
   if (S.buff && S.buff.until <= Date.now()) S.buff = null;
   if (!comet && !H_.active && Date.now() > nextComet) spawnComet();
   if (comet) moveComet(dt);
+  updateMerchant(dt, t);
   updateCycle(dt);
   updateHorde(dt, t);
   if (THREEOK) {
@@ -2178,8 +2297,8 @@ window.addEventListener('beforeunload', save);
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
-window.__t3 = { MODELS, outline, renderer: () => renderer };
-window.__torre = { cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet };
+window.__t3 = { MODELS, outline, merModel, renderer: () => renderer };
+window.__torre = { cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant };
 })();
 </script>
 

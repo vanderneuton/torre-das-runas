@@ -424,6 +424,7 @@ const GENS = [
   { id:'wyrm',    name:'Wyrm de Cristal',       desc:'Um dragão jovem que dorme sobre mana pura.',  base:2e7,   rate:7800,  atk:1600, color:'#5fd0ff', shape:'gem' },
   { id:'estrela', name:'Estrela Cativa',        desc:'Uma estrela convencida a morar no telhado.',  base:3.3e8, rate:44000, atk:6000, color:'#fff1a8', shape:'star' },
   { id:'fenix',   name:'Fênix Rúnica',          desc:'Renasce das cinzas a cada amanhecer, mais brilhante.', base:5.5e9, rate:250000, atk:22000, color:'#ff6b3d', shape:'flame' },
+  { id:'grifo',   name:'Grifo das Alturas',     desc:'Meio águia, meio leão; patrulha os céus e traz mana das nuvens.', base:9e10, rate:1.4e6, atk:1.2e5, color:'#e2b46a', shape:'owl' },
 ];
 const G = Object.fromEntries(GENS.map(g => [g.id, g]));
 const FLOORS = ['Fundação','Sala das Velas','Biblioteca Esquecida','Viveiro das Corujas','Forja Rúnica','Galeria dos Ecos','Jardim Suspenso','Observatório','Câmara dos Cristais','Ninho do Wyrm','Sala do Tempo','Coroa Estelar'];
@@ -451,6 +452,7 @@ U('ceu','Céu em Chamas','Estrelas Cativas e Fênix Rúnicas produzem ×2.', 5e1
 U('centelha','Golems Centelhados','Faíscas Errantes e Golems produzem ×2.', 3e7, s=>s.gens.faisca>=25&&s.gens.golem>=25, 'Tenha 25 Faíscas Errantes e 25 Golems', {kind:'pair', gens:['faisca','golem'], mult:2, icon:'golem'});
 U('astros','Mapa dos Astros','Corujas Rúnicas e Estrelas Cativas produzem ×2.', 8e11, s=>s.gens.coruja>=50&&s.gens.estrela>=10, 'Tenha 50 Corujas Rúnicas e 10 Estrelas Cativas', {kind:'pair', gens:['coruja','estrela'], mult:2, icon:'owl'});
 U('fornalha','Fornalha Renascida','Salamandras e Fênix Rúnicas produzem ×2.', 2e14, s=>s.gens.sala>=50&&s.gens.fenix>=10, 'Tenha 50 Salamandras e 10 Fênix Rúnicas', {kind:'pair', gens:['sala','fenix'], mult:2, icon:'flame'});
+U('ventos','Ventos Altos','Corujas Rúnicas e Grifos produzem ×2.', 8e14, s=>s.gens.coruja>=100&&s.gens.grifo>=10, 'Tenha 100 Corujas Rúnicas e 10 Grifos', {kind:'pair', gens:['coruja','grifo'], mult:2, icon:'owl'});
 U('concilio','Concílio dos Familiares','Toda a produção ×1,5.', 1e11, s=>GENS.every(g=>s.gens[g.id]>0), 'Tenha pelo menos 1 de cada familiar', {kind:'global', mult:1.5, icon:'star'});
 // por andar
 U('and3','Pedra Fundamental','Toda a produção ×1,25.',            3000,  s=>fi(s)>=2,  'Chegue ao Círculo 3', {kind:'global', mult:1.25, icon:'star'});
@@ -466,7 +468,7 @@ U('sangue','Runa de Batalha','A torre causa o dobro de dano nas hordas.', 5e4, s
 U('sangue2','Runa de Guerra','A torre causa o triplo de dano nas hordas.', 5e8, s=>s.bestWave>=15, 'Vença a horda 15', {kind:'dmg', mult:3, icon:'flame'});
 // níveis de cada familiar
 const TIERS = [ {n:10, mult:2, costX:12, label:'Treino'}, {n:25, mult:2, costX:150, label:'Maestria'}, {n:50, mult:3, costX:6000, label:'Lenda'}, {n:100, mult:4, costX:4e5, label:'Mito'}, {n:150, mult:5, costX:5e7, label:'Divindade'}, {n:200, mult:6, costX:8e9, label:'Eternidade'} ];
-const LOOKS = { faisca:'Coroa de Fogo-Fátuo', vela:'Manto do Arquimago', coruja:'Elmo de Penas Rúnicas', golem:'Geodo Vivo', sala:'Chama Azul', fantasma:'Lanterna Espectral', wyrm:'Asas de Aurora', estrela:'Coroa Solar', fenix:'Chama Renascida' };
+const LOOKS = { faisca:'Coroa de Fogo-Fátuo', vela:'Manto do Arquimago', coruja:'Elmo de Penas Rúnicas', golem:'Geodo Vivo', sala:'Chama Azul', fantasma:'Lanterna Espectral', wyrm:'Asas de Aurora', estrela:'Coroa Solar', fenix:'Chama Renascida', grifo:'Armadura Celeste' };
 GENS.forEach(g => U(`look_${g.id}`, LOOKS[g.id], `${g.name} ganha uma nova aparência e produz ×1,5.`, g.base * 300, s => s.gens[g.id] >= 15, `Tenha 15 ${g.name}`, { kind:'look', gen:g.id, mult:1.5, icon:g.shape, color:'#f2b45a' }));
 GENS.forEach(g => TIERS.forEach((t, ti) => U(`${g.id}_${ti}`, `${g.name}: ${t.label}`, `${g.name} produz ×${t.mult}.`, g.base * t.costX, s => s.gens[g.id] >= t.n, `Tenha ${t.n} ${g.name}`, { kind:'gen', gen:g.id, mult:t.mult, icon:g.shape, color:g.color })));
 
@@ -1036,6 +1038,7 @@ const HOMES = {
   wyrm:     { kind: 3, name: 'Santuário de Cristal' },
   estrela:  { kind: 2, name: 'Observatório' },
   fenix:    { kind: 5, name: 'Ninho de Brasas' },
+  grifo:    { kind: 8, name: 'Rochedo do Grifo' },
 };
 const HOME_R = 16, HS = 1.5; // HS: escala das casas (na medida do mago)
 Object.keys(HOMES).forEach((id, i, all) => { const a = 0.35 + i / all.length * Math.PI * 2; HOMES[id].a = a; HOMES[id].x = Math.sin(a) * HOME_R; HOMES[id].z = Math.cos(a) * HOME_R; });
@@ -1127,6 +1130,14 @@ function buildHouse(id) {
     const em = mesh(new THREE.SphereGeometry(1.1, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), M.ember, 0, 4.1, 0); em.scale.y = 0.35; g.add(em);
     for (let k = 0; k < 3; k++) { const b = k / 3 * Math.PI * 2 + 0.5; const r = mesh(new THREE.DodecahedronGeometry(0.55, 0), M.wall, Math.sin(b) * 1.3, 0.3, Math.cos(b) * 1.3); r.scale.y = 0.6; g.add(r); }
     g.add(win(0, 1.4, 1.02, 0.4, 0.7));
+  } else if (kind === 8) { // rochedo do grifo: pilha de rochas altas com ninho de galhos e bandeira
+    const rk = std('#6b6f86');
+    const a1 = mesh(new THREE.DodecahedronGeometry(1.8, 0), rk, 0, 1.2, 0); a1.scale.set(1.2, 0.8, 1.1); g.add(a1);
+    const a2 = mesh(new THREE.DodecahedronGeometry(1.3, 0), M.wall2, 0.2, 3.0, -0.1); a2.scale.set(1, 1.1, 0.9); g.add(a2);
+    const a3 = mesh(new THREE.DodecahedronGeometry(0.9, 0), rk, -0.1, 4.5, 0.1); g.add(a3);
+    { const ns = mesh(new THREE.TorusGeometry(0.85, 0.28, 5, 10), M.wood, -0.1, 5.3, 0.1); ns.rotation.x = Math.PI / 2; g.add(ns); } // ninho
+    g.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.2, 5), M.wood, 0.9, 5.4, -0.3));
+    { const fl = mesh(new THREE.BoxGeometry(0.8, 0.5, 0.04), std('#e2b46a'), 1.3, 6.2, -0.3); g.add(fl); }
   } else { // celeiro de mana: largo, telhado verde
     g.add(mesh(new THREE.BoxGeometry(5, 2.4, 3.6), M.wood, 0, 1.2, 0));
     const rf = mesh(new THREE.CylinderGeometry(0.01, 3.1, 1.6, 4, 1), M.roof2, 0, 3.2, 0); rf.rotation.y = Math.PI / 4; rf.scale.set(1.15, 1, 0.85); g.add(rf);
@@ -1516,6 +1527,31 @@ MODELS.fenix = function (fancy) {
   g.scale.setScalar(1.3);
   return g;
 };
+MODELS.grifo = function (fancy) {
+  const g = new THREE.Group(), st = new THREE.Group();
+  const fur = std(fancy ? '#d8dcef' : '#d9a85e'), head = std('#f4f0e6'), beak = std('#f2c45a'), wingC = fancy ? '#9fc4ff' : '#8a5a3a';
+  const body = mesh(new THREE.SphereGeometry(0.42, 10, 8), fur, 0, 0, -0.1); body.scale.set(0.85, 0.8, 1.45); st.add(body);
+  st.add(mesh(new THREE.SphereGeometry(0.28, 10, 8), head, 0, 0.35, 0.55));
+  { const b = mesh(new THREE.ConeGeometry(0.1, 0.32, 5), beak, 0, 0.3, 0.88); b.rotation.x = Math.PI / 2 + 0.35; st.add(b); }
+  for (const s of [-1, 1]) {
+    st.add(mesh(new THREE.SphereGeometry(0.045, 6, 4), std('#1a1030'), s * 0.12, 0.42, 0.78));
+    const ear = mesh(new THREE.ConeGeometry(0.06, 0.22, 4), head, s * 0.14, 0.62, 0.45); ear.rotation.x = -0.4; st.add(ear);
+    for (const z of [0.3, -0.5]) { const l = mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.4, 5), fur, s * 0.2, -0.38, z); st.add(l); }
+  }
+  { const t = mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.8, 5), fur, 0, 0.05, -0.95); t.rotation.x = -1.1; st.add(t); st.add(mesh(new THREE.SphereGeometry(0.09, 6, 5), std('#8a5a3a'), 0, 0.38, -1.25)); }
+  if (fancy) { // armadura celeste: elmo e peitoral dourados
+    const gold = std('#f2c45a', { metalness: 0.6, roughness: 0.3 });
+    st.add(mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.12, 10), gold, 0, 0.55, 0.52));
+    const pl = mesh(new THREE.SphereGeometry(0.3, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), gold, 0, 0.05, 0.3); pl.rotation.x = Math.PI / 2; st.add(pl);
+  }
+  const mm = mergeByMat(st, true); while (mm.children.length) g.add(mm.children[0]);
+  const ws = new THREE.Shape(); ws.moveTo(0, 0.2); ws.lineTo(0.7, 0.45); ws.lineTo(1.4, 0.4); ws.lineTo(1.55, 0.1); ws.lineTo(1.2, -0.05); ws.lineTo(1.3, -0.25); ws.lineTo(0.9, -0.25); ws.lineTo(0.95, -0.45); ws.lineTo(0.5, -0.35); ws.lineTo(0, -0.3);
+  const wm = toonMat({ color: wingC, emissive: fancy ? '#3a6ad0' : '#000000', emissiveIntensity: fancy ? 0.4 : 0, side: THREE.DoubleSide, flatShading: true });
+  const wings = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s * 0.25, 0.2, 0.05); const w = new THREE.Mesh(new THREE.ShapeGeometry(ws), wm); w.rotation.x = -Math.PI / 2; w.scale.x = s; pv.add(w); g.add(pv); return pv; });
+  g.userData.anim = (t, k) => { const f = Math.sin(t * 3.2 + k) * 0.55; wings[0].rotation.z = f; wings[1].rotation.z = -f; };
+  g.scale.setScalar(1.25);
+  return g;
+};
 const SHOW_MAX = 6;
 function layoutFamiliars() {
   if (!THREEOK) return;
@@ -1551,11 +1587,12 @@ function animateFamiliars(t) {
         case 'wyrm':    a = t * 0.3 + base; r = 5.5; y = 8 + Math.sin(t * 0.8 + k) * 0.8; break;
         case 'estrela': a = t * 0.4 + base; r = 2.4; y = 9.6 + Math.sin(t + k) * 0.3; break;
         case 'fenix':   a = t * 0.55 + base; r = 3.4 + (j % 2) * 0.8; y = 8.2 + Math.sin(t * 1.4 + k) * 0.6; break;
+        case 'grifo':   a = -t * 0.35 + base; r = 4.2 + (j % 2) * 1.2; y = 10.5 + Math.sin(t * 0.9 + k) * 0.7; break;
       }
       if (face) {
         const Hm = HOMES[g.id], ox = Hm ? Hm.x : 0, oz = Hm ? Hm.z : 0;
         m.position.set(ox + Math.sin(a) * r, y, oz + Math.cos(a) * r);
-        const dir = (g.id === 'coruja' || g.id === 'sala') ? -1 : 1; // sentido do movimento
+        const dir = (g.id === 'coruja' || g.id === 'sala' || g.id === 'grifo') ? -1 : 1; // sentido do movimento
         m.rotation.y = a + dir * Math.PI / 2;
       }
       if (m.userData.spawn !== undefined) { // nascendo da mana: cresce girando

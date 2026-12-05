@@ -298,6 +298,8 @@ body.inwar .floorbar { display: none; }
 .moffer small { grid-column: 1; font-size: 13px; opacity: .8; }
 .moffer span { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-weight: 700; color: #7fe3d4; }
 .moffer.sold span { color: var(--ember); }
+.moffer.rare { border-color: #f2c45a; background: linear-gradient(135deg, rgba(242,196,90,.14), var(--night) 60%); }
+.moffer b em { font: 700 10px/1 var(--f-body, inherit); font-style: normal; text-transform: uppercase; letter-spacing: .08em; color: #1a1630; background: #f2c45a; border-radius: 4px; padding: 2px 5px; vertical-align: middle; }
 .mshop .close { justify-self: end; }
 .helppop { position: fixed; z-index: 30; max-width: min(320px, calc(100vw - 24px)); background: var(--slate); border: 1px solid var(--ember); border-radius: 8px; padding: 10px 12px; font-size: 14px; line-height: 1.45; color: var(--parchment); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
 .hrow { display: flex; align-items: center; gap: 4px; }
@@ -2276,7 +2278,23 @@ function merOffers() {
     { id: 'saco', name: 'Saco de Fragmentos', txt: `+${fmt(15 + 4 * war)} Fragmentos`, mana: Math.max(m * 600, 1000), ok: () => true,
       buy: () => { const v = 15 + 4 * war; S.shards += v; toast(`+${fmt(v)} Fragmentos do mercador.`); } },
     { id: 'reliq', name: 'Caixa Misteriosa', txt: 'Uma relíquia aleatória', shards: 60 + 12 * war, ok: () => true, buy: () => grantRelic(false) },
+    { id: 'ampulheta', name: 'Ampulheta Adiantada', txt: 'Ganhe agora 30 minutos de produção', mana: Math.max(m * 600, 1000), ok: () => true,
+      buy: () => { const v = m * 1800; gain(v); toast(`A ampulheta virou: +${fmt(v)} de mana.`); } },
+    { id: 'pergaminho', name: 'Pergaminho de Invocação', txt: `+1 ${merTopGen() ? merTopGen().name : 'familiar'} pela metade do preço`, mana: merTopGen() ? Math.max(1, costOf(merTopGen(), 1) * 0.5) : 1e300, ok: () => !!merTopGen(),
+      buy: () => { const g = merTopGen(); S.gens[g.id]++; dailyAdd('buy'); renderShop(true); layoutFamiliars(); toast(`O pergaminho invocou: ${g.name}!`); } },
+    { id: 'garrafa', rare: true, name: 'Nuvem Engarrafada', txt: 'Começa uma Chuva de Mana agora', shards: 40 + 8 * war, ok: () => !(RAIN.until > Date.now()), buy: () => startRain() },
+    { id: 'mapa', rare: true, name: 'Mapa do Tesouro', txt: 'Uma relíquia rara, épica ou lendária', shards: 150 + 25 * war, ok: () => true, buy: () => grantRelic(true) },
   ];
+}
+function merTopGen() { for (let i = GENS.length - 1; i >= 0; i--) if (S.gens[GENS[i].id] > 0) return GENS[i]; return null; }
+const MER_NORMAL = ['pocao', 'saco', 'reliq', 'ampulheta', 'pergaminho'], MER_RARE = ['garrafa', 'mapa'];
+function merPick() { // 3 ofertas comuns sorteadas e, às vezes, uma rara
+  const pool = MER_NORMAL.slice(), pick = [];
+  while (pick.length < 3) pick.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  if (MER.forceRare || Math.random() < (has('fregues') ? 0.35 : 0.25)) pick.push(MER_RARE[Math.floor(Math.random() * MER_RARE.length)]);
+  MER.forceRare = false; return pick;
+}
+function merList() { const pick = MER.pick || MER_NORMAL.slice(0, 3); return merOffers().filter(o => pick.includes(o.id));
 }
 function merModel() {
   const g = new THREE.Group(), st = new THREE.Group();
@@ -2299,7 +2317,7 @@ function merModel() {
   outline(g); g.scale.setScalar(1.1); return g;
 }
 function spawnMerchant() {
-  MER.force = false; MER.sold = {}; MER.until = Date.now() + 80000; MER.t = 0;
+  MER.force = false; MER.sold = {}; MER.pick = merPick(); MER.until = Date.now() + 80000; MER.t = 0;
   if (THREEOK) { MER.model = merModel(); MER.model.position.set(5.4, 0, 3.4); MER.model.rotation.y = 0.5; scene.add(MER.model); burst3(new THREE.Vector3(5.4, 1, 3.4), 24, '#f2b45a'); }
   const b = document.createElement('button'); b.type = 'button'; b.className = 'mtag'; b.innerHTML = '<i></i>Mercador'; b.setAttribute('aria-label', 'Mercador Viajante: ver ofertas');
   b.addEventListener('pointerdown', e => e.stopPropagation()); b.addEventListener('click', e => { e.stopPropagation(); openMerShop(); });
@@ -2323,17 +2341,17 @@ function openMerShop() {
 }
 function renderMerShop() { // cria os botões uma vez e depois só atualiza (não recriar: o toque se perderia)
   if (!MER.shop) return; const list = MER.shop.querySelector('.mlist');
-  merOffers().forEach(o => {
+  merList().forEach(o => {
     let b = list.querySelector(`[data-o="${o.id}"]`);
     if (!b) {
       b = document.createElement('button'); b.type = 'button'; b.className = 'moffer'; b.dataset.o = o.id;
-      b.innerHTML = '<b></b><small></small><span></span>'; b.querySelector('b').textContent = o.name;
+      b.innerHTML = '<b></b><small></small><span></span>'; b.querySelector('b').textContent = o.name; if (o.rare) { b.classList.add('rare'); b.querySelector('b').insertAdjacentHTML('beforeend', ' <em>raro</em>'); }
       b.addEventListener('click', () => {
         const of = merOffers().find(x => x.id === o.id);
         if (MER.sold[of.id] || !of.ok()) return;
         if (of.mana) { if (S.mana < of.mana) return; S.mana -= of.mana; } else { if (S.shards < of.shards) return; S.shards -= of.shards; }
         MER.sold[of.id] = true; S.merBought = (S.merBought || 0) + 1; dailyAdd('mer'); of.buy(); SND.play('melhoria'); renderMerShop();
-        if (Object.keys(MER.sold).length >= 3) setTimeout(() => leaveMerchant(), 1200);
+        if (Object.keys(MER.sold).length >= merList().length) setTimeout(() => leaveMerchant(), 1200);
       });
       list.appendChild(b);
     }
@@ -2625,7 +2643,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 window.__t3 = { MODELS, FOE_MODELS, outline, merModel, renderer: () => renderer };
-window.__torre = { cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward };
+window.__torre = { cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick };
 })();
 </script>
 

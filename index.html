@@ -965,6 +965,14 @@ function initScene() {
   for (let i = 0; i < 900; i++) { const th = Math.random() * 6.28, ph = Math.random() * 1.3; const r = 520; pts.push(Math.cos(th) * Math.sin(ph) * r, Math.cos(ph) * r * 0.9 + 10, Math.sin(th) * Math.sin(ph) * r); }
   sg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
   stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: '#e9e1cc', size: 2.2, transparent: true, opacity: 1, fog: false })); scene.add(stars);
+  { // estrela cadente: um único sprite esticado, reaproveitado
+    const c = document.createElement('canvas'); c.width = 256; c.height = 32; const g = c.getContext('2d');
+    const gr = g.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, 'rgba(180,200,255,0)'); gr.addColorStop(0.85, 'rgba(230,235,255,.8)'); gr.addColorStop(1, 'rgba(255,252,235,1)');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(0, 16); g.lineTo(240, 11); g.arc(240, 16, 5, -Math.PI / 2, Math.PI / 2); g.lineTo(0, 16); g.fill();
+    const rg = g.createRadialGradient(242, 16, 0, 242, 16, 16); rg.addColorStop(0, 'rgba(255,255,240,1)'); rg.addColorStop(1, 'rgba(255,255,240,0)'); g.fillStyle = rg; g.fillRect(224, 0, 32, 32);
+    const tx = new THREE.CanvasTexture(c); tx.userData.keep = true;
+    SHOOT.spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); SHOOT.spr.visible = false; scene.add(SHOOT.spr);
+  }
   moonSpr = glowSprite('rgba(240,236,220,1)', 'rgba(200,210,255,.35)', 70); moonSpr.material.fog = false; scene.add(moonSpr);
   sunSpr = glowSprite('rgba(255,250,220,1)', 'rgba(255,200,120,.45)', 100); sunSpr.material.fog = false; scene.add(sunSpr);
   // cristal
@@ -1268,6 +1276,25 @@ function buildMeadow() {
   const fgeo = new THREE.BufferGeometry(); fgeo.setAttribute('position', new THREE.BufferAttribute(fp, 3));
   FLIES.pts = new THREE.Points(fgeo, new THREE.PointsMaterial({ map: spriteTex('rgba(240,255,170,1)', 'rgba(190,255,110,.55)'), color: '#ffffff', size: 1.3, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
   FLIES.pts.frustumCulled = false; FLIES.pts.visible = false; scene.add(FLIES.pts);
+}
+const SHOOT = { spr: null, t: 0, life: 0, next: 3, a: null, b: null, n: 0 };
+const _sv1 = THREEOK ? new THREE.Vector3() : null, _sv2 = THREEOK ? new THREE.Vector3() : null;
+function startShoot() { // nasce na parte de cima da tela, a 100 de distância (na frente das montanhas, acima das árvores)
+  const at = (x, y) => { const v = new THREE.Vector3(x, y, 0.5).unproject(camera).sub(camera.position).normalize(); return camera.position.clone().addScaledVector(v, 100); };
+  const x0 = -0.6 + Math.random() * 0.8, y0 = 0.78 + Math.random() * 0.17, side = Math.random() < 0.5 ? -1 : 1;
+  SHOOT.a = at(x0, y0); SHOOT.b = at(x0 + side * (0.5 + Math.random() * 0.3), y0 - 0.22 - Math.random() * 0.12);
+  SHOOT.t = 0; SHOOT.life = 0.8 + Math.random() * 0.4; SHOOT.n++;
+}
+function updateShoot(dt, n, war) {
+  const P = SHOOT.spr; if (!P) return;
+  if (n < 0.6 || war) { P.visible = false; SHOOT.a = null; return; }
+  if (!SHOOT.a) { SHOOT.next -= dt; if (SHOOT.next > 0) { P.visible = false; return; } startShoot(); }
+  SHOOT.t += dt; const k = SHOOT.t / SHOOT.life;
+  if (k >= 1) { P.visible = false; SHOOT.a = null; SHOOT.next = 4 + Math.random() * 9; return; }
+  const head = _sv1.copy(SHOOT.a).lerp(SHOOT.b, k), tail = _sv2.copy(SHOOT.a).lerp(SHOOT.b, Math.max(0, k - 0.45));
+  const len = head.distanceTo(tail); P.position.copy(head).add(tail).multiplyScalar(0.5); P.scale.set(Math.max(len, 1), 1.6, 1);
+  const h = head.clone().project(camera), tl = tail.clone().project(camera);
+  P.material.rotation = Math.atan2((h.y - tl.y) * H, (h.x - tl.x) * W); P.material.opacity = Math.sin(k * Math.PI) * Math.min(1, (n - 0.6) * 3); P.visible = true;
 }
 function updateFlies(t, n, war) {
   const P = FLIES.pts; if (!P) return; const on = n > 0.08 && !war; P.visible = on; if (!on) return;
@@ -1822,7 +1849,7 @@ function updateWorld(dt, t) {
   tmpC.copy(SKY_DAY).lerp(SKY_NIGHT, n); tmpC.lerp(SKY_DUSK, dusk * 0.45); if (war) tmpC.lerp(SKY_WAR, 0.5);
   scene.background.copy(tmpC);
   stars.material.opacity = Math.max(0, n * 1.2 - 0.2);
-  updateFlies(t, n, war);
+  updateFlies(t, n, war); updateShoot(dt, n, war);
   // sol e lua em arco
   const pDay = CYC.phase === 'day' ? 1 - CYC.left / DAY_LEN : 1;
   const sa = lerp(0.25, 2.9, pDay); const sunPos = new THREE.Vector3(Math.cos(sa) * 330, Math.sin(sa) * 400 * (1 - n) + 60, -330);
@@ -2556,7 +2583,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 window.__t3 = { MODELS, FOE_MODELS, outline, merModel, renderer: () => renderer };
-window.__torre = { cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, dailyAdd, spellCd, wallMax, SPELLS, renderRelics };
+window.__torre = { cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics };
 })();
 </script>
 

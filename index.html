@@ -398,6 +398,7 @@ body.inwar .floorbar { display: none; }
       <button class="btn small" data-dbg="clk">+500 toques</button>
       <button class="btn small" data-dbg="cmt">Chamar cometa</button>
       <button class="btn small" data-dbg="mer">Chamar mercador</button>
+      <button class="btn small" data-dbg="rain">Chamar chuva de mana</button>
       <button class="btn small" data-dbg="reset" id="dbgReset">Resetar progresso</button>
     </div>
   </details>
@@ -458,6 +459,7 @@ U('dragoes','Pacto dos Dragões','Wyrms de Cristal e Fênix Rúnicas produzem ×
 U('cauda','Cauda de Cometa','A Fúria Arcana dos cometas dura 40 segundos em vez de 25.', 2e6, s=>s.cometsCaught>=10, 'Pegue 10 cometas de mana', {kind:'cometlen', icon:'star'});
 U('cauda2','Coração de Cometa','A Fúria Arcana dos cometas vale ×10 em vez de ×7.', 5e10, s=>s.cometsCaught>=40, 'Pegue 40 cometas de mana', {kind:'cometpow', icon:'star'});
 U('fregues','Freguês Fiel','O Mercador Viajante aparece com mais frequência.', 5e7, s=>(s.merBought||0)>=5, 'Compre 5 ofertas do Mercador Viajante', {kind:'merchant', icon:'star'});
+U('ceugen','Céu Generoso','Na Chuva de Mana, toques valem ×8 em vez de ×5.', 3e6, s=>(s.rains||0)>=5, 'Veja 5 Chuvas de Mana', {kind:'rain', icon:'spark'});
 U('concilio','Concílio dos Familiares','Toda a produção ×1,5.', 1e11, s=>GENS.every(g=>s.gens[g.id]>0), 'Tenha pelo menos 1 de cada familiar', {kind:'global', mult:1.5, icon:'star'});
 // por andar
 U('and3','Pedra Fundamental','Toda a produção ×1,25.',            3000,  s=>fi(s)>=2,  'Chegue ao Círculo 3', {kind:'global', mult:1.25, icon:'star'});
@@ -528,7 +530,7 @@ function fresh(keep) {
     runes: k.runes || 0, awakenings: k.awakenings || 0, cometsCaught: k.cometsCaught || 0, buff: null,
     shards: k.shards || 0, wave: 1, bestWave: k.bestWave || 0, kills: k.kills || 0,
     relics: k.relics || {}, arsenal: k.arsenal || {}, pacts: k.pacts || {}, spells: k.spells || {},
-    merBought: k.merBought || 0, lastSave: Date.now(), started: k.started || Date.now()
+    merBought: k.merBought || 0, rains: k.rains || 0, lastSave: Date.now(), started: k.started || Date.now()
   };
 }
 let S = fresh();
@@ -589,7 +591,7 @@ function mpc() {
   let c = 1, reso = 0, mult = 1;
   for (const u of UPGRADES) if (has(u.id)) { if (u.kind === 'click') mult *= u.mult; if (u.kind === 'reso') reso += u.add; }
   if (has('enxame')) c += S.gens.faisca;
-  return c * mult * runeMult() * buffMult() * (1 + relicVal('click')) + mps() * reso;
+  return c * mult * runeMult() * buffMult() * rainMult() * (1 + relicVal('click')) + mps() * reso;
 }
 function costOf(g, n) { const o = S.gens[g.id]; return g.base * Math.pow(GROW, o) * (Math.pow(GROW, n) - 1) / (GROW - 1); }
 function maxAfford(g) { const c0 = g.base * Math.pow(GROW, S.gens[g.id]); return Math.max(0, Math.floor(Math.log(S.mana * (GROW - 1) / c0 + 1) / Math.log(GROW))); }
@@ -2086,6 +2088,35 @@ function catchComet() {
   else { const mu = has('cauda2') ? 10 : 7, sec = has('cauda') ? 40 : 25; S.buff = { mult: mu, until: Date.now() + sec * 1000 }; toast(`Fúria Arcana! Toda a produção ×${mu} por ${sec} segundos.`); }
 }
 
+/* ================= CHUVA DE MANA ================= */
+// de vez em quando, de dia, chove mana: por 20 s cada toque na torre vale ×5 (com Céu Generoso, ×8)
+const RAIN = { until: 0, next: Date.now() + 300000 + Math.random() * 240000, mult: 5, pts: null };
+const rainMult = () => RAIN.until > Date.now() ? RAIN.mult : 1;
+function startRain() {
+  RAIN.mult = has('ceugen') ? 8 : 5; RAIN.until = Date.now() + 20000; S.rains = (S.rains || 0) + 1;
+  if (THREEOK) {
+    if (!RAIN.pts) {
+      const N = 260, P = new Float32Array(N * 3);
+      for (let i = 0; i < N; i++) { const a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * 22; P[i * 3] = Math.sin(a) * r; P[i * 3 + 1] = Math.random() * 30; P[i * 3 + 2] = Math.cos(a) * r; }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3));
+      const mat = new THREE.PointsMaterial({ size: 0.9, map: spriteTex('rgba(210,255,250,1)', 'rgba(127,227,212,.45)'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.9 });
+      RAIN.pts = new THREE.Points(geo, mat); RAIN.pts.frustumCulled = false; geo.userData.keep = mat.userData.keep = true; scene.add(RAIN.pts);
+    }
+    RAIN.pts.visible = true;
+  }
+  toast(`Chuva de Mana! Por 20 segundos cada toque na torre vale ×${RAIN.mult}.`, 4000); SND.play('cometa');
+}
+function updateRain(dt) {
+  const on = RAIN.until > Date.now();
+  if (!on) {
+    if (RAIN.pts && RAIN.pts.visible) RAIN.pts.visible = false;
+    if (Date.now() > RAIN.next) { RAIN.next = Date.now() + 360000 + Math.random() * 300000; if (CYC.phase === 'day' && !H_.active && fi() >= 1) startRain(); }
+    return;
+  }
+  if (H_.active || CYC.phase !== 'day') { RAIN.until = 0; return; }
+  if (RAIN.pts) { const P = RAIN.pts.geometry.attributes.position, a = P.array; for (let i = 1; i < a.length; i += 3) { a[i] -= dt * 14; if (a[i] < 0) a[i] += 30; } P.needsUpdate = true; }
+}
+
 /* ================= MERCADOR VIAJANTE ================= */
 // de dia, depois que as hordas despertam, um mercador visita a entrada da torre por pouco tempo
 const MER = { model: null, tag: null, shop: null, until: 0, next: Date.now() + 120000 + Math.random() * 120000, sold: {}, force: false };
@@ -2258,6 +2289,7 @@ document.querySelectorAll('[data-dbg]').forEach(b => b.addEventListener('click',
   if (k === 'rel') grantRelic(false);
   if (k === 'clk') S.totalClicks += 500;
   if (k === 'cmt') { if (comet) { comet.el.remove(); comet = null; } spawnComet(); }
+  if (k === 'rain') startRain();
   if (k === 'mer') { if (MER.model || MER.tag) leaveMerchant(); MER.next = 0; MER.force = true; }
   if (k === 'reset') {
     if (!dbgArmed) { dbgArmed = true; b.textContent = 'Clique de novo para confirmar'; setTimeout(() => { dbgArmed = false; b.textContent = 'Resetar progresso'; }, 4000); return; }
@@ -2341,7 +2373,7 @@ function renderUI() {
   const a = floorReq(f), b = floorReq(f + 1); $('floorMeter').style.width = (Math.min(1, (S.lifeMana - a) / (b - a)) * 100).toFixed(1) + '%';
   const m = mps(); const left = b - S.lifeMana;
   $('floorNext').textContent = `Próximo círculo em ${fmt(left)} de mana` + (m > 0 ? ` (cerca de ${fmtTime(left / m)})` : '');
-  $('buffline').textContent = buffMult() > 1 ? `${S.buff.name || 'Fúria Arcana'} ×${S.buff.mult} · ${Math.ceil((S.buff.until - Date.now())/1000)}s` : '';
+  $('buffline').textContent = [buffMult() > 1 ? `${S.buff.name || 'Fúria Arcana'} ×${S.buff.mult} · ${Math.ceil((S.buff.until - Date.now())/1000)}s` : '', rainMult() > 1 ? `Chuva de Mana: toques ×${RAIN.mult} · ${Math.ceil((RAIN.until - Date.now())/1000)}s` : ''].filter(Boolean).join('  ·  ');
   const hintTxt = H_.active ? `<span class="war">Horda ${S.wave}!</span> <b>Clique nos inimigos</b> para atacar` : S.totalClicks < 8 ? '<b>Toque na torre</b> para canalizar mana' : '';
   if ($('hintLine').innerHTML !== hintTxt) $('hintLine').innerHTML = hintTxt;
   $('hint').classList.toggle('off', !hintTxt && !$('buffline').textContent);
@@ -2361,7 +2393,7 @@ function frame(now) {
   if (S.buff && S.buff.until <= Date.now()) S.buff = null;
   if (!comet && !H_.active && Date.now() > nextComet) spawnComet();
   if (comet) moveComet(dt);
-  updateMerchant(dt, t);
+  updateMerchant(dt, t); updateRain(dt);
   updateCycle(dt);
   updateHorde(dt, t);
   if (THREEOK) {
@@ -2395,7 +2427,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 window.__t3 = { MODELS, FOE_MODELS, outline, merModel, renderer: () => renderer };
-window.__torre = { cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant };
+window.__torre = { cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc };
 })();
 </script>
 

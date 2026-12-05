@@ -509,6 +509,7 @@ const SPELLS = [
   { id:'raio',  key:'2', name:'Raio Arcano',    txt:'Cai no inimigo mais forte com dano enorme',        base:90,  grow:1.6,  max:10, cd:18, shape:'spark', color:'#b59cff' },
   { id:'gelo',  key:'3', name:'Nevasca',        txt:'Congela todos: 65% mais lentos por 6 s e um pouco de dano', base:150, grow:1.65, max:10, cd:28, shape:'ghost', color:'#5fd0ff' },
   { id:'cura',  key:'4', name:'Selo Restaurador', txt:'Recupera 30% do escudo mágico',                   base:220, grow:1.7,  max:10, cd:40, shape:'gem', color:'#7fe3d4' },
+  { id:'cadeia', key:'5', name:'Corrente Trovejante', txt:'Um trovão salta de inimigo em inimigo, começando pelo mais perto do escudo (5 saltos, +1 a cada 2 níveis)', base:400, grow:1.75, max:10, cd:32, shape:'spark', color:'#f2d35a' },
 ];
 const RARITY = [ { name:'comum', pts:1, color:'#c9c3b0' }, { name:'rara', pts:2, color:'#5fd0ff' }, { name:'épica', pts:4, color:'#b59cff' }, { name:'lendária', pts:8, color:'#f2b45a' } ];
 const ARSENAL = [
@@ -1954,7 +1955,7 @@ function castAt(sp, x, y) { const g = groundAt(x, y); if (!g) return; setAim(nul
 let aimRing = null;
 function castSpell(sp, at) {
   const pow = spellPow(sp), base = towerDps();
-  spellReady[sp.id] = performance.now() + spellCd(sp) * 1000; SND.play('feitico', sp.id);
+  spellReady[sp.id] = performance.now() + spellCd(sp) * 1000; SND.play('feitico', sp.id === 'cadeia' ? 'raio' : sp.id);
   const alive = H_.enemies.filter(e => e.hp > 0);
   if (sp.id === 'fogo') {
     const R = 6; let n = 0;
@@ -1968,6 +1969,16 @@ function castSpell(sp, at) {
   } else if (sp.id === 'gelo') {
     for (const e of alive) { e.slowT = 6; damage(e, base * 1.2 * pow); if (THREEOK) burst3(foePos(e).setY(1), 6, '#bfeaff'); }
     ringFx(new THREE.Vector3(0, 0, 0), FOREST_R + 2, '#5fd0ff'); toast('Nevasca! Os inimigos estão congelando.', 1800);
+  } else if (sp.id === 'cadeia') {
+    if (!alive.length) return;
+    const hops = 5 + Math.floor((spellLvl(sp.id) - 1) / 2), left = alive.slice(); let cur = null, n = 0, dmg = base * 6 * pow;
+    while (left.length && n < hops) {
+      const from = cur ? foePos(cur) : new THREE.Vector3(0, 0, 0); let bi = 0, bd = Infinity;
+      left.forEach((e, i) => { const d = foePos(e).distanceTo(from); if (d < bd) { bd = d; bi = i; } });
+      cur = left.splice(bi, 1)[0]; const p = foePos(cur); damage(cur, dmg); dmg *= 0.9; n++;
+      if (THREEOK) { boltFx(p); burst3(p.clone().setY(1), 10, '#f2d35a'); }
+    }
+    const sc = toScreen(foePos(cur)); floatText(`Corrente Trovejante! ${n} salto${n > 1 ? 's' : ''}`, sc.x, sc.y - 30, '#f2d35a');
   } else if (sp.id === 'cura') {
     const heal = wallMax() * Math.min(0.3 * pow, 0.9); wall = Math.min(wallMax(), wall + heal); shieldHit = 0.6;
     ringFx(new THREE.Vector3(0, 0, 0), SR, '#7fe3d4'); toast(`Selo Restaurador: +${fmt(heal)} de escudo.`, 1800);
@@ -2303,7 +2314,7 @@ const HELP = {
   war: () => hordesOpen()
     ? `Toda noite as criaturas saem da floresta. Você, o arquimago, ataca sozinho pelo cristal; toque nos inimigos para golpes extras. Sem mana durante a horda. Se o escudo cair, levam 10% da sua mana. A horda fica mais forte a cada vitória e a cada Círculo.`
     : `As hordas despertam no Círculo ${HORDE_FLOOR + 1}. Inimigos deixam Fragmentos e Relíquias.`,
-  spells: 'Aprenda com Fragmentos. Na horda, use os botões embaixo da tela ou as teclas 1 a 4. Cada nível deixa o feitiço mais forte e mais rápido.',
+  spells: 'Aprenda com Fragmentos. Na horda, use os botões embaixo da tela ou as teclas 1 a 5. Cada nível deixa o feitiço mais forte e mais rápido.',
   arsenal: 'Melhorias permanentes de defesa, compradas com Fragmentos. Ficam com você depois do Despertar.',
   pacts: 'Deixam os inimigos mais fortes e as recompensas maiores. Só podem ser feitos ou desfeitos de dia. Desfazer não devolve os fragmentos.',
   relics: 'Caem dos inimigos (chefes sempre deixam uma). Repetidas sobem de nível: comum +1, rara +2, épica +4, lendária +8. Ficam com você depois do Despertar.',

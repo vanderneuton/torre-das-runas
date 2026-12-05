@@ -1148,6 +1148,7 @@ function houseMats() {
 function buildHouse(id) {
   const M = houseMats(), g = new THREE.Group(), H = HOMES[id], kind = H.kind;
   g.position.set(H.x, 0, H.z); g.rotation.y = H.a + Math.PI; // porta virada para a torre
+  g.userData.id = id;
   const win = (x, y, z, w = 0.55, h = 0.9) => { const m = new THREE.Mesh(new THREE.ShapeGeometry(archShape(w, h)), MAT.win); m.position.set(x, y, z); return m; };
   if (kind === 0) { // biblioteca: casa comprida com telhado de duas águas
     g.add(mesh(new THREE.BoxGeometry(4.6, 2.8, 3.2), M.wall, 0, 1.4, 0));
@@ -1219,8 +1220,11 @@ function buildHouse(id) {
     const rf = mesh(new THREE.CylinderGeometry(0.01, 3.1, 1.6, 4, 1), M.roof2, 0, 3.2, 0); rf.rotation.y = Math.PI / 4; rf.scale.set(1.15, 1, 0.85); g.add(rf);
     g.add(win(0, 0.05, 1.82, 1.6, 1.8));
   }
-  if (kind === 9 || kind === 10) { // casas com muitas peças: junta por material (menos desenhos por quadro)
+  { // junta as peças de cada casa por material (menos desenhos por quadro). A posição da casa sai antes e volta depois,
+    // senão as peças juntadas levariam a posição duas vezes.
+    const pos = g.position.clone(), rot = g.rotation.y; g.position.set(0, 0, 0); g.rotation.y = 0;
     const kids = [...g.children], mm = mergeByMat(g, true); kids.forEach(k => g.remove(k)); while (mm.children.length) g.add(mm.children[0]);
+    g.position.copy(pos); g.rotation.y = rot;
   }
   g.scale.setScalar(HS);
   return g;
@@ -2664,7 +2668,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 window.__t3 = { MODELS, FOE_MODELS, outline, merModel, renderer: () => renderer };
-window.__torre = { cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal };
+window.__torre = { cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
 })();
 </script>
 

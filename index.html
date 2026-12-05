@@ -453,6 +453,11 @@ U('centelha','Golems Centelhados','Faíscas Errantes e Golems produzem ×2.', 3e
 U('astros','Mapa dos Astros','Corujas Rúnicas e Estrelas Cativas produzem ×2.', 8e11, s=>s.gens.coruja>=50&&s.gens.estrela>=10, 'Tenha 50 Corujas Rúnicas e 10 Estrelas Cativas', {kind:'pair', gens:['coruja','estrela'], mult:2, icon:'owl'});
 U('fornalha','Fornalha Renascida','Salamandras e Fênix Rúnicas produzem ×2.', 2e14, s=>s.gens.sala>=50&&s.gens.fenix>=10, 'Tenha 50 Salamandras e 10 Fênix Rúnicas', {kind:'pair', gens:['sala','fenix'], mult:2, icon:'flame'});
 U('ventos','Ventos Altos','Corujas Rúnicas e Grifos produzem ×2.', 8e14, s=>s.gens.coruja>=100&&s.gens.grifo>=10, 'Tenha 100 Corujas Rúnicas e 10 Grifos', {kind:'pair', gens:['coruja','grifo'], mult:2, icon:'owl'});
+U('estudos','Estudos Noturnos','Aprendizes de Vela e Bibliotecários Fantasma produzem ×2.', 5e12, s=>s.gens.vela>=200&&s.gens.fantasma>=50, 'Tenha 200 Aprendizes de Vela e 50 Fantasmas', {kind:'pair', gens:['vela','fantasma'], mult:2, icon:'ghost'});
+U('dragoes','Pacto dos Dragões','Wyrms de Cristal e Fênix Rúnicas produzem ×2.', 3e15, s=>s.gens.wyrm>=50&&s.gens.fenix>=25, 'Tenha 50 Wyrms e 25 Fênix Rúnicas', {kind:'pair', gens:['wyrm','fenix'], mult:2, icon:'gem'});
+U('cauda','Cauda de Cometa','A Fúria Arcana dos cometas dura 40 segundos em vez de 25.', 2e6, s=>s.cometsCaught>=10, 'Pegue 10 cometas de mana', {kind:'cometlen', icon:'star'});
+U('cauda2','Coração de Cometa','A Fúria Arcana dos cometas vale ×10 em vez de ×7.', 5e10, s=>s.cometsCaught>=40, 'Pegue 40 cometas de mana', {kind:'cometpow', icon:'star'});
+U('fregues','Freguês Fiel','O Mercador Viajante aparece com mais frequência.', 5e7, s=>(s.merBought||0)>=5, 'Compre 5 ofertas do Mercador Viajante', {kind:'merchant', icon:'star'});
 U('concilio','Concílio dos Familiares','Toda a produção ×1,5.', 1e11, s=>GENS.every(g=>s.gens[g.id]>0), 'Tenha pelo menos 1 de cada familiar', {kind:'global', mult:1.5, icon:'star'});
 // por andar
 U('and3','Pedra Fundamental','Toda a produção ×1,25.',            3000,  s=>fi(s)>=2,  'Chegue ao Círculo 3', {kind:'global', mult:1.25, icon:'star'});
@@ -523,7 +528,7 @@ function fresh(keep) {
     runes: k.runes || 0, awakenings: k.awakenings || 0, cometsCaught: k.cometsCaught || 0, buff: null,
     shards: k.shards || 0, wave: 1, bestWave: k.bestWave || 0, kills: k.kills || 0,
     relics: k.relics || {}, arsenal: k.arsenal || {}, pacts: k.pacts || {}, spells: k.spells || {},
-    lastSave: Date.now(), started: k.started || Date.now()
+    merBought: k.merBought || 0, lastSave: Date.now(), started: k.started || Date.now()
   };
 }
 let S = fresh();
@@ -563,12 +568,20 @@ const floorMult = () => 1 + 0.1 * fi();
 const runeMult = () => 1 + 0.05 * S.runes;
 const buffMult = () => (S.buff && S.buff.until > Date.now()) ? S.buff.mult : 1;
 const has = id => !!S.upgrades[id];
-function globalMult() { let m = 1; for (const u of UPGRADES) if (u.kind === 'global' && has(u.id)) m *= u.mult; return m; }
-function genMult(id) {
-  let m = 1;
-  for (const u of UPGRADES) if (has(u.id)) { if ((u.kind === 'gen' || u.kind === 'look') && u.gen === id) m *= u.mult; if (u.kind === 'pair' && u.gens.includes(id)) m *= u.mult; }
-  return m;
+// multiplicadores das melhorias guardados em cache: só recalcula quando muda o save (S) ou a quantidade de melhorias compradas
+const _mc = { S: null, n: -1, g: 1, gen: {} };
+function multCache() {
+  const n = Object.keys(S.upgrades).length; if (_mc.S === S && _mc.n === n) return _mc;
+  _mc.S = S; _mc.n = n; _mc.g = 1; _mc.gen = {}; GENS.forEach(g => _mc.gen[g.id] = 1);
+  for (const u of UPGRADES) if (has(u.id)) {
+    if (u.kind === 'global') _mc.g *= u.mult;
+    if ((u.kind === 'gen' || u.kind === 'look') && _mc.gen[u.gen] !== undefined) _mc.gen[u.gen] *= u.mult;
+    if (u.kind === 'pair') u.gens.forEach(id => { if (_mc.gen[id] !== undefined) _mc.gen[id] *= u.mult; });
+  }
+  return _mc;
 }
+function globalMult() { return multCache().g; }
+function genMult(id) { const v = multCache().gen[id]; return v === undefined ? 1 : v; }
 const manaMult = () => floorMult() * runeMult() * buffMult() * globalMult() * (1 + relicVal('mana')) * (1 + armVal('altar'));
 function genRate(g) { return g.rate * genMult(g.id) * manaMult(); }
 function mps() { let t = 0; for (const g of GENS) t += (S.gens[g.id] || 0) * genRate(g); return t; }
@@ -2070,7 +2083,7 @@ function moveComet(dt) {
 function catchComet() {
   if (!comet) return; const { x, y } = comet; comet.el.remove(); comet = null; S.cometsCaught++; scheduleComet(); SND.play('cometa');
   if (Math.random() < 0.5) { const v = Math.max(mps() * 90, mpc() * 40, 25); gain(v); floatText('+' + fmt(v), x, y, '#f2b45a'); toast(`Cometa capturado! +${fmt(v)} mana.`); }
-  else { S.buff = { mult: 7, until: Date.now() + 25000 }; toast('Fúria Arcana! Toda a produção ×7 por 25 segundos.'); }
+  else { const mu = has('cauda2') ? 10 : 7, sec = has('cauda') ? 40 : 25; S.buff = { mult: mu, until: Date.now() + sec * 1000 }; toast(`Fúria Arcana! Toda a produção ×${mu} por ${sec} segundos.`); }
 }
 
 /* ================= MERCADOR VIAJANTE ================= */
@@ -2118,7 +2131,7 @@ function spawnMerchant() {
 function leaveMerchant(silent) {
   if (MER.model) { scene.remove(MER.model); disposeTree(MER.model); MER.model = null; }
   if (MER.tag) { MER.tag.remove(); MER.tag = null; } closeMerShop();
-  MER.next = Date.now() + 240000 + Math.random() * 180000;
+  MER.next = Date.now() + (240000 + Math.random() * 180000) * (has('fregues') ? 0.6 : 1);
   if (!silent) toast('O Mercador Viajante seguiu viagem.');
 }
 function closeMerShop() { if (MER.shop) { MER.shop.remove(); MER.shop = null; } }
@@ -2141,7 +2154,7 @@ function renderMerShop() { // cria os botões uma vez e depois só atualiza (nã
         const of = merOffers().find(x => x.id === o.id);
         if (MER.sold[of.id] || !of.ok()) return;
         if (of.mana) { if (S.mana < of.mana) return; S.mana -= of.mana; } else { if (S.shards < of.shards) return; S.shards -= of.shards; }
-        MER.sold[of.id] = true; of.buy(); SND.play('melhoria'); renderMerShop();
+        MER.sold[of.id] = true; S.merBought = (S.merBought || 0) + 1; of.buy(); SND.play('melhoria'); renderMerShop();
         if (Object.keys(MER.sold).length >= 3) setTimeout(() => leaveMerchant(), 1200);
       });
       list.appendChild(b);

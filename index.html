@@ -511,6 +511,7 @@ const FOES = [
   { id:'esqueleto',name:'Esqueleto da Névoa',  hp:2.6, speed:0.75, color:'#d9d2bf', size:11 },
   { id:'chefe',    name:'Cavaleiro Sem Rosto', hp:14,  speed:0.55, color:'#ff4f6d', size:18, boss:true },
   { id:'morcego',  name:'Morcego Vampiro',     hp:0.8, speed:2.0,  color:'#c27aff', size:9, fly:true }, // da horda 9 em diante; voa, rápido e frágil
+  { id:'xama',     name:'Xamã da Névoa',       hp:1.8, speed:0.8,  color:'#5fe0a0', size:11, heal:true }, // da horda 14 em diante; cura os vizinhos
 ];
 const PACTS = [
   { id:'carne',    name:'Pacto da Carne',    txt:'Inimigos com +40% de vida · +35% de fragmentos', base:15, grow:1.6, max:20, shape:'ghost', color:'#b59cff' },
@@ -1828,6 +1829,18 @@ const FOE_MODELS = {
     g.userData.walk = (t) => { const f = Math.sin(t * 16) * 0.8; wings[0].rotation.z = f; wings[1].rotation.z = -f; };
     return g;
   },
+  xama() { // xamã encapuzado, cajado com orbe verde
+    const g = new THREE.Group(), robe = std('#2f5a4a'), robe2 = std('#244638'), bone = std('#e4ddc8'), orbM = std('#4fe09a', { emissive: '#1f7a50', emissiveIntensity: 0.35 });
+    g.add(mesh(new THREE.ConeGeometry(0.42, 1.2, 9), robe, 0, 0.6, 0));
+    g.add(mesh(new THREE.SphereGeometry(0.26, 9, 7), robe2, 0, 1.25, 0));
+    { const h = mesh(new THREE.ConeGeometry(0.3, 0.55, 9), robe2, 0, 1.55, -0.05); h.rotation.x = -0.3; g.add(h); }
+    g.add(mesh(new THREE.SphereGeometry(0.16, 8, 6), bone, 0, 1.22, 0.14)); // máscara de osso
+    for (const s of [-1, 1]) g.add(mesh(new THREE.SphereGeometry(0.04, 6, 4), orbM, s * 0.06, 1.25, 0.29));
+    g.add(mesh(new THREE.CylinderGeometry(0.035, 0.04, 1.6, 5), std('#6b4a2a'), 0.42, 0.85, 0.15));
+    const orb = mesh(new THREE.IcosahedronGeometry(0.14, 0), orbM, 0.42, 1.72, 0.15); g.add(orb);
+    g.userData.walk = (t) => { orb.position.y = 1.72 + Math.sin(t * 4) * 0.05; orb.rotation.y = t * 2; };
+    return g;
+  },
   chefe() {
     const g = new THREE.Group(); const armor = std('#2a2838', { metalness: 0.6, roughness: 0.4 }), trim = std('#8a2f45', { metalness: 0.4 });
     g.add(mesh(new THREE.CylinderGeometry(0.55, 0.7, 1.3, 8), armor, 0, 1.25, 0));
@@ -1945,10 +1958,11 @@ const H_ = { active: false, enemies: [], toSpawn: [], spawnT: 0, killed: 0, tota
 function startHorde() {
   if (H_.active || !hordesOpen()) return;
   const n = S.wave; const cnt = waveCount(n) + 2 * pactLvl('multidao'); const q = [];
-  const pool = n < 3 ? [0] : n < 6 ? [0, 1] : n < 9 ? [0, 1, 2] : [0, 1, 2, 4, 4];
+  const pool = n < 3 ? [0] : n < 6 ? [0, 1] : n < 9 ? [0, 1, 2] : n < 14 ? [0, 1, 2, 4, 4] : [0, 1, 2, 4, 4, 5];
   for (let i = 0; i < cnt; i++) q.push(FOES[pool[Math.floor(Math.random() * pool.length)]]);
   if (n % 5 === 0) q.push(FOES[3]);
   Object.assign(H_, { active: true, enemies: [], toSpawn: q, spawnT: 0, killed: 0, total: q.length, bolts: [] });
+  if (S.bestWave < 14 && q.some(f => f.heal)) setTimeout(() => toast('Cuidado: os Xamãs da Névoa (verdes) curam os inimigos por perto. Derrote-os primeiro!', 5000), 5000);
   wall = wallMax(); SND.play('hordaChega'); SND.mood('horda');
   toast(`A noite caiu. A horda ${n} (nível ${hordeLvl()}) sai da floresta! A mana para de fluir até o amanhecer.`, 4500);
 }
@@ -1970,6 +1984,12 @@ function foeMark(f) {
 }
 const _fp = THREEOK ? new THREE.Vector3() : null, _camA = THREEOK ? new THREE.Vector3() : null, _camB = THREEOK ? new THREE.Vector3() : null, _lookA = THREEOK ? new THREE.Vector3() : null, _lookB = THREEOK ? new THREE.Vector3() : null;
 function foePos(e) { const stop = SR + 0.7; const r = stop + e.d * (FOREST_R + 1 - stop); return new THREE.Vector3(Math.sin(e.ang) * r, 0, Math.cos(e.ang) * r); }
+function xamaHeal(x) { // cura 8% da vida máxima dos inimigos por perto (inclusive ele mesmo)
+  const p = foePos(x); let n = 0;
+  for (const o of H_.enemies) if (o.hp > 0 && o.hp < o.max && foePos(o).distanceTo(p) < 7) { o.hp = Math.min(o.max, o.hp + o.max * 0.08); n++; }
+  if (n && THREEOK) { ringFx(p, 7, '#5fe0a0'); burst3(p.clone().setY(1.5), 8, '#7fffc0'); }
+  return n;
+}
 function removeFoe(e) { if (e.m) { foeLayer.remove(e.m); disposeTree(e.m); } if (e.el) { e.el.remove(); e.el = null; } }
 function damage(e, amt) { if (e.hp <= 0) return; e.hp -= amt; e.hit = 0.12; if (e.hp <= 0) killFoe(e); }
 function killFoe(e) {
@@ -2012,6 +2032,7 @@ function updateHorde(dt, t) {
     if (e.slowT > 0) e.slowT -= dt;
     if (e.d > 0) e.d = Math.max(0, e.d - dt * (1 / 30) * e.f.speed * sm * (e.slowT > 0 ? 0.35 : 1));
     e.bob += dt * 8; e.hit = Math.max(0, e.hit - dt);
+    if (e.f.heal && e.hp > 0) { e.healT = (e.healT === undefined ? 2 : e.healT) - dt; if (e.healT <= 0) { e.healT = 3; xamaHeal(e); } }
     if (e.d <= 0) { // atacando a muralha
       e.atkT -= dt; if (e.atkT <= 0) { e.atkT = 1; const dmg = foeAtk(e.f); wall -= dmg; shieldHit = 1; SND.play('escudo'); if (THREEOK) { const sc = toScreen(foePos(e).add(new THREE.Vector3(0, 1.6, 0))); floatText(`-${fmt(dmg)}`, sc.x, sc.y, '#ff8f87'); } }
     }
@@ -2643,7 +2664,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 window.__t3 = { MODELS, FOE_MODELS, outline, merModel, renderer: () => renderer };
-window.__torre = { cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick };
+window.__torre = { cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal };
 })();
 </script>
 

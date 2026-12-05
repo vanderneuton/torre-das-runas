@@ -439,6 +439,7 @@ const GENS = [
   { id:'grifo',   name:'Grifo das Alturas',     desc:'Meio águia, meio leão; patrulha os céus e traz mana das nuvens.', base:9e10, rate:1.4e6, atk:1.2e5, color:'#e2b46a', shape:'owl' },
   { id:'ent',     name:'Ent Ancião',            desc:'Uma árvore velha como a torre; suas raízes bebem a mana do chão.', base:1.45e12, rate:7.8e6, atk:6.5e5, color:'#6fbf5a', shape:'golem' },
   { id:'tita',    name:'Titã de Runas',         desc:'Um gigante de pedra acordado por runas antigas; cada passo faz a mana brotar.', base:2.3e13, rate:4.4e7, atk:3.6e6, color:'#9fb6ff', shape:'golem' },
+  { id:'kraken',  name:'Kraken do Poço',        desc:'Um polvo arcano que nada no ar como se fosse água e puxa mana das profundezas.', base:3.7e14, rate:2.5e8, atk:2e7, color:'#ff7ab0', shape:'ghost' },
 ];
 const G = Object.fromEntries(GENS.map(g => [g.id, g]));
 const FLOORS = ['Fundação','Sala das Velas','Biblioteca Esquecida','Viveiro das Corujas','Forja Rúnica','Galeria dos Ecos','Jardim Suspenso','Observatório','Câmara dos Cristais','Ninho do Wyrm','Sala do Tempo','Coroa Estelar'];
@@ -475,6 +476,7 @@ U('gigantes','Passos de Gigante','Ents Anciões e Titãs de Runas produzem ×2.'
 U('forjarunas','Forja de Runas','Salamandras e Titãs de Runas produzem ×2.', 1e18, s=>s.gens.sala>=200&&s.gens.tita>=10, 'Tenha 200 Salamandras e 10 Titãs de Runas', {kind:'pair', gens:['sala','tita'], mult:2, icon:'flame'});
 U('tempestade','Tempestade Viva','A Corrente Trovejante salta em mais 3 inimigos.', 2e9, s=>(s.spells&&s.spells.cadeia||0)>=5, 'Deixe a Corrente Trovejante no nível 5', {kind:'chain', icon:'spark', color:'#f2d35a'});
 U('diario','Diário do Arquimago','As Tarefas do dia rendem o triplo de mana.', 2e8, s=>(s.dailySets||0)>=5, 'Complete todas as tarefas do dia 5 vezes', {kind:'dailyx', icon:'star'});
+U('mares','Marés Arcanas','Wyrms de Cristal e Krakens produzem ×2.', 3e18, s=>s.gens.wyrm>=200&&s.gens.kraken>=10, 'Tenha 200 Wyrms de Cristal e 10 Krakens', {kind:'pair', gens:['wyrm','kraken'], mult:2, icon:'ghost'});
 U('ventos','Ventos Altos','Corujas Rúnicas e Grifos produzem ×2.', 8e14, s=>s.gens.coruja>=100&&s.gens.grifo>=10, 'Tenha 100 Corujas Rúnicas e 10 Grifos', {kind:'pair', gens:['coruja','grifo'], mult:2, icon:'owl'});
 U('estudos','Estudos Noturnos','Aprendizes de Vela e Bibliotecários Fantasma produzem ×2.', 5e12, s=>s.gens.vela>=200&&s.gens.fantasma>=50, 'Tenha 200 Aprendizes de Vela e 50 Fantasmas', {kind:'pair', gens:['vela','fantasma'], mult:2, icon:'ghost'});
 U('dragoes','Pacto dos Dragões','Wyrms de Cristal e Fênix Rúnicas produzem ×2.', 3e15, s=>s.gens.wyrm>=50&&s.gens.fenix>=25, 'Tenha 50 Wyrms e 25 Fênix Rúnicas', {kind:'pair', gens:['wyrm','fenix'], mult:2, icon:'gem'});
@@ -500,7 +502,7 @@ U('sangue','Runa de Batalha','A torre causa o dobro de dano nas hordas.', 5e4, s
 U('sangue2','Runa de Guerra','A torre causa o triplo de dano nas hordas.', 5e8, s=>s.bestWave>=15, 'Vença a horda 15', {kind:'dmg', mult:3, icon:'flame'});
 // níveis de cada familiar
 const TIERS = [ {n:10, mult:2, costX:12, label:'Treino'}, {n:25, mult:2, costX:150, label:'Maestria'}, {n:50, mult:3, costX:6000, label:'Lenda'}, {n:100, mult:4, costX:4e5, label:'Mito'}, {n:150, mult:5, costX:5e7, label:'Divindade'}, {n:200, mult:6, costX:8e9, label:'Eternidade'}, {n:300, mult:8, costX:6e16, label:'Ascensão'}, {n:400, mult:10, costX:4e23, label:'Primordial'} ];
-const LOOKS = { faisca:'Coroa de Fogo-Fátuo', vela:'Manto do Arquimago', coruja:'Elmo de Penas Rúnicas', golem:'Geodo Vivo', sala:'Chama Azul', fantasma:'Lanterna Espectral', wyrm:'Asas de Aurora', estrela:'Coroa Solar', fenix:'Chama Renascida', grifo:'Armadura Celeste', ent:'Copa de Cerejeira', tita:'Runas Douradas' };
+const LOOKS = { faisca:'Coroa de Fogo-Fátuo', vela:'Manto do Arquimago', coruja:'Elmo de Penas Rúnicas', golem:'Geodo Vivo', sala:'Chama Azul', fantasma:'Lanterna Espectral', wyrm:'Asas de Aurora', estrela:'Coroa Solar', fenix:'Chama Renascida', grifo:'Armadura Celeste', ent:'Copa de Cerejeira', tita:'Runas Douradas', kraken:'Abismo Estelar' };
 GENS.forEach(g => U(`look_${g.id}`, LOOKS[g.id], `${g.name} ganha uma nova aparência e produz ×1,5.`, g.base * 300, s => s.gens[g.id] >= 15, `Tenha 15 ${g.name}`, { kind:'look', gen:g.id, mult:1.5, icon:g.shape, color:'#f2b45a' }));
 GENS.forEach(g => TIERS.forEach((t, ti) => U(`${g.id}_${ti}`, `${g.name}: ${t.label}`, `${g.name} produz ×${t.mult}.`, g.base * t.costX, s => s.gens[g.id] >= t.n, `Tenha ${t.n} ${g.name}`, { kind:'gen', gen:g.id, mult:t.mult, icon:g.shape, color:g.color })));
 
@@ -1095,6 +1097,7 @@ const HOMES = {
   grifo:    { kind: 8, name: 'Rochedo do Grifo' },
   ent:      { kind: 9, name: 'Bosque Ancestral' },
   tita:     { kind: 10, name: 'Círculo de Menires' },
+  kraken:   { kind: 11, name: 'Poço do Kraken' },
 };
 const HOME_R = 16, HS = 1.5; // HS: escala das casas (na medida do mago)
 // as casas ficam em volta da torre, deixando livre a frente da entrada (+z)
@@ -1215,6 +1218,12 @@ function buildHouse(id) {
     const lin = mesh(new THREE.BoxGeometry(2.4, 0.45, 0.7), rk, 0, 3.3, -2.5); g.add(lin); // dólmen ao fundo
     g.add(mesh(new THREE.CylinderGeometry(0.9, 1.1, 0.7, 8), rk2, 0, 0.35, 0));
     g.add(mesh(new THREE.OctahedronGeometry(0.4, 0), M.rune, 0, 1.2, 0));
+  } else if (kind === 11) { // poço do kraken: lago redondo com borda de pedras e tentáculos saindo da água
+    const water = std('#2f7fc0', { emissive: '#0c2c4a', emissiveIntensity: 0.3 }), rk = std('#6b6f86'), tent = std('#e0609a');
+    const wt = mesh(new THREE.CylinderGeometry(2.6, 2.6, 0.2, 20), water, 0, 0.12, 0); g.add(wt);
+    for (let k = 0; k < 12; k++) { const b = k / 12 * Math.PI * 2; const r = mesh(new THREE.DodecahedronGeometry(0.5, 0), rk, Math.sin(b) * 2.85, 0.25, Math.cos(b) * 2.85); r.scale.y = 0.6; g.add(r); }
+    for (const [x, z, h, rz] of [[-1, -0.6, 1.8, 0.35], [0.9, -0.2, 1.4, -0.4], [0.1, 0.9, 1.1, 0.2]]) { const t = mesh(new THREE.ConeGeometry(0.22, h, 7), tent, x, h / 2, z); t.rotation.z = rz; g.add(t); }
+    g.add(mesh(new THREE.OctahedronGeometry(0.35, 0), M.rune, 0, 0.6, 0));
   } else { // celeiro de mana: largo, telhado verde
     g.add(mesh(new THREE.BoxGeometry(5, 2.4, 3.6), M.wood, 0, 1.2, 0));
     const rf = mesh(new THREE.CylinderGeometry(0.01, 3.1, 1.6, 4, 1), M.roof2, 0, 3.2, 0); rf.rotation.y = Math.PI / 4; rf.scale.set(1.15, 1, 0.85); g.add(rf);
@@ -1708,6 +1717,23 @@ MODELS.tita = function (fancy) {
   g.scale.setScalar(1.2);
   return g;
 };
+MODELS.kraken = function (fancy) {
+  const g = new THREE.Group(), st = new THREE.Group();
+  const skin = std(fancy ? '#5a3ad0' : '#d94a88'), skin2 = std(fancy ? '#4428a8' : '#b8306c'), dot = std(fancy ? '#ffe9a8' : '#ffd0e4');
+  const head = mesh(new THREE.SphereGeometry(0.55, 12, 10), skin, 0, 0.75, 0); head.scale.set(1, 1.2, 1); st.add(head);
+  for (const s of [-1, 1]) {
+    st.add(mesh(new THREE.SphereGeometry(0.14, 8, 6), std('#ffffff'), s * 0.22, 0.65, 0.45));
+    st.add(mesh(new THREE.SphereGeometry(0.07, 6, 5), std('#1a1630'), s * 0.22, 0.65, 0.57));
+  }
+  for (const [x, y, z] of [[0.25, 1.15, 0.3], [-0.3, 1.05, 0.35], [0.05, 1.3, 0.15]]) st.add(mesh(new THREE.SphereGeometry(0.06, 6, 4), dot, x, y, z));
+  if (fancy) for (let k = 0; k < 6; k++) { const b = k / 6 * Math.PI * 2; st.add(mesh(new THREE.OctahedronGeometry(0.06, 0), std('#fff7c0', { emissive: '#a08020', emissiveIntensity: 0.5 }), Math.sin(b) * 0.62, 0.95 + (k % 2) * 0.25, Math.cos(b) * 0.62)); }
+  const mm = mergeByMat(st, true); while (mm.children.length) g.add(mm.children[0]);
+  const tents = [], tg = new THREE.ConeGeometry(0.11, 0.85, 6); for (let k = 0; k < 6; k++) { const b = k / 6 * Math.PI * 2; const pv = new THREE.Group(); pv.position.set(Math.sin(b) * 0.32, 0.25, Math.cos(b) * 0.32); pv.rotation.y = b;
+    const t = mesh(tg, skin2, 0, -0.38, 0); t.rotation.x = Math.PI; pv.add(t); g.add(pv); tents.push(pv); }
+  g.userData.anim = (t, k) => tents.forEach((pv, i) => { pv.rotation.x = 0.35 + Math.sin(t * 3 + i + k) * 0.35; });
+  g.scale.setScalar(1.1);
+  return g;
+};
 const SHOW_MAX = 6;
 function layoutFamiliars() {
   if (!THREEOK) return;
@@ -1746,6 +1772,7 @@ function animateFamiliars(t) {
         case 'grifo':   a = -t * 0.35 + base; r = 4.2 + (j % 2) * 1.2; y = 10.5 + Math.sin(t * 0.9 + k) * 0.7; break;
         case 'ent':     a = t * 0.08 + base; r = 5.4; y = 0; break;
         case 'tita':    a = -t * 0.06 + base; r = 5.6; y = 0; break;
+        case 'kraken':  a = t * 0.25 + base; r = 4.2 + (j % 2) * 0.8; y = 2.4 + Math.sin(t * 1.3 + k) * 0.5; break;
       }
       if (face) {
         const Hm = HOMES[g.id], ox = Hm ? Hm.x : 0, oz = Hm ? Hm.z : 0;

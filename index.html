@@ -436,6 +436,7 @@ const GENS = [
   { id:'fenix',   name:'Fênix Rúnica',          desc:'Renasce das cinzas a cada amanhecer, mais brilhante.', base:5.5e9, rate:250000, atk:22000, color:'#ff6b3d', shape:'flame' },
   { id:'grifo',   name:'Grifo das Alturas',     desc:'Meio águia, meio leão; patrulha os céus e traz mana das nuvens.', base:9e10, rate:1.4e6, atk:1.2e5, color:'#e2b46a', shape:'owl' },
   { id:'ent',     name:'Ent Ancião',            desc:'Uma árvore velha como a torre; suas raízes bebem a mana do chão.', base:1.45e12, rate:7.8e6, atk:6.5e5, color:'#6fbf5a', shape:'golem' },
+  { id:'tita',    name:'Titã de Runas',         desc:'Um gigante de pedra acordado por runas antigas; cada passo faz a mana brotar.', base:2.3e13, rate:4.4e7, atk:3.6e6, color:'#9fb6ff', shape:'golem' },
 ];
 const G = Object.fromEntries(GENS.map(g => [g.id, g]));
 const FLOORS = ['Fundação','Sala das Velas','Biblioteca Esquecida','Viveiro das Corujas','Forja Rúnica','Galeria dos Ecos','Jardim Suspenso','Observatório','Câmara dos Cristais','Ninho do Wyrm','Sala do Tempo','Coroa Estelar'];
@@ -466,6 +467,7 @@ U('fornalha','Fornalha Renascida','Salamandras e Fênix Rúnicas produzem ×2.',
 U('raizes','Raízes Profundas','Golens de Ardósia e Ents Anciões produzem ×2.', 1.3e16, s=>s.gens.golem>=150&&s.gens.ent>=10, 'Tenha 150 Golens de Ardósia e 10 Ents Anciões', {kind:'pair', gens:['golem','ent'], mult:2, icon:'golem'});
 U('astral','Coroa Astral','Estrelas Cativas e Grifos produzem ×2.', 3e16, s=>s.gens.estrela>=100&&s.gens.grifo>=25, 'Tenha 100 Estrelas Cativas e 25 Grifos', {kind:'pair', gens:['estrela','grifo'], mult:2, icon:'star'});
 U('ninhos','Ninhos nas Nuvens','Fênix Rúnicas e Grifos produzem ×2.', 2e15, s=>s.gens.fenix>=75&&s.gens.grifo>=25, 'Tenha 75 Fênix Rúnicas e 25 Grifos', {kind:'pair', gens:['fenix','grifo'], mult:2, icon:'flame'});
+U('runasvivas','Runas Vivas','Corujas Rúnicas e Titãs de Runas produzem ×2.', 2e17, s=>s.gens.coruja>=150&&s.gens.tita>=10, 'Tenha 150 Corujas Rúnicas e 10 Titãs de Runas', {kind:'pair', gens:['coruja','tita'], mult:2, icon:'golem'});
 U('ventos','Ventos Altos','Corujas Rúnicas e Grifos produzem ×2.', 8e14, s=>s.gens.coruja>=100&&s.gens.grifo>=10, 'Tenha 100 Corujas Rúnicas e 10 Grifos', {kind:'pair', gens:['coruja','grifo'], mult:2, icon:'owl'});
 U('estudos','Estudos Noturnos','Aprendizes de Vela e Bibliotecários Fantasma produzem ×2.', 5e12, s=>s.gens.vela>=200&&s.gens.fantasma>=50, 'Tenha 200 Aprendizes de Vela e 50 Fantasmas', {kind:'pair', gens:['vela','fantasma'], mult:2, icon:'ghost'});
 U('dragoes','Pacto dos Dragões','Wyrms de Cristal e Fênix Rúnicas produzem ×2.', 3e15, s=>s.gens.wyrm>=50&&s.gens.fenix>=25, 'Tenha 50 Wyrms e 25 Fênix Rúnicas', {kind:'pair', gens:['wyrm','fenix'], mult:2, icon:'gem'});
@@ -491,7 +493,7 @@ U('sangue','Runa de Batalha','A torre causa o dobro de dano nas hordas.', 5e4, s
 U('sangue2','Runa de Guerra','A torre causa o triplo de dano nas hordas.', 5e8, s=>s.bestWave>=15, 'Vença a horda 15', {kind:'dmg', mult:3, icon:'flame'});
 // níveis de cada familiar
 const TIERS = [ {n:10, mult:2, costX:12, label:'Treino'}, {n:25, mult:2, costX:150, label:'Maestria'}, {n:50, mult:3, costX:6000, label:'Lenda'}, {n:100, mult:4, costX:4e5, label:'Mito'}, {n:150, mult:5, costX:5e7, label:'Divindade'}, {n:200, mult:6, costX:8e9, label:'Eternidade'}, {n:300, mult:8, costX:6e16, label:'Ascensão'}, {n:400, mult:10, costX:4e23, label:'Primordial'} ];
-const LOOKS = { faisca:'Coroa de Fogo-Fátuo', vela:'Manto do Arquimago', coruja:'Elmo de Penas Rúnicas', golem:'Geodo Vivo', sala:'Chama Azul', fantasma:'Lanterna Espectral', wyrm:'Asas de Aurora', estrela:'Coroa Solar', fenix:'Chama Renascida', grifo:'Armadura Celeste', ent:'Copa de Cerejeira' };
+const LOOKS = { faisca:'Coroa de Fogo-Fátuo', vela:'Manto do Arquimago', coruja:'Elmo de Penas Rúnicas', golem:'Geodo Vivo', sala:'Chama Azul', fantasma:'Lanterna Espectral', wyrm:'Asas de Aurora', estrela:'Coroa Solar', fenix:'Chama Renascida', grifo:'Armadura Celeste', ent:'Copa de Cerejeira', tita:'Runas Douradas' };
 GENS.forEach(g => U(`look_${g.id}`, LOOKS[g.id], `${g.name} ganha uma nova aparência e produz ×1,5.`, g.base * 300, s => s.gens[g.id] >= 15, `Tenha 15 ${g.name}`, { kind:'look', gen:g.id, mult:1.5, icon:g.shape, color:'#f2b45a' }));
 GENS.forEach(g => TIERS.forEach((t, ti) => U(`${g.id}_${ti}`, `${g.name}: ${t.label}`, `${g.name} produz ×${t.mult}.`, g.base * t.costX, s => s.gens[g.id] >= t.n, `Tenha ${t.n} ${g.name}`, { kind:'gen', gen:g.id, mult:t.mult, icon:g.shape, color:g.color })));
 
@@ -1083,9 +1085,11 @@ const HOMES = {
   fenix:    { kind: 5, name: 'Ninho de Brasas' },
   grifo:    { kind: 8, name: 'Rochedo do Grifo' },
   ent:      { kind: 9, name: 'Bosque Ancestral' },
+  tita:     { kind: 10, name: 'Círculo de Menires' },
 };
 const HOME_R = 16, HS = 1.5; // HS: escala das casas (na medida do mago)
-Object.keys(HOMES).forEach((id, i, all) => { const a = 0.35 + i / all.length * Math.PI * 2; HOMES[id].a = a; HOMES[id].x = Math.sin(a) * HOME_R; HOMES[id].z = Math.cos(a) * HOME_R; });
+// as casas ficam em volta da torre, deixando livre a frente da entrada (+z)
+Object.keys(HOMES).forEach((id, i, all) => { const a = 0.5 + i / (all.length - 1) * (Math.PI * 2 - 1.0); HOMES[id].a = a; HOMES[id].x = Math.sin(a) * HOME_R; HOMES[id].z = Math.cos(a) * HOME_R; });
 let houseG = null, houseKey = '';
 function layoutHouses(announce) {
   const key = Object.keys(HOMES).filter(id => S.gens[id] > 0).join(','); if (key === houseKey) return;
@@ -1193,10 +1197,21 @@ function buildHouse(id) {
     g.add(win(0, 0.05, 1.45, 0.9, 1.4));
     const cap = std('#e0523f'), stem = std('#f1e6cf');
     for (const [x, z, sc] of [[1.9, 1.2, 1], [2.3, 0.2, 0.7], [-1.8, 1.4, 0.8]]) { g.add(mesh(new THREE.CylinderGeometry(0.12 * sc, 0.15 * sc, 0.5 * sc, 6), stem, x, 0.25 * sc, z)); const c = mesh(new THREE.SphereGeometry(0.38 * sc, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), cap, x, 0.48 * sc, z); g.add(c); }
+  } else if (kind === 10) { // círculo de menires: pedras em pé com runas acesas e um altar no meio
+    const rk = std('#7d8098'), rk2 = std('#666a85');
+    for (let k = 0; k < 7; k++) { const b = k / 7 * Math.PI * 2; const h = 2.4 + (k % 3) * 0.6;
+      const st = mesh(new THREE.BoxGeometry(0.8, h, 0.55), k % 2 ? rk : rk2, Math.sin(b) * 2.6, h / 2, Math.cos(b) * 2.6); st.rotation.y = b; st.rotation.z = (k % 2 ? 1 : -1) * 0.05; g.add(st);
+      const ru = mesh(new THREE.BoxGeometry(0.22, 0.5, 0.05), M.rune, Math.sin(b) * 2.32, h * 0.6, Math.cos(b) * 2.32); ru.rotation.y = b; g.add(ru); }
+    const lin = mesh(new THREE.BoxGeometry(2.4, 0.45, 0.7), rk, 0, 3.3, -2.5); g.add(lin); // dólmen ao fundo
+    g.add(mesh(new THREE.CylinderGeometry(0.9, 1.1, 0.7, 8), rk2, 0, 0.35, 0));
+    g.add(mesh(new THREE.OctahedronGeometry(0.4, 0), M.rune, 0, 1.2, 0));
   } else { // celeiro de mana: largo, telhado verde
     g.add(mesh(new THREE.BoxGeometry(5, 2.4, 3.6), M.wood, 0, 1.2, 0));
     const rf = mesh(new THREE.CylinderGeometry(0.01, 3.1, 1.6, 4, 1), M.roof2, 0, 3.2, 0); rf.rotation.y = Math.PI / 4; rf.scale.set(1.15, 1, 0.85); g.add(rf);
     g.add(win(0, 0.05, 1.82, 1.6, 1.8));
+  }
+  if (kind === 9 || kind === 10) { // casas com muitas peças: junta por material (menos desenhos por quadro)
+    const kids = [...g.children], mm = mergeByMat(g, true); kids.forEach(k => g.remove(k)); while (mm.children.length) g.add(mm.children[0]);
   }
   g.scale.setScalar(HS);
   return g;
@@ -1660,6 +1675,26 @@ MODELS.ent = function (fancy) {
   g.scale.setScalar(1.15);
   return g;
 };
+MODELS.tita = function (fancy) {
+  const g = new THREE.Group(), st = new THREE.Group();
+  const rk = std('#5f6482'), rk2 = std('#4a4e6a'), rune = std(fancy ? '#ffd45a' : '#7fe3ff', { emissive: fancy ? '#a07010' : '#1f86b0', emissiveIntensity: 0.6 });
+  st.add(mesh(new THREE.BoxGeometry(1.1, 1.0, 0.7), rk, 0, 1.55, 0)); // peito
+  st.add(mesh(new THREE.BoxGeometry(0.8, 0.45, 0.55), rk2, 0, 0.85, 0)); // cintura
+  st.add(mesh(new THREE.BoxGeometry(0.6, 0.5, 0.55), rk, 0, 2.35, 0.02)); // cabeça
+  for (const s of [-1, 1]) {
+    st.add(mesh(new THREE.BoxGeometry(0.34, 0.65, 0.4), rk2, s * 0.25, 0.32, 0)); // pernas
+    st.add(mesh(new THREE.BoxGeometry(0.14, 0.08, 0.05), rune, s * 0.13, 2.4, 0.3)); // olhos
+    st.add(mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), rk2, s * 0.75, 1.85, 0)); // ombros
+  }
+  st.add(mesh(new THREE.BoxGeometry(0.1, 0.55, 0.05), rune, 0, 1.52, 0.36)); for (const s2 of [-1, 1]) { const d = mesh(new THREE.BoxGeometry(0.09, 0.32, 0.05), rune, s2 * 0.1, 1.82, 0.36); d.rotation.z = -s2 * 0.6; st.add(d); } // runa do peito (ᛉ)
+  if (fancy) { const cr = mesh(new THREE.TorusGeometry(0.3, 0.07, 6, 12), std('#f2c45a', { metalness: 0.6, roughness: 0.3 }), 0, 2.64, 0.02); cr.rotation.x = Math.PI / 2; st.add(cr); }
+  const mm = mergeByMat(st, true); while (mm.children.length) g.add(mm.children[0]);
+  const arms = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s * 0.8, 1.85, 0); pv.add(mesh(new THREE.BoxGeometry(0.38, 1.4, 0.4), rk, 0, -0.75, 0)); g.add(pv); return pv; });
+  const orb = mesh(new THREE.OctahedronGeometry(0.16, 0), rune, 0, 3.05, 0); g.add(orb); // pedra rúnica flutuando
+  g.userData.anim = (t, k) => { const w = Math.sin(t * 1.2 + k); arms[0].rotation.x = w * 0.35; arms[1].rotation.x = -w * 0.35; orb.position.y = 3.05 + Math.sin(t * 2 + k) * 0.12; orb.rotation.y = t * 1.5; };
+  g.scale.setScalar(1.2);
+  return g;
+};
 const SHOW_MAX = 6;
 function layoutFamiliars() {
   if (!THREEOK) return;
@@ -1697,11 +1732,12 @@ function animateFamiliars(t) {
         case 'fenix':   a = t * 0.55 + base; r = 3.4 + (j % 2) * 0.8; y = 8.2 + Math.sin(t * 1.4 + k) * 0.6; break;
         case 'grifo':   a = -t * 0.35 + base; r = 4.2 + (j % 2) * 1.2; y = 10.5 + Math.sin(t * 0.9 + k) * 0.7; break;
         case 'ent':     a = t * 0.08 + base; r = 5.4; y = 0; break;
+        case 'tita':    a = -t * 0.06 + base; r = 5.6; y = 0; break;
       }
       if (face) {
         const Hm = HOMES[g.id], ox = Hm ? Hm.x : 0, oz = Hm ? Hm.z : 0;
         m.position.set(ox + Math.sin(a) * r, y, oz + Math.cos(a) * r);
-        const dir = (g.id === 'coruja' || g.id === 'sala' || g.id === 'grifo') ? -1 : 1; // sentido do movimento
+        const dir = (g.id === 'coruja' || g.id === 'sala' || g.id === 'grifo' || g.id === 'tita') ? -1 : 1; // sentido do movimento
         m.rotation.y = a + dir * Math.PI / 2;
       }
       if (m.userData.spawn !== undefined) { // nascendo da mana: cresce girando

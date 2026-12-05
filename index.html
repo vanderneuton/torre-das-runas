@@ -141,6 +141,12 @@ header.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: 
 .panel { padding: 12px; display: grid; gap: 8px; max-height: 70vh; overflow-y: auto; align-content: start; }
 @media (max-width: 860px) { .panel { max-height: none; } }
 .list { display: grid; gap: 8px; }
+.daily { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--slate); }
+.daily .dt { font-size: 14px; } .daily .dp { grid-column: 1; height: 5px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
+.daily .dp i { display: block; height: 100%; background: var(--rune); width: 0; }
+.daily .dn { font-family: var(--f-num); font-size: 12px; color: var(--muted); }
+.daily button { grid-row: 1 / span 2; grid-column: 2; padding: 7px 12px; font-size: 13px; }
+.daily.ok { border-color: var(--ember); } .daily.got { opacity: .55; }
 .sub { font-family: var(--f-display); font-weight: 700; color: var(--muted); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; margin-top: 6px; }
 
 .qty { display: flex; gap: 6px; align-items: center; justify-content: flex-end; font-size: 13px; color: var(--muted); }
@@ -348,6 +354,9 @@ body.inwar .floorbar { display: none; }
       </div>
 
       <div class="panel" id="panel-upg" role="tabpanel" hidden>
+        <div class="sub hrow">Tarefas do dia<button class="help" type="button" data-help="daily" aria-label="Como funcionam as tarefas do dia">?</button></div>
+        <div class="list" id="dailyList"></div>
+        <div class="sub">Melhorias</div>
         <div class="list" id="upgList"></div>
         <div class="sub hrow">Ainda bloqueadas<button class="help" type="button" data-help="locked" aria-label="Como liberar melhorias">?</button></div>
         <div class="list" id="lockList"></div>
@@ -462,6 +471,8 @@ U('estudos','Estudos Noturnos','Aprendizes de Vela e Bibliotecários Fantasma pr
 U('dragoes','Pacto dos Dragões','Wyrms de Cristal e Fênix Rúnicas produzem ×2.', 3e15, s=>s.gens.wyrm>=50&&s.gens.fenix>=25, 'Tenha 50 Wyrms e 25 Fênix Rúnicas', {kind:'pair', gens:['wyrm','fenix'], mult:2, icon:'gem'});
 U('cauda','Cauda de Cometa','A Fúria Arcana dos cometas dura 40 segundos em vez de 25.', 2e6, s=>s.cometsCaught>=10, 'Pegue 10 cometas de mana', {kind:'cometlen', icon:'star'});
 U('cauda2','Coração de Cometa','A Fúria Arcana dos cometas vale ×10 em vez de ×7.', 5e10, s=>s.cometsCaught>=40, 'Pegue 40 cometas de mana', {kind:'cometpow', icon:'star'});
+U('rotina','Rotina do Arquimago','Toda a produção ×1,25.', 5e5, s=>(s.dailySets||0)>=3, 'Complete todas as tarefas do dia 3 vezes', {kind:'global', mult:1.25, icon:'star'});
+U('rotina2','Disciplina Arcana','Toda a produção ×1,5.', 5e10, s=>(s.dailySets||0)>=10, 'Complete todas as tarefas do dia 10 vezes', {kind:'global', mult:1.5, icon:'star'});
 U('fregues','Freguês Fiel','O Mercador Viajante aparece com mais frequência.', 5e7, s=>(s.merBought||0)>=5, 'Compre 5 ofertas do Mercador Viajante', {kind:'merchant', icon:'star'});
 U('ceugen','Céu Generoso','Na Chuva de Mana, toques valem ×8 em vez de ×5.', 3e6, s=>(s.rains||0)>=5, 'Veja 5 Chuvas de Mana', {kind:'rain', icon:'spark'});
 U('concilio','Concílio dos Familiares','Toda a produção ×1,5.', 1e11, s=>GENS.every(g=>s.gens[g.id]>0), 'Tenha pelo menos 1 de cada familiar', {kind:'global', mult:1.5, icon:'star'});
@@ -536,7 +547,7 @@ function fresh(keep) {
     runes: k.runes || 0, awakenings: k.awakenings || 0, cometsCaught: k.cometsCaught || 0, buff: null,
     shards: k.shards || 0, wave: 1, bestWave: k.bestWave || 0, kills: k.kills || 0,
     relics: k.relics || {}, arsenal: k.arsenal || {}, pacts: k.pacts || {}, spells: k.spells || {},
-    merBought: k.merBought || 0, rains: k.rains || 0, lastSave: Date.now(), started: k.started || Date.now()
+    merBought: k.merBought || 0, rains: k.rains || 0, daily: k.daily || null, dailySets: k.dailySets || 0, lastSave: Date.now(), started: k.started || Date.now()
   };
 }
 let S = fresh();
@@ -668,7 +679,7 @@ function buyGen(g) {
   const n = buyQty === 'max' ? maxAfford(g) : buyQty; if (n <= 0) return;
   const c = costOf(g, n); if (c > S.mana + 1e-9) return;
   const first = S.gens[g.id] === 0;
-  S.mana -= c; S.gens[g.id] += n; renderShop(true); SND.play('invocacao', first); if (THREEOK) summon(g, first);
+  S.mana -= c; S.gens[g.id] += n; dailyAdd('buy', n); renderShop(true); SND.play('invocacao', first); if (THREEOK) summon(g, first);
 }
 document.querySelectorAll('.qty button').forEach(b => b.addEventListener('click', () => {
   buyQty = b.dataset.q === 'max' ? 'max' : +b.dataset.q;
@@ -730,7 +741,7 @@ function renderShop(force) {
   }
   let any = false;
   list.querySelectorAll('.item').forEach(b => { const u = UPGRADES.find(x => x.id === b.dataset.id); const ok = S.mana >= u.cost; b.disabled = !ok; b.classList.toggle('cant', !ok); any = any || ok; });
-  $('upgDot').hidden = !any;
+  $('upgDot').dataset.u = any ? '1' : ''; $('upgDot').hidden = !any && !dailyReady;
   renderArsenal();
 }
 
@@ -1890,7 +1901,7 @@ function damage(e, amt) { if (e.hp <= 0) return; e.hp -= amt; e.hit = 0.12; if (
 function killFoe(e) {
   const p = foePos(e).add(new THREE.Vector3(0, 1.2, 0)); const sc = toScreen(p);
   const sh = Math.ceil(shardPer(hordeLvl()) * (e.f.boss ? 8 : 1) * lootMult() * pactMul.loot()); SND.play('abate', !!e.f.boss);
-  S.shards += sh; S.kills++; H_.killed++;
+  S.shards += sh; S.kills++; dailyAdd('kill'); H_.killed++;
   const lf = Math.min(relicVal('leech'), 0.05); if (lf > 0) wall = Math.min(wallMax(), wall + wallMax() * lf);
   floatText(`+${fmt(sh)} ◆`, sc.x, sc.y - 10, '#ff7a9c'); burst3(p, 14, e.f.color);
   if (e.f.boss || Math.random() < dropChance()) { const rar = grantRelic(e.f.boss); floatText('Relíquia!', sc.x, sc.y - 34, rar.color); }
@@ -2072,7 +2083,7 @@ window.addEventListener('keydown', e => {
 /* ================= CLIQUES ================= */
 function channel(x, y) {
   if (H_.active) { floatText('Sem mana durante a horda', x == null ? W / 2 : x, (y == null ? H / 3 : y) - 10, '#ff8f87'); return; }
-  const v = mpc(); gain(v); S.totalClicks++; SND.play('toque');
+  const v = mpc(); gain(v); S.totalClicks++; dailyAdd('tap'); SND.play('toque');
   if (x == null && THREEOK) { const sc = toScreen(crystal.position); x = sc.x; y = sc.y; }
   floatText('+' + fmt(v), (x || W / 2) + (Math.random() * 20 - 10), (y || H / 3) - 10);
   if (THREEOK) burst3(crystal.position, 8, '#7fe3d4'); pulse = 1;
@@ -2147,7 +2158,7 @@ function moveComet(dt) {
   if (k >= 1) { c.el.remove(); comet = null; scheduleComet(); }
 }
 function catchComet() {
-  if (!comet) return; const { x, y } = comet; comet.el.remove(); comet = null; S.cometsCaught++; scheduleComet(); SND.play('cometa');
+  if (!comet) return; const { x, y } = comet; comet.el.remove(); comet = null; S.cometsCaught++; dailyAdd('comet'); scheduleComet(); SND.play('cometa');
   if (Math.random() < 0.5) { const v = Math.max(mps() * 90, mpc() * 40, 25); gain(v); floatText('+' + fmt(v), x, y, '#f2b45a'); toast(`Cometa capturado! +${fmt(v)} mana.`); }
   else { const mu = has('cauda2') ? 10 : 7, sec = has('cauda') ? 40 : 25; S.buff = { mult: mu, until: Date.now() + sec * 1000 }; toast(`Fúria Arcana! Toda a produção ×${mu} por ${sec} segundos.`); }
 }
@@ -2157,7 +2168,7 @@ function catchComet() {
 const RAIN = { until: 0, next: Date.now() + 300000 + Math.random() * 240000, mult: 5, pts: null };
 const rainMult = () => RAIN.until > Date.now() ? RAIN.mult : 1;
 function startRain() {
-  RAIN.mult = has('ceugen') ? 8 : 5; RAIN.until = Date.now() + 20000; S.rains = (S.rains || 0) + 1;
+  RAIN.mult = has('ceugen') ? 8 : 5; RAIN.until = Date.now() + 20000; S.rains = (S.rains || 0) + 1; dailyAdd('rain');
   if (THREEOK) {
     if (!RAIN.pts) {
       const N = 260, P = new Float32Array(N * 3);
@@ -2249,7 +2260,7 @@ function renderMerShop() { // cria os botões uma vez e depois só atualiza (nã
         const of = merOffers().find(x => x.id === o.id);
         if (MER.sold[of.id] || !of.ok()) return;
         if (of.mana) { if (S.mana < of.mana) return; S.mana -= of.mana; } else { if (S.shards < of.shards) return; S.shards -= of.shards; }
-        MER.sold[of.id] = true; S.merBought = (S.merBought || 0) + 1; of.buy(); SND.play('melhoria'); renderMerShop();
+        MER.sold[of.id] = true; S.merBought = (S.merBought || 0) + 1; dailyAdd('mer'); of.buy(); SND.play('melhoria'); renderMerShop();
         if (Object.keys(MER.sold).length >= 3) setTimeout(() => leaveMerchant(), 1200);
       });
       list.appendChild(b);
@@ -2327,7 +2338,7 @@ let armed = false;
 $('awakeBtn').addEventListener('click', () => {
   const g = runesFor(S.lifeMana); if (g <= 0) return;
   if (!armed) { armed = true; $('awakeBtn').textContent = `Confirmar: ganhar ${g} runa${g>1?'s':''} e recomeçar`; $('awakeCancel').hidden = false; return; }
-  const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: S.shards, bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: S.arsenal, pacts: S.pacts, spells: S.spells };
+  const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: S.shards, bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: S.arsenal, pacts: S.pacts, spells: S.spells, merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets };
   if (H_.active) endHorde(false);
   S = fresh(keep); disarm(); toDay(); save(); knownUnlocks.clear(); layoutFamiliars(); renderShop(true);
   toast(`A torre despertou. Você tem ${S.runes} Runas Ancestrais (+${S.runes*5}% produção).`, 5000);
@@ -2364,6 +2375,7 @@ document.querySelectorAll('[data-dbg]').forEach(b => b.addEventListener('click',
 
 /* ================= AJUDA ("?") ================= */
 const HELP = {
+  daily: () => 'Todo dia aparecem 3 tarefas novas. Cada tarefa cumprida rende 10 minutos da sua produção de mana (e Fragmentos, se as hordas já começaram). Cumprir as 3 no mesmo dia conta para as melhorias Rotina do Arquimago e Disciplina Arcana.',
   war: () => hordesOpen()
     ? `Toda noite as criaturas saem da floresta. Você, o arquimago, ataca sozinho pelo cristal; toque nos inimigos para golpes extras. Sem mana durante a horda. Se o escudo cair, levam 10% da sua mana. A horda fica mais forte a cada vitória e a cada Círculo.`
     : `As hordas despertam no Círculo ${HORDE_FLOOR + 1}. Inimigos deixam Fragmentos e Relíquias.`,
@@ -2421,7 +2433,57 @@ function renderWar() {
   document.body.classList.toggle('inwar', H_.active); renderSpellBar();
 }
 let lastFloor = -1, booted = false, uiTick = 0;
+/* ================= TAREFAS DO DIA ================= */
+const DAILY_POOL = [
+  { id:'tap',   goal:300, txt:n=>`Toque a torre ${n} vezes` },
+  { id:'buy',   goal:30,  txt:n=>`Invoque ${n} familiares` },
+  { id:'comet', goal:2,   txt:n=>`Pegue ${n} cometas de mana` },
+  { id:'kill',  goal:40,  txt:n=>`Derrote ${n} inimigos nas hordas`, need:()=>hordesOpen() },
+  { id:'rain',  goal:1,   txt:()=>'Aproveite uma Chuva de Mana', need:()=>fi() >= 1 },
+  { id:'mer',   goal:1,   txt:()=>'Compre uma oferta do Mercador Viajante', need:()=>fi() >= 1 },
+];
+function dayKey() { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
+function ensureDaily() {
+  const k = dayKey(); if (S.daily && S.daily.day === k && Array.isArray(S.daily.list)) return S.daily;
+  let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const pool = DAILY_POOL.filter(d => !d.need || d.need()), list = [];
+  while (list.length < 3 && pool.length) { h = (h * 1103515245 + 12345) >>> 0; list.push(pool.splice(h % pool.length, 1)[0]); }
+  S.daily = { day: k, list: list.map(d => ({ id: d.id, goal: d.goal, prog: 0, got: false })) }; dailyKey = ''; return S.daily;
+}
+function dailyAdd(id, n = 1) { const D = ensureDaily(); for (const t of D.list) if (t.id === id && !t.got) t.prog = Math.min(t.goal, t.prog + n); }
+function dailyReward() { return Math.max(200, mps() * 600); }
+function claimDaily(i) {
+  const D = ensureDaily(), t = D.list[i]; if (!t || t.got || t.prog < t.goal) return;
+  t.got = true; const m = dailyReward(); gain(m); let sh = 0; if (hordesOpen()) { sh = 10 + S.bestWave * 2; S.shards += sh; }
+  SND.play('melhoria');
+  if (D.list.every(x => x.got)) { S.dailySets = (S.dailySets || 0) + 1; toast(`Todas as tarefas do dia cumpridas! (${S.dailySets} no total)`, 3500); }
+  else toast(`Tarefa cumprida: +${fmt(m)} de mana${sh ? ` e +${sh} Fragmentos` : ''}.`, 2500);
+  dailyKey = ''; renderShop(true);
+}
+let dailyKey = '';
+function renderDaily() {
+  const D = ensureDaily(), el = $('dailyList'); if (!el) return false;
+  const key = D.day + D.list.map(t => t.id + t.got).join();
+  if (key !== dailyKey) {
+    dailyKey = key; el.innerHTML = '';
+    D.list.forEach((t, i) => {
+      const def = DAILY_POOL.find(d => d.id === t.id), row = document.createElement('div'); row.className = 'daily';
+      row.innerHTML = '<span class="dt"></span><button class="btn" type="button">Receber</button><span class="dp"><i></i></span><span class="dn"></span>';
+      row.querySelector('.dt').textContent = def ? def.txt(t.goal) : t.id; row.querySelector('button').addEventListener('click', () => claimDaily(i)); el.appendChild(row);
+    });
+  }
+  let any = false;
+  [...el.children].forEach((row, i) => {
+    const t = D.list[i]; if (!t) return; const ok = t.prog >= t.goal && !t.got; any = any || ok;
+    row.querySelector('.dp i').style.width = (t.prog / t.goal * 100).toFixed(1) + '%';
+    row.querySelector('.dn').textContent = t.got ? 'Recebida' : `${fmt(Math.floor(t.prog))} / ${fmt(t.goal)}`;
+    const b = row.querySelector('button'); b.disabled = !ok; b.hidden = t.got; row.classList.toggle('ok', ok); row.classList.toggle('got', t.got);
+  });
+  return any;
+}
+let dailyReady = false;
 function renderUI() {
+  const dr = renderDaily(); if (dr !== dailyReady) { dailyReady = dr; $('upgDot').hidden = !dr && $('upgDot').dataset.u !== '1'; }
   $('mana').textContent = fmt(S.mana); $('mps').textContent = fmt(mps()); $('mpc').textContent = fmt(mpc());
   $('shardLine').hidden = !hordesOpen(); $('shards').textContent = fmt(S.shards);
   const f = fi();
@@ -2491,7 +2553,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 window.__t3 = { MODELS, FOE_MODELS, outline, merModel, renderer: () => renderer };
-window.__torre = { cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES };
+window.__torre = { cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, dailyAdd };
 })();
 </script>
 

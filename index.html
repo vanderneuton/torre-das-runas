@@ -1207,6 +1207,7 @@ function updateMage(dt, t) {
 }
 
 /* ---------- Gramado: tufos de grama e flores (2 draw calls, sem contorno para não poluir) ---------- */
+const FLIES = { pts: null, seed: [] };
 function buildMeadow() {
   const free = (x, z) => { // fora da torre, do caminho da entrada, das casas e da muralha
     const r = Math.hypot(x, z); if (r < R0 + 2.6 || (r > SR - 1.2 && r < SR + 1.5) || r > FOREST_R - 2) return false;
@@ -1224,12 +1225,25 @@ function buildMeadow() {
     grass.setColorAt(i * 3 + k, col.set(['#447f45', '#4f8c4b', '#386c3d'][(i + k) % 3])); } });
   grass.instanceMatrix.needsUpdate = true; grass.instanceColor.needsUpdate = true; scene.add(grass);
   // flores em grupinhos, cores de desenho animado
-  const FL = ['#fff4d6', '#ffd447', '#ff8fb8', '#b59cff', '#ff7a5c'], fspots = pick(26, true).concat(pick(44, false)), per = 4;
+  const FL = ['#fff4d6', '#ffd447', '#ff4f97', '#8f5cff', '#ff6a3d'], fspots = pick(26, true).concat(pick(44, false)), per = 4;
   const fg = new THREE.IcosahedronGeometry(0.17, 0), fm = std('#ffffff', { emissive: '#3a3020', emissiveIntensity: 0.4 }), flowers = new THREE.InstancedMesh(fg, fm, fspots.length * per);
   fspots.forEach(([x, z], i) => { const c = FL[i % FL.length]; for (let k = 0; k < per; k++) {
     d.position.set(x + (Math.random() - 0.5) * 1.1, 0.28 + Math.random() * 0.12, z + (Math.random() - 0.5) * 1.1); d.rotation.set(0, Math.random() * 6, 0); d.scale.set(1, 0.6, 1).multiplyScalar(0.8 + Math.random() * 0.5); d.updateMatrix();
     flowers.setMatrixAt(i * per + k, d.matrix); flowers.setColorAt(i * per + k, col.set(c)); } });
   flowers.instanceMatrix.needsUpdate = true; flowers.instanceColor.needsUpdate = true; scene.add(flowers);
+  // vaga-lumes da noite: um único Points, só aparece no escuro
+  const fl = pick(70, true).concat(pick(90, false)), fp = new Float32Array(fl.length * 3);
+  FLIES.seed = fl.map(([x, z]) => ({ x, z, y: 0.6 + Math.random() * 2.2, ph: Math.random() * 6.28, sp: 0.5 + Math.random() * 0.8 }));
+  const fgeo = new THREE.BufferGeometry(); fgeo.setAttribute('position', new THREE.BufferAttribute(fp, 3));
+  FLIES.pts = new THREE.Points(fgeo, new THREE.PointsMaterial({ map: spriteTex('rgba(240,255,170,1)', 'rgba(190,255,110,.55)'), color: '#ffffff', size: 1.3, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+  FLIES.pts.frustumCulled = false; FLIES.pts.visible = false; scene.add(FLIES.pts);
+}
+function updateFlies(t, n, war) {
+  const P = FLIES.pts; if (!P) return; const on = n > 0.08 && !war; P.visible = on; if (!on) return;
+  P.material.opacity = Math.min(1, (n - 0.08) * 1.6);
+  const a = P.geometry.attributes.position, arr = a.array;
+  FLIES.seed.forEach((f, i) => { const w = t * f.sp + f.ph; arr[i * 3] = f.x + Math.sin(w) * 0.9; arr[i * 3 + 1] = f.y + Math.sin(w * 1.7) * 0.35; arr[i * 3 + 2] = f.z + Math.cos(w * 0.8) * 0.9; });
+  a.needsUpdate = true;
 }
 
 /* ---------- Floresta e escudo ---------- */
@@ -1756,6 +1770,7 @@ function updateWorld(dt, t) {
   tmpC.copy(SKY_DAY).lerp(SKY_NIGHT, n); tmpC.lerp(SKY_DUSK, dusk * 0.45); if (war) tmpC.lerp(SKY_WAR, 0.5);
   scene.background.copy(tmpC);
   stars.material.opacity = Math.max(0, n * 1.2 - 0.2);
+  updateFlies(t, n, war);
   // sol e lua em arco
   const pDay = CYC.phase === 'day' ? 1 - CYC.left / DAY_LEN : 1;
   const sa = lerp(0.25, 2.9, pDay); const sunPos = new THREE.Vector3(Math.cos(sa) * 330, Math.sin(sa) * 400 * (1 - n) + 60, -330);
@@ -2438,7 +2453,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 window.__t3 = { MODELS, FOE_MODELS, outline, merModel, renderer: () => renderer };
-window.__torre = { cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc };
+window.__torre = { cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES };
 })();
 </script>
 

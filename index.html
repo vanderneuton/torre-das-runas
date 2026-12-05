@@ -390,6 +390,9 @@ body.inwar .floorbar { display: none; }
           <div class="hrow"><h3>O Despertar</h3><button class="help" type="button" data-help="awake" aria-label="Como funciona o Despertar">?</button></div>
           <div><div style="color:var(--muted);font-size:13px">Runas que você ganharia agora</div><div class="big" id="runeGain">0</div><div style="color:var(--muted);font-size:13px" id="runeNeed"></div></div>
           <div class="btnrow"><button class="btn" id="awakeBtn" disabled>Despertar</button><button class="btn ghost" id="awakeCancel" hidden>Cancelar</button></div>
+          <div class="hrow"><h3>Encantamentos</h3><button class="help" type="button" data-help="ench" aria-label="Como funcionam os Encantamentos">?</button></div>
+          <div style="color:var(--muted);font-size:13px" id="enchPts"></div>
+          <div class="list" id="enchList"></div>
           <button class="wipe" id="wipeBtn" type="button">Apagar progresso</button>
           <div class="stats" id="stats"></div>
         </div>
@@ -566,7 +569,7 @@ function fresh(keep) {
     runes: k.runes || 0, awakenings: k.awakenings || 0, cometsCaught: k.cometsCaught || 0, buff: null,
     shards: k.shards || 0, wave: 1, bestWave: k.bestWave || 0, kills: k.kills || 0,
     relics: k.relics || {}, arsenal: k.arsenal || {}, pacts: k.pacts || {}, spells: k.spells || {},
-    merBought: k.merBought || 0, rains: k.rains || 0, daily: k.daily || null, dailySets: k.dailySets || 0, lastSave: Date.now(), started: k.started || Date.now()
+    merBought: k.merBought || 0, rains: k.rains || 0, daily: k.daily || null, dailySets: k.dailySets || 0, ench: k.ench || {}, lastSave: Date.now(), started: k.started || Date.now()
   };
 }
 let S = fresh();
@@ -603,7 +606,19 @@ const relicVal = stat => { let t = 0; for (const r of RELICS) if (r.stat === sta
 const armLvl = id => S.arsenal[id] || 0;
 const armVal = id => ARSENAL.find(a => a.id === id).per * armLvl(id);
 const floorMult = () => 1 + 0.1 * fi();
-const runeMult = () => 1 + 0.05 * S.runes;
+// Encantamentos: 1 ponto por Despertar; o nível n custa n pontos
+const ENCH = [
+  { id:'runico', name:'Runas Vivas',     txt:'Cada Runa Ancestral dá +1% a mais de produção', max:5, shape:'star',  color:'#f2c45a' },
+  { id:'semente',name:'Semente de Mana', txt:'Cada Despertar já começa com mana guardada',     max:5, shape:'gem',   color:'#7fe3d4' },
+  { id:'eco',    name:'Eco da Torre',    txt:'+10% da produção enquanto você está fora',      max:5, shape:'ghost', color:'#b9a3ff' },
+  { id:'astros', name:'Céu Generoso',    txt:'Cometas 8% mais frequentes e Chuva de Mana +4 s', max:5, shape:'spark', color:'#5fd0ff' },
+];
+const enchLvl = id => (S.ench && S.ench[id]) || 0;
+const enchSpent = () => ENCH.reduce((t, e) => { const l = enchLvl(e.id); return t + l * (l + 1) / 2; }, 0);
+const enchFree = () => Math.max(0, (S.awakenings || 0) - enchSpent());
+const runePct = () => 5 + enchLvl('runico');
+const runeMult = () => 1 + runePct() / 100 * S.runes;
+const enchSeed = () => { const l = enchLvl('semente'); return l ? 5 * Math.pow(100, l) : 0; };
 const buffMult = () => (S.buff && S.buff.until > Date.now()) ? S.buff.mult : 1;
 const has = id => !!S.upgrades[id];
 // multiplicadores das melhorias guardados em cache: só recalcula quando muda o save (S) ou a quantidade de melhorias compradas
@@ -808,6 +823,18 @@ function renderArsenal() {
     const el = pactEls[a.id]; paintArm(el, lv, a.max, free ? 'refazer' : `◆ ${fmt(c)}`, open && !pactsLocked() && S.shards >= c);
     el.querySelector('.minus').disabled = !open || pactsLocked() || lv <= 0;
   });
+}
+const enchEls = {};
+ENCH.forEach(e => { const el = makeArm(e, false); el.querySelector('.buy').addEventListener('click', () => buyEnch(e)); $('enchList').appendChild(el); enchEls[e.id] = el; });
+function buyEnch(e) {
+  const lv = enchLvl(e.id), c = lv + 1; if (lv >= e.max || enchFree() < c) return;
+  if (!S.ench) S.ench = {}; S.ench[e.id] = c; renderEnch(); SND.play('compra');
+  toast(`${e.name} subiu para o nível ${c}.`);
+}
+function renderEnch() {
+  const f = enchFree(); $('enchPts').textContent = S.awakenings ? `Pontos livres: ${f} (ganhe 1 a cada Despertar)` : 'Desperte a torre pela primeira vez para ganhar pontos de Encantamento.';
+  ENCH.forEach(e => { const lv = enchLvl(e.id), c = lv + 1; paintArm(enchEls[e.id], lv, e.max, `✦ ${c}`, f >= c); });
+  enchEls.semente.querySelector('.ds').textContent = `Cada Despertar começa com ${fmt(enchSeed() || 0)} de mana` + (enchLvl('semente') < 5 ? ` (próximo nível: ${fmt(5 * Math.pow(100, enchLvl('semente') + 1))})` : '');
 }
 const relEls = {};
 RELICS.forEach(r => { const b = makeItem(r.shape, r.color, true); b.classList.add('static'); b.tabIndex = -1; $('relList').appendChild(b); relEls[r.id] = b; });
@@ -2272,7 +2299,7 @@ sky.addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Ent
 
 /* ================= COMETAS ================= */
 let nextComet = 0, comet = null;
-function scheduleComet() { let f = 1; if (has('cometa1')) f *= 0.7; if (has('and8')) f *= 0.7; nextComet = Date.now() + (55000 + Math.random() * 80000) * f; }
+function scheduleComet() { let f = 1; if (has('cometa1')) f *= 0.7; if (has('and8')) f *= 0.7; f *= 1 - 0.08 * enchLvl('astros'); nextComet = Date.now() + (55000 + Math.random() * 80000) * f; }
 function spawnComet() {
   const el = document.createElement('button'); el.className = 'comet'; el.type = 'button'; el.setAttribute('aria-label', 'Cometa de mana: clique para pegar');
   el.innerHTML = '<span class="tail"></span><span class="head"></span>';
@@ -2300,7 +2327,7 @@ function catchComet() {
 const RAIN = { until: 0, next: Date.now() + 300000 + Math.random() * 240000, mult: 5, pts: null };
 const rainMult = () => RAIN.until > Date.now() ? RAIN.mult : 1;
 function startRain() {
-  RAIN.mult = has('ceugen') ? 8 : 5; RAIN.until = Date.now() + 20000; S.rains = (S.rains || 0) + 1; dailyAdd('rain');
+  RAIN.mult = has('ceugen') ? 8 : 5; RAIN.until = Date.now() + 20000 + 4000 * enchLvl('astros'); S.rains = (S.rains || 0) + 1; dailyAdd('rain');
   if (THREEOK) {
     if (!RAIN.pts) {
       const N = 260, P = new Float32Array(N * 3);
@@ -2486,10 +2513,10 @@ let armed = false;
 $('awakeBtn').addEventListener('click', () => {
   const g = runesFor(S.lifeMana); if (g <= 0) return;
   if (!armed) { armed = true; $('awakeBtn').textContent = `Confirmar: ganhar ${g} runa${g>1?'s':''} e recomeçar`; $('awakeCancel').hidden = false; return; }
-  const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: S.shards, bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: S.arsenal, pacts: S.pacts, spells: S.spells, merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets };
+  const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: S.shards, bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: S.arsenal, pacts: S.pacts, spells: S.spells, merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets, ench: S.ench };
   if (H_.active) endHorde(false);
-  S = fresh(keep); disarm(); toDay(); save(); knownUnlocks.clear(); layoutFamiliars(); renderShop(true);
-  toast(`A torre despertou. Você tem ${S.runes} Runas Ancestrais (+${S.runes*5}% produção).`, 5000);
+  S = fresh(keep); if (enchSeed()) gain(enchSeed()); disarm(); toDay(); save(); knownUnlocks.clear(); layoutFamiliars(); renderShop(true);
+  toast(`A torre despertou. Você tem ${S.runes} Runas Ancestrais (+${S.runes*runePct()}% produção).`, 5000);
 });
 function disarm() { armed = false; $('awakeBtn').textContent = 'Despertar'; $('awakeCancel').hidden = true; }
 $('awakeCancel').addEventListener('click', disarm);
@@ -2531,7 +2558,8 @@ const HELP = {
   arsenal: 'Melhorias permanentes de defesa, compradas com Fragmentos. Ficam com você depois do Despertar.',
   pacts: 'Deixam os inimigos mais fortes e as recompensas maiores. Só podem ser feitos ou desfeitos de dia. Desfazer não devolve os fragmentos.',
   relics: 'Caem dos inimigos (chefes sempre deixam uma). Repetidas sobem de nível: comum +1, rara +2, épica +4, lendária +8. Ficam com você depois do Despertar.',
-  awake: 'Recomece a torre e ganhe Runas Ancestrais: cada uma dá +5% de produção para sempre. Relíquias, Fragmentos, Arsenal e Feitiços ficam com você. O progresso fica salvo neste aparelho.',
+  ench: 'Cada Despertar dá 1 ponto de Encantamento. O nível 1 custa 1 ponto, o nível 2 custa 2, e assim por diante. Encantamentos ficam com você para sempre.',
+  awake: 'Recomece a torre e ganhe Runas Ancestrais: cada uma dá +5% de produção para sempre (mais com Runas Vivas). Relíquias, Fragmentos, Arsenal e Feitiços ficam com você. O progresso fica salvo neste aparelho.',
   locked: 'Melhorias se liberam com toques no cristal, quantidade de familiares e Círculos alcançados.',
 };
 let helpEl = null, helpBtn = null;
@@ -2551,11 +2579,12 @@ document.querySelector('.book').addEventListener('scroll', closeHelp, true);
 
 /* ================= PAINÉIS ================= */
 function renderStats() {
+  renderEnch();
   const g = runesFor(S.lifeMana); $('runeGain').textContent = g ? `+${g}` : '0';
   $('runeNeed').textContent = g ? `Próxima runa com ${fmt(Math.pow(g + 1, 2) * RUNE_BASE)} de mana total nesta torre.` : `Você precisa juntar ${fmt(RUNE_BASE)} de mana nesta torre (agora: ${fmt(S.lifeMana)}).`;
   if (!armed) $('awakeBtn').disabled = g <= 0;
   const rows = [
-    ['Runas Ancestrais', `${S.runes} (+${S.runes*5}%)`], ['Despertares', S.awakenings], ['Mana nesta torre', fmt(S.lifeMana)],
+    ['Runas Ancestrais', `${S.runes} (+${S.runes*runePct()}%)`], ['Despertares', S.awakenings], ['Mana nesta torre', fmt(S.lifeMana)],
     ['Mana de todas as eras', fmt(S.allTimeMana)], ['Toques', S.totalClicks.toLocaleString('pt-BR')], ['Cometas pegos', S.cometsCaught],
     ['Familiares', Object.values(S.gens).reduce((a,b)=>a+b,0)], ['Inimigos derrotados', S.kills.toLocaleString('pt-BR')],
     ['Melhor horda', S.bestWave], ['Tempo de jogo', fmtTime((Date.now()-S.started)/1000)],
@@ -2686,7 +2715,7 @@ function start() {
   resize();
   if (had) {
     const away = Math.min((Date.now() - (S.lastSave || Date.now())) / 1000, 8 * 3600); S.buff = null;
-    const earned = mps() * away * 0.5;
+    const earned = mps() * away * (0.5 + 0.1 * enchLvl('eco'));
     if (away > 30 && earned > 0) { gain(earned); setTimeout(() => toast(`Enquanto você estava fora (${fmtTime(away)}), seus familiares juntaram ${fmt(earned)} de mana.`, 6000), 400); }
   } else setTimeout(() => toast('Bem-vindo, aprendiz. Clique na torre para juntar mana e contrate seu primeiro familiar.', 6000), 400);
   lastFloor = fi(); wall = wallMax();
@@ -2701,7 +2730,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 window.__t3 = { MODELS, FOE_MODELS, outline, merModel, renderer: () => renderer };
-window.__torre = { cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
+window.__torre = { ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
 })();
 </script>
 

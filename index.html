@@ -519,6 +519,9 @@ const RELICS = [
   { id:'olho',     name:'Olho de Corvo',        per:0.004, stat:'drop', txt:v=>`+${pct(v)} de chance de relíquia`, shape:'owl', color:'#b59cff' },
   { id:'presa',    name:'Presa do Vampiro',     per:0.004, stat:'leech',txt:v=>`Cada inimigo derrotado recupera ${pct(Math.min(v,.05))} do escudo`, shape:'ghost', color:'#c27aff' },
   { id:'sino',     name:'Sino de Gelo',         per:0.02,  stat:'slow', txt:v=>`Inimigos ${pct(Math.min(v,.5))} mais lentos`, shape:'ghost', color:'#5fd0ff' },
+  { id:'grimorio', name:'Grimório Chamuscado',  per:0.03,  stat:'spell',txt:v=>`Feitiços recarregam ${pct(Math.min(v,.4))} mais rápido`, shape:'candle', color:'#ff8a5b' },
+  { id:'escama',   name:'Escama de Wyrm',       per:0.05,  stat:'wall', txt:v=>`+${pct(v)} de escudo mágico`, shape:'gem', color:'#5fd0ff' },
+  { id:'lasca',    name:'Lasca de Cometa',      per:0.06,  stat:'fury', txt:v=>`A Fúria Arcana dos cometas dura ${pct(Math.min(v,1))} a mais`, shape:'star', color:'#f2d35a' },
 ];
 const SPELLS = [
   { id:'fogo',  key:'1', name:'Bola de Fogo',   txt:'Explode onde você clicar e queima todos por perto', base:40,  grow:1.55, max:10, cd:12, shape:'flame', color:'#ff8a5b', aim:true },
@@ -814,7 +817,7 @@ function grantRelic(boss) {
 const pactMul = { hp: () => 1 + 0.4 * pactLvl('carne'), dmg: () => 1 + 0.35 * pactLvl('furia'), loot: () => (1 + 0.35 * pactLvl('carne')) * (1 + 0.3 * pactLvl('furia')) };
 const hordeLvl = () => S.wave + 2 * fi(); // a horda cresce com a horda atual e com o andar da torre
 const dropChance = () => 0.03 + relicVal('drop') + 0.005 * pactLvl('multidao');
-const wallMax = () => (120 + 60 * fi()) * (1 + armVal('muralha'));
+const wallMax = () => (120 + 60 * fi()) * (1 + armVal('muralha')) * (1 + relicVal('wall'));
 const foeAtk = (f) => 2 * Math.pow(1.22, hordeLvl() - 1) * (f.atk || 1) * pactMul.dmg();
 const DAY_LEN = 90, QUIET_NIGHT = 25;
 const CYC = { phase: 'day', left: 60, night: 0 };
@@ -1981,7 +1984,7 @@ function updateHorde(dt, t) {
 const spellLvl = id => (S.spells && S.spells[id]) || 0;
 const spellCost = sp => Math.ceil(sp.base * Math.pow(sp.grow, spellLvl(sp.id)));
 const spellPow = sp => 1 + 0.35 * (spellLvl(sp.id) - 1);
-const spellCd = sp => sp.cd * Math.pow(0.95, spellLvl(sp.id) - 1);
+const spellCd = sp => sp.cd * Math.pow(0.95, spellLvl(sp.id) - 1) * (1 - Math.min(relicVal('spell'), 0.4));
 const spellReady = {}; let spellAim = null;
 const spellEls = {}, spellBtns = {};
 SPELLS.forEach(sp => {
@@ -2160,7 +2163,7 @@ function moveComet(dt) {
 function catchComet() {
   if (!comet) return; const { x, y } = comet; comet.el.remove(); comet = null; S.cometsCaught++; dailyAdd('comet'); scheduleComet(); SND.play('cometa');
   if (Math.random() < 0.5) { const v = Math.max(mps() * 90, mpc() * 40, 25); gain(v); floatText('+' + fmt(v), x, y, '#f2b45a'); toast(`Cometa capturado! +${fmt(v)} mana.`); }
-  else { const mu = has('cauda2') ? 10 : 7, sec = has('cauda') ? 40 : 25; S.buff = { mult: mu, until: Date.now() + sec * 1000 }; toast(`Fúria Arcana! Toda a produção ×${mu} por ${sec} segundos.`); }
+  else { const mu = has('cauda2') ? 10 : 7, sec = Math.round((has('cauda') ? 40 : 25) * (1 + Math.min(relicVal('fury'), 1))); S.buff = { mult: mu, until: Date.now() + sec * 1000 }; toast(`Fúria Arcana! Toda a produção ×${mu} por ${sec} segundos.`); }
 }
 
 /* ================= CHUVA DE MANA ================= */
@@ -2553,7 +2556,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 window.__t3 = { MODELS, FOE_MODELS, outline, merModel, renderer: () => renderer };
-window.__torre = { cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, dailyAdd };
+window.__torre = { cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, dailyAdd, spellCd, wallMax, SPELLS, renderRelics };
 })();
 </script>
 

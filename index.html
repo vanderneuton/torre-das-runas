@@ -141,6 +141,11 @@ header.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: 
 .panel { padding: 12px; display: grid; gap: 8px; max-height: 70vh; overflow-y: auto; align-content: start; }
 @media (max-width: 860px) { .panel { max-height: none; } }
 .list { display: grid; gap: 8px; }
+.achs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.ach { padding: 7px 9px; border-radius: 6px; border: 1px solid var(--line); background: var(--slate); font-size: 12px; color: var(--muted); opacity: .5; }
+.ach b { display: block; font-family: var(--f-display); font-size: 14px; color: var(--parchment); }
+.ach.on { opacity: 1; border-color: color-mix(in srgb, var(--rune) 60%, var(--line)); }
+.ach.on b::before { content: '★ '; color: var(--rune); }
 .daily { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--slate); }
 .daily .dt { font-size: 14px; } .daily .dp { grid-column: 1; height: 5px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
 .daily .dp i { display: block; height: 100%; background: var(--rune); width: 0; }
@@ -383,6 +388,8 @@ body.inwar .floorbar { display: none; }
       <div class="panel" id="panel-rel" role="tabpanel" hidden>
         <div class="sub hrow">Relíquias<button class="help" type="button" data-help="relics" aria-label="Como funcionam as relíquias">?</button></div>
         <div class="list" id="relList"></div>
+        <div class="sub hrow" id="achHead">Conquistas<button class="help" type="button" data-help="achs" aria-label="Como funcionam as conquistas">?</button></div>
+        <div class="achs" id="achList"></div>
       </div>
 
       <div class="panel" id="panel-awk" role="tabpanel" hidden>
@@ -569,7 +576,7 @@ function fresh(keep) {
     runes: k.runes || 0, awakenings: k.awakenings || 0, cometsCaught: k.cometsCaught || 0, buff: null,
     shards: k.shards || 0, wave: 1, bestWave: k.bestWave || 0, kills: k.kills || 0,
     relics: k.relics || {}, arsenal: k.arsenal || {}, pacts: k.pacts || {}, spells: k.spells || {},
-    merBought: k.merBought || 0, rains: k.rains || 0, daily: k.daily || null, dailySets: k.dailySets || 0, ench: k.ench || {}, lastSave: Date.now(), started: k.started || Date.now()
+    merBought: k.merBought || 0, rains: k.rains || 0, daily: k.daily || null, dailySets: k.dailySets || 0, ench: k.ench || {}, ach: k.ach || {}, lastSave: Date.now(), started: k.started || Date.now()
   };
 }
 let S = fresh();
@@ -618,6 +625,48 @@ const enchSpent = () => ENCH.reduce((t, e) => { const l = enchLvl(e.id); return 
 const enchFree = () => Math.max(0, (S.awakenings || 0) - enchSpent());
 const runePct = () => 5 + enchLvl('runico');
 const runeMult = () => 1 + runePct() / 100 * S.runes;
+// Conquistas: cada uma dá +2% de produção para sempre
+const famTotal = () => Object.values(S.gens).reduce((a, b) => a + b, 0);
+const ACHS = [
+  ['toq1', 'Dedo Curioso', '100 toques numa torre', s => s.totalClicks >= 100],
+  ['toq2', 'Mão Incansável', '2.000 toques numa torre', s => s.totalClicks >= 2000],
+  ['toq3', 'Pulso de Ferro', '20.000 toques numa torre', s => s.totalClicks >= 20000],
+  ['fam1', 'Primeiro Chamado', '10 familiares', s => famTotal() >= 10],
+  ['fam2', 'Pequeno Bando', '100 familiares', s => famTotal() >= 100],
+  ['fam3', 'Legião Arcana', '500 familiares', s => famTotal() >= 500],
+  ['fam4', 'Exército Encantado', '1.500 familiares', s => famTotal() >= 1500],
+  ['fenix', 'Das Cinzas', 'Invoque uma Fênix', s => (s.gens.fenix || 0) > 0],
+  ['ent', 'Raízes Antigas', 'Invoque um Ent Ancião', s => (s.gens.ent || 0) > 0],
+  ['tita', 'Pedra Viva', 'Invoque um Titã de Runas', s => (s.gens.tita || 0) > 0],
+  ['kraken', 'Do Fundo do Poço', 'Invoque um Kraken do Poço', s => (s.gens.kraken || 0) > 0],
+  ['man1', 'Milionário', '1 milhão de mana em todas as eras', s => s.allTimeMana >= 1e6],
+  ['man2', 'Trilionário', '1 trilhão de mana em todas as eras', s => s.allTimeMana >= 1e12],
+  ['man3', 'Mar de Mana', '1 quintilhão de mana em todas as eras', s => s.allTimeMana >= 1e18],
+  ['man4', 'Oceano Astral', '1 septilhão de mana em todas as eras', s => s.allTimeMana >= 1e24],
+  ['man5', 'Além das Estrelas', '1 nonilhão de mana em todas as eras', s => s.allTimeMana >= 1e30],
+  ['com1', 'Olhos no Céu', 'Pegue 10 cometas', s => s.cometsCaught >= 10],
+  ['com2', 'Caçador de Cometas', 'Pegue 75 cometas', s => s.cometsCaught >= 75],
+  ['com3', 'Mestre dos Astros', 'Pegue 300 cometas', s => s.cometsCaught >= 300],
+  ['kil1', 'Guardião', 'Derrote 100 inimigos', s => s.kills >= 100],
+  ['kil2', 'Sentinela', 'Derrote 2.000 inimigos', s => s.kills >= 2000],
+  ['kil3', 'Muralha Viva', 'Derrote 20.000 inimigos', s => s.kills >= 20000],
+  ['hor1', 'Noite Longa', 'Vença a horda 10', s => s.bestWave >= 10],
+  ['hor2', 'Lua de Sangue', 'Vença a horda 25', s => s.bestWave >= 25],
+  ['hor3', 'Fim das Trevas', 'Vença a horda 50', s => s.bestWave >= 50],
+  ['awk1', 'Despertado', 'Desperte a torre', s => s.awakenings >= 1],
+  ['awk2', 'Ciclo das Eras', 'Desperte 5 vezes', s => s.awakenings >= 5],
+  ['awk3', 'Eterno Retorno', 'Desperte 20 vezes', s => s.awakenings >= 20],
+  ['mer1', 'Bom Freguês', 'Compre 5 ofertas do mercador', s => (s.merBought || 0) >= 5],
+  ['mer2', 'Sócio do Mercador', 'Compre 30 ofertas do mercador', s => (s.merBought || 0) >= 30],
+  ['chu', 'Dança da Chuva', 'Veja 10 Chuvas de Mana', s => (s.rains || 0) >= 10],
+  ['dia1', 'Rotina Mágica', 'Complete as tarefas de um dia', s => (s.dailySets || 0) >= 1],
+  ['dia2', 'Semana de Estudos', 'Complete as tarefas de 7 dias', s => (s.dailySets || 0) >= 7],
+  ['rel1', 'Colecionador', '5 relíquias diferentes', s => Object.keys(s.relics).filter(k => s.relics[k] > 0).length >= 5],
+  ['rel2', 'Museu Arcano', 'Todas as relíquias', s => RELICS.every(r => (s.relics[r.id] || 0) > 0)],
+];
+const achN = () => { let n = 0; for (const k in S.ach) if (S.ach[k]) n++; return n; };
+const _ac = { S: null, n: -1, m: 1 };
+function achMult() { const n = S.ach ? Object.keys(S.ach).length : 0; if (_ac.S !== S || _ac.n !== n) { _ac.S = S; _ac.n = n; _ac.m = 1 + 0.02 * achN(); } return _ac.m; }
 const enchSeed = () => { const l = enchLvl('semente'); return l ? 5 * Math.pow(100, l) : 0; };
 const buffMult = () => (S.buff && S.buff.until > Date.now()) ? S.buff.mult : 1;
 const has = id => !!S.upgrades[id];
@@ -635,7 +684,7 @@ function multCache() {
 }
 function globalMult() { return multCache().g; }
 function genMult(id) { const v = multCache().gen[id]; return v === undefined ? 1 : v; }
-const manaMult = () => floorMult() * runeMult() * buffMult() * globalMult() * (1 + relicVal('mana')) * (1 + armVal('altar'));
+const manaMult = () => floorMult() * runeMult() * achMult() * buffMult() * globalMult() * (1 + relicVal('mana')) * (1 + armVal('altar'));
 function genRate(g) { return g.rate * genMult(g.id) * manaMult(); }
 function mps() { let t = 0; for (const g of GENS) t += (S.gens[g.id] || 0) * genRate(g); return t; }
 function mpc() {
@@ -835,6 +884,21 @@ function renderEnch() {
   const f = enchFree(); $('enchPts').textContent = S.awakenings ? `Pontos livres: ${f} (ganhe 1 a cada Despertar)` : 'Desperte a torre pela primeira vez para ganhar pontos de Encantamento.';
   ENCH.forEach(e => { const lv = enchLvl(e.id), c = lv + 1; paintArm(enchEls[e.id], lv, e.max, `✦ ${c}`, f >= c); });
   enchEls.semente.querySelector('.ds').textContent = `Cada Despertar começa com ${fmt(enchSeed() || 0)} de mana` + (enchLvl('semente') < 5 ? ` (próximo nível: ${fmt(5 * Math.pow(100, enchLvl('semente') + 1))})` : '');
+}
+const achEls = {};
+ACHS.forEach(([id, nm, tx]) => { const d = document.createElement('div'); d.className = 'ach'; d.innerHTML = `<b></b>`; d.querySelector('b').textContent = nm; d.append(tx); $('achList').appendChild(d); achEls[id] = d; });
+let achBoot = true;
+function checkAchs() {
+  if (!S.ach) S.ach = {}; const got = [];
+  for (const [id, nm, , ok] of ACHS) if (!S.ach[id]) { let r = false; try { r = ok(S); } catch (e) {} if (r) { S.ach[id] = 1; got.push(nm); } }
+  if (got.length || achBoot) renderAchs();
+  if (got.length && !achBoot) { toast(got.length === 1 ? `Conquista: ${got[0]}! (+2% de produção)` : `${got.length} conquistas novas! (+${got.length * 2}% de produção)`, 4500); SND.play('reliquia'); }
+  else if (got.length > 1 && achBoot) setTimeout(() => toast(`Você já tinha ${got.length} conquistas: +${got.length * 2}% de produção. Veja na aba Relíquias.`, 6000), 7000);
+  achBoot = false;
+}
+function renderAchs() {
+  const n = achN(); $('achHead').firstChild.textContent = `Conquistas ${n}/${ACHS.length} (+${n * 2}% de produção)`;
+  ACHS.forEach(([id]) => achEls[id].classList.toggle('on', !!S.ach[id]));
 }
 const relEls = {};
 RELICS.forEach(r => { const b = makeItem(r.shape, r.color, true); b.classList.add('static'); b.tabIndex = -1; $('relList').appendChild(b); relEls[r.id] = b; });
@@ -2513,7 +2577,7 @@ let armed = false;
 $('awakeBtn').addEventListener('click', () => {
   const g = runesFor(S.lifeMana); if (g <= 0) return;
   if (!armed) { armed = true; $('awakeBtn').textContent = `Confirmar: ganhar ${g} runa${g>1?'s':''} e recomeçar`; $('awakeCancel').hidden = false; return; }
-  const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: S.shards, bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: S.arsenal, pacts: S.pacts, spells: S.spells, merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets, ench: S.ench };
+  const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: S.shards, bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: S.arsenal, pacts: S.pacts, spells: S.spells, merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets, ench: S.ench, ach: S.ach };
   if (H_.active) endHorde(false);
   S = fresh(keep); if (enchSeed()) gain(enchSeed()); disarm(); toDay(); save(); knownUnlocks.clear(); layoutFamiliars(); renderShop(true);
   toast(`A torre despertou. Você tem ${S.runes} Runas Ancestrais (+${S.runes*runePct()}% produção).`, 5000);
@@ -2523,13 +2587,13 @@ $('awakeCancel').addEventListener('click', disarm);
 let wipeArmed = false;
 function wipeAll() {
   if (H_.active) { H_.enemies.forEach(removeFoe); H_.enemies = []; H_.toSpawn = []; H_.active = false; }
-  S = fresh(); toDay(); save(); knownUnlocks.clear(); layoutFamiliars(); renderShop(true); renderRelics(); toast('Progresso apagado. Uma torre nova espera por você.');
+  S = fresh(); toDay(); save(); knownUnlocks.clear(); layoutFamiliars(); renderShop(true); renderRelics(); renderAchs(); toast('Progresso apagado. Uma torre nova espera por você.');
 }
 let dbgArmed = false;
 $('wipeBtn').addEventListener('click', () => {
   if (!wipeArmed) { wipeArmed = true; $('wipeBtn').textContent = 'Clique de novo para apagar tudo'; setTimeout(() => { wipeArmed = false; $('wipeBtn').textContent = 'Apagar progresso'; }, 4000); return; }
   if (H_.active) { H_.enemies.forEach(removeFoe); H_.enemies = []; H_.toSpawn = []; H_.active = false; }
-  S = fresh(); toDay(); save(); wipeArmed = false; $('wipeBtn').textContent = 'Apagar progresso'; knownUnlocks.clear(); layoutFamiliars(); renderShop(true); renderRelics(); toast('Progresso apagado. Uma torre nova espera por você.');
+  S = fresh(); toDay(); save(); wipeArmed = false; $('wipeBtn').textContent = 'Apagar progresso'; knownUnlocks.clear(); layoutFamiliars(); renderShop(true); renderRelics(); renderAchs(); toast('Progresso apagado. Uma torre nova espera por você.');
 });
 document.querySelectorAll('[data-dbg]').forEach(b => b.addEventListener('click', () => {
   const k = b.dataset.dbg;
@@ -2559,6 +2623,7 @@ const HELP = {
   pacts: 'Deixam os inimigos mais fortes e as recompensas maiores. Só podem ser feitos ou desfeitos de dia. Desfazer não devolve os fragmentos.',
   relics: 'Caem dos inimigos (chefes sempre deixam uma). Repetidas sobem de nível: comum +1, rara +2, épica +4, lendária +8. Ficam com você depois do Despertar.',
   ench: 'Cada Despertar dá 1 ponto de Encantamento. O nível 1 custa 1 ponto, o nível 2 custa 2, e assim por diante. Encantamentos ficam com você para sempre.',
+  achs: 'Cada conquista dá +2% de produção para sempre. Elas ficam com você depois do Despertar.',
   awake: 'Recomece a torre e ganhe Runas Ancestrais: cada uma dá +5% de produção para sempre (mais com Runas Vivas). Relíquias, Fragmentos, Arsenal e Feitiços ficam com você. O progresso fica salvo neste aparelho.',
   locked: 'Melhorias se liberam com toques no cristal, quantidade de familiares e Círculos alcançados.',
 };
@@ -2685,7 +2750,7 @@ function renderUI() {
   $('waitBtn').hidden = CYC.phase !== 'day' || CYC.left <= 3;
   $('wallBox').hidden = !H_.active; $('wallTxt').textContent = `Escudo mágico ${fmt(Math.max(0, wall))} / ${fmt(wallMax())}`; $('wallFill').style.width = (Math.max(0, wall) / wallMax() * 100).toFixed(1) + '%';
   $('relDot').hidden = !unseenRelic;
-  renderShop(); if (H_.active || document.body.classList.contains('inwar')) { document.body.classList.toggle('inwar', H_.active); renderSpellBar(); } if (curTab === 'awk') renderStats(); if (curTab === 'war' || uiTick % 5 === 0) renderWar(); uiTick++;
+  renderShop(); if (H_.active || document.body.classList.contains('inwar')) { document.body.classList.toggle('inwar', H_.active); renderSpellBar(); } if (curTab === 'awk') renderStats(); if (uiTick % 10 === 0) checkAchs(); if (curTab === 'war' || uiTick % 5 === 0) renderWar(); uiTick++;
 }
 
 /* ================= LAÇO ================= */
@@ -2730,7 +2795,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 window.__t3 = { MODELS, FOE_MODELS, outline, merModel, renderer: () => renderer };
-window.__torre = { ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
+window.__torre = { ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
 })();
 </script>
 

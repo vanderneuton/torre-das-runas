@@ -425,12 +425,17 @@ U('toq2','Dedos Faiscantes','Toques valem o dobro.',     8000,  s=>s.totalClicks
 U('toq3','Toque Gélido','Toques valem o dobro.',         4e5,   s=>s.totalClicks>=2000,  'Toque a torre 2.000 vezes', {kind:'click', mult:2, icon:'spark'});
 U('toq4','Mão do Arquimago','Toques valem o triplo.',    5e7,   s=>s.totalClicks>=8000,  'Toque a torre 8.000 vezes', {kind:'click', mult:3, icon:'spark'});
 U('toq5','Palma Estelar','Toques valem o triplo.',       2e10,  s=>s.totalClicks>=25000, 'Toque a torre 25.000 vezes', {kind:'click', mult:3, icon:'spark'});
+U('toq6','Toque do Infinito','Toques valem o triplo.',   1e14,  s=>s.totalClicks>=60000, 'Toque a torre 60.000 vezes', {kind:'click', mult:3, icon:'spark'});
 // combinações de familiares
 U('enxame','Enxame de Faíscas','Cada Faísca Errante soma +1 mana a cada toque.', 1500, s=>s.gens.faisca>=10, 'Tenha 10 Faíscas Errantes', {kind:'swarm', icon:'spark'});
 U('vigilia','Vigília Noturna','Aprendizes de Vela e Corujas Rúnicas produzem ×2.', 3e5, s=>s.gens.vela>=25&&s.gens.coruja>=10, 'Tenha 25 Aprendizes de Vela e 10 Corujas Rúnicas', {kind:'pair', gens:['vela','coruja'], mult:2, icon:'owl'});
 U('forjados','Golems Forjados','Golems e Salamandras produzem ×2.', 5e7, s=>s.gens.golem>=25&&s.gens.sala>=10, 'Tenha 25 Golems e 10 Salamandras', {kind:'pair', gens:['golem','sala'], mult:2, icon:'golem'});
 U('biblio','Biblioteca Viva','Fantasmas e Wyrms produzem ×2.', 2e10, s=>s.gens.fantasma>=25&&s.gens.wyrm>=10, 'Tenha 25 Fantasmas e 10 Wyrms', {kind:'pair', gens:['fantasma','wyrm'], mult:2, icon:'ghost'});
 U('ceu','Céu em Chamas','Estrelas Cativas e Fênix Rúnicas produzem ×2.', 5e13, s=>s.gens.estrela>=25&&s.gens.fenix>=10, 'Tenha 25 Estrelas Cativas e 10 Fênix Rúnicas', {kind:'pair', gens:['estrela','fenix'], mult:2, icon:'flame'});
+U('centelha','Golems Centelhados','Faíscas Errantes e Golems produzem ×2.', 3e7, s=>s.gens.faisca>=25&&s.gens.golem>=25, 'Tenha 25 Faíscas Errantes e 25 Golems', {kind:'pair', gens:['faisca','golem'], mult:2, icon:'golem'});
+U('astros','Mapa dos Astros','Corujas Rúnicas e Estrelas Cativas produzem ×2.', 8e11, s=>s.gens.coruja>=50&&s.gens.estrela>=10, 'Tenha 50 Corujas Rúnicas e 10 Estrelas Cativas', {kind:'pair', gens:['coruja','estrela'], mult:2, icon:'owl'});
+U('fornalha','Fornalha Renascida','Salamandras e Fênix Rúnicas produzem ×2.', 2e14, s=>s.gens.sala>=50&&s.gens.fenix>=10, 'Tenha 50 Salamandras e 10 Fênix Rúnicas', {kind:'pair', gens:['sala','fenix'], mult:2, icon:'flame'});
+U('concilio','Concílio dos Familiares','Toda a produção ×1,5.', 1e11, s=>GENS.every(g=>s.gens[g.id]>0), 'Tenha pelo menos 1 de cada familiar', {kind:'global', mult:1.5, icon:'star'});
 // por andar
 U('and3','Pedra Fundamental','Toda a produção ×1,25.',            3000,  s=>fi(s)>=2,  'Chegue ao Círculo 3', {kind:'global', mult:1.25, icon:'star'});
 U('and5','Bênção da Biblioteca','Toda a produção ×1,5.',          4e5,   s=>fi(s)>=4,  'Chegue ao Círculo 5', {kind:'global', mult:1.5, icon:'star'});
@@ -444,7 +449,7 @@ U('cometa1','Mapa Celeste','Cometas aparecem com mais frequência.', 4e4, s=>s.c
 U('sangue','Runa de Batalha','A torre causa o dobro de dano nas hordas.', 5e4, s=>s.bestWave>=5, 'Vença a horda 5', {kind:'dmg', mult:2, icon:'flame'});
 U('sangue2','Runa de Guerra','A torre causa o triplo de dano nas hordas.', 5e8, s=>s.bestWave>=15, 'Vença a horda 15', {kind:'dmg', mult:3, icon:'flame'});
 // níveis de cada familiar
-const TIERS = [ {n:10, mult:2, costX:12, label:'Treino'}, {n:25, mult:2, costX:150, label:'Maestria'}, {n:50, mult:3, costX:6000, label:'Lenda'}, {n:100, mult:4, costX:4e5, label:'Mito'} ];
+const TIERS = [ {n:10, mult:2, costX:12, label:'Treino'}, {n:25, mult:2, costX:150, label:'Maestria'}, {n:50, mult:3, costX:6000, label:'Lenda'}, {n:100, mult:4, costX:4e5, label:'Mito'}, {n:150, mult:5, costX:5e7, label:'Divindade'}, {n:200, mult:6, costX:8e9, label:'Eternidade'} ];
 const LOOKS = { faisca:'Coroa de Fogo-Fátuo', vela:'Manto do Arquimago', coruja:'Elmo de Penas Rúnicas', golem:'Geodo Vivo', sala:'Chama Azul', fantasma:'Lanterna Espectral', wyrm:'Asas de Aurora', estrela:'Coroa Solar', fenix:'Chama Renascida' };
 GENS.forEach(g => U(`look_${g.id}`, LOOKS[g.id], `${g.name} ganha uma nova aparência e produz ×1,5.`, g.base * 300, s => s.gens[g.id] >= 15, `Tenha 15 ${g.name}`, { kind:'look', gen:g.id, mult:1.5, icon:g.shape, color:'#f2b45a' }));
 GENS.forEach(g => TIERS.forEach((t, ti) => U(`${g.id}_${ti}`, `${g.name}: ${t.label}`, `${g.name} produz ×${t.mult}.`, g.base * t.costX, s => s.gens[g.id] >= t.n, `Tenha ${t.n} ${g.name}`, { kind:'gen', gen:g.id, mult:t.mult, icon:g.shape, color:g.color })));

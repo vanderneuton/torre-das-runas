@@ -433,6 +433,117 @@ body { font-synthesis: none; }
 .mtime { color: var(--muted); font-size: 13px; text-align: center; }
 @media (max-width: 860px) { .wcard svg { width: 48px; height: 48px; } .wcard b { font-size: 15px; } .mshop h3 { font-size: 26px; } .mlist { grid-template-columns: 1fr 1fr; } .moffer .oico { width: 52px; height: 52px; } .cfgpanel { top: auto; bottom: calc(var(--sheet) + 10px); right: 10px; left: 10px; width: auto; max-height: calc(100vh - var(--sheet) - 30px); max-height: calc(100dvh - var(--sheet) - 30px); } .tree { height: 270px; } .tnode { width: 44px; height: 44px; margin: -22px 0 0 -22px; } }
 @media (prefers-reduced-motion: reduce) { .tnode.can, .mshop, .mbox { animation: none; } }
+/* v69: botão de comprar com o ícone da mana (placa no estilo dos outros botões) */
+.item .rt .cost { display: inline-flex; align-items: center; gap: 5px; margin-top: 3px; padding: 3px 12px 3px 3px; border-radius: 999px; border: 2px solid var(--ink);
+  background: linear-gradient(#c9fff6, #5fd8c6 50%, #2f9e8f); color: #062a26; font: 400 17px/1 var(--f-fantasy); letter-spacing: .02em; white-space: nowrap;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.55), inset 0 -3px 0 rgba(0,0,0,.18), 0 3px 0 var(--ink); position: relative; overflow: hidden; transition: transform .08s, box-shadow .08s, filter .15s; }
+.item .rt .cost[hidden] { display: none; }
+.item .rt .cost .cur { width: 24px; height: 24px; flex: none; padding: 2px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #1e4d55, #0b2026); box-shadow: 0 0 0 1.5px var(--ink); }
+.item .rt .cost::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 30%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); transform: translateX(-150%) skewX(-20deg); animation: costShine 3.2s ease-in-out infinite; pointer-events: none; }
+@keyframes costShine { 0%, 70% { transform: translateX(-150%) skewX(-20deg); } 100% { transform: translateX(450%) skewX(-20deg); } }
+.item:hover:not(:disabled) .rt .cost { filter: brightness(1.08); transform: translateY(-1px); box-shadow: inset 0 2px 0 rgba(255,255,255,.55), inset 0 -3px 0 rgba(0,0,0,.18), 0 4px 0 var(--ink); }
+.item:active:not(:disabled) .rt .cost { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255,255,255,.4), inset 0 -1px 0 rgba(0,0,0,.18), 0 1px 0 var(--ink); }
+.item:disabled .rt .cost, .item.cant .rt .cost, .item.sealed .rt .cost { background: linear-gradient(#3a4266, #262c48); color: #9aa3c8; box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 2px 0 var(--ink); }
+.item:disabled .rt .cost::after, .item.cant .rt .cost::after, .item.sealed .rt .cost::after { display: none; }
+.item:disabled .rt .cost .cur, .item.cant .rt .cost .cur { filter: grayscale(.6) brightness(.85); }
+.item.cant { opacity: 1; } .item:disabled { opacity: .8; }
+.arm .act button.buy { display: inline-flex; align-items: center; gap: 4px; }
+.arm .act button.buy .cur { width: 18px; height: 18px; flex: none; }
+@media (prefers-reduced-motion: reduce) { .item .rt .cost::after { animation: none; display: none; } }
+/* v69: padrão de letras — Pirata One (títulos, nomes, números e botões, nunca menor que 15px) e Alegreya Sans (textos e descrições) */
+.ach b, .mtag, .debug summary, .item .rt .own, .btn.small, #waitBtn, #runeGain, .floorbar .row .name, .floorbar .row .bonus, .stats span:last-child, .daily .dn, .arm .lv, .chip .r, .tnode .tl, .item .tag, .hint .war { font-family: var(--f-fantasy); font-weight: 400; }
+.ach b { font-size: 17px; letter-spacing: .02em; } .ach { font-size: 13px; }
+.mtag { font-size: 17px; } .debug summary { font-size: 15px; } .floorbar .row .name { font-size: 17px; } .floorbar .row .bonus { font-size: 15px; }
+.stats span:last-child { font-size: 16px; } .daily .dn { font-size: 15px; } .arm .lv { font-size: 16px; } .chip .r { font-size: 15px; }
+.item .tag { font-size: 13px; padding: 1px 6px; letter-spacing: .03em; } .hint .war { font-size: 17px; color: var(--shard); }
+.cfgclose { font: 400 18px/1 var(--f-fantasy); }
+.debug .btn.small { font-family: var(--f-fantasy); font-size: 15px; }
+.item .ds, .arm .ds, .tnode-info p, .runepurse { font-family: var(--f-body); }
+/* v69: árvore rúnica maior (7×9) com os ramos da Aurora e do Eclipse */
+.tree { height: calc(9 * 62px); }
+.tnode { width: 44px; height: 44px; margin: -22px 0 0 -22px; } .tnode canvas { width: 24px; height: 24px; }
+.tnode.big { width: 56px; height: 56px; margin: -28px 0 0 -28px; } .tnode.big canvas { width: 30px; height: 30px; }
+.tzone { position: absolute; bottom: 6px; width: calc(43% - 6px); border-radius: 10px; border: 2px dashed rgba(255,255,255,.18); pointer-events: none; }
+.tzone.luz { left: 6px; background: linear-gradient(rgba(255,211,106,.16), rgba(255,211,106,.04)); border-color: rgba(255,211,106,.4); }
+.tzone.trevas { right: 6px; background: linear-gradient(rgba(196,140,255,.18), rgba(255,79,109,.05)); border-color: rgba(196,140,255,.45); }
+.tzone span { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); font: 400 15px/1 var(--f-fantasy); padding: 3px 10px; border-radius: 999px; border: 2px solid var(--ink); white-space: nowrap; }
+.tzone.luz span { background: linear-gradient(#fff1b8, #ffd36a); color: #3a2606; } .tzone.trevas span { background: linear-gradient(#e4c8ff, #9f6be0); color: #1c0c36; }
+.tree.luz .tzone.trevas, .tree.trevas .tzone.luz { opacity: .45; filter: grayscale(.7); }
+.tnode.alien { filter: grayscale(1) brightness(.4); }
+.tnode.p-luz.has { box-shadow: inset 0 2px 0 rgba(255,255,255,.28), 0 3px 0 var(--ink), 0 0 12px 2px rgba(255,211,106,.6); }
+.tnode.p-trevas.has { box-shadow: inset 0 2px 0 rgba(255,255,255,.28), 0 3px 0 var(--ink), 0 0 12px 2px rgba(196,140,255,.6); }
+.tnode .tl { font-size: 13px; }
+@media (max-width: 860px) { .tree { height: calc(9 * 54px); } .tnode { width: 40px; height: 40px; margin: -20px 0 0 -20px; } .tnode.big { width: 50px; height: 50px; margin: -25px 0 0 -25px; } .tnode canvas { width: 22px; height: 22px; } }
+/* caminho do arquimago */
+.pathbox { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pathbox.lockd { display: block; padding: 10px 12px; border-radius: 10px; border: 2px dashed var(--line); color: var(--muted); } .pathbox.lockd p { margin: 0; font-size: 14px; } .pathbox.lockd b { color: var(--gold-hi); font-weight: 400; font-family: var(--f-fantasy); font-size: 16px; }
+.pcard { display: grid; justify-items: center; align-content: start; text-align: center; gap: 4px; padding: 10px 8px; border-radius: 12px; border: 2px solid var(--ink); box-shadow: inset 0 2px 0 rgba(255,255,255,.2), 0 3px 0 var(--ink); }
+.pcard.luz { background: linear-gradient(#5a4a26, #2b2416); } .pcard.trevas { background: linear-gradient(#3e2560, #1c1230); }
+.pcard b { font: 400 22px/1 var(--f-fantasy); } .pcard.luz b { color: #ffe08a; } .pcard.trevas b { color: #d9b0ff; }
+.pcard small { font-size: 13px; line-height: 1.3; color: var(--parchment); opacity: .9; }
+.pcard .pemb svg { width: 54px; height: 54px; overflow: visible; }
+.pcard .pbtn { font-size: 15px; padding: 6px 10px; margin-top: auto; }
+.pcard.cur { box-shadow: inset 0 2px 0 rgba(255,255,255,.2), 0 3px 0 var(--ink), 0 0 0 3px var(--gold-hi); }
+.pcard.cur.trevas { box-shadow: inset 0 2px 0 rgba(255,255,255,.2), 0 3px 0 var(--ink), 0 0 0 3px #c48cff; }
+.pcard.other { opacity: .7; } .pcard.other .pemb { filter: grayscale(.6); }
+.pcard.cur .pbtn:disabled { filter: none; opacity: 1; cursor: default; }
+.pathbox .pcancel { grid-column: 1 / -1; justify-self: center; }
+.pe-rays, .pe-corona { transform-origin: 50% 50%; transform-box: fill-box; transition: transform .6s ease-out; }
+.pcard:hover .pe-rays { transform: rotate(45deg) scale(1.08); } .pcard:hover .pe-corona { transform: rotate(-90deg) scale(1.08); }
+@keyframes peSpin { to { transform: rotate(360deg); } }
+.pathnote { display: grid; grid-template-columns: 46px 1fr; gap: 10px; align-items: center; text-align: left; width: 100%; padding: 10px 12px; border-radius: 10px; border: 2px solid var(--ink); cursor: pointer; color: var(--parchment); font: inherit;
+  background: linear-gradient(100deg, #5a4a26, #3a2c4a 50%, #3e2560); box-shadow: 0 3px 0 var(--ink); animation: tglow 1.6s ease-in-out infinite; }
+.pathnote[hidden] { display: none; }
+.pathnote b { font: 400 19px/1.1 var(--f-fantasy); color: var(--gold-hi); } .pathnote small { font-size: 13px; opacity: .9; }
+.pathnote .pn-ico { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--ink); background: conic-gradient(#ffd36a 0 50%, #6b3fa8 50% 100%); }
+@media (prefers-reduced-motion: reduce) { .pe-rays, .pe-corona, .pathnote { animation: none; } }
+/* v69: ícones animados da batalha (passar o mouse; no celular tocam uma vez ao abrir a aba) */
+.wcard svg { overflow: visible; }
+.wcard:hover svg { transform: none; }
+.wcard svg g, .wcard svg path, .wcard svg circle { transform-box: fill-box; }
+/* livro: fechado no padrão; abre e solta fogo */
+.bk-closed { transform-origin: 0% 50%; transition: transform .28s ease-in, opacity .2s .12s; }
+.bk-open { transform-origin: 50% 100%; opacity: 0; transform: scaleX(.35); transition: transform .3s .15s cubic-bezier(.2,.9,.3,1.3), opacity .15s .15s; }
+.bk-fire { transform-origin: 50% 100%; transform: scale(0); transition: transform .3s .38s cubic-bezier(.2,.9,.3,1.4); }
+.bk-flick { transform-origin: 50% 100%; }
+.bk-em { opacity: 0; }
+.wcard.spells:is(:hover, :focus-visible, .play) .bk-closed { transform: scaleX(0); opacity: 0; }
+.wcard.spells:is(:hover, :focus-visible, .play) .bk-open { opacity: 1; transform: none; }
+.wcard.spells:is(:hover, :focus-visible, .play) .bk-fire { transform: none; }
+.wcard.spells:is(:hover, :focus-visible, .play) .bk-flick { animation: bkFlick .32s .7s ease-in-out infinite alternate; }
+.wcard.spells:is(:hover, :focus-visible, .play) .bk-em { animation: bkEmber 1.1s .6s ease-out infinite; }
+.wcard.spells:is(:hover, :focus-visible, .play) .bk-em.e2 { animation-delay: .95s; } .wcard.spells:is(:hover, :focus-visible, .play) .bk-em.e3 { animation-delay: 1.25s; }
+@keyframes bkFlick { from { transform: scale(1, 1) skewX(-3deg); } to { transform: scale(.92, 1.12) skewX(4deg); } }
+@keyframes bkEmber { 0% { opacity: 0; transform: translate(0, 4px); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx, 2px), -16px); } }
+.bk-em.e1 { --dx: -4px; } .bk-em.e2 { --dx: 5px; }
+/* torre: só a torre no padrão; escudo aparece em volta e o cristal brilha */
+.tw-shield { transform-origin: 50% 100%; transform: scale(0); opacity: 0; transition: transform .35s cubic-bezier(.2,.9,.3,1.35), opacity .2s; }
+.tw-pulse { transform-origin: 50% 100%; }
+.tw-glow, .tw-spark { transform-origin: 50% 50%; opacity: 0; transform: scale(.4); transition: transform .3s, opacity .3s; }
+.tw-cris { transition: fill .25s; }
+.wcard.tower:is(:hover, :focus-visible, .play) .tw-shield { transform: none; opacity: 1; }
+.wcard.tower:is(:hover, :focus-visible, .play) .tw-pulse { animation: twPulse 1.3s .35s ease-in-out infinite; }
+.wcard.tower:is(:hover, :focus-visible, .play) .tw-glow { opacity: 1; transform: none; animation: twGlow .9s .2s ease-in-out infinite alternate; }
+.wcard.tower:is(:hover, :focus-visible, .play) .tw-spark { opacity: 1; transform: none; animation: twSpin 2.4s linear infinite; }
+.wcard.tower:is(:hover, :focus-visible, .play) .tw-cris { fill: #e6fffb; }
+@keyframes twPulse { 50% { transform: scale(1.05); opacity: .75; } }
+@keyframes twGlow { to { transform: scale(1.35); opacity: .7; } }
+@keyframes twSpin { to { transform: rotate(180deg); } }
+/* caveira: bufa fogo pelo nariz */
+.sk-head { transform-origin: 50% 100%; }
+.sk-fire { opacity: 0; transform: scale(0); }
+.sk-fire.l { transform-origin: 100% 0%; } .sk-fire.r { transform-origin: 0% 0%; }
+.wcard.horde svg { overflow: visible; }
+.sk-smoke circle { opacity: 0; transform-origin: 50% 50%; }
+.sk-eye { transition: fill .2s; }
+.wcard.horde:is(:hover, :focus-visible, .play) .sk-head { animation: skSnort 1s ease-in-out infinite; }
+.wcard.horde:is(:hover, :focus-visible, .play) .sk-fire { animation: skFire 1s ease-out infinite; }
+.wcard.horde:is(:hover, :focus-visible, .play) .sk-smoke circle { animation: skSmoke 1s ease-out infinite; }
+.wcard.horde:is(:hover, :focus-visible, .play) .sk-eye { fill: #ffd36a; }
+@keyframes skSnort { 0%, 100% { transform: none; } 12% { transform: translateY(-2px) scale(1.04, .97); } 24% { transform: translateY(1px) scale(.98, 1.03); } }
+@keyframes skFire { 0%, 10% { opacity: 0; transform: scale(0); } 20% { opacity: 1; transform: scale(1.12); } 40% { transform: scale(.94); } 62% { opacity: 1; transform: scale(1.04); } 88%, 100% { opacity: 0; transform: scale(.8) translateY(3px); } }
+@keyframes skSmoke { 0%, 45% { opacity: 0; transform: scale(.4); } 60% { opacity: .7; } 100% { opacity: 0; transform: scale(2.2) translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .wcard svg * { animation: none !important; transition-duration: .01s !important; } }
 </style>
 
 <div class="wrap">
@@ -484,7 +595,7 @@ body { font-synthesis: none; }
         <button role="tab" aria-selected="false" data-tab="upg">Melhorias<span class="dot" id="upgDot" hidden></span></button>
         <button role="tab" aria-selected="false" data-tab="war">Batalha<span class="dot red" id="warDot" hidden></span></button>
         <button role="tab" aria-selected="false" data-tab="rel">Relíquias<span class="dot" id="relDot" hidden></span></button>
-        <button role="tab" aria-selected="false" data-tab="awk">Despertar</button>
+        <button role="tab" aria-selected="false" data-tab="awk">Despertar<span class="dot" id="awkDot" hidden></span></button>
       </div>
 
       <div class="panel" id="panel-fam" role="tabpanel">
@@ -495,6 +606,7 @@ body { font-synthesis: none; }
       <div class="panel" id="panel-upg" role="tabpanel" hidden>
         <div class="sub hrow">Tarefas do dia<button class="help" type="button" data-help="daily" aria-label="Como funcionam as tarefas do dia">?</button></div>
         <div class="list" id="dailyList"></div>
+        <button class="pathnote" id="pathNote" type="button" hidden><span class="pn-ico" aria-hidden="true"></span><span><b>Escolha seu caminho</b><br><small>Aurora ou Eclipse: cada um libera melhorias só dele. Toque para escolher no Despertar.</small></span></button>
         <div class="sub">Melhorias</div>
         <div class="list" id="upgList"></div>
         <div class="sub hrow">Ainda bloqueadas<button class="help" type="button" data-help="locked" aria-label="Como liberar melhorias">?</button></div>
@@ -504,13 +616,62 @@ body { font-synthesis: none; }
       <div class="panel" id="panel-war" role="tabpanel" hidden>
         <div class="wcards" id="warCards">
           <button class="wcard spells" type="button" data-wv="spells">
-            <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 14c8-3 15-2 22 3 7-5 14-6 22-3v36c-8-3-15-2-22 3-7-5-14-6-22-3Z" fill="#6b4a8f" stroke="#05060c" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 17c6-2 12-1 18 3v29c-6-4-12-5-18-3Z" fill="#f1e6c8" stroke="#05060c" stroke-width="2"/><path d="M50 17c-6-2-12-1-18 3v29c6-4 12-5 18-3Z" fill="#e2d4ae" stroke="#05060c" stroke-width="2"/><path d="M32 6c5 6 9 10 9 16a9 9 0 0 1-18 0c0-4 3-7 4-11 2 3 3 4 5 5Z" fill="#ff8a5b" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/><path d="M32 16c3 3 4 5 4 7a4 4 0 0 1-8 0c0-2 2-4 4-7Z" fill="#ffe08a"/><path d="M18 27h9M18 32h8M18 37h9M37 27h9M38 32h8M37 37h9" stroke="#8a7a5a" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <g class="bk-open">
+                <path d="M8 22c8-3 16-2 24 3 8-5 16-6 24-3v32c-8-3-16-2-24 3-8-5-16-6-24-3Z" fill="#6b4a8f" stroke="#05060c" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M12 25c7-2 14-1 20 3v25c-6-4-13-5-20-3Z" fill="#f1e6c8" stroke="#05060c" stroke-width="2"/>
+                <path d="M52 25c-7-2-14-1-20 3v25c6-4 13-5 20-3Z" fill="#e2d4ae" stroke="#05060c" stroke-width="2"/>
+                <path d="M16 34h10M16 39h9M16 44h10M38 34h10M39 39h9M38 44h10" stroke="#8a7a5a" stroke-width="1.6" stroke-linecap="round"/>
+                <g class="bk-fire"><g class="bk-flick">
+                  <path d="M32 2c6 7 11 12 11 19a11 11 0 0 1-22 0c0-5 3-8 5-13 2 3 3 5 6 6Z" fill="#ff6a3d" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M32 9c4 4 6 7 6 11a6 6 0 0 1-12 0c0-3 2-5 3-8 1 2 2 3 3 3Z" fill="#ffb347"/>
+                  <path d="M32 15c2 2 3 4 3 6a3 3 0 0 1-6 0c0-2 1-4 3-6Z" fill="#fff1a8"/>
+                  <path d="M20 14c3 3 4 6 3 9-2-1-4-4-3-9ZM44 14c-3 3-4 6-3 9 2-1 4-4 3-9Z" fill="#ff8a5b" stroke="#05060c" stroke-width="1.6" stroke-linejoin="round"/>
+                </g></g>
+                <circle class="bk-em e1" cx="24" cy="20" r="1.8" fill="#ffd36a"/><circle class="bk-em e2" cx="40" cy="18" r="1.5" fill="#ff8a5b"/><circle class="bk-em e3" cx="31" cy="12" r="1.3" fill="#fff1a8"/>
+              </g>
+              <g class="bk-closed">
+                <path d="M15 9h33a3 3 0 0 1 3 3v40a3 3 0 0 1-3 3H15Z" fill="#e2d4ae" stroke="#05060c" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M47 13v38M44 13v38" stroke="#b9a77d" stroke-width="1.4"/>
+                <path d="M12 8h31a3 3 0 0 1 3 3v42a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3Z" fill="#6b4a8f" stroke="#05060c" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M9 14h5v36H9" fill="#4a3166" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M19 14h21v36H19Z" fill="none" stroke="#f2c45a" stroke-width="1.6" stroke-dasharray="3 2"/>
+                <path d="M29.5 22l6 10-6 10-6-10Z" fill="#ff8a5b" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/><path d="M29.5 25l2.5 6-2.5-1.5Z" fill="#ffe08a"/>
+                <path d="M38 8h8v8M38 56h8v-8" fill="none" stroke="#f2c45a" stroke-width="2.4" stroke-linejoin="round"/>
+              </g>
+            </svg>
             <b>Feitiços</b><small id="wcSpells"></small></button>
           <button class="wcard tower" type="button" data-wv="arm">
-            <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 58V24h24v34Z" fill="#7a83a8" stroke="#05060c" stroke-width="2.5" stroke-linejoin="round"/><path d="M17 24v-8h6v4h5v-4h8v4h5v-4h6v8Z" fill="#9aa3c8" stroke="#05060c" stroke-width="2.5" stroke-linejoin="round"/><path d="M28 58V46a4 4 0 0 1 8 0v12Z" fill="#2a1f3a" stroke="#05060c" stroke-width="2"/><path d="M29 31h6v7h-6Z" fill="#f2b45a" stroke="#05060c" stroke-width="2"/><path d="M32 3l4 6-4 6-4-6Z" fill="#7fe3d4" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/><path d="M8 34c0 12 6 20 12 22M56 34c0 12-6 20-12 22" fill="none" stroke="#7fe3d4" stroke-width="3" stroke-linecap="round" opacity=".85"/></svg>
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <g class="tw-glow"><circle cx="32" cy="9" r="9" fill="#7fe3d4" opacity=".45"/><circle cx="32" cy="9" r="5" fill="#e6fffb" opacity=".8"/></g>
+              <path d="M22 58V25h20v33Z" fill="#7a83a8" stroke="#05060c" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M19 25v-8h5v4h4v-4h8v4h4v-4h5v8Z" fill="#9aa3c8" stroke="#05060c" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M22 37h20M22 48h20" stroke="#5a6390" stroke-width="1.6"/>
+              <path d="M28 58V48a4 4 0 0 1 8 0v10Z" fill="#2a1f3a" stroke="#05060c" stroke-width="2"/>
+              <path d="M29 30h6v6h-6Z" fill="#f2b45a" stroke="#05060c" stroke-width="2"/>
+              <path class="tw-cris" d="M32 3l4 6-4 6-4-6Z" fill="#7fe3d4" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/>
+              <g class="tw-spark"><path d="M32-1v4M32 15v3M24 9h-3M40 9h3M26 3l2 2M38 3l-2 2" stroke="#e6fffb" stroke-width="1.8" stroke-linecap="round"/></g>
+              <g class="tw-shield"><g class="tw-pulse">
+                <path d="M4 58a28 30 0 0 1 56 0" fill="#7fe3d4" fill-opacity=".16" stroke="#7fe3d4" stroke-width="2.6"/>
+                <path d="M11 58a21 23 0 0 1 42 0" fill="none" stroke="#bff7ef" stroke-width="1.2" stroke-dasharray="3 3" opacity=".8"/>
+                <path d="M14 22c4-5 9-8 14-9" fill="none" stroke="#e6fffb" stroke-width="2.4" stroke-linecap="round" opacity=".9"/>
+              </g></g>
+            </svg>
             <b>Melhorias da Torre</b><small id="wcArm"></small></button>
           <button class="wcard horde" type="button" data-wv="pact">
-            <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 10c4 6 8 9 12 10M52 10c-4 6-8 9-12 10" fill="none" stroke="#05060c" stroke-width="6" stroke-linecap="round"/><path d="M12 10c4 6 8 9 12 10M52 10c-4 6-8 9-12 10" fill="none" stroke="#e9e1cc" stroke-width="3" stroke-linecap="round"/><path d="M32 14c12 0 19 8 19 19 0 8-4 12-8 14v8H21v-8c-4-2-8-6-8-14 0-11 7-19 19-19Z" fill="#b8a9d9" stroke="#05060c" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 33c2-3 7-4 10-1-1 4-7 5-10 1ZM44 33c-2-3-7-4-10-1 1 4 7 5 10 1Z" fill="#ff4f6d" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/><path d="M30 41l2-3 2 3ZM26 55v-6M32 55v-6M38 55v-6" stroke="#05060c" stroke-width="2" stroke-linecap="round" fill="#05060c"/></svg>
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <g class="sk-head">
+                <path d="M12 10c4 6 8 9 12 10M52 10c-4 6-8 9-12 10" fill="none" stroke="#05060c" stroke-width="6" stroke-linecap="round"/>
+                <path d="M12 10c4 6 8 9 12 10M52 10c-4 6-8 9-12 10" fill="none" stroke="#e9e1cc" stroke-width="3" stroke-linecap="round"/>
+                <path d="M32 12c12 0 19 8 19 19 0 8-4 12-8 14v8H21v-8c-4-2-8-6-8-14 0-11 7-19 19-19Z" fill="#b8a9d9" stroke="#05060c" stroke-width="2.5" stroke-linejoin="round"/>
+                <path class="sk-eye" d="M20 31c2-3 7-4 10-1-1 4-7 5-10 1ZM44 31c-2-3-7-4-10-1 1 4 7 5 10 1Z" fill="#ff4f6d" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M29.5 41.5l2.5-4 2.5 4Z" fill="#05060c"/>
+                <path d="M26 53v-6M32 53v-6M38 53v-6" stroke="#05060c" stroke-width="2" stroke-linecap="round"/>
+              </g>
+              <g class="sk-fire l"><path d="M30 41c-6 0-13 2-19 7 3-.5 5 0 6 1-5 2-9 6-11 11 5-3 10-5 15-5-1-2 0-4 2-5-2 0-3 0-4-1 4-1 8-4 11-8Z" fill="#ff6a3d" stroke="#05060c" stroke-width="1.8" stroke-linejoin="round"/><path d="M29 43c-5 1-9 3-12 6 2 0 4 0 5 1-3 1-6 4-7 7 4-2 7-3 10-3-1-1 0-3 1-4Z" fill="#ffb347"/><path d="M27 45c-3 1-5 2-7 4 1 0 2 .5 3 1-1 1-2 2-3 4 3-2 5-2 6-2Z" fill="#fff1a8"/></g>
+              <g class="sk-fire r"><path d="M34 41c6 0 13 2 19 7-3-.5-5 0-6 1 5 2 9 6 11 11-5-3-10-5-15-5 1-2 0-4-2-5 2 0 3 0 4-1-4-1-8-4-11-8Z" fill="#ff6a3d" stroke="#05060c" stroke-width="1.8" stroke-linejoin="round"/><path d="M35 43c5 1 9 3 12 6-2 0-4 0-5 1 3 1 6 4 7 7-4-2-7-3-10-3 1-1 0-3-1-4Z" fill="#ffb347"/><path d="M37 45c3 1 5 2 7 4-1 0-2 .5-3 1 1 1 2 2 3 4-3-2-5-2-6-2Z" fill="#fff1a8"/></g>
+              <g class="sk-smoke"><circle cx="15" cy="57" r="3" fill="#8a8299"/><circle cx="49" cy="57" r="3" fill="#8a8299"/></g>
+            </svg>
             <b>Dificuldade da Horda</b><small id="wcPact"></small></button>
         </div>
         <div class="wcard info" id="warInfo">
@@ -545,6 +706,8 @@ body { font-synthesis: none; }
           <div class="hrow"><h3>O Despertar</h3><button class="help" type="button" data-help="awake" aria-label="Como funciona o Despertar">?</button></div>
           <div><div style="color:var(--muted);font-size:13px">Runas que você ganharia agora</div><div class="big" id="runeGain">0</div><div style="color:var(--muted);font-size:13px" id="runeNeed"></div></div>
           <div class="btnrow"><button class="btn" id="awakeBtn" disabled>Despertar</button><button class="btn ghost" id="awakeCancel" hidden>Cancelar</button></div>
+          <div class="hrow"><h3>Caminho do Arquimago</h3><button class="help" type="button" data-help="path" aria-label="Como funciona o Caminho do Arquimago">?</button></div>
+          <div class="pathbox" id="pathBox"></div>
           <div class="hrow"><h3>Árvore Rúnica</h3><button class="help" type="button" data-help="ench" aria-label="Como funciona a Árvore Rúnica">?</button></div>
           <div class="runepurse" id="enchPts"></div>
           <div class="tree" id="enchTree"></div>
@@ -672,6 +835,20 @@ U('sangue4','Runa do Fim dos Tempos','A torre causa 4 vezes mais dano nas hordas
 U('selo','Selo Sagrado','Chefes (Cavaleiro e Lich) recebem o dobro de dano de tudo.', 2e12, s=>s.bestWave>=25, 'Vença a horda 25', {kind:'bossdmg', icon:'star', color:'#7fe3ff'});
 U('ritmo','Ritmo Arcano','O combo de toques vai até 75 toques seguidos (até ×2,5 por toque).', 5e6, s=>(s.bestCombo||0)>=50, 'Chegue ao combo ×2 (50 toques seguidos)', {kind:'combo', icon:'spark', color:'#ffd36a'});
 U('transe','Transe Rúnico','O combo vai até 100 toques (até ×3) e espera um pouco mais entre um toque e outro.', 5e9, s=>(s.bestCombo||0)>=75, 'Chegue ao combo de 75 toques', {kind:'combo', icon:'spark', color:'#ffd36a'});
+// v69: Caminho do Arquimago — melhorias que só aparecem para quem seguiu a Aurora (luz) ou o Eclipse (trevas)
+const PU = (id, path, name, desc, cost, circ, fx) => U(id, name, desc, cost, s => s.path === path && fi(s) >= circ - 1, circ > 1 ? `Chegue ao Círculo ${circ}` : 'Escolha este caminho', Object.assign({ path, color: path === 'luz' ? '#ffd36a' : '#c48cff' }, fx));
+PU('luz1', 'luz', 'Juramento da Aurora', 'Toda a produção ×1,5.', 1e6, 1, { kind:'global', mult:1.5, icon:'star' });
+PU('luz2', 'luz', 'Sol do Meio-Dia', 'De dia, toda a produção ×2.', 2e7, 7, { kind:'pday', icon:'star' });
+PU('luz3', 'luz', 'Coro Celeste', 'Toda a produção +1% para cada 10 familiares que você tem (até ×4).', 2e9, 9, { kind:'pchoir', icon:'owl' });
+PU('luz4', 'luz', 'Égide Radiante', 'O escudo da torre fica 2× mais forte e, na horda, recupera 2% por segundo.', 2e10, 10, { kind:'paegis', icon:'gem' });
+PU('luz5', 'luz', 'Graça Contínua', 'Toda a produção ×2 e o que os familiares juntam enquanto você está fora +25%.', 2e12, 12, { kind:'global', mult:2, icon:'star' });
+PU('luz6', 'luz', 'Alvorada Eterna', 'Toda a produção ×4.', 2e15, 15, { kind:'global', mult:4, icon:'star' });
+PU('tre1', 'trevas', 'Juramento do Eclipse', 'Toques valem ×4.', 1e6, 1, { kind:'click', mult:4, icon:'spark' });
+PU('tre2', 'trevas', 'Lua de Sangue', 'À noite, toda a produção ×3.', 2e7, 7, { kind:'pnight', icon:'owl' });
+PU('tre3', 'trevas', 'Colheita de Almas', 'Cada inimigo derrotado rende 20 segundos da sua produção (chefes, 200).', 2e9, 9, { kind:'psouls', icon:'ghost' });
+PU('tre4', 'trevas', 'Fúria do Abismo', 'A torre causa o triplo de dano nas hordas e seus toques, o dobro.', 2e10, 10, { kind:'dmg', mult:3, icon:'flame' });
+PU('tre5', 'trevas', 'Fome Sombria', 'Toda a produção ×1,5 e o combo de toques rende o dobro.', 2e12, 12, { kind:'global', mult:1.5, icon:'spark' });
+PU('tre6', 'trevas', 'Eclipse Total', 'Toda a produção ×4.', 2e15, 15, { kind:'global', mult:4, icon:'star' });
 // níveis de cada familiar
 const TIERS = [ {n:10, mult:2, costX:12, label:'Treino'}, {n:25, mult:2, costX:150, label:'Maestria'}, {n:50, mult:3, costX:6000, label:'Lenda'}, {n:100, mult:4, costX:4e5, label:'Mito'}, {n:150, mult:5, costX:5e7, label:'Divindade'}, {n:200, mult:6, costX:8e9, label:'Eternidade'}, {n:300, mult:8, costX:6e16, label:'Ascensão'}, {n:400, mult:10, costX:4e23, label:'Primordial'}, {n:500, mult:12, costX:2.5e30, label:'Infinito'}, {n:600, mult:15, costX:1.6e37, label:'Absoluto'}, {n:700, mult:18, costX:1e44, label:'Supremo'}, {n:800, mult:22, costX:6.5e50, label:'Transcendente'}, {n:900, mult:26, costX:4e57, label:'Eterno'}, {n:1000, mult:30, costX:2.5e64, label:'Divino'} ];
 const LOOKS = { faisca:'Coroa de Fogo-Fátuo', vela:'Manto do Arquimago', coruja:'Elmo de Penas Rúnicas', golem:'Geodo Vivo', sala:'Chama Azul', fantasma:'Lanterna Espectral', wyrm:'Asas de Aurora', estrela:'Coroa Solar', fenix:'Chama Renascida', grifo:'Armadura Celeste', ent:'Copa de Cerejeira', tita:'Runas Douradas', kraken:'Abismo Estelar', dragao:'Escamas de Ônix' };
@@ -738,7 +915,7 @@ function fresh(keep) {
     runes: k.runes || 0, awakenings: k.awakenings || 0, cometsCaught: k.cometsCaught || 0, buff: null,
     shards: k.shards || 0, wave: 1, bestWave: k.bestWave || 0, kills: k.kills || 0,
     relics: k.relics || {}, arsenal: k.arsenal || {}, pacts: k.pacts || {}, spells: k.spells || {},
-    merBought: k.merBought || 0, rains: k.rains || 0, daily: k.daily || null, dailySets: k.dailySets || 0, ench: k.ench || {}, ach: k.ach || {}, trolls: k.trolls || 0, lichs: k.lichs || 0, bestCombo: k.bestCombo || 0, lastSave: Date.now(), started: k.started || Date.now()
+    merBought: k.merBought || 0, rains: k.rains || 0, daily: k.daily || null, dailySets: k.dailySets || 0, ench: k.ench || {}, ach: k.ach || {}, trolls: k.trolls || 0, lichs: k.lichs || 0, bestCombo: k.bestCombo || 0, path: k.path || null, lastSave: Date.now(), started: k.started || Date.now()
   };
 }
 let S = fresh();
@@ -778,26 +955,47 @@ const floorMult = () => 1 + 0.1 * fi();
 // Árvore Rúnica (v62): as runas ganhas no Despertar são gastas aqui; o bônus de produção das runas conta todas as runas já ganhas
 // col/row: posição no desenho da árvore; req: nó que precisa ter ao menos 1 nível; base/grow: custo em runas
 const ENCH = [
-  { id:'raiz',   name:'Coração Rúnico',  txt:'Toques e produção +10% por nível', max:5, shape:'gem', color:'#b59cff', col:2, row:0, base:1, grow:2 },
-  { id:'runico', name:'Runas Vivas',     txt:'Cada Runa Ancestral dá +1% a mais de produção', max:5, shape:'star',  color:'#f2c45a', col:0, row:1, req:'raiz', base:3, grow:2.5 },
-  { id:'memoria',name:'Memória dos Familiares', txt:'Cada Despertar já começa com +5 Faíscas Errantes e +3 Aprendizes de Vela', max:5, shape:'owl', color:'#c9b38a', col:1, row:1, req:'raiz', base:3, grow:2.5 },
-  { id:'toque',  name:'Cajado Rúnico',   txt:'Toques no cristal +50% por nível', max:5, shape:'spark', color:'#7fe3d4', col:3, row:1, req:'raiz', base:3, grow:2.5 },
-  { id:'furia',  name:'Fúria Arcana',    txt:'+20% de dano da torre nas hordas', max:5, shape:'flame', color:'#ff7a9c', col:4, row:1, req:'raiz', base:3, grow:2.5 },
-  { id:'semente',name:'Semente de Mana', txt:'Cada Despertar já começa com mana guardada', max:5, shape:'gem', color:'#7fe3d4', col:0, row:2, req:'runico', base:10, grow:3 },
-  { id:'lacos',  name:'Laços Antigos',   txt:'Familiares produzem +15% por nível', max:5, shape:'candle', color:'#f2b45a', col:1, row:2, req:'memoria', base:10, grow:3 },
-  { id:'astros', name:'Céu Generoso',    txt:'Cometas 8% mais frequentes e Chuva de Mana +4 s', max:5, shape:'spark', color:'#5fd0ff', col:3, row:2, req:'toque', base:10, grow:3 },
-  { id:'escudo', name:'Muralha Rúnica',  txt:'Escudo da torre +25% por nível', max:5, shape:'golem', color:'#9aa3c8', col:4, row:2, req:'furia', base:10, grow:3 },
-  { id:'eco',    name:'Eco da Torre',    txt:'+10% da produção enquanto você está fora', max:5, shape:'ghost', color:'#b9a3ff', col:0, row:3, req:'semente', base:30, grow:3 },
-  { id:'saque',  name:'Saque Rúnico',    txt:'+15% de Fragmentos dos inimigos por nível', max:5, shape:'gem', color:'#ff7a9c', col:4, row:3, req:'escudo', base:30, grow:3 },
-  { id:'lua',    name:'Lua Cheia',       txt:'À noite toda a produção +20% por nível', max:5, shape:'owl', color:'#c9d4ff', col:1, row:3, req:'lacos', base:30, grow:3 },
-  { id:'pulso',  name:'Pulso do Cajado', txt:'O combo de toques espera +0,15 s a mais por nível antes de zerar', max:3, shape:'spark', color:'#ffd36a', col:3, row:3, req:'astros', base:30, grow:3 },
-  { id:'coroa',  name:'Coroa do Arquimago', txt:'Toda a produção ×2', max:1, shape:'star', color:'#ffe08a', col:2, row:3, req:['lacos', 'astros'], base:500, grow:1 },
+  { id:'raiz',   name:'Coração Rúnico',  txt:'Toques e produção +10% por nível', max:5, shape:'gem', color:'#b59cff', col:3, row:0, base:1, grow:2 },
+  { id:'runico', name:'Runas Vivas',     txt:'Cada Runa Ancestral dá +1% a mais de produção', max:5, shape:'star',  color:'#f2c45a', col:1, row:1, req:'raiz', base:3, grow:2.5 },
+  { id:'memoria',name:'Memória dos Familiares', txt:'Cada Despertar já começa com +5 Faíscas Errantes e +3 Aprendizes de Vela', max:5, shape:'owl', color:'#c9b38a', col:2, row:1, req:'raiz', base:3, grow:2.5 },
+  { id:'toque',  name:'Cajado Rúnico',   txt:'Toques no cristal +50% por nível', max:5, shape:'spark', color:'#7fe3d4', col:4, row:1, req:'raiz', base:3, grow:2.5 },
+  { id:'furia',  name:'Fúria Arcana',    txt:'+20% de dano da torre nas hordas', max:5, shape:'flame', color:'#ff7a9c', col:5, row:1, req:'raiz', base:3, grow:2.5 },
+  { id:'semente',name:'Semente de Mana', txt:'Cada Despertar já começa com mana guardada', max:5, shape:'gem', color:'#7fe3d4', col:1, row:2, req:'runico', base:10, grow:3 },
+  { id:'lacos',  name:'Laços Antigos',   txt:'Familiares produzem +15% por nível', max:5, shape:'candle', color:'#f2b45a', col:2, row:2, req:'memoria', base:10, grow:3 },
+  { id:'astros', name:'Céu Generoso',    txt:'Cometas 8% mais frequentes e Chuva de Mana +4 s', max:5, shape:'spark', color:'#5fd0ff', col:4, row:2, req:'toque', base:10, grow:3 },
+  { id:'escudo', name:'Muralha Rúnica',  txt:'Escudo da torre +25% por nível', max:5, shape:'golem', color:'#9aa3c8', col:5, row:2, req:'furia', base:10, grow:3 },
+  { id:'eco',    name:'Eco da Torre',    txt:'+10% da produção enquanto você está fora', max:5, shape:'ghost', color:'#b9a3ff', col:1, row:3, req:'semente', base:30, grow:3 },
+  { id:'saque',  name:'Saque Rúnico',    txt:'+15% de Fragmentos dos inimigos por nível', max:5, shape:'gem', color:'#ff7a9c', col:5, row:3, req:'escudo', base:30, grow:3 },
+  { id:'lua',    name:'Lua Cheia',       txt:'À noite toda a produção +20% por nível', max:5, shape:'owl', color:'#c9d4ff', col:2, row:3, req:'lacos', base:30, grow:3 },
+  { id:'pulso',  name:'Pulso do Cajado', txt:'O combo de toques espera +0,15 s a mais por nível antes de zerar', max:3, shape:'spark', color:'#ffd36a', col:4, row:3, req:'astros', base:30, grow:3 },
+  { id:'coroa',  name:'Coroa do Arquimago', txt:'Toda a produção ×2', max:1, shape:'star', color:'#ffe08a', col:3, row:3, req:['lacos', 'astros'], base:500, grow:1 },
+  // v69: árvore maior (7 colunas × 9 linhas)
+  { id:'bolsa',   name:'Bolsa Rúnica',     txt:'+10% de runas a cada Despertar por nível', max:5, shape:'gem', color:'#b59cff', col:0, row:4, req:'eco', base:80, grow:3 },
+  { id:'sangueant', name:'Sangue Antigo',  txt:'Familiares custam 2% menos por nível', max:5, shape:'candle', color:'#ff9f6b', col:2, row:4, req:'lua', base:80, grow:3 },
+  { id:'chuva',   name:'Chuva Farta',      txt:'Na Chuva de Mana, toques valem +2× por nível', max:3, shape:'spark', color:'#5fd0ff', col:4, row:4, req:'pulso', base:80, grow:3 },
+  { id:'grimorio',name:'Grimório Rúnico',  txt:'Feitiços recarregam 6% mais rápido por nível', max:5, shape:'flame', color:'#ff8a5b', col:6, row:4, req:'saque', base:80, grow:3 },
+  { id:'sonho',   name:'Sono do Arquimago', txt:'Fora do jogo, os familiares trabalham até 2 horas a mais por nível', max:4, shape:'owl', color:'#c9d4ff', col:0, row:5, req:'bolsa', base:200, grow:3 },
+  { id:'diario2', name:'Diário Rúnico',    txt:'Tarefas do dia rendem +50% de mana por nível', max:4, shape:'star', color:'#f2c45a', col:2, row:5, req:'sangueant', base:200, grow:3 },
+  { id:'eterna',  name:'Coroa Eterna',     txt:'Toda a produção ×3', max:1, shape:'star', color:'#ffe08a', col:3, row:5, req:['coroa', 'sangueant', 'chuva'], base:3000, grow:1, big:true },
+  { id:'rastro',  name:'Rastro de Cometa', txt:'A Fúria Arcana dos cometas dura +20% por nível', max:5, shape:'spark', color:'#ffd36a', col:4, row:5, req:'chuva', base:200, grow:3 },
+  { id:'pedra',   name:'Pedra Viva',       txt:'Na horda, o escudo se recupera 0,5% por segundo por nível', max:4, shape:'golem', color:'#9aa3c8', col:6, row:5, req:'grimorio', base:200, grow:3 },
+  // Caminho da Aurora (só para quem escolheu a Aurora)
+  { id:'l_halo',  name:'Halo Dourado',     txt:'Toda a produção +25% por nível', max:5, shape:'star', color:'#ffd36a', col:1, row:6, path:'luz', base:20, grow:2.5 },
+  { id:'l_cura',  name:'Mãos Curadoras',   txt:'Escudo +30% por nível e, na horda, recupera 0,5% por segundo por nível', max:4, shape:'gem', color:'#fff1a8', col:0, row:7, req:'l_halo', path:'luz', base:60, grow:3 },
+  { id:'l_ben',   name:'Bênção Radiante',  txt:'A Bênção do Dia fica 25% mais forte por nível', max:4, shape:'spark', color:'#ffe08a', col:2, row:7, req:'l_halo', path:'luz', base:60, grow:3 },
+  { id:'l_santo', name:'Santuário da Aurora', txt:'Toda a produção ×3', max:1, shape:'star', color:'#fff6c8', col:1, row:8, req:['l_cura', 'l_ben'], path:'luz', base:800, grow:1, big:true },
+  // Caminho do Eclipse (só para quem escolheu o Eclipse)
+  { id:'d_sombra',name:'Sombra Faminta',   txt:'Toques +40% por nível', max:5, shape:'ghost', color:'#c48cff', col:5, row:6, path:'trevas', base:20, grow:2.5 },
+  { id:'d_sangue',name:'Pacto de Sangue',  txt:'Dano da torre e dos toques nas hordas +30% por nível', max:4, shape:'flame', color:'#ff4f6d', col:4, row:7, req:'d_sombra', path:'trevas', base:60, grow:3 },
+  { id:'d_alma',  name:'Almas Presas',     txt:'+20% de Fragmentos e cada inimigo derrotado rende 5 s de produção por nível', max:4, shape:'ghost', color:'#9f7bff', col:6, row:7, req:'d_sombra', path:'trevas', base:60, grow:3 },
+  { id:'d_trono', name:'Trono do Eclipse', txt:'Toda a produção ×3', max:1, shape:'star', color:'#e0a0ff', col:5, row:8, req:['d_sangue', 'd_alma'], path:'trevas', base:800, grow:1, big:true },
 ];
 const enchLvl = id => (S.ench && S.ench[id]) || 0;
 const enchCost = e => Math.ceil(e.base * Math.pow(e.grow, enchLvl(e.id)));
 const enchFree = () => Math.max(0, (S.runes || 0) - (S.runeSpent || 0)); // runas que ainda dá para gastar
-const enchOpen = e => !e.req || [].concat(e.req).every(r => enchLvl(r) > 0);
-const treeMult = () => (1 + 0.1 * enchLvl('raiz')) * (1 + 0.15 * enchLvl('lacos')) * (enchLvl('coroa') ? 2 : 1);
+const enchOpen = e => (!e.path || S.path === e.path) && (!e.req || [].concat(e.req).every(r => enchLvl(r) > 0));
+const enchOn = id => { const e = ENCH.find(x => x.id === id); return e && e.path && S.path !== e.path ? 0 : enchLvl(id); }; // nós de um caminho só valem nesse caminho
+const treeMult = () => (1 + 0.1 * enchLvl('raiz')) * (1 + 0.15 * enchLvl('lacos')) * (enchLvl('coroa') ? 2 : 1) * (enchLvl('eterna') ? 3 : 1);
 const runePct = () => 5 + enchLvl('runico');
 const runeMult = () => 1 + runePct() / 100 * S.runes;
 // Bênção do Dia: cada dia da semana (relógio do aparelho) tem um bônus; fim de semana é o Festival das Runas
@@ -812,7 +1010,7 @@ const BLESS = [
 ];
 const DIAS = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 let blessDay = new Date().getDay(), blessForce = null; // blessForce: só para testes
-const blessMul = kind => BLESS[blessDay].kind === kind ? BLESS[blessDay].v : 1;
+const blessMul = kind => { const b = BLESS[blessDay]; return b.kind === kind ? 1 + (b.v - 1) * (1 + 0.25 * enchOn('l_ben')) : 1; }; // Bênção Radiante (Aurora)
 function renderBless() { const b = BLESS[blessDay]; $('blessChip').textContent = `✦ ${b.name}`; $('blessChip').title = `Bênção de hoje: ${b.txt}`; }
 // Conquistas: cada uma dá +2% de produção para sempre
 const famTotal = () => Object.values(S.gens).reduce((a, b) => a + b, 0);
@@ -866,12 +1064,14 @@ function achMult() { const n = S.ach ? Object.keys(S.ach).length : 0; if (_ac.S 
 const enchSeed = () => { const l = enchLvl('semente'); return l ? 5 * Math.pow(100, l) : 0; };
 const buffMult = () => (S.buff && S.buff.until > Date.now()) ? S.buff.mult : 1;
 const has = id => !!S.upgrades[id];
+const UPATH = {}; // id da melhoria → caminho (preenchido depois de criar UPGRADES)
+const owns = id => !!S.upgrades[id] && (!UPATH[id] || UPATH[id] === S.path); // melhoria de outro caminho fica guardada, mas sem efeito
 // multiplicadores das melhorias guardados em cache: só recalcula quando muda o save (S) ou a quantidade de melhorias compradas
 const _mc = { S: null, n: -1, g: 1, gen: {} };
 function multCache() {
-  const n = Object.keys(S.upgrades).length; if (_mc.S === S && _mc.n === n) return _mc;
-  _mc.S = S; _mc.n = n; _mc.g = 1; _mc.gen = {}; GENS.forEach(g => _mc.gen[g.id] = 1);
-  for (const u of UPGRADES) if (has(u.id)) {
+  const n = Object.keys(S.upgrades).length; if (_mc.S === S && _mc.n === n && _mc.p === S.path) return _mc;
+  _mc.S = S; _mc.n = n; _mc.p = S.path; _mc.g = 1; _mc.gen = {}; GENS.forEach(g => _mc.gen[g.id] = 1);
+  for (const u of UPGRADES) if (owns(u.id)) {
     if (u.kind === 'global') _mc.g *= u.mult;
     if ((u.kind === 'gen' || u.kind === 'look') && _mc.gen[u.gen] !== undefined) _mc.gen[u.gen] *= u.mult;
     if (u.kind === 'pair') u.gens.forEach(id => { if (_mc.gen[id] !== undefined) _mc.gen[id] *= u.mult; });
@@ -881,29 +1081,37 @@ function multCache() {
 function globalMult() { return multCache().g; }
 function genMult(id) { const v = multCache().gen[id]; return v === undefined ? 1 : v; }
 const moonMult = () => CYC.phase === 'night' ? (1 + 0.2 * enchLvl('lua')) * (1 + relicVal('night')) : 1; // Lua Cheia (Árvore Rúnica)
-const manaMult = () => treeMult() * moonMult() * floorMult() * runeMult() * achMult() * blessMul('prod') * buffMult() * globalMult() * (1 + relicVal('mana')) * (1 + armVal('altar'));
+// v69: bônus do caminho escolhido (melhorias e nós da árvore)
+function pathMult() {
+  if (S.path === 'luz') { let m = (1 + 0.25 * enchLvl('l_halo')) * (enchLvl('l_santo') ? 3 : 1); if (owns('luz2') && CYC.phase === 'day') m *= 2; if (owns('luz3')) m *= Math.min(4, 1 + 0.01 * Math.floor(famTotal() / 10)); return m; }
+  if (S.path === 'trevas') { let m = enchLvl('d_trono') ? 3 : 1; if (owns('tre2') && CYC.phase === 'night') m *= 3; return m; }
+  return 1;
+}
+const manaMult = () => pathMult() * treeMult() * moonMult() * floorMult() * runeMult() * achMult() * blessMul('prod') * buffMult() * globalMult() * (1 + relicVal('mana')) * (1 + armVal('altar'));
 function genRate(g) { return g.rate * genMult(g.id) * manaMult(); }
 function mps() { let t = 0; for (const g of GENS) t += (S.gens[g.id] || 0) * genRate(g); return t; }
 function mpc() {
   let c = 1, reso = 0, mult = 1;
-  for (const u of UPGRADES) if (has(u.id)) { if (u.kind === 'click') mult *= u.mult; if (u.kind === 'reso') reso += u.add; }
+  for (const u of UPGRADES) if (owns(u.id)) { if (u.kind === 'click') mult *= u.mult; if (u.kind === 'reso') reso += u.add; }
+  mult *= 1 + 0.4 * enchOn('d_sombra');
   if (has('enxame')) c += S.gens.faisca;
   return c * mult * (1 + 0.1 * enchLvl('raiz')) * (1 + 0.5 * enchLvl('toque')) * runeMult() * buffMult() * rainMult() * blessMul('click') * (1 + relicVal('click')) + mps() * reso;
 }
-function costOf(g, n) { const o = S.gens[g.id]; return g.base * Math.pow(GROW, o) * (Math.pow(GROW, n) - 1) / (GROW - 1); }
-function maxAfford(g) { const c0 = g.base * Math.pow(GROW, S.gens[g.id]); return Math.max(0, Math.floor(Math.log(S.mana * (GROW - 1) / c0 + 1) / Math.log(GROW))); }
-const runesFor = life => Math.floor(Math.sqrt(life / RUNE_BASE));
+const famDisc = () => 1 - 0.02 * enchLvl('sangueant'); // Sangue Antigo
+function costOf(g, n) { const o = S.gens[g.id]; return famDisc() * g.base * Math.pow(GROW, o) * (Math.pow(GROW, n) - 1) / (GROW - 1); }
+function maxAfford(g) { const c0 = famDisc() * g.base * Math.pow(GROW, S.gens[g.id]); return Math.max(0, Math.floor(Math.log(S.mana * (GROW - 1) / c0 + 1) / Math.log(GROW))); }
+const runesFor = life => Math.floor(Math.sqrt(life / RUNE_BASE) * (1 + 0.1 * enchLvl('bolsa'))); // Bolsa Rúnica
 const unlockedGen = gi => gi === 0 || S.gens[GENS[gi-1].id] > 0 || S.lifeMana >= GENS[gi].base * 0.5;
 // batalha
 function towerDps() {
   let d = 3; for (const g of GENS) d += S.gens[g.id] * g.atk;
-  let m = 1; for (const u of UPGRADES) if (u.kind === 'dmg' && has(u.id)) m *= u.mult;
-  return d * m * blessMul('dmg') * (1 + armVal('dano')) * (1 + relicVal('dmg')) * (1 + 0.2 * enchLvl('furia'));
+  let m = 1; for (const u of UPGRADES) if (u.kind === 'dmg' && owns(u.id)) m *= u.mult;
+  return d * m * (1 + 0.3 * enchOn('d_sangue')) * blessMul('dmg') * (1 + armVal('dano')) * (1 + relicVal('dmg')) * (1 + 0.2 * enchLvl('furia'));
 }
 const fireRate = () => 1.2 * (1 + armVal('cad')) * (1 + relicVal('rate'));
-const clickDmg = () => (5 + towerDps() * 0.4) * (1 + armVal('toque')) * (1 + relicVal('cdmg'));
+const clickDmg = () => (5 + towerDps() * 0.4) * (1 + armVal('toque')) * (1 + relicVal('cdmg')) * (owns('tre4') ? 2 : 1);
 const slowMult = () => Math.max(0.35, 1 - armVal('gelo') - Math.min(relicVal('slow'), 0.5));
-const lootMult = () => (1 + 0.15 * enchLvl('saque')) * blessMul('loot') * (1 + armVal('saque')) * (1 + relicVal('loot'));
+const lootMult = () => (1 + 0.15 * enchLvl('saque')) * (1 + 0.2 * enchOn('d_alma')) * blessMul('loot') * (1 + armVal('saque')) * (1 + relicVal('loot'));
 const waveHp = n => 15 * Math.pow(1.28, n - 1);
 const waveCount = n => Math.min(6 + Math.floor(n * 0.8), 30);
 const shardPer = n => Math.ceil(1 + n * 0.5);
@@ -947,9 +1155,13 @@ function drawIcon(cv, shape, color) {
 }
 function makeItem(shape, color, withOwn) {
   const b = document.createElement('button'); b.className = 'item'; b.type = 'button';
-  b.innerHTML = `<span class="ico"><canvas></canvas></span><span><span class="nm"></span><br><span class="ds"></span></span><span class="rt">${withOwn ? '<span class="own"></span><br>' : ''}<span class="cost"></span></span>`;
+  b.innerHTML = `<span class="ico"><canvas></canvas></span><span><span class="nm"></span><br><span class="ds"></span></span><span class="rt">${withOwn ? '<span class="own"></span><br>' : ''}<span class="cost">${curSvg('mana')}<span class="cv"></span></span></span>`;
   drawIcon(b.querySelector('canvas'), shape, color); return b;
 }
+// v69: preço com o ícone da moeda (mana ou fragmentos), igual ao da barra de cima
+function curSvg(k) { const el = document.querySelector(k === 'mana' ? '.chip.mana svg' : '.chip.shard svg'); return el ? el.outerHTML.replace('class="ic"', 'class="cur"') : ''; }
+function setCost(b, txt) { const c = b.querySelector('.cost'); c.querySelector('.cv').textContent = txt; c.hidden = !txt; }
+function shardBtn(b, txt) { if (b.dataset.k === txt) return; b.dataset.k = txt; const i = txt.indexOf('◆ '); if (i < 0) { b.textContent = txt; return; } b.innerHTML = (i ? `<span>${txt.slice(0, i).trim()}</span>` : '') + curSvg('shard') + `<span>${txt.slice(i + 2)}</span>`; }
 
 /* ================= FAMILIARES ================= */
 let buyQty = 1;
@@ -973,6 +1185,7 @@ function buyUpg(u) {
 }
 const knownUnlocks = new Set();
 function upgVisibleLocked(u) {
+  if (u.path) return S.path === u.path;
   if (u.kind === 'gen') { const gi = GENS.findIndex(g => g.id === u.gen); return unlockedGen(gi) && S.gens[u.gen] >= u.n_prev; }
   if (u.kind === 'pair') return u.gens.every(id => unlockedGen(GENS.findIndex(g => g.id === id)));
   if (u.kind === 'dmg' || u.kind === 'bossdmg') return hordesOpen();
@@ -985,7 +1198,9 @@ function upgVisibleLocked(u) {
 }
 // para os níveis de familiar, só mostrar o próximo nível selado
 GENS.forEach(g => TIERS.forEach((t, ti) => { UPGRADES.find(u => u.id === `${g.id}_${ti}`).n_prev = ti === 0 ? 1 : TIERS[ti-1].n; }));
+UPGRADES.forEach(u => { if (u.path) UPATH[u.id] = u.path; });
 
+let _pathNoted = false;
 function renderShop(force) {
   // familiares
   GENS.forEach((g, gi) => {
@@ -997,7 +1212,7 @@ function renderShop(force) {
     b.querySelector('.dtx').textContent = un ? g.desc : 'Continue acumulando mana para descobrir.';
     b.querySelector('.drate').textContent = un ? `${fmt(genRate(g))} mana/s cada` : '';
     b.querySelector('.own').textContent = S.gens[g.id];
-    b.querySelector('.cost').textContent = (n > 1 ? `×${n} · ` : '') + fmt(c);
+    setCost(b, (n > 1 ? `×${n} · ` : '') + fmt(c));
     b.disabled = !un || c > S.mana; b.classList.toggle('cant', c > S.mana);
   });
   // feitiços disponíveis
@@ -1011,7 +1226,7 @@ function renderShop(force) {
     if (!avail.length) list.innerHTML = '<div class="empty">Nenhuma melhoria liberada agora. Veja abaixo o que falta para liberar as próximas.</div>';
     avail.forEach(u => {
       const b = makeItem(u.icon || 'star', u.color || (u.kind === 'click' || u.kind === 'swarm' ? '#f2b45a' : (u.kind === 'dmg' || u.kind === 'bossdmg') ? '#ff7a9c' : '#b59cff'), false);
-      b.dataset.id = u.id; b.querySelector('.nm').textContent = u.name; b.querySelector('.ds').textContent = u.desc; b.querySelector('.cost').textContent = fmt(u.cost);
+      b.dataset.id = u.id; b.querySelector('.nm').textContent = u.name; b.querySelector('.ds').textContent = u.desc; setCost(b, fmt(u.cost));
       if (u.kind === 'look') { b.classList.add('special'); const tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = 'Novo visual'; b.querySelector('.nm').after(tg); }
       b.addEventListener('click', () => buyUpg(u)); list.appendChild(b);
     });
@@ -1021,12 +1236,13 @@ function renderShop(force) {
     locked.forEach(u => {
       const b = makeItem('star', '#5a6390', false); b.classList.add('sealed'); b.disabled = true; b.classList.add('static');
       b.querySelector('.nm').textContent = u.name + (u.kind === 'look' ? ' (novo visual)' : ''); b.querySelector('.ds').innerHTML = `<span class="req"></span>`; b.querySelector('.req').textContent = 'Para liberar: ' + u.reqText;
-      b.querySelector('.cost').textContent = fmt(u.cost); ll.appendChild(b);
+      setCost(b, fmt(u.cost)); ll.appendChild(b);
     });
   }
   let any = false;
   list.querySelectorAll('.item').forEach(b => { const u = UPGRADES.find(x => x.id === b.dataset.id); const ok = S.mana >= u.cost; b.disabled = !ok; b.classList.toggle('cant', !ok); any = any || ok; });
   $('upgDot').dataset.u = any ? '1' : ''; $('upgDot').hidden = !any && !dailyReady;
+  { const pn = pathOpen() && !S.path; $('pathNote').hidden = !pn; $('awkDot').hidden = !pn; if (pn && !_pathNoted) { _pathNoted = true; if (booted) toast('Novo: escolha seu caminho (Aurora ou Eclipse) na aba Despertar!', 5000); } }
   renderArsenal();
 }
 
@@ -1061,7 +1277,7 @@ function buyPact(a) {
 function dropPact(a) { if (pactsLocked() || pactLvl(a.id) <= 0) return; S.pacts[a.id] = pactLvl(a.id) - 1; renderArsenal(); }
 function paintArm(el, lv, max, costTxt, canBuy) {
   el.querySelector('.lv').textContent = `${lv}/${max}`;
-  const b = el.querySelector('.buy'); b.textContent = lv >= max ? 'máximo' : costTxt; b.disabled = !canBuy || lv >= max;
+  const b = el.querySelector('.buy'); shardBtn(b, lv >= max ? 'máximo' : costTxt); b.disabled = !canBuy || lv >= max;
   el.querySelectorAll('.seg i').forEach((c, i) => c.classList.toggle('on', i < lv));
 }
 function renderArsenal() {
@@ -1074,13 +1290,17 @@ function renderArsenal() {
   });
 }
 const enchEls = {}; let enchSel = 'raiz';
+const TREE_COLS = 7, TREE_ROWS = 9;
 (function buildTree() {
-  const T = $('enchTree'), cols = 5, rows = 4, X = c => (c + 0.5) / cols * 100, Y = r => (r + 0.5) / rows * 100;
+  const T = $('enchTree'), X = c => (c + 0.5) / TREE_COLS * 100, Y = r => (r + 0.5) / TREE_ROWS * 100;
   let lines = '';
   ENCH.forEach(e => [].concat(e.req || []).forEach(r => { const p = ENCH.find(x => x.id === r); lines += `<line data-a="${p.id}" data-b="${e.id}" x1="${X(p.col)}" y1="${Y(p.row)}" x2="${X(e.col)}" y2="${Y(e.row)}"/>`; }));
-  T.innerHTML = `<svg class="tlines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>`;
+  // as 3 últimas linhas são dos dois caminhos: Aurora à esquerda, Eclipse à direita
+  const zt = 6 / TREE_ROWS * 100;
+  T.innerHTML = `<div class="tzone luz" style="top:calc(${zt}% - 14px)"><span>Aurora</span></div><div class="tzone trevas" style="top:calc(${zt}% - 14px)"><span>Eclipse</span></div>`
+    + `<svg class="tlines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>`;
   ENCH.forEach(e => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'tnode' + (e.id === 'coroa' ? ' big' : ''); b.style.left = X(e.col) + '%'; b.style.top = Y(e.row) + '%';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tnode' + (e.id === 'coroa' || e.big ? ' big' : '') + (e.path ? ' p-' + e.path : ''); b.style.left = X(e.col) + '%'; b.style.top = Y(e.row) + '%';
     b.innerHTML = '<canvas></canvas><span class="tl"></span>'; drawIcon(b.querySelector('canvas'), e.shape, e.color); b.style.setProperty('--nc', e.color);
     b.addEventListener('click', () => { enchSel = e.id; renderEnch(); });
     T.appendChild(b); enchEls[e.id] = b;
@@ -1109,22 +1329,70 @@ function buyEnch(e) {
 let enchKey = '';
 function renderEnch() {
   const f = enchFree();
-  const key = f + '|' + enchSel + '|' + ENCH.map(e => enchLvl(e.id)).join(); if (key === enchKey) return; enchKey = key;
+  const key = f + '|' + enchSel + '|' + S.path + '|' + ENCH.map(e => enchLvl(e.id)).join(); if (key === enchKey) return; enchKey = key;
   $('enchPts').innerHTML = `<span class="rv">${fmt(f)}</span> runas para gastar <small>(${fmt(S.runes || 0)} ganhas no total)</small>`;
   ENCH.forEach(e => {
     const b = enchEls[e.id], lv = enchLvl(e.id), open = enchOpen(e), can = open && lv < e.max && f >= enchCost(e);
-    b.classList.toggle('lock', !open); b.classList.toggle('max', lv >= e.max); b.classList.toggle('can', can); b.classList.toggle('sel', e.id === enchSel); b.classList.toggle('has', lv > 0);
+    b.classList.toggle('lock', !open); b.classList.toggle('alien', !!e.path && S.path !== e.path); b.classList.toggle('max', lv >= e.max); b.classList.toggle('can', can); b.classList.toggle('sel', e.id === enchSel); b.classList.toggle('has', lv > 0);
     b.querySelector('.tl').textContent = `${lv}/${e.max}`; b.setAttribute('aria-label', `${e.name}, nível ${lv} de ${e.max}`);
   });
-  $('enchTree').querySelectorAll('line').forEach(l => l.classList.toggle('on', enchLvl(l.dataset.a) > 0 && enchLvl(l.dataset.b) > 0));
+  $('enchTree').querySelectorAll('line').forEach(l => l.classList.toggle('on', enchOn(l.dataset.a) > 0 && enchOn(l.dataset.b) > 0));
+  $('enchTree').classList.toggle('luz', S.path === 'luz'); $('enchTree').classList.toggle('trevas', S.path === 'trevas');
   const e = ENCH.find(x => x.id === enchSel), lv = enchLvl(e.id), open = enchOpen(e), c = enchCost(e), I = $('enchInfo');
   const need = [].concat(e.req || []).map(r => ENCH.find(x => x.id === r).name).join(' e ');
   I.innerHTML = '<div class="tin"><b></b><span class="lvl"></span></div><p></p><button class="btn rune" type="button"></button>';
   I.querySelector('b').textContent = e.name; I.querySelector('.lvl').textContent = `nível ${lv}/${e.max}`; I.querySelector('p').textContent = enchText(e);
   const bt = I.querySelector('button');
-  bt.textContent = lv >= e.max ? 'Nível máximo' : !open ? `Precisa de ${need}` : `Aprender · ${fmt(c)} runas`;
+  const pn = e.path === 'luz' ? 'Aurora' : 'Eclipse';
+  bt.textContent = lv >= e.max ? 'Nível máximo' : e.path && S.path !== e.path ? `Só no caminho ${pn === 'Aurora' ? 'da Aurora' : 'do Eclipse'}` : !open ? `Precisa de ${need}` : `Aprender · ${fmt(c)} runas`;
+  if (e.path && S.path !== e.path && lv > 0) I.querySelector('p').textContent += ` (guardado: só vale no caminho ${pn === 'Aurora' ? 'da Aurora' : 'do Eclipse'})`;
   bt.disabled = lv >= e.max || !open || f < c; bt.addEventListener('click', () => buyEnch(e));
 }
+/* ================= CAMINHO DO ARQUIMAGO (v69) ================= */
+// Aurora (magia da luz) ou Eclipse (magia sombria): escolha a partir do Círculo 6 ou do 1º Despertar; continua depois do Despertar
+const PATHS = {
+  luz: { name: 'Aurora', full: 'Caminho da Aurora', txt: 'Magia da luz: produção constante, dia mais forte, escudo que se cura e bênçãos maiores.', btn: 'Seguir a Aurora',
+    gem: '#ffe08a', emi: '#d99a1a', beam: '#ffe9a0',
+    svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><g class="pe-rays"><path d="M32 2v10M32 52v10M2 32h10M52 32h10M10.8 10.8l7 7M46.2 46.2l7 7M53.2 10.8l-7 7M17.8 46.2l-7 7" stroke="#05060c" stroke-width="6" stroke-linecap="round"/><path d="M32 2v10M32 52v10M2 32h10M52 32h10M10.8 10.8l7 7M46.2 46.2l7 7M53.2 10.8l-7 7M17.8 46.2l-7 7" stroke="#ffd36a" stroke-width="3" stroke-linecap="round"/></g><circle cx="32" cy="32" r="15" fill="#ffe08a" stroke="#05060c" stroke-width="2.5"/><circle cx="32" cy="32" r="9" fill="#fff6c8"/><path d="M27 29a6 6 0 0 1 6-5" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>' },
+  trevas: { name: 'Eclipse', full: 'Caminho do Eclipse', txt: 'Magia sombria: toques fortes, noite mais forte, inimigos que rendem mana e combo dobrado.', btn: 'Seguir o Eclipse',
+    gem: '#d48cff', emi: '#8a1f6a', beam: '#e0a0ff',
+    svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle class="pe-corona" cx="32" cy="32" r="24" fill="none" stroke="#ff4f6d" stroke-width="3" stroke-dasharray="6 5" opacity=".9"/><circle cx="32" cy="32" r="17" fill="#c48cff" stroke="#05060c" stroke-width="2.5"/><circle cx="38" cy="27" r="15" fill="#1a1238" stroke="#05060c" stroke-width="2.5"/><path d="M22 40l2 2M18 30l3 0M27 47l1 3" stroke="#ff4f6d" stroke-width="2" stroke-linecap="round"/><circle cx="35" cy="24" r="1.6" fill="#ff4f6d"/><circle cx="42" cy="24" r="1.6" fill="#ff4f6d"/></svg>' },
+};
+const pathOpen = () => !!S.path || fi() >= 5 || (S.awakenings || 0) > 0;
+const pathSwapCost = () => Math.max(10, Math.ceil((S.runes || 0) * 0.1));
+let pathArm = null, pathKey = '';
+function choosePath(p) {
+  if (!PATHS[p] || S.path === p || !pathOpen() || (typeof H_ !== 'undefined' && H_.active)) return;
+  const swap = !!S.path, c = swap ? pathSwapCost() : 0;
+  if (swap && enchFree() < c) return;
+  if (pathArm !== p) { pathArm = p; pathKey = ''; renderPath(); return; } // pede confirmação
+  pathArm = null; if (swap) S.runeSpent = (S.runeSpent || 0) + c;
+  S.path = p; _mc.n = -1; enchKey = ''; pathKey = '';
+  const firstNode = p === 'luz' ? 'l_halo' : 'd_sombra'; enchSel = firstNode;
+  renderShop(true); renderEnch(); renderPath(); applyPathLook(); SND.play('melhoria'); save();
+  if (THREEOK && typeof columnFx === 'function' && typeof crystal !== 'undefined' && crystal) columnFx(crystal.position.clone().setY(0), PATHS[p].gem, 14);
+  toast(`Você seguiu o ${PATHS[p].full}! Novas melhorias e um ramo novo na Árvore Rúnica.`, 5000);
+}
+function renderPath() {
+  const box = $('pathBox'); if (!box) return;
+  const open = pathOpen(), key = [open, S.path, pathArm, enchFree() >= pathSwapCost(), pathSwapCost(), H_ && H_.active].join('|'); if (key === pathKey) return; pathKey = key;
+  if (!open) { box.className = 'pathbox lockd'; box.innerHTML = '<p>Chegue ao <b>Círculo 6</b> (ou desperte a torre uma vez) para escolher entre a magia da luz e a magia sombria.</p>'; return; }
+  const card = (p, cur) => { const P = PATHS[p], arm = pathArm === p, swap = !!S.path && !cur, c = pathSwapCost();
+    const lbl = cur ? 'Seu caminho' : arm ? (swap ? `Confirmar troca · ${fmt(c)} runas` : `Confirmar: ${P.btn}`) : swap ? `Trocar · ${fmt(c)} runas` : P.btn;
+    const dis = cur || (swap && enchFree() < c) || (H_ && H_.active);
+    return `<div class="pcard ${p}${cur ? ' cur' : ''}${S.path && !cur ? ' other' : ''}"><div class="pemb">${P.svg}</div><b>${P.name}</b><small>${P.txt}</small><button class="btn ${p === 'luz' ? '' : 'rune'} pbtn" type="button" data-path="${p}"${dis ? ' disabled' : ''}>${lbl}</button></div>`; };
+  box.className = 'pathbox' + (S.path ? ' chosen ' + S.path : '');
+  box.innerHTML = card('luz', S.path === 'luz') + card('trevas', S.path === 'trevas') + (pathArm ? '<button class="btn small pcancel" type="button">Cancelar</button>' : '');
+  box.querySelectorAll('[data-path]').forEach(b => b.addEventListener('click', () => choosePath(b.dataset.path)));
+  const cc = box.querySelector('.pcancel'); if (cc) cc.addEventListener('click', () => { pathArm = null; pathKey = ''; renderPath(); });
+}
+// a cor da mana do cajado mostra o caminho (gema, halo e raio)
+function applyPathLook() {
+  if (!THREEOK || !mage) return; const P = PATHS[S.path], u = mage.userData;
+  const gc = P ? P.gem : '#9ff3e6', ge = P ? P.emi : '#2fa898', bc = P ? P.beam : '#9ff3e6';
+  u.gem.material.color.set(gc); u.gem.material.emissive.set(ge); u.halo.material.color.set(P ? P.beam : '#bff7ef'); u.halo.material.emissive.set(ge); if (beam) beam.material.color.set(bc);
+}
+$('pathNote').addEventListener('click', () => document.querySelector('.tabs [data-tab=awk]').click());
 const achEls = {};
 ACHS.forEach(([id, nm, tx]) => { const d = document.createElement('div'); d.className = 'ach'; d.innerHTML = `<b></b>`; d.querySelector('b').textContent = nm; d.append(tx); $('achList').appendChild(d); achEls[id] = d; });
 let achBoot = true;
@@ -1148,7 +1416,7 @@ function renderRelics() {
     b.querySelector('.nm').textContent = lv ? r.name : '???';
     b.querySelector('.ds').textContent = lv ? r.txt(r.per * lv) : 'Ainda não encontrada. Derrote inimigos das hordas.';
     b.querySelector('.own').textContent = lv ? `nv ${lv}` : '';
-    b.querySelector('.cost').textContent = '';
+    setCost(b, '');
     b.classList.toggle('locked', !lv);
   });
 }
@@ -1166,7 +1434,7 @@ function grantRelic(boss) {
 const pactMul = { hp: () => 1 + 0.4 * pactLvl('carne'), dmg: () => 1 + 0.35 * pactLvl('furia'), loot: () => (1 + 0.35 * pactLvl('carne')) * (1 + 0.3 * pactLvl('furia')) };
 const hordeLvl = () => S.wave + 2 * fi(); // a horda cresce com a horda atual e com o andar da torre
 const dropChance = () => 0.03 + relicVal('drop') + 0.005 * pactLvl('multidao');
-const wallMax = () => (1 + 0.25 * enchLvl('escudo')) * (120 + 60 * fi()) * (1 + armVal('muralha')) * (1 + relicVal('wall'));
+const wallMax = () => (1 + 0.25 * enchLvl('escudo')) * (1 + 0.3 * enchOn('l_cura')) * (owns('luz4') ? 2 : 1) * (120 + 60 * fi()) * (1 + armVal('muralha')) * (1 + relicVal('wall'));
 const foeAtk = (f) => 2 * Math.pow(1.22, hordeLvl() - 1) * (f.atk || 1) * pactMul.dmg();
 const DAY_LEN = 90, QUIET_NIGHT = 25;
 const CYC = { phase: 'day', left: 60, night: 0 };
@@ -1565,7 +1833,7 @@ function initScene() {
   scene.add(crystal);
   mage = buildMage(); outline(mage); scene.add(mage);
   beam = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1, 6, 1, true).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: '#9ff3e6', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
-  scene.add(beam);
+  scene.add(beam); applyPathLook();
   scene.add(foeLayer, boltLayer, fxLayer);
   buildShield();
   GENS.forEach(g => famG[g.id] = []);
@@ -2923,6 +3191,7 @@ function killFoe(e) {
   S.shards += sh; S.kills++; if (e.f.id === 'troll') S.trolls = (S.trolls || 0) + 1; if (e.f.id === 'lich') S.lichs = (S.lichs || 0) + 1; dailyAdd('kill'); H_.killed++;
   const lf = Math.min(relicVal('leech'), 0.05); if (lf > 0) wall = Math.min(wallMax(), wall + wallMax() * lf);
   floatText(`+${fmt(sh)} ◆`, sc.x, sc.y - 10, '#ff7a9c'); burst3(p, 14, e.f.color);
+  { const secs = (owns('tre3') ? 20 : 0) * (e.f.boss ? 10 : 1) + 5 * enchOn('d_alma'); if (secs > 0) { const v = mps() * secs; if (v > 0) { gain(v); floatText(`+${fmt(v)}`, sc.x, sc.y + 12, '#c48cff'); } } }
   if (e.f.boss || Math.random() < dropChance()) { const rar = grantRelic(e.f.boss); floatText('Relíquia!', sc.x, sc.y - 34, rar.color); }
   removeFoe(e);
 }
@@ -2949,8 +3218,10 @@ function updateCycle(dt) {
   if (CYC.phase === 'day') { if (CYC.left <= 0) toNight(); }
   else if (!H_.active && CYC.left <= 0) toDay();
 }
+const wallRegen = () => 0.005 * enchLvl('pedra') + 0.005 * enchOn('l_cura') + (owns('luz4') ? 0.02 : 0);
 function updateHorde(dt, t) {
   if (!H_.active) return;
+  { const rg = wallRegen(); if (rg > 0 && wall > 0) wall = Math.min(wallMax(), wall + wallMax() * rg * dt); }
   if (H_.toSpawn.length) { H_.spawnT -= dt; if (H_.spawnT <= 0) { spawnFoe(H_.toSpawn.shift()); H_.spawnT = 0.9; } }
   const sm = slowMult();
   for (const e of H_.enemies) {
@@ -3002,7 +3273,7 @@ function updateHorde(dt, t) {
 const spellLvl = id => (S.spells && S.spells[id]) || 0;
 const spellCost = sp => Math.ceil(sp.base * Math.pow(sp.grow, spellLvl(sp.id)));
 const spellPow = sp => 1 + 0.35 * (spellLvl(sp.id) - 1);
-const spellCd = sp => sp.cd * Math.pow(0.95, spellLvl(sp.id) - 1) * (1 - Math.min(relicVal('spell'), 0.4));
+const spellCd = sp => sp.cd * Math.pow(0.95, spellLvl(sp.id) - 1) * (1 - Math.min(relicVal('spell'), 0.4)) * (1 - 0.06 * enchLvl('grimorio'));
 const spellReady = {}; let spellAim = null;
 const spellEls = {}, spellBtns = {};
 SPELLS.forEach(sp => {
@@ -3116,7 +3387,7 @@ window.addEventListener('keydown', e => {
 /* ================= CLIQUES ================= */
 // combo de toques (rodada 40): toques seguidos (menos de 0,6 s entre eles) somam combo; cada passo +2% de mana no toque, até ×2 com 50
 const COMBO = { n: 0, t: 0 };
-const comboMult = () => 1 + 0.02 * COMBO.n * (1 + Math.min(relicVal('combo'), 1)); // Lágrima de Cristal
+const comboMult = () => 1 + 0.02 * COMBO.n * (1 + Math.min(relicVal('combo'), 1)) * (owns('tre5') ? 2 : 1); // Fome Sombria (Eclipse) // Lágrima de Cristal
 const comboCap = () => has('transe') ? 100 : has('ritmo') ? 75 : 50; // melhorias Ritmo Arcano e Transe Rúnico
 function comboStep() {
   const now = performance.now(); COMBO.n = now - COMBO.t < (has('transe') ? 800 : 600) + 150 * enchLvl('pulso') ? Math.min(comboCap(), COMBO.n + 1) : 0; COMBO.t = now;
@@ -3204,13 +3475,13 @@ function moveComet(dt) {
 function catchComet() {
   if (!comet) return; const { x, y } = comet; comet.el.remove(); comet = null; S.cometsCaught++; dailyAdd('comet'); scheduleComet(); SND.play('cometa');
   if (Math.random() < 0.5) { const v = Math.max(mps() * 90, mpc() * 40, 25); gain(v); floatText('+' + fmt(v), x, y, '#f2b45a'); toast(`Cometa capturado! +${fmt(v)} mana.`); }
-  else { const mu = has('cauda2') ? 10 : 7, sec = Math.round((has('cauda') ? 40 : 25) * (1 + Math.min(relicVal('fury'), 1))); S.buff = { mult: mu, until: Date.now() + sec * 1000 }; toast(`Fúria Arcana! Toda a produção ×${mu} por ${sec} segundos.`); }
+  else { const mu = has('cauda2') ? 10 : 7, sec = Math.round((has('cauda') ? 40 : 25) * (1 + Math.min(relicVal('fury'), 1)) * (1 + 0.2 * enchLvl('rastro'))); S.buff = { mult: mu, until: Date.now() + sec * 1000 }; toast(`Fúria Arcana! Toda a produção ×${mu} por ${sec} segundos.`); }
 }
 
 /* ================= CHUVA DE MANA ================= */
 // de vez em quando, de dia, chove mana: por 20 s cada toque na torre vale ×5 (com Céu Generoso, ×8)
 const RAIN = { until: 0, next: Date.now() + 300000 + Math.random() * 240000, mult: 5, pts: null };
-const rainMult = () => RAIN.until > Date.now() ? RAIN.mult : 1;
+const rainMult = () => RAIN.until > Date.now() ? RAIN.mult + 2 * enchLvl('chuva') : 1; // Chuva Farta
 function startRain() {
   RAIN.mult = has('ceugen') ? 8 : 5; RAIN.until = Date.now() + 20000 + 4000 * enchLvl('astros'); S.rains = (S.rains || 0) + 1; dailyAdd('rain');
   if (THREEOK) {
@@ -3408,7 +3679,11 @@ document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click
   document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
   ['fam','upg','war','rel','awk'].forEach(t => $('panel-' + t).hidden = t !== curTab);
   if (curTab === 'rel') unseenRelic = false;
+  if (curTab === 'war') playWarCards();
 }));
+// sem mouse (celular), os ícones da batalha tocam a animação uma vez ao abrir a aba
+let _wcT = 0;
+function playWarCards() { if (matchMedia('(hover: hover) and (pointer: fine)').matches) return; const cs = document.querySelectorAll('#warCards .wcard'); cs.forEach(c => c.classList.add('play')); clearTimeout(_wcT); _wcT = setTimeout(() => cs.forEach(c => c.classList.remove('play')), 2200); }
 function waitNight() { if (CYC.phase === 'day') { CYC.left = Math.min(CYC.left, 3); } }
 function warView(v) { $('warCards').hidden = !!v; $('warInfo').hidden = !!v; ['spells', 'arm', 'pact'].forEach(k => $('wv-' + k).hidden = k !== v); $('panel-war').scrollTop = 0; }
 document.querySelectorAll('[data-wv]').forEach(b => b.addEventListener('click', () => warView(b.dataset.wv)));
@@ -3418,7 +3693,7 @@ let armed = false;
 $('awakeBtn').addEventListener('click', () => {
   const g = runesFor(S.lifeMana); if (g <= 0) return;
   if (!armed) { armed = true; $('awakeBtn').textContent = `Confirmar: ganhar ${fmt(g)} runa${g>1?'s':''} e recomeçar`; $('awakeCancel').hidden = false; return; }
-  const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: S.shards, bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: S.arsenal, pacts: S.pacts, spells: S.spells, merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets, ench: S.ench, runeSpent: S.runeSpent || 0, ach: S.ach, trolls: S.trolls || 0, lichs: S.lichs || 0, bestCombo: S.bestCombo || 0 };
+  const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: S.shards, bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: S.arsenal, pacts: S.pacts, spells: S.spells, merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets, ench: S.ench, runeSpent: S.runeSpent || 0, ach: S.ach, trolls: S.trolls || 0, lichs: S.lichs || 0, bestCombo: S.bestCombo || 0, path: S.path || null };
   if (H_.active) endHorde(false);
   S = fresh(keep); if (enchSeed()) gain(enchSeed()); { const ml = enchLvl('memoria'); if (ml) { S.gens.faisca += 5 * ml; S.gens.vela += 3 * ml; } } /* Memória dos Familiares */ disarm(); toDay(); save(); knownUnlocks.clear(); layoutFamiliars(); renderShop(true);
   toast(`A torre despertou. Você tem ${fmt(S.runes)} Runas Ancestrais (+${fmt(S.runes*runePct())}% produção).`, 5000);
@@ -3428,13 +3703,13 @@ $('awakeCancel').addEventListener('click', disarm);
 let wipeArmed = false;
 function wipeAll() {
   if (H_.active) { H_.enemies.forEach(removeFoe); H_.enemies = []; H_.toSpawn = []; H_.active = false; }
-  S = fresh(); toDay(); save(); knownUnlocks.clear(); layoutFamiliars(); renderShop(true); renderRelics(); renderAchs(); toast('Progresso apagado. Uma torre nova espera por você.');
+  S = fresh(); toDay(); save(); knownUnlocks.clear(); layoutFamiliars(); renderShop(true); renderRelics(); renderAchs(); applyPathLook(); _pathNoted = false; toast('Progresso apagado. Uma torre nova espera por você.');
 }
 let dbgArmed = false;
 $('wipeBtn').addEventListener('click', () => {
   if (!wipeArmed) { wipeArmed = true; $('wipeBtn').textContent = 'Clique de novo para apagar tudo'; setTimeout(() => { wipeArmed = false; $('wipeBtn').textContent = 'Apagar progresso'; }, 4000); return; }
   if (H_.active) { H_.enemies.forEach(removeFoe); H_.enemies = []; H_.toSpawn = []; H_.active = false; }
-  S = fresh(); toDay(); save(); wipeArmed = false; $('wipeBtn').textContent = 'Apagar progresso'; knownUnlocks.clear(); layoutFamiliars(); renderShop(true); renderRelics(); renderAchs(); toast('Progresso apagado. Uma torre nova espera por você.');
+  S = fresh(); toDay(); save(); wipeArmed = false; $('wipeBtn').textContent = 'Apagar progresso'; knownUnlocks.clear(); layoutFamiliars(); renderShop(true); renderRelics(); renderAchs(); applyPathLook(); _pathNoted = false; toast('Progresso apagado. Uma torre nova espera por você.');
 });
 document.querySelectorAll('[data-dbg]').forEach(b => b.addEventListener('click', () => {
   const k = b.dataset.dbg;
@@ -3463,6 +3738,7 @@ const HELP = {
   arsenal: 'Melhorias permanentes de defesa, compradas com Fragmentos. Ficam com você depois do Despertar.',
   pacts: 'Deixam os inimigos mais fortes e as recompensas maiores. Só podem ser feitos ou desfeitos de dia. Desfazer não devolve os fragmentos.',
   relics: 'Caem dos inimigos (chefes sempre deixam uma). Repetidas sobem de nível: comum +1, rara +2, épica +4, lendária +8. Ficam com você depois do Despertar.',
+  path: 'No Círculo 6 (ou depois do primeiro Despertar) você escolhe um caminho. A Aurora é a magia da luz: produção constante, dia mais forte, escudo que se cura e bênçãos maiores. O Eclipse é a magia sombria: toques fortes, noite mais forte, inimigos que rendem mana e combo dobrado. Cada caminho libera melhorias e um ramo da Árvore Rúnica só dele. O caminho continua depois do Despertar. Trocar custa runas; as melhorias do outro caminho ficam guardadas, mas sem efeito.',
   ench: 'Gaste as Runas Ancestrais para aprender habilidades. Comece pelo Coração Rúnico no topo; cada ramo libera o próximo. O bônus de produção das runas continua contando todas as runas que você já ganhou, mesmo as gastas. As habilidades ficam com você para sempre.',
   bless: () => `Hoje (${DIAS[blessDay]}): ${BLESS[blessDay].name}, ${BLESS[blessDay].txt}. Toda semana: ` + BLESS.map((b, i) => `${DIAS[i]}: ${b.txt}`).slice(1).concat(`Domingo: ${BLESS[0].txt}`).join('; ') + '.',
   achs: 'Cada conquista dá +2% de produção para sempre. Elas ficam com você depois do Despertar.',
@@ -3486,9 +3762,9 @@ document.querySelector('.book').addEventListener('scroll', closeHelp, true);
 
 /* ================= PAINÉIS ================= */
 function renderStats() {
-  renderEnch();
+  renderEnch(); renderPath();
   const g = runesFor(S.lifeMana); $('runeGain').textContent = g ? `+${fmt(g)}` : '0';
-  $('runeNeed').textContent = g ? `Próxima runa com ${fmt(Math.pow(g + 1, 2) * RUNE_BASE)} de mana total nesta torre.` : `Você precisa juntar ${fmt(RUNE_BASE)} de mana nesta torre (agora: ${fmt(S.lifeMana)}).`;
+  $('runeNeed').textContent = g ? `Próxima runa com ${fmt(Math.pow((g + 1) / (1 + 0.1 * enchLvl('bolsa')), 2) * RUNE_BASE)} de mana total nesta torre.` : `Você precisa juntar ${fmt(RUNE_BASE)} de mana nesta torre (agora: ${fmt(S.lifeMana)}).`;
   if (!armed) $('awakeBtn').disabled = g <= 0;
   const rows = [
     ['Runas Ancestrais', `${fmt(S.runes)} (+${fmt(S.runes*runePct())}%)`], ['Despertares', S.awakenings], ['Mana nesta torre', fmt(S.lifeMana)],
@@ -3538,7 +3814,7 @@ function ensureDaily() {
   S.daily = { day: k, list: list.map(d => ({ id: d.id, goal: d.goal, prog: 0, got: false })) }; dailyKey = ''; return S.daily;
 }
 function dailyAdd(id, n = 1) { const D = ensureDaily(); for (const t of D.list) if (t.id === id && !t.got) t.prog = Math.min(t.goal, t.prog + n); }
-function dailyReward() { return Math.max(200, mps() * 600) * (has('diario') ? 3 : 1); }
+function dailyReward() { return Math.max(200, mps() * 600) * (has('diario') ? 3 : 1) * (1 + 0.5 * enchLvl('diario2')); }
 function claimDaily(i) {
   const D = ensureDaily(), t = D.list[i]; if (!t || t.got || t.prog < t.goal) return;
   t.got = true; const m = dailyReward(); gain(m); let sh = 0; if (hordesOpen()) { sh = 10 + S.bestWave * 2; S.shards += sh; }
@@ -3625,8 +3901,8 @@ function start() {
   if (!THREEOK) { const n = document.createElement('div'); n.className = 'no3d'; n.textContent = 'Seu navegador não conseguiu abrir o 3D. O jogo funciona, mas sem a torre animada.'; $('view').appendChild(n); }
   resize();
   if (had) {
-    const away = Math.min((Date.now() - (S.lastSave || Date.now())) / 1000, 8 * 3600); S.buff = null;
-    const earned = mps() * away * (0.5 + 0.1 * enchLvl('eco'));
+    const away = Math.min((Date.now() - (S.lastSave || Date.now())) / 1000, (8 + 2 * enchLvl('sonho')) * 3600); S.buff = null;
+    const earned = mps() * away * (0.5 + 0.1 * enchLvl('eco')) * (owns('luz5') ? 1.25 : 1);
     if (away > 30 && earned > 0) { gain(earned); setTimeout(() => toast(`Enquanto você estava fora (${fmtTime(away)}), seus familiares juntaram ${fmt(earned)} de mana.`, 6000), 400); }
   } else setTimeout(() => toast('Bem-vindo, aprendiz. Clique na torre para juntar mana e contrate seu primeiro familiar.', 6000), 400);
   lastFloor = fi(); wall = wallMax();
@@ -3641,7 +3917,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 window.__t3 = { houseTex, MODELS, FOE_MODELS, outline, merModel, buildMage, renderer: () => renderer };
-window.__torre = { flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
+window.__torre = { choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
 })();
 </script>
 

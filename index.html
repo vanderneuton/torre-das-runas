@@ -1168,6 +1168,42 @@ function paintStones(o) {
   }
   return { color: c, glow: e, normal: nrm };
 }
+// grama desenhada (rodada 31): manchas claras/escuras, tufos com traço escuro e pedrinhas; repete sem costura
+const GRASS_AVG = [74, 98, 72];
+let _grassCv = null;
+function grassCanvas() {
+  if (_grassCv) return _grassCv;
+  const W = 512, c = document.createElement('canvas'); c.width = c.height = W; const g = c.getContext('2d'), r = _rng(61), nz = _noise(62, 2, 2), nz2 = _noise(63, 12, 12);
+  const img = g.createImageData(W, W), d = img.data;
+  for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
+    const n = nz(x / W, y / W, 3), m = nz2(x / W, y / W, 2), k = (y * W + x) * 4;
+    const v = 0.86 + (n - 0.5) * 0.28 + (m - 0.5) * 0.06, band = n > 0.62 ? 1.05 : n < 0.36 ? 0.95 : 1; // faixas chapadas, jeito de desenho
+    d[k] = GRASS_AVG[0] * v * band * (n > 0.6 ? 1.08 : 1); d[k + 1] = GRASS_AVG[1] * v * band; d[k + 2] = GRASS_AVG[2] * v * band * (n < 0.38 ? 1.12 : 1); d[k + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  const wrap = (x, y, fn) => { for (const ox of [-W, 0, W]) for (const oy of [-W, 0, W]) { const X = x + ox, Y = y + oy; if (X > -30 && X < W + 30 && Y > -30 && Y < W + 30) fn(X, Y); } };
+  for (let i = 0; i < 70; i++) { // pedrinhas e terra
+    const x = r() * W, y = r() * W, rw = 2 + r() * 4;
+    wrap(x, y, (X, Y) => { g.fillStyle = r() < 0.5 ? 'rgba(120,118,130,0.9)' : 'rgba(96,78,58,0.8)'; g.beginPath(); g.ellipse(X, Y, rw, rw * 0.65, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(14,18,14,0.8)'; g.lineWidth = 1.2; g.stroke(); });
+  }
+  for (let i = 0; i < 300; i++) { // tufos de 3 a 5 folhas
+    const x = r() * W, y = r() * W, n = 3 + Math.floor(r() * 3), hgt = 7 + r() * 9, light = r() < 0.7, sh = 0.85 + r() * 0.35;
+    const col = light ? `rgb(${Math.round(104 * sh)},${Math.round(150 * sh)},${Math.round(86 * sh)})` : `rgb(${Math.round(48 * sh)},${Math.round(70 * sh)},${Math.round(52 * sh)})`;
+    const blades = []; for (let b = 0; b < n; b++) blades.push([(b - (n - 1) / 2) * 2.4 + (r() - 0.5) * 1.5, (b - (n - 1) / 2) * 0.35 + (r() - 0.5) * 0.3, hgt * (0.7 + r() * 0.4)]);
+    wrap(x, y, (X, Y) => { for (const [ox, ang, h] of blades) {
+      const tx = X + ox + Math.sin(ang) * h, ty = Y - Math.cos(ang) * h;
+      g.beginPath(); g.moveTo(X + ox - 1.6, Y); g.quadraticCurveTo(X + ox, Y - h * 0.5, tx, ty); g.quadraticCurveTo(X + ox + 0.4, Y - h * 0.45, X + ox + 1.6, Y); g.closePath();
+      g.fillStyle = col; g.fill(); g.strokeStyle = 'rgba(12,20,12,0.75)'; g.lineWidth = 1; g.stroke();
+    } });
+  }
+  return (_grassCv = c);
+}
+// material de chão com a grama: cor final ≈ cor pedida (a textura é multiplicada por cor/média)
+function grassMat(hex, span) {
+  const t = _tex(grassCanvas(), span / 12, span / 12); t.anisotropy = 2; const col = new THREE.Color(hex);
+  col.setRGB(Math.min(1, col.r * 255 / GRASS_AVG[0] / 0.86), Math.min(1, col.g * 255 / GRASS_AVG[1] / 0.86), Math.min(1, col.b * 255 / GRASS_AVG[2] / 0.86));
+  return std(col, { map: t, flatShading: false });
+}
 function _tex(cv, rx, ry, srgb) { const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; if (srgb === false) t.encoding = THREE.LinearEncoding; return t; }
 // devolve as texturas de um nível (2 a 4) e quanto tempo levou para desenhar
 function towerTexLevel(L) {
@@ -1205,7 +1241,7 @@ function initScene() {
   sunLight.shadow.mapSize.set(1024, 1024); Object.assign(sunLight.shadow.camera, { left: -26, right: 26, top: 30, bottom: -16, near: 1, far: 140 });
   scene.add(sunLight); scene.add(sunLight.target);
   // chão
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(170, 64), std('#24332c', { flatShading: false })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(170, 64), grassMat('#24332c', 340)); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
   const path = new THREE.Mesh(new THREE.RingGeometry(R0 + 0.3, R0 + 1.8, 40), std('#3b3f52')); path.rotation.x = -Math.PI / 2; path.position.y = 0.14; layerFix(path.material, 3); path.receiveShadow = true; scene.add(path);
   // árvores e pedras
   buildForest();
@@ -1748,8 +1784,8 @@ function buildForest() {
   });
   for (const m of [trunks, c1, c2, c3]) { m.instanceMatrix.needsUpdate = true; outline(m); scene.add(m); }
   // chão escuro sob a mata e clareira de terra até a muralha
-  const under = new THREE.Mesh(new THREE.RingGeometry(FOREST_R - 1, FOREST_OUT + 4, 64), std('#18281f')); under.rotation.x = -Math.PI / 2; under.position.y = 0.05; layerFix(under.material, 1); scene.add(under);
-  const clear = new THREE.Mesh(new THREE.RingGeometry(SR + 0.3, FOREST_R - 1, 64), std('#2b3a2c', { flatShading: false })); clear.rotation.x = -Math.PI / 2; clear.position.y = 0.09; layerFix(clear.material, 2); clear.receiveShadow = true; scene.add(clear);
+  const under = new THREE.Mesh(new THREE.RingGeometry(FOREST_R - 1, FOREST_OUT + 4, 64), grassMat('#18281f', (FOREST_OUT + 4) * 2)); under.rotation.x = -Math.PI / 2; under.position.y = 0.05; layerFix(under.material, 1); scene.add(under);
+  const clear = new THREE.Mesh(new THREE.RingGeometry(SR + 0.3, FOREST_R - 1, 64), grassMat('#2b3a2c', (FOREST_R - 1) * 2)); clear.rotation.x = -Math.PI / 2; clear.position.y = 0.09; layerFix(clear.material, 2); clear.receiveShadow = true; scene.add(clear);
 }
 function mountainGeo(w, h, seed, far) {
   // ruído pela posição: vértices repetidos (costuras) se movem juntos, sem rachaduras

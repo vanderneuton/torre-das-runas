@@ -1036,6 +1036,33 @@ function spriteTex(inner, outer) {
   const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, inner); gr.addColorStop(0.35, outer); gr.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = gr; g.fillRect(0, 0, 128, 128); const tx = new THREE.CanvasTexture(c); tx.userData.keep = true; _texCache.set(key, tx); return tx;
 }
+// musgo no topo das pedras (rodada 33): faces viradas para cima ganham musgo com borda ondulada e traço escuro
+function mossy(mat, moss = '#3c5e32', thr = 0.6) {
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.mossCol = { value: new THREE.Color(moss) }; sh.uniforms.mossThr = { value: thr };
+    sh.vertexShader = 'varying float vMossY; varying vec3 vMossP;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      mat4 mM = modelMatrix;
+      #ifdef USE_INSTANCING
+        mM = modelMatrix * instanceMatrix;
+      #endif
+      vMossY = normalize((mM * vec4(objectNormal, 0.0)).xyz).y; vMossP = (mM * vec4(transformed, 1.0)).xyz;`);
+    sh.fragmentShader = 'uniform vec3 mossCol; uniform float mossThr; varying float vMossY; varying vec3 vMossP;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      float mw = mossThr + 0.12 * sin(vMossP.x * 3.1 + vMossP.z * 2.3) * sin(vMossP.z * 4.7 - vMossP.x * 1.3) + 0.06 * sin(vMossP.y * 6.0);
+      float mo = step(mw, vMossY), me = step(mw - 0.07, vMossY) - mo;
+      diffuseColor.rgb = mix(diffuseColor.rgb, mossCol, mo);
+      diffuseColor.rgb *= 1.0 - me * 0.55;`);
+  };
+  mat.customProgramCacheKey = () => 'moss' + thr; return mat;
+}
+// brilho em estrela (cristal e gemas): sprite de 4 pontas que pisca
+let _starTex = null;
+function starTex() {
+  if (_starTex) return _starTex;
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(220,255,250,0.6)'); gr.addColorStop(1, 'rgba(160,255,240,0)');
+  g.fillStyle = gr; g.beginPath(); g.moveTo(32, 0); g.quadraticCurveTo(35, 29, 64, 32); g.quadraticCurveTo(35, 35, 32, 64); g.quadraticCurveTo(29, 35, 0, 32); g.quadraticCurveTo(29, 29, 32, 0); g.fill();
+  _starTex = new THREE.CanvasTexture(c); _starTex.userData.keep = true; return _starTex;
+}
 function glowSprite(inner, outer, size) {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: spriteTex(inner, outer), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
   s.scale.set(size, size, 1); return s;
@@ -1249,7 +1276,7 @@ function initScene() {
   buildForest();
   buildEntrance();
   // pedras: uma InstancedMesh só (antes eram 30 peças, ~60 draw calls com contorno)
-  { const rockG = new THREE.DodecahedronGeometry(0.6, 0), rockM = std('#4a4f63'), rocks = new THREE.InstancedMesh(rockG, rockM, 30), d = new THREE.Object3D();
+  { const rockG = new THREE.DodecahedronGeometry(0.6, 0), rockM = mossy(std('#4a4f63')), rocks = new THREE.InstancedMesh(rockG, rockM, 30), d = new THREE.Object3D();
     for (let i = 0; i < 30; i++) { const a = Math.random() * 6.28, r = SR + 2 + Math.random() * (FOREST_R - SR - 6); d.position.set(Math.cos(a) * r, 0.2, Math.sin(a) * r); d.scale.set(0.5 + Math.random(), 0.4 + Math.random() * 0.6, 0.5 + Math.random()); d.rotation.set(0, Math.random() * 6, 0); d.updateMatrix(); rocks.setMatrixAt(i, d.matrix); }
     { const rc = new THREE.Color(); for (let i = 0; i < 30; i++) { const k = 0.82 + Math.random() * 0.36, t = (Math.random() - 0.5) * 0.2; rocks.setColorAt(i, rc.setRGB(k * (1 + t), k, k * (1 - t * 0.5))); } rocks.instanceColor.needsUpdate = true; }
     rocks.instanceMatrix.needsUpdate = true; outline(rocks); scene.add(rocks); }
@@ -1304,6 +1331,7 @@ function initScene() {
   const cm = new THREE.Mesh(new THREE.OctahedronGeometry(0.9, 0), toonMat({ color: '#7fe3d4', emissive: '#3fbfae', emissiveIntensity: 1.3, roughness: 0.15, metalness: 0.2, flatShading: true }));
   cm.scale.y = 1.7; crystal.add(cm); crystal.userData.core = cm; outline(cm);
   halo = glowSprite('rgba(127,227,212,.9)', 'rgba(127,227,212,.25)', 7); crystal.add(halo);
+  crystal.userData.stars = [0, 1, 2].map(i => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex(), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, color: '#e8fffb' })); sp.scale.setScalar(0.01); sp.userData.t = i * 0.55; crystal.add(sp); return sp; });
   crystalLight = new THREE.PointLight('#7fe3d4', 2.2, 30, 1.6); crystal.add(crystalLight);
   scene.add(crystal);
   mage = buildMage(); outline(mage); scene.add(mage);
@@ -1568,7 +1596,7 @@ function buildHouse(id) {
     g.add(mesh(new THREE.BoxGeometry(0.5, 1.4, 0.5), M.wall2, -0.8, 3, -0.4));
     g.add(win(0.7, 0.7, 1.32), win(-0.6, 0.05, 1.32, 0.8, 1.3));
   } else if (kind === 7) { // mina: rocha grande com entrada escura e trilhos
-    const rock = mesh(new THREE.DodecahedronGeometry(2.6, 0), std('#5a5f75'), 0, 1.3, -0.4); rock.scale.set(1.2, 0.9, 1); g.add(rock);
+    const rock = mesh(new THREE.DodecahedronGeometry(2.6, 0), mossy(std('#5a5f75')), 0, 1.3, -0.4); rock.scale.set(1.2, 0.9, 1); g.add(rock);
     g.add(mesh(new THREE.BoxGeometry(1.6, 1.8, 0.4), M.wood, 0, 0.9, 1.75), mesh(new THREE.BoxGeometry(1.1, 1.4, 0.2), std('#120f1c'), 0, 0.7, 1.9));
     g.add(mesh(new THREE.BoxGeometry(0.12, 0.08, 3), M.wood, -0.4, 0.04, 3.2), mesh(new THREE.BoxGeometry(0.12, 0.08, 3), M.wood, 0.4, 0.04, 3.2));
   } else if (kind === 5) { // ninho de brasas: pilar de pedra com ninho aceso no topo
@@ -1578,7 +1606,7 @@ function buildHouse(id) {
     for (let k = 0; k < 3; k++) { const b = k / 3 * Math.PI * 2 + 0.5; const r = mesh(new THREE.DodecahedronGeometry(0.55, 0), M.wall, Math.sin(b) * 1.3, 0.3, Math.cos(b) * 1.3); r.scale.y = 0.6; g.add(r); }
     g.add(win(0, 1.4, 1.02, 0.4, 0.7));
   } else if (kind === 8) { // rochedo do grifo: pilha de rochas altas com ninho de galhos e bandeira
-    const rk = std('#6b6f86');
+    const rk = mossy(std('#6b6f86'), '#3c5e32', 0.68);
     const a1 = mesh(new THREE.DodecahedronGeometry(1.8, 0), rk, 0, 1.2, 0); a1.scale.set(1.2, 0.8, 1.1); g.add(a1);
     const a2 = mesh(new THREE.DodecahedronGeometry(1.3, 0), M.wall2, 0.2, 3.0, -0.1); a2.scale.set(1, 1.1, 0.9); g.add(a2);
     const a3 = mesh(new THREE.DodecahedronGeometry(0.9, 0), rk, -0.1, 4.5, 0.1); g.add(a3);
@@ -2408,6 +2436,9 @@ function updateWorld(dt, t) {
   crystal.userData.core.rotation.y = t * 0.6; crystal.userData.core.scale.set(1 + pulse * 0.25, 1.7 + pulse * 0.4, 1 + pulse * 0.25);
   crystalLight.intensity = 1.6 + n * 1.6 + pulse * 3; halo.scale.setScalar(6 + pulse * 3 + Math.sin(t * 2) * 0.4);
   crystalLight.color.set(war ? '#ff9fb8' : '#7fe3d4');
+  crystal.userData.core.material.emissiveIntensity = 0.95 + Math.sin(t * 2.3) * 0.25 + pulse * 0.35; // o cristal respira luz
+  for (const sp of crystal.userData.stars) { sp.userData.t += dt; const k = sp.userData.t % 1.65; if (k < dt) { const a = Math.random() * 6.28, r = 0.9 + Math.random() * 0.7; sp.position.set(Math.cos(a) * r, (Math.random() - 0.5) * 3, Math.sin(a) * r); } const v = k < 0.6 ? Math.sin(k / 0.6 * Math.PI) : 0; sp.scale.setScalar(0.01 + v * (1.3 + pulse)); sp.material.rotation = sp.userData.t * 1.5; }
+  if (mage) mage.userData.gem.material.emissiveIntensity = 0.7 + Math.sin(t * 3.1) * 0.3; // a gema do cajado também pulsa
   // câmera
   const h = TH + 7; const aspect = W / Math.max(H, 1);
   let dist = Math.max(40, h * 1.6 + 16); if (aspect < 1) dist /= Math.max(0.55, aspect);

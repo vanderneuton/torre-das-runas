@@ -536,6 +536,7 @@ const FOES = [
   { id:'morcego',  name:'Morcego Vampiro',     hp:0.8, speed:2.0,  color:'#c27aff', size:9, fly:true }, // da horda 9 em diante; voa, rápido e frágil
   { id:'xama',     name:'Xamã da Névoa',       hp:1.8, speed:0.8,  color:'#5fe0a0', size:11, heal:true }, // da horda 14 em diante; cura os vizinhos
   { id:'troll',    name:'Troll de Pedra',      hp:5,   speed:0.45, color:'#9fb0c8', size:13, armor:0.5 }, // da horda 19 em diante; casca de pedra: disparos automáticos fazem metade do dano
+  { id:'lich',     name:'Lich da Névoa Eterna', hp:40, speed:0.4, color:'#7fe3ff', size:20, boss:true, summon:true }, // a cada 25 hordas no lugar do Cavaleiro; chama esqueletos com 66% e 33% da vida
 ];
 const PACTS = [
   { id:'carne',    name:'Pacto da Carne',    txt:'Inimigos com +40% de vida · +35% de fragmentos', base:15, grow:1.6, max:20, shape:'ghost', color:'#b59cff' },
@@ -584,7 +585,7 @@ function fresh(keep) {
     runes: k.runes || 0, awakenings: k.awakenings || 0, cometsCaught: k.cometsCaught || 0, buff: null,
     shards: k.shards || 0, wave: 1, bestWave: k.bestWave || 0, kills: k.kills || 0,
     relics: k.relics || {}, arsenal: k.arsenal || {}, pacts: k.pacts || {}, spells: k.spells || {},
-    merBought: k.merBought || 0, rains: k.rains || 0, daily: k.daily || null, dailySets: k.dailySets || 0, ench: k.ench || {}, ach: k.ach || {}, trolls: k.trolls || 0, lastSave: Date.now(), started: k.started || Date.now()
+    merBought: k.merBought || 0, rains: k.rains || 0, daily: k.daily || null, dailySets: k.dailySets || 0, ench: k.ench || {}, ach: k.ach || {}, trolls: k.trolls || 0, lichs: k.lichs || 0, lastSave: Date.now(), started: k.started || Date.now()
   };
 }
 let S = fresh();
@@ -677,6 +678,8 @@ const ACHS = [
   ['kil3', 'Muralha Viva', 'Derrote 20.000 inimigos', s => s.kills >= 20000],
   ['tro1', 'Quebra-Pedras', 'Derrote 50 Trolls de Pedra', s => (s.trolls || 0) >= 50],
   ['tro2', 'Britadeira Arcana', 'Derrote 500 Trolls de Pedra', s => (s.trolls || 0) >= 500],
+  ['lic1', 'Exorcista', 'Derrote o Lich da Névoa Eterna', s => (s.lichs || 0) >= 1],
+  ['lic2', 'Caçador de Lichs', 'Derrote o Lich da Névoa Eterna 10 vezes', s => (s.lichs || 0) >= 10],
   ['hor1', 'Noite Longa', 'Vença a horda 10', s => s.bestWave >= 10],
   ['hor2', 'Lua de Sangue', 'Vença a horda 25', s => s.bestWave >= 25],
   ['hor3', 'Fim das Trevas', 'Vença a horda 50', s => s.bestWave >= 50],
@@ -2414,6 +2417,20 @@ const FOE_MODELS = {
     g.userData.walk = (t) => { orb.position.y = 1.72 + Math.sin(t * 4) * 0.05; orb.rotation.y = t * 2; };
     return g;
   },
+  lich() { // feiticeiro morto-vivo flutuando: manto rasgado, crânio, coroa de gelo, cajado com orbe e névoa azul
+    const g = new THREE.Group(), robe = std('#2b3350'), robe2 = std('#1d2238'), bone = std('#e8e4d4'), ice = std('#9fe8ff', { emissive: '#2a8aa8', emissiveIntensity: 0.6 }), eye = glow('#7fe3ff', 1.3);
+    g.add(mesh(new THREE.ConeGeometry(0.75, 1.9, 8), robe, 0, 1.25, 0));
+    for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28; const r = mesh(new THREE.ConeGeometry(0.16, 0.55, 4), robe2, Math.cos(a) * 0.62, 0.35, Math.sin(a) * 0.62); r.rotation.x = Math.PI; g.add(r); } // barra rasgada
+    g.add(mesh(new THREE.SphereGeometry(0.42, 9, 7), robe2, 0, 2.25, -0.05)); // capuz
+    g.add(mesh(new THREE.SphereGeometry(0.3, 9, 7), bone, 0, 2.2, 0.12)); // crânio
+    for (const s of [-1, 1]) { g.add(mesh(new THREE.SphereGeometry(0.065, 6, 4), eye, s * 0.11, 2.24, 0.38)); g.add(mesh(new THREE.CylinderGeometry(0.09, 0.07, 0.8, 5), robe2, s * 0.62, 1.75, 0.15)); }
+    for (let i = 0; i < 5; i++) { const a = i / 5 * 6.28; g.add(mesh(new THREE.ConeGeometry(0.06, 0.32, 4), ice, Math.cos(a) * 0.3, 2.62, Math.sin(a) * 0.3)); } // coroa de gelo
+    const staff = new THREE.Group(); staff.position.set(0.75, 1.3, 0.3); staff.add(mesh(new THREE.CylinderGeometry(0.04, 0.05, 2.4, 5), std('#4a3a5a'), 0, 0.5, 0)); const orb = mesh(new THREE.IcosahedronGeometry(0.2, 0), ice, 0, 1.8, 0); staff.add(orb); g.add(staff);
+    { const _o = glowSprite('rgba(127,227,255,.55)', 'rgba(127,227,255,.15)', 4.5); _o.position.y = 1.4; g.add(_o); }
+    g.scale.setScalar(1.6);
+    g.userData.walk = (t) => { orb.rotation.y = t * 2; orb.position.y = 1.8 + Math.sin(t * 3) * 0.08; g.children[0].rotation.y = Math.sin(t) * 0.1; };
+    return g;
+  },
   chefe() {
     const g = new THREE.Group(); const armor = std('#2a2838', { metalness: 0.6, roughness: 0.4 }), trim = std('#8a2f45', { metalness: 0.4 });
     g.add(mesh(new THREE.CylinderGeometry(0.55, 0.7, 1.3, 8), armor, 0, 1.25, 0));
@@ -2538,7 +2555,7 @@ function startHorde() {
   const n = S.wave; const cnt = waveCount(n) + 2 * pactLvl('multidao'); const q = [];
   const pool = n < 3 ? [0] : n < 6 ? [0, 1] : n < 9 ? [0, 1, 2] : n < 14 ? [0, 1, 2, 4, 4] : n < 19 ? [0, 1, 2, 4, 4, 5] : [0, 1, 2, 4, 4, 5, 6];
   for (let i = 0; i < cnt; i++) q.push(FOES[pool[Math.floor(Math.random() * pool.length)]]);
-  if (n % 5 === 0) q.push(FOES[3]);
+  if (n % 5 === 0) q.push(n % 25 === 0 ? FOES[7] : FOES[3]); // a cada 25 hordas vem o Lich
   Object.assign(H_, { active: true, enemies: [], toSpawn: q, spawnT: 0, killed: 0, total: q.length, bolts: [] });
   if (S.bestWave < 19 && q.some(f => f.armor)) setTimeout(() => toast('Trolls de Pedra (cinzentos) chegaram: a casca de pedra corta pela metade os disparos da torre. Seus toques e feitiços acertam com força total!', 6000), 9000);
   if (S.bestWave < 14 && q.some(f => f.heal)) setTimeout(() => toast('Cuidado: os Xamãs da Névoa (verdes) curam os inimigos por perto. Derrote-os primeiro!', 5000), 5000);
@@ -2563,6 +2580,11 @@ function foeMark(f) {
 }
 const _fp = THREEOK ? new THREE.Vector3() : null, _camA = THREEOK ? new THREE.Vector3() : null, _camB = THREEOK ? new THREE.Vector3() : null, _lookA = THREEOK ? new THREE.Vector3() : null, _lookB = THREEOK ? new THREE.Vector3() : null;
 function foePos(e) { const stop = SR + 0.7; const r = stop + e.d * (FOREST_R + 1 - stop); return new THREE.Vector3(Math.sin(e.ang) * r, 0, Math.cos(e.ang) * r); }
+function lichSummon(x) { // o Lich ergue 4 Esqueletos da Névoa em volta dele
+  x.sumN = (x.sumN || 0) + 1; const p = foePos(x);
+  for (let i = 0; i < 4; i++) { spawnFoe(FOES[2]); const e = H_.enemies[H_.enemies.length - 1]; e.ang = x.ang + (i - 1.5) * 0.06; e.d = Math.min(1, x.d + 0.04); H_.total++; }
+  if (THREEOK) { ringFx(p, 6, '#7fe3ff'); burst3(p.clone().setY(1.5), 24, '#bff4ff'); const sc = toScreen(p.clone().setY(3)); floatText('O Lich ergue os mortos!', sc.x, sc.y - 20, '#7fe3ff'); }
+}
 function xamaHeal(x) { // cura 8% da vida máxima dos inimigos por perto (inclusive ele mesmo)
   const p = foePos(x); let n = 0;
   for (const o of H_.enemies) if (o.hp > 0 && o.hp < o.max && foePos(o).distanceTo(p) < 7) { o.hp = Math.min(o.max, o.hp + o.max * 0.08); n++; }
@@ -2574,7 +2596,7 @@ function damage(e, amt) { if (e.hp <= 0) return; e.hp -= amt; e.hit = 0.12; if (
 function killFoe(e) {
   const p = foePos(e).add(new THREE.Vector3(0, 1.2, 0)); const sc = toScreen(p);
   const sh = Math.ceil(shardPer(hordeLvl()) * (e.f.boss ? 8 : 1) * lootMult() * pactMul.loot()); SND.play('abate', !!e.f.boss);
-  S.shards += sh; S.kills++; if (e.f.id === 'troll') S.trolls = (S.trolls || 0) + 1; dailyAdd('kill'); H_.killed++;
+  S.shards += sh; S.kills++; if (e.f.id === 'troll') S.trolls = (S.trolls || 0) + 1; if (e.f.id === 'lich') S.lichs = (S.lichs || 0) + 1; dailyAdd('kill'); H_.killed++;
   const lf = Math.min(relicVal('leech'), 0.05); if (lf > 0) wall = Math.min(wallMax(), wall + wallMax() * lf);
   floatText(`+${fmt(sh)} ◆`, sc.x, sc.y - 10, '#ff7a9c'); burst3(p, 14, e.f.color);
   if (e.f.boss || Math.random() < dropChance()) { const rar = grantRelic(e.f.boss); floatText('Relíquia!', sc.x, sc.y - 34, rar.color); }
@@ -2611,6 +2633,7 @@ function updateHorde(dt, t) {
     if (e.slowT > 0) e.slowT -= dt;
     if (e.d > 0) e.d = Math.max(0, e.d - dt * (1 / 30) * e.f.speed * sm * (e.slowT > 0 ? 0.35 : 1));
     e.bob += dt * 8; e.hit = Math.max(0, e.hit - dt);
+    if (e.f.summon && e.hp > 0 && (e.sumN || 0) < 2 && e.hp / e.max < (e.sumN ? 0.33 : 0.66)) lichSummon(e);
     if (e.f.heal && e.hp > 0) { e.healT = (e.healT === undefined ? 2 : e.healT) - dt; if (e.healT <= 0) { e.healT = 3; xamaHeal(e); } }
     if (e.d <= 0) { // atacando a muralha
       e.atkT -= dt; if (e.atkT <= 0) { e.atkT = 1; const dmg = foeAtk(e.f); wall -= dmg; shieldHit = 1; SND.play('escudo'); if (THREEOK) { const sc = toScreen(foePos(e).add(new THREE.Vector3(0, 1.6, 0))); floatText(`-${fmt(dmg)}`, sc.x, sc.y, '#ff8f87'); } }
@@ -3040,7 +3063,7 @@ let armed = false;
 $('awakeBtn').addEventListener('click', () => {
   const g = runesFor(S.lifeMana); if (g <= 0) return;
   if (!armed) { armed = true; $('awakeBtn').textContent = `Confirmar: ganhar ${g} runa${g>1?'s':''} e recomeçar`; $('awakeCancel').hidden = false; return; }
-  const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: S.shards, bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: S.arsenal, pacts: S.pacts, spells: S.spells, merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets, ench: S.ench, ach: S.ach, trolls: S.trolls || 0 };
+  const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: S.shards, bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: S.arsenal, pacts: S.pacts, spells: S.spells, merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets, ench: S.ench, ach: S.ach, trolls: S.trolls || 0, lichs: S.lichs || 0 };
   if (H_.active) endHorde(false);
   S = fresh(keep); if (enchSeed()) gain(enchSeed()); { const ml = enchLvl('memoria'); if (ml) { S.gens.faisca += 5 * ml; S.gens.vela += 3 * ml; } } /* Memória dos Familiares */ disarm(); toDay(); save(); knownUnlocks.clear(); layoutFamiliars(); renderShop(true);
   toast(`A torre despertou. Você tem ${S.runes} Runas Ancestrais (+${S.runes*runePct()}% produção).`, 5000);

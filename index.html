@@ -972,9 +972,11 @@ const ray = THREEOK ? new THREE.Raycaster() : null;
 const C = c => new THREE.Color(c);
 /* ---------- Estilo desenho animado: luz em 3 tons + contorno preto ---------- */
 let _grad = null;
+if (THREEOK) THREE.ShaderChunk.gradientmap_pars_fragment = THREE.ShaderChunk.gradientmap_pars_fragment.replace('texture2D( gradientMap, coord ).r )', 'texture2D( gradientMap, coord ).rgb )'); // usa a cor da faixa, não só o cinza
 function toonGrad() {
   if (_grad) return _grad;
-  const d = new Uint8Array([80, 80, 80, 255, 165, 165, 165, 255, 255, 255, 255, 255]);
+  // rodada 32: faixas coloridas (sombra fria arroxeada, meio-tom, luz morna), jeito de desenho pintado
+  const d = new Uint8Array([74, 76, 112, 255, 166, 164, 184, 255, 255, 251, 240, 255]);
   _grad = new THREE.DataTexture(d, 3, 1, THREE.RGBAFormat); _grad.minFilter = _grad.magFilter = THREE.NearestFilter; _grad.needsUpdate = true; _grad.userData.keep = true; return _grad;
 }
 function toonMat(o = {}) {
@@ -1249,6 +1251,7 @@ function initScene() {
   // pedras: uma InstancedMesh só (antes eram 30 peças, ~60 draw calls com contorno)
   { const rockG = new THREE.DodecahedronGeometry(0.6, 0), rockM = std('#4a4f63'), rocks = new THREE.InstancedMesh(rockG, rockM, 30), d = new THREE.Object3D();
     for (let i = 0; i < 30; i++) { const a = Math.random() * 6.28, r = SR + 2 + Math.random() * (FOREST_R - SR - 6); d.position.set(Math.cos(a) * r, 0.2, Math.sin(a) * r); d.scale.set(0.5 + Math.random(), 0.4 + Math.random() * 0.6, 0.5 + Math.random()); d.rotation.set(0, Math.random() * 6, 0); d.updateMatrix(); rocks.setMatrixAt(i, d.matrix); }
+    { const rc = new THREE.Color(); for (let i = 0; i < 30; i++) { const k = 0.82 + Math.random() * 0.36, t = (Math.random() - 0.5) * 0.2; rocks.setColorAt(i, rc.setRGB(k * (1 + t), k, k * (1 - t * 0.5))); } rocks.instanceColor.needsUpdate = true; }
     rocks.instanceMatrix.needsUpdate = true; outline(rocks); scene.add(rocks); }
   buildMeadow();
   // montanhas grandes fechando o horizonte
@@ -1771,7 +1774,7 @@ function buildForest() {
     const jx = x + (Math.random() - 0.5) * step * 0.8, jz = z + (Math.random() - 0.5) * step * 0.8; const r = Math.hypot(jx, jz);
     if (r < FOREST_R + Math.random() * 1.5 || r > FOREST_OUT) continue; pts.push([jx, jz]);
   }
-  const N = pts.length;
+  const N = pts.length, tcol = new THREE.Color();
   const trunks = new THREE.InstancedMesh(trunkG, trunkM, N), c1 = new THREE.InstancedMesh(coneG, leafA, N), c2 = new THREE.InstancedMesh(coneG, leafB, N), c3 = new THREE.InstancedMesh(coneG, leafC, N);
   const d = new THREE.Object3D();
   pts.forEach(([x, z], i) => {
@@ -1781,7 +1784,10 @@ function buildForest() {
     d.position.set(x, 2.8 * s, z); d.updateMatrix(); c1.setMatrixAt(i, d.matrix);
     d.position.set(x, 4.0 * s, z); d.scale.setScalar(s * 0.75); d.updateMatrix(); c2.setMatrixAt(i, d.matrix);
     d.position.set(x, 5.0 * s, z); d.scale.setScalar(s * 0.5); d.updateMatrix(); c3.setMatrixAt(i, d.matrix);
+    const k = 0.84 + Math.random() * 0.3, t = (Math.random() - 0.5) * 0.24; tcol.setRGB(k * (1 + t), k, k * (1 - t)); // cada árvore com seu tom
+    c1.setColorAt(i, tcol); c2.setColorAt(i, tcol); c3.setColorAt(i, tcol); tcol.multiplyScalar(0.95 + Math.random() * 0.1); trunks.setColorAt(i, tcol);
   });
+  for (const m of [trunks, c1, c2, c3]) m.instanceColor.needsUpdate = true;
   for (const m of [trunks, c1, c2, c3]) { m.instanceMatrix.needsUpdate = true; outline(m); scene.add(m); }
   // chão escuro sob a mata e clareira de terra até a muralha
   const under = new THREE.Mesh(new THREE.RingGeometry(FOREST_R - 1, FOREST_OUT + 4, 64), grassMat('#18281f', (FOREST_OUT + 4) * 2)); under.rotation.x = -Math.PI / 2; under.position.y = 0.05; layerFix(under.material, 1); scene.add(under);

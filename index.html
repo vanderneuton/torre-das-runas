@@ -977,6 +977,7 @@ const ENCH = [
   { id:'grimorio',name:'Grimório Rúnico',  txt:'Feitiços recarregam 6% mais rápido por nível', max:5, shape:'flame', color:'#ff8a5b', col:6, row:4, req:'saque', base:80, grow:3 },
   { id:'sonho',   name:'Sono do Arquimago', txt:'Fora do jogo, os familiares trabalham até 2 horas a mais por nível', max:4, shape:'owl', color:'#c9d4ff', col:0, row:5, req:'bolsa', base:200, grow:3 },
   { id:'diario2', name:'Diário Rúnico',    txt:'Tarefas do dia rendem +50% de mana por nível', max:4, shape:'star', color:'#f2c45a', col:2, row:5, req:'sangueant', base:200, grow:3 },
+  { id:'onda',    name:'Onda do Cajado',   txt:'A cada 25 toques seguidos no combo, o cajado solta uma onda de mana que vale 5 s de produção por nível', max:5, shape:'spark', color:'#7fe3d4', col:5, row:4, req:'pulso', base:80, grow:3 },
   { id:'eterna',  name:'Coroa Eterna',     txt:'Toda a produção ×3', max:1, shape:'star', color:'#ffe08a', col:3, row:5, req:['coroa', 'sangueant', 'chuva'], base:3000, grow:1, big:true },
   { id:'rastro',  name:'Rastro de Cometa', txt:'A Fúria Arcana dos cometas dura +20% por nível', max:5, shape:'spark', color:'#ffd36a', col:4, row:5, req:'chuva', base:200, grow:3 },
   { id:'pedra',   name:'Pedra Viva',       txt:'Na horda, o escudo se recupera 0,5% por segundo por nível', max:4, shape:'golem', color:'#9aa3c8', col:6, row:5, req:'grimorio', base:200, grow:3 },
@@ -3469,12 +3470,13 @@ window.addEventListener('keydown', e => {
 
 /* ================= CLIQUES ================= */
 // combo de toques (rodada 40): toques seguidos (menos de 0,6 s entre eles) somam combo; cada passo +2% de mana no toque, até ×2 com 50
-const COMBO = { n: 0, t: 0 };
+const COMBO = { n: 0, t: 0, k: 0 }; // k = toques seguidos sem teto (Onda do Cajado)
 const comboMult = () => 1 + 0.02 * COMBO.n * (1 + Math.min(relicVal('combo'), 1)) * (owns('tre5') ? 2 : 1); // Fome Sombria (Eclipse) // Lágrima de Cristal
 const comboCap = () => has('transe') ? 100 : has('ritmo') ? 75 : 50; // melhorias Ritmo Arcano e Transe Rúnico
 function comboStep() {
   const now = performance.now(); COMBO.n = now - COMBO.t < (has('transe') ? 800 : 600) + 150 * enchLvl('pulso') ? Math.min(comboCap(), COMBO.n + 1) : 0; COMBO.t = now;
   if (COMBO.n > (S.bestCombo || 0)) S.bestCombo = COMBO.n;
+  COMBO.k = COMBO.n ? COMBO.k + 1 : 0;
   return COMBO.n;
 }
 function channel(x, y) {
@@ -3482,6 +3484,7 @@ function channel(x, y) {
   const cn = comboStep(), v = mpc() * comboMult(); gain(v); S.totalClicks++; dailyAdd('tap'); SND.play('toque');
   if (x == null && THREEOK) { const sc = toScreen(crystal.position); x = sc.x; y = sc.y; }
   floatText('+' + fmt(v), (x || W / 2) + (Math.random() * 20 - 10), (y || H / 3) - 10, cn >= 50 ? '#ffd36a' : cn >= 25 ? '#ffe7a0' : undefined);
+  { const ol = enchLvl('onda'); if (ol && COMBO.k > 0 && COMBO.k % 25 === 0) { const w = mps() * 5 * ol; gain(w); S.waves = (S.waves || 0) + 1; floatText('Onda do Cajado +' + fmt(w), (x || W / 2), (y || H / 3) - 70, '#7fe3d4'); if (THREEOK) burst3(crystal.position, 30, '#7fe3d4'); } }
   if (cn >= 5 && cn % 5 === 0) floatText(`Combo ×${comboMult().toLocaleString('pt-BR', { maximumFractionDigits: 1 })}`, (x || W / 2), (y || H / 3) - 40, cn >= 100 ? '#ff9ad5' : cn >= 50 ? '#ffd36a' : '#b59cff');
   if (THREEOK && (cn === 25 || cn === 50 || cn === 75 || cn === 100)) burst3(crystal.position, cn >= 50 ? 40 : 24, cn === 100 ? '#ff9ad5' : cn >= 50 ? '#ffd36a' : '#b59cff');
   if (THREEOK) { if (SHOTS.length < 10) manaShot(crystal.position, { size: 0.9, dur: 0.22, arc: 0.5, trail: 0.7, hit: () => burst3(crystal.position, 8, '#7fe3d4') }); else burst3(crystal.position, 8, '#7fe3d4'); } pulse = 1;

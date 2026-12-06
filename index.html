@@ -670,6 +670,8 @@ U('sangue2','Runa de Guerra','A torre causa o triplo de dano nas hordas.', 5e8, 
 U('sangue3','Runa do Massacre','A torre causa o triplo de dano nas hordas.', 5e13, s=>s.bestWave>=30, 'Vença a horda 30', {kind:'dmg', mult:3, icon:'flame'});
 U('sangue4','Runa do Fim dos Tempos','A torre causa 4 vezes mais dano nas hordas.', 5e19, s=>s.bestWave>=50, 'Vença a horda 50', {kind:'dmg', mult:4, icon:'flame'});
 U('selo','Selo Sagrado','Chefes (Cavaleiro e Lich) recebem o dobro de dano de tudo.', 2e12, s=>s.bestWave>=25, 'Vença a horda 25', {kind:'bossdmg', icon:'star', color:'#7fe3ff'});
+U('ritmo','Ritmo Arcano','O combo de toques vai até 75 toques seguidos (até ×2,5 por toque).', 5e6, s=>(s.bestCombo||0)>=50, 'Chegue ao combo ×2 (50 toques seguidos)', {kind:'combo', icon:'spark', color:'#ffd36a'});
+U('transe','Transe Rúnico','O combo vai até 100 toques (até ×3) e espera um pouco mais entre um toque e outro.', 5e9, s=>(s.bestCombo||0)>=75, 'Chegue ao combo de 75 toques', {kind:'combo', icon:'spark', color:'#ffd36a'});
 // níveis de cada familiar
 const TIERS = [ {n:10, mult:2, costX:12, label:'Treino'}, {n:25, mult:2, costX:150, label:'Maestria'}, {n:50, mult:3, costX:6000, label:'Lenda'}, {n:100, mult:4, costX:4e5, label:'Mito'}, {n:150, mult:5, costX:5e7, label:'Divindade'}, {n:200, mult:6, costX:8e9, label:'Eternidade'}, {n:300, mult:8, costX:6e16, label:'Ascensão'}, {n:400, mult:10, costX:4e23, label:'Primordial'}, {n:500, mult:12, costX:2.5e30, label:'Infinito'}, {n:600, mult:15, costX:1.6e37, label:'Absoluto'}, {n:700, mult:18, costX:1e44, label:'Supremo'}, {n:800, mult:22, costX:6.5e50, label:'Transcendente'} ];
 const LOOKS = { faisca:'Coroa de Fogo-Fátuo', vela:'Manto do Arquimago', coruja:'Elmo de Penas Rúnicas', golem:'Geodo Vivo', sala:'Chama Azul', fantasma:'Lanterna Espectral', wyrm:'Asas de Aurora', estrela:'Coroa Solar', fenix:'Chama Renascida', grifo:'Armadura Celeste', ent:'Copa de Cerejeira', tita:'Runas Douradas', kraken:'Abismo Estelar', dragao:'Escamas de Ônix' };
@@ -837,6 +839,7 @@ const ACHS = [
   ['tro1', 'Quebra-Pedras', 'Derrote 50 Trolls de Pedra', s => (s.trolls || 0) >= 50],
   ['tro2', 'Britadeira Arcana', 'Derrote 500 Trolls de Pedra', s => (s.trolls || 0) >= 500],
   ['cmb1', 'Dedos Velozes', 'Chegue ao combo de toques ×2 (50 toques seguidos)', s => (s.bestCombo || 0) >= 50],
+  ['cmb2', 'Mãos de Relâmpago', 'Chegue ao combo de toques ×3 (100 toques seguidos)', s => (s.bestCombo || 0) >= 100],
   ['lic1', 'Exorcista', 'Derrote o Lich da Névoa Eterna', s => (s.lichs || 0) >= 1],
   ['lic2', 'Caçador de Lichs', 'Derrote o Lich da Névoa Eterna 10 vezes', s => (s.lichs || 0) >= 10],
   ['hor1', 'Noite Longa', 'Vença a horda 10', s => s.bestWave >= 10],
@@ -972,6 +975,7 @@ function upgVisibleLocked(u) {
   if (u.kind === 'spellup') return spellLvl(u.spell) > 0;
   if (u.kind === 'look') return S.gens[u.gen] >= 5;
   if (u.kind === 'armorclick') return (S.trolls || 0) > 0;
+  if (u.kind === 'combo') return (S.bestCombo || 0) >= 25;
   return true;
 }
 // para os níveis de familiar, só mostrar o próximo nível selado
@@ -3097,8 +3101,9 @@ window.addEventListener('keydown', e => {
 // combo de toques (rodada 40): toques seguidos (menos de 0,6 s entre eles) somam combo; cada passo +2% de mana no toque, até ×2 com 50
 const COMBO = { n: 0, t: 0 };
 const comboMult = () => 1 + 0.02 * COMBO.n;
+const comboCap = () => has('transe') ? 100 : has('ritmo') ? 75 : 50; // melhorias Ritmo Arcano e Transe Rúnico
 function comboStep() {
-  const now = performance.now(); COMBO.n = now - COMBO.t < 600 ? Math.min(50, COMBO.n + 1) : 0; COMBO.t = now;
+  const now = performance.now(); COMBO.n = now - COMBO.t < (has('transe') ? 800 : 600) ? Math.min(comboCap(), COMBO.n + 1) : 0; COMBO.t = now;
   if (COMBO.n > (S.bestCombo || 0)) S.bestCombo = COMBO.n;
   return COMBO.n;
 }
@@ -3107,8 +3112,8 @@ function channel(x, y) {
   const cn = comboStep(), v = mpc() * comboMult(); gain(v); S.totalClicks++; dailyAdd('tap'); SND.play('toque');
   if (x == null && THREEOK) { const sc = toScreen(crystal.position); x = sc.x; y = sc.y; }
   floatText('+' + fmt(v), (x || W / 2) + (Math.random() * 20 - 10), (y || H / 3) - 10, cn >= 50 ? '#ffd36a' : cn >= 25 ? '#ffe7a0' : undefined);
-  if (cn >= 5 && cn % 5 === 0) floatText(`Combo ×${comboMult().toLocaleString('pt-BR', { maximumFractionDigits: 1 })}`, (x || W / 2), (y || H / 3) - 40, cn >= 50 ? '#ffd36a' : '#b59cff');
-  if (THREEOK && (cn === 25 || cn === 50)) burst3(crystal.position, cn === 50 ? 40 : 24, cn === 50 ? '#ffd36a' : '#b59cff');
+  if (cn >= 5 && cn % 5 === 0) floatText(`Combo ×${comboMult().toLocaleString('pt-BR', { maximumFractionDigits: 1 })}`, (x || W / 2), (y || H / 3) - 40, cn >= 100 ? '#ff9ad5' : cn >= 50 ? '#ffd36a' : '#b59cff');
+  if (THREEOK && (cn === 25 || cn === 50 || cn === 75 || cn === 100)) burst3(crystal.position, cn >= 50 ? 40 : 24, cn === 100 ? '#ff9ad5' : cn >= 50 ? '#ffd36a' : '#b59cff');
   if (THREEOK) { if (SHOTS.length < 10) manaShot(crystal.position, { size: 0.9, dur: 0.22, arc: 0.5, trail: 0.7, hit: () => burst3(crystal.position, 8, '#7fe3d4') }); else burst3(crystal.position, 8, '#7fe3d4'); } pulse = 1;
 }
 const touches = new Map(); let pinch = null;

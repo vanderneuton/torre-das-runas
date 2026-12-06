@@ -1038,51 +1038,150 @@ function glowSprite(inner, outer, size) {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: spriteTex(inner, outer), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
   s.scale.set(size, size, 1); return s;
 }
-// texturas desenhadas no navegador (estilo desenho): pedras irregulares com contorno de tinta, brilho na borda de cima,
-// rachaduras e runas entalhadas. O mapa de brilho (emissivo) acende só as runas.
-function stoneTexture() {
-  const W2 = 512, H2 = 256, c = document.createElement('canvas'), e = document.createElement('canvas'); c.width = e.width = W2; c.height = e.height = H2;
-  const g = c.getContext('2d'), ge = e.getContext('2d'); ge.fillStyle = '#000'; ge.fillRect(0, 0, W2, H2);
-  g.fillStyle = '#1c2038'; g.fillRect(0, 0, W2, H2); // argamassa escura
-  const rows = 6, bh = H2 / rows; let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const RUNES = ['M4 0 L4 12 M4 4 L9 0 M4 4 L9 8', 'M0 12 L5 0 L10 12 M2 7 L8 7', 'M5 0 L5 12 M5 6 L0 2 M5 6 L10 2', 'M0 0 L10 12 M10 0 L0 12', 'M2 0 L2 12 M2 0 L8 4 L2 8'];
-  const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
-  for (let r = 0; r < rows; r++) {
-    let x = (r % 2) * -32 - rnd() * 10;
-    while (x < W2) {
-      const w = 46 + rnd() * 34, y = r * bh;
-      const v = 0.82 + rnd() * 0.3, warm = rnd() < 0.18 ? 10 : 0; // tom de cada pedra varia um pouco
-      const R = Math.round(78 * v + warm), G = Math.round(86 * v + warm * 0.5), B = Math.round(122 * v);
-      for (const X of [x, x < 0 ? x + W2 : x + w > W2 ? x - W2 : null].filter(v => v !== null)) { // repete na emenda para não ter costura
-        rr(X + 2, y + 2, w - 4, bh - 4, 5); g.fillStyle = `rgb(${R},${G},${B})`; g.fill();
-        g.save(); g.clip(); // sombreado em faixas: claro em cima, escuro embaixo
-        g.fillStyle = 'rgba(255,255,255,0.13)'; g.fillRect(X, y, w, bh * 0.28);
-        g.fillStyle = 'rgba(10,8,30,0.22)'; g.fillRect(X, y + bh * 0.72, w, bh * 0.3);
-        g.restore();
-        g.lineWidth = 2.2; g.strokeStyle = '#0d0b1a'; rr(X + 2, y + 2, w - 4, bh - 4, 5); g.stroke();
-      }
-      if (rnd() < 0.22) { // rachadura
-        const cx = x + 8 + rnd() * (w - 16), cy = y + 6; g.beginPath(); g.moveTo(cx, cy); let px = cx, py = cy;
-        for (let k = 0; k < 4; k++) { px += (rnd() - 0.5) * 10; py += 4 + rnd() * 5; g.lineTo(px, Math.min(py, y + bh - 5)); }
-        g.lineWidth = 1.6; g.strokeStyle = '#0d0b1a'; g.stroke();
-      }
-      if (rnd() < 0.08 && x > 10 && x + w < W2 - 10) { // runa entalhada que brilha
-        const p = new Path2D(RUNES[Math.floor(rnd() * RUNES.length)]), ox = x + w / 2 - 10, oy = y + bh / 2 - 12;
-        for (const [ctx, col, lw] of [[g, '#0d0b1a', 5], [g, '#7fe3d4', 2.4], [ge, '#7fe3d4', 3.4]]) { ctx.save(); ctx.translate(ox, oy); ctx.scale(2, 2); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = lw / 2; ctx.strokeStyle = col; ctx.stroke(p); ctx.restore(); }
-      }
-      x += w;
+// texturas da torre (v50, nível 3 "Relevo" escolhido pelo Vander): pedras pintadas à mão + mapa de relevo
+// ===== Níveis de textura da torre (0 a 4), tudo desenhado no navegador =====
+// 0 liso (cores chapadas) · 1 atual (v49) · 2 pintado · 3 relevo · 4 máximo
+// Cada pedra é uma "caixa arredondada" com borda torta (ruído), tons em faixas, contorno de tinta.
+// Do nível 3 em diante sai também um mapa de relevo (normal map) que a luz do desenho usa.
+const TEXLV = {
+  names: ['Liso', 'Atual', 'Pintado', 'Relevo', 'Máximo'],
+  cfg: [
+    null, null,
+    { W: 1024, rows: 6, warp: 2.5, moss: 0.10, normal: 0, ao: 0, stains: 0, speck: 0, hatch: 0, ivy: 0, roof: 1, chips: 1 },
+    { W: 1024, rows: 6, warp: 3, moss: 0.16, normal: 2.2, ao: 1, stains: 1, speck: 0, hatch: 0, ivy: 0, roof: 1, chips: 1 },
+    { W: 2048, rows: 7, warp: 3.5, moss: 0.2, normal: 3, ao: 1, stains: 1, speck: 1, hatch: 1, ivy: 1, roof: 1, chips: 1 },
+  ],
+};
+function _rng(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+// ruído de valor que repete nas bordas (sem costura), com várias oitavas
+function _noise(seed, PX, PY) {
+  const N = 256, perm = new Uint8Array(N * 2), r = _rng(seed); const vals = new Float32Array(N);
+  for (let i = 0; i < N; i++) { perm[i] = i; vals[i] = r(); }
+  for (let i = N - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [perm[i], perm[j]] = [perm[j], perm[i]]; }
+  for (let i = 0; i < N; i++) perm[i + N] = perm[i];
+  const h = (x, y) => vals[perm[(perm[x & 255] + y) & 255]];
+  const sm = t => t * t * (3 - 2 * t);
+  const one = (x, y, px, py) => { const xi = Math.floor(x), yi = Math.floor(y), fx = sm(x - xi), fy = sm(y - yi);
+    const x0 = ((xi % px) + px) % px, y0 = ((yi % py) + py) % py, x1 = (x0 + 1) % px, y1 = (y0 + 1) % py;
+    const a = h(x0, y0), b = h(x1, y0), c = h(x0, y1), d = h(x1, y1); return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy; };
+  // u, v em 0..1; oct oitavas
+  return (u, v, oct = 3) => { let s = 0, amp = 0.5, f = 1, tot = 0; for (let o = 0; o < oct; o++) { s += amp * one(u * PX * f, v * PY * f, PX * f, PY * f); tot += amp; amp *= 0.5; f *= 2; } return s / tot; };
+}
+const _RUNES = ['M4 0 L4 12 M4 4 L9 0 M4 4 L9 8', 'M0 12 L5 0 L10 12 M2 7 L8 7', 'M5 0 L5 12 M5 6 L0 2 M5 6 L10 2', 'M0 0 L10 12 M10 0 L0 12', 'M2 0 L2 12 M2 0 L8 4 L2 8'];
+// pinta uma parede de pedras. o: { W, H, rows, minW, maxW, base:[r,g,b], seed, ...cfg }
+function paintStones(o) {
+  const W = o.W, H = o.H, k = W / 512; // k: escala em relação à textura de 512 px
+  const r = _rng(o.seed || 7), nz = _noise((o.seed || 7) + 11, 8, 4 * H / W * 2), nz2 = _noise((o.seed || 7) + 23, 16, 8 * H / W * 2), nzw = _noise((o.seed || 7) + 5, 24, 12 * H / W * 2);
+  // 1) onde fica cada pedra
+  const rows = o.rows, bh = H / rows, stones = [], table = [];
+  for (let row = 0; row < rows; row++) {
+    const t = new Int32Array(W).fill(-1); table.push(t);
+    let x = (row % 2) * -32 * k - r() * 10 * k; const xs = x; const ws = [];
+    while (x < xs + W) { let w = (o.fixedW || (o.minW + r() * (o.maxW - o.minW))) * k; if (x + w > xs + W - 20 * k && x + w < xs + W + 20 * k) w = xs + W - x; if (x + w > xs + W) w = xs + W - x; ws.push([x, w]); x += w; }
+    for (const [x0, w] of ws) {
+      const v = 0.82 + r() * 0.3, warm = r() < 0.18 ? 10 : 0, id = stones.length;
+      stones.push({ x0, w, y0: row * bh, h: bh, tone: [o.base[0] * v + warm, o.base[1] * v + warm * 0.5, o.base[2] * v], moss: r() < o.moss * 2.2, chip: r() });
+      for (let X = Math.floor(x0); X < x0 + w; X++) t[((X % W) + W) % W] = id;
     }
   }
-  const mk = cv => { const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 1); t.anisotropy = 4; return t; };
-  return { map: mk(c), glow: mk(e) };
+  // 2) cor e altura pixel a pixel
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const img = g.createImageData(W, H), D = img.data, HT = new Float32Array(W * H);
+  const ink = [13, 11, 26], mort = [28, 32, 56], rad = 6 * k, mossC = [[112, 146, 92], [80, 114, 72], [52, 80, 58]];
+  for (let py = 0; py < H; py++) {
+    const v = py / H;
+    for (let px = 0; px < W; px++) {
+      const u = px / W, i = (py * W + px) * 4;
+      // borda torta: desloca a amostra com ruído
+      const wx = px + (nzw(u, v, 2) - 0.5) * 2 * o.warp * k, wy = py + (nzw(u + 0.37, v + 0.61, 2) - 0.5) * 2 * o.warp * k;
+      const row = Math.min(rows - 1, Math.max(0, Math.floor(wy / bh))), id = table[row][((Math.round(wx) % W) + W) % W];
+      const n1 = nz(u, v, 3), n2 = nz2(u, v, 2);
+      let R = mort[0] * (0.85 + n2 * 0.3), G = mort[1] * (0.85 + n2 * 0.3), B = mort[2] * (0.85 + n2 * 0.3), h = 0;
+      if (id >= 0) {
+        const s = stones[id]; let lx = wx - s.x0; if (lx < -W / 2) lx += W; if (lx > W / 2) lx -= W;
+        const hw = s.w / 2 - 2 * k, hh = s.h / 2 - 2 * k, qx = Math.abs(lx - s.w / 2) - (hw - rad), qy = Math.abs(wy - s.y0 - s.h / 2) - (hh - rad);
+        const sd = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rad; // < 0 dentro da pedra
+        const lw = (1.6 + n2 * 1.6) * k; // contorno com espessura que varia (traço à mão)
+        if (sd < 0) {
+          const fy = (wy - s.y0) / s.h + (n1 - 0.5) * 0.22; // faixa de luz ondulada
+          const vv = 0.9 + (n1 - 0.5) * 0.28; let [sr, sg, sb] = s.tone; sr *= vv; sg *= vv; sb *= vv;
+          let band = fy < 0.27 ? 1 : fy > 0.72 ? -1 : 0;
+          if (-sd < 3.5 * k && wy - s.y0 < s.h * 0.4) band = 2; // brilho na borda de cima
+          if (band === 2) { sr += (255 - sr) * 0.26; sg += (255 - sg) * 0.26; sb += (255 - sb) * 0.26; }
+          else if (band === 1) { sr += (255 - sr) * 0.13; sg += (255 - sg) * 0.13; sb += (255 - sb) * 0.13; }
+          else if (band === -1) { sr *= 0.76; sg *= 0.76; sb *= 0.8; if (o.hatch && ((px + py) % Math.round(7 * k)) < 1.2 * k) { sr *= 0.78; sg *= 0.78; sb *= 0.82; } }
+          if (o.speck) { const sp = nz2(u * 7, v * 7, 1); if (sp > 0.8) { sr *= 1.12; sg *= 1.12; sb *= 1.1; } else if (sp < 0.16) { sr *= 0.86; sg *= 0.86; sb *= 0.9; } }
+          // lascas nos cantos
+          if (o.chips && s.chip < 0.35 && lx > s.w - 14 * k && wy - s.y0 < 12 * k && n2 > 0.55) { sr *= 0.6; sg *= 0.6; sb *= 0.66; }
+          // musgo no alto de algumas pedras
+          if (o.moss && s.moss) { const m = nz(u * 3 + 0.2, v * 3, 3) + (0.45 - (wy - s.y0) / s.h) * 0.9; if (m > 0.72) { const mc = m > 0.86 ? mossC[0] : m > 0.76 ? mossC[1] : mossC[2]; sr = mc[0] * vv; sg = mc[1] * vv; sb = mc[2] * vv; h += 0.25; } }
+          R = sr; G = sg; B = sb;
+          h += Math.pow(Math.min(1, -sd / (9 * k)), 0.6) + (n1 - 0.5) * 0.3;
+          if (sd > -lw) { R = ink[0]; G = ink[1]; B = ink[2]; h *= 0.5; }
+        } else if (sd < lw * 0.6) { R = ink[0]; G = ink[1]; B = ink[2]; }
+      } else if (o.moss && nz(u * 3 + 0.2, v * 3, 3) > 0.74) { R = mossC[2][0]; G = mossC[2][1]; B = mossC[2][2]; }
+      // escorridos de chuva (faixas verticais escuras que vêm de cima)
+      if (o.stains) { const st = nz(u * 6, 0.13, 2); if (st > 0.66) { const f = 1 - Math.min(1, (st - 0.66) * 3) * 0.22 * (1 - v * 0.7); R *= f; G *= f; B *= f; } }
+      // fuligem embaixo de cada andar (perto da borda de baixo)
+      if (o.ao && v > 0.84) { const f = 1 - (v - 0.84) / 0.16 * 0.32; R *= f; G *= f; B *= f; }
+      D[i] = R; D[i + 1] = G; D[i + 2] = B; D[i + 3] = 255; HT[py * W + px] = h;
+    }
+  }
+  g.putImageData(img, 0, 0);
+  // 3) rachaduras, runas e hera desenhadas por cima (e marcadas na máscara de altura)
+  const e = document.createElement('canvas'); e.width = W; e.height = H; const ge = e.getContext('2d'); ge.fillStyle = '#000'; ge.fillRect(0, 0, W, H);
+  const mk = document.createElement('canvas'); mk.width = W; mk.height = H; const gm = mk.getContext('2d'); gm.fillStyle = '#808080'; gm.fillRect(0, 0, W, H);
+  for (const s of stones) {
+    if (r() < 0.24) { const cx = s.x0 + 8 * k + r() * (s.w - 16 * k), cy = s.y0 + 6 * k; let px = cx, py = cy; const pts = [[px, py]];
+      for (let q = 0; q < 5; q++) { px += (r() - 0.5) * 11 * k; py += (4 + r() * 5) * k; pts.push([px, Math.min(py, s.y0 + s.h - 5 * k)]); }
+      for (const [ctx, col, lw] of [[g, '#0d0b1a', 1.7 * k], [gm, '#000', 3 * k]]) { ctx.beginPath(); pts.forEach(([a, b], j) => j ? ctx.lineTo(a, b) : ctx.moveTo(a, b)); ctx.lineWidth = lw; ctx.strokeStyle = col; ctx.lineCap = 'round'; ctx.stroke(); }
+      if (k >= 2) { g.beginPath(); pts.forEach(([a, b], j) => j ? g.lineTo(a + 2, b) : g.moveTo(a + 2, b)); g.lineWidth = 1; g.strokeStyle = 'rgba(255,255,255,0.25)'; g.stroke(); } }
+    if (o.runes !== false && r() < 0.09 && s.x0 > 10 && s.x0 + s.w < W - 10) {
+      const p = new Path2D(_RUNES[Math.floor(r() * _RUNES.length)]), sc = 2 * s.h / 42.67, ox = s.x0 + s.w / 2 - 5 * sc, oy = s.y0 + s.h / 2 - 6 * sc;
+      for (const [ctx, col, lw] of [[g, '#0d0b1a', 5], [g, '#7fe3d4', 2.4], [ge, '#7fe3d4', 3.4], [gm, '#000', 5]]) { ctx.save(); ctx.translate(ox, oy); ctx.scale(sc, sc); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = lw / 2; ctx.strokeStyle = col; ctx.stroke(p); ctx.restore(); }
+    }
+  }
+  if (o.ivy) { // hera pendurada embaixo da borda de cada andar
+    for (let q = 0; q < 2; q++) {
+      let x = (q + 0.2 + r() * 0.5) / 2 * W, y = 0; const len = H * (0.35 + r() * 0.35); const pts = [];
+      while (y < len) { pts.push([x, y]); x += (r() - 0.5) * 18 * k; y += 10 * k; }
+      g.beginPath(); pts.forEach(([a, b], j) => j ? g.lineTo(a, b) : g.moveTo(a, b)); g.lineWidth = 3 * k; g.strokeStyle = '#2c3a24'; g.stroke();
+      for (const [a, b] of pts) for (const sgn of [-1, 1]) { if (r() < 0.25) continue;
+        const lx = a + sgn * (6 + r() * 6) * k, ly = b + r() * 6 * k, rw = (7 + r() * 4) * k, rh = (5 + r() * 3) * k, rot = sgn * (0.5 + r() * 0.6);
+        for (const [ctx, fill, st] of [[g, r() < 0.5 ? '#4f8a3f' : '#6aa64c', '#0d0b1a'], [gm, '#fff', null]]) { ctx.save(); ctx.translate(lx, ly); ctx.rotate(rot); ctx.beginPath(); ctx.ellipse(0, 0, rw, rh, 0, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); if (st) { ctx.lineWidth = 1.6 * k; ctx.strokeStyle = st; ctx.stroke(); ctx.beginPath(); ctx.ellipse(-rw * 0.2, -rh * 0.3, rw * 0.45, rh * 0.25, 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fill(); } ctx.restore(); }
+      }
+    }
+  }
+  // 4) mapa de relevo a partir da altura (Sobel, repetindo nas bordas)
+  let nrm = null;
+  if (o.normal) {
+    const md = gm.getImageData(0, 0, W, H).data; for (let j = 0; j < W * H; j++) HT[j] += (md[j * 4] - 128) / 128 * 0.7;
+    const nc = document.createElement('canvas'); nc.width = W; nc.height = H; const gn = nc.getContext('2d'), ni = gn.createImageData(W, H), N = ni.data, s = o.normal * k * 0.6;
+    const at = (x, y) => HT[((y + H) % H) * W + ((x + W) % W)];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const dx = (at(x + 1, y - 1) + 2 * at(x + 1, y) + at(x + 1, y + 1)) - (at(x - 1, y - 1) + 2 * at(x - 1, y) + at(x - 1, y + 1));
+      const dy = (at(x - 1, y + 1) + 2 * at(x, y + 1) + at(x + 1, y + 1)) - (at(x - 1, y - 1) + 2 * at(x, y - 1) + at(x + 1, y - 1));
+      let nx = -dx * s, ny = dy * s, nzv = 1; const l = Math.hypot(nx, ny, nzv); nx /= l; ny /= l; nzv /= l; const j = (y * W + x) * 4;
+      N[j] = (nx * 0.5 + 0.5) * 255; N[j + 1] = (ny * 0.5 + 0.5) * 255; N[j + 2] = (nzv * 0.5 + 0.5) * 255; N[j + 3] = 255;
+    }
+    gn.putImageData(ni, 0, 0); nrm = nc;
+  }
+  return { color: c, glow: e, normal: nrm };
 }
-// pedra clara das bordas e ameias: blocos grandes com contorno e brilho em cima
-function trimTexture() {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d');
-  g.fillStyle = '#151830'; g.fillRect(0, 0, 256, 64); let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let x = 0; x < 256; x += 64) { const v = 0.9 + rnd() * 0.2; g.fillStyle = `rgb(${Math.round(78 * v)},${Math.round(86 * v)},${Math.round(124 * v)})`; g.fillRect(x + 2, 2, 60, 60);
-    g.fillStyle = 'rgba(255,255,255,0.16)'; g.fillRect(x + 2, 2, 60, 14); g.fillStyle = 'rgba(10,8,30,0.25)'; g.fillRect(x + 2, 46, 60, 16); }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(8, 1); t.anisotropy = 4; return t;
+function _tex(cv, rx, ry, srgb) { const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; if (srgb === false) t.encoding = THREE.LinearEncoding; return t; }
+// devolve as texturas de um nível (2 a 4) e quanto tempo levou para desenhar
+function towerTexLevel(L) {
+  const cf = TEXLV.cfg[L]; if (!cf) return null; const t0 = performance.now();
+  const st = paintStones(Object.assign({ H: cf.W / 2, minW: 46, maxW: 80, base: [78, 86, 122], seed: 7 }, cf));
+  const tr = paintStones(Object.assign({}, cf, { W: cf.W / 2, H: cf.W / 8, rows: 1, fixedW: 64 * 2, base: [80, 88, 126], seed: 3, moss: cf.moss * 0.6, ivy: 0, runes: false, stains: 0, ao: 0 }));
+  const rf = cf.roof ? paintStones(Object.assign({}, cf, { W: cf.W / 4, H: cf.W / 4, rows: 2, fixedW: 300, base: [86, 72, 124], seed: 9, moss: cf.moss, ivy: 0, runes: false, stains: 0, ao: 0, hatch: 0 })) : null;
+  const out = {
+    stone: { map: _tex(st.color, 3, 1), glow: _tex(st.glow, 3, 1), normal: st.normal ? _tex(st.normal, 3, 1, false) : null },
+    trim: { map: _tex(tr.color, 8, 1), normal: tr.normal ? _tex(tr.normal, 8, 1, false) : null },
+    roof: rf ? { map: _tex(rf.color, 1, 1), normal: rf.normal ? _tex(rf.normal, 1, 1, false) : null } : null,
+  };
+  out.ms = Math.round(performance.now() - t0);
+  return out;
 }
 function archShape(w, h) { const s = new THREE.Shape(); s.moveTo(-w/2, 0); s.lineTo(-w/2, h - w/2); s.absarc(0, h - w/2, w/2, Math.PI, 0, true); s.lineTo(w/2, 0); s.lineTo(-w/2, 0); return s; }
 
@@ -1094,9 +1193,10 @@ function initScene() {
   renderer.shadowMap.enabled = false;
   scene = new THREE.Scene(); scene.background = C('#0b0f22');
   camera = new THREE.PerspectiveCamera(42, 1, 0.5, 900);
+  const TT = towerTexLevel(3);
   MAT = {
-    stone: (() => { const st = stoneTexture(); return std('#ffffff', { map: st.map, emissiveMap: st.glow, emissive: '#ffffff', emissiveIntensity: 0.9, flatShading: false, roughness: 0.9 }); })(),
-    trim: std('#ffffff', { map: trimTexture() }), trimPlain: std('#4a5277'), roof: std('#4b3f6e'), door: std('#120f1c'),
+    stone: std('#ffffff', { map: TT.stone.map, normalMap: TT.stone.normal, emissiveMap: TT.stone.glow, emissive: '#ffffff', emissiveIntensity: 0.9, flatShading: false, roughness: 0.9 }),
+    trim: std('#ffffff', { map: TT.trim.map, normalMap: TT.trim.normal }), merlon: std('#ffffff', { map: TT.roof.map, normalMap: TT.roof.normal }), trimPlain: std('#4a5277'), roof: std('#4b3f6e'), door: std('#120f1c'),
     win: toonMat({ color: '#f2b45a', emissive: '#f2b45a', emissiveIntensity: 1.2, side: THREE.DoubleSide }),
   };
   Object.values(MAT).forEach(m => { m.userData.keep = true; });
@@ -1249,7 +1349,7 @@ function buildTower(stage) {
   const rTop = R0 * (1 - fl * 0.03);
   towerG.add(mesh(new THREE.CylinderGeometry(rTop + 0.55, rTop + 0.15, 0.4, 24), MAT.trim, 0, fl * FH + 0.2, 0)); // terraço
   const merG = new THREE.BoxGeometry(0.75, 1.0, 0.45);
-  for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; const mm = mesh(merG, MAT.roof, Math.sin(a) * (rTop + 0.35), fl * FH + 0.9, Math.cos(a) * (rTop + 0.35)); mm.rotation.y = a; towerG.add(mm); }
+  for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; const mm = mesh(merG, MAT.merlon, Math.sin(a) * (rTop + 0.35), fl * FH + 0.9, Math.cos(a) * (rTop + 0.35)); mm.rotation.y = a; towerG.add(mm); }
   outline(towerG);
   TH = fl * FH; SH = TH + 8.5; scene.add(towerG); builtFloors = stage;
   layoutFamiliars(true);

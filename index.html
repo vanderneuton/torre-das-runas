@@ -506,6 +506,8 @@ U('fregues','Freguês Fiel','O Mercador Viajante aparece com mais frequência.',
 U('ceugen','Céu Generoso','Na Chuva de Mana, toques valem ×8 em vez de ×5.', 3e6, s=>(s.rains||0)>=5, 'Veja 5 Chuvas de Mana', {kind:'rain', icon:'spark'});
 U('concilio','Concílio dos Familiares','Toda a produção ×1,5.', 1e11, s=>GENS.every(g=>s.gens[g.id]>0), 'Tenha pelo menos 1 de cada familiar', {kind:'global', mult:1.5, icon:'star'});
 U('concilio3','Concílio Eterno','Toda a produção ×3.', 1e24, s=>GENS.every(g=>s.gens[g.id]>=100), 'Tenha pelo menos 100 de cada familiar', {kind:'global', mult:3, icon:'star'});
+U('concilio4','Concílio Supremo','Toda a produção ×4.', 1e34, s=>GENS.every(g=>s.gens[g.id]>=250), 'Tenha pelo menos 250 de cada familiar', {kind:'global', mult:4, icon:'star'});
+U('martelo','Martelo Rúnico','Seus toques causam o triplo de dano nos Trolls de Pedra.', 1e15, s=>(s.trolls||0)>=25, 'Derrote 25 Trolls de Pedra', {kind:'armorclick', icon:'golem', color:'#9fb0c8'});
 U('concilio2','Grande Concílio','Toda a produção ×2.', 5e16, s=>GENS.every(g=>s.gens[g.id]>=50), 'Tenha pelo menos 50 de cada familiar', {kind:'global', mult:2, icon:'star'});
 // por andar
 U('and3','Pedra Fundamental','Toda a produção ×1,25.',            3000,  s=>fi(s)>=2,  'Chegue ao Círculo 3', {kind:'global', mult:1.25, icon:'star'});
@@ -520,7 +522,7 @@ U('cometa1','Mapa Celeste','Cometas aparecem com mais frequência.', 4e4, s=>s.c
 U('sangue','Runa de Batalha','A torre causa o dobro de dano nas hordas.', 5e4, s=>s.bestWave>=5, 'Vença a horda 5', {kind:'dmg', mult:2, icon:'flame'});
 U('sangue2','Runa de Guerra','A torre causa o triplo de dano nas hordas.', 5e8, s=>s.bestWave>=15, 'Vença a horda 15', {kind:'dmg', mult:3, icon:'flame'});
 // níveis de cada familiar
-const TIERS = [ {n:10, mult:2, costX:12, label:'Treino'}, {n:25, mult:2, costX:150, label:'Maestria'}, {n:50, mult:3, costX:6000, label:'Lenda'}, {n:100, mult:4, costX:4e5, label:'Mito'}, {n:150, mult:5, costX:5e7, label:'Divindade'}, {n:200, mult:6, costX:8e9, label:'Eternidade'}, {n:300, mult:8, costX:6e16, label:'Ascensão'}, {n:400, mult:10, costX:4e23, label:'Primordial'}, {n:500, mult:12, costX:2.5e30, label:'Infinito'}, {n:600, mult:15, costX:1.6e37, label:'Absoluto'} ];
+const TIERS = [ {n:10, mult:2, costX:12, label:'Treino'}, {n:25, mult:2, costX:150, label:'Maestria'}, {n:50, mult:3, costX:6000, label:'Lenda'}, {n:100, mult:4, costX:4e5, label:'Mito'}, {n:150, mult:5, costX:5e7, label:'Divindade'}, {n:200, mult:6, costX:8e9, label:'Eternidade'}, {n:300, mult:8, costX:6e16, label:'Ascensão'}, {n:400, mult:10, costX:4e23, label:'Primordial'}, {n:500, mult:12, costX:2.5e30, label:'Infinito'}, {n:600, mult:15, costX:1.6e37, label:'Absoluto'}, {n:700, mult:18, costX:1e44, label:'Supremo'}, {n:800, mult:22, costX:6.5e50, label:'Transcendente'} ];
 const LOOKS = { faisca:'Coroa de Fogo-Fátuo', vela:'Manto do Arquimago', coruja:'Elmo de Penas Rúnicas', golem:'Geodo Vivo', sala:'Chama Azul', fantasma:'Lanterna Espectral', wyrm:'Asas de Aurora', estrela:'Coroa Solar', fenix:'Chama Renascida', grifo:'Armadura Celeste', ent:'Copa de Cerejeira', tita:'Runas Douradas', kraken:'Abismo Estelar', dragao:'Escamas de Ônix' };
 GENS.forEach(g => U(`look_${g.id}`, LOOKS[g.id], `${g.name} ganha uma nova aparência e produz ×1,5.`, g.base * 300, s => s.gens[g.id] >= 15, `Tenha 15 ${g.name}`, { kind:'look', gen:g.id, mult:1.5, icon:g.shape, color:'#f2b45a' }));
 GENS.forEach(g => TIERS.forEach((t, ti) => U(`${g.id}_${ti}`, `${g.name}: ${t.label}`, `${g.name} produz ×${t.mult}.`, g.base * t.costX, s => s.gens[g.id] >= t.n, `Tenha ${t.n} ${g.name}`, { kind:'gen', gen:g.id, mult:t.mult, icon:g.shape, color:g.color })));
@@ -736,7 +738,7 @@ const shardPer = n => Math.ceil(1 + n * 0.5);
 const hordesOpen = () => fi() >= HORDE_FLOOR || S.bestWave > 0;
 
 /* ================= NÚMEROS ================= */
-const SUF = ['', ' mil', ' mi', ' bi', ' tri', ' quatri', ' quinti', ' sexti', ' septi', ' octi', ' noni', ' deci', ' undeci', ' duodeci', ' tredeci', ' quatuordeci'];
+const SUF = ['', ' mil', ' mi', ' bi', ' tri', ' quatri', ' quinti', ' sexti', ' septi', ' octi', ' noni', ' deci', ' undeci', ' duodeci', ' tredeci', ' quatuordeci', ' quindeci', ' sexdeci', ' septendeci', ' octodeci', ' novendeci', ' viginti', ' unviginti', ' duoviginti'];
 function fmt(n) {
   if (!isFinite(n)) return '∞';
   if (n < 1000) return n < 10 && n % 1 ? n.toLocaleString('pt-BR', {maximumFractionDigits:1}) : Math.floor(n).toLocaleString('pt-BR');
@@ -805,6 +807,7 @@ function upgVisibleLocked(u) {
   if (u.kind === 'chain') return spellLvl('cadeia') > 0;
   if (u.kind === 'spellup') return spellLvl(u.spell) > 0;
   if (u.kind === 'look') return S.gens[u.gen] >= 5;
+  if (u.kind === 'armorclick') return (S.trolls || 0) > 0;
   return true;
 }
 // para os níveis de familiar, só mostrar o próximo nível selado
@@ -2773,7 +2776,7 @@ function handleClick(x, y) {
     for (const en of H_.enemies) { if (en.hp <= 0) continue; const sc = toScreen(_fp.copy(foePos(en)).setY(en.f.boss ? 2.4 : 1.2)); const d = Math.hypot(sc.x - x, sc.y - y); if (d < (en.f.boss ? 70 : 46) && d < bd) { bd = d; hitFoe = en; } }
     if (!hitFoe) { const hits = ray.intersectObjects(foeLayer.children, true);
       for (const h of hits) { let o = h.object; while (o && !o.userData.foe) o = o.parent; if (o && o.userData.foe && o.userData.foe.hp > 0) { hitFoe = o.userData.foe; break; } } }
-    if (hitFoe) { const dmg = clickDmg(); SND.play('golpe'); damage(hitFoe, dmg); floatText(fmt(dmg), x, y - 10, '#ffffff'); return; }
+    if (hitFoe) { const dmg = clickDmg() * (hitFoe.f.armor && has('martelo') ? 3 : 1); SND.play('golpe'); damage(hitFoe, dmg); floatText(fmt(dmg), x, y - 10, '#ffffff'); return; }
   }
   channel(x, y);
 }

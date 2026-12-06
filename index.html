@@ -708,6 +708,8 @@ const RELICS = [
   { id:'grimorio', name:'Grimório Chamuscado',  per:0.03,  stat:'spell',txt:v=>`Feitiços recarregam ${pct(Math.min(v,.4))} mais rápido`, shape:'candle', color:'#ff8a5b' },
   { id:'escama',   name:'Escama de Wyrm',       per:0.05,  stat:'wall', txt:v=>`+${pct(v)} de escudo mágico`, shape:'gem', color:'#5fd0ff' },
   { id:'lasca',    name:'Lasca de Cometa',      per:0.06,  stat:'fury', txt:v=>`A Fúria Arcana dos cometas dura ${pct(Math.min(v,1))} a mais`, shape:'star', color:'#f2d35a' },
+  { id:'perola',   name:'Pérola da Lua Cheia',  per:0.04,  stat:'night',txt:v=>`+${pct(v)} de produção à noite`, shape:'gem', color:'#c9d4ff' },
+  { id:'lagrima',  name:'Lágrima de Cristal',   per:0.03,  stat:'combo',txt:v=>`Cada toque do combo vale ${pct(Math.min(v,1))} a mais`, shape:'spark', color:'#ffd36a' },
 ];
 const SPELLS = [
   { id:'fogo',  key:'1', name:'Bola de Fogo',   txt:'Explode onde você clicar e queima todos por perto', base:40,  grow:1.55, max:10, cd:12, shape:'flame', color:'#ff8a5b', aim:true },
@@ -878,7 +880,7 @@ function multCache() {
 }
 function globalMult() { return multCache().g; }
 function genMult(id) { const v = multCache().gen[id]; return v === undefined ? 1 : v; }
-const moonMult = () => CYC.phase === 'night' ? 1 + 0.2 * enchLvl('lua') : 1; // Lua Cheia (Árvore Rúnica)
+const moonMult = () => CYC.phase === 'night' ? (1 + 0.2 * enchLvl('lua')) * (1 + relicVal('night')) : 1; // Lua Cheia (Árvore Rúnica)
 const manaMult = () => treeMult() * moonMult() * floorMult() * runeMult() * achMult() * blessMul('prod') * buffMult() * globalMult() * (1 + relicVal('mana')) * (1 + armVal('altar'));
 function genRate(g) { return g.rate * genMult(g.id) * manaMult(); }
 function mps() { let t = 0; for (const g of GENS) t += (S.gens[g.id] || 0) * genRate(g); return t; }
@@ -3103,7 +3105,7 @@ window.addEventListener('keydown', e => {
 /* ================= CLIQUES ================= */
 // combo de toques (rodada 40): toques seguidos (menos de 0,6 s entre eles) somam combo; cada passo +2% de mana no toque, até ×2 com 50
 const COMBO = { n: 0, t: 0 };
-const comboMult = () => 1 + 0.02 * COMBO.n;
+const comboMult = () => 1 + 0.02 * COMBO.n * (1 + Math.min(relicVal('combo'), 1)); // Lágrima de Cristal
 const comboCap = () => has('transe') ? 100 : has('ritmo') ? 75 : 50; // melhorias Ritmo Arcano e Transe Rúnico
 function comboStep() {
   const now = performance.now(); COMBO.n = now - COMBO.t < (has('transe') ? 800 : 600) + 150 * enchLvl('pulso') ? Math.min(comboCap(), COMBO.n + 1) : 0; COMBO.t = now;

@@ -627,6 +627,8 @@ const ENCH = [
   { id:'semente',name:'Semente de Mana', txt:'Cada Despertar já começa com mana guardada',     max:5, shape:'gem',   color:'#7fe3d4' },
   { id:'eco',    name:'Eco da Torre',    txt:'+10% da produção enquanto você está fora',      max:5, shape:'ghost', color:'#b9a3ff' },
   { id:'astros', name:'Céu Generoso',    txt:'Cometas 8% mais frequentes e Chuva de Mana +4 s', max:5, shape:'spark', color:'#5fd0ff' },
+  { id:'memoria',name:'Memória dos Familiares', txt:'Cada Despertar já começa com +5 Faíscas Errantes e +3 Aprendizes de Vela', max:5, shape:'owl', color:'#c9b38a' },
+  { id:'furia',  name:'Fúria Arcana',    txt:'+20% de dano da torre nas hordas', max:5, shape:'flame', color:'#ff7a9c' },
 ];
 const enchLvl = id => (S.ench && S.ench[id]) || 0;
 const enchSpent = () => ENCH.reduce((t, e) => { const l = enchLvl(e.id); return t + l * (l + 1) / 2; }, 0);
@@ -726,7 +728,7 @@ const unlockedGen = gi => gi === 0 || S.gens[GENS[gi-1].id] > 0 || S.lifeMana >=
 function towerDps() {
   let d = 3; for (const g of GENS) d += S.gens[g.id] * g.atk;
   let m = 1; for (const u of UPGRADES) if (u.kind === 'dmg' && has(u.id)) m *= u.mult;
-  return d * m * blessMul('dmg') * (1 + armVal('dano')) * (1 + relicVal('dmg'));
+  return d * m * blessMul('dmg') * (1 + armVal('dano')) * (1 + relicVal('dmg')) * (1 + 0.2 * enchLvl('furia'));
 }
 const fireRate = () => 1.2 * (1 + armVal('cad')) * (1 + relicVal('rate'));
 const clickDmg = () => (5 + towerDps() * 0.4) * (1 + armVal('toque')) * (1 + relicVal('cdmg'));
@@ -909,6 +911,8 @@ function buyEnch(e) {
 function renderEnch() {
   const f = enchFree(); $('enchPts').textContent = S.awakenings ? `Pontos livres: ${f} (ganhe 1 a cada Despertar)` : 'Desperte a torre pela primeira vez para ganhar pontos de Encantamento.';
   ENCH.forEach(e => { const lv = enchLvl(e.id), c = lv + 1; paintArm(enchEls[e.id], lv, e.max, `✦ ${c}`, f >= c); });
+  enchEls.memoria.querySelector('.ds').textContent = `Cada Despertar começa com ${5 * enchLvl('memoria')} Faíscas Errantes e ${3 * enchLvl('memoria')} Aprendizes de Vela` + (enchLvl('memoria') < 5 ? ` (próximo nível: ${5 * (enchLvl('memoria') + 1)} e ${3 * (enchLvl('memoria') + 1)})` : '');
+  enchEls.furia.querySelector('.ds').textContent = `Dano da torre nas hordas +${20 * enchLvl('furia')}%` + (enchLvl('furia') < 5 ? ` (próximo nível: +${20 * (enchLvl('furia') + 1)}%)` : '');
   enchEls.semente.querySelector('.ds').textContent = `Cada Despertar começa com ${fmt(enchSeed() || 0)} de mana` + (enchLvl('semente') < 5 ? ` (próximo nível: ${fmt(5 * Math.pow(100, enchLvl('semente') + 1))})` : '');
 }
 const achEls = {};
@@ -3003,7 +3007,7 @@ $('awakeBtn').addEventListener('click', () => {
   if (!armed) { armed = true; $('awakeBtn').textContent = `Confirmar: ganhar ${g} runa${g>1?'s':''} e recomeçar`; $('awakeCancel').hidden = false; return; }
   const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: S.shards, bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: S.arsenal, pacts: S.pacts, spells: S.spells, merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets, ench: S.ench, ach: S.ach, trolls: S.trolls || 0 };
   if (H_.active) endHorde(false);
-  S = fresh(keep); if (enchSeed()) gain(enchSeed()); disarm(); toDay(); save(); knownUnlocks.clear(); layoutFamiliars(); renderShop(true);
+  S = fresh(keep); if (enchSeed()) gain(enchSeed()); { const ml = enchLvl('memoria'); if (ml) { S.gens.faisca += 5 * ml; S.gens.vela += 3 * ml; } } /* Memória dos Familiares */ disarm(); toDay(); save(); knownUnlocks.clear(); layoutFamiliars(); renderShop(true);
   toast(`A torre despertou. Você tem ${S.runes} Runas Ancestrais (+${S.runes*runePct()}% produção).`, 5000);
 });
 function disarm() { armed = false; $('awakeBtn').textContent = 'Despertar'; $('awakeCancel').hidden = true; }

@@ -15,7 +15,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700;800&family=Alegreya+Sans:wght@400;500;700&family=Spline+Sans+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700;800&family=Pirata+One&family=Alegreya+Sans:wght@400;500;700&family=Spline+Sans+Mono:wght@400;600&display=swap">
 <style>
 /* Layout: torre noturna em canvas à esquerda (área de clique e de batalha), grimório de compras à direita; empilha no celular. Visual único (noite), escolhido de propósito. */
 :root {
@@ -31,9 +31,10 @@
   --shard: #ff7a9c;
   --bad: #ff8f87;
   --good: #8fe39a;
-  --f-display: "Alegreya SC", "Palatino Linotype", Georgia, serif;
+  --f-fantasy: "Pirata One", "Alegreya SC", "Palatino Linotype", Georgia, serif; /* fonte de fantasia do jogo (trocar só aqui) */
+  --f-display: var(--f-fantasy);
   --f-body: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
-  --f-num: "Spline Sans Mono", ui-monospace, Consolas, monospace;
+  --f-num: var(--f-fantasy);
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -311,6 +312,127 @@ body.inwar .floorbar { display: none; }
 .hrow { display: flex; align-items: center; gap: 4px; }
 @media (max-width: 860px) { .chip .v { font-size: 20px; } .chip .ic { width: 26px; height: 26px; } .topbar { top: calc(58px + env(safe-area-inset-top, 0px)) !important; } .wall { top: calc(104px + env(safe-area-inset-top, 0px)) !important; } }
 @media (min-width: 861px) { .debug { top: calc(64px + env(safe-area-inset-top, 0px)); } .wall { top: calc(60px + env(safe-area-inset-top, 0px)); } }
+/* ===== v62: fonte de fantasia, botões no mesmo estilo, cards da batalha, árvore rúnica, configurações, mercador em tela cheia ===== */
+:root { --ink: #05060c; --gold-hi: #ffe7a8; --gold: #eaa94a; --gold-lo: #b9741f; }
+body { font-synthesis: none; }
+.chip .v, .item .nm, .arm .nm, .tabs button, .sub, .floorbar .row .name, .awake h3, .war-head h3, .wcard b, .wcard h3, .mshop h3, .moffer b { font-weight: 400; letter-spacing: .02em; }
+.chip .v { font-size: 27px; } .chip .r { font-size: 14px; } .item .nm, .arm .nm { font-size: 19px; } .tabs button, .book .tabs button { font-size: 16px; }
+.sub { font-size: 15px; text-transform: none; letter-spacing: .03em; color: var(--ember); }
+.floater { font-size: 18px; }
+/* família de botões: placa com contorno preto, brilho em cima e "degrau" embaixo (estilo desenho) */
+.btn, .arm .act button, .qty button, .daily button, .mshop .moffer, .sp, .tnode, .wcard, .cfgclose {
+  border: 2px solid var(--ink); border-radius: 10px; cursor: pointer;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.28), inset 0 -3px 0 rgba(0,0,0,.22), 0 3px 0 var(--ink);
+  transition: transform .08s ease-out, box-shadow .08s ease-out, filter .15s;
+}
+.btn, .arm .act button, .qty button, .daily button { font-family: var(--f-fantasy); font-weight: 400; letter-spacing: .03em; line-height: 1.1; }
+.btn:hover:not(:disabled), .arm .act button:hover:not(:disabled), .qty button:hover, .daily button:hover:not(:disabled), .moffer:hover:not(:disabled), .sp:hover:not(:disabled), .tnode:hover, .wcard:hover, .cfgclose:hover { filter: brightness(1.1); }
+.btn:active:not(:disabled), .arm .act button:active:not(:disabled), .qty button:active, .daily button:active:not(:disabled), .moffer:active:not(:disabled), .sp:active:not(:disabled), .tnode:active, .wcard:active, .cfgclose:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255,255,255,.2), inset 0 -1px 0 rgba(0,0,0,.2), 0 1px 0 var(--ink); }
+.btn:disabled, .arm .act button:disabled, .daily button:disabled { filter: grayscale(.75) brightness(.7); opacity: 1; cursor: not-allowed; }
+/* cores: ouro (principal), rubi (batalha), ametista (runas), pedra (secundário) */
+.btn, .daily button { background: linear-gradient(var(--gold-hi), var(--gold) 55%, var(--gold-lo)); color: #2a1606; font-size: 18px; padding: 9px 18px; }
+.btn.war { background: linear-gradient(#ffc0cf, #ef5f83 55%, #b8345a); color: #2a0612; }
+.btn.rune, #awakeBtn { background: linear-gradient(#ece4ff, #a88bff 55%, #6f4fd0); color: #170c36; }
+.btn.small, .btn.ghost, .qty button, .arm button.minus { background: linear-gradient(#4b5682, #2c3354); color: var(--parchment); font-size: 15px; padding: 6px 12px; text-shadow: 0 1px 0 var(--ink); }
+.btn.small.danger { background: linear-gradient(#7a3242, #4a1c28); }
+.qty button[aria-pressed="true"] { background: linear-gradient(var(--gold-hi), var(--gold) 55%, var(--gold-lo)); color: #2a1606; text-shadow: none; }
+.arm .act button.buy { background: linear-gradient(#ffd0dc, #ff7a9c 55%, #c94a6c); color: #2a0612; font-size: 15px; padding: 6px 12px; }
+.arm.pact .act button.buy { background: linear-gradient(#e4d9ff, #a88bff 55%, #6f4fd0); color: #170c36; }
+.debug .btn.small { font-family: var(--f-body); font-size: 13px; }
+#waitBtn { background: linear-gradient(#cbb8ff, #7d61d6 55%, #4f3a9c); color: #fff; text-shadow: 0 1px 0 var(--ink); font-size: 16px; }
+/* moedas redondas: ajuda, configurações */
+.help { width: 24px; height: 24px; border: 2px solid var(--ink); background: radial-gradient(circle at 40% 35%, #59648f, #2c3354); color: var(--gold-hi); font: 400 15px/1 var(--f-fantasy); box-shadow: 0 2px 0 var(--ink); }
+.sndbtn { width: 42px; height: 42px; border: 2px solid var(--ink); background: radial-gradient(circle at 40% 35%, #59648f, #2c3354); color: var(--gold); box-shadow: inset 0 2px 0 rgba(255,255,255,.2), 0 3px 0 var(--ink); position: relative; transition: transform .2s; }
+.sndbtn svg { width: 26px; height: 26px; } .sndbtn:hover { transform: rotate(30deg); } .sndbtn[aria-expanded="true"] { color: var(--gold-hi); transform: rotate(60deg); }
+.sndbtn.off { color: var(--gold); } .sndbtn .mutex { display: none; position: absolute; right: -4px; bottom: -4px; width: 16px; height: 16px; border-radius: 50%; background: #c94a6c; border: 2px solid var(--ink); }
+.sndbtn.off .mutex { display: block; } .sndbtn.off .mutex::after { content: ''; position: absolute; left: 2px; right: 2px; top: 5px; height: 2px; background: #fff; transform: rotate(-45deg); }
+.clock { border: 2px solid var(--ink); box-shadow: 0 2px 0 rgba(0,0,0,.35); font-family: var(--f-fantasy); font-size: 15px; }
+.chip { border-width: 2px; }
+.chip.rune { color: var(--rune); }
+/* abas como marcadores do grimório */
+.book { border: 2px solid var(--ink); }
+.tabs { gap: 2px; padding: 6px 6px 0; border-bottom: 2px solid var(--ink); }
+.book .tabs button { border-radius: 8px 8px 0 0; border: 2px solid transparent; border-bottom: 0; padding: 9px 6px 7px; color: var(--muted); margin-bottom: -2px; }
+.book .tabs button[aria-selected="true"] { color: var(--gold-hi); background: linear-gradient(#2c3354, var(--night-2)); border-color: var(--ink); box-shadow: inset 0 3px 0 var(--gold); }
+/* cards de compra */
+.item, .arm, .daily, .ach { border: 2px solid var(--ink); box-shadow: 0 3px 0 rgba(0,0,0,.35); border-radius: 10px; }
+.item:hover:not(:disabled) { border-color: var(--ink); box-shadow: 0 3px 0 rgba(0,0,0,.35), 0 0 0 2px var(--mana) inset; }
+.item .rt .cost { display: inline-block; margin-top: 3px; padding: 3px 10px; border-radius: 999px; border: 2px solid var(--ink); background: linear-gradient(#244b52, #15282f); font-size: 15px; }
+.item .rt .cost.sh { background: linear-gradient(#5a2436, #2f1520); }
+.item .ds .drate { display: block; margin-top: 2px; color: var(--mana); font-family: var(--f-fantasy); font-size: 15px; letter-spacing: .02em; }
+.item .ico, .arm .ico { border: 2px solid var(--ink); }
+.sp { border-color: var(--ink); background: linear-gradient(#3a4266, #232a44); border-radius: 12px; }
+/* configurações */
+.cfgpanel { position: fixed; z-index: 35; right: calc(var(--panel) + var(--gap) * 2); top: calc(var(--gap) + 52px + env(safe-area-inset-top, 0px)); width: 300px; max-height: min(72vh, 620px); overflow-y: auto; gap: 9px; border: 2px solid var(--ink); background: color-mix(in srgb, var(--night-2) 96%, transparent); box-shadow: 0 10px 30px rgba(0,0,0,.55); border-radius: 12px; overscroll-behavior: contain; }
+.cfghead { display: flex; justify-content: space-between; align-items: center; } .cfghead b { font: 400 22px/1 var(--f-fantasy); color: var(--gold-hi); }
+.cfgclose { width: 32px; height: 32px; padding: 0; background: linear-gradient(#4b5682, #2c3354); color: var(--parchment); font-size: 15px; border-radius: 50%; }
+.cfgsec { font: 400 16px/1 var(--f-fantasy); color: var(--ember); margin-top: 4px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.cfgpanel label.sw small { color: var(--muted); font-family: var(--f-body); font-size: 12px; }
+.cfgpanel label.sw { font-family: var(--f-body); font-weight: 500; font-size: 14px; }
+.cfgpanel .stats { grid-template-columns: 1fr; gap: 5px; }
+.cfgpanel .btn.small { justify-self: start; }
+.cfgver { color: var(--muted); font-size: 12px; }
+/* batalha em cards */
+.wcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.wcard { display: grid; justify-items: center; gap: 4px; padding: 10px 6px 9px; color: var(--parchment); font: inherit; text-align: center; background: linear-gradient(#323a5e, #20263f); }
+.wcard svg { width: 62px; height: 62px; filter: drop-shadow(0 3px 0 rgba(0,0,0,.35)); transition: transform .2s; }
+.wcard:hover svg { transform: scale(1.08) rotate(-3deg); }
+.wcard b { font: 400 17px/1.05 var(--f-fantasy); }
+.wcard small { font-size: 12px; color: var(--muted); line-height: 1.2; }
+.wcard.spells { background: linear-gradient(#4a3466, #241a3a); } .wcard.tower { background: linear-gradient(#2e4a5a, #18283a); } .wcard.horde { background: linear-gradient(#5a2436, #2a1220); }
+.wcard.info { display: grid; justify-items: stretch; text-align: left; gap: 10px; padding: 12px; cursor: default; background: linear-gradient(#2c3354, #1c2238); }
+.wcard.info:hover, .wcard.info:active { filter: none; transform: none; box-shadow: inset 0 2px 0 rgba(255,255,255,.28), inset 0 -3px 0 rgba(0,0,0,.22), 0 3px 0 var(--ink); }
+.wcard.info h3 { margin: 0; font: 400 22px/1.1 var(--f-fantasy); color: var(--gold-hi); }
+.wstatus { color: var(--muted); font-size: 13px; }
+.wview { display: grid; gap: 8px; }
+.wvhead { display: flex; align-items: center; gap: 10px; } .wvhead .sub { margin: 0; }
+/* árvore rúnica */
+.runepurse { color: var(--muted); font-size: 14px; } .runepurse .rv { font: 400 26px/1 var(--f-fantasy); color: var(--rune); margin-right: 4px; } .runepurse small { font-size: 12px; }
+.tree { position: relative; height: 300px; border-radius: 12px; border: 2px solid var(--ink); background: radial-gradient(ellipse at 50% 10%, #3a2d6a 0, #1a1838 55%, #12142a 100%); box-shadow: inset 0 0 30px rgba(0,0,0,.5); }
+.tlines { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tlines line { stroke: #05060c; stroke-width: 5; vector-effect: non-scaling-stroke; }
+.tlines line.on { stroke: var(--rune); stroke-width: 3; filter: drop-shadow(0 0 4px var(--rune)); }
+.tnode { position: absolute; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; padding: 0; display: grid; place-items: center; background: radial-gradient(circle at 40% 35%, #4b5682, #20263f); }
+.tnode.big { width: 62px; height: 62px; margin: -31px 0 0 -31px; }
+.tnode canvas { width: 28px; height: 28px; }
+.tnode .tl { position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%); font: 400 12px/1 var(--f-fantasy); background: var(--night); color: var(--parchment); border: 1.5px solid var(--ink); border-radius: 999px; padding: 2px 6px; white-space: nowrap; }
+.tnode.lock { filter: grayscale(1) brightness(.55); }
+.tnode.has { background: radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--nc) 70%, #fff), color-mix(in srgb, var(--nc) 45%, #20263f)); }
+.tnode.can { animation: tglow 1.6s ease-in-out infinite; }
+.tnode.max .tl { background: var(--gold); color: #2a1606; }
+.tnode.sel { outline: 3px solid var(--gold-hi); outline-offset: 3px; }
+@keyframes tglow { 50% { box-shadow: inset 0 2px 0 rgba(255,255,255,.28), 0 3px 0 var(--ink), 0 0 16px 3px var(--rune); } }
+.tnode-info { display: grid; gap: 6px; padding: 10px 12px; border-radius: 10px; border: 2px solid var(--ink); background: var(--slate); }
+.tnode-info .tin { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; } .tnode-info b { font: 400 20px/1.1 var(--f-fantasy); color: var(--gold-hi); }
+.tnode-info .lvl { font-size: 13px; color: var(--muted); } .tnode-info p { margin: 0; font-size: 14px; color: var(--parchment); }
+.tnode-info .btn { font-size: 16px; padding: 7px 14px; }
+.awake .big { font-family: var(--f-fantasy); font-size: 32px; }
+/* mercador em tela cheia, acima de tudo */
+.mshop { position: fixed; inset: 0; left: 0; top: 0; transform: none; width: auto; z-index: 40; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px)); background: radial-gradient(ellipse at center, rgba(13,17,32,.72), rgba(5,6,12,.92)); border: 0; border-radius: 0; box-shadow: none; animation: mfade .2s ease-out; }
+@keyframes mfade { from { opacity: 0; } }
+.mbox { width: min(760px, 100%); max-height: 100%; overflow-y: auto; display: grid; gap: 14px; padding: 20px; border-radius: 16px; border: 3px solid var(--ink); background: linear-gradient(#2c3354, #1a1f36); box-shadow: 0 0 0 3px var(--ember) inset, 0 20px 60px rgba(0,0,0,.6); animation: mpop .25s cubic-bezier(.2,.9,.3,1.2); }
+@keyframes mpop { from { transform: scale(.92); } }
+.mhead { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+.mshop h3 { font: 400 34px/1 var(--f-fantasy); color: var(--gold-hi); text-shadow: 0 3px 0 var(--ink); }
+.mshop p { font-size: 15px; margin-top: 6px; }
+.mwallet { display: flex; gap: 10px; flex-wrap: wrap; }
+.mw { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 6px; border-radius: 999px; border: 2px solid var(--ink); background: var(--night); font: 400 20px/1 var(--f-fantasy); }
+.mw.mana { color: var(--mana); } .mw.shard { color: var(--shard); }
+.mw svg, .price svg { width: 24px; height: 24px; flex: none; }
+.mlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.mshop .moffer { display: grid; grid-template-columns: none; justify-items: center; text-align: center; gap: 6px; padding: 14px 12px 12px; background: linear-gradient(#3a4266, #232a44); min-height: 0; }
+.moffer .oico { width: 68px; height: 68px; filter: drop-shadow(0 3px 0 rgba(0,0,0,.35)); }
+.moffer b { font: 400 20px/1.1 var(--f-fantasy); }
+.moffer small { grid-column: auto; font-size: 14px; opacity: .9; }
+.moffer .price { grid-row: auto; grid-column: auto; display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; padding: 4px 14px 4px 8px; border-radius: 999px; border: 2px solid var(--ink); background: var(--night); font: 400 20px/1 var(--f-fantasy); }
+.moffer .price.mana { color: var(--mana); } .moffer .price.shard { color: var(--shard); } .moffer .price.cant { color: var(--bad); }
+.moffer.sold .price { color: var(--ember); }
+.moffer.rare { background: linear-gradient(160deg, #5a4a1a, #232a44 60%); }
+.moffer:disabled { filter: grayscale(.5) brightness(.75); opacity: 1; }
+.moffer .price span { color: inherit; font-weight: 400; }
+.mtime { color: var(--muted); font-size: 13px; text-align: center; }
+@media (max-width: 860px) { .wcard svg { width: 48px; height: 48px; } .wcard b { font-size: 15px; } .mshop h3 { font-size: 26px; } .mlist { grid-template-columns: 1fr 1fr; } .moffer .oico { width: 52px; height: 52px; } .cfgpanel { top: auto; bottom: calc(var(--sheet) + 10px); right: 10px; left: 10px; width: auto; max-height: calc(100vh - var(--sheet) - 30px); max-height: calc(100dvh - var(--sheet) - 30px); } .tree { height: 270px; } .tnode { width: 44px; height: 44px; margin: -22px 0 0 -22px; } }
+@media (prefers-reduced-motion: reduce) { .tnode.can, .mshop, .mbox { animation: none; } }
 </style>
 
 <div class="wrap">
@@ -319,6 +441,7 @@ body.inwar .floorbar { display: none; }
     <div class="chips">
       <div class="chip mana" title="Mana"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 18.5 11 12 21.5 5.5 11Z" fill="#7fe3d4" stroke="#05060c" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 5.5 15 11 12 9.8Z" fill="#e6fffb"/><path d="M5.5 11 12 13 18.5 11 12 21.5Z" fill="#3fbfae" stroke="#05060c" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="v" id="mana">0</span><span class="r">+<span id="mps">0</span>/s</span><span class="sr">de mana</span></div>
       <div class="chip shard" id="shardLine" hidden title="Fragmentos Sombrios"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2.5 15.5 6 19 14 12.5 21.5 6 17 4.5 8Z" fill="#ff7a9c" stroke="#05060c" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 2.5 12 12 19 14M12 12 6 17M12 12 4.5 8" fill="none" stroke="#a83a5d" stroke-width="1.3"/><path d="M9.5 5 11 9.5 7 8.5Z" fill="#ffd0dc"/></svg><span class="v" id="shards">0</span><span class="sr">fragmentos</span></div>
+      <div class="chip rune" id="runeLine" hidden title="Runas Ancestrais para gastar na Árvore Rúnica"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 20 7v10l-8 5-8-5V7Z" fill="#b59cff" stroke="#05060c" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 7v10M10 7l4 3-4 3 4 4" fill="none" stroke="#2a1d55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="v" id="runesV">0</span><span class="sr">runas</span></div>
       <span id="mpc" hidden></span>
     </div>
   </header>
@@ -331,11 +454,19 @@ body.inwar .floorbar { display: none; }
         <div class="floaters" id="floaters"></div>
         <div class="spellbar" id="spellBar" role="toolbar" aria-label="Feitiços de batalha"></div>
         <div class="aimtip" id="aimTip" hidden>Clique no chão para lançar · Esc cancela</div>
-        <div class="topbar"><span class="clock" id="clock">Dia</span><button class="clock bless" id="blessChip" type="button" data-help="bless" aria-label="Bênção do dia"></button><span class="tright"><button class="btn small" id="waitBtn" type="button">Esperar até a noite</button><button class="sndbtn" id="sndBtn" type="button" aria-label="Som e música" aria-expanded="false" aria-controls="sndPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4Z" fill="currentColor" stroke="#05060c" stroke-width="1.5" stroke-linejoin="round"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="m16 9 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><div class="sndpanel" id="sndPanel" hidden role="group" aria-label="Som e música">
-          <label class="sw"><input type="checkbox" id="sndOn"> Som ligado</label>
+        <div class="topbar"><span class="clock" id="clock">Dia</span><button class="clock bless" id="blessChip" type="button" data-help="bless" aria-label="Bênção do dia"></button><span class="tright"><button class="btn small" id="waitBtn" type="button">Esperar até a noite</button><button class="sndbtn cfgbtn" id="sndBtn" type="button" aria-label="Configurações" aria-expanded="false" aria-controls="sndPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2.5h3.4l.5 2.6 1.8.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.8 2.6.5v3.4l-2.6.5-.8 1.8 1.5 2.2-2.4 2.4-2.2-1.5-1.8.8-.5 2.6h-3.4l-.5-2.6-1.8-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.8-2.6-.5v-3.4l2.6-.5.8-1.8-1.5-2.2 2.4-2.4 2.2 1.5 1.8-.8Z" fill="currentColor" stroke="#05060c" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.6" fill="#2c3354" stroke="#05060c" stroke-width="1.5"/></svg><span class="mutex" aria-hidden="true"></span></button><div class="sndpanel cfgpanel" id="sndPanel" hidden role="dialog" aria-label="Configurações">
+          <div class="cfghead"><b>Configurações</b><button class="cfgclose" type="button" id="cfgClose" aria-label="Fechar">✕</button></div>
+          <div class="cfgsec">Som e música</div>
+          <label class="sw"><input type="checkbox" id="sndOn"> Som ligado <small>(tecla M)</small></label>
           <label>Volume geral<input type="range" id="sndVol" min="0" max="100" step="1"></label>
           <label>Música<input type="range" id="sndMus" min="0" max="100" step="1"></label>
           <label>Efeitos<input type="range" id="sndSfx" min="0" max="100" step="1"></label>
+          <div class="cfgsec">Jogo</div>
+          <label class="sw"><input type="checkbox" id="cfgDbg"> Mostrar ferramentas de teste</label>
+          <div class="cfgsec">Informações do jogo</div>
+          <div class="stats" id="stats"></div>
+          <button class="btn small danger" id="wipeBtn" type="button">Apagar progresso</button>
+          <div class="cfgver">Torre das Runas · versão 62</div>
         </div><span class="zoom"><button type="button" id="zoomIn" aria-label="Aproximar câmera">+</button><button type="button" id="zoomOut" aria-label="Afastar câmera">−</button></span></span></div>
         <div class="wall" id="wallBox" hidden><span id="wallTxt">Escudo</span><div class="meter"><i id="wallFill"></i></div></div>
         <div class="hint" id="hint"><span id="hintLine"><b>Toque na torre</b> para canalizar mana</span><span id="buffline"></span></div>
@@ -371,19 +502,35 @@ body.inwar .floorbar { display: none; }
       </div>
 
       <div class="panel" id="panel-war" role="tabpanel" hidden>
-        <div class="war-head">
+        <div class="wcards" id="warCards">
+          <button class="wcard spells" type="button" data-wv="spells">
+            <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 14c8-3 15-2 22 3 7-5 14-6 22-3v36c-8-3-15-2-22 3-7-5-14-6-22-3Z" fill="#6b4a8f" stroke="#05060c" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 17c6-2 12-1 18 3v29c-6-4-12-5-18-3Z" fill="#f1e6c8" stroke="#05060c" stroke-width="2"/><path d="M50 17c-6-2-12-1-18 3v29c6-4 12-5 18-3Z" fill="#e2d4ae" stroke="#05060c" stroke-width="2"/><path d="M32 6c5 6 9 10 9 16a9 9 0 0 1-18 0c0-4 3-7 4-11 2 3 3 4 5 5Z" fill="#ff8a5b" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/><path d="M32 16c3 3 4 5 4 7a4 4 0 0 1-8 0c0-2 2-4 4-7Z" fill="#ffe08a"/><path d="M18 27h9M18 32h8M18 37h9M37 27h9M38 32h8M37 37h9" stroke="#8a7a5a" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <b>Feitiços</b><small id="wcSpells"></small></button>
+          <button class="wcard tower" type="button" data-wv="arm">
+            <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 58V24h24v34Z" fill="#7a83a8" stroke="#05060c" stroke-width="2.5" stroke-linejoin="round"/><path d="M17 24v-8h6v4h5v-4h8v4h5v-4h6v8Z" fill="#9aa3c8" stroke="#05060c" stroke-width="2.5" stroke-linejoin="round"/><path d="M28 58V46a4 4 0 0 1 8 0v12Z" fill="#2a1f3a" stroke="#05060c" stroke-width="2"/><path d="M29 31h6v7h-6Z" fill="#f2b45a" stroke="#05060c" stroke-width="2"/><path d="M32 3l4 6-4 6-4-6Z" fill="#7fe3d4" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/><path d="M8 34c0 12 6 20 12 22M56 34c0 12-6 20-12 22" fill="none" stroke="#7fe3d4" stroke-width="3" stroke-linecap="round" opacity=".85"/></svg>
+            <b>Melhorias da Torre</b><small id="wcArm"></small></button>
+          <button class="wcard horde" type="button" data-wv="pact">
+            <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 10c4 6 8 9 12 10M52 10c-4 6-8 9-12 10" fill="none" stroke="#05060c" stroke-width="6" stroke-linecap="round"/><path d="M12 10c4 6 8 9 12 10M52 10c-4 6-8 9-12 10" fill="none" stroke="#e9e1cc" stroke-width="3" stroke-linecap="round"/><path d="M32 14c12 0 19 8 19 19 0 8-4 12-8 14v8H21v-8c-4-2-8-6-8-14 0-11 7-19 19-19Z" fill="#b8a9d9" stroke="#05060c" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 33c2-3 7-4 10-1-1 4-7 5-10 1ZM44 33c-2-3-7-4-10-1 1 4 7 5 10 1Z" fill="#ff4f6d" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/><path d="M30 41l2-3 2 3ZM26 55v-6M32 55v-6M38 55v-6" stroke="#05060c" stroke-width="2" stroke-linecap="round" fill="#05060c"/></svg>
+            <b>Dificuldade da Horda</b><small id="wcPact"></small></button>
+        </div>
+        <div class="wcard info" id="warInfo">
           <div class="hrow"><h3 id="warTitle">Hordas da Névoa</h3><button class="help" type="button" data-help="war" aria-label="Como funcionam as hordas">?</button></div>
           <p id="warDesc" hidden></p>
           <div class="stats" id="warStats"></div>
-          <div class="btnrow"><button class="btn war" id="waitBtn2" type="button">Esperar até a noite</button><span id="warStatus" style="color:var(--muted);font-size:13px"></span></div>
-
+          <div class="btnrow"><button class="btn war" id="waitBtn2" type="button">Esperar até a noite</button><span id="warStatus" class="wstatus"></span></div>
         </div>
-        <div class="sub hrow">Feitiços de batalha<button class="help" type="button" data-help="spells" aria-label="Como funcionam os feitiços">?</button></div>
-        <div class="list" id="spellList"></div>
-        <div class="sub hrow">Arsenal<button class="help" type="button" data-help="arsenal" aria-label="O que é o Arsenal">?</button></div>
-        <div class="list" id="armList"></div>
-        <div class="sub hrow">Pactos da Névoa<button class="help" type="button" data-help="pacts" aria-label="Como funcionam os pactos">?</button></div>
-        <div class="list" id="pactList"></div>
+        <div class="wview" id="wv-spells" hidden>
+          <div class="wvhead"><button class="btn small back" type="button" data-wback>‹ Voltar</button><span class="sub hrow">Feitiços de batalha<button class="help" type="button" data-help="spells" aria-label="Como funcionam os feitiços">?</button></span></div>
+          <div class="list" id="spellList"></div>
+        </div>
+        <div class="wview" id="wv-arm" hidden>
+          <div class="wvhead"><button class="btn small back" type="button" data-wback>‹ Voltar</button><span class="sub hrow">Melhorias da Torre<button class="help" type="button" data-help="arsenal" aria-label="O que são as melhorias da torre">?</button></span></div>
+          <div class="list" id="armList"></div>
+        </div>
+        <div class="wview" id="wv-pact" hidden>
+          <div class="wvhead"><button class="btn small back" type="button" data-wback>‹ Voltar</button><span class="sub hrow">Dificuldade da Horda<button class="help" type="button" data-help="pacts" aria-label="Como funciona a dificuldade da horda">?</button></span></div>
+          <div class="list" id="pactList"></div>
+        </div>
       </div>
 
       <div class="panel" id="panel-rel" role="tabpanel" hidden>
@@ -398,11 +545,10 @@ body.inwar .floorbar { display: none; }
           <div class="hrow"><h3>O Despertar</h3><button class="help" type="button" data-help="awake" aria-label="Como funciona o Despertar">?</button></div>
           <div><div style="color:var(--muted);font-size:13px">Runas que você ganharia agora</div><div class="big" id="runeGain">0</div><div style="color:var(--muted);font-size:13px" id="runeNeed"></div></div>
           <div class="btnrow"><button class="btn" id="awakeBtn" disabled>Despertar</button><button class="btn ghost" id="awakeCancel" hidden>Cancelar</button></div>
-          <div class="hrow"><h3>Encantamentos</h3><button class="help" type="button" data-help="ench" aria-label="Como funcionam os Encantamentos">?</button></div>
-          <div style="color:var(--muted);font-size:13px" id="enchPts"></div>
-          <div class="list" id="enchList"></div>
-          <button class="wipe" id="wipeBtn" type="button">Apagar progresso</button>
-          <div class="stats" id="stats"></div>
+          <div class="hrow"><h3>Árvore Rúnica</h3><button class="help" type="button" data-help="ench" aria-label="Como funciona a Árvore Rúnica">?</button></div>
+          <div class="runepurse" id="enchPts"></div>
+          <div class="tree" id="enchTree"></div>
+          <div class="tnode-info" id="enchInfo"></div>
         </div>
       </div>
     </section>
@@ -625,18 +771,27 @@ const relicVal = stat => { let t = 0; for (const r of RELICS) if (r.stat === sta
 const armLvl = id => S.arsenal[id] || 0;
 const armVal = id => ARSENAL.find(a => a.id === id).per * armLvl(id);
 const floorMult = () => 1 + 0.1 * fi();
-// Encantamentos: 1 ponto por Despertar; o nível n custa n pontos
+// Árvore Rúnica (v62): as runas ganhas no Despertar são gastas aqui; o bônus de produção das runas conta todas as runas já ganhas
+// col/row: posição no desenho da árvore; req: nó que precisa ter ao menos 1 nível; base/grow: custo em runas
 const ENCH = [
-  { id:'runico', name:'Runas Vivas',     txt:'Cada Runa Ancestral dá +1% a mais de produção', max:5, shape:'star',  color:'#f2c45a' },
-  { id:'semente',name:'Semente de Mana', txt:'Cada Despertar já começa com mana guardada',     max:5, shape:'gem',   color:'#7fe3d4' },
-  { id:'eco',    name:'Eco da Torre',    txt:'+10% da produção enquanto você está fora',      max:5, shape:'ghost', color:'#b9a3ff' },
-  { id:'astros', name:'Céu Generoso',    txt:'Cometas 8% mais frequentes e Chuva de Mana +4 s', max:5, shape:'spark', color:'#5fd0ff' },
-  { id:'memoria',name:'Memória dos Familiares', txt:'Cada Despertar já começa com +5 Faíscas Errantes e +3 Aprendizes de Vela', max:5, shape:'owl', color:'#c9b38a' },
-  { id:'furia',  name:'Fúria Arcana',    txt:'+20% de dano da torre nas hordas', max:5, shape:'flame', color:'#ff7a9c' },
+  { id:'raiz',   name:'Coração Rúnico',  txt:'Toques e produção +10% por nível', max:5, shape:'gem', color:'#b59cff', col:2, row:0, base:1, grow:2 },
+  { id:'runico', name:'Runas Vivas',     txt:'Cada Runa Ancestral dá +1% a mais de produção', max:5, shape:'star',  color:'#f2c45a', col:0, row:1, req:'raiz', base:3, grow:2.5 },
+  { id:'memoria',name:'Memória dos Familiares', txt:'Cada Despertar já começa com +5 Faíscas Errantes e +3 Aprendizes de Vela', max:5, shape:'owl', color:'#c9b38a', col:1, row:1, req:'raiz', base:3, grow:2.5 },
+  { id:'toque',  name:'Cajado Rúnico',   txt:'Toques no cristal +50% por nível', max:5, shape:'spark', color:'#7fe3d4', col:3, row:1, req:'raiz', base:3, grow:2.5 },
+  { id:'furia',  name:'Fúria Arcana',    txt:'+20% de dano da torre nas hordas', max:5, shape:'flame', color:'#ff7a9c', col:4, row:1, req:'raiz', base:3, grow:2.5 },
+  { id:'semente',name:'Semente de Mana', txt:'Cada Despertar já começa com mana guardada', max:5, shape:'gem', color:'#7fe3d4', col:0, row:2, req:'runico', base:10, grow:3 },
+  { id:'lacos',  name:'Laços Antigos',   txt:'Familiares produzem +15% por nível', max:5, shape:'candle', color:'#f2b45a', col:1, row:2, req:'memoria', base:10, grow:3 },
+  { id:'astros', name:'Céu Generoso',    txt:'Cometas 8% mais frequentes e Chuva de Mana +4 s', max:5, shape:'spark', color:'#5fd0ff', col:3, row:2, req:'toque', base:10, grow:3 },
+  { id:'escudo', name:'Muralha Rúnica',  txt:'Escudo da torre +25% por nível', max:5, shape:'golem', color:'#9aa3c8', col:4, row:2, req:'furia', base:10, grow:3 },
+  { id:'eco',    name:'Eco da Torre',    txt:'+10% da produção enquanto você está fora', max:5, shape:'ghost', color:'#b9a3ff', col:0, row:3, req:'semente', base:30, grow:3 },
+  { id:'saque',  name:'Saque Rúnico',    txt:'+15% de Fragmentos dos inimigos por nível', max:5, shape:'gem', color:'#ff7a9c', col:4, row:3, req:'escudo', base:30, grow:3 },
+  { id:'coroa',  name:'Coroa do Arquimago', txt:'Toda a produção ×2', max:1, shape:'star', color:'#ffe08a', col:2, row:3, req:['lacos', 'astros'], base:500, grow:1 },
 ];
 const enchLvl = id => (S.ench && S.ench[id]) || 0;
-const enchSpent = () => ENCH.reduce((t, e) => { const l = enchLvl(e.id); return t + l * (l + 1) / 2; }, 0);
-const enchFree = () => Math.max(0, (S.awakenings || 0) - enchSpent());
+const enchCost = e => Math.ceil(e.base * Math.pow(e.grow, enchLvl(e.id)));
+const enchFree = () => Math.max(0, (S.runes || 0) - (S.runeSpent || 0)); // runas que ainda dá para gastar
+const enchOpen = e => !e.req || [].concat(e.req).every(r => enchLvl(r) > 0);
+const treeMult = () => (1 + 0.1 * enchLvl('raiz')) * (1 + 0.15 * enchLvl('lacos')) * (enchLvl('coroa') ? 2 : 1);
 const runePct = () => 5 + enchLvl('runico');
 const runeMult = () => 1 + runePct() / 100 * S.runes;
 // Bênção do Dia: cada dia da semana (relógio do aparelho) tem um bônus; fim de semana é o Festival das Runas
@@ -718,14 +873,14 @@ function multCache() {
 }
 function globalMult() { return multCache().g; }
 function genMult(id) { const v = multCache().gen[id]; return v === undefined ? 1 : v; }
-const manaMult = () => floorMult() * runeMult() * achMult() * blessMul('prod') * buffMult() * globalMult() * (1 + relicVal('mana')) * (1 + armVal('altar'));
+const manaMult = () => treeMult() * floorMult() * runeMult() * achMult() * blessMul('prod') * buffMult() * globalMult() * (1 + relicVal('mana')) * (1 + armVal('altar'));
 function genRate(g) { return g.rate * genMult(g.id) * manaMult(); }
 function mps() { let t = 0; for (const g of GENS) t += (S.gens[g.id] || 0) * genRate(g); return t; }
 function mpc() {
   let c = 1, reso = 0, mult = 1;
   for (const u of UPGRADES) if (has(u.id)) { if (u.kind === 'click') mult *= u.mult; if (u.kind === 'reso') reso += u.add; }
   if (has('enxame')) c += S.gens.faisca;
-  return c * mult * runeMult() * buffMult() * rainMult() * blessMul('click') * (1 + relicVal('click')) + mps() * reso;
+  return c * mult * (1 + 0.1 * enchLvl('raiz')) * (1 + 0.5 * enchLvl('toque')) * runeMult() * buffMult() * rainMult() * blessMul('click') * (1 + relicVal('click')) + mps() * reso;
 }
 function costOf(g, n) { const o = S.gens[g.id]; return g.base * Math.pow(GROW, o) * (Math.pow(GROW, n) - 1) / (GROW - 1); }
 function maxAfford(g) { const c0 = g.base * Math.pow(GROW, S.gens[g.id]); return Math.max(0, Math.floor(Math.log(S.mana * (GROW - 1) / c0 + 1) / Math.log(GROW))); }
@@ -740,7 +895,7 @@ function towerDps() {
 const fireRate = () => 1.2 * (1 + armVal('cad')) * (1 + relicVal('rate'));
 const clickDmg = () => (5 + towerDps() * 0.4) * (1 + armVal('toque')) * (1 + relicVal('cdmg'));
 const slowMult = () => Math.max(0.35, 1 - armVal('gelo') - Math.min(relicVal('slow'), 0.5));
-const lootMult = () => blessMul('loot') * (1 + armVal('saque')) * (1 + relicVal('loot'));
+const lootMult = () => (1 + 0.15 * enchLvl('saque')) * blessMul('loot') * (1 + armVal('saque')) * (1 + relicVal('loot'));
 const waveHp = n => 15 * Math.pow(1.28, n - 1);
 const waveCount = n => Math.min(6 + Math.floor(n * 0.8), 30);
 const shardPer = n => Math.ceil(1 + n * 0.5);
@@ -791,7 +946,7 @@ function makeItem(shape, color, withOwn) {
 /* ================= FAMILIARES ================= */
 let buyQty = 1;
 const famEls = {};
-GENS.forEach(g => { const b = makeItem(g.shape, g.color, true); b.addEventListener('click', () => buyGen(g)); $('famList').appendChild(b); famEls[g.id] = b; });
+GENS.forEach(g => { const b = makeItem(g.shape, g.color, true); b.querySelector('.ds').innerHTML = '<span class="dtx"></span><span class="drate"></span>'; b.addEventListener('click', () => buyGen(g)); $('famList').appendChild(b); famEls[g.id] = b; });
 function buyGen(g) {
   const n = buyQty === 'max' ? maxAfford(g) : buyQty; if (n <= 0) return;
   const c = costOf(g, n); if (c > S.mana + 1e-9) return;
@@ -830,7 +985,8 @@ function renderShop(force) {
     b.classList.toggle('locked', !un);
     const n = buyQty === 'max' ? Math.max(1, maxAfford(g)) : buyQty; const c = costOf(g, n);
     b.querySelector('.nm').textContent = un ? g.name : '???';
-    b.querySelector('.ds').textContent = un ? `${g.desc} Gera ${fmt(genRate(g))}/s cada.` : 'Continue acumulando mana para descobrir.';
+    b.querySelector('.dtx').textContent = un ? g.desc : 'Continue acumulando mana para descobrir.';
+    b.querySelector('.drate').textContent = un ? `${fmt(genRate(g))} mana/s cada` : '';
     b.querySelector('.own').textContent = S.gens[g.id];
     b.querySelector('.cost').textContent = (n > 1 ? `×${n} · ` : '') + fmt(c);
     b.disabled = !un || c > S.mana; b.classList.toggle('cant', c > S.mana);
@@ -908,19 +1064,57 @@ function renderArsenal() {
     el.querySelector('.minus').disabled = !open || pactsLocked() || lv <= 0;
   });
 }
-const enchEls = {};
-ENCH.forEach(e => { const el = makeArm(e, false); el.querySelector('.buy').addEventListener('click', () => buyEnch(e)); $('enchList').appendChild(el); enchEls[e.id] = el; });
-function buyEnch(e) {
-  const lv = enchLvl(e.id), c = lv + 1; if (lv >= e.max || enchFree() < c) return;
-  if (!S.ench) S.ench = {}; S.ench[e.id] = c; renderEnch(); SND.play('compra');
-  toast(`${e.name} subiu para o nível ${c}.`);
+const enchEls = {}; let enchSel = 'raiz';
+(function buildTree() {
+  const T = $('enchTree'), cols = 5, rows = 4, X = c => (c + 0.5) / cols * 100, Y = r => (r + 0.5) / rows * 100;
+  let lines = '';
+  ENCH.forEach(e => [].concat(e.req || []).forEach(r => { const p = ENCH.find(x => x.id === r); lines += `<line data-a="${p.id}" data-b="${e.id}" x1="${X(p.col)}" y1="${Y(p.row)}" x2="${X(e.col)}" y2="${Y(e.row)}"/>`; }));
+  T.innerHTML = `<svg class="tlines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>`;
+  ENCH.forEach(e => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tnode' + (e.id === 'coroa' ? ' big' : ''); b.style.left = X(e.col) + '%'; b.style.top = Y(e.row) + '%';
+    b.innerHTML = '<canvas></canvas><span class="tl"></span>'; drawIcon(b.querySelector('canvas'), e.shape, e.color); b.style.setProperty('--nc', e.color);
+    b.addEventListener('click', () => { enchSel = e.id; renderEnch(); });
+    T.appendChild(b); enchEls[e.id] = b;
+  });
+})();
+function enchText(e) {
+  const l = enchLvl(e.id), nx = l < e.max ? l + 1 : 0;
+  switch (e.id) {
+    case 'memoria': return `Cada Despertar começa com ${5 * l} Faíscas Errantes e ${3 * l} Aprendizes de Vela` + (nx ? ` (próximo: ${5 * nx} e ${3 * nx})` : '');
+    case 'furia': return `Dano da torre nas hordas +${20 * l}%` + (nx ? ` (próximo: +${20 * nx}%)` : '');
+    case 'semente': return `Cada Despertar começa com ${fmt(enchSeed() || 0)} de mana` + (nx ? ` (próximo: ${fmt(5 * Math.pow(100, nx))})` : '');
+    case 'raiz': return `Toques e produção +${10 * l}%` + (nx ? ` (próximo: +${10 * nx}%)` : '');
+    case 'toque': return `Toques no cristal +${50 * l}%` + (nx ? ` (próximo: +${50 * nx}%)` : '');
+    case 'lacos': return `Familiares produzem +${15 * l}%` + (nx ? ` (próximo: +${15 * nx}%)` : '');
+    case 'escudo': return `Escudo da torre +${25 * l}%` + (nx ? ` (próximo: +${25 * nx}%)` : '');
+    case 'saque': return `Fragmentos dos inimigos +${15 * l}%` + (nx ? ` (próximo: +${15 * nx}%)` : '');
+    case 'runico': return `Cada Runa Ancestral dá +${5 + l}% de produção` + (nx ? ` (próximo: +${5 + nx}%)` : '');
+  }
+  return e.txt;
 }
+function buyEnch(e) {
+  const lv = enchLvl(e.id), c = enchCost(e); if (lv >= e.max || !enchOpen(e) || enchFree() < c) return;
+  if (!S.ench) S.ench = {}; S.ench[e.id] = lv + 1; S.runeSpent = (S.runeSpent || 0) + c; _mc.n = -1; renderEnch(); renderShop(true); SND.play('melhoria');
+  toast(`${e.name} subiu para o nível ${lv + 1}.`);
+}
+let enchKey = '';
 function renderEnch() {
-  const f = enchFree(); $('enchPts').textContent = S.awakenings ? `Pontos livres: ${f} (ganhe 1 a cada Despertar)` : 'Desperte a torre pela primeira vez para ganhar pontos de Encantamento.';
-  ENCH.forEach(e => { const lv = enchLvl(e.id), c = lv + 1; paintArm(enchEls[e.id], lv, e.max, `✦ ${c}`, f >= c); });
-  enchEls.memoria.querySelector('.ds').textContent = `Cada Despertar começa com ${5 * enchLvl('memoria')} Faíscas Errantes e ${3 * enchLvl('memoria')} Aprendizes de Vela` + (enchLvl('memoria') < 5 ? ` (próximo nível: ${5 * (enchLvl('memoria') + 1)} e ${3 * (enchLvl('memoria') + 1)})` : '');
-  enchEls.furia.querySelector('.ds').textContent = `Dano da torre nas hordas +${20 * enchLvl('furia')}%` + (enchLvl('furia') < 5 ? ` (próximo nível: +${20 * (enchLvl('furia') + 1)}%)` : '');
-  enchEls.semente.querySelector('.ds').textContent = `Cada Despertar começa com ${fmt(enchSeed() || 0)} de mana` + (enchLvl('semente') < 5 ? ` (próximo nível: ${fmt(5 * Math.pow(100, enchLvl('semente') + 1))})` : '');
+  const f = enchFree();
+  const key = f + '|' + enchSel + '|' + ENCH.map(e => enchLvl(e.id)).join(); if (key === enchKey) return; enchKey = key;
+  $('enchPts').innerHTML = `<span class="rv">${fmt(f)}</span> runas para gastar <small>(${fmt(S.runes || 0)} ganhas no total)</small>`;
+  ENCH.forEach(e => {
+    const b = enchEls[e.id], lv = enchLvl(e.id), open = enchOpen(e), can = open && lv < e.max && f >= enchCost(e);
+    b.classList.toggle('lock', !open); b.classList.toggle('max', lv >= e.max); b.classList.toggle('can', can); b.classList.toggle('sel', e.id === enchSel); b.classList.toggle('has', lv > 0);
+    b.querySelector('.tl').textContent = `${lv}/${e.max}`; b.setAttribute('aria-label', `${e.name}, nível ${lv} de ${e.max}`);
+  });
+  $('enchTree').querySelectorAll('line').forEach(l => l.classList.toggle('on', enchLvl(l.dataset.a) > 0 && enchLvl(l.dataset.b) > 0));
+  const e = ENCH.find(x => x.id === enchSel), lv = enchLvl(e.id), open = enchOpen(e), c = enchCost(e), I = $('enchInfo');
+  const need = [].concat(e.req || []).map(r => ENCH.find(x => x.id === r).name).join(' e ');
+  I.innerHTML = '<div class="tin"><b></b><span class="lvl"></span></div><p></p><button class="btn rune" type="button"></button>';
+  I.querySelector('b').textContent = e.name; I.querySelector('.lvl').textContent = `nível ${lv}/${e.max}`; I.querySelector('p').textContent = enchText(e);
+  const bt = I.querySelector('button');
+  bt.textContent = lv >= e.max ? 'Nível máximo' : !open ? `Precisa de ${need}` : `Aprender · ${fmt(c)} runas`;
+  bt.disabled = lv >= e.max || !open || f < c; bt.addEventListener('click', () => buyEnch(e));
 }
 const achEls = {};
 ACHS.forEach(([id, nm, tx]) => { const d = document.createElement('div'); d.className = 'ach'; d.innerHTML = `<b></b>`; d.querySelector('b').textContent = nm; d.append(tx); $('achList').appendChild(d); achEls[id] = d; });
@@ -963,7 +1157,7 @@ function grantRelic(boss) {
 const pactMul = { hp: () => 1 + 0.4 * pactLvl('carne'), dmg: () => 1 + 0.35 * pactLvl('furia'), loot: () => (1 + 0.35 * pactLvl('carne')) * (1 + 0.3 * pactLvl('furia')) };
 const hordeLvl = () => S.wave + 2 * fi(); // a horda cresce com a horda atual e com o andar da torre
 const dropChance = () => 0.03 + relicVal('drop') + 0.005 * pactLvl('multidao');
-const wallMax = () => (120 + 60 * fi()) * (1 + armVal('muralha')) * (1 + relicVal('wall'));
+const wallMax = () => (1 + 0.25 * enchLvl('escudo')) * (120 + 60 * fi()) * (1 + armVal('muralha')) * (1 + relicVal('wall'));
 const foeAtk = (f) => 2 * Math.pow(1.22, hordeLvl() - 1) * (f.atk || 1) * pactMul.dmg();
 const DAY_LEN = 90, QUIET_NIGHT = 25;
 const CYC = { phase: 'day', left: 60, night: 0 };
@@ -980,8 +1174,8 @@ let camYaw = 0.35, camPitch = 0.26, dragState = null, lastDrag = 0;
 let warCam = 0, camZoom = 0.62, camZoomT = 0.62, shelter = 0, shieldHit = 0, shieldMesh = null;
 const SR = 31; let SH = 12; const WALL_H = 3.6; // raio do escudo-muralha e altura
 const FOREST_R = 60, FOREST_OUT = 86, FOREST_A = 0, FOREST_SPAN = Math.PI * 2; // anel de floresta em volta da torre, de onde saem os inimigos
-try { const z = parseFloat(localStorage.getItem('torre-zoom')); if (z > 0.4 && z < 2) camZoom = camZoomT = Math.min(0.75, z); } catch (e) {}
-function setZoom(z) { camZoomT = Math.min(0.75, Math.max(0.45, z)); try { localStorage.setItem('torre-zoom', camZoomT); } catch (e) {} }
+try { const z = parseFloat(localStorage.getItem('torre-zoom')); if (z > 0.4 && z < 2) camZoom = camZoomT = Math.min(1.3, z); } catch (e) {}
+function setZoom(z) { camZoomT = Math.min(1.3, Math.max(0.45, z)); try { localStorage.setItem('torre-zoom', camZoomT); } catch (e) {} }
 const foeLayer = THREEOK ? new THREE.Group() : null;
 const boltLayer = THREEOK ? new THREE.Group() : null;
 const fxLayer = THREEOK ? new THREE.Group() : null;
@@ -1006,8 +1200,9 @@ let _outM = null;
 function outlineMat() {
   if (_outM) return _outM;
   _outM = new THREE.ShaderMaterial({
-    side: THREE.BackSide, uniforms: { thick: { value: 0.0042 } },
+    side: THREE.BackSide, fog: true, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { thick: { value: 0.0042 } }]),
     vertexShader: `uniform float thick; attribute vec3 onormal;
+      #include <fog_pars_vertex>
       void main(){
         vec4 p = vec4(position, 1.0); vec3 nn = onormal;
         #ifdef USE_INSTANCING
@@ -1015,8 +1210,13 @@ function outlineMat() {
         #endif
         vec4 mv = modelViewMatrix * p; vec3 n = normalize(normalMatrix * nn);
         mv.xyz += n * thick * min(-mv.z, 60.0);
-        gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `void main(){ gl_FragColor = vec4(0.04, 0.035, 0.07, 1.0); }`,
+        gl_Position = projectionMatrix * mv; vec4 mvPosition = mv;
+        #include <fog_vertex>
+      }`,
+    fragmentShader: `#include <fog_pars_fragment>
+      void main(){ gl_FragColor = vec4(0.04, 0.035, 0.07, 1.0);
+        #include <fog_fragment>
+      }`,
   });
   _outM.userData.keep = true; return _outM;
 }
@@ -1287,7 +1487,7 @@ function initScene() {
   sunLight.shadow.mapSize.set(1024, 1024); Object.assign(sunLight.shadow.camera, { left: -26, right: 26, top: 30, bottom: -16, near: 1, far: 140 });
   scene.add(sunLight); scene.add(sunLight.target);
   // chão
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(170, 64), grassMat('#24332c', 340)); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(WORLD_R, 72), grassMat('#24332c', WORLD_R * 2)); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
   const path = new THREE.Mesh(new THREE.RingGeometry(R0 + 0.3, R0 + 1.8, 40), std('#3b3f52')); path.rotation.x = -Math.PI / 2; path.position.y = 0.14; layerFix(path.material, 3); path.receiveShadow = true; scene.add(path);
   // árvores e pedras
   buildForest();
@@ -1299,15 +1499,17 @@ function initScene() {
     rocks.instanceMatrix.needsUpdate = true; outline(rocks); scene.add(rocks); }
   buildMeadow();
   buildSkyFx();
+  buildKingdoms();
+  scene.fog = new THREE.Fog('#7fb3dd', 150, 430);
   // montanhas grandes fechando o horizonte
   // uma peça só por montanha: a neve vai pintada nas faces de cima, sem tampa separada
   const mtMat = toonMat({ color: '#ffffff', vertexColors: true }); mtMat.userData.keep = true;
   const ringN = 26;
   for (let ring = 0; ring < 2; ring++) for (let i = 0; i < ringN; i++) {
     const a = (i + ring * 0.5) / ringN * Math.PI * 2 + (Math.random() - 0.5) * 0.08;
-    const r = (ring ? 128 : 104) + Math.random() * 10, h = (ring ? 70 : 46) + Math.random() * 26, w = (ring ? 30 : 24) + Math.random() * 10;
+    const r = (ring ? 330 : 300) + Math.random() * 14, h = (ring ? 130 : 95) + Math.random() * 40, w = (ring ? 62 : 50) + Math.random() * 18; // bem longe, atrás da barreira de nuvens
     const mt = new THREE.Mesh(mountainGeo(w, h, Math.random() * 100, ring), mtMat);
-    mt.position.set(Math.sin(a) * r, -2, Math.cos(a) * r); mt.rotation.y = Math.random() * 6;
+    mt.position.set(Math.sin(a) * r, landH(r) - 6, Math.cos(a) * r); mt.rotation.y = Math.random() * 6;
     outline(mt); scene.add(mt);
   }
   // estrelas
@@ -1462,15 +1664,17 @@ const HOME_R = 21, HS = 1.5; // HS: escala das casas (na medida do mago)
 Object.keys(HOMES).forEach((id, i, all) => { const a = 0.5 + i / (all.length - 1) * (Math.PI * 2 - 1.0); HOMES[id].a = a; HOMES[id].x = Math.sin(a) * HOME_R; HOMES[id].z = Math.cos(a) * HOME_R; });
 let houseG = null, houseKey = '';
 /* ---------- Nuvens de desenho e fumaça das chaminés (rodada 37) ---------- */
-let clouds = null, smoke = null; const SMK = [], _sv = THREEOK ? new THREE.Vector3() : null, _sd = THREEOK ? new THREE.Object3D() : null;
+let clouds = null, smoke = null; const CLOUD_SPAN = 250, WIND = [0.94, 0.34]; /* vento: direção fixa */ const SMK = [], _sv = THREEOK ? new THREE.Vector3() : null, _sd = THREEOK ? new THREE.Object3D() : null;
 function buildSkyFx() {
-  // 8 nuvens fofas (bolas juntadas numa peça só, 2 desenhos por quadro com o contorno), girando devagar em volta do vale
-  const g = new THREE.Group(), cm = std('#f4f1ff', { emissive: '#3a3a5a', emissiveIntensity: 0.25 }), sg = new THREE.IcosahedronGeometry(1, 1); cm.userData.keep = true;
-  for (let i = 0; i < 8; i++) {
-    const a = i / 8 * Math.PI * 2 + Math.random() * 0.5, r = 52 + Math.random() * 14, y = 15 + Math.random() * 6, sc = 2.2 + Math.random() * 1.4;
-    for (let k = 0; k < 6; k++) { const m = mesh(sg.clone(), cm, Math.cos(a) * r + (k - 2.5) * sc * 0.9, y + Math.sin(k * 1.3) * sc * 0.35 + (k > 0 && k < 5 ? sc * 0.3 : 0), Math.sin(a) * r + (Math.random() - 0.5) * sc); m.scale.setScalar(sc * (k > 0 && k < 5 ? 1.15 : 0.8)); m.scale.y *= 0.8; g.add(m); }
+  // nuvens fofas espalhadas pelo mapa todo, andando em linha reta com o vento (uma InstancedMesh só: 1 desenho + contorno)
+  const NC = 26, PU = 6, cm = std('#f4f1ff', { emissive: '#3a3a5a', emissiveIntensity: 0.25 }); cm.userData.keep = true;
+  clouds = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), cm, NC * PU); clouds.frustumCulled = false; clouds.userData.mat = cm; clouds.userData.list = [];
+  for (let i = 0; i < NC; i++) {
+    const sc = 2.6 + Math.random() * 2.2, puffs = [];
+    for (let k = 0; k < PU; k++) puffs.push([(k - 2.5) * sc * 0.9, Math.sin(k * 1.3) * sc * 0.35 + (k > 0 && k < 5 ? sc * 0.3 : 0), (Math.random() - 0.5) * sc, sc * (k > 0 && k < 5 ? 1.15 : 0.8)]);
+    clouds.userData.list.push({ u: (Math.random() - 0.5) * 2 * CLOUD_SPAN, v: (Math.random() - 0.5) * 2 * 230, y: 20 + Math.random() * 18, sp: 2.2 + Math.random() * 2.4, puffs });
   }
-  clouds = mergeByMat(g); clouds.userData.mat = cm; scene.add(clouds);
+  scene.add(outline(clouds));
   // fumaça: 32 bolinhas numa InstancedMesh só (1 desenho + contorno)
   smoke = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), std('#b9bdcf'), 32); smoke.frustumCulled = false;
   for (let i = 0; i < 32; i++) { SMK.push({ life: 0 }); _sd.scale.setScalar(0); _sd.updateMatrix(); smoke.setMatrixAt(i, _sd.matrix); }
@@ -1478,7 +1682,14 @@ function buildSkyFx() {
 }
 function updateSkyFx(dt, t, n, war) {
   if (!clouds) return;
-  clouds.visible = !war; clouds.rotation.y += dt * 0.012; clouds.userData.mat.color.setRGB(1 - n * 0.55, 1 - n * 0.55, 1 - n * 0.4); // à noite ficam azuladas
+  clouds.visible = !war; clouds.userData.mat.color.setRGB(1 - n * 0.55, 1 - n * 0.55, 1 - n * 0.4); // à noite ficam azuladas
+  if (!war) { let j = 0; const [wx, wz] = WIND;
+    for (const c of clouds.userData.list) {
+      c.u += c.sp * dt; if (c.u > CLOUD_SPAN) c.u -= CLOUD_SPAN * 2; // passou do fim: volta pelo outro lado, atrás da barreira
+      const x = c.u * wx - c.v * wz, z = c.u * wz + c.v * wx, r = Math.hypot(x, z), y = Math.max(c.y, landH(r) + 12), fade = Math.max(0, Math.min(1, (BARRIER_R - r) / 25));
+      for (const [px, py, pz, ps] of c.puffs) { _sd.position.set(x + px * wx - pz * wz, y + py, z + px * wz + pz * wx); _sd.rotation.set(0, 0, 0); _sd.scale.set(ps * fade, ps * 0.8 * fade, ps * fade); _sd.updateMatrix(); clouds.setMatrixAt(j++, _sd.matrix); }
+    }
+    clouds.instanceMatrix.needsUpdate = true; }
   smoke.visible = !war; if (war) return;
   // cada chaminé solta uma bolinha a cada 0,45 s; ela sobe, cresce e some
   if (houseG) houseG.children.forEach((h, hi) => {
@@ -1872,6 +2083,83 @@ function buildForest() {
   const under = new THREE.Mesh(new THREE.RingGeometry(FOREST_R - 1, FOREST_OUT + 4, 64), grassMat('#18281f', (FOREST_OUT + 4) * 2)); under.rotation.x = -Math.PI / 2; under.position.y = 0.05; layerFix(under.material, 1); scene.add(under);
   const clear = new THREE.Mesh(new THREE.RingGeometry(SR + 0.3, FOREST_R - 1, 64), grassMat('#2b3a2c', (FOREST_R - 1) * 2)); clear.rotation.x = -Math.PI / 2; clear.position.y = 0.09; layerFix(clear.material, 2); clear.receiveShadow = true; scene.add(clear);
 }
+/* ---------- Mapa aberto (v62): reinos, castelos e vilas além da floresta, fechados por uma barreira de nuvens ---------- */
+// tudo que é sólido vira UMA peça com cor por vértice (1 desenho + contorno); chão de campos/estradas/lago é outra peça sem contorno
+const WORLD_R = 420, BARRIER_R = 262;
+const landH = r => r < 92 ? 0 : Math.min(42, Math.pow(r - 92, 1.15) * 0.17); // o vale: fora da floresta o terreno sobe em planaltos, onde ficam os reinos
+function buildKingdoms() {
+  const solid = [], flat = []; const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _p = new THREE.Vector3(), _s = new THREE.Vector3();
+  let K = { x: 0, z: 0, a: 0 }; // reino atual (posição e giro)
+  const put = (list, geo, col, x, y, z, ry = 0, sx = 1, sy = 1, sz = 1, rx = 0) => {
+    const ca = Math.cos(K.a), sa = Math.sin(K.a);
+    _p.set(K.x + x * ca + z * sa, y, K.z - x * sa + z * ca); _q.setFromEuler(_e.set(rx, ry + K.a, 0)); _s.set(sx, sy, sz);
+    _p.y += landH(Math.hypot(_p.x, _p.z)); const g = (geo.index ? geo.toNonIndexed() : geo.clone()); g.applyMatrix4(_m.compose(_p, _q, _s)); list.push([g, new THREE.Color(col)]);
+  };
+  const S_ = (...a) => put(solid, ...a), F_ = (...a) => put(flat, ...a);
+  const box = new THREE.BoxGeometry(1, 1, 1), cyl = new THREE.CylinderGeometry(1, 1, 1, 10), cone = new THREE.ConeGeometry(1, 1, 10), cone4 = new THREE.ConeGeometry(1, 1, 4), ico = new THREE.IcosahedronGeometry(1, 1), plane = new THREE.PlaneGeometry(1, 1), disc = new THREE.CircleGeometry(1, 20), pine = new THREE.ConeGeometry(1, 1, 6);
+  const tower = (x, z, r, h, wall, roof, flag) => { S_(cyl, wall, x, h / 2, z, 0, r, h, r); S_(cyl, wall, x, h + 0.6, z, 0, r * 1.15, 1.2, r * 1.15); S_(cone, roof, x, h + 1.2 + r * 1.4, z, 0, r * 1.3, r * 2.8, r * 1.3); if (flag) { S_(box, '#3a2a22', x, h + r * 3 + 2.4, z, 0, 0.15, 3, 0.15); S_(box, flag, x + 1, h + r * 3 + 3.2, z, 0, 2, 1.2, 0.1); } };
+  const wallRing = (w, h, stone, cren) => { for (const [x, z, sx, sz] of [[0, -w / 2, w, 1.6], [0, w / 2, w, 1.6], [-w / 2, 0, 1.6, w], [w / 2, 0, 1.6, w]]) { S_(box, stone, x, h / 2, z, 0, sx, h, sz); const n = Math.round(Math.max(sx, sz) / 2.2); for (let i = 0; i < n; i++) { const t = (i + 0.5) / n - 0.5; S_(box, cren, x + (sx > sz ? t * sx : 0), h + 0.5, z + (sz > sx ? t * sz : 0), 0, 1, 1, 1); } } };
+  const village = (cx, cz, n, wall, roofs) => { for (let i = 0; i < n; i++) { const a = i / n * 6.28 + Math.random() * 0.5, r = 8 + Math.random() * 10, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, w = 2.4 + Math.random() * 1.6, h = 2 + Math.random() * 1.5, ry = Math.random() * 3; S_(box, wall, x, h / 2, z, ry, w, h, w * 0.8); S_(cone4, roofs[i % roofs.length], x, h + 1.1, z, ry + 0.785, w * 0.85, 2.2, w * 0.7); } };
+  const field = (cx, cz, n, cols) => { for (let i = 0; i < n; i++) F_(plane, cols[i % cols.length], cx + (i - n / 2) * 6.2, 0.18, cz, 0, 6, 18, 1, -Math.PI / 2); };
+  // 1) Reino Rubro: castelo de pedra com telhados vermelhos
+  K = { x: Math.sin(0.7) * 165, z: Math.cos(0.7) * 165, a: 0.7 };
+  wallRing(34, 8, '#8d93a8', '#a3a9be'); for (const [x, z] of [[-17, -17], [17, -17], [-17, 17], [17, 17]]) tower(x, z, 3.2, 14, '#9aa0b5', '#c4384a', '#e8453c');
+  S_(box, '#7d8399', 0, 9, 0, 0, 14, 18, 12); tower(0, 0, 4, 30, '#a3a9be', '#c4384a', '#ffd34a'); S_(box, '#2a1f3a', 0, 3, -17.9, 0, 5, 6, 0.6);
+  K = { x: Math.sin(0.7) * 165, z: Math.cos(0.7) * 165, a: 0.7 }; village(-34, -30, 9, '#efe2c4', ['#c4384a', '#a8592f']); field(-22, -58, 6, ['#d8c25a', '#9cc05a']);
+  // 2) Reino Azul: castelo grande em cima de um morro
+  K = { x: Math.sin(2.55) * 190, z: Math.cos(2.55) * 190, a: 2.55 };
+  S_(ico, '#3f6a3e', 0, -4, 0, 0, 34, 14, 30); wallRing(40, 9, '#b8bccb', '#cfd2de'); S_(box, '#b0b5c6', 0, 11, 0, 0, 14, 22, 14);
+  for (const [x, z] of [[-20, -20], [20, -20], [-20, 20], [20, 20], [0, -20]]) tower(x, z, 3.4, 16, '#c3c7d6', '#3a6fd1', '#4a90ff'); tower(-5, 4, 4.5, 34, '#cfd2de', '#3a6fd1', '#f2f2f2'); tower(6, -3, 3.2, 26, '#cfd2de', '#2d58ad');
+  village(36, 26, 10, '#f3ead3', ['#3a6fd1', '#6a7da8']); field(30, 60, 7, ['#9cc05a', '#d8c25a', '#7fae4a']);
+  // 3) Cidade Élfica: torres finas e brancas com cúpulas douradas
+  K = { x: Math.sin(4.15) * 178, z: Math.cos(4.15) * 178, a: 4.15 };
+  for (const [x, z, h, r] of [[0, 0, 44, 2.6], [-10, 6, 30, 2], [9, 8, 34, 2.1], [-6, -10, 26, 1.8], [12, -8, 24, 1.8], [2, 16, 20, 1.6]]) { S_(cyl, '#eef0f6', x, h / 2, z, 0, r, h, r); S_(ico, '#f2c45a', x, h + r * 0.6, z, 0, r * 1.5, r * 1.8, r * 1.5); S_(cone, '#f2c45a', x, h + r * 2.6, z, 0, 0.4, 3, 0.4); }
+  for (let i = 0; i < 5; i++) { const a = i * 1.26; S_(box, '#dfe3ee', Math.cos(a) * 11, 6, Math.sin(a) * 11, -a, 12, 1.4, 1.6); } // pontes entre as torres
+  for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, r = 20 + Math.random() * 14, s = 2.4 + Math.random() * 2; S_(cyl, '#5a3f2e', Math.cos(a) * r, s, Math.sin(a) * r, 0, 0.5, s * 2, 0.5); S_(ico, i % 2 ? '#e3a6d8' : '#8fd07a', Math.cos(a) * r, s * 2.4, Math.sin(a) * r, 0, s * 1.4, s * 1.2, s * 1.4); } // árvores floridas
+  // 4) Fortaleza Sombria: de onde vem a névoa (torres pontudas e roxas)
+  K = { x: Math.sin(5.45) * 200, z: Math.cos(5.45) * 200, a: 5.45 };
+  S_(ico, '#3a3446', 0, -6, 0, 0, 36, 16, 32);
+  for (const [x, z, h, r] of [[0, 0, 40, 4], [-12, 6, 28, 3], [11, 7, 30, 3], [-8, -11, 22, 2.6], [10, -10, 25, 2.8]]) { S_(cyl, '#2e2838', x, h / 2, z, 0, r, h, r * 0.9); S_(cone, '#5b2f7a', x, h + r * 2.2, z, 0, r * 1.2, r * 4.4, r * 1.2); S_(box, '#c98aff', x, h * 0.8, z + r * 0.95, 0, r * 0.5, r * 0.8, 0.3); }
+  for (let i = 0; i < 12; i++) { const a = Math.random() * 6.28, r = 22 + Math.random() * 10; S_(cone, '#2a2432', Math.cos(a) * r, 4, Math.sin(a) * r, 0, 2, 9 + Math.random() * 6, 2, (Math.random() - 0.5) * 0.4); } // espinhos de pedra
+  // 5) morros, vilarejos soltos, lago, estradas e bosques espalhados
+  K = { x: 0, z: 0, a: 0 };
+  const occupied = [[0.7, 165], [2.55, 190], [4.15, 178], [5.45, 200]].map(([a, r]) => [Math.sin(a) * r, Math.cos(a) * r]);
+  const free = (x, z, d) => occupied.every(([ox, oz]) => Math.hypot(x - ox, z - oz) > d);
+  for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, r = 110 + Math.random() * 135, x = Math.sin(a) * r, z = Math.cos(a) * r; if (!free(x, z, 45)) continue; const s = 14 + Math.random() * 18; S_(ico, ['#3f6a3e', '#4b7a44', '#36603a'][i % 3], x, -s * 0.35, z, Math.random() * 3, s, s * (0.45 + Math.random() * 0.3), s * 0.9); }
+  for (const a of [1.6, 3.4, 4.9]) { const r = 128, x = Math.sin(a) * r, z = Math.cos(a) * r; K = { x, z, a }; village(0, 0, 6, '#efe2c4', ['#a8592f', '#7a5a8a', '#c4384a']); field(0, 18, 4, ['#d8c25a', '#9cc05a']); K = { x: 0, z: 0, a: 0 }; }
+  F_(disc, '#4a8fc4', Math.sin(3.2) * 150, 0.2, Math.cos(3.2) * 150, 0, 26, 16, 1, -Math.PI / 2); F_(disc, '#7fb8e0', Math.sin(3.2) * 150, 0.24, Math.cos(3.2) * 150, 0, 18, 10, 1, -Math.PI / 2);
+  for (const [a, r] of [[0.7, 165], [2.55, 190], [4.15, 178], [5.45, 200]]) { const L = r - 90; K = { x: Math.sin(a) * (90 + L / 2), z: Math.cos(a) * (90 + L / 2), a }; F_(plane, '#8a7456', 0, 0.16, 0, 0, 3.2, L, 1, -Math.PI / 2); }
+  K = { x: 0, z: 0, a: 0 };
+  for (let i = 0; i < 520; i++) { // bosques: pinheiros em grupos
+    const g = Math.floor(i / 20), ga = g * 2.4 + 0.3, gr = 100 + (g * 37) % 140, cx = Math.sin(ga) * gr, cz = Math.cos(ga) * gr;
+    const x = cx + (Math.random() - 0.5) * 30, z = cz + (Math.random() - 0.5) * 30; if (Math.hypot(x, z) < 92 || Math.hypot(x, z) > 250 || !free(x, z, 30)) continue;
+    const s = 2.2 + Math.random() * 1.6; S_(pine, ['#1d4636', '#245a40', '#2a5e3a'][i % 3], x, s * 1.6, z, 0, s, s * 3.6, s);
+  }
+  const mergeCol = (list) => {
+    const n = list.reduce((t, [g]) => t + g.attributes.position.count, 0), P = new Float32Array(n * 3), N = new Float32Array(n * 3), Cc = new Float32Array(n * 3); let o = 0;
+    for (const [g, c] of list) { const k = g.attributes.position.count; P.set(g.attributes.position.array, o * 3); N.set(g.attributes.normal.array, o * 3); for (let i = 0; i < k; i++) { Cc[(o + i) * 3] = c.r; Cc[(o + i) * 3 + 1] = c.g; Cc[(o + i) * 3 + 2] = c.b; } o += k; g.dispose(); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); geo.setAttribute('color', new THREE.BufferAttribute(Cc, 3)); return geo;
+  };
+  { // encosta do vale: anel que sobe da borda da floresta até a barreira de nuvens
+    const rg = new THREE.RingGeometry(86, WORLD_R, 96, 14); rg.rotateX(-Math.PI / 2); const P = rg.attributes.position, Cc = new Float32Array(P.count * 3), c = new THREE.Color();
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), r = Math.hypot(x, z), w = Math.sin(x * 0.05) * Math.cos(z * 0.045); P.setY(i, landH(r) + (r > 100 ? w * 3 : 0) - 0.05); c.set(w > 0.3 ? '#3f6e40' : w < -0.3 ? '#2f5636' : '#376239'); Cc[i * 3] = c.r; Cc[i * 3 + 1] = c.g; Cc[i * 3 + 2] = c.b; }
+    rg.setAttribute('color', new THREE.BufferAttribute(Cc, 3)); rg.computeVertexNormals();
+    const sm = toonMat({ color: '#ffffff', vertexColors: true }); scene.add(new THREE.Mesh(rg, sm));
+  }
+  const km = toonMat({ color: '#ffffff', vertexColors: true }); km.userData.keep = true;
+  const solidM = new THREE.Mesh(mergeCol(solid), km); outline(solidM); scene.add(solidM);
+  const fm = toonMat({ color: '#ffffff', vertexColors: true }); layerFix(fm, 2); const flatM = new THREE.Mesh(mergeCol(flat), fm); scene.add(flatM);
+  [box, cyl, cone, cone4, ico, plane, disc, pine].forEach(g => g.dispose());
+  // barreira de nuvens: um anel de bolas fofas (uma InstancedMesh só) que esconde o fim do mapa
+  const NB = 150, bar = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), std('#ffffff', { emissive: '#8890b0', emissiveIntensity: 0.35 }), NB), d = new THREE.Object3D(), bc = new THREE.Color();
+  for (let i = 0; i < NB; i++) {
+    const layer = i % 3, a = i / NB * Math.PI * 2 + Math.random() * 0.05, r = BARRIER_R + layer * 12 + Math.random() * 8, s = 16 + Math.random() * 12 + layer * 6;
+    d.position.set(Math.sin(a) * r, landH(r) + layer * 14 + Math.random() * 6 - 4, Math.cos(a) * r); d.scale.set(s * 1.4, s * (0.8 + layer * 0.15), s); d.rotation.set(0, Math.random() * 6, 0); d.updateMatrix(); bar.setMatrixAt(i, d.matrix);
+    const k = 0.9 + Math.random() * 0.1; bar.setColorAt(i, bc.setRGB(k, k, k * 1.03));
+  }
+  bar.instanceMatrix.needsUpdate = true; bar.instanceColor.needsUpdate = true; bar.material.userData.keep = true; outline(bar); scene.add(bar); cloudWall = bar;
+}
+let cloudWall = null;
 function mountainGeo(w, h, seed, far) {
   // ruído pela posição: vértices repetidos (costuras) se movem juntos, sem rachaduras
   const nz = (x, y, z) => { const v = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719 + seed * 4.13) * 43758.5453; return v - Math.floor(v); };
@@ -2498,7 +2786,8 @@ function updateWorld(dt, t) {
   const n = CYC.night, war = H_.active;
   const dusk = Math.max(0, 1 - Math.abs(n - 0.45) * 3.2);
   tmpC.copy(SKY_DAY).lerp(SKY_NIGHT, n); tmpC.lerp(SKY_DUSK, dusk * 0.45); if (war) tmpC.lerp(SKY_WAR, 0.5);
-  scene.background.copy(tmpC);
+  scene.background.copy(tmpC); if (scene.fog) scene.fog.color.copy(tmpC);
+  if (cloudWall) cloudWall.material.color.setRGB(1 - n * 0.6, 1 - n * 0.58, 1 - n * 0.45);
   stars.material.opacity = Math.max(0, n * 1.2 - 0.2);
   MAT.stone.emissiveIntensity = 0.55 + 0.35 * Math.sin(t * 1.4) + n * 0.4; // runas da torre pulsam (mais fortes à noite)
   updateFlies(t, n, war); updateShoot(dt, n, war); updateAurora(t, n, war);
@@ -2532,7 +2821,8 @@ function updateWorld(dt, t) {
   if (camLook) { if (dragState || performance.now() > camLook.until) camLook = null; else camYaw += (camLook.yaw - camYaw) * Math.min(1, dt * 3); }
   if (!dragState && Date.now() - lastDrag > 6000) camYaw += dt * 0.02; // gira bem devagar quando ninguém mexe
   const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
-  _camA.set(Math.sin(camYaw) * dist * cp, h * 0.45 + dist * sp, Math.cos(camYaw) * dist * cp); _lookA.set(0, h * 0.4, 0);
+  const far = Math.max(0, Math.min(1, (camZoom - 0.72) / 0.55)); // afastando a câmera ela também levanta o olhar e mostra os reinos no horizonte
+  _camA.set(Math.sin(camYaw) * dist * cp, h * 0.45 + dist * sp, Math.cos(camYaw) * dist * cp); _lookA.set(0, h * (0.4 + far * 0.55), 0);
   // batalha: câmera sobe e olha de cima da torre, mostrando todo o campo até a floresta
   warCam += ((H_.active ? 1 : 0) - warCam) * Math.min(1, dt * 1.6);
   if (warCam > 0.001) {
@@ -2980,21 +3270,35 @@ function leaveMerchant(silent) {
   if (!silent) toast('O Mercador Viajante seguiu viagem.');
 }
 function closeMerShop() { if (MER.shop) { MER.shop.remove(); MER.shop = null; } }
+// ícones das ofertas (desenho com contorno preto, como o resto do jogo)
+const MER_ICO = {
+  pocao: '<path d="M26 8h12v6l-2 2v6c8 3 13 10 13 18 0 11-8 17-17 17S15 51 15 40c0-8 5-15 13-18v-6l-2-2Z" fill="#c9e7ff" stroke="#05060c" stroke-width="2.5" stroke-linejoin="round"/><path d="M18 40c4-3 9-2 14 0s10 3 14 0c0 9-6 14-14 14s-14-5-14-14Z" fill="#b06cff" stroke="#05060c" stroke-width="2"/><circle cx="27" cy="44" r="2.5" fill="#e9d6ff"/><circle cx="36" cy="48" r="1.8" fill="#e9d6ff"/><path d="M24 6h16v5H24Z" fill="#8a5a3a" stroke="#05060c" stroke-width="2"/>',
+  saco: '<path d="M22 16c-2-4 1-8 4-6l6 4 6-4c3-2 6 2 4 6l-4 4c10 4 16 14 16 24 0 9-7 14-22 14S10 53 10 44c0-10 6-20 16-24Z" fill="#a8774d" stroke="#05060c" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 20h16" stroke="#05060c" stroke-width="3" stroke-linecap="round"/><path d="M32 30l8 6-3 11-5 4-5-4-3-11Z" fill="#ff7a9c" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/>',
+  reliq: '<path d="M10 26h44v28H10Z" fill="#8a5a3a" stroke="#05060c" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 16h48v10H8Z" fill="#a8774d" stroke="#05060c" stroke-width="2.5" stroke-linejoin="round"/><path d="M28 16h8v38h-8Z" fill="#f2c45a" stroke="#05060c" stroke-width="2"/><text x="32" y="47" text-anchor="middle" font-size="16" font-weight="700" fill="#05060c">?</text>',
+  ampulheta: '<path d="M14 6h36v6H14ZM14 52h36v6H14Z" fill="#8a5a3a" stroke="#05060c" stroke-width="2.5" stroke-linejoin="round"/><path d="M18 12h28c0 10-9 14-9 20s9 10 9 20H18c0-10 9-14 9-20s-9-10-9-20Z" fill="#d9f2ff" stroke="#05060c" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 18h16c-2 5-6 7-8 9-2-2-6-4-8-9ZM22 50c2-6 7-9 10-10 3 1 8 4 10 10Z" fill="#7fe3d4" stroke="#05060c" stroke-width="1.5"/>',
+  pergaminho: '<path d="M14 12h32c4 0 6 3 6 6v30c0 4 2 6 4 6H22c-4 0-8-2-8-6Z" fill="#f1e6c8" stroke="#05060c" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 12a4 4 0 0 1 8 0v6h-8Z" fill="#e2d4ae" stroke="#05060c" stroke-width="2.5"/><path d="M22 24h22M22 30h18M22 36h22" stroke="#8a7a5a" stroke-width="2" stroke-linecap="round"/><circle cx="40" cy="46" r="6" fill="#ff4f6d" stroke="#05060c" stroke-width="2"/>',
+  garrafa: '<path d="M26 6h12v10c8 4 12 12 12 20 0 13-8 22-18 22S14 49 14 36c0-8 4-16 12-20Z" fill="#d9f2ff" stroke="#05060c" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 36c0-4 3-6 6-5 1-4 6-5 8-2 3-2 8 0 8 4 3 1 3 6-1 7H22c-3 0-4-3-2-4Z" fill="#fff" stroke="#05060c" stroke-width="2"/><path d="M26 46v4M32 45v5M38 46v4" stroke="#5fd0ff" stroke-width="2.5" stroke-linecap="round"/>',
+  mapa: '<path d="M8 14l14-4 20 6 14-4v38l-14 4-20-6-14 4Z" fill="#f1e6c8" stroke="#05060c" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 10v38M42 16v38" stroke="#05060c" stroke-width="1.5" opacity=".5"/><path d="M14 40c6-2 8-10 16-12s10 6 16 2" fill="none" stroke="#a8774d" stroke-width="2.5" stroke-dasharray="3 3"/><path d="M42 26l6 6m0-6-6 6" stroke="#ff4f6d" stroke-width="3" stroke-linecap="round"/>',
+};
+const curIco = k => { const el = document.querySelector(k === 'mana' ? '.chip.mana svg' : '.chip.shard svg'); return el ? el.outerHTML.replace('class="ic"', 'class="cur"') : ''; };
 function openMerShop() {
   if (MER.shop) { closeMerShop(); return; }
-  const d = document.createElement('div'); d.className = 'mshop'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Mercador Viajante');
-  d.addEventListener('pointerdown', e => e.stopPropagation()); d.addEventListener('click', e => e.stopPropagation());
-  d.innerHTML = '<h3>Mercador Viajante</h3><p>"Coisas raras, preços justos! Cada oferta só uma vez."</p><div class="mlist" style="display:grid;gap:8px"></div><button class="btn small close" type="button">Fechar</button>';
+  const d = document.createElement('div'); d.className = 'mshop'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Mercador Viajante');
+  d.addEventListener('pointerdown', e => { e.stopPropagation(); if (e.target === d) closeMerShop(); }); d.addEventListener('click', e => e.stopPropagation());
+  d.innerHTML = '<div class="mbox"><div class="mhead"><div><h3>Mercador Viajante</h3><p>"Coisas raras, preços justos! Cada oferta só uma vez."</p></div><button class="cfgclose close" type="button" aria-label="Fechar">✕</button></div><div class="mwallet"></div><div class="mlist"></div><div class="mtime"></div></div>';
   d.querySelector('.close').addEventListener('click', closeMerShop);
-  $('view').appendChild(d); MER.shop = d; renderMerShop();
+  document.body.appendChild(d); MER.shop = d; renderMerShop(); d.querySelector('.close').focus();
 }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && MER.shop) closeMerShop(); });
 function renderMerShop() { // cria os botões uma vez e depois só atualiza (não recriar: o toque se perderia)
   if (!MER.shop) return; const list = MER.shop.querySelector('.mlist');
+  MER.shop.querySelector('.mwallet').innerHTML = `<span class="mw mana">${curIco('mana')}${fmt(S.mana)}</span><span class="mw shard">${curIco('shard')}${fmt(S.shards)}</span>`;
+  MER.shop.querySelector('.mtime').textContent = `O mercador vai embora em ${fmtTime((MER.until - Date.now()) / 1000)}`;
   merList().forEach(o => {
     let b = list.querySelector(`[data-o="${o.id}"]`);
     if (!b) {
       b = document.createElement('button'); b.type = 'button'; b.className = 'moffer'; b.dataset.o = o.id;
-      b.innerHTML = '<b></b><small></small><span></span>'; b.querySelector('b').textContent = o.name; if (o.rare) { b.classList.add('rare'); b.querySelector('b').insertAdjacentHTML('beforeend', ' <em>raro</em>'); }
+      b.innerHTML = `<svg class="oico" viewBox="0 0 64 64" aria-hidden="true">${MER_ICO[o.id] || ''}</svg><b></b><small></small><span class="price"></span>`; b.querySelector('b').textContent = o.name; if (o.rare) { b.classList.add('rare'); b.querySelector('b').insertAdjacentHTML('beforeend', ' <em>raro</em>'); }
       b.addEventListener('click', () => {
         const of = merOffers().find(x => x.id === o.id);
         if (MER.sold[of.id] || !of.ok()) return;
@@ -3004,9 +3308,9 @@ function renderMerShop() { // cria os botões uma vez e depois só atualiza (nã
       });
       list.appendChild(b);
     }
-    const sold = MER.sold[o.id], price = o.mana ? fmt(o.mana) + ' mana' : fmt(o.shards) + ' fragmentos';
-    const afford = o.mana ? S.mana >= o.mana : S.shards >= o.shards;
-    b.querySelector('small').textContent = o.txt; b.querySelector('span').textContent = sold ? 'Vendido' : price;
+    const sold = MER.sold[o.id], na = !o.ok(), afford = o.mana ? S.mana >= o.mana : S.shards >= o.shards, key = sold ? 'sold' : na ? 'na' : (o.mana ? 'm' : 's') + fmt(o.mana || o.shards) + afford;
+    b.querySelector('small').textContent = o.txt;
+    const pr = b.querySelector('.price'); if (pr.dataset.k !== key) { pr.dataset.k = key; pr.innerHTML = sold ? 'Vendido' : na ? 'Indisponível' : `${curIco(o.mana ? 'mana' : 'shard')}<span>${fmt(o.mana || o.shards)}</span>`; pr.className = 'price ' + (o.mana ? 'mana' : 'shard') + (afford ? '' : ' cant'); }
     b.classList.toggle('sold', !!sold); b.disabled = !!sold || !afford || !o.ok();
   });
 }
@@ -3045,8 +3349,8 @@ const SND = (() => {
   document.addEventListener('visibilitychange', () => { if (document.hidden) sleep(); else if (eng) wake(); });
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} };
   // painel
-  const btn = $('sndBtn'), panel = $('sndPanel');
-  const paint = () => { btn.classList.toggle('off', !cfg.on); btn.setAttribute('aria-label', cfg.on ? 'Som e música (ligado)' : 'Som e música (desligado)'); panel.classList.toggle('muted', !cfg.on);
+  const btn = $('sndBtn'), panel = $('sndPanel'); document.body.appendChild(panel); // fora da barra do topo, para ficar por cima de tudo
+  const paint = () => { btn.classList.toggle('off', !cfg.on); btn.setAttribute('aria-label', cfg.on ? 'Configurações (som ligado)' : 'Configurações (som desligado)'); panel.classList.toggle('muted', !cfg.on);
     $('sndOn').checked = cfg.on; $('sndVol').value = cfg.vol; $('sndMus').value = cfg.music; $('sndSfx').value = cfg.sfx; };
   const open = v => { panel.hidden = !v; btn.setAttribute('aria-expanded', v); };
   btn.addEventListener('click', e => { e.stopPropagation(); open(panel.hidden); });
@@ -3056,6 +3360,9 @@ const SND = (() => {
   $('sndOn').addEventListener('change', e => setOn(e.target.checked));
   [['sndVol', 'vol'], ['sndMus', 'music'], ['sndSfx', 'sfx']].forEach(([id, k]) => $(id).addEventListener('input', e => { cfg[k] = +e.target.value; apply(); store(); }));
   $('sndSfx').addEventListener('change', () => play('toque')); // amostra ao soltar o controle
+  $('cfgClose').addEventListener('click', () => { open(false); btn.focus(); });
+  { let dbg = true; try { dbg = localStorage.getItem('torre-dbg') !== '0'; } catch (e) {} const d = document.querySelector('.debug'), cb = $('cfgDbg');
+    const setDbg = v => { d.hidden = !v; cb.checked = v; try { localStorage.setItem('torre-dbg', v ? '1' : '0'); } catch (e) {} }; setDbg(dbg); cb.addEventListener('change', () => setDbg(cb.checked)); }
   window.addEventListener('keydown', e => { if ((e.key === 'm' || e.key === 'M') && !(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) setOn(!cfg.on); });
   paint();
   function play(name, a) { if (!cfg.on || !running()) return; try { eng.efeitos[name](a); } catch (e) {} }
@@ -3072,15 +3379,18 @@ document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click
   if (curTab === 'rel') unseenRelic = false;
 }));
 function waitNight() { if (CYC.phase === 'day') { CYC.left = Math.min(CYC.left, 3); } }
+function warView(v) { $('warCards').hidden = !!v; $('warInfo').hidden = !!v; ['spells', 'arm', 'pact'].forEach(k => $('wv-' + k).hidden = k !== v); $('panel-war').scrollTop = 0; }
+document.querySelectorAll('[data-wv]').forEach(b => b.addEventListener('click', () => warView(b.dataset.wv)));
+document.querySelectorAll('[data-wback]').forEach(b => b.addEventListener('click', () => warView(null)));
 $('waitBtn').addEventListener('click', waitNight); $('waitBtn2').addEventListener('click', waitNight);
 let armed = false;
 $('awakeBtn').addEventListener('click', () => {
   const g = runesFor(S.lifeMana); if (g <= 0) return;
-  if (!armed) { armed = true; $('awakeBtn').textContent = `Confirmar: ganhar ${g} runa${g>1?'s':''} e recomeçar`; $('awakeCancel').hidden = false; return; }
-  const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: S.shards, bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: S.arsenal, pacts: S.pacts, spells: S.spells, merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets, ench: S.ench, ach: S.ach, trolls: S.trolls || 0, lichs: S.lichs || 0, bestCombo: S.bestCombo || 0 };
+  if (!armed) { armed = true; $('awakeBtn').textContent = `Confirmar: ganhar ${fmt(g)} runa${g>1?'s':''} e recomeçar`; $('awakeCancel').hidden = false; return; }
+  const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: S.shards, bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: S.arsenal, pacts: S.pacts, spells: S.spells, merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets, ench: S.ench, runeSpent: S.runeSpent || 0, ach: S.ach, trolls: S.trolls || 0, lichs: S.lichs || 0, bestCombo: S.bestCombo || 0 };
   if (H_.active) endHorde(false);
   S = fresh(keep); if (enchSeed()) gain(enchSeed()); { const ml = enchLvl('memoria'); if (ml) { S.gens.faisca += 5 * ml; S.gens.vela += 3 * ml; } } /* Memória dos Familiares */ disarm(); toDay(); save(); knownUnlocks.clear(); layoutFamiliars(); renderShop(true);
-  toast(`A torre despertou. Você tem ${S.runes} Runas Ancestrais (+${S.runes*runePct()}% produção).`, 5000);
+  toast(`A torre despertou. Você tem ${fmt(S.runes)} Runas Ancestrais (+${fmt(S.runes*runePct())}% produção).`, 5000);
 });
 function disarm() { armed = false; $('awakeBtn').textContent = 'Despertar'; $('awakeCancel').hidden = true; }
 $('awakeCancel').addEventListener('click', disarm);
@@ -3122,7 +3432,7 @@ const HELP = {
   arsenal: 'Melhorias permanentes de defesa, compradas com Fragmentos. Ficam com você depois do Despertar.',
   pacts: 'Deixam os inimigos mais fortes e as recompensas maiores. Só podem ser feitos ou desfeitos de dia. Desfazer não devolve os fragmentos.',
   relics: 'Caem dos inimigos (chefes sempre deixam uma). Repetidas sobem de nível: comum +1, rara +2, épica +4, lendária +8. Ficam com você depois do Despertar.',
-  ench: 'Cada Despertar dá 1 ponto de Encantamento. O nível 1 custa 1 ponto, o nível 2 custa 2, e assim por diante. Encantamentos ficam com você para sempre.',
+  ench: 'Gaste as Runas Ancestrais para aprender habilidades. Comece pelo Coração Rúnico no topo; cada ramo libera o próximo. O bônus de produção das runas continua contando todas as runas que você já ganhou, mesmo as gastas. As habilidades ficam com você para sempre.',
   bless: () => `Hoje (${DIAS[blessDay]}): ${BLESS[blessDay].name}, ${BLESS[blessDay].txt}. Toda semana: ` + BLESS.map((b, i) => `${DIAS[i]}: ${b.txt}`).slice(1).concat(`Domingo: ${BLESS[0].txt}`).join('; ') + '.',
   achs: 'Cada conquista dá +2% de produção para sempre. Elas ficam com você depois do Despertar.',
   awake: 'Recomece a torre e ganhe Runas Ancestrais: cada uma dá +5% de produção para sempre (mais com Runas Vivas). Relíquias, Fragmentos, Arsenal e Feitiços ficam com você. O progresso fica salvo neste aparelho.',
@@ -3146,11 +3456,11 @@ document.querySelector('.book').addEventListener('scroll', closeHelp, true);
 /* ================= PAINÉIS ================= */
 function renderStats() {
   renderEnch();
-  const g = runesFor(S.lifeMana); $('runeGain').textContent = g ? `+${g}` : '0';
+  const g = runesFor(S.lifeMana); $('runeGain').textContent = g ? `+${fmt(g)}` : '0';
   $('runeNeed').textContent = g ? `Próxima runa com ${fmt(Math.pow(g + 1, 2) * RUNE_BASE)} de mana total nesta torre.` : `Você precisa juntar ${fmt(RUNE_BASE)} de mana nesta torre (agora: ${fmt(S.lifeMana)}).`;
   if (!armed) $('awakeBtn').disabled = g <= 0;
   const rows = [
-    ['Runas Ancestrais', `${S.runes} (+${S.runes*runePct()}%)`], ['Despertares', S.awakenings], ['Mana nesta torre', fmt(S.lifeMana)],
+    ['Runas Ancestrais', `${fmt(S.runes)} (+${fmt(S.runes*runePct())}%)`], ['Despertares', S.awakenings], ['Mana nesta torre', fmt(S.lifeMana)],
     ['Mana de todas as eras', fmt(S.allTimeMana)], ['Toques', S.totalClicks.toLocaleString('pt-BR')], ['Cometas pegos', S.cometsCaught],
     ['Familiares', Object.values(S.gens).reduce((a,b)=>a+b,0)], ['Inimigos derrotados', S.kills.toLocaleString('pt-BR')],
     ['Melhor horda', S.bestWave], ['Tempo de jogo', fmtTime((Date.now()-S.started)/1000)],
@@ -3173,6 +3483,9 @@ function renderWar() {
   $('waitBtn2').disabled = CYC.phase !== 'day' || CYC.left <= 3;
   $('warStatus').textContent = CYC.phase === 'day' ? `Anoitece em ${fmtTime(CYC.left)}` : H_.active ? `Em batalha: ${H_.enemies.length + H_.toSpawn.length} inimigos restantes` : 'Noite calma';
   $('warDot').hidden = !H_.active;
+  const nSp = SPELLS.filter(sp => spellLvl(sp.id) > 0).length, aL = ARSENAL.reduce((t, a) => t + armLvl(a.id), 0), aM = ARSENAL.reduce((t, a) => t + a.max, 0), pL = PACTS.reduce((t, a) => t + pactLvl(a.id), 0);
+  $('wcSpells').textContent = open ? `${nSp} de ${SPELLS.length} aprendidos` : 'Abre com as hordas'; $('wcArm').textContent = open ? `${aL} de ${aM} níveis` : 'Abre com as hordas';
+  $('wcPact').textContent = open ? (pL ? `Recompensa ×${pactMul.loot().toLocaleString('pt-BR', { maximumFractionDigits: 2 })}` : 'Normal') : 'Abre com as hordas';
   document.body.classList.toggle('inwar', H_.active); renderSpellBar();
 }
 let lastFloor = -1, booted = false, uiTick = 0;
@@ -3229,6 +3542,7 @@ function renderUI() {
   const dr = renderDaily(); if (dr !== dailyReady) { dailyReady = dr; $('upgDot').hidden = !dr && $('upgDot').dataset.u !== '1'; }
   $('mana').textContent = fmt(S.mana); $('mps').textContent = fmt(mps()); $('mpc').textContent = fmt(mpc());
   $('shardLine').hidden = !hordesOpen(); $('shards').textContent = fmt(S.shards);
+  $('runeLine').hidden = !(S.runes > 0); $('runesV').textContent = fmt(enchFree());
   const f = fi();
   if (f !== lastFloor) {
     if (lastFloor >= 0 && f > lastFloor) {
@@ -3251,7 +3565,7 @@ function renderUI() {
   $('waitBtn').hidden = CYC.phase !== 'day' || CYC.left <= 3;
   $('wallBox').hidden = !H_.active; $('wallTxt').textContent = `Escudo mágico ${fmt(Math.max(0, wall))} / ${fmt(wallMax())}`; $('wallFill').style.width = (Math.max(0, wall) / wallMax() * 100).toFixed(1) + '%';
   $('relDot').hidden = !unseenRelic;
-  renderShop(); if (H_.active || document.body.classList.contains('inwar')) { document.body.classList.toggle('inwar', H_.active); renderSpellBar(); } if (curTab === 'awk') renderStats(); if (uiTick % 10 === 0) { checkAchs(); const d = blessForce ?? new Date().getDay(); if (d !== blessDay || !$('blessChip').textContent) { blessDay = d; _mc.n = -1; renderBless(); } } if (curTab === 'war' || uiTick % 5 === 0) renderWar(); uiTick++;
+  renderShop(); if (H_.active || document.body.classList.contains('inwar')) { document.body.classList.toggle('inwar', H_.active); renderSpellBar(); } if (curTab === 'awk' || !$('sndPanel').hidden) renderStats(); if (uiTick % 10 === 0) { checkAchs(); const d = blessForce ?? new Date().getDay(); if (d !== blessDay || !$('blessChip').textContent) { blessDay = d; _mc.n = -1; renderBless(); } } if (curTab === 'war' || uiTick % 5 === 0) renderWar(); uiTick++;
 }
 
 /* ================= LAÇO ================= */
@@ -3276,7 +3590,7 @@ function frame(now) {
 }
 function start() {
   const had = load();
-  if (THREEOK) { try { initScene(); } catch (e) { THREEOK = false; } }
+  if (THREEOK) { try { initScene(); } catch (e) { THREEOK = false; console.error("3D falhou:", e); } }
   if (!THREEOK) { const n = document.createElement('div'); n.className = 'no3d'; n.textContent = 'Seu navegador não conseguiu abrir o 3D. O jogo funciona, mas sem a torre animada.'; $('view').appendChild(n); }
   resize();
   if (had) {
@@ -3296,7 +3610,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 window.__t3 = { houseTex, MODELS, FOE_MODELS, outline, merModel, buildMage, renderer: () => renderer };
-window.__torre = { setCam: y => { camYaw = y; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
+window.__torre = { setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
 })();
 </script>
 

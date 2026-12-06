@@ -787,6 +787,8 @@ const ENCH = [
   { id:'escudo', name:'Muralha Rúnica',  txt:'Escudo da torre +25% por nível', max:5, shape:'golem', color:'#9aa3c8', col:4, row:2, req:'furia', base:10, grow:3 },
   { id:'eco',    name:'Eco da Torre',    txt:'+10% da produção enquanto você está fora', max:5, shape:'ghost', color:'#b9a3ff', col:0, row:3, req:'semente', base:30, grow:3 },
   { id:'saque',  name:'Saque Rúnico',    txt:'+15% de Fragmentos dos inimigos por nível', max:5, shape:'gem', color:'#ff7a9c', col:4, row:3, req:'escudo', base:30, grow:3 },
+  { id:'lua',    name:'Lua Cheia',       txt:'À noite toda a produção +20% por nível', max:5, shape:'owl', color:'#c9d4ff', col:1, row:3, req:'lacos', base:30, grow:3 },
+  { id:'pulso',  name:'Pulso do Cajado', txt:'O combo de toques espera +0,15 s a mais por nível antes de zerar', max:3, shape:'spark', color:'#ffd36a', col:3, row:3, req:'astros', base:30, grow:3 },
   { id:'coroa',  name:'Coroa do Arquimago', txt:'Toda a produção ×2', max:1, shape:'star', color:'#ffe08a', col:2, row:3, req:['lacos', 'astros'], base:500, grow:1 },
 ];
 const enchLvl = id => (S.ench && S.ench[id]) || 0;
@@ -876,7 +878,8 @@ function multCache() {
 }
 function globalMult() { return multCache().g; }
 function genMult(id) { const v = multCache().gen[id]; return v === undefined ? 1 : v; }
-const manaMult = () => treeMult() * floorMult() * runeMult() * achMult() * blessMul('prod') * buffMult() * globalMult() * (1 + relicVal('mana')) * (1 + armVal('altar'));
+const moonMult = () => CYC.phase === 'night' ? 1 + 0.2 * enchLvl('lua') : 1; // Lua Cheia (Árvore Rúnica)
+const manaMult = () => treeMult() * moonMult() * floorMult() * runeMult() * achMult() * blessMul('prod') * buffMult() * globalMult() * (1 + relicVal('mana')) * (1 + armVal('altar'));
 function genRate(g) { return g.rate * genMult(g.id) * manaMult(); }
 function mps() { let t = 0; for (const g of GENS) t += (S.gens[g.id] || 0) * genRate(g); return t; }
 function mpc() {
@@ -3103,7 +3106,7 @@ const COMBO = { n: 0, t: 0 };
 const comboMult = () => 1 + 0.02 * COMBO.n;
 const comboCap = () => has('transe') ? 100 : has('ritmo') ? 75 : 50; // melhorias Ritmo Arcano e Transe Rúnico
 function comboStep() {
-  const now = performance.now(); COMBO.n = now - COMBO.t < (has('transe') ? 800 : 600) ? Math.min(comboCap(), COMBO.n + 1) : 0; COMBO.t = now;
+  const now = performance.now(); COMBO.n = now - COMBO.t < (has('transe') ? 800 : 600) + 150 * enchLvl('pulso') ? Math.min(comboCap(), COMBO.n + 1) : 0; COMBO.t = now;
   if (COMBO.n > (S.bestCombo || 0)) S.bestCombo = COMBO.n;
   return COMBO.n;
 }
@@ -3625,7 +3628,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 window.__t3 = { houseTex, MODELS, FOE_MODELS, outline, merModel, buildMage, renderer: () => renderer };
-window.__torre = { birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
+window.__torre = { moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
 })();
 </script>
 

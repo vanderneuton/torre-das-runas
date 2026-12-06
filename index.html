@@ -521,6 +521,9 @@ U('reso1','Ressonância','Cada toque também gera 2% da sua mana por segundo.', 
 U('cometa1','Mapa Celeste','Cometas aparecem com mais frequência.', 4e4, s=>s.cometsCaught>=1, 'Pegue um cometa de mana', {kind:'comet', icon:'star'});
 U('sangue','Runa de Batalha','A torre causa o dobro de dano nas hordas.', 5e4, s=>s.bestWave>=5, 'Vença a horda 5', {kind:'dmg', mult:2, icon:'flame'});
 U('sangue2','Runa de Guerra','A torre causa o triplo de dano nas hordas.', 5e8, s=>s.bestWave>=15, 'Vença a horda 15', {kind:'dmg', mult:3, icon:'flame'});
+U('sangue3','Runa do Massacre','A torre causa o triplo de dano nas hordas.', 5e13, s=>s.bestWave>=30, 'Vença a horda 30', {kind:'dmg', mult:3, icon:'flame'});
+U('sangue4','Runa do Fim dos Tempos','A torre causa 4 vezes mais dano nas hordas.', 5e19, s=>s.bestWave>=50, 'Vença a horda 50', {kind:'dmg', mult:4, icon:'flame'});
+U('selo','Selo Sagrado','Chefes (Cavaleiro e Lich) recebem o dobro de dano de tudo.', 2e12, s=>s.bestWave>=25, 'Vença a horda 25', {kind:'bossdmg', icon:'star', color:'#7fe3ff'});
 // níveis de cada familiar
 const TIERS = [ {n:10, mult:2, costX:12, label:'Treino'}, {n:25, mult:2, costX:150, label:'Maestria'}, {n:50, mult:3, costX:6000, label:'Lenda'}, {n:100, mult:4, costX:4e5, label:'Mito'}, {n:150, mult:5, costX:5e7, label:'Divindade'}, {n:200, mult:6, costX:8e9, label:'Eternidade'}, {n:300, mult:8, costX:6e16, label:'Ascensão'}, {n:400, mult:10, costX:4e23, label:'Primordial'}, {n:500, mult:12, costX:2.5e30, label:'Infinito'}, {n:600, mult:15, costX:1.6e37, label:'Absoluto'}, {n:700, mult:18, costX:1e44, label:'Supremo'}, {n:800, mult:22, costX:6.5e50, label:'Transcendente'} ];
 const LOOKS = { faisca:'Coroa de Fogo-Fátuo', vela:'Manto do Arquimago', coruja:'Elmo de Penas Rúnicas', golem:'Geodo Vivo', sala:'Chama Azul', fantasma:'Lanterna Espectral', wyrm:'Asas de Aurora', estrela:'Coroa Solar', fenix:'Chama Renascida', grifo:'Armadura Celeste', ent:'Copa de Cerejeira', tita:'Runas Douradas', kraken:'Abismo Estelar', dragao:'Escamas de Ônix' };
@@ -808,7 +811,7 @@ const knownUnlocks = new Set();
 function upgVisibleLocked(u) {
   if (u.kind === 'gen') { const gi = GENS.findIndex(g => g.id === u.gen); return unlockedGen(gi) && S.gens[u.gen] >= u.n_prev; }
   if (u.kind === 'pair') return u.gens.every(id => unlockedGen(GENS.findIndex(g => g.id === id)));
-  if (u.kind === 'dmg') return hordesOpen();
+  if (u.kind === 'dmg' || u.kind === 'bossdmg') return hordesOpen();
   if (u.kind === 'chain') return spellLvl('cadeia') > 0;
   if (u.kind === 'spellup') return spellLvl(u.spell) > 0;
   if (u.kind === 'look') return S.gens[u.gen] >= 5;
@@ -841,7 +844,7 @@ function renderShop(force) {
     list.dataset.sig = sig; list.innerHTML = '';
     if (!avail.length) list.innerHTML = '<div class="empty">Nenhuma melhoria liberada agora. Veja abaixo o que falta para liberar as próximas.</div>';
     avail.forEach(u => {
-      const b = makeItem(u.icon || 'star', u.color || (u.kind === 'click' || u.kind === 'swarm' ? '#f2b45a' : u.kind === 'dmg' ? '#ff7a9c' : '#b59cff'), false);
+      const b = makeItem(u.icon || 'star', u.color || (u.kind === 'click' || u.kind === 'swarm' ? '#f2b45a' : (u.kind === 'dmg' || u.kind === 'bossdmg') ? '#ff7a9c' : '#b59cff'), false);
       b.dataset.id = u.id; b.querySelector('.nm').textContent = u.name; b.querySelector('.ds').textContent = u.desc; b.querySelector('.cost').textContent = fmt(u.cost);
       if (u.kind === 'look') { b.classList.add('special'); const tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = 'Novo visual'; b.querySelector('.nm').after(tg); }
       b.addEventListener('click', () => buyUpg(u)); list.appendChild(b);
@@ -2592,7 +2595,7 @@ function xamaHeal(x) { // cura 8% da vida máxima dos inimigos por perto (inclus
   return n;
 }
 function removeFoe(e) { if (e.m) { foeLayer.remove(e.m); disposeTree(e.m); } if (e.el) { e.el.remove(); e.el = null; } }
-function damage(e, amt) { if (e.hp <= 0) return; e.hp -= amt; e.hit = 0.12; if (e.hp <= 0) killFoe(e); }
+function damage(e, amt) { if (e.hp <= 0) return; if (e.f.boss && has('selo')) amt *= 2; e.hp -= amt; e.hit = 0.12; if (e.hp <= 0) killFoe(e); }
 function killFoe(e) {
   const p = foePos(e).add(new THREE.Vector3(0, 1.2, 0)); const sc = toScreen(p);
   const sh = Math.ceil(shardPer(hordeLvl()) * (e.f.boss ? 8 : 1) * lootMult() * pactMul.loot()); SND.play('abate', !!e.f.boss);

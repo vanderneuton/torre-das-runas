@@ -141,6 +141,17 @@ header.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: 
 .panel { padding: 12px; display: grid; gap: 8px; max-height: 70vh; overflow-y: auto; align-content: start; }
 @media (max-width: 860px) { .panel { max-height: none; } }
 .list { display: grid; gap: 8px; }
+.achs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.ach { padding: 7px 9px; border-radius: 6px; border: 1px solid var(--line); background: var(--slate); font-size: 12px; color: var(--muted); opacity: .5; }
+.ach b { display: block; font-family: var(--f-display); font-size: 14px; color: var(--parchment); }
+.ach.on { opacity: 1; border-color: color-mix(in srgb, var(--rune) 60%, var(--line)); }
+.ach.on b::before { content: '★ '; color: var(--rune); }
+.daily { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--slate); }
+.daily .dt { font-size: 14px; } .daily .dp { grid-column: 1; height: 5px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
+.daily .dp i { display: block; height: 100%; background: var(--rune); width: 0; }
+.daily .dn { font-family: var(--f-num); font-size: 12px; color: var(--muted); }
+.daily button { grid-row: 1 / span 2; grid-column: 2; padding: 7px 12px; font-size: 13px; }
+.daily.ok { border-color: var(--ember); } .daily.got { opacity: .55; }
 .sub { font-family: var(--f-display); font-weight: 700; color: var(--muted); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; margin-top: 6px; }
 
 .qty { display: flex; gap: 6px; align-items: center; justify-content: flex-end; font-size: 13px; color: var(--muted); }
@@ -278,6 +289,23 @@ body.inwar .floorbar { display: none; }
 .help { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--night); color: var(--ember); font: 700 13px/1 var(--f-display); cursor: pointer; display: inline-grid; place-items: center; padding: 0; flex: none; vertical-align: middle; margin-left: 6px; }
 .help:hover, .help[aria-expanded="true"] { border-color: var(--ember); }
 .help:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+.mtag { position: absolute; left: 0; top: 0; z-index: 3; transform: translate(-50%, -100%); background: var(--slate); border: 1.5px solid var(--ember); color: var(--parchment); border-radius: 999px; padding: 6px 12px 6px 10px; font: 700 14px/1 var(--f-display); cursor: pointer; display: flex; gap: 6px; align-items: center; box-shadow: 0 6px 18px rgba(0,0,0,.45); white-space: nowrap; }
+.mtag:hover { border-color: #fff1a8; }
+.mtag:focus-visible { outline: 2px solid var(--parchment); outline-offset: 3px; }
+.mtag i { width: 14px; height: 14px; border-radius: 3px 3px 6px 6px; background: var(--ember); border: 2px solid #1a1630; display: inline-block; }
+.mshop { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 6; width: min(380px, calc(100% - 24px)); background: var(--slate); border: 1.5px solid var(--ember); border-radius: 12px; padding: 14px; box-shadow: 0 14px 40px rgba(0,0,0,.6); color: var(--parchment); display: grid; gap: 8px; }
+.mshop h3 { margin: 0; font: 800 19px/1.1 var(--f-display); color: var(--ember); }
+.mshop p { margin: 0 0 4px; font-size: 14px; opacity: .85; }
+.moffer { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; text-align: left; background: var(--night); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; color: inherit; font: inherit; cursor: pointer; min-height: 44px; }
+.moffer:hover:not(:disabled) { border-color: var(--ember); }
+.moffer:disabled { opacity: .45; cursor: default; }
+.moffer b { font: 700 15px/1.2 var(--f-display); }
+.moffer small { grid-column: 1; font-size: 13px; opacity: .8; }
+.moffer span { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-weight: 700; color: #7fe3d4; }
+.moffer.sold span { color: var(--ember); }
+.moffer.rare { border-color: #f2c45a; background: linear-gradient(135deg, rgba(242,196,90,.14), var(--night) 60%); }
+.moffer b em { font: 700 10px/1 var(--f-body, inherit); font-style: normal; text-transform: uppercase; letter-spacing: .08em; color: #1a1630; background: #f2c45a; border-radius: 4px; padding: 2px 5px; vertical-align: middle; }
+.mshop .close { justify-self: end; }
 .helppop { position: fixed; z-index: 30; max-width: min(320px, calc(100vw - 24px)); background: var(--slate); border: 1px solid var(--ember); border-radius: 8px; padding: 10px 12px; font-size: 14px; line-height: 1.45; color: var(--parchment); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
 .hrow { display: flex; align-items: center; gap: 4px; }
 @media (max-width: 860px) { .chip .v { font-size: 20px; } .chip .ic { width: 26px; height: 26px; } .topbar { top: calc(58px + env(safe-area-inset-top, 0px)) !important; } .wall { top: calc(104px + env(safe-area-inset-top, 0px)) !important; } }
@@ -333,6 +361,9 @@ body.inwar .floorbar { display: none; }
       </div>
 
       <div class="panel" id="panel-upg" role="tabpanel" hidden>
+        <div class="sub hrow">Tarefas do dia<button class="help" type="button" data-help="daily" aria-label="Como funcionam as tarefas do dia">?</button></div>
+        <div class="list" id="dailyList"></div>
+        <div class="sub">Melhorias</div>
         <div class="list" id="upgList"></div>
         <div class="sub hrow">Ainda bloqueadas<button class="help" type="button" data-help="locked" aria-label="Como liberar melhorias">?</button></div>
         <div class="list" id="lockList"></div>
@@ -357,6 +388,8 @@ body.inwar .floorbar { display: none; }
       <div class="panel" id="panel-rel" role="tabpanel" hidden>
         <div class="sub hrow">Relíquias<button class="help" type="button" data-help="relics" aria-label="Como funcionam as relíquias">?</button></div>
         <div class="list" id="relList"></div>
+        <div class="sub hrow" id="achHead">Conquistas<button class="help" type="button" data-help="achs" aria-label="Como funcionam as conquistas">?</button></div>
+        <div class="achs" id="achList"></div>
       </div>
 
       <div class="panel" id="panel-awk" role="tabpanel" hidden>
@@ -364,6 +397,9 @@ body.inwar .floorbar { display: none; }
           <div class="hrow"><h3>O Despertar</h3><button class="help" type="button" data-help="awake" aria-label="Como funciona o Despertar">?</button></div>
           <div><div style="color:var(--muted);font-size:13px">Runas que você ganharia agora</div><div class="big" id="runeGain">0</div><div style="color:var(--muted);font-size:13px" id="runeNeed"></div></div>
           <div class="btnrow"><button class="btn" id="awakeBtn" disabled>Despertar</button><button class="btn ghost" id="awakeCancel" hidden>Cancelar</button></div>
+          <div class="hrow"><h3>Encantamentos</h3><button class="help" type="button" data-help="ench" aria-label="Como funcionam os Encantamentos">?</button></div>
+          <div style="color:var(--muted);font-size:13px" id="enchPts"></div>
+          <div class="list" id="enchList"></div>
           <button class="wipe" id="wipeBtn" type="button">Apagar progresso</button>
           <div class="stats" id="stats"></div>
         </div>
@@ -382,6 +418,8 @@ body.inwar .floorbar { display: none; }
       <button class="btn small" data-dbg="rel">Ganhar relíquia</button>
       <button class="btn small" data-dbg="clk">+500 toques</button>
       <button class="btn small" data-dbg="cmt">Chamar cometa</button>
+      <button class="btn small" data-dbg="mer">Chamar mercador</button>
+      <button class="btn small" data-dbg="rain">Chamar chuva de mana</button>
       <button class="btn small" data-dbg="reset" id="dbgReset">Resetar progresso</button>
     </div>
   </details>
@@ -407,6 +445,12 @@ const GENS = [
   { id:'fantasma',name:'Bibliotecário Fantasma',desc:'Copia grimórios que ninguém lembra.',         base:1.4e6, rate:1400,  atk:400,  color:'#b59cff', shape:'ghost' },
   { id:'wyrm',    name:'Wyrm de Cristal',       desc:'Um dragão jovem que dorme sobre mana pura.',  base:2e7,   rate:7800,  atk:1600, color:'#5fd0ff', shape:'gem' },
   { id:'estrela', name:'Estrela Cativa',        desc:'Uma estrela convencida a morar no telhado.',  base:3.3e8, rate:44000, atk:6000, color:'#fff1a8', shape:'star' },
+  { id:'fenix',   name:'Fênix Rúnica',          desc:'Renasce das cinzas a cada amanhecer, mais brilhante.', base:5.5e9, rate:250000, atk:22000, color:'#ff6b3d', shape:'flame' },
+  { id:'grifo',   name:'Grifo das Alturas',     desc:'Meio águia, meio leão; patrulha os céus e traz mana das nuvens.', base:9e10, rate:1.4e6, atk:1.2e5, color:'#e2b46a', shape:'owl' },
+  { id:'ent',     name:'Ent Ancião',            desc:'Uma árvore velha como a torre; suas raízes bebem a mana do chão.', base:1.45e12, rate:7.8e6, atk:6.5e5, color:'#6fbf5a', shape:'golem' },
+  { id:'tita',    name:'Titã de Runas',         desc:'Um gigante de pedra acordado por runas antigas; cada passo faz a mana brotar.', base:2.3e13, rate:4.4e7, atk:3.6e6, color:'#9fb6ff', shape:'golem' },
+  { id:'kraken',  name:'Kraken do Poço',        desc:'Um polvo arcano que nada no ar como se fosse água e puxa mana das profundezas.', base:3.7e14, rate:2.5e8, atk:2e7, color:'#ff7ab0', shape:'ghost' },
+  { id:'dragao',  name:'Dragão Ancestral',      desc:'O mais velho dos dragões; dorme sobre um tesouro de runas e voa trazendo mana do sol.', base:5.9e15, rate:1.4e9, atk:1.1e8, color:'#e0503a', shape:'flame' },
 ];
 const G = Object.fromEntries(GENS.map(g => [g.id, g]));
 const FLOORS = ['Fundação','Sala das Velas','Biblioteca Esquecida','Viveiro das Corujas','Forja Rúnica','Galeria dos Ecos','Jardim Suspenso','Observatório','Câmara dos Cristais','Ninho do Wyrm','Sala do Tempo','Coroa Estelar'];
@@ -424,11 +468,44 @@ U('toq2','Dedos Faiscantes','Toques valem o dobro.',     8000,  s=>s.totalClicks
 U('toq3','Toque Gélido','Toques valem o dobro.',         4e5,   s=>s.totalClicks>=2000,  'Toque a torre 2.000 vezes', {kind:'click', mult:2, icon:'spark'});
 U('toq4','Mão do Arquimago','Toques valem o triplo.',    5e7,   s=>s.totalClicks>=8000,  'Toque a torre 8.000 vezes', {kind:'click', mult:3, icon:'spark'});
 U('toq5','Palma Estelar','Toques valem o triplo.',       2e10,  s=>s.totalClicks>=25000, 'Toque a torre 25.000 vezes', {kind:'click', mult:3, icon:'spark'});
+U('toq6','Toque do Infinito','Toques valem o triplo.',   1e14,  s=>s.totalClicks>=60000, 'Toque a torre 60.000 vezes', {kind:'click', mult:3, icon:'spark'});
+U('toq7','Toque Primordial','Toques valem o triplo.',    1e18,  s=>s.totalClicks>=150000, 'Toque a torre 150.000 vezes', {kind:'click', mult:3, icon:'spark'});
 // combinações de familiares
 U('enxame','Enxame de Faíscas','Cada Faísca Errante soma +1 mana a cada toque.', 1500, s=>s.gens.faisca>=10, 'Tenha 10 Faíscas Errantes', {kind:'swarm', icon:'spark'});
 U('vigilia','Vigília Noturna','Aprendizes de Vela e Corujas Rúnicas produzem ×2.', 3e5, s=>s.gens.vela>=25&&s.gens.coruja>=10, 'Tenha 25 Aprendizes de Vela e 10 Corujas Rúnicas', {kind:'pair', gens:['vela','coruja'], mult:2, icon:'owl'});
 U('forjados','Golems Forjados','Golems e Salamandras produzem ×2.', 5e7, s=>s.gens.golem>=25&&s.gens.sala>=10, 'Tenha 25 Golems e 10 Salamandras', {kind:'pair', gens:['golem','sala'], mult:2, icon:'golem'});
 U('biblio','Biblioteca Viva','Fantasmas e Wyrms produzem ×2.', 2e10, s=>s.gens.fantasma>=25&&s.gens.wyrm>=10, 'Tenha 25 Fantasmas e 10 Wyrms', {kind:'pair', gens:['fantasma','wyrm'], mult:2, icon:'ghost'});
+U('ceu','Céu em Chamas','Estrelas Cativas e Fênix Rúnicas produzem ×2.', 5e13, s=>s.gens.estrela>=25&&s.gens.fenix>=10, 'Tenha 25 Estrelas Cativas e 10 Fênix Rúnicas', {kind:'pair', gens:['estrela','fenix'], mult:2, icon:'flame'});
+U('centelha','Golems Centelhados','Faíscas Errantes e Golems produzem ×2.', 3e7, s=>s.gens.faisca>=25&&s.gens.golem>=25, 'Tenha 25 Faíscas Errantes e 25 Golems', {kind:'pair', gens:['faisca','golem'], mult:2, icon:'golem'});
+U('astros','Mapa dos Astros','Corujas Rúnicas e Estrelas Cativas produzem ×2.', 8e11, s=>s.gens.coruja>=50&&s.gens.estrela>=10, 'Tenha 50 Corujas Rúnicas e 10 Estrelas Cativas', {kind:'pair', gens:['coruja','estrela'], mult:2, icon:'owl'});
+U('fornalha','Fornalha Renascida','Salamandras e Fênix Rúnicas produzem ×2.', 2e14, s=>s.gens.sala>=50&&s.gens.fenix>=10, 'Tenha 50 Salamandras e 10 Fênix Rúnicas', {kind:'pair', gens:['sala','fenix'], mult:2, icon:'flame'});
+U('raizes','Raízes Profundas','Golens de Ardósia e Ents Anciões produzem ×2.', 1.3e16, s=>s.gens.golem>=150&&s.gens.ent>=10, 'Tenha 150 Golens de Ardósia e 10 Ents Anciões', {kind:'pair', gens:['golem','ent'], mult:2, icon:'golem'});
+U('astral','Coroa Astral','Estrelas Cativas e Grifos produzem ×2.', 3e16, s=>s.gens.estrela>=100&&s.gens.grifo>=25, 'Tenha 100 Estrelas Cativas e 25 Grifos', {kind:'pair', gens:['estrela','grifo'], mult:2, icon:'star'});
+U('ninhos','Ninhos nas Nuvens','Fênix Rúnicas e Grifos produzem ×2.', 2e15, s=>s.gens.fenix>=75&&s.gens.grifo>=25, 'Tenha 75 Fênix Rúnicas e 25 Grifos', {kind:'pair', gens:['fenix','grifo'], mult:2, icon:'flame'});
+U('runasvivas','Runas Vivas','Corujas Rúnicas e Titãs de Runas produzem ×2.', 2e17, s=>s.gens.coruja>=150&&s.gens.tita>=10, 'Tenha 150 Corujas Rúnicas e 10 Titãs de Runas', {kind:'pair', gens:['coruja','tita'], mult:2, icon:'golem'});
+U('gigantes','Passos de Gigante','Ents Anciões e Titãs de Runas produzem ×2.', 3e18, s=>s.gens.ent>=50&&s.gens.tita>=25, 'Tenha 50 Ents Anciões e 25 Titãs de Runas', {kind:'pair', gens:['ent','tita'], mult:2, icon:'golem'});
+U('forjarunas','Forja de Runas','Salamandras e Titãs de Runas produzem ×2.', 1e18, s=>s.gens.sala>=200&&s.gens.tita>=10, 'Tenha 200 Salamandras e 10 Titãs de Runas', {kind:'pair', gens:['sala','tita'], mult:2, icon:'flame'});
+U('fogo2','Chamas Vivas','A Bola de Fogo explode numa área 50% maior.', 3e8, s=>(s.spells&&s.spells.fogo||0)>=5, 'Deixe a Bola de Fogo no nível 5', {kind:'spellup', spell:'fogo', icon:'flame', color:'#ff8a5b'});
+U('raio2','Raio Bifurcado','O Raio Arcano também cai no segundo inimigo mais forte.', 8e8, s=>(s.spells&&s.spells.raio||0)>=5, 'Deixe o Raio Arcano no nível 5', {kind:'spellup', spell:'raio', icon:'spark', color:'#b59cff'});
+U('gelo2','Inverno Eterno','A Nevasca congela por 10 segundos em vez de 6.', 1.5e9, s=>(s.spells&&s.spells.gelo||0)>=5, 'Deixe a Nevasca no nível 5', {kind:'spellup', spell:'gelo', icon:'ghost', color:'#5fd0ff'});
+U('cura2','Selo Duplo','O Selo Restaurador recupera 50% do escudo em vez de 30%.', 2.5e9, s=>(s.spells&&s.spells.cura||0)>=5, 'Deixe o Selo Restaurador no nível 5', {kind:'spellup', spell:'cura', icon:'gem', color:'#7fe3d4'});
+U('tempestade','Tempestade Viva','A Corrente Trovejante salta em mais 3 inimigos.', 2e9, s=>(s.spells&&s.spells.cadeia||0)>=5, 'Deixe a Corrente Trovejante no nível 5', {kind:'chain', icon:'spark', color:'#f2d35a'});
+U('diario','Diário do Arquimago','As Tarefas do dia rendem o triplo de mana.', 2e8, s=>(s.dailySets||0)>=5, 'Complete todas as tarefas do dia 5 vezes', {kind:'dailyx', icon:'star'});
+U('fogoancestral','Fogo Ancestral','Fênix Rúnicas e Dragões Ancestrais produzem ×2.', 5e19, s=>s.gens.fenix>=200&&s.gens.dragao>=10, 'Tenha 200 Fênix Rúnicas e 10 Dragões Ancestrais', {kind:'pair', gens:['fenix','dragao'], mult:2, icon:'flame'});
+U('ninhodraco','Ninho Dracônico','Wyrms de Cristal e Dragões Ancestrais produzem ×2.', 1e21, s=>s.gens.wyrm>=300&&s.gens.dragao>=25, 'Tenha 300 Wyrms de Cristal e 25 Dragões Ancestrais', {kind:'pair', gens:['wyrm','dragao'], mult:2, icon:'gem'});
+U('mares','Marés Arcanas','Wyrms de Cristal e Krakens produzem ×2.', 3e18, s=>s.gens.wyrm>=200&&s.gens.kraken>=10, 'Tenha 200 Wyrms de Cristal e 10 Krakens', {kind:'pair', gens:['wyrm','kraken'], mult:2, icon:'ghost'});
+U('ventos','Ventos Altos','Corujas Rúnicas e Grifos produzem ×2.', 8e14, s=>s.gens.coruja>=100&&s.gens.grifo>=10, 'Tenha 100 Corujas Rúnicas e 10 Grifos', {kind:'pair', gens:['coruja','grifo'], mult:2, icon:'owl'});
+U('estudos','Estudos Noturnos','Aprendizes de Vela e Bibliotecários Fantasma produzem ×2.', 5e12, s=>s.gens.vela>=200&&s.gens.fantasma>=50, 'Tenha 200 Aprendizes de Vela e 50 Fantasmas', {kind:'pair', gens:['vela','fantasma'], mult:2, icon:'ghost'});
+U('dragoes','Pacto dos Dragões','Wyrms de Cristal e Fênix Rúnicas produzem ×2.', 3e15, s=>s.gens.wyrm>=50&&s.gens.fenix>=25, 'Tenha 50 Wyrms e 25 Fênix Rúnicas', {kind:'pair', gens:['wyrm','fenix'], mult:2, icon:'gem'});
+U('cauda','Cauda de Cometa','A Fúria Arcana dos cometas dura 40 segundos em vez de 25.', 2e6, s=>s.cometsCaught>=10, 'Pegue 10 cometas de mana', {kind:'cometlen', icon:'star'});
+U('cauda2','Coração de Cometa','A Fúria Arcana dos cometas vale ×10 em vez de ×7.', 5e10, s=>s.cometsCaught>=40, 'Pegue 40 cometas de mana', {kind:'cometpow', icon:'star'});
+U('rotina','Rotina do Arquimago','Toda a produção ×1,25.', 5e5, s=>(s.dailySets||0)>=3, 'Complete todas as tarefas do dia 3 vezes', {kind:'global', mult:1.25, icon:'star'});
+U('rotina2','Disciplina Arcana','Toda a produção ×1,5.', 5e10, s=>(s.dailySets||0)>=10, 'Complete todas as tarefas do dia 10 vezes', {kind:'global', mult:1.5, icon:'star'});
+U('fregues','Freguês Fiel','O Mercador Viajante aparece com mais frequência.', 5e7, s=>(s.merBought||0)>=5, 'Compre 5 ofertas do Mercador Viajante', {kind:'merchant', icon:'star'});
+U('ceugen','Céu Generoso','Na Chuva de Mana, toques valem ×8 em vez de ×5.', 3e6, s=>(s.rains||0)>=5, 'Veja 5 Chuvas de Mana', {kind:'rain', icon:'spark'});
+U('concilio','Concílio dos Familiares','Toda a produção ×1,5.', 1e11, s=>GENS.every(g=>s.gens[g.id]>0), 'Tenha pelo menos 1 de cada familiar', {kind:'global', mult:1.5, icon:'star'});
+U('concilio3','Concílio Eterno','Toda a produção ×3.', 1e24, s=>GENS.every(g=>s.gens[g.id]>=100), 'Tenha pelo menos 100 de cada familiar', {kind:'global', mult:3, icon:'star'});
+U('concilio2','Grande Concílio','Toda a produção ×2.', 5e16, s=>GENS.every(g=>s.gens[g.id]>=50), 'Tenha pelo menos 50 de cada familiar', {kind:'global', mult:2, icon:'star'});
 // por andar
 U('and3','Pedra Fundamental','Toda a produção ×1,25.',            3000,  s=>fi(s)>=2,  'Chegue ao Círculo 3', {kind:'global', mult:1.25, icon:'star'});
 U('and5','Bênção da Biblioteca','Toda a produção ×1,5.',          4e5,   s=>fi(s)>=4,  'Chegue ao Círculo 5', {kind:'global', mult:1.5, icon:'star'});
@@ -442,8 +519,8 @@ U('cometa1','Mapa Celeste','Cometas aparecem com mais frequência.', 4e4, s=>s.c
 U('sangue','Runa de Batalha','A torre causa o dobro de dano nas hordas.', 5e4, s=>s.bestWave>=5, 'Vença a horda 5', {kind:'dmg', mult:2, icon:'flame'});
 U('sangue2','Runa de Guerra','A torre causa o triplo de dano nas hordas.', 5e8, s=>s.bestWave>=15, 'Vença a horda 15', {kind:'dmg', mult:3, icon:'flame'});
 // níveis de cada familiar
-const TIERS = [ {n:10, mult:2, costX:12, label:'Treino'}, {n:25, mult:2, costX:150, label:'Maestria'}, {n:50, mult:3, costX:6000, label:'Lenda'}, {n:100, mult:4, costX:4e5, label:'Mito'} ];
-const LOOKS = { faisca:'Coroa de Fogo-Fátuo', vela:'Manto do Arquimago', coruja:'Elmo de Penas Rúnicas', golem:'Geodo Vivo', sala:'Chama Azul', fantasma:'Lanterna Espectral', wyrm:'Asas de Aurora', estrela:'Coroa Solar' };
+const TIERS = [ {n:10, mult:2, costX:12, label:'Treino'}, {n:25, mult:2, costX:150, label:'Maestria'}, {n:50, mult:3, costX:6000, label:'Lenda'}, {n:100, mult:4, costX:4e5, label:'Mito'}, {n:150, mult:5, costX:5e7, label:'Divindade'}, {n:200, mult:6, costX:8e9, label:'Eternidade'}, {n:300, mult:8, costX:6e16, label:'Ascensão'}, {n:400, mult:10, costX:4e23, label:'Primordial'}, {n:500, mult:12, costX:2.5e30, label:'Infinito'}, {n:600, mult:15, costX:1.6e37, label:'Absoluto'} ];
+const LOOKS = { faisca:'Coroa de Fogo-Fátuo', vela:'Manto do Arquimago', coruja:'Elmo de Penas Rúnicas', golem:'Geodo Vivo', sala:'Chama Azul', fantasma:'Lanterna Espectral', wyrm:'Asas de Aurora', estrela:'Coroa Solar', fenix:'Chama Renascida', grifo:'Armadura Celeste', ent:'Copa de Cerejeira', tita:'Runas Douradas', kraken:'Abismo Estelar', dragao:'Escamas de Ônix' };
 GENS.forEach(g => U(`look_${g.id}`, LOOKS[g.id], `${g.name} ganha uma nova aparência e produz ×1,5.`, g.base * 300, s => s.gens[g.id] >= 15, `Tenha 15 ${g.name}`, { kind:'look', gen:g.id, mult:1.5, icon:g.shape, color:'#f2b45a' }));
 GENS.forEach(g => TIERS.forEach((t, ti) => U(`${g.id}_${ti}`, `${g.name}: ${t.label}`, `${g.name} produz ×${t.mult}.`, g.base * t.costX, s => s.gens[g.id] >= t.n, `Tenha ${t.n} ${g.name}`, { kind:'gen', gen:g.id, mult:t.mult, icon:g.shape, color:g.color })));
 
@@ -453,6 +530,8 @@ const FOES = [
   { id:'lobo',     name:'Lobo das Sombras',    hp:1.6, speed:1.5,  color:'#9a8cff', size:11 },
   { id:'esqueleto',name:'Esqueleto da Névoa',  hp:2.6, speed:0.75, color:'#d9d2bf', size:11 },
   { id:'chefe',    name:'Cavaleiro Sem Rosto', hp:14,  speed:0.55, color:'#ff4f6d', size:18, boss:true },
+  { id:'morcego',  name:'Morcego Vampiro',     hp:0.8, speed:2.0,  color:'#c27aff', size:9, fly:true }, // da horda 9 em diante; voa, rápido e frágil
+  { id:'xama',     name:'Xamã da Névoa',       hp:1.8, speed:0.8,  color:'#5fe0a0', size:11, heal:true }, // da horda 14 em diante; cura os vizinhos
 ];
 const PACTS = [
   { id:'carne',    name:'Pacto da Carne',    txt:'Inimigos com +40% de vida · +35% de fragmentos', base:15, grow:1.6, max:20, shape:'ghost', color:'#b59cff' },
@@ -468,13 +547,18 @@ const RELICS = [
   { id:'ampulheta',name:'Ampulheta Rachada',    per:0.03,  stat:'rate', txt:v=>`+${pct(v)} de cadência de disparo`, shape:'candle', color:'#f2b45a' },
   { id:'moeda',    name:'Moeda do Barqueiro',   per:0.05,  stat:'loot', txt:v=>`+${pct(v)} de Fragmentos`,      shape:'star',  color:'#fff1a8' },
   { id:'olho',     name:'Olho de Corvo',        per:0.004, stat:'drop', txt:v=>`+${pct(v)} de chance de relíquia`, shape:'owl', color:'#b59cff' },
+  { id:'presa',    name:'Presa do Vampiro',     per:0.004, stat:'leech',txt:v=>`Cada inimigo derrotado recupera ${pct(Math.min(v,.05))} do escudo`, shape:'ghost', color:'#c27aff' },
   { id:'sino',     name:'Sino de Gelo',         per:0.02,  stat:'slow', txt:v=>`Inimigos ${pct(Math.min(v,.5))} mais lentos`, shape:'ghost', color:'#5fd0ff' },
+  { id:'grimorio', name:'Grimório Chamuscado',  per:0.03,  stat:'spell',txt:v=>`Feitiços recarregam ${pct(Math.min(v,.4))} mais rápido`, shape:'candle', color:'#ff8a5b' },
+  { id:'escama',   name:'Escama de Wyrm',       per:0.05,  stat:'wall', txt:v=>`+${pct(v)} de escudo mágico`, shape:'gem', color:'#5fd0ff' },
+  { id:'lasca',    name:'Lasca de Cometa',      per:0.06,  stat:'fury', txt:v=>`A Fúria Arcana dos cometas dura ${pct(Math.min(v,1))} a mais`, shape:'star', color:'#f2d35a' },
 ];
 const SPELLS = [
   { id:'fogo',  key:'1', name:'Bola de Fogo',   txt:'Explode onde você clicar e queima todos por perto', base:40,  grow:1.55, max:10, cd:12, shape:'flame', color:'#ff8a5b', aim:true },
   { id:'raio',  key:'2', name:'Raio Arcano',    txt:'Cai no inimigo mais forte com dano enorme',        base:90,  grow:1.6,  max:10, cd:18, shape:'spark', color:'#b59cff' },
   { id:'gelo',  key:'3', name:'Nevasca',        txt:'Congela todos: 65% mais lentos por 6 s e um pouco de dano', base:150, grow:1.65, max:10, cd:28, shape:'ghost', color:'#5fd0ff' },
   { id:'cura',  key:'4', name:'Selo Restaurador', txt:'Recupera 30% do escudo mágico',                   base:220, grow:1.7,  max:10, cd:40, shape:'gem', color:'#7fe3d4' },
+  { id:'cadeia', key:'5', name:'Corrente Trovejante', txt:'Um trovão salta de inimigo em inimigo, começando pelo mais perto do escudo (5 saltos, +1 a cada 2 níveis)', base:400, grow:1.75, max:10, cd:32, shape:'spark', color:'#f2d35a' },
 ];
 const RARITY = [ { name:'comum', pts:1, color:'#c9c3b0' }, { name:'rara', pts:2, color:'#5fd0ff' }, { name:'épica', pts:4, color:'#b59cff' }, { name:'lendária', pts:8, color:'#f2b45a' } ];
 const ARSENAL = [
@@ -496,7 +580,7 @@ function fresh(keep) {
     runes: k.runes || 0, awakenings: k.awakenings || 0, cometsCaught: k.cometsCaught || 0, buff: null,
     shards: k.shards || 0, wave: 1, bestWave: k.bestWave || 0, kills: k.kills || 0,
     relics: k.relics || {}, arsenal: k.arsenal || {}, pacts: k.pacts || {}, spells: k.spells || {},
-    lastSave: Date.now(), started: k.started || Date.now()
+    merBought: k.merBought || 0, rains: k.rains || 0, daily: k.daily || null, dailySets: k.dailySets || 0, ench: k.ench || {}, ach: k.ach || {}, lastSave: Date.now(), started: k.started || Date.now()
   };
 }
 let S = fresh();
@@ -504,8 +588,18 @@ function load() {
   let raw = null; try { raw = localStorage.getItem(SAVE_KEY); } catch (e) {}
   if (!raw) return false;
   try {
-    const d = JSON.parse(raw); const b = fresh();
-    S = Object.assign(b, d); S.gens = Object.assign(b.gens, d.gens || {});
+    const d = JSON.parse(raw); const b = fresh(), gens0 = b.gens;
+    S = Object.assign(b, d); S.gens = Object.assign(gens0, d.gens || {}); // familiares novos começam em 0 em saves antigos
+    GENS.forEach(g => { if (!Number.isFinite(S.gens[g.id])) S.gens[g.id] = 0; });
+    // conserto: na v20 saves antigos ficavam sem a Fênix e a mana virava "nada"; recupera uma estimativa pelo que já foi gasto
+    if (!Number.isFinite(S.lifeMana) || !Number.isFinite(S.mana) || !Number.isFinite(S.allTimeMana)) {
+      let spent = 0; GENS.forEach(g => { const n = S.gens[g.id]; if (n > 0) spent += g.base * (Math.pow(GROW, n) - 1) / (GROW - 1); });
+      UPGRADES.forEach(u => { if (S.upgrades && S.upgrades[u.id]) spent += u.cost; });
+      if (!Number.isFinite(S.mana)) S.mana = 0;
+      if (!Number.isFinite(S.lifeMana)) S.lifeMana = spent + S.mana;
+      if (!Number.isFinite(S.allTimeMana)) S.allTimeMana = S.lifeMana;
+      S.repaired = true;
+    }
     S.upgrades = d.upgrades || {}; S.relics = d.relics || {}; S.arsenal = d.arsenal || {}; S.pacts = d.pacts || {}; S.spells = d.spells || {};
     if (!d.v || d.v < 2) { // ajuste de ritmo da v2: ninguém perde andares já conquistados no protótipo
       S.v = 2;
@@ -523,23 +617,86 @@ const relicVal = stat => { let t = 0; for (const r of RELICS) if (r.stat === sta
 const armLvl = id => S.arsenal[id] || 0;
 const armVal = id => ARSENAL.find(a => a.id === id).per * armLvl(id);
 const floorMult = () => 1 + 0.1 * fi();
-const runeMult = () => 1 + 0.05 * S.runes;
+// Encantamentos: 1 ponto por Despertar; o nível n custa n pontos
+const ENCH = [
+  { id:'runico', name:'Runas Vivas',     txt:'Cada Runa Ancestral dá +1% a mais de produção', max:5, shape:'star',  color:'#f2c45a' },
+  { id:'semente',name:'Semente de Mana', txt:'Cada Despertar já começa com mana guardada',     max:5, shape:'gem',   color:'#7fe3d4' },
+  { id:'eco',    name:'Eco da Torre',    txt:'+10% da produção enquanto você está fora',      max:5, shape:'ghost', color:'#b9a3ff' },
+  { id:'astros', name:'Céu Generoso',    txt:'Cometas 8% mais frequentes e Chuva de Mana +4 s', max:5, shape:'spark', color:'#5fd0ff' },
+];
+const enchLvl = id => (S.ench && S.ench[id]) || 0;
+const enchSpent = () => ENCH.reduce((t, e) => { const l = enchLvl(e.id); return t + l * (l + 1) / 2; }, 0);
+const enchFree = () => Math.max(0, (S.awakenings || 0) - enchSpent());
+const runePct = () => 5 + enchLvl('runico');
+const runeMult = () => 1 + runePct() / 100 * S.runes;
+// Conquistas: cada uma dá +2% de produção para sempre
+const famTotal = () => Object.values(S.gens).reduce((a, b) => a + b, 0);
+const ACHS = [
+  ['toq1', 'Dedo Curioso', '100 toques numa torre', s => s.totalClicks >= 100],
+  ['toq2', 'Mão Incansável', '2.000 toques numa torre', s => s.totalClicks >= 2000],
+  ['toq3', 'Pulso de Ferro', '20.000 toques numa torre', s => s.totalClicks >= 20000],
+  ['fam1', 'Primeiro Chamado', '10 familiares', s => famTotal() >= 10],
+  ['fam2', 'Pequeno Bando', '100 familiares', s => famTotal() >= 100],
+  ['fam3', 'Legião Arcana', '500 familiares', s => famTotal() >= 500],
+  ['fam4', 'Exército Encantado', '1.500 familiares', s => famTotal() >= 1500],
+  ['fenix', 'Das Cinzas', 'Invoque uma Fênix', s => (s.gens.fenix || 0) > 0],
+  ['ent', 'Raízes Antigas', 'Invoque um Ent Ancião', s => (s.gens.ent || 0) > 0],
+  ['tita', 'Pedra Viva', 'Invoque um Titã de Runas', s => (s.gens.tita || 0) > 0],
+  ['kraken', 'Do Fundo do Poço', 'Invoque um Kraken do Poço', s => (s.gens.kraken || 0) > 0],
+  ['dragao', 'Asas Antigas', 'Invoque um Dragão Ancestral', s => (s.gens.dragao || 0) > 0],
+  ['man1', 'Milionário', '1 milhão de mana em todas as eras', s => s.allTimeMana >= 1e6],
+  ['man2', 'Trilionário', '1 trilhão de mana em todas as eras', s => s.allTimeMana >= 1e12],
+  ['man3', 'Mar de Mana', '1 quintilhão de mana em todas as eras', s => s.allTimeMana >= 1e18],
+  ['man4', 'Oceano Astral', '1 septilhão de mana em todas as eras', s => s.allTimeMana >= 1e24],
+  ['man5', 'Além das Estrelas', '1 nonilhão de mana em todas as eras', s => s.allTimeMana >= 1e30],
+  ['com1', 'Olhos no Céu', 'Pegue 10 cometas', s => s.cometsCaught >= 10],
+  ['com2', 'Caçador de Cometas', 'Pegue 75 cometas', s => s.cometsCaught >= 75],
+  ['com3', 'Mestre dos Astros', 'Pegue 300 cometas', s => s.cometsCaught >= 300],
+  ['kil1', 'Guardião', 'Derrote 100 inimigos', s => s.kills >= 100],
+  ['kil2', 'Sentinela', 'Derrote 2.000 inimigos', s => s.kills >= 2000],
+  ['kil3', 'Muralha Viva', 'Derrote 20.000 inimigos', s => s.kills >= 20000],
+  ['hor1', 'Noite Longa', 'Vença a horda 10', s => s.bestWave >= 10],
+  ['hor2', 'Lua de Sangue', 'Vença a horda 25', s => s.bestWave >= 25],
+  ['hor3', 'Fim das Trevas', 'Vença a horda 50', s => s.bestWave >= 50],
+  ['awk1', 'Despertado', 'Desperte a torre', s => s.awakenings >= 1],
+  ['awk2', 'Ciclo das Eras', 'Desperte 5 vezes', s => s.awakenings >= 5],
+  ['awk3', 'Eterno Retorno', 'Desperte 20 vezes', s => s.awakenings >= 20],
+  ['mer1', 'Bom Freguês', 'Compre 5 ofertas do mercador', s => (s.merBought || 0) >= 5],
+  ['mer2', 'Sócio do Mercador', 'Compre 30 ofertas do mercador', s => (s.merBought || 0) >= 30],
+  ['chu', 'Dança da Chuva', 'Veja 10 Chuvas de Mana', s => (s.rains || 0) >= 10],
+  ['dia1', 'Rotina Mágica', 'Complete as tarefas de um dia', s => (s.dailySets || 0) >= 1],
+  ['dia2', 'Semana de Estudos', 'Complete as tarefas de 7 dias', s => (s.dailySets || 0) >= 7],
+  ['rel1', 'Colecionador', '5 relíquias diferentes', s => Object.keys(s.relics).filter(k => s.relics[k] > 0).length >= 5],
+  ['rel2', 'Museu Arcano', 'Todas as relíquias', s => RELICS.every(r => (s.relics[r.id] || 0) > 0)],
+];
+const achN = () => { let n = 0; for (const k in S.ach) if (S.ach[k]) n++; return n; };
+const _ac = { S: null, n: -1, m: 1 };
+function achMult() { const n = S.ach ? Object.keys(S.ach).length : 0; if (_ac.S !== S || _ac.n !== n) { _ac.S = S; _ac.n = n; _ac.m = 1 + 0.02 * achN(); } return _ac.m; }
+const enchSeed = () => { const l = enchLvl('semente'); return l ? 5 * Math.pow(100, l) : 0; };
 const buffMult = () => (S.buff && S.buff.until > Date.now()) ? S.buff.mult : 1;
 const has = id => !!S.upgrades[id];
-function globalMult() { let m = 1; for (const u of UPGRADES) if (u.kind === 'global' && has(u.id)) m *= u.mult; return m; }
-function genMult(id) {
-  let m = 1;
-  for (const u of UPGRADES) if (has(u.id)) { if ((u.kind === 'gen' || u.kind === 'look') && u.gen === id) m *= u.mult; if (u.kind === 'pair' && u.gens.includes(id)) m *= u.mult; }
-  return m;
+// multiplicadores das melhorias guardados em cache: só recalcula quando muda o save (S) ou a quantidade de melhorias compradas
+const _mc = { S: null, n: -1, g: 1, gen: {} };
+function multCache() {
+  const n = Object.keys(S.upgrades).length; if (_mc.S === S && _mc.n === n) return _mc;
+  _mc.S = S; _mc.n = n; _mc.g = 1; _mc.gen = {}; GENS.forEach(g => _mc.gen[g.id] = 1);
+  for (const u of UPGRADES) if (has(u.id)) {
+    if (u.kind === 'global') _mc.g *= u.mult;
+    if ((u.kind === 'gen' || u.kind === 'look') && _mc.gen[u.gen] !== undefined) _mc.gen[u.gen] *= u.mult;
+    if (u.kind === 'pair') u.gens.forEach(id => { if (_mc.gen[id] !== undefined) _mc.gen[id] *= u.mult; });
+  }
+  return _mc;
 }
-const manaMult = () => floorMult() * runeMult() * buffMult() * globalMult() * (1 + relicVal('mana')) * (1 + armVal('altar'));
+function globalMult() { return multCache().g; }
+function genMult(id) { const v = multCache().gen[id]; return v === undefined ? 1 : v; }
+const manaMult = () => floorMult() * runeMult() * achMult() * buffMult() * globalMult() * (1 + relicVal('mana')) * (1 + armVal('altar'));
 function genRate(g) { return g.rate * genMult(g.id) * manaMult(); }
-function mps() { let t = 0; for (const g of GENS) t += S.gens[g.id] * genRate(g); return t; }
+function mps() { let t = 0; for (const g of GENS) t += (S.gens[g.id] || 0) * genRate(g); return t; }
 function mpc() {
   let c = 1, reso = 0, mult = 1;
   for (const u of UPGRADES) if (has(u.id)) { if (u.kind === 'click') mult *= u.mult; if (u.kind === 'reso') reso += u.add; }
   if (has('enxame')) c += S.gens.faisca;
-  return c * mult * runeMult() * buffMult() * (1 + relicVal('click')) + mps() * reso;
+  return c * mult * runeMult() * buffMult() * rainMult() * (1 + relicVal('click')) + mps() * reso;
 }
 function costOf(g, n) { const o = S.gens[g.id]; return g.base * Math.pow(GROW, o) * (Math.pow(GROW, n) - 1) / (GROW - 1); }
 function maxAfford(g) { const c0 = g.base * Math.pow(GROW, S.gens[g.id]); return Math.max(0, Math.floor(Math.log(S.mana * (GROW - 1) / c0 + 1) / Math.log(GROW))); }
@@ -561,7 +718,7 @@ const shardPer = n => Math.ceil(1 + n * 0.5);
 const hordesOpen = () => fi() >= HORDE_FLOOR || S.bestWave > 0;
 
 /* ================= NÚMEROS ================= */
-const SUF = ['', ' mil', ' mi', ' bi', ' tri', ' quatri', ' quinti', ' sexti', ' septi', ' octi', ' noni', ' deci'];
+const SUF = ['', ' mil', ' mi', ' bi', ' tri', ' quatri', ' quinti', ' sexti', ' septi', ' octi', ' noni', ' deci', ' undeci', ' duodeci', ' tredeci', ' quatuordeci'];
 function fmt(n) {
   if (!isFinite(n)) return '∞';
   if (n < 1000) return n < 10 && n % 1 ? n.toLocaleString('pt-BR', {maximumFractionDigits:1}) : Math.floor(n).toLocaleString('pt-BR');
@@ -573,7 +730,7 @@ function fmtTime(sec) { sec = Math.max(0, Math.floor(sec)); const h = Math.floor
 
 /* ================= UTILIDADES DE UI ================= */
 const $ = id => document.getElementById(id);
-function gain(x) { S.mana += x; S.lifeMana += x; S.allTimeMana += x; }
+function gain(x) { if (!Number.isFinite(x)) return; S.mana += x; S.lifeMana += x; S.allTimeMana += x; }
 function floatText(txt, x, y, color) {
   const el = document.createElement('div'); el.className = 'floater'; el.textContent = txt;
   el.style.left = x + 'px'; el.style.top = y + 'px'; if (color) el.style.color = color;
@@ -610,7 +767,7 @@ function buyGen(g) {
   const n = buyQty === 'max' ? maxAfford(g) : buyQty; if (n <= 0) return;
   const c = costOf(g, n); if (c > S.mana + 1e-9) return;
   const first = S.gens[g.id] === 0;
-  S.mana -= c; S.gens[g.id] += n; renderShop(true); SND.play('invocacao', first); if (THREEOK) summon(g, first);
+  S.mana -= c; S.gens[g.id] += n; dailyAdd('buy', n); renderShop(true); SND.play('invocacao', first); if (THREEOK) summon(g, first);
 }
 document.querySelectorAll('.qty button').forEach(b => b.addEventListener('click', () => {
   buyQty = b.dataset.q === 'max' ? 'max' : +b.dataset.q;
@@ -627,6 +784,8 @@ function upgVisibleLocked(u) {
   if (u.kind === 'gen') { const gi = GENS.findIndex(g => g.id === u.gen); return unlockedGen(gi) && S.gens[u.gen] >= u.n_prev; }
   if (u.kind === 'pair') return u.gens.every(id => unlockedGen(GENS.findIndex(g => g.id === id)));
   if (u.kind === 'dmg') return hordesOpen();
+  if (u.kind === 'chain') return spellLvl('cadeia') > 0;
+  if (u.kind === 'spellup') return spellLvl(u.spell) > 0;
   if (u.kind === 'look') return S.gens[u.gen] >= 5;
   return true;
 }
@@ -672,7 +831,7 @@ function renderShop(force) {
   }
   let any = false;
   list.querySelectorAll('.item').forEach(b => { const u = UPGRADES.find(x => x.id === b.dataset.id); const ok = S.mana >= u.cost; b.disabled = !ok; b.classList.toggle('cant', !ok); any = any || ok; });
-  $('upgDot').hidden = !any;
+  $('upgDot').dataset.u = any ? '1' : ''; $('upgDot').hidden = !any && !dailyReady;
   renderArsenal();
 }
 
@@ -719,6 +878,33 @@ function renderArsenal() {
     el.querySelector('.minus').disabled = !open || pactsLocked() || lv <= 0;
   });
 }
+const enchEls = {};
+ENCH.forEach(e => { const el = makeArm(e, false); el.querySelector('.buy').addEventListener('click', () => buyEnch(e)); $('enchList').appendChild(el); enchEls[e.id] = el; });
+function buyEnch(e) {
+  const lv = enchLvl(e.id), c = lv + 1; if (lv >= e.max || enchFree() < c) return;
+  if (!S.ench) S.ench = {}; S.ench[e.id] = c; renderEnch(); SND.play('compra');
+  toast(`${e.name} subiu para o nível ${c}.`);
+}
+function renderEnch() {
+  const f = enchFree(); $('enchPts').textContent = S.awakenings ? `Pontos livres: ${f} (ganhe 1 a cada Despertar)` : 'Desperte a torre pela primeira vez para ganhar pontos de Encantamento.';
+  ENCH.forEach(e => { const lv = enchLvl(e.id), c = lv + 1; paintArm(enchEls[e.id], lv, e.max, `✦ ${c}`, f >= c); });
+  enchEls.semente.querySelector('.ds').textContent = `Cada Despertar começa com ${fmt(enchSeed() || 0)} de mana` + (enchLvl('semente') < 5 ? ` (próximo nível: ${fmt(5 * Math.pow(100, enchLvl('semente') + 1))})` : '');
+}
+const achEls = {};
+ACHS.forEach(([id, nm, tx]) => { const d = document.createElement('div'); d.className = 'ach'; d.innerHTML = `<b></b>`; d.querySelector('b').textContent = nm; d.append(tx); $('achList').appendChild(d); achEls[id] = d; });
+let achBoot = true;
+function checkAchs() {
+  if (!S.ach) S.ach = {}; const got = [];
+  for (const [id, nm, , ok] of ACHS) if (!S.ach[id]) { let r = false; try { r = ok(S); } catch (e) {} if (r) { S.ach[id] = 1; got.push(nm); } }
+  if (got.length || achBoot) renderAchs();
+  if (got.length && !achBoot) { toast(got.length === 1 ? `Conquista: ${got[0]}! (+2% de produção)` : `${got.length} conquistas novas! (+${got.length * 2}% de produção)`, 4500); SND.play('reliquia'); }
+  else if (got.length > 1 && achBoot) setTimeout(() => toast(`Você já tinha ${got.length} conquistas: +${got.length * 2}% de produção. Veja na aba Relíquias.`, 6000), 7000);
+  achBoot = false;
+}
+function renderAchs() {
+  const n = achN(); $('achHead').firstChild.textContent = `Conquistas ${n}/${ACHS.length} (+${n * 2}% de produção)`;
+  ACHS.forEach(([id]) => achEls[id].classList.toggle('on', !!S.ach[id]));
+}
 const relEls = {};
 RELICS.forEach(r => { const b = makeItem(r.shape, r.color, true); b.classList.add('static'); b.tabIndex = -1; $('relList').appendChild(b); relEls[r.id] = b; });
 function renderRelics() {
@@ -745,7 +931,7 @@ function grantRelic(boss) {
 const pactMul = { hp: () => 1 + 0.4 * pactLvl('carne'), dmg: () => 1 + 0.35 * pactLvl('furia'), loot: () => (1 + 0.35 * pactLvl('carne')) * (1 + 0.3 * pactLvl('furia')) };
 const hordeLvl = () => S.wave + 2 * fi(); // a horda cresce com a horda atual e com o andar da torre
 const dropChance = () => 0.03 + relicVal('drop') + 0.005 * pactLvl('multidao');
-const wallMax = () => (120 + 60 * fi()) * (1 + armVal('muralha'));
+const wallMax = () => (120 + 60 * fi()) * (1 + armVal('muralha')) * (1 + relicVal('wall'));
 const foeAtk = (f) => 2 * Math.pow(1.22, hordeLvl() - 1) * (f.atk || 1) * pactMul.dmg();
 const DAY_LEN = 90, QUIET_NIGHT = 25;
 const CYC = { phase: 'day', left: 60, night: 0 };
@@ -872,8 +1058,11 @@ function initScene() {
   // árvores e pedras
   buildForest();
   buildEntrance();
-  const rockG = new THREE.DodecahedronGeometry(0.6, 0), rockM = std('#4a4f63');
-  for (let i = 0; i < 30; i++) { const a = Math.random() * 6.28, r = SR + 2 + Math.random() * (FOREST_R - SR - 6); const k = mesh(rockG, rockM, Math.cos(a) * r, 0.2, Math.sin(a) * r); k.scale.set(0.5 + Math.random(), 0.4 + Math.random() * 0.6, 0.5 + Math.random()); k.rotation.y = Math.random() * 6; outline(k); scene.add(k); }
+  // pedras: uma InstancedMesh só (antes eram 30 peças, ~60 draw calls com contorno)
+  { const rockG = new THREE.DodecahedronGeometry(0.6, 0), rockM = std('#4a4f63'), rocks = new THREE.InstancedMesh(rockG, rockM, 30), d = new THREE.Object3D();
+    for (let i = 0; i < 30; i++) { const a = Math.random() * 6.28, r = SR + 2 + Math.random() * (FOREST_R - SR - 6); d.position.set(Math.cos(a) * r, 0.2, Math.sin(a) * r); d.scale.set(0.5 + Math.random(), 0.4 + Math.random() * 0.6, 0.5 + Math.random()); d.rotation.set(0, Math.random() * 6, 0); d.updateMatrix(); rocks.setMatrixAt(i, d.matrix); }
+    rocks.instanceMatrix.needsUpdate = true; outline(rocks); scene.add(rocks); }
+  buildMeadow();
   // montanhas grandes fechando o horizonte
   // uma peça só por montanha: a neve vai pintada nas faces de cima, sem tampa separada
   const mtMat = toonMat({ color: '#ffffff', vertexColors: true }); mtMat.userData.keep = true;
@@ -890,6 +1079,33 @@ function initScene() {
   for (let i = 0; i < 900; i++) { const th = Math.random() * 6.28, ph = Math.random() * 1.3; const r = 520; pts.push(Math.cos(th) * Math.sin(ph) * r, Math.cos(ph) * r * 0.9 + 10, Math.sin(th) * Math.sin(ph) * r); }
   sg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
   stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: '#e9e1cc', size: 2.2, transparent: true, opacity: 1, fog: false })); scene.add(stars);
+  { // aurora: uma faixa em anel entre a floresta e as montanhas (o céu quase não aparece), ondulando no shader; cores em faixas (estilo desenho); só de noite
+    const ag = new THREE.CylinderGeometry(90, 90, 1, 160, 1, true);
+    AURORA.mat = new THREE.ShaderMaterial({
+      uniforms: { uT: { value: 0 }, uOp: { value: 0 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false,
+      vertexShader: `uniform float uT; varying float vA; varying float vH;
+        void main() { vec3 p = position; float a = atan(p.z, p.x); vA = a; vH = p.y + 0.5;
+          float r = 1.0 + 0.03 * sin(a * 9.0 + uT * 0.35) + 0.015 * sin(a * 23.0 - uT * 0.6);
+          p.xz *= r; p.y = 6.0 + vH * (30.0 + 8.0 * sin(a * 5.0 + uT * 0.2)) + 4.0 * sin(a * 4.0 - uT * 0.25);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`,
+      fragmentShader: `uniform float uT; uniform float uOp; varying float vA; varying float vH;
+        void main() { float m = 0.5 + 0.5 * sin(vA * 3.0 + uT * 0.12) * sin(vA * 7.0 - uT * 0.18 + 1.3);
+          m = smoothstep(0.3, 0.65, m); float cur = 0.75 + 0.25 * sin(vA * 140.0 + uT * 0.9);
+          float h = vH; float band = h < 0.33 ? 1.0 : (h < 0.66 ? 0.7 : 0.4);
+          vec3 c = h < 0.33 ? vec3(0.35, 1.0, 0.65) : (h < 0.66 ? vec3(0.3, 0.85, 0.95) : vec3(0.75, 0.45, 1.0));
+          float fade = smoothstep(0.0, 0.08, h) * (1.0 - smoothstep(0.75, 1.0, h));
+          float a = m * cur * band * fade * uOp * 0.95; if (a < 0.01) discard; gl_FragColor = vec4(c * a, a); }`
+    });
+    AURORA.mesh = new THREE.Mesh(ag, AURORA.mat); AURORA.mesh.frustumCulled = false; AURORA.mesh.visible = false; AURORA.mesh.renderOrder = -1; scene.add(AURORA.mesh);
+  }
+  { // estrela cadente: um único sprite esticado, reaproveitado
+    const c = document.createElement('canvas'); c.width = 256; c.height = 32; const g = c.getContext('2d');
+    const gr = g.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, 'rgba(180,200,255,0)'); gr.addColorStop(0.85, 'rgba(230,235,255,.8)'); gr.addColorStop(1, 'rgba(255,252,235,1)');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(0, 16); g.lineTo(240, 11); g.arc(240, 16, 5, -Math.PI / 2, Math.PI / 2); g.lineTo(0, 16); g.fill();
+    const rg = g.createRadialGradient(242, 16, 0, 242, 16, 16); rg.addColorStop(0, 'rgba(255,255,240,1)'); rg.addColorStop(1, 'rgba(255,255,240,0)'); g.fillStyle = rg; g.fillRect(224, 0, 32, 32);
+    const tx = new THREE.CanvasTexture(c); tx.userData.keep = true;
+    SHOOT.spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); SHOOT.spr.visible = false; scene.add(SHOOT.spr);
+  }
   moonSpr = glowSprite('rgba(240,236,220,1)', 'rgba(200,210,255,.35)', 70); moonSpr.material.fog = false; scene.add(moonSpr);
   sunSpr = glowSprite('rgba(255,250,220,1)', 'rgba(255,200,120,.45)', 100); sunSpr.material.fog = false; scene.add(sunSpr);
   // cristal
@@ -939,7 +1155,7 @@ function buildEntrance() {
   scene.add(mergeByMat(g));
 }
 // junta as peças paradas que usam o mesmo material numa malha só (menos draw calls)
-function mergeByMat(g) {
+function mergeByMat(g, noOutline) {
   g.updateMatrixWorld(true); const by = new Map();
   g.children.forEach(m => { if (!by.has(m.material)) by.set(m.material, []); by.get(m.material).push(m); });
   const out = new THREE.Group();
@@ -951,7 +1167,7 @@ function mergeByMat(g) {
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3));
     list.forEach(m => m.geometry.dispose()); out.add(new THREE.Mesh(geo, mat));
   }
-  return outline(out);
+  return noOutline ? out : outline(out);
 }
 function disposeTree(o) {
   o.traverse(n => {
@@ -997,9 +1213,16 @@ const HOMES = {
   fantasma: { kind: 0, name: 'Biblioteca' },
   wyrm:     { kind: 3, name: 'Santuário de Cristal' },
   estrela:  { kind: 2, name: 'Observatório' },
+  fenix:    { kind: 5, name: 'Ninho de Brasas' },
+  grifo:    { kind: 8, name: 'Rochedo do Grifo' },
+  ent:      { kind: 9, name: 'Bosque Ancestral' },
+  tita:     { kind: 10, name: 'Círculo de Menires' },
+  kraken:   { kind: 11, name: 'Poço do Kraken' },
+  dragao:   { kind: 12, name: 'Covil do Dragão' },
 };
 const HOME_R = 16, HS = 1.5; // HS: escala das casas (na medida do mago)
-Object.keys(HOMES).forEach((id, i, all) => { const a = 0.35 + i / all.length * Math.PI * 2; HOMES[id].a = a; HOMES[id].x = Math.sin(a) * HOME_R; HOMES[id].z = Math.cos(a) * HOME_R; });
+// as casas ficam em volta da torre, deixando livre a frente da entrada (+z)
+Object.keys(HOMES).forEach((id, i, all) => { const a = 0.5 + i / (all.length - 1) * (Math.PI * 2 - 1.0); HOMES[id].a = a; HOMES[id].x = Math.sin(a) * HOME_R; HOMES[id].z = Math.cos(a) * HOME_R; });
 let houseG = null, houseKey = '';
 function layoutHouses(announce) {
   const key = Object.keys(HOMES).filter(id => S.gens[id] > 0).join(','); if (key === houseKey) return;
@@ -1049,6 +1272,7 @@ function houseMats() {
 function buildHouse(id) {
   const M = houseMats(), g = new THREE.Group(), H = HOMES[id], kind = H.kind;
   g.position.set(H.x, 0, H.z); g.rotation.y = H.a + Math.PI; // porta virada para a torre
+  g.userData.id = id;
   const win = (x, y, z, w = 0.55, h = 0.9) => { const m = new THREE.Mesh(new THREE.ShapeGeometry(archShape(w, h)), MAT.win); m.position.set(x, y, z); return m; };
   if (kind === 0) { // biblioteca: casa comprida com telhado de duas águas
     g.add(mesh(new THREE.BoxGeometry(4.6, 2.8, 3.2), M.wall, 0, 1.4, 0));
@@ -1082,10 +1306,64 @@ function buildHouse(id) {
     const rock = mesh(new THREE.DodecahedronGeometry(2.6, 0), std('#5a5f75'), 0, 1.3, -0.4); rock.scale.set(1.2, 0.9, 1); g.add(rock);
     g.add(mesh(new THREE.BoxGeometry(1.6, 1.8, 0.4), M.wood, 0, 0.9, 1.75), mesh(new THREE.BoxGeometry(1.1, 1.4, 0.2), std('#120f1c'), 0, 0.7, 1.9));
     g.add(mesh(new THREE.BoxGeometry(0.12, 0.08, 3), M.wood, -0.4, 0.04, 3.2), mesh(new THREE.BoxGeometry(0.12, 0.08, 3), M.wood, 0.4, 0.04, 3.2));
+  } else if (kind === 5) { // ninho de brasas: pilar de pedra com ninho aceso no topo
+    g.add(mesh(new THREE.CylinderGeometry(0.9, 1.3, 3.6, 8), M.wall2, 0, 1.8, 0));
+    g.add(mesh(new THREE.CylinderGeometry(1.5, 1.0, 0.6, 10), M.wood, 0, 3.9, 0));
+    const em = mesh(new THREE.SphereGeometry(1.1, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), M.ember, 0, 4.1, 0); em.scale.y = 0.35; g.add(em);
+    for (let k = 0; k < 3; k++) { const b = k / 3 * Math.PI * 2 + 0.5; const r = mesh(new THREE.DodecahedronGeometry(0.55, 0), M.wall, Math.sin(b) * 1.3, 0.3, Math.cos(b) * 1.3); r.scale.y = 0.6; g.add(r); }
+    g.add(win(0, 1.4, 1.02, 0.4, 0.7));
+  } else if (kind === 8) { // rochedo do grifo: pilha de rochas altas com ninho de galhos e bandeira
+    const rk = std('#6b6f86');
+    const a1 = mesh(new THREE.DodecahedronGeometry(1.8, 0), rk, 0, 1.2, 0); a1.scale.set(1.2, 0.8, 1.1); g.add(a1);
+    const a2 = mesh(new THREE.DodecahedronGeometry(1.3, 0), M.wall2, 0.2, 3.0, -0.1); a2.scale.set(1, 1.1, 0.9); g.add(a2);
+    const a3 = mesh(new THREE.DodecahedronGeometry(0.9, 0), rk, -0.1, 4.5, 0.1); g.add(a3);
+    { const ns = mesh(new THREE.TorusGeometry(0.85, 0.28, 5, 10), M.wood, -0.1, 5.3, 0.1); ns.rotation.x = Math.PI / 2; g.add(ns); } // ninho
+    g.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.2, 5), M.wood, 0.9, 5.4, -0.3));
+    { const fl = mesh(new THREE.BoxGeometry(0.8, 0.5, 0.04), std('#e2b46a'), 1.3, 6.2, -0.3); g.add(fl); }
+  } else if (kind === 9) { // bosque ancestral: árvore-casa enorme com porta no tronco, copa redonda e cogumelos
+    const bark = std('#6a4a32'), leaf = std('#357a40'), leaf2 = std('#43904c');
+    g.add(mesh(new THREE.CylinderGeometry(1.1, 1.6, 4.2, 9), bark, 0, 2.1, 0));
+    for (let k = 0; k < 4; k++) { const b = k / 4 * Math.PI * 2 + 0.4; const r = mesh(new THREE.CylinderGeometry(0.18, 0.4, 1.6, 5), bark, Math.sin(b) * 1.5, 0.35, Math.cos(b) * 1.5); r.rotation.set(Math.cos(b) * 0.9, 0, -Math.sin(b) * 0.9); g.add(r); } // raízes
+    g.add(mesh(new THREE.IcosahedronGeometry(2.6, 0), leaf, 0, 5.6, 0));
+    g.add(mesh(new THREE.IcosahedronGeometry(1.7, 0), leaf2, 1.6, 5.0, 0.6));
+    g.add(mesh(new THREE.IcosahedronGeometry(1.6, 0), leaf2, -1.5, 5.2, -0.5));
+    g.add(mesh(new THREE.IcosahedronGeometry(1.4, 0), leaf, 0.2, 7.2, -0.2));
+    g.add(win(0, 0.05, 1.45, 0.9, 1.4));
+    const cap = std('#e0523f'), stem = std('#f1e6cf');
+    for (const [x, z, sc] of [[1.9, 1.2, 1], [2.3, 0.2, 0.7], [-1.8, 1.4, 0.8]]) { g.add(mesh(new THREE.CylinderGeometry(0.12 * sc, 0.15 * sc, 0.5 * sc, 6), stem, x, 0.25 * sc, z)); const c = mesh(new THREE.SphereGeometry(0.38 * sc, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), cap, x, 0.48 * sc, z); g.add(c); }
+  } else if (kind === 10) { // círculo de menires: pedras em pé com runas acesas e um altar no meio
+    const rk = std('#7d8098'), rk2 = std('#666a85');
+    for (let k = 0; k < 7; k++) { const b = k / 7 * Math.PI * 2; const h = 2.4 + (k % 3) * 0.6;
+      const st = mesh(new THREE.BoxGeometry(0.8, h, 0.55), k % 2 ? rk : rk2, Math.sin(b) * 2.6, h / 2, Math.cos(b) * 2.6); st.rotation.y = b; st.rotation.z = (k % 2 ? 1 : -1) * 0.05; g.add(st);
+      const ru = mesh(new THREE.BoxGeometry(0.22, 0.5, 0.05), M.rune, Math.sin(b) * 2.32, h * 0.6, Math.cos(b) * 2.32); ru.rotation.y = b; g.add(ru); }
+    const lin = mesh(new THREE.BoxGeometry(2.4, 0.45, 0.7), rk, 0, 3.3, -2.5); g.add(lin); // dólmen ao fundo
+    g.add(mesh(new THREE.CylinderGeometry(0.9, 1.1, 0.7, 8), rk2, 0, 0.35, 0));
+    g.add(mesh(new THREE.OctahedronGeometry(0.4, 0), M.rune, 0, 1.2, 0));
+  } else if (kind === 11) { // poço do kraken: lago redondo com borda de pedras e tentáculos saindo da água
+    const water = std('#2f7fc0', { emissive: '#0c2c4a', emissiveIntensity: 0.3 }), rk = std('#6b6f86'), tent = std('#e0609a');
+    const wt = mesh(new THREE.CylinderGeometry(2.6, 2.6, 0.2, 20), water, 0, 0.12, 0); g.add(wt);
+    for (let k = 0; k < 12; k++) { const b = k / 12 * Math.PI * 2; const r = mesh(new THREE.DodecahedronGeometry(0.5, 0), rk, Math.sin(b) * 2.85, 0.25, Math.cos(b) * 2.85); r.scale.y = 0.6; g.add(r); }
+    for (const [x, z, h, rz] of [[-1, -0.6, 1.8, 0.35], [0.9, -0.2, 1.4, -0.4], [0.1, 0.9, 1.1, 0.2]]) { const t = mesh(new THREE.ConeGeometry(0.22, h, 7), tent, x, h / 2, z); t.rotation.z = rz; g.add(t); }
+    g.add(mesh(new THREE.OctahedronGeometry(0.35, 0), M.rune, 0, 0.6, 0));
+  } else if (kind === 12) { // covil do dragão: morro de pedra com caverna escura, montes de ouro e um poleiro no alto
+    const rk = std('#6e5a5a'), rk2 = std('#5a4848'), gold = std('#f2c45a', { emissive: '#6a4a08', emissiveIntensity: 0.35 }), dark = std('#1a1222');
+    g.add(mesh(new THREE.DodecahedronGeometry(2.6, 0), rk, 0, 1.4, -0.4));
+    g.add(mesh(new THREE.DodecahedronGeometry(1.6, 0), rk2, 1.7, 0.9, 0.3));
+    g.add(mesh(new THREE.DodecahedronGeometry(1.4, 0), rk2, -1.8, 0.8, 0.2));
+    { const cv = mesh(new THREE.CircleGeometry(0.95, 10, 0, Math.PI), dark, 0, 0.05, 1.95); cv.scale.set(1, 1.3, 1); g.add(cv); } // boca da caverna
+    for (const [x, z, sc] of [[0.9, 2.2, 0.55], [-0.8, 2.3, 0.45], [0.2, 2.6, 0.35]]) { const c = mesh(new THREE.ConeGeometry(0.6 * sc * 1.6, 0.7 * sc * 1.6, 7), gold, x, 0.28 * sc * 1.6, z); g.add(c); } // montes de ouro
+    g.add(mesh(new THREE.CylinderGeometry(0.35, 0.6, 1.2, 6), rk, 0.3, 4.3, -0.6)); // poleiro
+    g.add(mesh(new THREE.OctahedronGeometry(0.35, 0), M.rune, 0.3, 5.2, -0.6));
   } else { // celeiro de mana: largo, telhado verde
     g.add(mesh(new THREE.BoxGeometry(5, 2.4, 3.6), M.wood, 0, 1.2, 0));
     const rf = mesh(new THREE.CylinderGeometry(0.01, 3.1, 1.6, 4, 1), M.roof2, 0, 3.2, 0); rf.rotation.y = Math.PI / 4; rf.scale.set(1.15, 1, 0.85); g.add(rf);
     g.add(win(0, 0.05, 1.82, 1.6, 1.8));
+  }
+  { // junta as peças de cada casa por material (menos desenhos por quadro). A posição da casa sai antes e volta depois,
+    // senão as peças juntadas levariam a posição duas vezes.
+    const pos = g.position.clone(), rot = g.rotation.y; g.position.set(0, 0, 0); g.rotation.y = 0;
+    const kids = [...g.children], mm = mergeByMat(g, true); kids.forEach(k => g.remove(k)); while (mm.children.length) g.add(mm.children[0]);
+    g.position.copy(pos); g.rotation.y = rot;
   }
   g.scale.setScalar(HS);
   return g;
@@ -1132,6 +1410,70 @@ function updateMage(dt, t) {
     _mv.copy(crystal.position).sub(beam.position); const L = _mv.length();
     beam.quaternion.setFromUnitVectors(_mu, _mv.normalize()); beam.scale.set(1 + k, L, 1 + k);
   }
+}
+
+/* ---------- Gramado: tufos de grama e flores (2 draw calls, sem contorno para não poluir) ---------- */
+const FLIES = { pts: null, seed: [] };
+function buildMeadow() {
+  const free = (x, z) => { // fora da torre, do caminho da entrada, das casas e da muralha
+    const r = Math.hypot(x, z); if (r < R0 + 2.6 || (r > SR - 1.2 && r < SR + 1.5) || r > FOREST_R - 2) return false;
+    if (z > 0 && Math.abs(x) < 2.6 && r < SR + 2) return false;
+    for (const id in HOMES) { const h = HOMES[id]; if (Math.hypot(x - h.x, z - h.z) < 5.2) return false; }
+    return true;
+  };
+  const pick = (n, inner) => { const out = []; let guard = 0; while (out.length < n && guard++ < n * 20) { const a = Math.random() * 6.28, r = inner ? R0 + 2.6 + Math.random() * (SR - R0 - 3.8) : SR + 1.5 + Math.random() * (FOREST_R - SR - 3.5); const x = Math.sin(a) * r, z = Math.cos(a) * r; if (free(x, z)) out.push([x, z]); } return out; };
+  const d = new THREE.Object3D(), col = new THREE.Color();
+  // tufos: 3 folhinhas por tufo
+  const spots = pick(90, true).concat(pick(140, false)), NB = spots.length * 3;
+  const blade = new THREE.ConeGeometry(0.13, 0.75, 4).translate(0, 0.375, 0), grass = new THREE.InstancedMesh(blade, std('#4f8a4a'), NB);
+  spots.forEach(([x, z], i) => { for (let k = 0; k < 3; k++) {
+    const a = k / 3 * 6.28 + Math.random(); d.position.set(x + Math.cos(a) * 0.14, 0.1, z + Math.sin(a) * 0.14); d.rotation.set(Math.sin(a) * 0.35, Math.random() * 6, Math.cos(a) * 0.35); d.scale.setScalar(0.7 + Math.random() * 0.6); d.updateMatrix(); grass.setMatrixAt(i * 3 + k, d.matrix);
+    grass.setColorAt(i * 3 + k, col.set(['#447f45', '#4f8c4b', '#386c3d'][(i + k) % 3])); } });
+  grass.instanceMatrix.needsUpdate = true; grass.instanceColor.needsUpdate = true; scene.add(grass);
+  // flores em grupinhos, cores de desenho animado
+  const FL = ['#fff4d6', '#ffd447', '#ff4f97', '#8f5cff', '#ff6a3d'], fspots = pick(26, true).concat(pick(44, false)), per = 4;
+  const fg = new THREE.IcosahedronGeometry(0.17, 0), fm = std('#ffffff', { emissive: '#3a3020', emissiveIntensity: 0.4 }), flowers = new THREE.InstancedMesh(fg, fm, fspots.length * per);
+  fspots.forEach(([x, z], i) => { const c = FL[i % FL.length]; for (let k = 0; k < per; k++) {
+    d.position.set(x + (Math.random() - 0.5) * 1.1, 0.28 + Math.random() * 0.12, z + (Math.random() - 0.5) * 1.1); d.rotation.set(0, Math.random() * 6, 0); d.scale.set(1, 0.6, 1).multiplyScalar(0.8 + Math.random() * 0.5); d.updateMatrix();
+    flowers.setMatrixAt(i * per + k, d.matrix); flowers.setColorAt(i * per + k, col.set(c)); } });
+  flowers.instanceMatrix.needsUpdate = true; flowers.instanceColor.needsUpdate = true; scene.add(flowers);
+  // vaga-lumes da noite: um único Points, só aparece no escuro
+  const fl = pick(70, true).concat(pick(90, false)), fp = new Float32Array(fl.length * 3);
+  FLIES.seed = fl.map(([x, z]) => ({ x, z, y: 0.6 + Math.random() * 2.2, ph: Math.random() * 6.28, sp: 0.5 + Math.random() * 0.8 }));
+  const fgeo = new THREE.BufferGeometry(); fgeo.setAttribute('position', new THREE.BufferAttribute(fp, 3));
+  FLIES.pts = new THREE.Points(fgeo, new THREE.PointsMaterial({ map: spriteTex('rgba(240,255,170,1)', 'rgba(190,255,110,.55)'), color: '#ffffff', size: 1.3, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+  FLIES.pts.frustumCulled = false; FLIES.pts.visible = false; scene.add(FLIES.pts);
+}
+const AURORA = { mesh: null, mat: null };
+function updateAurora(t, n, war) {
+  const M = AURORA.mesh; if (!M) return; const op = war ? 0 : Math.max(0, (n - 0.55) / 0.45);
+  M.visible = op > 0.01; if (!M.visible) return; AURORA.mat.uniforms.uOp.value = op; AURORA.mat.uniforms.uT.value = t;
+}
+const SHOOT = { spr: null, t: 0, life: 0, next: 3, a: null, b: null, n: 0 };
+const _sv1 = THREEOK ? new THREE.Vector3() : null, _sv2 = THREEOK ? new THREE.Vector3() : null;
+function startShoot() { // nasce na parte de cima da tela, a 100 de distância (na frente das montanhas, acima das árvores)
+  const at = (x, y) => { const v = new THREE.Vector3(x, y, 0.5).unproject(camera).sub(camera.position).normalize(); return camera.position.clone().addScaledVector(v, 100); };
+  const x0 = -0.6 + Math.random() * 0.8, y0 = 0.78 + Math.random() * 0.17, side = Math.random() < 0.5 ? -1 : 1;
+  SHOOT.a = at(x0, y0); SHOOT.b = at(x0 + side * (0.5 + Math.random() * 0.3), y0 - 0.22 - Math.random() * 0.12);
+  SHOOT.t = 0; SHOOT.life = 0.8 + Math.random() * 0.4; SHOOT.n++;
+}
+function updateShoot(dt, n, war) {
+  const P = SHOOT.spr; if (!P) return;
+  if (n < 0.6 || war) { P.visible = false; SHOOT.a = null; return; }
+  if (!SHOOT.a) { SHOOT.next -= dt; if (SHOOT.next > 0) { P.visible = false; return; } startShoot(); }
+  SHOOT.t += dt; const k = SHOOT.t / SHOOT.life;
+  if (k >= 1) { P.visible = false; SHOOT.a = null; SHOOT.next = 4 + Math.random() * 9; return; }
+  const head = _sv1.copy(SHOOT.a).lerp(SHOOT.b, k), tail = _sv2.copy(SHOOT.a).lerp(SHOOT.b, Math.max(0, k - 0.45));
+  const len = head.distanceTo(tail); P.position.copy(head).add(tail).multiplyScalar(0.5); P.scale.set(Math.max(len, 1), 1.6, 1);
+  const h = head.clone().project(camera), tl = tail.clone().project(camera);
+  P.material.rotation = Math.atan2((h.y - tl.y) * H, (h.x - tl.x) * W); P.material.opacity = Math.sin(k * Math.PI) * Math.min(1, (n - 0.6) * 3); P.visible = true;
+}
+function updateFlies(t, n, war) {
+  const P = FLIES.pts; if (!P) return; const on = n > 0.08 && !war; P.visible = on; if (!on) return;
+  P.material.opacity = Math.min(1, (n - 0.08) * 1.6);
+  const a = P.geometry.attributes.position, arr = a.array;
+  FLIES.seed.forEach((f, i) => { const w = t * f.sp + f.ph; arr[i * 3] = f.x + Math.sin(w) * 0.9; arr[i * 3 + 1] = f.y + Math.sin(w * 1.7) * 0.35; arr[i * 3 + 2] = f.z + Math.cos(w * 0.8) * 0.9; });
+  a.needsUpdate = true;
 }
 
 /* ---------- Floresta e escudo ---------- */
@@ -1425,6 +1767,131 @@ const MODELS = {
   },
 };
 
+MODELS.fenix = function (fancy) {
+  const g = new THREE.Group();
+  const c1 = fancy ? '#3a7fd6' : '#e2402a', c2 = fancy ? '#9fe6ff' : '#ffb347', em = fancy ? '#2a6fd0' : '#ff4a1a';
+  const bodyM = std(c1, { emissive: em, emissiveIntensity: 0.35 }), featM = glow(c2, 0.7);
+  const st = new THREE.Group(), eyeM = std('#1a1030'); // partes paradas: juntadas por material (menos draw calls)
+  const body = mesh(new THREE.SphereGeometry(0.34, 10, 8), bodyM, 0, 0, 0); body.scale.set(0.85, 0.85, 1.35); st.add(body);
+  st.add(mesh(new THREE.SphereGeometry(0.22, 10, 8), bodyM, 0, 0.3, 0.42));
+  { const b = mesh(new THREE.ConeGeometry(0.07, 0.24, 5), std('#f2c45a'), 0, 0.27, 0.68); b.rotation.x = Math.PI / 2; st.add(b); }
+  for (const s of [-1, 1]) st.add(mesh(new THREE.SphereGeometry(0.04, 6, 4), eyeM, s * 0.1, 0.36, 0.6));
+  for (let i = 0; i < 3; i++) { const c = mesh(new THREE.ConeGeometry(0.06, 0.34, 5), featM, (i - 1) * 0.08, 0.55, 0.36 - i * 0.06); c.rotation.x = -0.5 - i * 0.2; st.add(c); } // crista
+  const tl = [-0.25, 0, 0.25].map((r, i) => { const t = mesh(new THREE.ConeGeometry(0.07, 1.1, 5), i === 1 ? featM : bodyM, r * 0.6, -0.05, -0.85); t.rotation.x = -Math.PI / 2 - 0.15; t.rotation.z = r; st.add(t); return t; });
+  const stm = mergeByMat(st, true); while (stm.children.length) g.add(stm.children[0]);
+  const wShape = new THREE.Shape(); wShape.moveTo(0, 0.15); wShape.lineTo(1.1, 0.35); wShape.lineTo(1.4, 0.0); wShape.lineTo(1.0, -0.15); wShape.lineTo(0.7, -0.35); wShape.lineTo(0.35, -0.2); wShape.lineTo(0, -0.3);
+  const wingM = toonMat({ color: fancy ? '#7fc8ff' : '#ff8a3d', emissive: em, emissiveIntensity: 0.45, side: THREE.DoubleSide, flatShading: true });
+  const wings = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s * 0.22, 0.12, 0.05); const w = new THREE.Mesh(new THREE.ShapeGeometry(wShape), wingM); w.rotation.x = -Math.PI / 2; w.scale.set(s * 0.75, 0.75, 1); pv.add(w); g.add(pv); return pv; });
+  const fs = glowSprite(fancy ? 'rgba(200,240,255,.7)' : 'rgba(255,190,110,.7)', fancy ? 'rgba(80,170,255,.2)' : 'rgba(255,110,50,.2)', fancy ? 2.4 : 1.8); g.add(fs);
+  g.userData.anim = (t, k) => { const f = Math.sin(t * 6 + k) * 0.7; wings[0].rotation.z = f; wings[1].rotation.z = -f; fs.scale.setScalar((fancy ? 2.4 : 1.8) * (1 + Math.sin(t * 8 + k) * 0.08)); };
+  g.scale.setScalar(1.3);
+  return g;
+};
+MODELS.grifo = function (fancy) {
+  const g = new THREE.Group(), st = new THREE.Group();
+  const fur = std(fancy ? '#d8dcef' : '#d9a85e'), head = std('#f4f0e6'), beak = std('#f2c45a'), wingC = fancy ? '#9fc4ff' : '#8a5a3a';
+  const body = mesh(new THREE.SphereGeometry(0.42, 10, 8), fur, 0, 0, -0.1); body.scale.set(0.85, 0.8, 1.45); st.add(body);
+  st.add(mesh(new THREE.SphereGeometry(0.28, 10, 8), head, 0, 0.35, 0.55));
+  { const b = mesh(new THREE.ConeGeometry(0.1, 0.32, 5), beak, 0, 0.3, 0.88); b.rotation.x = Math.PI / 2 + 0.35; st.add(b); }
+  for (const s of [-1, 1]) {
+    st.add(mesh(new THREE.SphereGeometry(0.045, 6, 4), std('#1a1030'), s * 0.12, 0.42, 0.78));
+    const ear = mesh(new THREE.ConeGeometry(0.06, 0.22, 4), head, s * 0.14, 0.62, 0.45); ear.rotation.x = -0.4; st.add(ear);
+    for (const z of [0.3, -0.5]) { const l = mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.4, 5), fur, s * 0.2, -0.38, z); st.add(l); }
+  }
+  { const t = mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.8, 5), fur, 0, 0.05, -0.95); t.rotation.x = -1.1; st.add(t); st.add(mesh(new THREE.SphereGeometry(0.09, 6, 5), std('#8a5a3a'), 0, 0.38, -1.25)); }
+  if (fancy) { // armadura celeste: elmo e peitoral dourados
+    const gold = std('#f2c45a', { metalness: 0.6, roughness: 0.3 });
+    st.add(mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.12, 10), gold, 0, 0.55, 0.52));
+    const pl = mesh(new THREE.SphereGeometry(0.3, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), gold, 0, 0.05, 0.3); pl.rotation.x = Math.PI / 2; st.add(pl);
+  }
+  const mm = mergeByMat(st, true); while (mm.children.length) g.add(mm.children[0]);
+  const ws = new THREE.Shape(); ws.moveTo(0, 0.2); ws.lineTo(0.7, 0.45); ws.lineTo(1.4, 0.4); ws.lineTo(1.55, 0.1); ws.lineTo(1.2, -0.05); ws.lineTo(1.3, -0.25); ws.lineTo(0.9, -0.25); ws.lineTo(0.95, -0.45); ws.lineTo(0.5, -0.35); ws.lineTo(0, -0.3);
+  const wm = toonMat({ color: wingC, emissive: fancy ? '#3a6ad0' : '#000000', emissiveIntensity: fancy ? 0.4 : 0, side: THREE.DoubleSide, flatShading: true });
+  const wings = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s * 0.25, 0.2, 0.05); const w = new THREE.Mesh(new THREE.ShapeGeometry(ws), wm); w.rotation.x = -Math.PI / 2; w.scale.x = s; pv.add(w); g.add(pv); return pv; });
+  g.userData.anim = (t, k) => { const f = Math.sin(t * 3.2 + k) * 0.55; wings[0].rotation.z = f; wings[1].rotation.z = -f; };
+  g.scale.setScalar(1.25);
+  return g;
+};
+MODELS.ent = function (fancy) {
+  const g = new THREE.Group(), st = new THREE.Group();
+  const bark = std('#7a5638'), dark = std('#4a3222'), leafA = std(fancy ? '#ffb3cf' : '#4f9a4a'), leafB = std(fancy ? '#ff8fb8' : '#3f8240');
+  const trunk = mesh(new THREE.CylinderGeometry(0.42, 0.55, 1.5, 8), bark, 0, 1.05, 0); st.add(trunk);
+  for (const s of [-1, 1]) {
+    st.add(mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.6, 6), dark, s * 0.25, 0.3, 0)); // pernas-raiz
+    st.add(mesh(new THREE.SphereGeometry(0.09, 6, 5), std('#ffe9a8'), s * 0.15, 1.35, 0.4)); // olhos
+    st.add(mesh(new THREE.BoxGeometry(0.2, 0.05, 0.05), dark, s * 0.16, 1.5, 0.42)); // sobrancelhas
+  }
+  { const m = mesh(new THREE.BoxGeometry(0.3, 0.06, 0.05), dark, 0, 1.08, 0.46); st.add(m); } // boca
+  st.add(mesh(new THREE.IcosahedronGeometry(0.75, 0), leafA, 0, 2.15, 0));
+  st.add(mesh(new THREE.IcosahedronGeometry(0.5, 0), leafB, 0.45, 1.95, 0.15));
+  st.add(mesh(new THREE.IcosahedronGeometry(0.48, 0), leafB, -0.45, 2.0, -0.1));
+  if (fancy) for (let k = 0; k < 5; k++) { const b = k / 5 * Math.PI * 2; st.add(mesh(new THREE.SphereGeometry(0.1, 6, 4), std('#fff4f8'), Math.sin(b) * 0.6, 2.4 + (k % 2) * 0.2, Math.cos(b) * 0.6)); }
+  const mm = mergeByMat(st, true); while (mm.children.length) g.add(mm.children[0]);
+  const arms = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s * 0.42, 1.3, 0); const a = mesh(new THREE.CylinderGeometry(0.07, 0.12, 0.9, 5), bark, s * 0.1, -0.4, 0); a.rotation.z = s * 0.35; pv.add(a); pv.add(mesh(new THREE.IcosahedronGeometry(0.2, 0), leafB, s * 0.25, -0.85, 0)); g.add(pv); return pv; });
+  g.userData.anim = (t, k) => { const w = Math.sin(t * 1.6 + k); arms[0].rotation.x = w * 0.5; arms[1].rotation.x = -w * 0.5; g.rotation.z = w * 0.04; };
+  g.scale.setScalar(1.15);
+  return g;
+};
+MODELS.tita = function (fancy) {
+  const g = new THREE.Group(), st = new THREE.Group();
+  const rk = std('#5f6482'), rk2 = std('#4a4e6a'), rune = std(fancy ? '#ffd45a' : '#7fe3ff', { emissive: fancy ? '#a07010' : '#1f86b0', emissiveIntensity: 0.6 });
+  st.add(mesh(new THREE.BoxGeometry(1.1, 1.0, 0.7), rk, 0, 1.55, 0)); // peito
+  st.add(mesh(new THREE.BoxGeometry(0.8, 0.45, 0.55), rk2, 0, 0.85, 0)); // cintura
+  st.add(mesh(new THREE.BoxGeometry(0.6, 0.5, 0.55), rk, 0, 2.35, 0.02)); // cabeça
+  for (const s of [-1, 1]) {
+    st.add(mesh(new THREE.BoxGeometry(0.34, 0.65, 0.4), rk2, s * 0.25, 0.32, 0)); // pernas
+    st.add(mesh(new THREE.BoxGeometry(0.14, 0.08, 0.05), rune, s * 0.13, 2.4, 0.3)); // olhos
+    st.add(mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), rk2, s * 0.75, 1.85, 0)); // ombros
+  }
+  st.add(mesh(new THREE.BoxGeometry(0.1, 0.55, 0.05), rune, 0, 1.52, 0.36)); for (const s2 of [-1, 1]) { const d = mesh(new THREE.BoxGeometry(0.09, 0.32, 0.05), rune, s2 * 0.1, 1.82, 0.36); d.rotation.z = -s2 * 0.6; st.add(d); } // runa do peito (ᛉ)
+  if (fancy) { const cr = mesh(new THREE.TorusGeometry(0.3, 0.07, 6, 12), std('#f2c45a', { metalness: 0.6, roughness: 0.3 }), 0, 2.64, 0.02); cr.rotation.x = Math.PI / 2; st.add(cr); }
+  const mm = mergeByMat(st, true); while (mm.children.length) g.add(mm.children[0]);
+  const arms = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s * 0.8, 1.85, 0); pv.add(mesh(new THREE.BoxGeometry(0.38, 1.4, 0.4), rk, 0, -0.75, 0)); g.add(pv); return pv; });
+  const orb = mesh(new THREE.OctahedronGeometry(0.16, 0), rune, 0, 3.05, 0); g.add(orb); // pedra rúnica flutuando
+  g.userData.anim = (t, k) => { const w = Math.sin(t * 1.2 + k); arms[0].rotation.x = w * 0.35; arms[1].rotation.x = -w * 0.35; orb.position.y = 3.05 + Math.sin(t * 2 + k) * 0.12; orb.rotation.y = t * 1.5; };
+  g.scale.setScalar(1.2);
+  return g;
+};
+MODELS.kraken = function (fancy) {
+  const g = new THREE.Group(), st = new THREE.Group();
+  const skin = std(fancy ? '#5a3ad0' : '#d94a88'), skin2 = std(fancy ? '#4428a8' : '#b8306c'), dot = std(fancy ? '#ffe9a8' : '#ffd0e4');
+  const head = mesh(new THREE.SphereGeometry(0.55, 12, 10), skin, 0, 0.75, 0); head.scale.set(1, 1.2, 1); st.add(head);
+  for (const s of [-1, 1]) {
+    st.add(mesh(new THREE.SphereGeometry(0.14, 8, 6), std('#ffffff'), s * 0.22, 0.65, 0.45));
+    st.add(mesh(new THREE.SphereGeometry(0.07, 6, 5), std('#1a1630'), s * 0.22, 0.65, 0.57));
+  }
+  for (const [x, y, z] of [[0.25, 1.15, 0.3], [-0.3, 1.05, 0.35], [0.05, 1.3, 0.15]]) st.add(mesh(new THREE.SphereGeometry(0.06, 6, 4), dot, x, y, z));
+  if (fancy) for (let k = 0; k < 6; k++) { const b = k / 6 * Math.PI * 2; st.add(mesh(new THREE.OctahedronGeometry(0.06, 0), std('#fff7c0', { emissive: '#a08020', emissiveIntensity: 0.5 }), Math.sin(b) * 0.62, 0.95 + (k % 2) * 0.25, Math.cos(b) * 0.62)); }
+  const mm = mergeByMat(st, true); while (mm.children.length) g.add(mm.children[0]);
+  const tents = [], tg = new THREE.ConeGeometry(0.11, 0.85, 6); for (let k = 0; k < 6; k++) { const b = k / 6 * Math.PI * 2; const pv = new THREE.Group(); pv.position.set(Math.sin(b) * 0.32, 0.25, Math.cos(b) * 0.32); pv.rotation.y = b;
+    const t = mesh(tg, skin2, 0, -0.38, 0); t.rotation.x = Math.PI; pv.add(t); g.add(pv); tents.push(pv); }
+  g.userData.anim = (t, k) => tents.forEach((pv, i) => { pv.rotation.x = 0.35 + Math.sin(t * 3 + i + k) * 0.35; });
+  g.scale.setScalar(1.1);
+  return g;
+};
+MODELS.dragao = function (fancy) {
+  const g = new THREE.Group(), st = new THREE.Group();
+  const sk = std(fancy ? '#2b2440' : '#d2452f'), sk2 = std(fancy ? '#1c1730' : '#a8331f'), belly = std(fancy ? '#9a7cff' : '#f2c45a'), horn = std('#f1e6cf');
+  const body = mesh(new THREE.SphereGeometry(0.55, 10, 8), sk, 0, 0, 0); body.scale.set(0.85, 0.8, 1.45); st.add(body);
+  const bl = mesh(new THREE.SphereGeometry(0.42, 8, 6), belly, 0, -0.18, 0.05); bl.scale.set(0.8, 0.6, 1.4); st.add(bl);
+  const neck = mesh(new THREE.CylinderGeometry(0.18, 0.28, 0.7, 7), sk, 0, 0.35, 0.75); neck.rotation.x = 0.9; st.add(neck);
+  const head = mesh(new THREE.BoxGeometry(0.42, 0.34, 0.6), sk, 0, 0.62, 1.15); st.add(head);
+  st.add(mesh(new THREE.BoxGeometry(0.3, 0.16, 0.3), sk2, 0, 0.52, 1.5)); // focinho
+  for (const s of [-1, 1]) {
+    const h = mesh(new THREE.ConeGeometry(0.06, 0.35, 5), horn, s * 0.14, 0.9, 1.0); h.rotation.x = -0.7; st.add(h);
+    st.add(mesh(new THREE.SphereGeometry(0.06, 6, 4), std('#fff4a8', { emissive: '#a08010', emissiveIntensity: 0.6 }), s * 0.16, 0.7, 1.42));
+  }
+  for (let k = 0; k < 4; k++) { const sp = mesh(new THREE.ConeGeometry(0.08, 0.22, 4), sk2, 0, 0.45 - k * 0.04, 0.35 - k * 0.32); st.add(sp); } // espinhos das costas
+  const tail = mesh(new THREE.ConeGeometry(0.2, 1.3, 6), sk, 0, -0.05, -1.25); tail.rotation.x = -Math.PI / 2 - 0.15; st.add(tail);
+  if (fancy) for (let k = 0; k < 5; k++) st.add(mesh(new THREE.OctahedronGeometry(0.07, 0), std('#c9b8ff', { emissive: '#6a50d0', emissiveIntensity: 0.6 }), 0, 0.5 - k * 0.04, 0.5 - k * 0.32));
+  const mm = mergeByMat(st, true); while (mm.children.length) g.add(mm.children[0]);
+  const ws = new THREE.Shape(); ws.moveTo(0, 0.35); ws.lineTo(0.7, 0.75); ws.lineTo(1.55, 0.55); ws.lineTo(1.25, 0.05); ws.lineTo(1.0, -0.3); ws.lineTo(0.65, -0.1); ws.lineTo(0.35, -0.45); ws.lineTo(0, -0.3); ws.lineTo(0, 0.35); // asa de morcego
+  const wg = new THREE.ShapeGeometry(ws); wg.rotateX(-Math.PI / 2); const wm = std(fancy ? '#3d2f66' : '#8f2a1a'); wm.side = THREE.DoubleSide;
+  const wings = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s * 0.32, 0.3, 0.1); const w = mesh(wg, wm); if (s < 0) w.scale.x = -1; pv.add(w); g.add(pv); return pv; });
+  g.userData.anim = (t, k) => { const f = Math.sin(t * 4 + k) * 0.6; wings[0].rotation.z = -f; wings[1].rotation.z = f; };
+  g.scale.setScalar(1.25);
+  return g;
+};
 const SHOW_MAX = 6;
 function layoutFamiliars() {
   if (!THREEOK) return;
@@ -1459,11 +1926,17 @@ function animateFamiliars(t) {
         case 'fantasma':a = t * 0.35 + base; r = 5; y = 1.2 + (j % 3) * 1.2 + Math.sin(t * 1.3 + k) * 0.3; break;
         case 'wyrm':    a = t * 0.3 + base; r = 5.5; y = 8 + Math.sin(t * 0.8 + k) * 0.8; break;
         case 'estrela': a = t * 0.4 + base; r = 2.4; y = 9.6 + Math.sin(t + k) * 0.3; break;
+        case 'fenix':   a = t * 0.55 + base; r = 3.4 + (j % 2) * 0.8; y = 8.2 + Math.sin(t * 1.4 + k) * 0.6; break;
+        case 'grifo':   a = -t * 0.35 + base; r = 4.2 + (j % 2) * 1.2; y = 10.5 + Math.sin(t * 0.9 + k) * 0.7; break;
+        case 'ent':     a = t * 0.08 + base; r = 5.4; y = 0; break;
+        case 'tita':    a = -t * 0.06 + base; r = 5.6; y = 0; break;
+        case 'dragao':  a = t * 0.22 + base; r = 6.5 + (j % 2) * 1.2; y = 9.5 + Math.sin(t * 0.9 + k) * 0.8; break;
+        case 'kraken':  a = t * 0.25 + base; r = 4.2 + (j % 2) * 0.8; y = 2.4 + Math.sin(t * 1.3 + k) * 0.5; break;
       }
       if (face) {
         const Hm = HOMES[g.id], ox = Hm ? Hm.x : 0, oz = Hm ? Hm.z : 0;
         m.position.set(ox + Math.sin(a) * r, y, oz + Math.cos(a) * r);
-        const dir = (g.id === 'coruja' || g.id === 'sala') ? -1 : 1; // sentido do movimento
+        const dir = (g.id === 'coruja' || g.id === 'sala' || g.id === 'grifo' || g.id === 'tita') ? -1 : 1; // sentido do movimento
         m.rotation.y = a + dir * Math.PI / 2;
       }
       if (m.userData.spawn !== undefined) { // nascendo da mana: cresce girando
@@ -1531,6 +2004,33 @@ const FOE_MODELS = {
     g.userData.walk = (t) => { legs[0].rotation.x = Math.sin(t * 8) * 0.5; legs[1].rotation.x = -Math.sin(t * 8) * 0.5; };
     return g;
   },
+  morcego() {
+    const g = new THREE.Group(), fur = std('#4a2f6a'), dark = std('#2a1a3a');
+    const body = mesh(new THREE.SphereGeometry(0.3, 9, 7), fur, 0, 0.6, 0); body.scale.set(0.9, 1, 1.1); g.add(body);
+    g.add(mesh(new THREE.SphereGeometry(0.22, 9, 7), fur, 0, 0.88, 0.18));
+    for (const s of [-1, 1]) {
+      const ear = mesh(new THREE.ConeGeometry(0.08, 0.3, 4), dark, s * 0.12, 1.12, 0.14); ear.rotation.z = -s * 0.3; g.add(ear);
+      g.add(mesh(new THREE.SphereGeometry(0.05, 6, 4), glow('#ff5a7a', 2.5), s * 0.08, 0.92, 0.37));
+      const fang = mesh(new THREE.ConeGeometry(0.025, 0.09, 4), std('#f4f0e6'), s * 0.05, 0.75, 0.36); fang.rotation.x = Math.PI; g.add(fang);
+    }
+    const ws = new THREE.Shape(); ws.moveTo(0, 0.25); ws.lineTo(0.5, 0.45); ws.lineTo(1.0, 0.55); ws.lineTo(1.2, 0.1); ws.lineTo(0.95, -0.3); ws.lineTo(0.75, -0.05); ws.lineTo(0.5, -0.4); ws.lineTo(0.3, -0.1); ws.lineTo(0, -0.3);
+    const wm = toonMat({ color: '#3a2252', side: THREE.DoubleSide, flatShading: true });
+    const wings = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s * 0.2, 0.65, 0); const w = new THREE.Mesh(new THREE.ShapeGeometry(ws), wm); w.rotation.x = -Math.PI / 2; w.scale.x = s; pv.add(w); g.add(pv); return pv; });
+    g.userData.walk = (t) => { const f = Math.sin(t * 16) * 0.8; wings[0].rotation.z = f; wings[1].rotation.z = -f; };
+    return g;
+  },
+  xama() { // xamã encapuzado, cajado com orbe verde
+    const g = new THREE.Group(), robe = std('#2f5a4a'), robe2 = std('#244638'), bone = std('#e4ddc8'), orbM = std('#4fe09a', { emissive: '#1f7a50', emissiveIntensity: 0.35 });
+    g.add(mesh(new THREE.ConeGeometry(0.42, 1.2, 9), robe, 0, 0.6, 0));
+    g.add(mesh(new THREE.SphereGeometry(0.26, 9, 7), robe2, 0, 1.25, 0));
+    { const h = mesh(new THREE.ConeGeometry(0.3, 0.55, 9), robe2, 0, 1.55, -0.05); h.rotation.x = -0.3; g.add(h); }
+    g.add(mesh(new THREE.SphereGeometry(0.16, 8, 6), bone, 0, 1.22, 0.14)); // máscara de osso
+    for (const s of [-1, 1]) g.add(mesh(new THREE.SphereGeometry(0.04, 6, 4), orbM, s * 0.06, 1.25, 0.29));
+    g.add(mesh(new THREE.CylinderGeometry(0.035, 0.04, 1.6, 5), std('#6b4a2a'), 0.42, 0.85, 0.15));
+    const orb = mesh(new THREE.IcosahedronGeometry(0.14, 0), orbM, 0.42, 1.72, 0.15); g.add(orb);
+    g.userData.walk = (t) => { orb.position.y = 1.72 + Math.sin(t * 4) * 0.05; orb.rotation.y = t * 2; };
+    return g;
+  },
   chefe() {
     const g = new THREE.Group(); const armor = std('#2a2838', { metalness: 0.6, roughness: 0.4 }), trim = std('#8a2f45', { metalness: 0.4 });
     g.add(mesh(new THREE.CylinderGeometry(0.55, 0.7, 1.3, 8), armor, 0, 1.25, 0));
@@ -1596,6 +2096,7 @@ function updateWorld(dt, t) {
   tmpC.copy(SKY_DAY).lerp(SKY_NIGHT, n); tmpC.lerp(SKY_DUSK, dusk * 0.45); if (war) tmpC.lerp(SKY_WAR, 0.5);
   scene.background.copy(tmpC);
   stars.material.opacity = Math.max(0, n * 1.2 - 0.2);
+  updateFlies(t, n, war); updateShoot(dt, n, war); updateAurora(t, n, war);
   // sol e lua em arco
   const pDay = CYC.phase === 'day' ? 1 - CYC.left / DAY_LEN : 1;
   const sa = lerp(0.25, 2.9, pDay); const sunPos = new THREE.Vector3(Math.cos(sa) * 330, Math.sin(sa) * 400 * (1 - n) + 60, -330);
@@ -1647,10 +2148,11 @@ const H_ = { active: false, enemies: [], toSpawn: [], spawnT: 0, killed: 0, tota
 function startHorde() {
   if (H_.active || !hordesOpen()) return;
   const n = S.wave; const cnt = waveCount(n) + 2 * pactLvl('multidao'); const q = [];
-  const pool = n < 3 ? [0] : n < 6 ? [0, 1] : [0, 1, 2];
+  const pool = n < 3 ? [0] : n < 6 ? [0, 1] : n < 9 ? [0, 1, 2] : n < 14 ? [0, 1, 2, 4, 4] : [0, 1, 2, 4, 4, 5];
   for (let i = 0; i < cnt; i++) q.push(FOES[pool[Math.floor(Math.random() * pool.length)]]);
   if (n % 5 === 0) q.push(FOES[3]);
   Object.assign(H_, { active: true, enemies: [], toSpawn: q, spawnT: 0, killed: 0, total: q.length, bolts: [] });
+  if (S.bestWave < 14 && q.some(f => f.heal)) setTimeout(() => toast('Cuidado: os Xamãs da Névoa (verdes) curam os inimigos por perto. Derrote-os primeiro!', 5000), 5000);
   wall = wallMax(); SND.play('hordaChega'); SND.mood('horda');
   toast(`A noite caiu. A horda ${n} (nível ${hordeLvl()}) sai da floresta! A mana para de fluir até o amanhecer.`, 4500);
 }
@@ -1672,12 +2174,19 @@ function foeMark(f) {
 }
 const _fp = THREEOK ? new THREE.Vector3() : null, _camA = THREEOK ? new THREE.Vector3() : null, _camB = THREEOK ? new THREE.Vector3() : null, _lookA = THREEOK ? new THREE.Vector3() : null, _lookB = THREEOK ? new THREE.Vector3() : null;
 function foePos(e) { const stop = SR + 0.7; const r = stop + e.d * (FOREST_R + 1 - stop); return new THREE.Vector3(Math.sin(e.ang) * r, 0, Math.cos(e.ang) * r); }
+function xamaHeal(x) { // cura 8% da vida máxima dos inimigos por perto (inclusive ele mesmo)
+  const p = foePos(x); let n = 0;
+  for (const o of H_.enemies) if (o.hp > 0 && o.hp < o.max && foePos(o).distanceTo(p) < 7) { o.hp = Math.min(o.max, o.hp + o.max * 0.08); n++; }
+  if (n && THREEOK) { ringFx(p, 7, '#5fe0a0'); burst3(p.clone().setY(1.5), 8, '#7fffc0'); }
+  return n;
+}
 function removeFoe(e) { if (e.m) { foeLayer.remove(e.m); disposeTree(e.m); } if (e.el) { e.el.remove(); e.el = null; } }
 function damage(e, amt) { if (e.hp <= 0) return; e.hp -= amt; e.hit = 0.12; if (e.hp <= 0) killFoe(e); }
 function killFoe(e) {
   const p = foePos(e).add(new THREE.Vector3(0, 1.2, 0)); const sc = toScreen(p);
   const sh = Math.ceil(shardPer(hordeLvl()) * (e.f.boss ? 8 : 1) * lootMult() * pactMul.loot()); SND.play('abate', !!e.f.boss);
-  S.shards += sh; S.kills++; H_.killed++;
+  S.shards += sh; S.kills++; dailyAdd('kill'); H_.killed++;
+  const lf = Math.min(relicVal('leech'), 0.05); if (lf > 0) wall = Math.min(wallMax(), wall + wallMax() * lf);
   floatText(`+${fmt(sh)} ◆`, sc.x, sc.y - 10, '#ff7a9c'); burst3(p, 14, e.f.color);
   if (e.f.boss || Math.random() < dropChance()) { const rar = grantRelic(e.f.boss); floatText('Relíquia!', sc.x, sc.y - 34, rar.color); }
   removeFoe(e);
@@ -1713,17 +2222,18 @@ function updateHorde(dt, t) {
     if (e.slowT > 0) e.slowT -= dt;
     if (e.d > 0) e.d = Math.max(0, e.d - dt * (1 / 30) * e.f.speed * sm * (e.slowT > 0 ? 0.35 : 1));
     e.bob += dt * 8; e.hit = Math.max(0, e.hit - dt);
+    if (e.f.heal && e.hp > 0) { e.healT = (e.healT === undefined ? 2 : e.healT) - dt; if (e.healT <= 0) { e.healT = 3; xamaHeal(e); } }
     if (e.d <= 0) { // atacando a muralha
       e.atkT -= dt; if (e.atkT <= 0) { e.atkT = 1; const dmg = foeAtk(e.f); wall -= dmg; shieldHit = 1; SND.play('escudo'); if (THREEOK) { const sc = toScreen(foePos(e).add(new THREE.Vector3(0, 1.6, 0))); floatText(`-${fmt(dmg)}`, sc.x, sc.y, '#ff8f87'); } }
     }
     if (e.m) {
-      const p = foePos(e); e.m.position.set(p.x, e.d <= 0 ? Math.abs(Math.sin(e.bob)) * 0.15 : Math.abs(Math.sin(e.bob)) * 0.08, p.z);
+      const p = foePos(e); e.m.position.set(p.x, e.f.fly ? 2.4 + Math.sin(e.bob * 0.5) * 0.4 : e.d <= 0 ? Math.abs(Math.sin(e.bob)) * 0.15 : Math.abs(Math.sin(e.bob)) * 0.08, p.z);
       e.m.rotation.y = e.ang + Math.PI;
       if (e.m.userData.walk) e.m.userData.walk(t);
       if (e.m.userData.swing) e.m.userData.swing.rotation.x = e.d <= 0 ? Math.sin(t * 6) * 0.9 : 0;
       e.m.scale.setScalar((e.f.boss ? 3.2 : 2.3) * (1 + e.hit * 0.8)); // maiores para enxergar de cima
       if (e.el) {
-        const sc = toScreen(_fp.copy(p).setY(e.f.boss ? 9 : 4.5)); const k = Math.max(0, e.hp / e.max);
+        const sc = toScreen(_fp.copy(p).setY(e.f.boss ? 9 : e.f.fly ? 6.6 : 4.5)); const k = Math.max(0, e.hp / e.max);
         e.el.style.transform = `translate(${sc.x.toFixed(1)}px, ${sc.y.toFixed(1)}px)`;
         const fill = e.el.firstChild; fill.style.width = (k * 100).toFixed(1) + '%';
         fill.style.background = e.f.boss ? '#ff4f6d' : k > 0.6 ? '#8fe39a' : k > 0.3 ? '#f2d35a' : '#ff7a6b';
@@ -1756,7 +2266,7 @@ function updateHorde(dt, t) {
 const spellLvl = id => (S.spells && S.spells[id]) || 0;
 const spellCost = sp => Math.ceil(sp.base * Math.pow(sp.grow, spellLvl(sp.id)));
 const spellPow = sp => 1 + 0.35 * (spellLvl(sp.id) - 1);
-const spellCd = sp => sp.cd * Math.pow(0.95, spellLvl(sp.id) - 1);
+const spellCd = sp => sp.cd * Math.pow(0.95, spellLvl(sp.id) - 1) * (1 - Math.min(relicVal('spell'), 0.4));
 const spellReady = {}; let spellAim = null;
 const spellEls = {}, spellBtns = {};
 SPELLS.forEach(sp => {
@@ -1782,7 +2292,7 @@ function renderSpellBar() {
   });
   $('spellBar').classList.toggle('has', any);
 }
-function setAim(sp) { spellAim = sp; sky.classList.toggle('aiming', !!sp); $('aimTip').hidden = !sp; if (aimRing) aimRing.visible = !!sp; renderSpellBar(); }
+function setAim(sp) { spellAim = sp; sky.classList.toggle('aiming', !!sp); $('aimTip').hidden = !sp; if (aimRing) { aimRing.visible = !!sp; aimRing.scale.setScalar(has('fogo2') ? 1.5 : 1); } renderSpellBar(); }
 function trySpell(sp) {
   if (!H_.active || !spellLvl(sp.id) || spellLeft(sp) > 0) return;
   if (sp.aim) { setAim(spellAim === sp ? null : sp); return; }
@@ -1794,22 +2304,33 @@ function castAt(sp, x, y) { const g = groundAt(x, y); if (!g) return; setAim(nul
 let aimRing = null;
 function castSpell(sp, at) {
   const pow = spellPow(sp), base = towerDps();
-  spellReady[sp.id] = performance.now() + spellCd(sp) * 1000; SND.play('feitico', sp.id);
+  spellReady[sp.id] = performance.now() + spellCd(sp) * 1000; SND.play('feitico', sp.id === 'cadeia' ? 'raio' : sp.id);
   const alive = H_.enemies.filter(e => e.hp > 0);
   if (sp.id === 'fogo') {
-    const R = 6; let n = 0;
+    const R = has('fogo2') ? 9 : 6; let n = 0;
     for (const e of alive) if (foePos(e).distanceTo(at) < R + (e.f.boss ? 1.5 : 0)) { damage(e, base * 5 * pow); n++; }
     ringFx(at, R, '#ff8a5b'); burst3(at.clone().setY(0.6), 40, '#ff8a5b'); burst3(at.clone().setY(0.6), 20, '#f2d35a');
     const sc = toScreen(at); floatText(n ? `Bola de Fogo! ${n} atingido${n > 1 ? 's' : ''}` : 'Bola de Fogo', sc.x, sc.y - 20, '#ff8a5b');
   } else if (sp.id === 'raio') {
     if (!alive.length) return; const tgt = alive.reduce((a, b) => a.hp > b.hp ? a : b); const p = foePos(tgt);
     damage(tgt, base * 14 * pow); boltFx(p); burst3(p.clone().setY(1), 30, '#d9ccff');
+    if (has('raio2')) { const rest = alive.filter(e => e !== tgt && e.hp > 0); if (rest.length) { const t2 = rest.reduce((a, b) => a.hp > b.hp ? a : b), p2 = foePos(t2); damage(t2, base * 14 * pow); boltFx(p2); burst3(p2.clone().setY(1), 20, '#d9ccff'); } }
     const sc = toScreen(p); floatText('Raio Arcano!', sc.x, sc.y - 30, '#b59cff');
   } else if (sp.id === 'gelo') {
-    for (const e of alive) { e.slowT = 6; damage(e, base * 1.2 * pow); if (THREEOK) burst3(foePos(e).setY(1), 6, '#bfeaff'); }
+    for (const e of alive) { e.slowT = has('gelo2') ? 10 : 6; damage(e, base * 1.2 * pow); if (THREEOK) burst3(foePos(e).setY(1), 6, '#bfeaff'); }
     ringFx(new THREE.Vector3(0, 0, 0), FOREST_R + 2, '#5fd0ff'); toast('Nevasca! Os inimigos estão congelando.', 1800);
+  } else if (sp.id === 'cadeia') {
+    if (!alive.length) return;
+    const hops = 5 + Math.floor((spellLvl(sp.id) - 1) / 2) + (has('tempestade') ? 3 : 0), left = alive.slice(); let cur = null, n = 0, dmg = base * 6 * pow;
+    while (left.length && n < hops) {
+      const from = cur ? foePos(cur) : new THREE.Vector3(0, 0, 0); let bi = 0, bd = Infinity;
+      left.forEach((e, i) => { const d = foePos(e).distanceTo(from); if (d < bd) { bd = d; bi = i; } });
+      cur = left.splice(bi, 1)[0]; const p = foePos(cur); damage(cur, dmg); dmg *= 0.9; n++;
+      if (THREEOK) { boltFx(p); burst3(p.clone().setY(1), 10, '#f2d35a'); }
+    }
+    const sc = toScreen(foePos(cur)); floatText(`Corrente Trovejante! ${n} salto${n > 1 ? 's' : ''}`, sc.x, sc.y - 30, '#f2d35a');
   } else if (sp.id === 'cura') {
-    const heal = wallMax() * Math.min(0.3 * pow, 0.9); wall = Math.min(wallMax(), wall + heal); shieldHit = 0.6;
+    const heal = wallMax() * Math.min((has('cura2') ? 0.5 : 0.3) * pow, 0.9); wall = Math.min(wallMax(), wall + heal); shieldHit = 0.6;
     ringFx(new THREE.Vector3(0, 0, 0), SR, '#7fe3d4'); toast(`Selo Restaurador: +${fmt(heal)} de escudo.`, 1800);
   }
   renderSpellBar();
@@ -1848,7 +2369,7 @@ window.addEventListener('keydown', e => {
 /* ================= CLIQUES ================= */
 function channel(x, y) {
   if (H_.active) { floatText('Sem mana durante a horda', x == null ? W / 2 : x, (y == null ? H / 3 : y) - 10, '#ff8f87'); return; }
-  const v = mpc(); gain(v); S.totalClicks++; SND.play('toque');
+  const v = mpc(); gain(v); S.totalClicks++; dailyAdd('tap'); SND.play('toque');
   if (x == null && THREEOK) { const sc = toScreen(crystal.position); x = sc.x; y = sc.y; }
   floatText('+' + fmt(v), (x || W / 2) + (Math.random() * 20 - 10), (y || H / 3) - 10);
   if (THREEOK) burst3(crystal.position, 8, '#7fe3d4'); pulse = 1;
@@ -1905,7 +2426,7 @@ sky.addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Ent
 
 /* ================= COMETAS ================= */
 let nextComet = 0, comet = null;
-function scheduleComet() { let f = 1; if (has('cometa1')) f *= 0.7; if (has('and8')) f *= 0.7; nextComet = Date.now() + (55000 + Math.random() * 80000) * f; }
+function scheduleComet() { let f = 1; if (has('cometa1')) f *= 0.7; if (has('and8')) f *= 0.7; f *= 1 - 0.08 * enchLvl('astros'); nextComet = Date.now() + (55000 + Math.random() * 80000) * f; }
 function spawnComet() {
   const el = document.createElement('button'); el.className = 'comet'; el.type = 'button'; el.setAttribute('aria-label', 'Cometa de mana: clique para pegar');
   el.innerHTML = '<span class="tail"></span><span class="head"></span>';
@@ -1923,11 +2444,147 @@ function moveComet(dt) {
   if (k >= 1) { c.el.remove(); comet = null; scheduleComet(); }
 }
 function catchComet() {
-  if (!comet) return; const { x, y } = comet; comet.el.remove(); comet = null; S.cometsCaught++; scheduleComet(); SND.play('cometa');
+  if (!comet) return; const { x, y } = comet; comet.el.remove(); comet = null; S.cometsCaught++; dailyAdd('comet'); scheduleComet(); SND.play('cometa');
   if (Math.random() < 0.5) { const v = Math.max(mps() * 90, mpc() * 40, 25); gain(v); floatText('+' + fmt(v), x, y, '#f2b45a'); toast(`Cometa capturado! +${fmt(v)} mana.`); }
-  else { S.buff = { mult: 7, until: Date.now() + 25000 }; toast('Fúria Arcana! Toda a produção ×7 por 25 segundos.'); }
+  else { const mu = has('cauda2') ? 10 : 7, sec = Math.round((has('cauda') ? 40 : 25) * (1 + Math.min(relicVal('fury'), 1))); S.buff = { mult: mu, until: Date.now() + sec * 1000 }; toast(`Fúria Arcana! Toda a produção ×${mu} por ${sec} segundos.`); }
 }
 
+/* ================= CHUVA DE MANA ================= */
+// de vez em quando, de dia, chove mana: por 20 s cada toque na torre vale ×5 (com Céu Generoso, ×8)
+const RAIN = { until: 0, next: Date.now() + 300000 + Math.random() * 240000, mult: 5, pts: null };
+const rainMult = () => RAIN.until > Date.now() ? RAIN.mult : 1;
+function startRain() {
+  RAIN.mult = has('ceugen') ? 8 : 5; RAIN.until = Date.now() + 20000 + 4000 * enchLvl('astros'); S.rains = (S.rains || 0) + 1; dailyAdd('rain');
+  if (THREEOK) {
+    if (!RAIN.pts) {
+      const N = 260, P = new Float32Array(N * 3);
+      for (let i = 0; i < N; i++) { const a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * 22; P[i * 3] = Math.sin(a) * r; P[i * 3 + 1] = Math.random() * 30; P[i * 3 + 2] = Math.cos(a) * r; }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3));
+      const mat = new THREE.PointsMaterial({ size: 0.9, map: spriteTex('rgba(210,255,250,1)', 'rgba(127,227,212,.45)'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.9 });
+      RAIN.pts = new THREE.Points(geo, mat); RAIN.pts.frustumCulled = false; geo.userData.keep = mat.userData.keep = true; scene.add(RAIN.pts);
+    }
+    RAIN.pts.visible = true;
+  }
+  toast(`Chuva de Mana! Por 20 segundos cada toque na torre vale ×${RAIN.mult}.`, 4000); SND.play('cometa');
+}
+function updateRain(dt) {
+  const on = RAIN.until > Date.now();
+  if (!on) {
+    if (RAIN.pts && RAIN.pts.visible) RAIN.pts.visible = false;
+    if (Date.now() > RAIN.next) { RAIN.next = Date.now() + 360000 + Math.random() * 300000; if (CYC.phase === 'day' && !H_.active && fi() >= 1) startRain(); }
+    return;
+  }
+  if (H_.active || CYC.phase !== 'day') { RAIN.until = 0; return; }
+  if (RAIN.pts) { const P = RAIN.pts.geometry.attributes.position, a = P.array; for (let i = 1; i < a.length; i += 3) { a[i] -= dt * 14; if (a[i] < 0) a[i] += 30; } P.needsUpdate = true; }
+}
+
+/* ================= MERCADOR VIAJANTE ================= */
+// de dia, depois que as hordas despertam, um mercador visita a entrada da torre por pouco tempo
+const MER = { model: null, tag: null, shop: null, until: 0, next: Date.now() + 120000 + Math.random() * 120000, sold: {}, force: false };
+const merCanCome = () => MER.force || (hordesOpen() && CYC.phase === 'day' && !H_.active);
+function merOffers() {
+  const m = Math.max(mps(), 1), war = S.bestWave || 0;
+  return [
+    { id: 'pocao', name: 'Poção Borbulhante', txt: 'Toda a produção ×3 por 3 minutos', mana: Math.max(m * 300, 500), ok: () => !(S.buff && S.buff.until > Date.now()),
+      buy: () => { S.buff = { mult: 3, until: Date.now() + 180000, name: 'Poção Borbulhante' }; toast('Poção Borbulhante! Toda a produção ×3 por 3 minutos.'); } },
+    { id: 'saco', name: 'Saco de Fragmentos', txt: `+${fmt(15 + 4 * war)} Fragmentos`, mana: Math.max(m * 600, 1000), ok: () => true,
+      buy: () => { const v = 15 + 4 * war; S.shards += v; toast(`+${fmt(v)} Fragmentos do mercador.`); } },
+    { id: 'reliq', name: 'Caixa Misteriosa', txt: 'Uma relíquia aleatória', shards: 60 + 12 * war, ok: () => true, buy: () => grantRelic(false) },
+    { id: 'ampulheta', name: 'Ampulheta Adiantada', txt: 'Ganhe agora 30 minutos de produção', mana: Math.max(m * 600, 1000), ok: () => true,
+      buy: () => { const v = m * 1800; gain(v); toast(`A ampulheta virou: +${fmt(v)} de mana.`); } },
+    { id: 'pergaminho', name: 'Pergaminho de Invocação', txt: `+1 ${merTopGen() ? merTopGen().name : 'familiar'} pela metade do preço`, mana: merTopGen() ? Math.max(1, costOf(merTopGen(), 1) * 0.5) : 1e300, ok: () => !!merTopGen(),
+      buy: () => { const g = merTopGen(); S.gens[g.id]++; dailyAdd('buy'); renderShop(true); layoutFamiliars(); toast(`O pergaminho invocou: ${g.name}!`); } },
+    { id: 'garrafa', rare: true, name: 'Nuvem Engarrafada', txt: 'Começa uma Chuva de Mana agora', shards: 40 + 8 * war, ok: () => !(RAIN.until > Date.now()), buy: () => startRain() },
+    { id: 'mapa', rare: true, name: 'Mapa do Tesouro', txt: 'Uma relíquia rara, épica ou lendária', shards: 150 + 25 * war, ok: () => true, buy: () => grantRelic(true) },
+  ];
+}
+function merTopGen() { for (let i = GENS.length - 1; i >= 0; i--) if (S.gens[GENS[i].id] > 0) return GENS[i]; return null; }
+const MER_NORMAL = ['pocao', 'saco', 'reliq', 'ampulheta', 'pergaminho'], MER_RARE = ['garrafa', 'mapa'];
+function merPick() { // 3 ofertas comuns sorteadas e, às vezes, uma rara
+  const pool = MER_NORMAL.slice(), pick = [];
+  while (pick.length < 3) pick.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  if (MER.forceRare || Math.random() < (has('fregues') ? 0.35 : 0.25)) pick.push(MER_RARE[Math.floor(Math.random() * MER_RARE.length)]);
+  MER.forceRare = false; return pick;
+}
+function merList() { const pick = MER.pick || MER_NORMAL.slice(0, 3); return merOffers().filter(o => pick.includes(o.id));
+}
+function merModel() {
+  const g = new THREE.Group(), st = new THREE.Group();
+  const cloak = std('#3f6a5a'), cloak2 = std('#2f5246'), skin = std('#f1c9a5'), bag = std('#8a5a3a'), strap = std('#5a3f2e'), gold = std('#f2c45a');
+  st.add(mesh(new THREE.ConeGeometry(0.75, 1.8, 10), cloak, 0, 0.9, 0));
+  st.add(mesh(new THREE.SphereGeometry(0.36, 10, 8), cloak2, 0, 1.6, -0.05));
+  st.add(mesh(new THREE.SphereGeometry(0.29, 10, 8), skin, 0, 2.0, 0.14));
+  { const h = mesh(new THREE.ConeGeometry(0.4, 0.7, 10), cloak2, 0, 2.42, -0.06); h.rotation.x = -0.45; st.add(h); } // capuz
+  st.add(mesh(new THREE.SphereGeometry(0.09, 6, 5), std('#c98a6a'), 0, 1.97, 0.44)); // nariz
+  for (const sx of [-1, 1]) st.add(mesh(new THREE.SphereGeometry(0.045, 6, 4), std('#1a1630'), sx * 0.11, 2.07, 0.39)); // olhos
+  { const bd = mesh(new THREE.ConeGeometry(0.2, 0.45, 8), std('#b9a88a'), 0, 1.72, 0.3); bd.rotation.x = Math.PI + 0.3; st.add(bd); } // barba
+  st.add(mesh(new THREE.BoxGeometry(0.95, 1.15, 0.6), bag, 0, 1.55, -0.6)); // mochila enorme
+  st.add(mesh(new THREE.BoxGeometry(1.05, 0.2, 0.7), strap, 0, 2.15, -0.6));
+  { const r = mesh(new THREE.CylinderGeometry(0.22, 0.22, 1.1, 8), std('#b9a88a'), 0, 2.4, -0.6); r.rotation.z = Math.PI / 2; st.add(r); } // tapete enrolado
+  st.add(mesh(new THREE.CylinderGeometry(0.05, 0.06, 2.4, 6), strap, 0.6, 1.2, 0.25)); // cajado
+  st.add(mesh(new THREE.TorusGeometry(0.12, 0.03, 5, 10), gold, 0.6, 2.38, 0.25));
+  st.add(mesh(new THREE.SphereGeometry(0.11, 8, 6), glow('#ffd76b', 1.6), 0.6, 2.2, 0.25)); // lanterna
+  const mm = mergeByMat(st, true); while (mm.children.length) g.add(mm.children[0]);
+  const sp = glowSprite('rgba(255,230,150,.8)', 'rgba(255,190,90,.2)', 1.4); sp.position.set(0.6, 2.2, 0.25); g.add(sp);
+  outline(g); g.scale.setScalar(1.1); return g;
+}
+function spawnMerchant() {
+  MER.force = false; MER.sold = {}; MER.pick = merPick(); MER.until = Date.now() + 80000; MER.t = 0;
+  if (THREEOK) { MER.model = merModel(); MER.model.position.set(5.4, 0, 3.4); MER.model.rotation.y = 0.5; scene.add(MER.model); burst3(new THREE.Vector3(5.4, 1, 3.4), 24, '#f2b45a'); }
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'mtag'; b.innerHTML = '<i></i>Mercador'; b.setAttribute('aria-label', 'Mercador Viajante: ver ofertas');
+  b.addEventListener('pointerdown', e => e.stopPropagation()); b.addEventListener('click', e => { e.stopPropagation(); openMerShop(); });
+  $('view').appendChild(b); MER.tag = b;
+  toast('Um Mercador Viajante chegou à entrada da torre! Toque nele para ver as ofertas.', 4500); SND.play('cometa');
+}
+function leaveMerchant(silent) {
+  if (MER.model) { scene.remove(MER.model); disposeTree(MER.model); MER.model = null; }
+  if (MER.tag) { MER.tag.remove(); MER.tag = null; } closeMerShop();
+  MER.next = Date.now() + (240000 + Math.random() * 180000) * (has('fregues') ? 0.6 : 1);
+  if (!silent) toast('O Mercador Viajante seguiu viagem.');
+}
+function closeMerShop() { if (MER.shop) { MER.shop.remove(); MER.shop = null; } }
+function openMerShop() {
+  if (MER.shop) { closeMerShop(); return; }
+  const d = document.createElement('div'); d.className = 'mshop'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Mercador Viajante');
+  d.addEventListener('pointerdown', e => e.stopPropagation()); d.addEventListener('click', e => e.stopPropagation());
+  d.innerHTML = '<h3>Mercador Viajante</h3><p>"Coisas raras, preços justos! Cada oferta só uma vez."</p><div class="mlist" style="display:grid;gap:8px"></div><button class="btn small close" type="button">Fechar</button>';
+  d.querySelector('.close').addEventListener('click', closeMerShop);
+  $('view').appendChild(d); MER.shop = d; renderMerShop();
+}
+function renderMerShop() { // cria os botões uma vez e depois só atualiza (não recriar: o toque se perderia)
+  if (!MER.shop) return; const list = MER.shop.querySelector('.mlist');
+  merList().forEach(o => {
+    let b = list.querySelector(`[data-o="${o.id}"]`);
+    if (!b) {
+      b = document.createElement('button'); b.type = 'button'; b.className = 'moffer'; b.dataset.o = o.id;
+      b.innerHTML = '<b></b><small></small><span></span>'; b.querySelector('b').textContent = o.name; if (o.rare) { b.classList.add('rare'); b.querySelector('b').insertAdjacentHTML('beforeend', ' <em>raro</em>'); }
+      b.addEventListener('click', () => {
+        const of = merOffers().find(x => x.id === o.id);
+        if (MER.sold[of.id] || !of.ok()) return;
+        if (of.mana) { if (S.mana < of.mana) return; S.mana -= of.mana; } else { if (S.shards < of.shards) return; S.shards -= of.shards; }
+        MER.sold[of.id] = true; S.merBought = (S.merBought || 0) + 1; dailyAdd('mer'); of.buy(); SND.play('melhoria'); renderMerShop();
+        if (Object.keys(MER.sold).length >= merList().length) setTimeout(() => leaveMerchant(), 1200);
+      });
+      list.appendChild(b);
+    }
+    const sold = MER.sold[o.id], price = o.mana ? fmt(o.mana) + ' mana' : fmt(o.shards) + ' fragmentos';
+    const afford = o.mana ? S.mana >= o.mana : S.shards >= o.shards;
+    b.querySelector('small').textContent = o.txt; b.querySelector('span').textContent = sold ? 'Vendido' : price;
+    b.classList.toggle('sold', !!sold); b.disabled = !!sold || !afford || !o.ok();
+  });
+}
+let merUi = 0;
+function updateMerchant(dt, t) {
+  const here = !!MER.tag;
+  if (!here) { if (Date.now() > MER.next && merCanCome()) spawnMerchant(); return; }
+  if (Date.now() > MER.until || H_.active || CYC.phase !== 'day') { leaveMerchant(); return; }
+  if (MER.model) { MER.t += dt; MER.model.position.y = Math.abs(Math.sin(MER.t * 3)) * 0.06; }
+  const p = MER.model ? toScreen(_mtv.set(5.4, 3.4, 3.4)) : { x: W / 2, y: H - 120 };
+  const off = !MER.model || p.x < 0 || p.x > W || p.y < 30 || p.y > H; // fora da tela: etiqueta presa embaixo
+  MER.tag.style.transform = `translate(${off ? W / 2 : p.x}px, ${off ? H - 90 : p.y}px) translate(-50%, -100%)`;
+  if (MER.shop && (merUi += dt) > 0.5) { merUi = 0; renderMerShop(); }
+}
+const _mtv = THREEOK ? new THREE.Vector3() : null;
 
 /* ================= SOM E MÚSICA ================= */
 // o áudio só é criado no primeiro toque/tecla (regra dos navegadores) e fica pausado com a aba escondida ou com o som desligado
@@ -1983,23 +2640,23 @@ let armed = false;
 $('awakeBtn').addEventListener('click', () => {
   const g = runesFor(S.lifeMana); if (g <= 0) return;
   if (!armed) { armed = true; $('awakeBtn').textContent = `Confirmar: ganhar ${g} runa${g>1?'s':''} e recomeçar`; $('awakeCancel').hidden = false; return; }
-  const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: S.shards, bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: S.arsenal, pacts: S.pacts, spells: S.spells };
+  const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: S.shards, bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: S.arsenal, pacts: S.pacts, spells: S.spells, merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets, ench: S.ench, ach: S.ach };
   if (H_.active) endHorde(false);
-  S = fresh(keep); disarm(); toDay(); save(); knownUnlocks.clear(); layoutFamiliars(); renderShop(true);
-  toast(`A torre despertou. Você tem ${S.runes} Runas Ancestrais (+${S.runes*5}% produção).`, 5000);
+  S = fresh(keep); if (enchSeed()) gain(enchSeed()); disarm(); toDay(); save(); knownUnlocks.clear(); layoutFamiliars(); renderShop(true);
+  toast(`A torre despertou. Você tem ${S.runes} Runas Ancestrais (+${S.runes*runePct()}% produção).`, 5000);
 });
 function disarm() { armed = false; $('awakeBtn').textContent = 'Despertar'; $('awakeCancel').hidden = true; }
 $('awakeCancel').addEventListener('click', disarm);
 let wipeArmed = false;
 function wipeAll() {
   if (H_.active) { H_.enemies.forEach(removeFoe); H_.enemies = []; H_.toSpawn = []; H_.active = false; }
-  S = fresh(); toDay(); save(); knownUnlocks.clear(); layoutFamiliars(); renderShop(true); renderRelics(); toast('Progresso apagado. Uma torre nova espera por você.');
+  S = fresh(); toDay(); save(); knownUnlocks.clear(); layoutFamiliars(); renderShop(true); renderRelics(); renderAchs(); toast('Progresso apagado. Uma torre nova espera por você.');
 }
 let dbgArmed = false;
 $('wipeBtn').addEventListener('click', () => {
   if (!wipeArmed) { wipeArmed = true; $('wipeBtn').textContent = 'Clique de novo para apagar tudo'; setTimeout(() => { wipeArmed = false; $('wipeBtn').textContent = 'Apagar progresso'; }, 4000); return; }
   if (H_.active) { H_.enemies.forEach(removeFoe); H_.enemies = []; H_.toSpawn = []; H_.active = false; }
-  S = fresh(); toDay(); save(); wipeArmed = false; $('wipeBtn').textContent = 'Apagar progresso'; knownUnlocks.clear(); layoutFamiliars(); renderShop(true); renderRelics(); toast('Progresso apagado. Uma torre nova espera por você.');
+  S = fresh(); toDay(); save(); wipeArmed = false; $('wipeBtn').textContent = 'Apagar progresso'; knownUnlocks.clear(); layoutFamiliars(); renderShop(true); renderRelics(); renderAchs(); toast('Progresso apagado. Uma torre nova espera por você.');
 });
 document.querySelectorAll('[data-dbg]').forEach(b => b.addEventListener('click', () => {
   const k = b.dataset.dbg;
@@ -2009,6 +2666,8 @@ document.querySelectorAll('[data-dbg]').forEach(b => b.addEventListener('click',
   if (k === 'rel') grantRelic(false);
   if (k === 'clk') S.totalClicks += 500;
   if (k === 'cmt') { if (comet) { comet.el.remove(); comet = null; } spawnComet(); }
+  if (k === 'rain') startRain();
+  if (k === 'mer') { if (MER.model || MER.tag) leaveMerchant(); MER.next = 0; MER.force = true; }
   if (k === 'reset') {
     if (!dbgArmed) { dbgArmed = true; b.textContent = 'Clique de novo para confirmar'; setTimeout(() => { dbgArmed = false; b.textContent = 'Resetar progresso'; }, 4000); return; }
     dbgArmed = false; b.textContent = 'Resetar progresso'; wipeAll();
@@ -2018,14 +2677,17 @@ document.querySelectorAll('[data-dbg]').forEach(b => b.addEventListener('click',
 
 /* ================= AJUDA ("?") ================= */
 const HELP = {
+  daily: () => 'Todo dia aparecem 3 tarefas novas. Cada tarefa cumprida rende 10 minutos da sua produção de mana (30 com o Diário do Arquimago) (e Fragmentos, se as hordas já começaram). Cumprir as 3 no mesmo dia conta para as melhorias Rotina do Arquimago e Disciplina Arcana.',
   war: () => hordesOpen()
     ? `Toda noite as criaturas saem da floresta. Você, o arquimago, ataca sozinho pelo cristal; toque nos inimigos para golpes extras. Sem mana durante a horda. Se o escudo cair, levam 10% da sua mana. A horda fica mais forte a cada vitória e a cada Círculo.`
     : `As hordas despertam no Círculo ${HORDE_FLOOR + 1}. Inimigos deixam Fragmentos e Relíquias.`,
-  spells: 'Aprenda com Fragmentos. Na horda, use os botões embaixo da tela ou as teclas 1 a 4. Cada nível deixa o feitiço mais forte e mais rápido.',
+  spells: 'Aprenda com Fragmentos. Na horda, use os botões embaixo da tela ou as teclas 1 a 5. Cada nível deixa o feitiço mais forte e mais rápido.',
   arsenal: 'Melhorias permanentes de defesa, compradas com Fragmentos. Ficam com você depois do Despertar.',
   pacts: 'Deixam os inimigos mais fortes e as recompensas maiores. Só podem ser feitos ou desfeitos de dia. Desfazer não devolve os fragmentos.',
   relics: 'Caem dos inimigos (chefes sempre deixam uma). Repetidas sobem de nível: comum +1, rara +2, épica +4, lendária +8. Ficam com você depois do Despertar.',
-  awake: 'Recomece a torre e ganhe Runas Ancestrais: cada uma dá +5% de produção para sempre. Relíquias, Fragmentos, Arsenal e Feitiços ficam com você. O progresso fica salvo neste aparelho.',
+  ench: 'Cada Despertar dá 1 ponto de Encantamento. O nível 1 custa 1 ponto, o nível 2 custa 2, e assim por diante. Encantamentos ficam com você para sempre.',
+  achs: 'Cada conquista dá +2% de produção para sempre. Elas ficam com você depois do Despertar.',
+  awake: 'Recomece a torre e ganhe Runas Ancestrais: cada uma dá +5% de produção para sempre (mais com Runas Vivas). Relíquias, Fragmentos, Arsenal e Feitiços ficam com você. O progresso fica salvo neste aparelho.',
   locked: 'Melhorias se liberam com toques no cristal, quantidade de familiares e Círculos alcançados.',
 };
 let helpEl = null, helpBtn = null;
@@ -2045,11 +2707,12 @@ document.querySelector('.book').addEventListener('scroll', closeHelp, true);
 
 /* ================= PAINÉIS ================= */
 function renderStats() {
+  renderEnch();
   const g = runesFor(S.lifeMana); $('runeGain').textContent = g ? `+${g}` : '0';
   $('runeNeed').textContent = g ? `Próxima runa com ${fmt(Math.pow(g + 1, 2) * RUNE_BASE)} de mana total nesta torre.` : `Você precisa juntar ${fmt(RUNE_BASE)} de mana nesta torre (agora: ${fmt(S.lifeMana)}).`;
   if (!armed) $('awakeBtn').disabled = g <= 0;
   const rows = [
-    ['Runas Ancestrais', `${S.runes} (+${S.runes*5}%)`], ['Despertares', S.awakenings], ['Mana nesta torre', fmt(S.lifeMana)],
+    ['Runas Ancestrais', `${S.runes} (+${S.runes*runePct()}%)`], ['Despertares', S.awakenings], ['Mana nesta torre', fmt(S.lifeMana)],
     ['Mana de todas as eras', fmt(S.allTimeMana)], ['Toques', S.totalClicks.toLocaleString('pt-BR')], ['Cometas pegos', S.cometsCaught],
     ['Familiares', Object.values(S.gens).reduce((a,b)=>a+b,0)], ['Inimigos derrotados', S.kills.toLocaleString('pt-BR')],
     ['Melhor horda', S.bestWave], ['Tempo de jogo', fmtTime((Date.now()-S.started)/1000)],
@@ -2075,7 +2738,57 @@ function renderWar() {
   document.body.classList.toggle('inwar', H_.active); renderSpellBar();
 }
 let lastFloor = -1, booted = false, uiTick = 0;
+/* ================= TAREFAS DO DIA ================= */
+const DAILY_POOL = [
+  { id:'tap',   goal:300, txt:n=>`Toque a torre ${n} vezes` },
+  { id:'buy',   goal:30,  txt:n=>`Invoque ${n} familiares` },
+  { id:'comet', goal:2,   txt:n=>`Pegue ${n} cometas de mana` },
+  { id:'kill',  goal:40,  txt:n=>`Derrote ${n} inimigos nas hordas`, need:()=>hordesOpen() },
+  { id:'rain',  goal:1,   txt:()=>'Aproveite uma Chuva de Mana', need:()=>fi() >= 1 },
+  { id:'mer',   goal:1,   txt:()=>'Compre uma oferta do Mercador Viajante', need:()=>fi() >= 1 },
+];
+function dayKey() { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
+function ensureDaily() {
+  const k = dayKey(); if (S.daily && S.daily.day === k && Array.isArray(S.daily.list)) return S.daily;
+  let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const pool = DAILY_POOL.filter(d => !d.need || d.need()), list = [];
+  while (list.length < 3 && pool.length) { h = (h * 1103515245 + 12345) >>> 0; list.push(pool.splice(h % pool.length, 1)[0]); }
+  S.daily = { day: k, list: list.map(d => ({ id: d.id, goal: d.goal, prog: 0, got: false })) }; dailyKey = ''; return S.daily;
+}
+function dailyAdd(id, n = 1) { const D = ensureDaily(); for (const t of D.list) if (t.id === id && !t.got) t.prog = Math.min(t.goal, t.prog + n); }
+function dailyReward() { return Math.max(200, mps() * 600) * (has('diario') ? 3 : 1); }
+function claimDaily(i) {
+  const D = ensureDaily(), t = D.list[i]; if (!t || t.got || t.prog < t.goal) return;
+  t.got = true; const m = dailyReward(); gain(m); let sh = 0; if (hordesOpen()) { sh = 10 + S.bestWave * 2; S.shards += sh; }
+  SND.play('melhoria');
+  if (D.list.every(x => x.got)) { S.dailySets = (S.dailySets || 0) + 1; toast(`Todas as tarefas do dia cumpridas! (${S.dailySets} no total)`, 3500); }
+  else toast(`Tarefa cumprida: +${fmt(m)} de mana${sh ? ` e +${sh} Fragmentos` : ''}.`, 2500);
+  dailyKey = ''; renderShop(true);
+}
+let dailyKey = '';
+function renderDaily() {
+  const D = ensureDaily(), el = $('dailyList'); if (!el) return false;
+  const key = D.day + D.list.map(t => t.id + t.got).join();
+  if (key !== dailyKey) {
+    dailyKey = key; el.innerHTML = '';
+    D.list.forEach((t, i) => {
+      const def = DAILY_POOL.find(d => d.id === t.id), row = document.createElement('div'); row.className = 'daily';
+      row.innerHTML = '<span class="dt"></span><button class="btn" type="button">Receber</button><span class="dp"><i></i></span><span class="dn"></span>';
+      row.querySelector('.dt').textContent = def ? def.txt(t.goal) : t.id; row.querySelector('button').addEventListener('click', () => claimDaily(i)); el.appendChild(row);
+    });
+  }
+  let any = false;
+  [...el.children].forEach((row, i) => {
+    const t = D.list[i]; if (!t) return; const ok = t.prog >= t.goal && !t.got; any = any || ok;
+    row.querySelector('.dp i').style.width = (t.prog / t.goal * 100).toFixed(1) + '%';
+    row.querySelector('.dn').textContent = t.got ? 'Recebida' : `${fmt(Math.floor(t.prog))} / ${fmt(t.goal)}`;
+    const b = row.querySelector('button'); b.disabled = !ok; b.hidden = t.got; row.classList.toggle('ok', ok); row.classList.toggle('got', t.got);
+  });
+  return any;
+}
+let dailyReady = false;
 function renderUI() {
+  const dr = renderDaily(); if (dr !== dailyReady) { dailyReady = dr; $('upgDot').hidden = !dr && $('upgDot').dataset.u !== '1'; }
   $('mana').textContent = fmt(S.mana); $('mps').textContent = fmt(mps()); $('mpc').textContent = fmt(mpc());
   $('shardLine').hidden = !hordesOpen(); $('shards').textContent = fmt(S.shards);
   const f = fi();
@@ -2091,7 +2804,7 @@ function renderUI() {
   const a = floorReq(f), b = floorReq(f + 1); $('floorMeter').style.width = (Math.min(1, (S.lifeMana - a) / (b - a)) * 100).toFixed(1) + '%';
   const m = mps(); const left = b - S.lifeMana;
   $('floorNext').textContent = `Próximo círculo em ${fmt(left)} de mana` + (m > 0 ? ` (cerca de ${fmtTime(left / m)})` : '');
-  $('buffline').textContent = buffMult() > 1 ? `Fúria Arcana ×7 · ${Math.ceil((S.buff.until - Date.now())/1000)}s` : '';
+  $('buffline').textContent = [buffMult() > 1 ? `${S.buff.name || 'Fúria Arcana'} ×${S.buff.mult} · ${Math.ceil((S.buff.until - Date.now())/1000)}s` : '', rainMult() > 1 ? `Chuva de Mana: toques ×${RAIN.mult} · ${Math.ceil((RAIN.until - Date.now())/1000)}s` : ''].filter(Boolean).join('  ·  ');
   const hintTxt = H_.active ? `<span class="war">Horda ${S.wave}!</span> <b>Clique nos inimigos</b> para atacar` : S.totalClicks < 8 ? '<b>Toque na torre</b> para canalizar mana' : '';
   if ($('hintLine').innerHTML !== hintTxt) $('hintLine').innerHTML = hintTxt;
   $('hint').classList.toggle('off', !hintTxt && !$('buffline').textContent);
@@ -2100,7 +2813,7 @@ function renderUI() {
   $('waitBtn').hidden = CYC.phase !== 'day' || CYC.left <= 3;
   $('wallBox').hidden = !H_.active; $('wallTxt').textContent = `Escudo mágico ${fmt(Math.max(0, wall))} / ${fmt(wallMax())}`; $('wallFill').style.width = (Math.max(0, wall) / wallMax() * 100).toFixed(1) + '%';
   $('relDot').hidden = !unseenRelic;
-  renderShop(); if (H_.active || document.body.classList.contains('inwar')) { document.body.classList.toggle('inwar', H_.active); renderSpellBar(); } if (curTab === 'awk') renderStats(); if (curTab === 'war' || uiTick % 5 === 0) renderWar(); uiTick++;
+  renderShop(); if (H_.active || document.body.classList.contains('inwar')) { document.body.classList.toggle('inwar', H_.active); renderSpellBar(); } if (curTab === 'awk') renderStats(); if (uiTick % 10 === 0) checkAchs(); if (curTab === 'war' || uiTick % 5 === 0) renderWar(); uiTick++;
 }
 
 /* ================= LAÇO ================= */
@@ -2111,6 +2824,7 @@ function frame(now) {
   if (S.buff && S.buff.until <= Date.now()) S.buff = null;
   if (!comet && !H_.active && Date.now() > nextComet) spawnComet();
   if (comet) moveComet(dt);
+  updateMerchant(dt, t); updateRain(dt);
   updateCycle(dt);
   updateHorde(dt, t);
   if (THREEOK) {
@@ -2129,7 +2843,7 @@ function start() {
   resize();
   if (had) {
     const away = Math.min((Date.now() - (S.lastSave || Date.now())) / 1000, 8 * 3600); S.buff = null;
-    const earned = mps() * away * 0.5;
+    const earned = mps() * away * (0.5 + 0.1 * enchLvl('eco'));
     if (away > 30 && earned > 0) { gain(earned); setTimeout(() => toast(`Enquanto você estava fora (${fmtTime(away)}), seus familiares juntaram ${fmt(earned)} de mana.`, 6000), 400); }
   } else setTimeout(() => toast('Bem-vindo, aprendiz. Clique na torre para juntar mana e contrate seu primeiro familiar.', 6000), 400);
   lastFloor = fi(); wall = wallMax();
@@ -2143,8 +2857,8 @@ window.addEventListener('beforeunload', save);
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
-window.__t3 = { MODELS, renderer: () => renderer };
-window.__torre = { cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet };
+window.__t3 = { MODELS, FOE_MODELS, outline, merModel, renderer: () => renderer };
+window.__torre = { AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
 })();
 </script>
 

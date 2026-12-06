@@ -1038,14 +1038,51 @@ function glowSprite(inner, outer, size) {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: spriteTex(inner, outer), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
   s.scale.set(size, size, 1); return s;
 }
+// texturas desenhadas no navegador (estilo desenho): pedras irregulares com contorno de tinta, brilho na borda de cima,
+// rachaduras e runas entalhadas. O mapa de brilho (emissivo) acende só as runas.
 function stoneTexture() {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d');
-  g.fillStyle = '#2b3150'; g.fillRect(0, 0, 256, 128);
-  const rows = 6, bh = 128 / rows;
-  for (let r = 0; r < rows; r++) for (let x = (r % 2) * -16; x < 256; x += 32) {
-    const v = 52 + Math.random() * 26; g.fillStyle = `rgb(${v},${v + 6},${v + 30})`; g.fillRect(x + 1, r * bh + 1, 30, bh - 2);
+  const W2 = 512, H2 = 256, c = document.createElement('canvas'), e = document.createElement('canvas'); c.width = e.width = W2; c.height = e.height = H2;
+  const g = c.getContext('2d'), ge = e.getContext('2d'); ge.fillStyle = '#000'; ge.fillRect(0, 0, W2, H2);
+  g.fillStyle = '#1c2038'; g.fillRect(0, 0, W2, H2); // argamassa escura
+  const rows = 6, bh = H2 / rows; let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const RUNES = ['M4 0 L4 12 M4 4 L9 0 M4 4 L9 8', 'M0 12 L5 0 L10 12 M2 7 L8 7', 'M5 0 L5 12 M5 6 L0 2 M5 6 L10 2', 'M0 0 L10 12 M10 0 L0 12', 'M2 0 L2 12 M2 0 L8 4 L2 8'];
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  for (let r = 0; r < rows; r++) {
+    let x = (r % 2) * -32 - rnd() * 10;
+    while (x < W2) {
+      const w = 46 + rnd() * 34, y = r * bh;
+      const v = 0.82 + rnd() * 0.3, warm = rnd() < 0.18 ? 10 : 0; // tom de cada pedra varia um pouco
+      const R = Math.round(78 * v + warm), G = Math.round(86 * v + warm * 0.5), B = Math.round(122 * v);
+      for (const X of [x, x < 0 ? x + W2 : x + w > W2 ? x - W2 : null].filter(v => v !== null)) { // repete na emenda para não ter costura
+        rr(X + 2, y + 2, w - 4, bh - 4, 5); g.fillStyle = `rgb(${R},${G},${B})`; g.fill();
+        g.save(); g.clip(); // sombreado em faixas: claro em cima, escuro embaixo
+        g.fillStyle = 'rgba(255,255,255,0.13)'; g.fillRect(X, y, w, bh * 0.28);
+        g.fillStyle = 'rgba(10,8,30,0.22)'; g.fillRect(X, y + bh * 0.72, w, bh * 0.3);
+        g.restore();
+        g.lineWidth = 2.2; g.strokeStyle = '#0d0b1a'; rr(X + 2, y + 2, w - 4, bh - 4, 5); g.stroke();
+      }
+      if (rnd() < 0.22) { // rachadura
+        const cx = x + 8 + rnd() * (w - 16), cy = y + 6; g.beginPath(); g.moveTo(cx, cy); let px = cx, py = cy;
+        for (let k = 0; k < 4; k++) { px += (rnd() - 0.5) * 10; py += 4 + rnd() * 5; g.lineTo(px, Math.min(py, y + bh - 5)); }
+        g.lineWidth = 1.6; g.strokeStyle = '#0d0b1a'; g.stroke();
+      }
+      if (rnd() < 0.08 && x > 10 && x + w < W2 - 10) { // runa entalhada que brilha
+        const p = new Path2D(RUNES[Math.floor(rnd() * RUNES.length)]), ox = x + w / 2 - 10, oy = y + bh / 2 - 12;
+        for (const [ctx, col, lw] of [[g, '#0d0b1a', 5], [g, '#7fe3d4', 2.4], [ge, '#7fe3d4', 3.4]]) { ctx.save(); ctx.translate(ox, oy); ctx.scale(2, 2); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = lw / 2; ctx.strokeStyle = col; ctx.stroke(p); ctx.restore(); }
+      }
+      x += w;
+    }
   }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 1); return t;
+  const mk = cv => { const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 1); t.anisotropy = 4; return t; };
+  return { map: mk(c), glow: mk(e) };
+}
+// pedra clara das bordas e ameias: blocos grandes com contorno e brilho em cima
+function trimTexture() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d');
+  g.fillStyle = '#151830'; g.fillRect(0, 0, 256, 64); let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let x = 0; x < 256; x += 64) { const v = 0.9 + rnd() * 0.2; g.fillStyle = `rgb(${Math.round(78 * v)},${Math.round(86 * v)},${Math.round(124 * v)})`; g.fillRect(x + 2, 2, 60, 60);
+    g.fillStyle = 'rgba(255,255,255,0.16)'; g.fillRect(x + 2, 2, 60, 14); g.fillStyle = 'rgba(10,8,30,0.25)'; g.fillRect(x + 2, 46, 60, 16); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(8, 1); t.anisotropy = 4; return t;
 }
 function archShape(w, h) { const s = new THREE.Shape(); s.moveTo(-w/2, 0); s.lineTo(-w/2, h - w/2); s.absarc(0, h - w/2, w/2, Math.PI, 0, true); s.lineTo(w/2, 0); s.lineTo(-w/2, 0); return s; }
 
@@ -1058,8 +1095,8 @@ function initScene() {
   scene = new THREE.Scene(); scene.background = C('#0b0f22');
   camera = new THREE.PerspectiveCamera(42, 1, 0.5, 900);
   MAT = {
-    stone: std('#ffffff', { map: stoneTexture(), flatShading: false, roughness: 0.9 }),
-    trim: std('#4a5277'), roof: std('#4b3f6e'), door: std('#120f1c'),
+    stone: (() => { const st = stoneTexture(); return std('#ffffff', { map: st.map, emissiveMap: st.glow, emissive: '#ffffff', emissiveIntensity: 0.9, flatShading: false, roughness: 0.9 }); })(),
+    trim: std('#ffffff', { map: trimTexture() }), trimPlain: std('#4a5277'), roof: std('#4b3f6e'), door: std('#120f1c'),
     win: toonMat({ color: '#f2b45a', emissive: '#f2b45a', emissiveIntensity: 1.2, side: THREE.DoubleSide }),
   };
   Object.values(MAT).forEach(m => { m.userData.keep = true; });
@@ -1143,20 +1180,20 @@ function buildEntrance() {
   [wood, iron, pave].forEach(m => { m.userData.keep = true; });
   const ow = 2.7, oh = 3.7, iw = 1.9, ih = 3.2;
   const frameS = archShape(ow, oh); frameS.holes.push(archShape(iw, ih));
-  const frame = mesh(new THREE.ExtrudeGeometry(frameS, { depth: 1.3, bevelEnabled: false, curveSegments: 10 }), MAT.trim, 0, y0, Z - 0.45); g.add(frame);
+  const frame = mesh(new THREE.ExtrudeGeometry(frameS, { depth: 1.3, bevelEnabled: false, curveSegments: 10 }), MAT.trimPlain, 0, y0, Z - 0.45); g.add(frame);
   const back = mesh(new THREE.ShapeGeometry(archShape(iw, ih)), MAT.door, 0, y0, Z - 0.3); g.add(back); // fundo escuro do arco
   const leaf = mesh(new THREE.ExtrudeGeometry(archShape(iw - 0.05, ih - 0.03), { depth: 0.12, bevelEnabled: false, curveSegments: 10 }), wood, 0, y0, Z + 0.35); g.add(leaf);
   const bandG = new THREE.BoxGeometry(iw - 0.1, 0.12, 0.06);
   g.add(mesh(bandG, iron, 0, y0 + 0.7, Z + 0.5), mesh(bandG, iron, 0, y0 + 2.1, Z + 0.5));
   g.add(mesh(new THREE.BoxGeometry(0.06, ih - 0.15, 0.05), iron, 0, y0 + (ih - 0.15) / 2, Z + 0.5)); // junta das duas folhas
   const ringG = new THREE.TorusGeometry(0.13, 0.035, 6, 12);
-  g.add(mesh(ringG, MAT.trim, -0.25, y0 + 1.35, Z + 0.53), mesh(ringG, MAT.trim, 0.25, y0 + 1.35, Z + 0.53));
+  g.add(mesh(ringG, MAT.trimPlain, -0.25, y0 + 1.35, Z + 0.53), mesh(ringG, MAT.trimPlain, 0.25, y0 + 1.35, Z + 0.53));
   const key = mesh(new THREE.OctahedronGeometry(0.22, 0), glow('#7fe3d4', 1.3), 0, y0 + oh - 0.15, Z + 0.88); key.scale.y = 1.4; g.add(key); // runa na pedra-chave
   // telhadinho sobre o portal
   const tri = new THREE.Shape(); tri.moveTo(-1.75, 0); tri.lineTo(0, 1.1); tri.lineTo(1.75, 0); tri.lineTo(-1.75, 0);
   g.add(mesh(new THREE.ExtrudeGeometry(tri, { depth: 1.6, bevelEnabled: false }), MAT.roof, 0, y0 + oh, Z - 0.55));
   // degraus
-  g.add(mesh(new THREE.BoxGeometry(3.4, 0.2, 1.7), MAT.trim, 0, 0.1, Z + 1.15), mesh(new THREE.BoxGeometry(2.9, 0.2, 1.1), MAT.trim, 0, 0.3, Z + 0.9));
+  g.add(mesh(new THREE.BoxGeometry(3.4, 0.2, 1.7), MAT.trimPlain, 0, 0.1, Z + 1.15), mesh(new THREE.BoxGeometry(2.9, 0.2, 1.1), MAT.trimPlain, 0, 0.3, Z + 0.9));
   // lanternas dos dois lados
   const postG = new THREE.CylinderGeometry(0.08, 0.11, 2.3, 6), lampG = new THREE.BoxGeometry(0.36, 0.42, 0.36), capG = new THREE.ConeGeometry(0.32, 0.35, 4);
   for (const sx of [-1, 1]) {
@@ -2169,6 +2206,7 @@ function updateWorld(dt, t) {
   tmpC.copy(SKY_DAY).lerp(SKY_NIGHT, n); tmpC.lerp(SKY_DUSK, dusk * 0.45); if (war) tmpC.lerp(SKY_WAR, 0.5);
   scene.background.copy(tmpC);
   stars.material.opacity = Math.max(0, n * 1.2 - 0.2);
+  MAT.stone.emissiveIntensity = 0.55 + 0.35 * Math.sin(t * 1.4) + n * 0.4; // runas da torre pulsam (mais fortes à noite)
   updateFlies(t, n, war); updateShoot(dt, n, war); updateAurora(t, n, war);
   // sol e lua em arco
   const pDay = CYC.phase === 'day' ? 1 - CYC.left / DAY_LEN : 1;

@@ -433,6 +433,7 @@ body { font-synthesis: none; }
 .mtime { color: var(--muted); font-size: 13px; text-align: center; }
 @media (max-width: 860px) { .wcard svg { width: 48px; height: 48px; } .wcard b { font-size: 15px; } .mshop h3 { font-size: 26px; } .mlist { grid-template-columns: 1fr 1fr; } .moffer .oico { width: 52px; height: 52px; } .cfgpanel { top: auto; bottom: calc(var(--sheet) + 10px); right: 10px; left: 10px; width: auto; max-height: calc(100vh - var(--sheet) - 30px); max-height: calc(100dvh - var(--sheet) - 30px); } .tree { height: 270px; } .tnode { width: 44px; height: 44px; margin: -22px 0 0 -22px; } }
 @media (prefers-reduced-motion: reduce) { .tnode.can, .mshop, .mbox { animation: none; } }
+/* v70: revisão de desempenho (peças paradas dos familiares e da torre juntas, faíscas instanciadas, floresta em 8 fatias); visual idêntico */
 /* v69: botão de comprar com o ícone da mana (placa no estilo dos outros botões) */
 .item .rt .cost { display: inline-flex; align-items: center; gap: 5px; margin-top: 3px; padding: 3px 12px 3px 3px; border-radius: 999px; border: 2px solid var(--ink);
   background: linear-gradient(#c9fff6, #5fd8c6 50%, #2f9e8f); color: #062a26; font: 400 17px/1 var(--f-fantasy); letter-spacing: .02em; white-space: nowrap;
@@ -1914,7 +1915,7 @@ function buildTower(stage) {
   towerG.add(mesh(new THREE.CylinderGeometry(rTop + 0.55, rTop + 0.15, 0.4, 24), MAT.trim, 0, fl * FH + 0.2, 0)); // terraço
   const merG = new THREE.BoxGeometry(0.75, 1.0, 0.45);
   for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; const mm = mesh(merG, MAT.merlon, Math.sin(a) * (rTop + 0.35), fl * FH + 0.9, Math.cos(a) * (rTop + 0.35)); mm.rotation.y = a; towerG.add(mm); }
-  outline(towerG);
+  outline(towerG); bakeModel(towerG, true);
   TH = fl * FH; SH = TH + 8.5; scene.add(towerG); builtFloors = stage;
   layoutFamiliars(true);
 }
@@ -2008,7 +2009,7 @@ function layoutHouses(announce) {
   if (houseG) { scene.remove(houseG); disposeTree(houseG); }
   houseG = new THREE.Group();
   key.split(',').filter(Boolean).forEach(id => { const hg = buildHouse(id); if (announce && !before.includes(id)) { hg.userData.rise = -SUMMON_T; hg.scale.setScalar(0.001); risers.push(hg); } houseG.add(hg); });
-  outline(houseG); scene.add(houseG);
+  outline(houseG); houseG.children.forEach(h => bakeModel(h, true)); scene.add(houseG);
   if (announce) key.split(',').filter(id => id && !before.includes(id)).forEach(id => toast(`Nova construção: ${HOMES[id].name}! Os familiares agora moram lá.`, 4000));
 }
 const SUMMON_T = 0.9; let camLook = null; const risers = [], summons = [];
@@ -2362,10 +2363,15 @@ function buildForest() {
     const jx = x + (Math.random() - 0.5) * step * 0.8, jz = z + (Math.random() - 0.5) * step * 0.8; const r = Math.hypot(jx, jz);
     if (r < FOREST_R + Math.random() * 1.5 || r > FOREST_OUT) continue; pts.push([jx, jz]);
   }
-  const N = pts.length, tcol = new THREE.Color();
-  const trunks = new THREE.InstancedMesh(trunkG, trunkM, N), c1 = new THREE.InstancedMesh(coneG, leafA, N), c2 = new THREE.InstancedMesh(coneG, leafB, N), c3 = new THREE.InstancedMesh(coneG, leafC, N);
+  const tcol = new THREE.Color();
+  // desempenho (v70): a mata é dividida em 8 fatias (pedaços de pizza); a fatia que está fora da tela não é desenhada
+  const SECT = 8, secOf = pts.map(([x, z]) => Math.min(SECT - 1, Math.floor((Math.atan2(z, x) + Math.PI) / (Math.PI * 2) * SECT))), slot = [], cnt = new Array(SECT).fill(0);
+  pts.forEach((_, i) => { slot[i] = cnt[secOf[i]]++; });
+  const cl = g => { const c = g.clone(); c.userData = {}; return c; }; // clone() do three divide o userData: cada fatia precisa do seu contorno
+  const SEC = cnt.map(n => [new THREE.InstancedMesh(cl(trunkG), trunkM, n), new THREE.InstancedMesh(cl(coneG), leafA, n), new THREE.InstancedMesh(cl(coneG), leafB, n), new THREE.InstancedMesh(cl(coneG), leafC, n)]);
   const d = new THREE.Object3D();
-  pts.forEach(([x, z], i) => {
+  pts.forEach(([x, z], pi) => {
+    const [trunks, c1, c2, c3] = SEC[secOf[pi]], i = slot[pi];
     const r = Math.hypot(x, z); const s = 0.85 + Math.random() * 0.7 + Math.min(0.6, (r - FOREST_R) / 60);
     d.rotation.set(0, Math.random() * 6.28, 0);
     d.position.set(x, 0.7 * s, z); d.scale.setScalar(s); d.updateMatrix(); trunks.setMatrixAt(i, d.matrix);
@@ -2375,8 +2381,15 @@ function buildForest() {
     const k = 0.84 + Math.random() * 0.3, t = (Math.random() - 0.5) * 0.24; tcol.setRGB(k * (1 + t), k, k * (1 - t)); // cada árvore com seu tom
     c1.setColorAt(i, tcol); c2.setColorAt(i, tcol); c3.setColorAt(i, tcol); tcol.multiplyScalar(0.95 + Math.random() * 0.1); trunks.setColorAt(i, tcol);
   });
-  for (const m of [trunks, c1, c2, c3]) m.instanceColor.needsUpdate = true;
-  for (const m of [trunks, c1, c2, c3]) { m.instanceMatrix.needsUpdate = true; outline(m); scene.add(m); }
+  SEC.forEach((list, si) => {
+    // esfera que envolve todas as árvores da fatia (com folga para a copa e o contorno)
+    const c = new THREE.Vector3(); let n = 0; pts.forEach(([x, z], i) => { if (secOf[i] === si) { c.x += x; c.z += z; n++; } }); if (!n) return; c.divideScalar(n); c.y = 4;
+    let R = 0; pts.forEach(([x, z], i) => { if (secOf[i] === si) R = Math.max(R, Math.hypot(x - c.x, z - c.z)); }); const sph = new THREE.Sphere(c, Math.hypot(R + 4, 8));
+    for (const m of list) {
+      m.instanceColor.needsUpdate = true; m.instanceMatrix.needsUpdate = true; m.geometry.boundingSphere = sph.clone(); outline(m);
+      m.children.forEach(h => { h.frustumCulled = true; h.geometry.boundingSphere = sph.clone(); }); scene.add(m);
+    }
+  });
   // chão escuro sob a mata e clareira de terra até a muralha
   const under = new THREE.Mesh(new THREE.RingGeometry(FOREST_R - 1, FOREST_OUT + 4, 64), grassMat('#18281f', (FOREST_OUT + 4) * 2)); under.rotation.x = -Math.PI / 2; under.position.y = 0.05; layerFix(under.material, 1); scene.add(under);
   const clear = new THREE.Mesh(new THREE.RingGeometry(SR + 0.3, FOREST_R - 1, 64), grassMat('#2b3a2c', (FOREST_R - 1) * 2)); clear.rotation.x = -Math.PI / 2; clear.position.y = 0.09; layerFix(clear.material, 2); clear.receiveShadow = true; scene.add(clear);
@@ -2855,9 +2868,68 @@ function layoutFamiliars() {
   GENS.forEach(g => {
     const want = Math.min(S.gens[g.id], SHOW_MAX); const arr = famG[g.id]; const fancy = has('look_' + g.id);
     if (arr.length && arr[0].userData.fancy !== fancy) while (arr.length) { const m = arr.pop(); scene.remove(m); disposeTree(m); }
-    while (arr.length < want) { const m = MODELS[g.id](fancy); m.userData.fancy = fancy; outline(m); m.visible = !famHidden; m.userData.bs = m.scale.x; if (window.__booted) { m.userData.spawn = -SUMMON_T; m.scale.setScalar(0.001); } scene.add(m); arr.push(m); }
+    while (arr.length < want) { const m = MODELS[g.id](fancy); m.userData.fancy = fancy; outline(m); bakeModel(m); m.visible = !famHidden; m.userData.bs = m.scale.x; if (window.__booted) { m.userData.spawn = -SUMMON_T; m.scale.setScalar(0.001); } scene.add(m); arr.push(m); }
     while (arr.length > want) { const m = arr.pop(); scene.remove(m); disposeTree(m); }
   });
+}
+// desempenho (v70): junta as peças paradas de cada familiar numa malha só, com a cor de cada peça guardada nos vértices.
+// As partes que se mexem (asas, cabeça, braços, chamas) ficam separadas; o desenho na tela é o mesmo, com bem menos draw calls.
+const _bakeM4 = THREEOK ? new THREE.Matrix4() : null, _bakeN3 = THREEOK ? new THREE.Matrix3() : null, _bakeV = THREEOK ? new THREE.Vector3() : null;
+function bakeModel(root, sameMat) {
+  if (!THREEOK) return root;
+  const nodes = []; root.traverse(o => { if (o !== root && !o.userData.isHull) nodes.push(o); });
+  const snap = () => nodes.map(o => { const m = o.material, p = o.position, q = o.quaternion, c = o.scale; let s = p.x + ',' + p.y + ',' + p.z + ',' + q.x + ',' + q.y + ',' + q.z + ',' + q.w + ',' + c.x + ',' + c.y + ',' + c.z + ',' + o.visible;
+    if (m && !Array.isArray(m)) s += ',' + m.opacity + ',' + (m.color ? m.color.getHex() : '') + ',' + (m.emissive ? m.emissive.getHex() : '') + ',' + m.emissiveIntensity; return s; });
+  const moving = new Set(), anim = root.userData.anim;
+  if (anim) { const s0 = snap(); for (const t of [0.37, 1.91, 3.3, 5.3, 8.6, 11.7]) for (const k of [0, 2.3]) { anim(t, k); snap().forEach((v, i) => { if (v !== s0[i]) moving.add(nodes[i]); }); } }
+  // peças guardadas em userData (por nome) ou com material compartilhado/animado ficam como estão
+  const refd = new Set(); const addRef = v => { if (v && v.isObject3D) refd.add(v); else if (Array.isArray(v)) v.forEach(addRef); };
+  [root, ...nodes].forEach(o => { for (const k in o.userData) addRef(o.userData[k]); });
+  const matUse = new Map(); nodes.forEach(o => { if (o.isMesh) matUse.set(o.material, (matUse.get(o.material) || 0) + 1); });
+  const groups = new Map();
+  for (const m of nodes) {
+    if (!m.isMesh || m.isInstancedMesh || moving.has(m) || refd.has(m) || !m.visible) continue;
+    const mt = m.material; if (!mt || Array.isArray(mt) || !mt.isMeshToonMaterial || mt.transparent || mt.vertexColors || mt.alphaTest || mt.wireframe) continue;
+    // cor nos vértices só para material próprio e simples; os demais (com textura, sombreado especial ou compartilhados) juntam só com o mesmo material
+    const own = !sameMat && !mt.map && !mt.userData.keep && mt.opacity === 1 && mt.onBeforeCompile === THREE.Material.prototype.onBeforeCompile;
+    if (m.children.some(c => !c.userData.isHull) || m.geometry.morphAttributes.position || !m.geometry.attributes.normal || m.geometry.userData.keep) continue;
+    let a = m.parent; while (a !== root && !moving.has(a)) a = a.parent;
+    let ok = true; for (let b = m.parent; b !== a; b = b.parent) if (!b.visible) ok = false; if (!ok) continue;
+    const hull = m.children.find(c => c.userData.isHull) || null;
+    const key = !own ? a.uuid + '|m' + mt.uuid + '|' + !!hull : a.uuid + '|' + mt.emissive.getHex() + '|' + mt.emissiveIntensity + '|' + mt.side + '|' + (mt.gradientMap ? mt.gradientMap.uuid : '') + '|' + mt.fog + '|' + !!hull;
+    if (!groups.has(key)) groups.set(key, { a, own, list: [] }); groups.get(key).list.push(m);
+  }
+  root.updateMatrixWorld(true);
+  for (const { a, own, list } of groups.values()) {
+    if (list.length < 2) continue;
+    let n = 0; for (const m of list) n += m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count;
+    const P = new Float32Array(n * 3), N = new Float32Array(n * 3), Cc = new Float32Array(n * 3), withHull = !!list[0].children.find(c => c.userData.isHull), O = withHull ? new Float32Array(n * 3) : null, U = list.every(m => m.geometry.attributes.uv) ? new Float32Array(n * 2) : null;
+    const inv = new THREE.Matrix4().copy(a.matrixWorld).invert(); let o = 0;
+    for (const m of list) {
+      const g = m.geometry, ix = g.index ? g.index.array : null, cnt = ix ? ix.length : g.attributes.position.count, pos = g.attributes.position, nor = g.attributes.normal;
+      const hl = withHull ? m.children.find(c => c.userData.isHull).geometry.attributes.onormal : null;
+      _bakeM4.multiplyMatrices(inv, m.matrixWorld); _bakeN3.getNormalMatrix(_bakeM4); const col = m.material.color;
+      for (let i = 0; i < cnt; i++, o++) {
+        const j = ix ? ix[i] : i;
+        _bakeV.fromBufferAttribute(pos, j).applyMatrix4(_bakeM4); P[o * 3] = _bakeV.x; P[o * 3 + 1] = _bakeV.y; P[o * 3 + 2] = _bakeV.z;
+        _bakeV.fromBufferAttribute(nor, j).applyMatrix3(_bakeN3).normalize(); N[o * 3] = _bakeV.x; N[o * 3 + 1] = _bakeV.y; N[o * 3 + 2] = _bakeV.z;
+        if (U) { const uv = g.attributes.uv; U[o * 2] = uv.getX(j); U[o * 2 + 1] = uv.getY(j); }
+        Cc[o * 3] = col.r; Cc[o * 3 + 1] = col.g; Cc[o * 3 + 2] = col.b;
+        if (O) { _bakeV.fromBufferAttribute(hl, j).applyMatrix3(_bakeN3); O[o * 3] = _bakeV.x; O[o * 3 + 1] = _bakeV.y; O[o * 3 + 2] = _bakeV.z; }
+      }
+    }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); if (U) geo.setAttribute('uv', new THREE.BufferAttribute(U, 2));
+    let mat = list[0].material; if (own) { geo.setAttribute('color', new THREE.BufferAttribute(Cc, 3)); mat = mat.clone(); mat.color.setRGB(1, 1, 1); mat.vertexColors = true; }
+    const bm = new THREE.Mesh(geo, mat); bm.userData.baked = list.length; a.add(bm);
+    if (O) { const hg = new THREE.BufferGeometry(); hg.setAttribute('position', geo.attributes.position); hg.setAttribute('onormal', new THREE.BufferAttribute(O, 3)); const h = new THREE.Mesh(hg, outlineMat()); h.userData.isHull = true; h.raycast = () => {}; bm.add(h); }
+    for (const m of list) {
+      m.parent.remove(m);
+      for (const c of m.children) if (c.userData.isHull && c.geometry !== m.geometry.userData.hull) c.geometry.dispose();
+      if (m.geometry.userData.hull) { m.geometry.userData.hull.dispose(); m.geometry.userData.hull = null; }
+      m.geometry.dispose(); if (own && (matUse.set(m.material, matUse.get(m.material) - 1), matUse.get(m.material)) === 0) m.material.dispose();
+    }
+  }
+  return root;
 }
 let famHidden = false;
 function animateFamiliars(t) {
@@ -3045,15 +3117,26 @@ function hpBar() {
 /* ---------- Partículas ---------- */
 const parts = [];
 const partGeo = THREEOK ? new THREE.SphereGeometry(0.07, 5, 4) : null;
+// desempenho (v70): cada explosão de faíscas é uma InstancedMesh só (1 desenho), em vez de uma malha por faísca
+const _pm = THREEOK ? new THREE.Matrix4() : null, _pq = THREEOK ? new THREE.Quaternion() : null, _ps = THREEOK ? new THREE.Vector3() : null, _pp = THREEOK ? new THREE.Vector3() : null;
 function burst3(pos, n, color) {
   if (!THREEOK) return;
-  const mat = new THREE.MeshBasicMaterial({ color, transparent: true }); mat.userData.burst = true;
-  for (let i = 0; i < n; i++) { const m = new THREE.Mesh(partGeo, mat); m.position.copy(pos); fxLayer.add(m); const v = new THREE.Vector3(Math.random() - 0.5, Math.random() * 0.9 + 0.2, Math.random() - 0.5).multiplyScalar(6); parts.push({ m, v, t: 0, life: 0.6 + Math.random() * 0.5 }); }
+  const mat = new THREE.MeshBasicMaterial({ color, transparent: true, depthWrite: false }); mat.userData.burst = true;
+  const m = new THREE.InstancedMesh(partGeo, mat, n); m.position.copy(pos); m.frustumCulled = false; fxLayer.add(m);
+  const ps = []; for (let i = 0; i < n; i++) { const v = new THREE.Vector3(Math.random() - 0.5, Math.random() * 0.9 + 0.2, Math.random() - 0.5).multiplyScalar(6); ps.push({ p: new THREE.Vector3(), v, t: 0, life: 0.6 + Math.random() * 0.5, dead: false }); _pm.identity(); m.setMatrixAt(i, _pm); }
+  parts.push({ m, ps, alive: n });
 }
 function updateParts(dt) {
   for (let i = parts.length - 1; i >= 0; i--) {
-    const p = parts[i]; p.t += dt; if (p.t > p.life) { fxLayer.remove(p.m); parts.splice(i, 1); if (!parts.some(q => q.m.material === p.m.material)) p.m.material.dispose(); continue; }
-    p.v.y -= 9 * dt; p.m.position.addScaledVector(p.v, dt); p.m.material.opacity = 1 - p.t / p.life; p.m.scale.setScalar(1 - p.t / p.life * 0.5);
+    const b = parts[i]; let op = null;
+    for (let j = b.ps.length - 1; j >= 0; j--) {
+      const p = b.ps[j]; if (p.dead) continue;
+      p.t += dt; if (p.t > p.life) { p.dead = true; b.alive--; _pm.makeScale(0, 0, 0); b.m.setMatrixAt(j, _pm); continue; }
+      p.v.y -= 9 * dt; p.p.addScaledVector(p.v, dt); op = 1 - p.t / p.life; const s = 1 - p.t / p.life * 0.5;
+      _pm.compose(p.p, _pq, _ps.set(s, s, s)); b.m.setMatrixAt(j, _pm);
+    }
+    if (!b.alive) { fxLayer.remove(b.m); b.m.material.dispose(); b.m.dispose(); parts.splice(i, 1); continue; }
+    b.m.material.opacity = op; b.m.instanceMatrix.needsUpdate = true;
   }
 }
 const _v = THREEOK ? new THREE.Vector3() : null;

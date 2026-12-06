@@ -75,6 +75,7 @@ header.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: 
 @keyframes flick { to { transform: scale(1.15); } }
 .topbar { position: absolute; top: 10px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; pointer-events: none; }
 .topbar > * { pointer-events: auto; }
+.clock.bless { cursor: pointer; color: var(--rune); margin-left: 6px; font: inherit; font-size: 13px; }
 .clock { background: color-mix(in srgb, var(--night) 75%, transparent); border: 1px solid var(--line); border-radius: 20px; padding: 5px 12px; font-size: 13px; color: var(--ember); font-variant-numeric: tabular-nums; }
 .clock.night { color: var(--rune); }
 .wall { position: absolute; top: 50px; left: 50%; transform: translateX(-50%); width: min(320px, 70%); display: grid; gap: 4px; pointer-events: none; text-align: center; font-size: 12px; color: var(--parchment); text-shadow: 0 1px 4px var(--night); }
@@ -330,7 +331,7 @@ body.inwar .floorbar { display: none; }
         <div class="floaters" id="floaters"></div>
         <div class="spellbar" id="spellBar" role="toolbar" aria-label="Feitiços de batalha"></div>
         <div class="aimtip" id="aimTip" hidden>Clique no chão para lançar · Esc cancela</div>
-        <div class="topbar"><span class="clock" id="clock">Dia</span><span class="tright"><button class="btn small" id="waitBtn" type="button">Esperar até a noite</button><button class="sndbtn" id="sndBtn" type="button" aria-label="Som e música" aria-expanded="false" aria-controls="sndPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4Z" fill="currentColor" stroke="#05060c" stroke-width="1.5" stroke-linejoin="round"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="m16 9 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><div class="sndpanel" id="sndPanel" hidden role="group" aria-label="Som e música">
+        <div class="topbar"><span class="clock" id="clock">Dia</span><button class="clock bless" id="blessChip" type="button" data-help="bless" aria-label="Bênção do dia"></button><span class="tright"><button class="btn small" id="waitBtn" type="button">Esperar até a noite</button><button class="sndbtn" id="sndBtn" type="button" aria-label="Som e música" aria-expanded="false" aria-controls="sndPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4Z" fill="currentColor" stroke="#05060c" stroke-width="1.5" stroke-linejoin="round"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="m16 9 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><div class="sndpanel" id="sndPanel" hidden role="group" aria-label="Som e música">
           <label class="sw"><input type="checkbox" id="sndOn"> Som ligado</label>
           <label>Volume geral<input type="range" id="sndVol" min="0" max="100" step="1"></label>
           <label>Música<input type="range" id="sndMus" min="0" max="100" step="1"></label>
@@ -629,6 +630,20 @@ const enchSpent = () => ENCH.reduce((t, e) => { const l = enchLvl(e.id); return 
 const enchFree = () => Math.max(0, (S.awakenings || 0) - enchSpent());
 const runePct = () => 5 + enchLvl('runico');
 const runeMult = () => 1 + runePct() / 100 * S.runes;
+// Bênção do Dia: cada dia da semana (relógio do aparelho) tem um bônus; fim de semana é o Festival das Runas
+const BLESS = [
+  { name:'Festival das Runas', txt:'toda a produção ×2', kind:'prod', v:2 },        // domingo
+  { name:'Lua das Faíscas', txt:'toques ×3', kind:'click', v:3 },                   // segunda
+  { name:'Dia da Forja', txt:'dano da torre ×2 nas hordas', kind:'dmg', v:2 },      // terça
+  { name:'Céu Aberto', txt:'cometas 50% mais frequentes', kind:'comet', v:1.5 },    // quarta
+  { name:'Saque Farto', txt:'+50% de Fragmentos dos inimigos', kind:'loot', v:1.5 },// quinta
+  { name:'Coro dos Familiares', txt:'familiares produzem ×1,5', kind:'prod', v:1.5 },// sexta
+  { name:'Festival das Runas', txt:'toda a produção ×2', kind:'prod', v:2 },        // sábado
+];
+const DIAS = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+let blessDay = new Date().getDay(), blessForce = null; // blessForce: só para testes
+const blessMul = kind => BLESS[blessDay].kind === kind ? BLESS[blessDay].v : 1;
+function renderBless() { const b = BLESS[blessDay]; $('blessChip').textContent = `✦ ${b.name}`; $('blessChip').title = `Bênção de hoje: ${b.txt}`; }
 // Conquistas: cada uma dá +2% de produção para sempre
 const famTotal = () => Object.values(S.gens).reduce((a, b) => a + b, 0);
 const ACHS = [
@@ -689,14 +704,14 @@ function multCache() {
 }
 function globalMult() { return multCache().g; }
 function genMult(id) { const v = multCache().gen[id]; return v === undefined ? 1 : v; }
-const manaMult = () => floorMult() * runeMult() * achMult() * buffMult() * globalMult() * (1 + relicVal('mana')) * (1 + armVal('altar'));
+const manaMult = () => floorMult() * runeMult() * achMult() * blessMul('prod') * buffMult() * globalMult() * (1 + relicVal('mana')) * (1 + armVal('altar'));
 function genRate(g) { return g.rate * genMult(g.id) * manaMult(); }
 function mps() { let t = 0; for (const g of GENS) t += (S.gens[g.id] || 0) * genRate(g); return t; }
 function mpc() {
   let c = 1, reso = 0, mult = 1;
   for (const u of UPGRADES) if (has(u.id)) { if (u.kind === 'click') mult *= u.mult; if (u.kind === 'reso') reso += u.add; }
   if (has('enxame')) c += S.gens.faisca;
-  return c * mult * runeMult() * buffMult() * rainMult() * (1 + relicVal('click')) + mps() * reso;
+  return c * mult * runeMult() * buffMult() * rainMult() * blessMul('click') * (1 + relicVal('click')) + mps() * reso;
 }
 function costOf(g, n) { const o = S.gens[g.id]; return g.base * Math.pow(GROW, o) * (Math.pow(GROW, n) - 1) / (GROW - 1); }
 function maxAfford(g) { const c0 = g.base * Math.pow(GROW, S.gens[g.id]); return Math.max(0, Math.floor(Math.log(S.mana * (GROW - 1) / c0 + 1) / Math.log(GROW))); }
@@ -706,12 +721,12 @@ const unlockedGen = gi => gi === 0 || S.gens[GENS[gi-1].id] > 0 || S.lifeMana >=
 function towerDps() {
   let d = 3; for (const g of GENS) d += S.gens[g.id] * g.atk;
   let m = 1; for (const u of UPGRADES) if (u.kind === 'dmg' && has(u.id)) m *= u.mult;
-  return d * m * (1 + armVal('dano')) * (1 + relicVal('dmg'));
+  return d * m * blessMul('dmg') * (1 + armVal('dano')) * (1 + relicVal('dmg'));
 }
 const fireRate = () => 1.2 * (1 + armVal('cad')) * (1 + relicVal('rate'));
 const clickDmg = () => (5 + towerDps() * 0.4) * (1 + armVal('toque')) * (1 + relicVal('cdmg'));
 const slowMult = () => Math.max(0.35, 1 - armVal('gelo') - Math.min(relicVal('slow'), 0.5));
-const lootMult = () => (1 + armVal('saque')) * (1 + relicVal('loot'));
+const lootMult = () => blessMul('loot') * (1 + armVal('saque')) * (1 + relicVal('loot'));
 const waveHp = n => 15 * Math.pow(1.28, n - 1);
 const waveCount = n => Math.min(6 + Math.floor(n * 0.8), 30);
 const shardPer = n => Math.ceil(1 + n * 0.5);
@@ -777,7 +792,7 @@ document.querySelectorAll('.qty button').forEach(b => b.addEventListener('click'
 /* ================= FEITIÇOS ================= */
 function buyUpg(u) {
   if (has(u.id) || S.mana < u.cost || !u.req(S)) return;
-  S.mana -= u.cost; S.upgrades[u.id] = true; renderShop(true); SND.play('melhoria'); if (u.kind === 'look' && typeof onLook === 'function') onLook(u.gen); toast(`Melhoria comprada: ${u.name}`);
+  S.mana -= u.cost; S.upgrades[u.id] = true; renderShop(true); SND.play('melhoria'); upgFx(u); if (u.kind === 'look' && typeof onLook === 'function') onLook(u.gen); toast(`Melhoria comprada: ${u.name}`);
 }
 const knownUnlocks = new Set();
 function upgVisibleLocked(u) {
@@ -946,8 +961,8 @@ let TH = 0; const CRY_Y = 6.4; const FH = 3.6, R0 = 4, MAIN_MAX = 6, STAGE = 5; 
 const famG = {}; // id -> array de modelos
 let camYaw = 0.35, camPitch = 0.26, dragState = null, lastDrag = 0;
 let warCam = 0, camZoom = 0.62, camZoomT = 0.62, shelter = 0, shieldHit = 0, shieldMesh = null;
-const SR = 24; let SH = 12; const WALL_H = 3.6; // raio do escudo-muralha e altura
-const FOREST_R = 54, FOREST_OUT = 82, FOREST_A = 0, FOREST_SPAN = Math.PI * 2; // anel de floresta em volta da torre, de onde saem os inimigos
+const SR = 31; let SH = 12; const WALL_H = 3.6; // raio do escudo-muralha e altura
+const FOREST_R = 60, FOREST_OUT = 86, FOREST_A = 0, FOREST_SPAN = Math.PI * 2; // anel de floresta em volta da torre, de onde saem os inimigos
 try { const z = parseFloat(localStorage.getItem('torre-zoom')); if (z > 0.4 && z < 2) camZoom = camZoomT = Math.min(0.75, z); } catch (e) {}
 function setZoom(z) { camZoomT = Math.min(0.75, Math.max(0.45, z)); try { localStorage.setItem('torre-zoom', camZoomT); } catch (e) {} }
 const foeLayer = THREEOK ? new THREE.Group() : null;
@@ -1220,7 +1235,7 @@ const HOMES = {
   kraken:   { kind: 11, name: 'Poço do Kraken' },
   dragao:   { kind: 12, name: 'Covil do Dragão' },
 };
-const HOME_R = 16, HS = 1.5; // HS: escala das casas (na medida do mago)
+const HOME_R = 21, HS = 1.5; // HS: escala das casas (na medida do mago)
 // as casas ficam em volta da torre, deixando livre a frente da entrada (+z)
 Object.keys(HOMES).forEach((id, i, all) => { const a = 0.5 + i / (all.length - 1) * (Math.PI * 2 - 1.0); HOMES[id].a = a; HOMES[id].x = Math.sin(a) * HOME_R; HOMES[id].z = Math.cos(a) * HOME_R; });
 let houseG = null, houseKey = '';
@@ -1229,7 +1244,7 @@ function layoutHouses(announce) {
   const before = houseKey ? houseKey.split(',') : []; houseKey = key;
   if (houseG) { scene.remove(houseG); disposeTree(houseG); }
   houseG = new THREE.Group();
-  key.split(',').filter(Boolean).forEach(id => { const hg = buildHouse(id); if (announce && !before.includes(id)) { hg.userData.rise = -SUMMON_T; hg.scale.set(HS, 0.001, HS); risers.push(hg); } houseG.add(hg); });
+  key.split(',').filter(Boolean).forEach(id => { const hg = buildHouse(id); if (announce && !before.includes(id)) { hg.userData.rise = -SUMMON_T; hg.scale.setScalar(0.001); risers.push(hg); } houseG.add(hg); });
   outline(houseG); scene.add(houseG);
   if (announce) key.split(',').filter(id => id && !before.includes(id)).forEach(id => toast(`Nova construção: ${HOMES[id].name}! Os familiares agora moram lá.`, 4000));
 }
@@ -1240,10 +1255,43 @@ function summon(g, first) {
   const H = HOMES[g.id], to = H ? new THREE.Vector3(H.x, 0.2, H.z) : new THREE.Vector3(0, TH + CRY_Y, 0);
   const orb = new THREE.Sprite(new THREE.SpriteMaterial({ map: spriteTex('rgba(200,255,248,1)', 'rgba(127,227,212,.35)'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
   orb.scale.setScalar(first ? 3.2 : 2.2); fxLayer.add(orb);
-  summons.push({ orb, from: crystal.position.clone(), to, t: 0, first, color: g.color || '#7fe3d4', home: !!H });
+  summons.push({ orb, from: staffTip(), to, t: 0, first, color: g.color || '#7fe3d4', home: !!H });
   if (H && !H_.active) { const dd = y => { const v = y - camYaw; return Math.atan2(Math.sin(v), Math.cos(v)); }; const d1 = dd(H.a + 2.4), d2 = dd(H.a - 2.4), d = Math.abs(d1) < Math.abs(d2) ? d1 : d2; camLook = { yaw: camYaw + d, until: performance.now() + 2600 }; lastDrag = Date.now(); if (first) setZoom(0.75); } // a câmera vira para mostrar a invocação
 }
+// tudo que o mago faz sai do cajado: um orbe de mana voa da gema até o alvo (sprites reaproveitados)
+const SHOTS = [], SHOT_POOL = []; let _shotTex = null;
+function staffTip(v) { v = v || new THREE.Vector3(); if (mage) { mage.updateMatrixWorld(true); return mage.userData.gem.getWorldPosition(v); } return v.copy(crystal.position); }
+function manaShot(to, o = {}) {
+  if (!THREEOK) { if (o.hit) o.hit(); return; }
+  let sp = SHOT_POOL.pop();
+  if (!sp) sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: _shotTex || (_shotTex = spriteTex('rgba(240,255,252,1)', 'rgba(127,227,212,.35)')), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+  sp.material.color.set(o.color || '#ffffff'); sp.scale.setScalar(o.size || 1.2); fxLayer.add(sp);
+  SHOTS.push({ sp, from: staffTip(), to: to.clone(), t: 0, dur: o.dur || 0.35, arc: o.arc === undefined ? 1.5 : o.arc, trail: o.trail === undefined ? 0.4 : o.trail, tc: o.tc || '#bff7ef', hit: o.hit });
+  pulse = Math.max(pulse, o.pulse || 1);
+}
+function updateShots(dt) {
+  for (let i = SHOTS.length - 1; i >= 0; i--) {
+    const h = SHOTS[i]; h.t += dt; const k = Math.min(1, h.t / h.dur);
+    h.sp.position.lerpVectors(h.from, h.to, k); h.sp.position.y += Math.sin(k * Math.PI) * h.arc;
+    if (Math.random() < h.trail) burst3(h.sp.position, 1, h.tc);
+    if (k >= 1) { fxLayer.remove(h.sp); SHOT_POOL.push(h.sp); SHOTS.splice(i, 1); if (h.hit) h.hit(); }
+  }
+}
+// coluna de luz mágica (casa se formando, melhoria)
+function columnFx(at, color, h = 8) {
+  if (!THREEOK) return;
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.6, h, 16, 1, true), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  m.position.set(at.x, h / 2, at.z); fxLayer.add(m); fxList.push({ m, t: 0, life: 0.9, col: true });
+}
+function upgFx(u) {
+  if (!THREEOK) return;
+  const hs = (u.gen ? [u.gen] : u.gens ? u.gens.slice(0, 2) : []).map(id => HOMES[id]).filter(Boolean);
+  if (hs.length) hs.forEach(H => { const p = new THREE.Vector3(H.x, 0.6, H.z);
+    manaShot(p, { color: '#ffe08a', size: 1.7, dur: 0.6, arc: 6, trail: 0.8, tc: '#ffe7a0', pulse: 1.3, hit: () => { ringFx(p, 4.5, '#f2c45a'); columnFx(p, '#f2c45a', 7); burst3(p.clone().setY(2), 22, '#ffe7a0'); } }); });
+  else manaShot(crystal.position, { color: '#ffe08a', size: 1.6, dur: 0.35, arc: 1, trail: 0.8, tc: '#ffe7a0', pulse: 1.3, hit: () => { ringFx(new THREE.Vector3(), R0 + 3, '#f2c45a'); burst3(crystal.position, 26, '#ffe7a0'); } });
+}
 function updateSummons(dt) {
+  updateShots(dt);
   for (let i = summons.length - 1; i >= 0; i--) {
     const s = summons[i]; s.t += dt; const k = Math.min(1, s.t / SUMMON_T);
     s.orb.position.lerpVectors(s.from, s.to, k); s.orb.position.y += Math.sin(k * Math.PI) * (s.home ? 9 : 2);
@@ -1254,13 +1302,15 @@ function updateSummons(dt) {
       burst3(s.to.clone().setY(s.home ? 0.8 : s.to.y), s.first ? 46 : 18, '#7fe3d4'); burst3(s.to.clone().setY(1), s.first ? 20 : 8, '#e9e1cc');
     }
   }
-  for (let i = risers.length - 1; i >= 0; i--) { // casa nova subindo do chão
+  for (let i = risers.length - 1; i >= 0; i--) { // casa nova se formando de mana: círculo, coluna de luz e a casa crescendo girando
     const h = risers[i]; h.userData.rise += dt; const q = h.userData.rise;
     if (q < 0) continue;
-    const x = Math.min(1, q / 1.1), e = 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2);
-    h.scale.set(HS, Math.max(0.001, HS * e), HS);
-    if (q < 0.05) burst3(new THREE.Vector3().setFromMatrixPosition(h.matrixWorld).setY(0.5), 30, '#b9a88a');
-    if (x >= 1) { h.scale.setScalar(HS); risers.splice(i, 1); }
+    const pos = new THREE.Vector3(h.position.x, 0, h.position.z);
+    if (!h.userData.lit) { h.userData.lit = true; h.userData.rot = h.rotation.y; columnFx(pos, '#7fe3d4', 10); ringFx(pos, 5.5, '#b59cff'); }
+    const x = Math.min(1, q / 1.2), e = 1 + 2.4 * Math.pow(x - 1, 3) + 1.4 * Math.pow(x - 1, 2);
+    h.scale.setScalar(Math.max(0.001, HS * e)); h.rotation.y = h.userData.rot + (1 - x) * (1 - x) * 3;
+    if (Math.random() < 0.8) { const a = q * 9 + Math.random(), r = 3.2 * (1 - x) + 0.5; burst3(new THREE.Vector3(pos.x + Math.cos(a) * r, 0.4 + x * 4, pos.z + Math.sin(a) * r), 2, '#bff7ef'); }
+    if (x >= 1) { h.scale.setScalar(HS); h.rotation.y = h.userData.rot; burst3(pos.clone().setY(2.5), 30, '#7fe3d4'); risers.splice(i, 1); }
   }
 }
 let HM = null;
@@ -1372,23 +1422,45 @@ function buildHouse(id) {
 // O arquimago: é você. Fica no terraço, logo abaixo do cristal, e canaliza a mana por ele.
 let mage = null, beam = null, mageAim = 0;
 function buildMage() {
-  const g = new THREE.Group(), robeM = std('#3b3f9e'), hatM = std('#2c2f86'), gold = std('#f2c45a'), skin = std('#f1c9a5'), white = std('#ecebf2');
-  g.add(mesh(new THREE.ConeGeometry(0.78, 1.9, 12), robeM, 0, 0.95, 0));
-  { const o = mesh(new THREE.TorusGeometry(0.72, 0.06, 6, 20), gold, 0, 0.08, 0); o.rotation.x = Math.PI / 2; g.add(o); }
-  { const o = mesh(new THREE.TorusGeometry(0.4, 0.05, 6, 16), gold, 0, 1.15, 0); o.rotation.x = Math.PI / 2; g.add(o); }
-  g.add(mesh(new THREE.SphereGeometry(0.42, 12, 8), std('#353a92'), 0, 1.75, 0)); // ombros
-  g.add(mesh(new THREE.SphereGeometry(0.33, 12, 10), skin, 0, 2.15, 0));
-  { const o = mesh(new THREE.ConeGeometry(0.22, 0.6, 8), white, 0, 1.86, 0.25); o.rotation.x = Math.PI + 0.25; g.add(o); } // barba
-  g.add(mesh(new THREE.SphereGeometry(0.06, 6, 5), std('#1a1630'), -0.12, 2.22, 0.29), mesh(new THREE.SphereGeometry(0.06, 6, 5), std('#1a1630'), 0.12, 2.22, 0.29)); // olhos
-  g.add(mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.06, 16), hatM, 0, 2.38, 0));
-  { const o = mesh(new THREE.ConeGeometry(0.42, 1.4, 12), hatM, 0, 3.05, -0.05); o.rotation.x = -0.12; g.add(o); }
-  g.add(mesh(new THREE.OctahedronGeometry(0.11, 0), gold, 0, 2.8, 0.36));
-  // braço e cajado (giram juntos para erguer o cajado)
+  const g = new THREE.Group(), st = new THREE.Group(), body = new THREE.Group();
+  const robeM = std('#3b3f9e'), robe2 = std('#2c2f86'), capeM = std('#262a78', { side: THREE.DoubleSide }), gold = std('#f2c45a'), skin = std('#e2a982'), white = std('#ecebf2'), dark = std('#1a1630'), belt = std('#5a3f2e');
+  // túnica com barra dourada, cinto e estrelinhas bordadas
+  st.add(mesh(new THREE.CylinderGeometry(0.34, 0.82, 1.9, 14), robeM, 0, 0.95, 0));
+  { const o = mesh(new THREE.TorusGeometry(0.8, 0.07, 6, 24), gold, 0, 0.08, 0); o.rotation.x = Math.PI / 2; st.add(o); }
+  { const o = mesh(new THREE.TorusGeometry(0.5, 0.06, 6, 18), belt, 0, 1.22, 0); o.rotation.x = Math.PI / 2; st.add(o); }
+  st.add(mesh(new THREE.BoxGeometry(0.17, 0.15, 0.07), gold, 0, 1.22, 0.5));
+  for (const [x, y, z] of [[0.33, 0.7, 0.6], [-0.42, 0.45, 0.62], [-0.18, 0.95, 0.5], [0.52, 0.3, 0.58], [0.05, 0.4, 0.74]]) st.add(mesh(new THREE.OctahedronGeometry(0.06, 0), gold, x, y, z));
+  // ombros e capa
+  st.add(mesh(new THREE.SphereGeometry(0.44, 12, 8), robe2, 0, 1.75, -0.02));
+  st.add(mesh(new THREE.CylinderGeometry(0.44, 0.92, 1.85, 14, 1, true, Math.PI * 0.6, Math.PI * 0.8), capeM, 0, 0.95, -0.05));
+  // rosto: nariz, olhos, sobrancelhas, bigode e barba comprida
+  st.add(mesh(new THREE.SphereGeometry(0.33, 12, 10), skin, 0, 2.15, 0));
+  st.add(mesh(new THREE.SphereGeometry(0.085, 8, 6), std('#e8a888'), 0, 2.1, 0.33));
+  for (const sx of [-1, 1]) {
+    st.add(mesh(new THREE.SphereGeometry(0.055, 6, 5), dark, sx * 0.12, 2.22, 0.29));
+    { const b = mesh(new THREE.BoxGeometry(0.15, 0.045, 0.05), white, sx * 0.13, 2.31, 0.29); b.rotation.z = -sx * 0.25; st.add(b); }
+    { const m = mesh(new THREE.SphereGeometry(0.1, 8, 6), white, sx * 0.1, 2.0, 0.31); m.scale.set(1.3, 0.55, 0.7); m.rotation.z = sx * 0.35; st.add(m); }
+  }
+  { const o = mesh(new THREE.ConeGeometry(0.27, 0.85, 9), white, 0, 1.68, 0.25); o.rotation.x = Math.PI + 0.3; st.add(o); }
+  // chapéu: aba larga, faixa dourada e ponta dobrada para trás
+  st.add(mesh(new THREE.CylinderGeometry(0.72, 0.74, 0.06, 18), robe2, 0, 2.38, 0));
+  { const o = mesh(new THREE.TorusGeometry(0.41, 0.05, 6, 16), gold, 0, 2.46, 0); o.rotation.x = Math.PI / 2; st.add(o); }
+  st.add(mesh(new THREE.CylinderGeometry(0.2, 0.43, 0.85, 12), robe2, 0, 2.82, -0.03));
+  { const o = mesh(new THREE.ConeGeometry(0.2, 0.75, 10), robe2, 0, 3.45, -0.22); o.rotation.x = -0.6; st.add(o); }
+  st.add(mesh(new THREE.OctahedronGeometry(0.1, 0), gold, 0, 2.8, 0.37), mesh(new THREE.OctahedronGeometry(0.06, 0), gold, 0.22, 3.0, 0.24));
+  // braço esquerdo com a mão aberta
+  { const o = mesh(new THREE.CylinderGeometry(0.11, 0.15, 0.75, 8), robeM, -0.55, 1.45, 0.08); o.rotation.z = -0.5; st.add(o); }
+  st.add(mesh(new THREE.SphereGeometry(0.1, 8, 6), skin, -0.74, 1.12, 0.12));
+  const mm = mergeByMat(st, true); while (mm.children.length) body.add(mm.children[0]); g.add(body);
+  // braço direito e cajado (giram juntos para erguer o cajado)
   const arm = new THREE.Group(); arm.position.set(0.45, 1.7, 0.05);
-  { const o = mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.7, 8), robeM, 0.12, -0.25, 0); o.rotation.z = 0.35; arm.add(o); }
-  arm.add(mesh(new THREE.CylinderGeometry(0.05, 0.06, 2.8, 6), std('#6b4a32'), 0.3, 0.4, 0.12));
-  const gem = mesh(new THREE.OctahedronGeometry(0.17, 0), glow('#7fe3d4', 1.3), 0.3, 1.9, 0.12); gem.scale.y = 1.5; arm.add(gem);
-  g.add(arm); g.userData.arm = arm; g.userData.gem = gem; g.scale.setScalar(1.0);
+  { const o = mesh(new THREE.CylinderGeometry(0.11, 0.15, 0.72, 8), robeM, 0.12, -0.25, 0); o.rotation.z = 0.35; arm.add(o); }
+  arm.add(mesh(new THREE.SphereGeometry(0.1, 8, 6), skin, 0.28, -0.52, 0.1));
+  arm.add(mesh(new THREE.CylinderGeometry(0.045, 0.065, 2.8, 7), std('#6b4a32'), 0.3, 0.4, 0.12));
+  { const c = mesh(new THREE.TorusGeometry(0.22, 0.045, 6, 14, Math.PI * 1.4), gold, 0.3, 1.9, 0.12); c.rotation.z = -Math.PI * 0.2 - Math.PI / 2; arm.add(c); } // meia-lua que segura a gema
+  const gem = mesh(new THREE.OctahedronGeometry(0.15, 0), std('#9ff3e6', { emissive: '#2fa898', emissiveIntensity: 0.8 }), 0.3, 1.9, 0.12); gem.scale.y = 1.4; arm.add(gem);
+  const halo = mesh(new THREE.TorusGeometry(0.3, 0.02, 4, 20), std('#bff7ef', { emissive: '#3fc8b8', emissiveIntensity: 0.9 }), 0.3, 1.9, 0.12); arm.add(halo);
+  g.add(arm); g.userData.arm = arm; g.userData.gem = gem; g.userData.halo = halo; g.userData.body = body; g.scale.setScalar(1.0);
   return g;
 }
 const _mv = THREEOK ? new THREE.Vector3() : null, _mu = THREEOK ? new THREE.Vector3(0, 1, 0) : null;
@@ -1401,7 +1473,8 @@ function updateMage(dt, t) {
   let d = want - mage.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); mage.rotation.y += d * Math.min(1, dt * 4);
   const raise = war ? 1 : pulse; mageAim += (raise - mageAim) * Math.min(1, dt * 8);
   mage.userData.arm.rotation.x = -0.15 - mageAim * 0.35; mage.userData.arm.rotation.z = Math.sin(t * 1.2) * 0.04 - mageAim * 0.25;
-  mage.children[0].scale.x = mage.children[0].scale.z = 1 + Math.sin(t * 1.6) * 0.02;
+  mage.userData.body.scale.x = mage.userData.body.scale.z = 1 + Math.sin(t * 1.6) * 0.02;
+  mage.userData.halo.rotation.x = t * 2.2; mage.userData.halo.rotation.y = t * 1.3; mage.userData.halo.scale.setScalar(1 + mageAim * 0.5);
   // raio de mana do cajado até o cristal (ao clicar e durante a horda)
   const k = Math.max(war ? 0.55 + Math.sin(t * 9) * 0.25 : 0, pulse);
   beam.visible = k > 0.02; beam.material.opacity = k * 0.8;
@@ -1942,7 +2015,7 @@ function animateFamiliars(t) {
       if (m.userData.spawn !== undefined) { // nascendo da mana: cresce girando
         m.userData.spawn += 1 / 60; const q = m.userData.spawn;
         if (q >= 0.7) { delete m.userData.spawn; m.scale.setScalar(m.userData.bs); }
-        else if (q < 0) m.scale.setScalar(0.001);
+        else if (q < 0) { m.scale.setScalar(0.001); if (q + 1 / 60 >= 0) burst3(m.position, 14, g.color || '#7fe3d4'); }
         else { const x = q / 0.7, e = 1 + 2.7 * Math.pow(x - 1, 3) + 1.7 * Math.pow(x - 1, 2); m.scale.setScalar(m.userData.bs * Math.max(0.001, e)); m.rotation.y += (1 - x) * 0.5; }
       }
       if (m.userData.anim) m.userData.anim(t, k);
@@ -2302,9 +2375,20 @@ const _gp = THREEOK ? new THREE.Plane(new THREE.Vector3(0, 1, 0), 0) : null;
 function groundAt(x, y) { ray.setFromCamera({ x: x / W * 2 - 1, y: -(y / H) * 2 + 1 }, camera); const v = new THREE.Vector3(); return ray.ray.intersectPlane(_gp, v) ? v : null; }
 function castAt(sp, x, y) { const g = groundAt(x, y); if (!g) return; setAim(null); castSpell(sp, g); }
 let aimRing = null;
+const SPELL_FX = { fogo: '#ff8a5b', raio: '#d9ccff', gelo: '#bfeaff', cadeia: '#f2d35a', cura: '#7fe3d4' };
 function castSpell(sp, at) {
-  const pow = spellPow(sp), base = towerDps();
   spellReady[sp.id] = performance.now() + spellCd(sp) * 1000; SND.play('feitico', sp.id === 'cadeia' ? 'raio' : sp.id);
+  // o feitiço sai do cajado como um orbe de mana e faz efeito ao chegar
+  let to = at ? at.clone() : null; const alive0 = H_.enemies.filter(e => e.hp > 0);
+  if (sp.id === 'raio' && alive0.length) to = foePos(alive0.reduce((a, b) => a.hp > b.hp ? a : b));
+  if (sp.id === 'cadeia' && alive0.length) to = foePos(alive0.reduce((a, b) => foePos(a).length() < foePos(b).length() ? a : b));
+  if (sp.id === 'gelo') to = new THREE.Vector3(0, TH + 10, 0);
+  if (sp.id === 'cura' || !to) to = crystal.position.clone();
+  manaShot(to.setY(Math.max(to.y, 0.8)), { color: SPELL_FX[sp.id], tc: SPELL_FX[sp.id], size: 1.8, dur: 0.3, arc: sp.id === 'fogo' ? 4 : 1, trail: 0.9, pulse: 1.4, hit: () => spellHit(sp, at) });
+  renderSpellBar();
+}
+function spellHit(sp, at) {
+  const pow = spellPow(sp), base = towerDps();
   const alive = H_.enemies.filter(e => e.hp > 0);
   if (sp.id === 'fogo') {
     const R = has('fogo2') ? 9 : 6; let n = 0;
@@ -2350,8 +2434,8 @@ function updateFx(dt) {
   for (let i = fxList.length - 1; i >= 0; i--) {
     const f = fxList[i]; f.t += dt; const k = f.t / f.life;
     if (k >= 1) { fxLayer.remove(f.m); f.m.geometry.dispose(); f.m.material.dispose(); fxList.splice(i, 1); continue; }
-    if (f.R) f.m.scale.setScalar(0.2 * f.R + k * 0.8 * f.R); else f.m.scale.x = f.m.scale.z = 1 - k * 0.6;
-    f.m.material.opacity = 1 - k;
+    if (f.R) f.m.scale.setScalar(0.2 * f.R + k * 0.8 * f.R); else if (f.col) { f.m.scale.x = f.m.scale.z = 0.6 + k * 0.5; f.m.scale.y = Math.min(1, k * 4); } else f.m.scale.x = f.m.scale.z = 1 - k * 0.6;
+    f.m.material.opacity = (f.col ? 0.6 : 1) * (1 - k);
   }
   if (aimRing && spellAim) { const g = lastPointer && groundAt(lastPointer.x, lastPointer.y); if (g) aimRing.position.set(g.x, 0.35, g.z); }
 }
@@ -2372,7 +2456,7 @@ function channel(x, y) {
   const v = mpc(); gain(v); S.totalClicks++; dailyAdd('tap'); SND.play('toque');
   if (x == null && THREEOK) { const sc = toScreen(crystal.position); x = sc.x; y = sc.y; }
   floatText('+' + fmt(v), (x || W / 2) + (Math.random() * 20 - 10), (y || H / 3) - 10);
-  if (THREEOK) burst3(crystal.position, 8, '#7fe3d4'); pulse = 1;
+  if (THREEOK) { if (SHOTS.length < 10) manaShot(crystal.position, { size: 0.9, dur: 0.22, arc: 0.5, trail: 0.7, hit: () => burst3(crystal.position, 8, '#7fe3d4') }); else burst3(crystal.position, 8, '#7fe3d4'); } pulse = 1;
 }
 const touches = new Map(); let pinch = null;
 sky.addEventListener('pointerdown', e => {
@@ -2426,7 +2510,7 @@ sky.addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Ent
 
 /* ================= COMETAS ================= */
 let nextComet = 0, comet = null;
-function scheduleComet() { let f = 1; if (has('cometa1')) f *= 0.7; if (has('and8')) f *= 0.7; f *= 1 - 0.08 * enchLvl('astros'); nextComet = Date.now() + (55000 + Math.random() * 80000) * f; }
+function scheduleComet() { let f = 1; if (has('cometa1')) f *= 0.7; if (has('and8')) f *= 0.7; f *= 1 - 0.08 * enchLvl('astros'); f /= blessMul('comet'); nextComet = Date.now() + (55000 + Math.random() * 80000) * f; }
 function spawnComet() {
   const el = document.createElement('button'); el.className = 'comet'; el.type = 'button'; el.setAttribute('aria-label', 'Cometa de mana: clique para pegar');
   el.innerHTML = '<span class="tail"></span><span class="head"></span>';
@@ -2686,6 +2770,7 @@ const HELP = {
   pacts: 'Deixam os inimigos mais fortes e as recompensas maiores. Só podem ser feitos ou desfeitos de dia. Desfazer não devolve os fragmentos.',
   relics: 'Caem dos inimigos (chefes sempre deixam uma). Repetidas sobem de nível: comum +1, rara +2, épica +4, lendária +8. Ficam com você depois do Despertar.',
   ench: 'Cada Despertar dá 1 ponto de Encantamento. O nível 1 custa 1 ponto, o nível 2 custa 2, e assim por diante. Encantamentos ficam com você para sempre.',
+  bless: () => `Hoje (${DIAS[blessDay]}): ${BLESS[blessDay].name}, ${BLESS[blessDay].txt}. Toda semana: ` + BLESS.map((b, i) => `${DIAS[i]}: ${b.txt}`).slice(1).concat(`Domingo: ${BLESS[0].txt}`).join('; ') + '.',
   achs: 'Cada conquista dá +2% de produção para sempre. Elas ficam com você depois do Despertar.',
   awake: 'Recomece a torre e ganhe Runas Ancestrais: cada uma dá +5% de produção para sempre (mais com Runas Vivas). Relíquias, Fragmentos, Arsenal e Feitiços ficam com você. O progresso fica salvo neste aparelho.',
   locked: 'Melhorias se liberam com toques no cristal, quantidade de familiares e Círculos alcançados.',
@@ -2693,7 +2778,7 @@ const HELP = {
 let helpEl = null, helpBtn = null;
 function closeHelp() { if (helpEl) { helpEl.remove(); helpEl = null; } if (helpBtn) { helpBtn.setAttribute('aria-expanded', 'false'); helpBtn = null; } }
 document.addEventListener('click', e => {
-  const b = e.target.closest && e.target.closest('.help');
+  const b = e.target.closest && e.target.closest('.help, .bless');
   if (!b) { if (helpEl && !helpEl.contains(e.target)) closeHelp(); return; }
   e.stopPropagation(); const same = helpBtn === b; closeHelp(); if (same) return;
   const t = HELP[b.dataset.help]; helpEl = document.createElement('div'); helpEl.className = 'helppop'; helpEl.setAttribute('role', 'tooltip');
@@ -2813,7 +2898,7 @@ function renderUI() {
   $('waitBtn').hidden = CYC.phase !== 'day' || CYC.left <= 3;
   $('wallBox').hidden = !H_.active; $('wallTxt').textContent = `Escudo mágico ${fmt(Math.max(0, wall))} / ${fmt(wallMax())}`; $('wallFill').style.width = (Math.max(0, wall) / wallMax() * 100).toFixed(1) + '%';
   $('relDot').hidden = !unseenRelic;
-  renderShop(); if (H_.active || document.body.classList.contains('inwar')) { document.body.classList.toggle('inwar', H_.active); renderSpellBar(); } if (curTab === 'awk') renderStats(); if (uiTick % 10 === 0) checkAchs(); if (curTab === 'war' || uiTick % 5 === 0) renderWar(); uiTick++;
+  renderShop(); if (H_.active || document.body.classList.contains('inwar')) { document.body.classList.toggle('inwar', H_.active); renderSpellBar(); } if (curTab === 'awk') renderStats(); if (uiTick % 10 === 0) { checkAchs(); const d = blessForce ?? new Date().getDay(); if (d !== blessDay || !$('blessChip').textContent) { blessDay = d; _mc.n = -1; renderBless(); } } if (curTab === 'war' || uiTick % 5 === 0) renderWar(); uiTick++;
 }
 
 /* ================= LAÇO ================= */
@@ -2857,8 +2942,8 @@ window.addEventListener('beforeunload', save);
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
-window.__t3 = { MODELS, FOE_MODELS, outline, merModel, renderer: () => renderer };
-window.__torre = { AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
+window.__t3 = { MODELS, FOE_MODELS, outline, merModel, buildMage, renderer: () => renderer };
+window.__torre = { BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
 })();
 </script>
 

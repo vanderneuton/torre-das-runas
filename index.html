@@ -916,7 +916,7 @@ function fresh(keep) {
     runes: k.runes || 0, awakenings: k.awakenings || 0, cometsCaught: k.cometsCaught || 0, buff: null,
     shards: k.shards || 0, wave: 1, bestWave: k.bestWave || 0, kills: k.kills || 0,
     relics: k.relics || {}, arsenal: k.arsenal || {}, pacts: k.pacts || {}, spells: k.spells || {},
-    merBought: k.merBought || 0, rains: k.rains || 0, daily: k.daily || null, dailySets: k.dailySets || 0, ench: k.ench || {}, ach: k.ach || {}, trolls: k.trolls || 0, lichs: k.lichs || 0, bestCombo: k.bestCombo || 0, path: k.path || null, lastSave: Date.now(), started: k.started || Date.now()
+    merBought: k.merBought || 0, rains: k.rains || 0, daily: k.daily || null, dailySets: k.dailySets || 0, ench: k.ench || {}, ach: k.ach || {}, trolls: k.trolls || 0, lichs: k.lichs || 0, bestCombo: k.bestCombo || 0, waves: k.waves || 0, path: k.path || null, lastSave: Date.now(), started: k.started || Date.now()
   };
 }
 let S = fresh();
@@ -1059,6 +1059,15 @@ const ACHS = [
   ['dia2', 'Semana de Estudos', 'Complete as tarefas de 7 dias', s => (s.dailySets || 0) >= 7],
   ['rel1', 'Colecionador', '5 relíquias diferentes', s => Object.keys(s.relics).filter(k => s.relics[k] > 0).length >= 5],
   ['rel2', 'Museu Arcano', 'Todas as relíquias', s => RELICS.every(r => (s.relics[r.id] || 0) > 0)],
+  // rodada 48
+  ['toq4', 'Toque Lendário', '200.000 toques numa torre', s => s.totalClicks >= 200000],
+  ['ond1', 'Maré Rúnica', 'Solte 10 Ondas do Cajado', s => (s.waves || 0) >= 10],
+  ['ond2', 'Tsunami Arcano', 'Solte 200 Ondas do Cajado', s => (s.waves || 0) >= 200],
+  ['pth1', 'Escolha do Arquimago', 'Escolha o caminho da Aurora ou do Eclipse', s => !!s.path],
+  ['arv1', 'Jardineiro Rúnico', 'Tenha 15 nós da Árvore Rúnica', s => Object.values(s.ench || {}).filter(v => v > 0).length >= 15],
+  ['fam5', 'Mil Vozes', 'Tenha 1.000 de um mesmo familiar', s => Object.values(s.gens || {}).some(v => v >= 1000)],
+  ['man6', 'Infinito Arcano', '1 quatuordecilhão de mana em todas as eras', s => s.allTimeMana >= 1e45],
+  ['hor4', 'Alvorada Eterna', 'Vença a horda 100', s => s.bestWave >= 100],
 ];
 const achN = () => { let n = 0; for (const k in S.ach) if (S.ach[k]) n++; return n; };
 const _ac = { S: null, n: -1, m: 1 };
@@ -3779,7 +3788,7 @@ let armed = false;
 $('awakeBtn').addEventListener('click', () => {
   const g = runesFor(S.lifeMana); if (g <= 0) return;
   if (!armed) { armed = true; $('awakeBtn').textContent = `Confirmar: ganhar ${fmt(g)} runa${g>1?'s':''} e recomeçar`; $('awakeCancel').hidden = false; return; }
-  const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: S.shards, bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: S.arsenal, pacts: S.pacts, spells: S.spells, merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets, ench: S.ench, runeSpent: S.runeSpent || 0, ach: S.ach, trolls: S.trolls || 0, lichs: S.lichs || 0, bestCombo: S.bestCombo || 0, path: S.path || null };
+  const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: S.shards, bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: S.arsenal, pacts: S.pacts, spells: S.spells, merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets, ench: S.ench, runeSpent: S.runeSpent || 0, ach: S.ach, trolls: S.trolls || 0, lichs: S.lichs || 0, bestCombo: S.bestCombo || 0, waves: S.waves || 0, path: S.path || null };
   if (H_.active) endHorde(false);
   S = fresh(keep); if (enchSeed()) gain(enchSeed()); { const ml = enchLvl('memoria'); if (ml) { S.gens.faisca += 5 * ml; S.gens.vela += 3 * ml; } } /* Memória dos Familiares */ disarm(); toDay(); save(); knownUnlocks.clear(); layoutFamiliars(); renderShop(true);
   toast(`A torre despertou. Você tem ${fmt(S.runes)} Runas Ancestrais (+${fmt(S.runes*runePct())}% produção).`, 5000);

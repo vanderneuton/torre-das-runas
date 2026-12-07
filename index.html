@@ -1349,7 +1349,15 @@ function enchText(e) {
 function buyEnch(e) {
   const lv = enchLvl(e.id), c = enchCost(e); if (lv >= e.max || !enchOpen(e) || enchFree() < c) return;
   if (!S.ench) S.ench = {}; S.ench[e.id] = lv + 1; S.runeSpent = (S.runeSpent || 0) + c; _mc.n = -1; renderEnch(); renderShop(true); SND.play('melhoria');
-  toast(`${e.name} subiu para o nível ${lv + 1}.`);
+  toast(`${e.name} subiu para o nível ${lv + 1}.`); enchFx(e);
+}
+// v81: ao subir um nó da Árvore Rúnica, o cajado grava a runa no chão: o círculo de runas gira forte e brilha na cor do nó
+const RUNE_FLASH = { t: 0, col: null };
+function enchFx(e) {
+  if (!THREEOK) return; const c = e.color || '#b59cff'; RUNE_FLASH.t = 1.6; RUNE_FLASH.col = new THREE.Color(c);
+  const at = new THREE.Vector3(0, 0.3, 0);
+  manaShot(at.clone().setZ(R0 + 2.5), { color: c, size: 1.5, dur: 0.4, arc: 2, trail: 0.8, tc: c, pulse: 1.2, hit: () => {
+    ringFx(at, R0 + 4, c); burst3(at.clone().setY(1).setZ(R0 + 2.5), 20, c); if (e.big) columnFx(at, c, 12); } });
 }
 let enchKey = '';
 function renderEnch() {
@@ -2037,7 +2045,9 @@ function updateSkyFx(dt, t, n, war) {
     }
     clouds.instanceMatrix.needsUpdate = true; }
   if (runeRing) { const c = COMBO.n / 50, m = runeRing.material; runeRing.rotation.z += dt * (0.05 + 0.25 * Math.min(2, c));
-    m.opacity = Math.min(0.9, 0.12 + n * 0.12 + pulse * 0.35 + Math.min(1, c) * 0.3); m.color.set(war ? '#ff9fb8' : c >= 1 ? '#ffd36a' : '#7fe3d4'); }
+    m.opacity = Math.min(0.9, 0.12 + n * 0.12 + pulse * 0.35 + Math.min(1, c) * 0.3); m.color.set(war ? '#ff9fb8' : c >= 1 ? '#ffd36a' : '#7fe3d4');
+    if (RUNE_FLASH.t > 0) { RUNE_FLASH.t = Math.max(0, RUNE_FLASH.t - dt); const f = Math.min(1, RUNE_FLASH.t / 0.8); // nó novo da Árvore Rúnica
+      runeRing.rotation.z += dt * 2.5 * f; m.opacity = Math.max(m.opacity, 0.95 * f); m.color.lerp(RUNE_FLASH.col, f); runeRing.scale.setScalar(1 + 0.18 * Math.sin((1.6 - RUNE_FLASH.t) * 6) * f); } else runeRing.scale.setScalar(1); }
   if (flutter) { flutter.visible = !war && n < 0.5; // borboletas só de dia
     if (flutter.visible) { FLUT.forEach((b, i) => { const u = t * b.sp + b.ph, x = b.x + Math.sin(u) * 2.2, z = b.z + Math.cos(u * 0.8) * 2.2, dx = Math.cos(u), dz = -0.8 * Math.sin(u * 0.8);
         _sd.position.set(x, 1 + Math.sin(t * 2.3 + b.ph) * 0.4 + Math.max(0, landH(Math.hypot(x, z))), z); _sd.rotation.set(0, Math.atan2(dx, dz), 0);
@@ -4092,7 +4102,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 window.__t3 = { houseTex, MODELS, FOE_MODELS, outline, merModel, buildMage, renderer: () => renderer };
-window.__torre = { spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
+window.__torre = { RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
 })();
 </script>
 

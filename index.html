@@ -873,6 +873,7 @@ const FOES = [
   { id:'xama',     name:'Xamã da Névoa',       hp:1.8, speed:0.8,  color:'#5fe0a0', size:11, heal:true }, // da horda 14 em diante; cura os vizinhos
   { id:'troll',    name:'Troll de Pedra',      hp:5,   speed:0.45, color:'#9fb0c8', size:13, armor:0.5 }, // da horda 19 em diante; casca de pedra: disparos automáticos fazem metade do dano
   { id:'lich',     name:'Lich da Névoa Eterna', hp:40, speed:0.4, color:'#7fe3ff', size:20, boss:true, summon:true }, // a cada 25 hordas no lugar do Cavaleiro; chama esqueletos com 66% e 33% da vida
+  { id:'gosma',    name:'Gosma Arcana',        hp:3,   speed:0.6,  color:'#a8e05f', size:12, split:true }, // v80: da horda 30 em diante; ao morrer se divide em 2 gosminhas
 ];
 const PACTS = [
   { id:'carne',    name:'Pacto da Carne',    txt:'Inimigos com +40% de vida · +35% de fragmentos', base:15, grow:1.6, max:20, shape:'ghost', color:'#b59cff' },
@@ -925,7 +926,7 @@ function fresh(keep) {
     runes: k.runes || 0, awakenings: k.awakenings || 0, cometsCaught: k.cometsCaught || 0, buff: null,
     shards: k.shards || 0, wave: 1, bestWave: k.bestWave || 0, kills: k.kills || 0,
     relics: k.relics || {}, arsenal: k.arsenal || {}, pacts: k.pacts || {}, spells: k.spells || {},
-    merBought: k.merBought || 0, rains: k.rains || 0, daily: k.daily || null, dailySets: k.dailySets || 0, ench: k.ench || {}, ach: k.ach || {}, trolls: k.trolls || 0, lichs: k.lichs || 0, bestCombo: k.bestCombo || 0, waves: k.waves || 0, path: k.path || null, lastSave: Date.now(), started: k.started || Date.now()
+    merBought: k.merBought || 0, rains: k.rains || 0, daily: k.daily || null, dailySets: k.dailySets || 0, ench: k.ench || {}, ach: k.ach || {}, trolls: k.trolls || 0, gosmas: k.gosmas || 0, lichs: k.lichs || 0, bestCombo: k.bestCombo || 0, waves: k.waves || 0, path: k.path || null, lastSave: Date.now(), started: k.started || Date.now()
   };
 }
 let S = fresh();
@@ -1052,6 +1053,7 @@ const ACHS = [
   ['kil2', 'Sentinela', 'Derrote 2.000 inimigos', s => s.kills >= 2000],
   ['kil3', 'Muralha Viva', 'Derrote 20.000 inimigos', s => s.kills >= 20000],
   ['tro1', 'Quebra-Pedras', 'Derrote 50 Trolls de Pedra', s => (s.trolls || 0) >= 50],
+  ['gos1', 'Pegajoso', 'Derrote 50 Gosmas Arcanas', s => (s.gosmas || 0) >= 50],
   ['tro2', 'Britadeira Arcana', 'Derrote 500 Trolls de Pedra', s => (s.trolls || 0) >= 500],
   ['cmb1', 'Dedos Velozes', 'Chegue ao combo de toques ×2 (50 toques seguidos)', s => (s.bestCombo || 0) >= 50],
   ['cmb2', 'Mãos de Relâmpago', 'Chegue ao combo de toques ×3 (100 toques seguidos)', s => (s.bestCombo || 0) >= 100],
@@ -3106,6 +3108,18 @@ const FOE_MODELS = {
     g.userData.walk = (t) => { const f = Math.sin(t * 16) * 0.8; wings[0].rotation.z = f; wings[1].rotation.z = -f; };
     return g;
   },
+  gosma() { // v80: gosma de mana que pula; ao morrer vira 2 gosminhas
+    const g = new THREE.Group(), goo = std('#a8e05f'), dark = std('#6fa83a'), white = std('#ffffff'), pup = std('#1a1a22');
+    const body = new THREE.Group(); g.add(body);
+    const blob = mesh(new THREE.SphereGeometry(0.62, 10, 8), goo, 0, 0.55, 0); blob.scale.set(1.1, 0.85, 1.1); body.add(blob);
+    body.add(mesh(new THREE.SphereGeometry(0.3, 8, 6), goo, 0, 1.0, -0.05));
+    for (const [x, z, r] of [[-0.45, 0.35, 0.16], [0.5, 0.2, 0.14], [0.1, -0.55, 0.18]]) body.add(mesh(new THREE.SphereGeometry(r, 7, 5), dark, x, 0.12, z)); // pingos no chão
+    body.add(mesh(new THREE.OctahedronGeometry(0.16, 0), glow('#ff8ad8', 1.2), 0, 0.6, 0.05)); // runa de mana presa dentro
+    for (const sx of [-1, 1]) { body.add(mesh(new THREE.SphereGeometry(0.15, 8, 6), white, sx * 0.2, 0.85, 0.5)); body.add(mesh(new THREE.SphereGeometry(0.07, 6, 4), pup, sx * 0.2, 0.86, 0.63)); }
+    const mouth = mesh(new THREE.TorusGeometry(0.1, 0.03, 4, 8, Math.PI), pup, 0, 0.62, 0.62); mouth.rotation.z = Math.PI; body.add(mouth);
+    g.userData.walk = (t) => { const k = Math.abs(Math.sin(t * 6)); body.position.y = k * 0.35; body.scale.set(1 + (1 - k) * 0.18, 0.82 + k * 0.3, 1 + (1 - k) * 0.18); };
+    return g;
+  },
   troll() { // troll corcunda de pedra: braços compridos, pedras com musgo nas costas, olhos acesos
     const g = new THREE.Group(), skin = std('#7d8aa0'), dark = std('#5a6478'), rock = TROLL_ROCK || (TROLL_ROCK = mossy(std("#8a90a2")), TROLL_ROCK.userData.keep = true, TROLL_ROCK), eye = glow('#ffd36a', 1.2);
     const body = mesh(new THREE.SphereGeometry(0.62, 9, 7), skin, 0, 1.05, 0); body.scale.set(1.1, 0.95, 0.9); g.add(body);
@@ -3287,11 +3301,12 @@ const H_ = { active: false, enemies: [], toSpawn: [], spawnT: 0, killed: 0, tota
 function startHorde() {
   if (H_.active || !hordesOpen()) return;
   const n = S.wave; const cnt = waveCount(n) + 2 * pactLvl('multidao'); const q = [];
-  const pool = n < 3 ? [0] : n < 6 ? [0, 1] : n < 9 ? [0, 1, 2] : n < 14 ? [0, 1, 2, 4, 4] : n < 19 ? [0, 1, 2, 4, 4, 5] : [0, 1, 2, 4, 4, 5, 6];
+  const pool = n < 3 ? [0] : n < 6 ? [0, 1] : n < 9 ? [0, 1, 2] : n < 14 ? [0, 1, 2, 4, 4] : n < 19 ? [0, 1, 2, 4, 4, 5] : n < 30 ? [0, 1, 2, 4, 4, 5, 6] : [0, 1, 2, 4, 4, 5, 6, 8];
   for (let i = 0; i < cnt; i++) q.push(FOES[pool[Math.floor(Math.random() * pool.length)]]);
   if (n % 5 === 0) q.push(n % 25 === 0 ? FOES[7] : FOES[3]); // a cada 25 hordas vem o Lich
   Object.assign(H_, { active: true, enemies: [], toSpawn: q, spawnT: 0, killed: 0, total: q.length, bolts: [] });
   if (S.bestWave < 19 && q.some(f => f.armor)) setTimeout(() => toast('Trolls de Pedra (cinzentos) chegaram: a casca de pedra corta pela metade os disparos da torre. Seus toques e feitiços acertam com força total!', 6000), 9000);
+  if (S.bestWave < 30 && q.some(f => f.split)) setTimeout(() => toast('Gosmas Arcanas (verdes) chegaram: ao serem derrotadas, cada uma se divide em duas gosminhas!', 6000), 7000);
   if (S.bestWave < 14 && q.some(f => f.heal)) setTimeout(() => toast('Cuidado: os Xamãs da Névoa (verdes) curam os inimigos por perto. Derrote-os primeiro!', 5000), 5000);
   wall = wallMax(); SND.play('hordaChega'); SND.mood('horda');
   toast(`A noite caiu. A horda ${n} (nível ${hordeLvl()}) sai da floresta! A mana para de fluir até o amanhecer.`, 4500);
@@ -3325,12 +3340,16 @@ function xamaHeal(x) { // cura 8% da vida máxima dos inimigos por perto (inclus
   if (n && THREEOK) { ringFx(p, 7, '#5fe0a0'); burst3(p.clone().setY(1.5), 8, '#7fffc0'); }
   return n;
 }
+function gosmaSplit(x) { // a Gosma Arcana se divide em 2 gosminhas com 35% da vida cada
+  for (let i = 0; i < 2; i++) { spawnFoe(x.f); const e = H_.enemies[H_.enemies.length - 1]; e.small = true; e.hp = e.max = x.max * 0.35; e.ang = x.ang + (i ? 0.05 : -0.05); e.d = Math.min(1, x.d + 0.02); if (e.m) e.m.scale.setScalar(0.6); H_.total++; }
+  if (THREEOK) { const p = foePos(x); burst3(p.clone().setY(1), 16, '#a8e05f'); }
+}
 function removeFoe(e) { if (e.m) { foeLayer.remove(e.m); disposeTree(e.m); } if (e.el) { e.el.remove(); e.el = null; } }
 function damage(e, amt) { if (e.hp <= 0) return; if (e.f.boss) { if (has('selo')) amt *= 2; amt *= 1 + relicVal('boss'); } e.hp -= amt; e.hit = 0.12; if (e.hp <= 0) killFoe(e); }
 function killFoe(e) {
   const p = foePos(e).add(new THREE.Vector3(0, 1.2, 0)); const sc = toScreen(p);
   const sh = Math.ceil(shardPer(hordeLvl()) * (e.f.boss ? 8 : 1) * lootMult() * pactMul.loot()); SND.play('abate', !!e.f.boss);
-  S.shards += sh; S.kills++; if (e.f.id === 'troll') S.trolls = (S.trolls || 0) + 1; if (e.f.id === 'lich') S.lichs = (S.lichs || 0) + 1; dailyAdd('kill'); H_.killed++;
+  S.shards += sh; S.kills++; if (e.f.id === 'troll') S.trolls = (S.trolls || 0) + 1; if (e.f.id === 'lich') S.lichs = (S.lichs || 0) + 1; if (e.f.split && !e.small) { S.gosmas = (S.gosmas || 0) + 1; gosmaSplit(e); } dailyAdd('kill'); H_.killed++;
   const lf = Math.min(relicVal('leech'), 0.05); if (lf > 0) wall = Math.min(wallMax(), wall + wallMax() * lf);
   floatText(`+${fmt(sh)} ◆`, sc.x, sc.y - 10, '#ff7a9c'); burst3(p, 14, e.f.color);
   { const secs = (owns('tre3') ? 20 : 0) * (e.f.boss ? 10 : 1) + 5 * enchOn('d_alma'); if (secs > 0) { const v = mps() * secs; if (v > 0) { gain(v); floatText(`+${fmt(v)}`, sc.x, sc.y + 12, '#c48cff'); } } }
@@ -3848,7 +3867,7 @@ let armed = false;
 $('awakeBtn').addEventListener('click', () => {
   const g = runesFor(S.lifeMana); if (g <= 0) return;
   if (!armed) { armed = true; $('awakeBtn').textContent = `Confirmar: ganhar ${fmt(g)} runa${g>1?'s':''} e recomeçar`; $('awakeCancel').hidden = false; return; }
-  const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: S.shards, bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: S.arsenal, pacts: S.pacts, spells: S.spells, merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets, ench: S.ench, runeSpent: S.runeSpent || 0, ach: S.ach, trolls: S.trolls || 0, lichs: S.lichs || 0, bestCombo: S.bestCombo || 0, waves: S.waves || 0, path: S.path || null };
+  const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: S.shards, bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: S.arsenal, pacts: S.pacts, spells: S.spells, merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets, ench: S.ench, runeSpent: S.runeSpent || 0, ach: S.ach, trolls: S.trolls || 0, gosmas: S.gosmas || 0, lichs: S.lichs || 0, bestCombo: S.bestCombo || 0, waves: S.waves || 0, path: S.path || null };
   if (H_.active) endHorde(false);
   S = fresh(keep); if (enchSeed()) gain(enchSeed()); { const ml = enchLvl('memoria'); if (ml) { S.gens.faisca += 5 * ml; S.gens.vela += 3 * ml; } } /* Memória dos Familiares */ disarm(); toDay(); save(); knownUnlocks.clear(); layoutFamiliars(); renderShop(true);
   toast(`A torre despertou. Você tem ${fmt(S.runes)} Runas Ancestrais (+${fmt(S.runes*runePct())}% produção).`, 5000);
@@ -4073,7 +4092,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 window.__t3 = { houseTex, MODELS, FOE_MODELS, outline, merModel, buildMage, renderer: () => renderer };
-window.__torre = { comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
+window.__torre = { spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
 })();
 </script>
 

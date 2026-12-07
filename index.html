@@ -912,6 +912,8 @@ const RELICS = [
   { id:'chifre',   name:'Chifre do Cavaleiro',  per:0.06,  stat:'boss', txt:v=>`+${pct(v)} de dano em chefes`, shape:'golem', color:'#ff4f6d' },
   { id:'calice',   name:'Cálice Transbordante', per:0.1,   stat:'disc', txt:v=>`A Descarga do Cajado vale ${pct(v)} a mais`, shape:'candle', color:'#b9a3ff' }, // v84
   { id:'relogio',  name:'Relógio de Areia Lunar', per:0.1, stat:'folego', txt:v=>`O Fôlego Arcano dura ${pct(Math.min(v,1))} a mais`, shape:'star', color:'#c9b3ff' }, // v84
+  { id:'plumav', name:'Pluma do Vendaval',  per:0.08,  stat:'gust', txt:v=>`O Vendaval Arcano empurra ${pct(v)} mais longe`, shape:'ghost', color:'#8ff0cf' }, // v92
+  { id:'sentinela', name:'Olho da Sentinela',  per:0.1,   stat:'vigil', txt:v=>`A Vigília do Cajado adianta ${pct(v)} a mais`, shape:'gem', color:'#9fd8ff' }, // v92
 ];
 const SPELLS = [
   { id:'fogo',  key:'1', name:'Bola de Fogo',   txt:'Explode onde você clicar e queima todos por perto', base:40,  grow:1.55, max:10, cd:12, shape:'flame', color:'#ff8a5b', aim:true },
@@ -3395,7 +3397,7 @@ function gosmaSplit(x) { // a Gosma Arcana se divide em 2 gosminhas com 35% da v
 function removeFoe(e) { if (e.m) { foeLayer.remove(e.m); disposeTree(e.m); } if (e.el) { e.el.remove(); e.el = null; } }
 function damage(e, amt) { if (e.hp <= 0) return; if (e.f.boss) { if (has('selo')) amt *= 2; amt *= 1 + relicVal('boss'); } e.hp -= amt; e.hit = 0.12; if (e.hp <= 0) killFoe(e); }
 function vigilia(e) { // v91: cada abate adianta a recarga dos feitiços
-  const lv = enchLvl('vigilia'); if (!lv) return 0; const cut = 400 * lv * (e.f.boss ? 5 : 1), now = performance.now(); let n = 0;
+  const lv = enchLvl('vigilia'); if (!lv) return 0; const cut = 400 * lv * (e.f.boss ? 5 : 1) * (1 + relicVal('vigil')), now = performance.now(); let n = 0;
   for (const id in spellReady) if (spellReady[id] > now) { spellReady[id] = Math.max(now, spellReady[id] - cut); n++; }
   if (n) renderSpellBar(); return cut;
 }
@@ -3565,7 +3567,7 @@ function spellHit(sp, at) {
     }
     const sc = toScreen(foePos(cur)); floatText(`Corrente Trovejante! ${n} salto${n > 1 ? 's' : ''}`, sc.x, sc.y - 30, '#f2d35a');
   } else if (sp.id === 'vento') {
-    const cic = has('ciclone'), push = (0.18 + 0.02 * (spellLvl(sp.id) - 1)) * (cic ? 1.5 : 1); let n = 0;
+    const cic = has('ciclone'), push = (0.18 + 0.02 * (spellLvl(sp.id) - 1)) * (cic ? 1.5 : 1) * (1 + relicVal('gust')); let n = 0;
     for (const e of alive) { e.d = Math.min(1, e.d + push * (e.f.boss ? 0.3 : 1)); if (has('furacao')) e.slowT = Math.max(e.slowT || 0, 4); damage(e, base * 2 * pow * (cic ? 3 : 1)); n++; if (THREEOK) burst3(foePos(e).setY(1), 6, '#bff7e3'); }
     if (THREEOK) { gustFx(FOREST_R + 4, '#8ff0cf'); ringFx(new THREE.Vector3(0, 0, 0), SR + 2, '#8ff0cf'); ringFx(new THREE.Vector3(0, 0, 0), FOREST_R, '#bff7e3'); }
     toast(n ? `Vendaval Arcano! ${n} inimigo${n > 1 ? 's' : ''} empurrado${n > 1 ? 's' : ''} para trás.` : 'Vendaval Arcano!', 1800);
@@ -4179,7 +4181,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 window.__t3 = { houseTex, MODELS, FOE_MODELS, outline, merModel, buildMage, renderer: () => renderer };
-window.__torre = { vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
+window.__torre = { RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
 })();
 </script>
 

@@ -817,6 +817,8 @@ U('ceugen','Céu Generoso','Na Chuva de Mana, toques valem ×8 em vez de ×5.', 
 U('concilio','Concílio dos Familiares','Toda a produção ×1,5.', 1e11, s=>GENS.every(g=>s.gens[g.id]>0), 'Tenha pelo menos 1 de cada familiar', {kind:'global', mult:1.5, icon:'star'});
 U('concilio3','Concílio Eterno','Toda a produção ×3.', 1e24, s=>GENS.every(g=>s.gens[g.id]>=100), 'Tenha pelo menos 100 de cada familiar', {kind:'global', mult:3, icon:'star'});
 U('concilio4','Concílio Supremo','Toda a produção ×4.', 1e34, s=>GENS.every(g=>s.gens[g.id]>=250), 'Tenha pelo menos 250 de cada familiar', {kind:'global', mult:4, icon:'star'});
+U('concilio5','Concílio Ancestral','Toda a produção ×5.', 1e50, s=>GENS.every(g=>s.gens[g.id]>=400), 'Tenha pelo menos 400 de cada familiar', {kind:'global', mult:5, icon:'star'});
+U('concilio6','Concílio das Eras','Toda a produção ×6.', 1e64, s=>GENS.every(g=>s.gens[g.id]>=600), 'Tenha pelo menos 600 de cada familiar', {kind:'global', mult:6, icon:'star'});
 U('martelo','Martelo Rúnico','Seus toques causam o triplo de dano nos Trolls de Pedra.', 1e15, s=>(s.trolls||0)>=25, 'Derrote 25 Trolls de Pedra', {kind:'armorclick', icon:'golem', color:'#9fb0c8'});
 U('concilio2','Grande Concílio','Toda a produção ×2.', 5e16, s=>GENS.every(g=>s.gens[g.id]>=50), 'Tenha pelo menos 50 de cada familiar', {kind:'global', mult:2, icon:'star'});
 // por andar

@@ -904,6 +904,8 @@ const RELICS = [
   { id:'lagrima',  name:'Lágrima de Cristal',   per:0.03,  stat:'combo',txt:v=>`Cada toque do combo vale ${pct(Math.min(v,1))} a mais`, shape:'spark', color:'#ffd36a' },
   { id:'concha',   name:'Concha do Abismo',     per:0.1,   stat:'wave', txt:v=>`A Onda do Cajado vale ${pct(v)} a mais`, shape:'gem', color:'#7fe3d4' },
   { id:'chifre',   name:'Chifre do Cavaleiro',  per:0.06,  stat:'boss', txt:v=>`+${pct(v)} de dano em chefes`, shape:'golem', color:'#ff4f6d' },
+  { id:'calice',   name:'Cálice Transbordante', per:0.1,   stat:'disc', txt:v=>`A Descarga do Cajado vale ${pct(v)} a mais`, shape:'candle', color:'#b9a3ff' }, // v84
+  { id:'relogio',  name:'Relógio de Areia Lunar', per:0.1, stat:'folego', txt:v=>`O Fôlego Arcano dura ${pct(Math.min(v,1))} a mais`, shape:'star', color:'#c9b3ff' }, // v84
 ];
 const SPELLS = [
   { id:'fogo',  key:'1', name:'Bola de Fogo',   txt:'Explode onde você clicar e queima todos por perto', base:40,  grow:1.55, max:10, cd:12, shape:'flame', color:'#ff8a5b', aim:true },
@@ -3575,8 +3577,8 @@ const folegoMult = () => performance.now() < FOLEGO.until ? 1 + 0.5 * enchLvl('f
 function comboTick() {
   if (COMBO.k < discMin() || performance.now() - COMBO.t <= comboWin()) return 0;
   const k = COMBO.k, lv = enchLvl('descarga'); COMBO.k = 0; COMBO.n = 0; if (!lv || H_.active) return 0;
-  const v = mps() * 0.2 * k * lv * discMult(); gain(v); S.discharges = (S.discharges || 0) + 1;
-  { const fl = enchLvl('folego'); if (fl) FOLEGO.until = performance.now() + 8000; } // Fôlego Arcano
+  const v = mps() * 0.2 * k * lv * discMult() * (1 + relicVal('disc')); gain(v); S.discharges = (S.discharges || 0) + 1;
+  { const fl = enchLvl('folego'); if (fl) FOLEGO.until = performance.now() + 8000 * (1 + Math.min(relicVal('folego'), 1)); } // Fôlego Arcano
   const sc = THREEOK ? toScreen(crystal.position) : { x: W / 2, y: H / 3 };
   floatText('Descarga do Cajado +' + fmt(v), sc.x, sc.y - 90, '#c9b3ff');
   if (THREEOK) { burst3(crystal.position, 36, '#b9a3ff'); pulse = 1.4; }

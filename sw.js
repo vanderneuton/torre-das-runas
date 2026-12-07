@@ -1,6 +1,6 @@
 // Torre das Runas: o jogo funciona sem internet e se atualiza sozinho.
 // O index.html é buscado primeiro na rede (pega a versão nova); sem rede, usa a cópia guardada.
-const CACHE = 'torre-v63';
+const CACHE = 'torre-v64';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-512-maskable.png',
   'https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });

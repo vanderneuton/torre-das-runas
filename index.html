@@ -988,6 +988,7 @@ const ENCH = [
   { id:'diario2', name:'Diário Rúnico',    txt:'Tarefas do dia rendem +50% de mana por nível', max:4, shape:'star', color:'#f2c45a', col:2, row:5, req:'sangueant', base:200, grow:3 },
   { id:'onda',    name:'Onda do Cajado',   txt:'A cada 25 toques seguidos no combo, o cajado solta uma onda de mana que vale 5 s de produção por nível', max:5, shape:'spark', color:'#7fe3d4', col:5, row:4, req:'pulso', base:80, grow:3 },
   { id:'mare',    name:'Maré Arcana',      txt:'Cada Onda do Cajado também rende 1 Fragmento por nível', max:3, shape:'gem', color:'#ff7a9c', col:5, row:5, req:'onda', base:200, grow:3 },
+  { id:'descarga', name:'Descarga do Cajado', txt:'Quando um combo de 10 toques ou mais termina, o cajado solta a mana guardada: 0,2 s de produção por toque do combo, por nível', max:5, shape:'flame', color:'#b9a3ff', col:1, row:4, req:'eco', base:80, grow:3 },
   { id:'eterna',  name:'Coroa Eterna',     txt:'Toda a produção ×3', max:1, shape:'star', color:'#ffe08a', col:3, row:5, req:['coroa', 'sangueant', 'chuva'], base:3000, grow:1, big:true },
   { id:'rastro',  name:'Rastro de Cometa', txt:'A Fúria Arcana dos cometas dura +20% por nível', max:5, shape:'spark', color:'#ffd36a', col:4, row:5, req:'chuva', base:200, grow:3 },
   { id:'pedra',   name:'Pedra Viva',       txt:'Na horda, o escudo se recupera 0,5% por segundo por nível', max:4, shape:'golem', color:'#9aa3c8', col:6, row:5, req:'grimorio', base:200, grow:3 },
@@ -3530,8 +3531,19 @@ window.addEventListener('keydown', e => {
 const COMBO = { n: 0, t: 0, k: 0 }; // k = toques seguidos sem teto (Onda do Cajado)
 const comboMult = () => 1 + 0.02 * COMBO.n * (1 + Math.min(relicVal('combo'), 1)) * (owns('tre5') ? 2 : 1); // Fome Sombria (Eclipse) // Lágrima de Cristal
 const comboCap = () => has('transe') ? 100 : has('ritmo') ? 75 : 50; // melhorias Ritmo Arcano e Transe Rúnico
+const comboWin = () => (has('transe') ? 800 : 600) + 150 * enchLvl('pulso'); // ms entre toques antes de o combo zerar
+// v79: Descarga do Cajado — quando o combo acaba (10+ toques), o cajado solta a mana guardada
+function comboTick() {
+  if (COMBO.k < 10 || performance.now() - COMBO.t <= comboWin()) return 0;
+  const k = COMBO.k, lv = enchLvl('descarga'); COMBO.k = 0; COMBO.n = 0; if (!lv || H_.active) return 0;
+  const v = mps() * 0.2 * k * lv; gain(v); S.discharges = (S.discharges || 0) + 1;
+  const sc = THREEOK ? toScreen(crystal.position) : { x: W / 2, y: H / 3 };
+  floatText('Descarga do Cajado +' + fmt(v), sc.x, sc.y - 90, '#c9b3ff');
+  if (THREEOK) { burst3(crystal.position, 36, '#b9a3ff'); pulse = 1.4; }
+  return v;
+}
 function comboStep() {
-  const now = performance.now(); COMBO.n = now - COMBO.t < (has('transe') ? 800 : 600) + 150 * enchLvl('pulso') ? Math.min(comboCap(), COMBO.n + 1) : 0; COMBO.t = now;
+  const now = performance.now(); COMBO.n = now - COMBO.t < comboWin() ? Math.min(comboCap(), COMBO.n + 1) : 0; COMBO.t = now;
   if (COMBO.n > (S.bestCombo || 0)) S.bestCombo = COMBO.n;
   COMBO.k = COMBO.n ? COMBO.k + 1 : 0;
   return COMBO.n;
@@ -4023,6 +4035,7 @@ let last = performance.now(), uiAcc = 0, saveAcc = 0, famCount = '';
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now; const t = now / 1000;
   if (!H_.active) gain(mps() * dt);
+  if (COMBO.k) comboTick();
   if (S.buff && S.buff.until <= Date.now()) S.buff = null;
   if (!comet && !H_.active && Date.now() > nextComet) spawnComet();
   if (comet) moveComet(dt);
@@ -4060,7 +4073,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 window.__t3 = { houseTex, MODELS, FOE_MODELS, outline, merModel, buildMage, renderer: () => renderer };
-window.__torre = { waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
+window.__torre = { comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
 })();
 </script>
 

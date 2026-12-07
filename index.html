@@ -1106,6 +1106,12 @@ const ACHS = [
   ['fam5', 'Mil Vozes', 'Tenha 1.000 de um mesmo familiar', s => Object.values(s.gens || {}).some(v => v >= 1000)],
   ['man6', 'Infinito Arcano', '1 quatuordecilhão de mana em todas as eras', s => s.allTimeMana >= 1e45],
   ['hor4', 'Alvorada Eterna', 'Vença a horda 100', s => s.bestWave >= 100],
+  ['sin1', 'Primeiro Acorde', 'Faça uma Sinfonia Arcana', s => (s.sinfonias || 0) >= 1], // v96
+  ['sin2', 'Maestro do Cajado', 'Faça 50 Sinfonias Arcanas', s => (s.sinfonias || 0) >= 50],
+  ['sin3', 'Orquestra Celeste', 'Faça 500 Sinfonias Arcanas', s => (s.sinfonias || 0) >= 500],
+  ['ven1', 'Senhor dos Ventos', 'Deixe o Vendaval Arcano no nível 10', s => ((s.spells && s.spells.vento) || 0) >= 10],
+  ['vig1', 'Olhos Sempre Abertos', 'Deixe a Vigília do Cajado no nível máximo', s => ((s.ench && s.ench.vigilia) || 0) >= 3],
+  ['spl1', 'Grimório Completo', 'Aprenda os 6 feitiços de batalha', s => ['fogo', 'raio', 'gelo', 'cura', 'cadeia', 'vento'].every(id => ((s.spells && s.spells[id]) || 0) > 0)],
 ];
 const achN = () => { let n = 0; for (const k in S.ach) if (S.ach[k]) n++; return n; };
 const _ac = { S: null, n: -1, m: 1 };

@@ -890,6 +890,8 @@ const RELICS = [
   { id:'lasca',    name:'Lasca de Cometa',      per:0.06,  stat:'fury', txt:v=>`A Fúria Arcana dos cometas dura ${pct(Math.min(v,1))} a mais`, shape:'star', color:'#f2d35a' },
   { id:'perola',   name:'Pérola da Lua Cheia',  per:0.04,  stat:'night',txt:v=>`+${pct(v)} de produção à noite`, shape:'gem', color:'#c9d4ff' },
   { id:'lagrima',  name:'Lágrima de Cristal',   per:0.03,  stat:'combo',txt:v=>`Cada toque do combo vale ${pct(Math.min(v,1))} a mais`, shape:'spark', color:'#ffd36a' },
+  { id:'concha',   name:'Concha do Abismo',     per:0.1,   stat:'wave', txt:v=>`A Onda do Cajado vale ${pct(v)} a mais`, shape:'gem', color:'#7fe3d4' },
+  { id:'chifre',   name:'Chifre do Cavaleiro',  per:0.06,  stat:'boss', txt:v=>`+${pct(v)} de dano em chefes`, shape:'golem', color:'#ff4f6d' },
 ];
 const SPELLS = [
   { id:'fogo',  key:'1', name:'Bola de Fogo',   txt:'Explode onde você clicar e queima todos por perto', base:40,  grow:1.55, max:10, cd:12, shape:'flame', color:'#ff8a5b', aim:true },
@@ -3291,7 +3293,7 @@ function xamaHeal(x) { // cura 8% da vida máxima dos inimigos por perto (inclus
   return n;
 }
 function removeFoe(e) { if (e.m) { foeLayer.remove(e.m); disposeTree(e.m); } if (e.el) { e.el.remove(); e.el = null; } }
-function damage(e, amt) { if (e.hp <= 0) return; if (e.f.boss && has('selo')) amt *= 2; e.hp -= amt; e.hit = 0.12; if (e.hp <= 0) killFoe(e); }
+function damage(e, amt) { if (e.hp <= 0) return; if (e.f.boss) { if (has('selo')) amt *= 2; amt *= 1 + relicVal('boss'); } e.hp -= amt; e.hit = 0.12; if (e.hp <= 0) killFoe(e); }
 function killFoe(e) {
   const p = foePos(e).add(new THREE.Vector3(0, 1.2, 0)); const sc = toScreen(p);
   const sh = Math.ceil(shardPer(hordeLvl()) * (e.f.boss ? 8 : 1) * lootMult() * pactMul.loot()); SND.play('abate', !!e.f.boss);
@@ -3507,7 +3509,7 @@ function channel(x, y) {
   const cn = comboStep(), v = mpc() * comboMult(); gain(v); S.totalClicks++; dailyAdd('tap'); SND.play('toque');
   if (x == null && THREEOK) { const sc = toScreen(crystal.position); x = sc.x; y = sc.y; }
   floatText('+' + fmt(v), (x || W / 2) + (Math.random() * 20 - 10), (y || H / 3) - 10, cn >= 50 ? '#ffd36a' : cn >= 25 ? '#ffe7a0' : undefined);
-  { const ol = enchLvl('onda'); if (ol && COMBO.k > 0 && COMBO.k % 25 === 0) { const w = mps() * 5 * ol; gain(w); S.waves = (S.waves || 0) + 1; { const ml = enchLvl('mare'); if (ml) S.shards = (S.shards || 0) + ml; } /* Maré Arcana */ floatText('Onda do Cajado +' + fmt(w), (x || W / 2), (y || H / 3) - 70, '#7fe3d4'); if (THREEOK) burst3(crystal.position, 30, '#7fe3d4'); } }
+  { const ol = enchLvl('onda'); if (ol && COMBO.k > 0 && COMBO.k % 25 === 0) { const w = mps() * 5 * ol * (1 + relicVal('wave')); gain(w); S.waves = (S.waves || 0) + 1; { const ml = enchLvl('mare'); if (ml) S.shards = (S.shards || 0) + ml; } /* Maré Arcana */ floatText('Onda do Cajado +' + fmt(w), (x || W / 2), (y || H / 3) - 70, '#7fe3d4'); if (THREEOK) burst3(crystal.position, 30, '#7fe3d4'); } }
   if (cn >= 5 && cn % 5 === 0) floatText(`Combo ×${comboMult().toLocaleString('pt-BR', { maximumFractionDigits: 1 })}`, (x || W / 2), (y || H / 3) - 40, cn >= 100 ? '#ff9ad5' : cn >= 50 ? '#ffd36a' : '#b59cff');
   if (THREEOK && (cn === 25 || cn === 50 || cn === 75 || cn === 100)) burst3(crystal.position, cn >= 50 ? 40 : 24, cn === 100 ? '#ff9ad5' : cn >= 50 ? '#ffd36a' : '#b59cff');
   if (THREEOK) { if (SHOTS.length < 10) manaShot(crystal.position, { size: 0.9, dur: 0.22, arc: 0.5, trail: 0.7, hit: () => burst3(crystal.position, 8, '#7fe3d4') }); else burst3(crystal.position, 8, '#7fe3d4'); } pulse = 1;
@@ -4026,7 +4028,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 window.__t3 = { houseTex, MODELS, FOE_MODELS, outline, merModel, buildMage, renderer: () => renderer };
-window.__torre = { runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
+window.__torre = { damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
 })();
 </script>
 

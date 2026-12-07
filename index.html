@@ -278,6 +278,7 @@ body.inwar .floorbar { display: none; }
 .sp:disabled { cursor: default; }
 .aimtip { position: fixed; z-index: 6; top: calc(120px + env(safe-area-inset-top, 0px)); left: calc((100% - var(--panel) - var(--gap)) / 2); transform: translateX(-50%); background: var(--glass); border: 1px solid var(--ember); padding: 6px 12px; border-radius: 6px; font-size: 13px; pointer-events: none; }
 #sky.aiming { cursor: crosshair; }
+@media (max-width: 420px) { .sp { width: 46px !important; height: 46px !important; } .spellbar { gap: 6px; } }
 @media (max-width: 860px) { .spellbar { left: 50%; bottom: calc(var(--sheet) + 8px); } .sp { width: 54px; height: 54px; } .aimtip { left: 50%; top: calc(180px + env(safe-area-inset-top, 0px)); } }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; pointer-events: none; }
@@ -916,6 +917,7 @@ const SPELLS = [
   { id:'gelo',  key:'3', name:'Nevasca',        txt:'Congela todos: 65% mais lentos por 6 s e um pouco de dano', base:150, grow:1.65, max:10, cd:28, shape:'ghost', color:'#5fd0ff' },
   { id:'cura',  key:'4', name:'Selo Restaurador', txt:'Recupera 30% do escudo mágico',                   base:220, grow:1.7,  max:10, cd:40, shape:'gem', color:'#7fe3d4' },
   { id:'cadeia', key:'5', name:'Corrente Trovejante', txt:'Um trovão salta de inimigo em inimigo, começando pelo mais perto do escudo (5 saltos, +1 a cada 2 níveis)', base:400, grow:1.75, max:10, cd:32, shape:'spark', color:'#f2d35a' },
+  { id:'vento', key:'6', name:'Vendaval Arcano', txt:'Um sopro de mana empurra todos os inimigos de volta para a floresta (chefes resistem) e causa um pouco de dano', base:600, grow:1.8, max:10, cd:45, shape:'star', color:'#8ff0cf' },
 ];
 const RARITY = [ { name:'comum', pts:1, color:'#c9c3b0' }, { name:'rara', pts:2, color:'#5fd0ff' }, { name:'épica', pts:4, color:'#b59cff' }, { name:'lendária', pts:8, color:'#f2b45a' } ];
 const ARSENAL = [
@@ -3516,14 +3518,14 @@ const _gp = THREEOK ? new THREE.Plane(new THREE.Vector3(0, 1, 0), 0) : null;
 function groundAt(x, y) { ray.setFromCamera({ x: x / W * 2 - 1, y: -(y / H) * 2 + 1 }, camera); const v = new THREE.Vector3(); return ray.ray.intersectPlane(_gp, v) ? v : null; }
 function castAt(sp, x, y) { const g = groundAt(x, y); if (!g) return; setAim(null); castSpell(sp, g); }
 let aimRing = null;
-const SPELL_FX = { fogo: '#ff8a5b', raio: '#d9ccff', gelo: '#bfeaff', cadeia: '#f2d35a', cura: '#7fe3d4' };
+const SPELL_FX = { fogo: '#ff8a5b', raio: '#d9ccff', gelo: '#bfeaff', cadeia: '#f2d35a', cura: '#7fe3d4', vento: '#bff7e3' };
 function castSpell(sp, at) {
-  spellReady[sp.id] = performance.now() + spellCd(sp) * 1000; SND.play('feitico', sp.id === 'cadeia' ? 'raio' : sp.id);
+  spellReady[sp.id] = performance.now() + spellCd(sp) * 1000; SND.play('feitico', sp.id === 'cadeia' ? 'raio' : sp.id === 'vento' ? 'gelo' : sp.id);
   // o feitiço sai do cajado como um orbe de mana e faz efeito ao chegar
   let to = at ? at.clone() : null; const alive0 = H_.enemies.filter(e => e.hp > 0);
   if (sp.id === 'raio' && alive0.length) to = foePos(alive0.reduce((a, b) => a.hp > b.hp ? a : b));
   if (sp.id === 'cadeia' && alive0.length) to = foePos(alive0.reduce((a, b) => foePos(a).length() < foePos(b).length() ? a : b));
-  if (sp.id === 'gelo') to = new THREE.Vector3(0, TH + 10, 0);
+  if (sp.id === 'gelo' || sp.id === 'vento') to = new THREE.Vector3(0, TH + 10, 0);
   if (sp.id === 'cura' || !to) to = crystal.position.clone();
   manaShot(to.setY(Math.max(to.y, 0.8)), { color: SPELL_FX[sp.id], tc: SPELL_FX[sp.id], size: 1.8, dur: 0.3, arc: sp.id === 'fogo' ? 4 : 1, trail: 0.9, pulse: 1.4, hit: () => spellHit(sp, at) });
   renderSpellBar();
@@ -3554,6 +3556,11 @@ function spellHit(sp, at) {
       if (THREEOK) { boltFx(p); burst3(p.clone().setY(1), 10, '#f2d35a'); }
     }
     const sc = toScreen(foePos(cur)); floatText(`Corrente Trovejante! ${n} salto${n > 1 ? 's' : ''}`, sc.x, sc.y - 30, '#f2d35a');
+  } else if (sp.id === 'vento') {
+    const push = 0.18 + 0.02 * (spellLvl(sp.id) - 1); let n = 0;
+    for (const e of alive) { e.d = Math.min(1, e.d + push * (e.f.boss ? 0.3 : 1)); damage(e, base * 2 * pow); n++; if (THREEOK) burst3(foePos(e).setY(1), 6, '#bff7e3'); }
+    if (THREEOK) { ringFx(new THREE.Vector3(0, 0, 0), SR + 2, '#8ff0cf'); ringFx(new THREE.Vector3(0, 0, 0), FOREST_R, '#bff7e3'); }
+    toast(n ? `Vendaval Arcano! ${n} inimigo${n > 1 ? 's' : ''} empurrado${n > 1 ? 's' : ''} para trás.` : 'Vendaval Arcano!', 1800);
   } else if (sp.id === 'cura') {
     const heal = wallMax() * Math.min((has('cura2') ? 0.5 : 0.3) * pow, 0.9); wall = Math.min(wallMax(), wall + heal); shieldHit = 0.6;
     ringFx(new THREE.Vector3(0, 0, 0), SR, '#7fe3d4'); toast(`Selo Restaurador: +${fmt(heal)} de escudo.`, 1800);
@@ -4141,7 +4148,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 window.__t3 = { houseTex, MODELS, FOE_MODELS, outline, merModel, buildMage, renderer: () => renderer };
-window.__torre = { endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
+window.__torre = { spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
 })();
 </script>
 

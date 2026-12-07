@@ -276,6 +276,9 @@ body.inwar .floorbar { display: none; }
 .sp .cdn { position: absolute; bottom: 2px; right: 5px; font-family: var(--f-num); font-size: 12px; }
 .sp[aria-pressed="true"] { border-color: var(--ember); box-shadow: 0 0 0 2px var(--ember) inset; }
 .sp:disabled { cursor: default; }
+.sp.vig { animation: spVig .7s ease-out; }
+@keyframes spVig { 0% { box-shadow: 0 0 0 0 rgba(159,216,255,0); } 25% { box-shadow: 0 0 0 3px #9fd8ff, 0 0 18px 4px rgba(159,216,255,.8); transform: scale(1.08); } 100% { box-shadow: 0 0 0 0 rgba(159,216,255,0); transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sp.vig { animation: none; } }
 .aimtip { position: fixed; z-index: 6; top: calc(120px + env(safe-area-inset-top, 0px)); left: calc((100% - var(--panel) - var(--gap)) / 2); transform: translateX(-50%); background: var(--glass); border: 1px solid var(--ember); padding: 6px 12px; border-radius: 6px; font-size: 13px; pointer-events: none; }
 #sky.aiming { cursor: crosshair; }
 @media (max-width: 420px) { .sp { width: 46px !important; height: 46px !important; } .spellbar { gap: 6px; } }
@@ -2122,7 +2125,7 @@ function manaShot(to, o = {}) {
   let sp = SHOT_POOL.pop();
   if (!sp) sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: _shotTex || (_shotTex = spriteTex('rgba(240,255,252,1)', 'rgba(127,227,212,.35)')), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
   sp.material.color.set(o.color || '#ffffff'); sp.scale.setScalar(o.size || 1.2); fxLayer.add(sp);
-  SHOTS.push({ sp, from: staffTip(), to: to.clone(), t: 0, dur: o.dur || 0.35, arc: o.arc === undefined ? 1.5 : o.arc, trail: o.trail === undefined ? 0.4 : o.trail, tc: o.tc || '#bff7ef', hit: o.hit });
+  SHOTS.push({ sp, from: o.from ? o.from.clone() : staffTip(), to: to.clone(), t: 0, dur: o.dur || 0.35, arc: o.arc === undefined ? 1.5 : o.arc, trail: o.trail === undefined ? 0.4 : o.trail, tc: o.tc || '#bff7ef', hit: o.hit });
   pulse = Math.max(pulse, o.pulse || 1);
 }
 function updateShots(dt) {
@@ -3398,8 +3401,13 @@ function removeFoe(e) { if (e.m) { foeLayer.remove(e.m); disposeTree(e.m); } if 
 function damage(e, amt) { if (e.hp <= 0) return; if (e.f.boss) { if (has('selo')) amt *= 2; amt *= 1 + relicVal('boss'); } e.hp -= amt; e.hit = 0.12; if (e.hp <= 0) killFoe(e); }
 function vigilia(e) { // v91: cada abate adianta a recarga dos feitiços
   const lv = enchLvl('vigilia'); if (!lv) return 0; const cut = 400 * lv * (e.f.boss ? 5 : 1) * (1 + relicVal('vigil')), now = performance.now(); let n = 0;
-  for (const id in spellReady) if (spellReady[id] > now) { spellReady[id] = Math.max(now, spellReady[id] - cut); n++; }
-  if (n) renderSpellBar(); return cut;
+  const hit = [];
+  for (const id in spellReady) if (spellReady[id] > now) { spellReady[id] = Math.max(now, spellReady[id] - cut); n++; hit.push(id); }
+  if (n) { renderSpellBar(); vigiliaFx(e, hit); } return cut;
+}
+function vigiliaFx(e, ids) { // v93: uma faísca azul volta do inimigo para o cajado e os botões dos feitiços piscam
+  const flash = () => ids.forEach(id => { const b = spellBtns[id]; if (!b || b.hidden) return; b.classList.remove('vig'); void b.offsetWidth; b.classList.add('vig'); });
+  if (THREEOK && e) manaShot(staffTip(), { from: foePos(e).setY(1.2), color: '#9fd8ff', tc: '#9fd8ff', size: 0.9, dur: 0.45, arc: 2.5, trail: 0.5, hit: flash }); else flash();
 }
 function killFoe(e) {
   const p = foePos(e).add(new THREE.Vector3(0, 1.2, 0)); const sc = toScreen(p);
@@ -4181,7 +4189,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 window.__t3 = { houseTex, MODELS, FOE_MODELS, outline, merModel, buildMage, renderer: () => renderer };
-window.__torre = { RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
+window.__torre = { vigiliaFx, SHOTS: () => SHOTS, RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
 })();
 </script>
 

@@ -2735,6 +2735,14 @@ function buildMage() {
 }
 // v85: aura lilás do Fôlego Arcano — brilho na gema do cajado e anel de runas girando aos pés do mago enquanto o Fôlego dura
 // v105: brilho dourado do Cajado em Repouso — halo na gema e 4 faíscas girando em volta; quando a carga enche (5 min), as faíscas sobem
+// v109: anel ciano que se abre aos pés do mago quando o toque cai no compasso (um só anel reaproveitado)
+function ritmoRing(dt) {
+  if (!(RITMO.ring > 0)) { if (mage.userData.rRing) mage.userData.rRing.visible = false; return; }
+  let r = mage.userData.rRing;
+  if (!r) { r = mage.userData.rRing = new THREE.Mesh(new THREE.RingGeometry(0.72, 1.2, 40, 1), new THREE.MeshBasicMaterial({ color: '#7ffff0', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide })); r.renderOrder = 5; r.rotation.x = -Math.PI / 2; r.position.y = 0.12; mage.add(r); }
+  RITMO.ring = Math.max(0, RITMO.ring - Math.min(dt, 0.1) * 1.2); const k = 1 - RITMO.ring;
+  r.visible = true; r.scale.setScalar(0.6 + k * 2.2); r.material.opacity = Math.min(1, RITMO.ring * 1.8);
+}
 function cargaAura(dt, t, war) {
   const cf = war || H_.active ? 0 : cargaFrac(), want = cf > 0.35 ? (cf - 0.35) / 0.65 : 0;
   let C = mage.userData.carga;
@@ -2780,7 +2788,7 @@ function updateMage(dt, t) {
   mage.userData.arm.rotation.x = -0.15 - mageAim * 0.35; mage.userData.arm.rotation.z = Math.sin(t * 1.2) * 0.04 - mageAim * 0.25;
   mage.userData.body.scale.x = mage.userData.body.scale.z = 1 + Math.sin(t * 1.6) * 0.02;
   mage.userData.halo.rotation.x = t * 2.2; mage.userData.halo.rotation.y = t * 1.3; mage.userData.halo.scale.setScalar(1 + mageAim * 0.5);
-  folegoAura(dt, t); cargaAura(dt, t, war);
+  folegoAura(dt, t); cargaAura(dt, t, war); ritmoRing(dt);
   // raio de mana do cajado até o cristal (ao clicar e durante a horda)
   const k = Math.max(war ? 0.55 + Math.sin(t * 9) * 0.25 : 0, pulse);
   beam.visible = k > 0.02; beam.material.opacity = k * 0.8;
@@ -4285,7 +4293,7 @@ function channel(x, y) {
   const cn = comboStep(), fm = folegoMult(), v = mpc() * comboMult() * fm; gain(v); S.totalClicks++; dailyAdd('tap'); SND.play('toque');
   if (x == null && THREEOK) { const sc = toScreen(crystal.position); x = sc.x; y = sc.y; }
   floatText('+' + fmt(v), (x || W / 2) + (Math.random() * 20 - 10), (y || H / 3) - 10, cn >= 50 ? '#ffd36a' : cn >= 25 ? '#ffe7a0' : fm > 1 ? '#c9b3ff' : undefined);
-  if (ritmoDist() <= RITMO.win) { gain(v * 2); S.compassos = (S.compassos || 0) + 1; floatText('No compasso! ×3', (x || W / 2), (y || H / 3) - 28, '#9ff3e6'); if (S.compassos === 1) toast('No compasso! Tocar bem quando a gema do cajado pisca rende o triplo de mana.'); if (THREEOK && mage) burst3(staffTip(), 6, '#9ff3e6'); }
+  if (ritmoDist() <= RITMO.win) { gain(v * 2); S.compassos = (S.compassos || 0) + 1; RITMO.ring = 1; floatText('No compasso! ×3', (x || W / 2), (y || H / 3) - 28, '#9ff3e6'); if (S.compassos === 1) toast('No compasso! Tocar bem quando a gema do cajado pisca rende o triplo de mana.'); if (THREEOK && mage) burst3(staffTip(), 6, '#9ff3e6'); }
   { const ol = enchLvl('onda'); if (ol && COMBO.k > 0 && COMBO.k % waveEvery() === 0) { const w = mps() * 5 * ol * (1 + relicVal('wave')) * waveMult(); gain(w); S.waves = (S.waves || 0) + 1; { const ml = enchLvl('mare'); if (ml) S.shards = (S.shards || 0) + ml; } /* Maré Arcana */ floatText('Onda do Cajado +' + fmt(w), (x || W / 2), (y || H / 3) - 70, '#7fe3d4'); if (THREEOK) burst3(crystal.position, 30, '#7fe3d4'); } }
   if (cn >= 5 && cn % 5 === 0) floatText(`Combo ×${comboMult().toLocaleString('pt-BR', { maximumFractionDigits: 1 })}`, (x || W / 2), (y || H / 3) - 40, cn >= 100 ? '#ff9ad5' : cn >= 50 ? '#ffd36a' : '#b59cff');
   if (THREEOK && (cn === 25 || cn === 50 || cn === 75 || cn === 100)) burst3(crystal.position, cn >= 50 ? 40 : 24, cn === 100 ? '#ff9ad5' : cn >= 50 ? '#ffd36a' : '#b59cff');
@@ -4838,7 +4846,7 @@ window.__torre = { RITMO, ritmoDist, channel, CARGA, cargaFrac, cargaRelease, si
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v108-5b2c526d', NAME = 'v108', shown = false;
+  var VER = 'v109-82e6af6a', NAME = 'v109', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

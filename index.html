@@ -1175,6 +1175,9 @@ const ACHS = [
   ['sin3', 'Orquestra Celeste', 'Faça 500 Sinfonias Arcanas', s => (s.sinfonias || 0) >= 500],
   ['ven1', 'Senhor dos Ventos', 'Deixe o Vendaval Arcano no nível 10', s => ((s.spells && s.spells.vento) || 0) >= 10],
   ['vig1', 'Olhos Sempre Abertos', 'Deixe a Vigília do Cajado no nível máximo', s => ((s.ench && s.ench.vigilia) || 0) >= 3],
+  ['car1', 'Mão Paciente', 'Solte a carga do Cajado em Repouso', s => (s.cargas || 0) >= 1],
+  ['car2', 'Gema Cheia', 'Solte 100 cargas do Cajado em Repouso', s => (s.cargas || 0) >= 100],
+  ['car3', 'Silêncio que Rende', 'Solte 1.000 cargas do Cajado em Repouso', s => (s.cargas || 0) >= 1000],
   ['spl1', 'Grimório Completo', 'Aprenda os 6 feitiços de batalha', s => ['fogo', 'raio', 'gelo', 'cura', 'cadeia', 'vento'].every(id => ((s.spells && s.spells[id]) || 0) > 0)],
 ];
 const achN = () => { let n = 0; for (const k in S.ach) if (S.ach[k]) n++; return n; };
@@ -4805,7 +4808,7 @@ window.__torre = { CARGA, cargaFrac, cargaRelease, sinfoniaFx, sinfonia, SINF, g
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v103-d1e25173', NAME = 'v103', shown = false;
+  var VER = 'v104-ad46553d', NAME = 'v104', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

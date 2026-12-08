@@ -4415,5 +4415,21 @@ window.__torre = { sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v =
 
 <script>
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+// versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
+(function () {
+  var VER = 'v98-44434dec', NAME = 'v98', shown = false;
+  function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
+  function offer() {
+    if (shown) return; shown = true;
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Versão nova do jogo! Toque para atualizar';
+    b.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);z-index:9999;padding:10px 16px;border-radius:12px;border:2px solid #05060c;background:#f2c45a;color:#1a1420;font:600 14px system-ui,sans-serif;box-shadow:0 3px 0 #05060c';
+    b.onclick = function () { try { if (typeof save === 'function') save(); } catch (e) {} location.reload(); };
+    document.body.appendChild(b);
+  }
+  function check() { fetch('index.html', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { var m = t.match(/var VER = '([^']+)'/); if (m && m[1] !== VER) offer(); }).catch(function () {}); }
+  window.addEventListener('load', function () { label(); setTimeout(check, 4000); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+  setInterval(check, 10 * 60 * 1000);
+})();
 </script>
 </html>

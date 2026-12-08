@@ -870,6 +870,8 @@ U('vigia','Vigia Noturno','A Vigília do Cajado adianta o dobro da recarga dos f
 U('guardiao','Guardião das Eras','Com a Vigília do Cajado, cada inimigo derrotado também recupera 1% do escudo mágico (chefes: 5%).', 5e14, s=>(s.kills||0)>=25000, 'Derrote 25.000 inimigos', {kind:'vigil', icon:'gem', color:'#7fe3d4'});
 U('acorde','Acorde Perfeito','A Sinfonia Arcana causa o triplo de dano e dá o dobro de fragmentos.', 3e10, s=>(s.sinfonias||0)>=20, 'Faça 20 Sinfonias Arcanas', {kind:'sinf', icon:'star', color:'#f2b45a'});
 U('regente','Regente Arcano','A Sinfonia Arcana aceita os 3 feitiços em até 10 segundos (antes 6).', 2e14, s=>(s.sinfonias||0)>=150, 'Faça 150 Sinfonias Arcanas', {kind:'sinf', icon:'spark', color:'#b59cff'});
+U('paciente','Gema Paciente','O Cajado em Repouso começa a carregar com 15 segundos parado (antes 30).', 3e9, s=>(s.cargas||0)>=10, 'Solte 10 cargas do Cajado em Repouso', {kind:'carga', icon:'star', color:'#ffd36a'});
+U('cisterna','Cisterna da Gema','O Cajado em Repouso guarda até 10 minutos (antes 5) e solta 15% da produção (antes 10%).', 1e13, s=>(s.cargas||0)>=75, 'Solte 75 cargas do Cajado em Repouso', {kind:'carga', icon:'spark', color:'#f2b45a'});
 U('diario','Diário do Arquimago','As Tarefas do dia rendem o triplo de mana.', 2e8, s=>(s.dailySets||0)>=5, 'Complete todas as tarefas do dia 5 vezes', {kind:'dailyx', icon:'star'});
 U('fogoancestral','Fogo Ancestral','Fênix Rúnicas e Dragões Ancestrais produzem ×2.', 5e19, s=>s.gens.fenix>=200&&s.gens.dragao>=10, 'Tenha 200 Fênix Rúnicas e 10 Dragões Ancestrais', {kind:'pair', gens:['fenix','dragao'], mult:2, icon:'flame'});
 U('ninhodraco','Ninho Dracônico','Wyrms de Cristal e Dragões Ancestrais produzem ×2.', 1e21, s=>s.gens.wyrm>=300&&s.gens.dragao>=25, 'Tenha 300 Wyrms de Cristal e 25 Dragões Ancestrais', {kind:'pair', gens:['wyrm','dragao'], mult:2, icon:'gem'});
@@ -1316,6 +1318,7 @@ function upgVisibleLocked(u) {
   if (u.kind === 'look') return S.gens[u.gen] >= 5;
   if (u.kind === 'armorclick') return (S.trolls || 0) > 0;
   if (u.kind === 'sinf') return (S.sinfonias || 0) > 0;
+  if (u.kind === 'carga') return (S.cargas || 0) > 0;
   if (u.kind === 'vigil') return enchLvl('vigilia') > 0;
   if (u.kind === 'combo') return (S.bestCombo || 0) >= 25;
   if (u.kind === 'wave') return enchLvl('onda') > 0;
@@ -4257,13 +4260,14 @@ function comboStep() {
 }
 // v101: Cajado em Repouso — sem tocar no cristal, a gema do cajado junta mana; depois de 30 s o próximo toque solta 10% da produção do tempo parado (até 5 min)
 const CARGA = { t: performance.now(), min: 30, cap: 300, k: 0.1, told: false };
-function cargaSecs() { return Math.min(CARGA.cap, (performance.now() - CARGA.t) / 1000); }
-function cargaFrac() { const s = cargaSecs(); return s < CARGA.min ? s / CARGA.min * 0.35 : 0.35 + 0.65 * (s - CARGA.min) / (CARGA.cap - CARGA.min); }
+const cMin = () => has('paciente') ? 15 : CARGA.min, cCap = () => has('cisterna') ? 600 : CARGA.cap, cK = () => has('cisterna') ? 0.15 : CARGA.k;
+function cargaSecs() { return Math.min(cCap(), (performance.now() - CARGA.t) / 1000); }
+function cargaFrac() { const s = cargaSecs(), mn = cMin(), cp = cCap(); return s < mn ? s / mn * 0.35 : 0.35 + 0.65 * (s - mn) / (cp - mn); }
 function cargaRelease(x, y) {
-  const s = cargaSecs(); CARGA.t = performance.now(); if (s < CARGA.min) return 0;
-  const v = (mps() + mpc()) * s * CARGA.k; if (!(v > 0) || !Number.isFinite(v)) return 0;
+  const s = cargaSecs(); CARGA.t = performance.now(); if (s < cMin()) return 0;
+  const v = (mps() + mpc()) * s * cK(); if (!(v > 0) || !Number.isFinite(v)) return 0;
   gain(v); S.cargas = (S.cargas || 0) + 1;
-  floatText((s >= CARGA.cap ? 'Cajado Transbordando +' : 'Cajado Carregado +') + fmt(v), x || W / 2, (y || H / 3) - 70, '#ffe08a');
+  floatText((s >= cCap() ? 'Cajado Transbordando +' : 'Cajado Carregado +') + fmt(v), x || W / 2, (y || H / 3) - 70, '#ffe08a');
   if (!CARGA.told && (S.cargas || 0) <= 3) { CARGA.told = true; toast('O cajado juntou mana enquanto você descansava. Quanto mais tempo parado (até 5 min), maior a carga.'); }
   if (THREEOK) { manaShot(crystal.position, { size: 2.2, dur: 0.45, arc: 2.5, trail: 0.9, color: '#ffd36a', tc: '#ffe7a0', hit: () => burst3(crystal.position, 30, '#ffd36a') }); pulse = 1.5; }
   return v;
@@ -4826,7 +4830,7 @@ window.__torre = { CARGA, cargaFrac, cargaRelease, sinfoniaFx, sinfonia, SINF, g
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v105-a375570b', NAME = 'v105', shown = false;
+  var VER = 'v106-ef9ba2b5', NAME = 'v106', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

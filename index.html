@@ -3551,11 +3551,17 @@ const SINF = { list: [], win: 6000 }; // v95: Sinfonia Arcana — 3 feitiços di
 function sinfonia(id) {
   const now = performance.now(); SINF.list = SINF.list.filter(c => now - c.t < SINF.win && c.id !== id); SINF.list.push({ id, t: now });
   if (SINF.list.length < 3) return false;
-  SINF.list = []; S.sinfonias = (S.sinfonias || 0) + 1;
+  const trio = SINF.list.map(c => c.id); SINF.list = []; S.sinfonias = (S.sinfonias || 0) + 1;
   const dmg = towerDps() * 8, alive = H_.enemies.filter(e => e.hp > 0); alive.forEach(e => damage(e, dmg));
   const sh = shardPer(hordeLvl()) * 3; S.shards += sh;
-  if (THREEOK) { ringFx(new THREE.Vector3(0, 0, 0), SR + 1, '#f2b45a'); ringFx(new THREE.Vector3(0, 0, 0), FOREST_R - 4, '#b59cff'); pulse = Math.max(pulse, 2.2); }
+  if (THREEOK) { ringFx(new THREE.Vector3(0, 0, 0), SR + 1, '#f2b45a'); ringFx(new THREE.Vector3(0, 0, 0), FOREST_R - 4, '#b59cff'); pulse = Math.max(pulse, 2.2); sinfoniaFx(trio); }
   toast(`Sinfonia Arcana! 3 feitiços em sequência: dano em todos e +${fmt(sh)} fragmentos.`, 2400); return true;
+}
+function sinfoniaFx(trio) { // v97: 12 notas de mana nas cores dos 3 feitiços saem do cajado em leque e caem em volta da torre
+  const cols = trio.map(id => SPELL_FX[id] || '#f2b45a'), R0 = (SR + FOREST_R) / 2;
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, c = cols[i % cols.length];
+    manaShot(new THREE.Vector3(Math.sin(a) * R0, 0.8, Math.cos(a) * R0), { color: c, tc: c, size: 2.4, dur: 0.6 + 0.04 * i, arc: 7, trail: 0.8, pulse: 1.6, hit: () => burst3(new THREE.Vector3(Math.sin(a) * R0, 0.8, Math.cos(a) * R0), 8, c) }); }
+  columnFx(new THREE.Vector3(0, 0, 0), '#f2b45a', 14);
 }
 function castSpell(sp, at) {
   sinfonia(sp.id);
@@ -4210,7 +4216,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 window.__t3 = { houseTex, MODELS, FOE_MODELS, outline, merModel, buildMage, renderer: () => renderer };
-window.__torre = { sinfonia, SINF, getWall: () => wall, setWall: v => { wall = v; }, vigiliaFx, SHOTS: () => SHOTS, RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
+window.__torre = { sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v => { wall = v; }, vigiliaFx, SHOTS: () => SHOTS, RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
 })();
 </script>
 

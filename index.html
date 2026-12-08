@@ -550,6 +550,22 @@ body { font-synthesis: none; }
 @keyframes skFire { 0%, 10% { opacity: 0; transform: scale(0); } 20% { opacity: 1; transform: scale(1.12); } 40% { transform: scale(.94); } 62% { opacity: 1; transform: scale(1.04); } 88%, 100% { opacity: 0; transform: scale(.8) translateY(3px); } }
 @keyframes skSmoke { 0%, 45% { opacity: 0; transform: scale(.4); } 60% { opacity: .7; } 100% { opacity: 0; transform: scale(2.2) translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) { .wcard svg * { animation: none !important; transition-duration: .01s !important; } }
+/* gaveta recolhível no celular (v99) */
+.grip { display: none; }
+@media (max-width: 860px) {
+  .book { transition: height .22s ease-out; }
+  .floorbar, .spellbar { bottom: calc(var(--sheet) + 30px); }
+  .hint, .debug { bottom: calc(var(--sheet) + 118px); }
+  .toast { bottom: calc(var(--sheet) + 122px); }
+  .grip { display: flex; align-items: center; justify-content: center; position: absolute; left: 50%; top: -24px; transform: translateX(-50%); width: 76px; height: 24px; padding: 0; border: 2px solid var(--ink); border-bottom: 0; border-radius: 12px 12px 0 0; background: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: var(--gold-hi); cursor: pointer; touch-action: none; }
+  .grip svg { width: 24px; height: 24px; transition: transform .22s; }
+  .grip:focus-visible { outline: 2px solid var(--mana); outline-offset: 2px; }
+  html.sheet-min { --sheet: calc(52px + env(safe-area-inset-bottom, 0px)); }
+  html.sheet-min .book .panel { display: none !important; }
+  html.sheet-min .grip svg { transform: rotate(180deg); }
+  html.sheet-min .book .tabs button[aria-selected="true"] { box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) { .book, .grip svg { transition: none !important; } }
 </style>
 
 <div class="wrap">
@@ -596,6 +612,7 @@ body { font-synthesis: none; }
     </section>
 
     <section class="book" aria-label="Grimório">
+      <button class="grip" id="sheetGrip" type="button" aria-expanded="true" aria-controls="panel-fam" aria-label="Recolher o grimório"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="tabs" role="tablist">
         <button role="tab" aria-selected="true" data-tab="fam">Familiares</button>
         <button role="tab" aria-selected="false" data-tab="upg">Melhorias<span class="dot" id="upgDot" hidden></span></button>
@@ -4165,7 +4182,31 @@ window.__som = SND; // para os testes
 
 /* ================= ABAS, DESPERTAR, TESTE ================= */
 let curTab = 'fam';
+/* gaveta recolhível no celular: botão, arrastar para baixo/cima, tocar na aba aberta */
+const SHEET = (() => {
+  const root = document.documentElement, grip = $('sheetGrip'), mob = () => window.innerWidth <= 860;
+  let min = false; try { min = localStorage.getItem('torre-gaveta') === 'min'; } catch (e) {}
+  function set(v) {
+    min = !!v; root.classList.toggle('sheet-min', min);
+    grip.setAttribute('aria-expanded', String(!min)); grip.setAttribute('aria-label', min ? 'Abrir o grimório' : 'Recolher o grimório');
+    try { localStorage.setItem('torre-gaveta', min ? 'min' : 'open'); } catch (e) {}
+  }
+  set(min);
+  let y0 = null, moved = false;
+  const down = e => { if (!mob()) return; y0 = e.clientY; moved = false; };
+  const move = e => { if (y0 == null) return; const dy = e.clientY - y0; if (Math.abs(dy) > 36) { moved = true; set(dy > 0); y0 = null; } };
+  const up = () => { y0 = null; };
+  [grip, document.querySelector('.book .tabs')].forEach(el => el.addEventListener('pointerdown', down));
+  window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  grip.addEventListener('click', () => { if (moved) { moved = false; return; } set(!min); });
+  return { get min() { return min; }, set, mob, swiped() { const m = moved; moved = false; return m; } };
+})();
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  if (SHEET.mob()) {
+    if (SHEET.swiped()) return;
+    if (SHEET.min) { SHEET.set(false); if (b.dataset.tab === curTab) return; }
+    else if (b.dataset.tab === curTab) { SHEET.set(true); return; }
+  }
   curTab = b.dataset.tab;
   document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
   ['fam','upg','war','rel','awk'].forEach(t => $('panel-' + t).hidden = t !== curTab);
@@ -4417,7 +4458,7 @@ window.__torre = { sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v =
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v98-44434dec', NAME = 'v98', shown = false;
+  var VER = 'v99-bcc54f05', NAME = 'v99', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

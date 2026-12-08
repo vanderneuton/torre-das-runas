@@ -566,6 +566,44 @@ body { font-synthesis: none; }
   html.sheet-min .book .tabs button[aria-selected="true"] { box-shadow: none; }
 }
 @media (prefers-reduced-motion: reduce) { .book, .grip svg { transition: none !important; } }
+
+/* v102: caminho nas Melhorias, Árvore Rúnica em tela cheia (sem brilho) e números de tamanho fixo */
+.pathsec { display: grid; gap: 8px; margin: 4px 0 8px; } .pathsec[hidden] { display: none; }
+.tnode.can { animation: none; } .tnode.p-luz.has, .tnode.p-trevas.has { box-shadow: inset 0 2px 0 rgba(255,255,255,.28), 0 3px 0 var(--ink); }
+.tnode.can .tl { background: var(--rune); color: #1c0c36; }
+.tlines line.on { filter: none; }
+.treeopen { display: grid; grid-template-columns: 56px minmax(0,1fr) auto; gap: 12px; align-items: center; width: 100%; padding: 10px 14px; border-radius: 12px; border: 2px solid var(--ink); cursor: pointer; text-align: left; color: var(--parchment); font: inherit;
+  background: radial-gradient(ellipse at 20% 0, #3a2d6a, #1a1838 80%); box-shadow: inset 0 2px 0 rgba(255,255,255,.18), 0 3px 0 var(--ink); transition: transform .08s, filter .15s; }
+.treeopen:hover { filter: brightness(1.12); } .treeopen:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255,255,255,.18), 0 1px 0 var(--ink); }
+.treeopen .to-ico svg { width: 56px; height: 56px; display: block; }
+.treeopen b { display: block; font: 400 21px/1.1 var(--f-fantasy); color: var(--gold-hi); } .treeopen small { font: 400 16px/1.2 var(--f-fantasy); color: var(--rune); }
+.treeopen .to-go { font: 400 34px/1 var(--f-fantasy); color: var(--gold-hi); }
+.treeview { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: max(12px, env(safe-area-inset-top, 0px)) 12px max(12px, env(safe-area-inset-bottom, 0px)); background: radial-gradient(ellipse at center, rgba(13,17,32,.8), rgba(5,6,12,.95)); animation: mfade .2s ease-out; }
+.treeview[hidden] { display: none; }
+.tvbox { width: min(640px, 100%); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); display: grid; grid-template-rows: auto minmax(0,1fr) auto; gap: 12px; padding: 16px; border-radius: 16px; border: 3px solid var(--ink); background: linear-gradient(#2c3354, #1a1f36); box-shadow: 0 0 0 3px var(--rune) inset, 0 20px 60px rgba(0,0,0,.6); }
+.tvhead { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+.tvhead h3 { margin: 0; font: 400 32px/1 var(--f-fantasy); color: var(--gold-hi); text-shadow: 0 3px 0 var(--ink); }
+.tvtree { overflow-y: auto; min-height: 0; border-radius: 12px; overscroll-behavior: contain; }
+.treeview .tree { height: calc(9 * 64px); }
+@media (max-width: 860px) { .tvbox { padding: 12px; gap: 10px; } .tvhead h3 { font-size: 26px; } .treeview .tree { height: calc(9 * 56px); } }
+@media (prefers-reduced-motion: reduce) { .treeview { animation: none; } }
+/* números: caixas com largura e altura fixas, não mudam com a mana */
+.item { grid-template-columns: 44px minmax(0,1fr) 150px; }
+.item .rt { width: 150px; display: grid; justify-items: end; align-content: center; gap: 3px; }
+.item .rt br { display: none; }
+.item .rt .own { display: block; width: 100%; height: 24px; line-height: 24px; text-align: right; overflow: hidden; font-variant-numeric: tabular-nums; }
+.item .rt .cost { width: 150px; gap: 4px; padding-right: 8px; box-sizing: border-box; height: 32px; margin-top: 0; }
+.item .rt .cost .cv { flex: 1; min-width: 0; text-align: center; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.item .rt .cost .cq { flex: none; font-size: 13px; opacity: .85; margin-left: 1px; }
+.item .rt .cost .cq:empty { display: none; }
+.item .ds .drate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chip.mana { width: 210px; box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0,1fr); grid-template-rows: auto auto; column-gap: 8px; row-gap: 1px; padding-top: 4px; padding-bottom: 4px; }
+.chip.mana .ic { grid-row: 1 / 3; } .chip.mana .v { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 24px; line-height: 1; } .chip.mana .v.fit { font-size: 18px; line-height: 24px; } .chip.mana .r { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; line-height: 1; }
+.chip.shard, .chip.rune { min-width: 96px; box-sizing: border-box; }
+.arm .lv { min-width: 48px; }
+.arm .act button.buy { min-width: 104px; justify-content: center; font-variant-numeric: tabular-nums; }
+#relList .item { grid-template-columns: 44px minmax(0,1fr) 64px; } #relList .item .rt { width: 64px; } #relList .item .rt .cost { display: none; }
+@media (max-width: 860px) { .item { grid-template-columns: 40px minmax(0,1fr) 132px; gap: 10px; } .item .rt, .item .rt .cost { width: 132px; } #relList .item { grid-template-columns: 40px minmax(0,1fr) 64px; } #relList .item .rt { width: 64px; } .item .rt .cost { font-size: 16px; } .item .rt .cost .cur { width: 22px; height: 22px; } .chip.mana { width: 164px; } .chip.mana .v { font-size: 20px; } .chip.mana .v.fit { font-size: 15px; line-height: 20px; } .chip.shard, .chip.rune { min-width: 92px; } }
 </style>
 
 <div class="wrap">
@@ -629,8 +667,8 @@ body { font-synthesis: none; }
       <div class="panel" id="panel-upg" role="tabpanel" hidden>
         <div class="sub hrow">Tarefas do dia<button class="help" type="button" data-help="daily" aria-label="Como funcionam as tarefas do dia">?</button></div>
         <div class="list" id="dailyList"></div>
-        <button class="pathnote" id="pathNote" type="button" hidden><span class="pn-ico" aria-hidden="true"></span><span><b>Escolha seu caminho</b><br><small>Aurora ou Eclipse: cada um libera melhorias só dele. Toque para escolher no Despertar.</small></span></button>
-        <div class="sub">Melhorias</div>
+        <div class="pathsec" id="pathSec" hidden><div class="sub hrow">Caminho do Arquimago<button class="help" type="button" data-help="path" aria-label="Como funciona o Caminho do Arquimago">?</button></div><div class="pathbox" id="pathBox"></div></div>
+        <div class="sub" id="upgHead">Melhorias</div>
         <div class="list" id="upgList"></div>
         <div class="sub hrow">Ainda bloqueadas<button class="help" type="button" data-help="locked" aria-label="Como liberar melhorias">?</button></div>
         <div class="list" id="lockList"></div>
@@ -729,15 +767,18 @@ body { font-synthesis: none; }
           <div class="hrow"><h3>O Despertar</h3><button class="help" type="button" data-help="awake" aria-label="Como funciona o Despertar">?</button></div>
           <div><div style="color:var(--muted);font-size:13px">Runas que você ganharia agora</div><div class="big" id="runeGain">0</div><div style="color:var(--muted);font-size:13px" id="runeNeed"></div></div>
           <div class="btnrow"><button class="btn" id="awakeBtn" disabled>Despertar</button><button class="btn ghost" id="awakeCancel" hidden>Cancelar</button></div>
-          <div class="hrow"><h3>Caminho do Arquimago</h3><button class="help" type="button" data-help="path" aria-label="Como funciona o Caminho do Arquimago">?</button></div>
-          <div class="pathbox" id="pathBox"></div>
           <div class="hrow"><h3>Árvore Rúnica</h3><button class="help" type="button" data-help="ench" aria-label="Como funciona a Árvore Rúnica">?</button></div>
-          <div class="runepurse" id="enchPts"></div>
-          <div class="tree" id="enchTree"></div>
-          <div class="tnode-info" id="enchInfo"></div>
+          <button class="treeopen" id="treeOpen" type="button" aria-haspopup="dialog"><span class="to-ico" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 58V30M32 40l-12-10M32 36l12-9M20 30l-6-8M20 30l2-10M44 27l6-8M44 27l-1-10" fill="none" stroke="#05060c" stroke-width="6" stroke-linecap="round"/><path d="M32 58V30M32 40l-12-10M32 36l12-9M20 30l-6-8M20 30l2-10M44 27l6-8M44 27l-1-10" fill="none" stroke="#b59cff" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="24" r="6" fill="#b59cff" stroke="#05060c" stroke-width="2.5"/><circle cx="14" cy="21" r="4.5" fill="#ffd36a" stroke="#05060c" stroke-width="2.5"/><circle cx="22" cy="18" r="4.5" fill="#7fe3d4" stroke="#05060c" stroke-width="2.5"/><circle cx="50" cy="18" r="4.5" fill="#c48cff" stroke="#05060c" stroke-width="2.5"/><circle cx="43" cy="16" r="4.5" fill="#ff8a5b" stroke="#05060c" stroke-width="2.5"/><path d="M22 58h20" stroke="#05060c" stroke-width="4" stroke-linecap="round"/></svg></span><span class="to-tx"><b>Abrir a Árvore Rúnica</b><small id="treeOpenPts"></small></span><span class="to-go" aria-hidden="true">›</span></button>
         </div>
       </div>
     </section>
+    <div class="treeview" id="treeView" role="dialog" aria-modal="true" aria-label="Árvore Rúnica" hidden>
+      <div class="tvbox">
+        <div class="tvhead"><div><h3>Árvore Rúnica</h3><div class="runepurse" id="enchPts"></div></div><button class="cfgclose" type="button" id="treeClose" aria-label="Fechar">✕</button></div>
+        <div class="tvtree"><div class="tree" id="enchTree"></div></div>
+        <div class="tnode-info" id="enchInfo"></div>
+      </div>
+    </div>
   </div>
 
   <details class="debug" aria-label="Ferramentas de teste">
@@ -1233,12 +1274,12 @@ function drawIcon(cv, shape, color) {
 }
 function makeItem(shape, color, withOwn) {
   const b = document.createElement('button'); b.className = 'item'; b.type = 'button';
-  b.innerHTML = `<span class="ico"><canvas></canvas></span><span><span class="nm"></span><br><span class="ds"></span></span><span class="rt">${withOwn ? '<span class="own"></span><br>' : ''}<span class="cost">${curSvg('mana')}<span class="cv"></span></span></span>`;
+  b.innerHTML = `<span class="ico"><canvas></canvas></span><span><span class="nm"></span><br><span class="ds"></span></span><span class="rt">${withOwn ? '<span class="own"></span><br>' : ''}<span class="cost">${curSvg('mana')}<span class="cq"></span><span class="cv"></span></span></span>`;
   drawIcon(b.querySelector('canvas'), shape, color); return b;
 }
 // v69: preço com o ícone da moeda (mana ou fragmentos), igual ao da barra de cima
 function curSvg(k) { const el = document.querySelector(k === 'mana' ? '.chip.mana svg' : '.chip.shard svg'); return el ? el.outerHTML.replace('class="ic"', 'class="cur"') : ''; }
-function setCost(b, txt) { const c = b.querySelector('.cost'); c.querySelector('.cv').textContent = txt; c.hidden = !txt; }
+function setCost(b, txt, q) { const c = b.querySelector('.cost'), v = c.querySelector('.cv'), cq = c.querySelector('.cq'); if (v.textContent !== txt) v.textContent = txt; if (cq && cq.textContent !== (q || '')) cq.textContent = q || ''; c.hidden = !txt; }
 function shardBtn(b, txt) { if (b.dataset.k === txt) return; b.dataset.k = txt; const i = txt.indexOf('◆ '); if (i < 0) { b.textContent = txt; return; } b.innerHTML = (i ? `<span>${txt.slice(0, i).trim()}</span>` : '') + curSvg('shard') + `<span>${txt.slice(i + 2)}</span>`; }
 
 /* ================= FAMILIARES ================= */
@@ -1295,7 +1336,7 @@ function renderShop(force) {
     b.querySelector('.dtx').textContent = un ? g.desc : 'Continue acumulando mana para descobrir.';
     b.querySelector('.drate').textContent = un ? `${fmt(genRate(g))} mana/s cada` : '';
     b.querySelector('.own').textContent = S.gens[g.id];
-    setCost(b, (n > 1 ? `×${n} · ` : '') + fmt(c));
+    setCost(b, fmt(c), n > 1 ? `×${n}` : '');
     b.disabled = !un || c > S.mana; b.classList.toggle('cant', c > S.mana);
   });
   // feitiços disponíveis
@@ -1325,7 +1366,7 @@ function renderShop(force) {
   let any = false;
   list.querySelectorAll('.item').forEach(b => { const u = UPGRADES.find(x => x.id === b.dataset.id); const ok = S.mana >= u.cost; b.disabled = !ok; b.classList.toggle('cant', !ok); any = any || ok; });
   $('upgDot').dataset.u = any ? '1' : ''; $('upgDot').hidden = !any && !dailyReady;
-  { const pn = pathOpen() && !S.path; $('pathNote').hidden = !pn; $('awkDot').hidden = !pn; if (pn && !_pathNoted) { _pathNoted = true; if (booted) toast('Novo: escolha seu caminho (Aurora ou Eclipse) na aba Despertar!', 5000); } }
+  { const pn = pathOpen() && !S.path; if (pn) { $('upgDot').hidden = false; } if (pn && !_pathNoted) { _pathNoted = true; if (booted) toast('Novo: escolha seu caminho (Aurora ou Eclipse) na aba Melhorias!', 5000); } renderPath(); }
   renderArsenal();
 }
 
@@ -1372,7 +1413,7 @@ function renderArsenal() {
     el.querySelector('.minus').disabled = !open || pactsLocked() || lv <= 0;
   });
 }
-const enchEls = {}; let enchSel = 'raiz';
+const enchEls = {}; let enchSel = 'raiz'; const TREEV = { open: false, last: null }; // v102: árvore em tela cheia
 const TREE_COLS = 7, TREE_ROWS = 9;
 (function buildTree() {
   const T = $('enchTree'), X = c => (c + 0.5) / TREE_COLS * 100, Y = r => (r + 0.5) / TREE_ROWS * 100;
@@ -1420,6 +1461,8 @@ function enchFx(e) {
 let enchKey = '';
 function renderEnch() {
   const f = enchFree();
+  { const t = $('treeOpenPts'), tx = `${fmt(f)} runas para gastar`; if (t.textContent !== tx) t.textContent = tx; }
+  if (!TREEV.open) return;
   const key = f + '|' + enchSel + '|' + S.path + '|' + ENCH.map(e => enchLvl(e.id)).join(); if (key === enchKey) return; enchKey = key;
   $('enchPts').innerHTML = `<span class="rv">${fmt(f)}</span> runas para gastar <small>(${fmt(S.runes || 0)} ganhas no total)</small>`;
   ENCH.forEach(e => {
@@ -1466,6 +1509,8 @@ function choosePath(p) {
 }
 function renderPath() {
   const box = $('pathBox'); if (!box) return;
+  { const sec = $('pathSec'), op = pathOpen(); sec.hidden = !op; const want = S.path ? 'end' : 'top';
+    if (sec.dataset.at !== want) { sec.dataset.at = want; if (want === 'top') $('upgHead').before(sec); else $('lockList').after(sec); } }
   const open = pathOpen(), key = [open, S.path, pathArm, enchFree() >= pathSwapCost(), pathSwapCost(), H_ && H_.active].join('|'); if (key === pathKey) return; pathKey = key;
   if (!open) { box.className = 'pathbox lockd'; box.innerHTML = '<p>Chegue ao <b>Círculo 6</b> (ou desperte a torre uma vez) para escolher entre a magia da luz e a magia sombria.</p>'; return; }
   const card = (p, cur) => { const P = PATHS[p], arm = pathArm === p, swap = !!S.path && !cur, c = pathSwapCost();
@@ -1483,7 +1528,12 @@ function applyPathLook() {
   const gc = P ? P.gem : '#9ff3e6', ge = P ? P.emi : '#2fa898', bc = P ? P.beam : '#9ff3e6';
   u.gem.material.color.set(gc); u.gem.material.emissive.set(ge); u.halo.material.color.set(P ? P.beam : '#bff7ef'); u.halo.material.emissive.set(ge); if (beam) beam.material.color.set(bc);
 }
-$('pathNote').addEventListener('click', () => document.querySelector('.tabs [data-tab=awk]').click());
+// v102: a Árvore Rúnica abre em tela cheia por um botão no Despertar
+function openTree() { if (TREEV.open) return; TREEV.open = true; TREEV.last = document.activeElement; $('treeView').hidden = false; enchKey = ''; renderEnch(); $('treeClose').focus(); }
+function closeTree() { if (!TREEV.open) return; TREEV.open = false; $('treeView').hidden = true; if (TREEV.last && TREEV.last.focus) TREEV.last.focus(); }
+$('treeOpen').addEventListener('click', openTree); $('treeClose').addEventListener('click', closeTree);
+$('treeView').addEventListener('pointerdown', e => { e.stopPropagation(); if (e.target === $('treeView')) closeTree(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && TREEV.open) closeTree(); });
 const achEls = {};
 ACHS.forEach(([id, nm, tx]) => { const d = document.createElement('div'); d.className = 'ach'; d.innerHTML = `<b></b>`; d.querySelector('b').textContent = nm; d.append(tx); $('achList').appendChild(d); achEls[id] = d; });
 let achBoot = true;
@@ -4287,7 +4337,7 @@ const HELP = {
   arsenal: 'Melhorias permanentes de defesa, compradas com Fragmentos. Ficam com você depois do Despertar.',
   pacts: 'Deixam os inimigos mais fortes e as recompensas maiores. Só podem ser feitos ou desfeitos de dia. Desfazer não devolve os fragmentos.',
   relics: 'Caem dos inimigos (chefes sempre deixam uma). Repetidas sobem de nível: comum +1, rara +2, épica +4, lendária +8. Ficam com você depois do Despertar.',
-  path: 'No Círculo 6 (ou depois do primeiro Despertar) você escolhe um caminho. A Aurora é a magia da luz: produção constante, dia mais forte, escudo que se cura e bênçãos maiores. O Eclipse é a magia sombria: toques fortes, noite mais forte, inimigos que rendem mana e combo dobrado. Cada caminho libera melhorias e um ramo da Árvore Rúnica só dele. O caminho continua depois do Despertar. Trocar custa runas; as melhorias do outro caminho ficam guardadas, mas sem efeito.',
+  path: 'No Círculo 6 (ou depois do primeiro Despertar) você escolhe um caminho aqui nas Melhorias. A Aurora é a magia da luz: produção constante, dia mais forte, escudo que se cura e bênçãos maiores. O Eclipse é a magia sombria: toques fortes, noite mais forte, inimigos que rendem mana e combo dobrado. Cada caminho libera melhorias e um ramo da Árvore Rúnica só dele. O caminho continua depois do Despertar. Trocar custa runas; as melhorias do outro caminho ficam guardadas, mas sem efeito.',
   ench: 'Gaste as Runas Ancestrais para aprender habilidades. Comece pelo Coração Rúnico no topo; cada ramo libera o próximo. O bônus de produção das runas continua contando todas as runas que você já ganhou, mesmo as gastas. As habilidades ficam com você para sempre.',
   bless: () => `Hoje (${DIAS[blessDay]}): ${BLESS[blessDay].name}, ${BLESS[blessDay].txt}. Toda semana: ` + BLESS.map((b, i) => `${DIAS[i]}: ${b.txt}`).slice(1).concat(`Domingo: ${BLESS[0].txt}`).join('; ') + '.',
   achs: 'Cada conquista dá +2% de produção para sempre. Elas ficam com você depois do Despertar.',
@@ -4396,7 +4446,7 @@ function renderDaily() {
 let dailyReady = false;
 function renderUI() {
   const dr = renderDaily(); if (dr !== dailyReady) { dailyReady = dr; $('upgDot').hidden = !dr && $('upgDot').dataset.u !== '1'; }
-  $('mana').textContent = fmt(S.mana); $('mps').textContent = fmt(mps()); $('mpc').textContent = fmt(mpc());
+  { const mv = $('mana'), t = fmt(S.mana); if (mv.textContent !== t) { const L = t.length; mv.textContent = t; if (L !== mv._L) { mv._L = L; mv.classList.remove('fit'); if (mv.scrollWidth > mv.clientWidth + 2) mv.classList.add('fit'); } } } $('mps').textContent = fmt(mps()); $('mpc').textContent = fmt(mpc());
   $('shardLine').hidden = !hordesOpen(); $('shards').textContent = fmt(S.shards);
   $('runeLine').hidden = !(S.runes > 0); $('runesV').textContent = fmt(enchFree());
   const f = fi();
@@ -4421,7 +4471,7 @@ function renderUI() {
   $('waitBtn').hidden = CYC.phase !== 'day' || CYC.left <= 3;
   $('wallBox').hidden = !H_.active; $('wallTxt').textContent = `Escudo mágico ${fmt(Math.max(0, wall))} / ${fmt(wallMax())}`; $('wallFill').style.width = (Math.max(0, wall) / wallMax() * 100).toFixed(1) + '%';
   $('relDot').hidden = !unseenRelic;
-  renderShop(); if (H_.active || document.body.classList.contains('inwar')) { document.body.classList.toggle('inwar', H_.active); renderSpellBar(); } if (curTab === 'awk' || !$('sndPanel').hidden) renderStats(); if (uiTick % 10 === 0) { checkAchs(); const d = blessForce ?? new Date().getDay(); if (d !== blessDay || !$('blessChip').textContent) { blessDay = d; _mc.n = -1; renderBless(); } } if (curTab === 'war' || uiTick % 5 === 0) renderWar(); uiTick++;
+  renderShop(); if (H_.active || document.body.classList.contains('inwar')) { document.body.classList.toggle('inwar', H_.active); renderSpellBar(); } if (curTab === 'awk' || !$('sndPanel').hidden) renderStats(); else if (TREEV.open) renderEnch(); if (uiTick % 10 === 0) { checkAchs(); const d = blessForce ?? new Date().getDay(); if (d !== blessDay || !$('blessChip').textContent) { blessDay = d; _mc.n = -1; renderBless(); } } if (curTab === 'war' || uiTick % 5 === 0) renderWar(); uiTick++;
 }
 
 /* ================= LAÇO ================= */
@@ -4475,7 +4525,7 @@ window.__torre = { CARGA, cargaFrac, cargaRelease, sinfoniaFx, sinfonia, SINF, g
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v101-0f3f2e77', NAME = 'v101', shown = false;
+  var VER = 'v102-babeab5b', NAME = 'v102', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

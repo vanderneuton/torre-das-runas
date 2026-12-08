@@ -1180,6 +1180,9 @@ const ACHS = [
   ['car1', 'Mão Paciente', 'Solte a carga do Cajado em Repouso', s => (s.cargas || 0) >= 1],
   ['car2', 'Gema Cheia', 'Solte 100 cargas do Cajado em Repouso', s => (s.cargas || 0) >= 100],
   ['car3', 'Silêncio que Rende', 'Solte 1.000 cargas do Cajado em Repouso', s => (s.cargas || 0) >= 1000],
+  ['rit1', 'Primeira Batida', 'Toque no cristal no compasso da gema', s => (s.compassos || 0) >= 1],
+  ['rit2', 'Mão Ritmada', 'Acerte 250 toques no compasso', s => (s.compassos || 0) >= 250],
+  ['rit3', 'Maestro do Cajado', 'Acerte 2.500 toques no compasso', s => (s.compassos || 0) >= 2500],
   ['spl1', 'Grimório Completo', 'Aprenda os 6 feitiços de batalha', s => ['fogo', 'raio', 'gelo', 'cura', 'cadeia', 'vento'].every(id => ((s.spells && s.spells[id]) || 0) > 0)],
 ];
 const achN = () => { let n = 0; for (const k in S.ach) if (S.ach[k]) n++; return n; };
@@ -4835,7 +4838,7 @@ window.__torre = { RITMO, ritmoDist, channel, CARGA, cargaFrac, cargaRelease, si
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v107-1a498d7d', NAME = 'v107', shown = false;
+  var VER = 'v108-5b2c526d', NAME = 'v108', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

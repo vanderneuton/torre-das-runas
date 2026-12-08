@@ -971,7 +971,7 @@ function fresh(keep) {
     runes: k.runes || 0, awakenings: k.awakenings || 0, cometsCaught: k.cometsCaught || 0, buff: null,
     shards: k.shards || 0, wave: 1, bestWave: k.bestWave || 0, kills: k.kills || 0,
     relics: k.relics || {}, arsenal: k.arsenal || {}, pacts: k.pacts || {}, spells: k.spells || {},
-    merBought: k.merBought || 0, rains: k.rains || 0, daily: k.daily || null, dailySets: k.dailySets || 0, ench: k.ench || {}, ach: k.ach || {}, trolls: k.trolls || 0, gosmas: k.gosmas || 0, discharges: k.discharges || 0, sinfonias: k.sinfonias || 0, lichs: k.lichs || 0, bestCombo: k.bestCombo || 0, waves: k.waves || 0, path: k.path || null, lastSave: Date.now(), started: k.started || Date.now()
+    merBought: k.merBought || 0, rains: k.rains || 0, daily: k.daily || null, dailySets: k.dailySets || 0, ench: k.ench || {}, ach: k.ach || {}, trolls: k.trolls || 0, gosmas: k.gosmas || 0, discharges: k.discharges || 0, sinfonias: k.sinfonias || 0, cargas: k.cargas || 0, lichs: k.lichs || 0, bestCombo: k.bestCombo || 0, waves: k.waves || 0, path: k.path || null, lastSave: Date.now(), started: k.started || Date.now()
   };
 }
 let S = fresh();
@@ -3474,7 +3474,7 @@ function updateWorld(dt, t) {
   SWAY.t.value = t; SWAY.p.value = Math.min(1.5, pulse);
   crystal.userData.core.material.emissiveIntensity = 0.95 + Math.sin(t * 2.3) * 0.25 + pulse * 0.35; // o cristal respira luz
   for (const sp of crystal.userData.stars) { sp.userData.t += dt; const k = sp.userData.t % 1.65; if (k < dt) { const a = Math.random() * 6.28, r = 0.9 + Math.random() * 0.7; sp.position.set(Math.cos(a) * r, (Math.random() - 0.5) * 3, Math.sin(a) * r); } const v = k < 0.6 ? Math.sin(k / 0.6 * Math.PI) : 0; sp.scale.setScalar(0.01 + v * (1.3 + pulse)); sp.material.rotation = sp.userData.t * 1.5; }
-  if (mage) mage.userData.gem.material.emissiveIntensity = 0.7 + Math.sin(t * 3.1) * 0.3; // a gema do cajado também pulsa
+  if (mage) { const cf = H_.active ? 0 : cargaFrac(), gm = mage.userData.gem; gm.material.emissiveIntensity = 0.7 + Math.sin(t * (3.1 + cf * 4)) * 0.3 + cf * 1.6; gm.scale.set(1 + cf * 0.6, 1.4 * (1 + cf * 0.6), 1 + cf * 0.6); } // a gema do cajado pulsa e cresce com a carga
   // câmera
   const h = TH + 7; const aspect = W / Math.max(H, 1);
   let dist = Math.max(40, h * 1.6 + 16); if (aspect < 1) dist /= Math.max(0.55, aspect);
@@ -3904,8 +3904,22 @@ function comboStep() {
   COMBO.k = COMBO.n ? COMBO.k + 1 : 0;
   return COMBO.n;
 }
+// v101: Cajado em Repouso — sem tocar no cristal, a gema do cajado junta mana; depois de 30 s o próximo toque solta 10% da produção do tempo parado (até 5 min)
+const CARGA = { t: performance.now(), min: 30, cap: 300, k: 0.1, told: false };
+function cargaSecs() { return Math.min(CARGA.cap, (performance.now() - CARGA.t) / 1000); }
+function cargaFrac() { const s = cargaSecs(); return s < CARGA.min ? s / CARGA.min * 0.35 : 0.35 + 0.65 * (s - CARGA.min) / (CARGA.cap - CARGA.min); }
+function cargaRelease(x, y) {
+  const s = cargaSecs(); CARGA.t = performance.now(); if (s < CARGA.min) return 0;
+  const v = (mps() + mpc()) * s * CARGA.k; if (!(v > 0) || !Number.isFinite(v)) return 0;
+  gain(v); S.cargas = (S.cargas || 0) + 1;
+  floatText((s >= CARGA.cap ? 'Cajado Transbordando +' : 'Cajado Carregado +') + fmt(v), x || W / 2, (y || H / 3) - 70, '#ffe08a');
+  if (!CARGA.told && (S.cargas || 0) <= 3) { CARGA.told = true; toast('O cajado juntou mana enquanto você descansava. Quanto mais tempo parado (até 5 min), maior a carga.'); }
+  if (THREEOK) { manaShot(crystal.position, { size: 2.2, dur: 0.45, arc: 2.5, trail: 0.9, color: '#ffd36a', tc: '#ffe7a0', hit: () => burst3(crystal.position, 30, '#ffd36a') }); pulse = 1.5; }
+  return v;
+}
 function channel(x, y) {
   if (H_.active) { floatText('Sem mana durante a horda', x == null ? W / 2 : x, (y == null ? H / 3 : y) - 10, '#ff8f87'); return; }
+  cargaRelease(x, y);
   const cn = comboStep(), fm = folegoMult(), v = mpc() * comboMult() * fm; gain(v); S.totalClicks++; dailyAdd('tap'); SND.play('toque');
   if (x == null && THREEOK) { const sc = toScreen(crystal.position); x = sc.x; y = sc.y; }
   floatText('+' + fmt(v), (x || W / 2) + (Math.random() * 20 - 10), (y || H / 3) - 10, cn >= 50 ? '#ffd36a' : cn >= 25 ? '#ffe7a0' : fm > 1 ? '#c9b3ff' : undefined);
@@ -4228,7 +4242,7 @@ let armed = false;
 $('awakeBtn').addEventListener('click', () => {
   const g = runesFor(S.lifeMana); if (g <= 0) return;
   if (!armed) { armed = true; $('awakeBtn').textContent = `Confirmar: ganhar ${fmt(g)} runa${g>1?'s':''} e recomeçar`; $('awakeCancel').hidden = false; return; }
-  const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: S.shards, bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: S.arsenal, pacts: S.pacts, spells: S.spells, merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets, ench: S.ench, runeSpent: S.runeSpent || 0, ach: S.ach, trolls: S.trolls || 0, gosmas: S.gosmas || 0, discharges: S.discharges || 0, sinfonias: S.sinfonias || 0, lichs: S.lichs || 0, bestCombo: S.bestCombo || 0, waves: S.waves || 0, path: S.path || null };
+  const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: S.shards, bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: S.arsenal, pacts: S.pacts, spells: S.spells, merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets, ench: S.ench, runeSpent: S.runeSpent || 0, ach: S.ach, trolls: S.trolls || 0, gosmas: S.gosmas || 0, discharges: S.discharges || 0, sinfonias: S.sinfonias || 0, cargas: S.cargas || 0, lichs: S.lichs || 0, bestCombo: S.bestCombo || 0, waves: S.waves || 0, path: S.path || null };
   if (H_.active) endHorde(false);
   S = fresh(keep); if (enchSeed()) gain(enchSeed()); { const ml = enchLvl('memoria'); if (ml) { S.gens.faisca += 5 * ml; S.gens.vela += 3 * ml; } } /* Memória dos Familiares */ disarm(); toDay(); save(); knownUnlocks.clear(); layoutFamiliars(); renderShop(true);
   toast(`A torre despertou. Você tem ${fmt(S.runes)} Runas Ancestrais (+${fmt(S.runes*runePct())}% produção).`, 5000);
@@ -4303,7 +4317,7 @@ function renderStats() {
   if (!armed) $('awakeBtn').disabled = g <= 0;
   const rows = [
     ['Runas Ancestrais', `${fmt(S.runes)} (+${fmt(S.runes*runePct())}%)`], ['Despertares', S.awakenings], ['Mana nesta torre', fmt(S.lifeMana)],
-    ['Mana de todas as eras', fmt(S.allTimeMana)], ['Toques', S.totalClicks.toLocaleString('pt-BR')], ['Cometas pegos', S.cometsCaught],
+    ['Mana de todas as eras', fmt(S.allTimeMana)], ['Toques', S.totalClicks.toLocaleString('pt-BR')], ['Cometas pegos', S.cometsCaught], ['Cargas do cajado', S.cargas || 0],
     ['Familiares', Object.values(S.gens).reduce((a,b)=>a+b,0)], ['Inimigos derrotados', S.kills.toLocaleString('pt-BR')],
     ['Melhor horda', S.bestWave], ['Tempo de jogo', fmtTime((Date.now()-S.started)/1000)],
   ];
@@ -4452,8 +4466,8 @@ window.addEventListener('beforeunload', save);
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
-window.__t3 = { houseTex, MODELS, FOE_MODELS, outline, merModel, buildMage, renderer: () => renderer, houseG: () => houseG, famG: () => famG, scene: () => scene, HOMES };
-window.__torre = { sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v => { wall = v; }, vigiliaFx, SHOTS: () => SHOTS, RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
+window.__t3 = { mage: () => mage, houseTex, MODELS, FOE_MODELS, outline, merModel, buildMage, renderer: () => renderer, houseG: () => houseG, famG: () => famG, scene: () => scene, HOMES };
+window.__torre = { CARGA, cargaFrac, cargaRelease, sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v => { wall = v; }, vigiliaFx, SHOTS: () => SHOTS, RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
 })();
 </script>
 
@@ -4461,7 +4475,7 @@ window.__torre = { sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v =
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v100-f6216757', NAME = 'v100', shown = false;
+  var VER = 'v101-0f3f2e77', NAME = 'v101', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

@@ -891,6 +891,10 @@ const FOES = [
   { id:'troll',    name:'Troll de Pedra',      hp:5,   speed:0.45, color:'#9fb0c8', size:13, armor:0.5 }, // da horda 19 em diante; casca de pedra: disparos automáticos fazem metade do dano
   { id:'lich',     name:'Lich da Névoa Eterna', hp:40, speed:0.4, color:'#7fe3ff', size:20, boss:true, summon:true }, // a cada 25 hordas no lugar do Cavaleiro; chama esqueletos com 66% e 33% da vida
   { id:'gosma',    name:'Gosma Arcana',        hp:3,   speed:0.6,  color:'#a8e05f', size:12, split:true }, // v80: da horda 30 em diante; ao morrer se divide em 2 gosminhas
+  // v98: monstros de longe. Param antes do escudo (ranged.stop) e lançam projéteis nele a cada ranged.cd segundos
+  { id:'arqueiro', name:'Goblin Arqueiro',     hp:1.2, speed:1.1,  color:'#c8e05a', size:10, atk:0.9, ranged:{ stop:0.3,  cd:2.2, dur:1.0,  arc:3,   kind:'flecha', hand:2.4 } }, // da horda 7 em diante
+  { id:'bruxa',    name:'Bruxa do Pântano',    hp:2.2, speed:0.7,  color:'#d07aff', size:12, atk:1.8, ranged:{ stop:0.42, cd:3.4, dur:1.5,  arc:4,   kind:'orbe',   hand:4.2 } }, // da horda 12 em diante
+  { id:'ogro',     name:'Ogro Arremessador',   hp:6,   speed:0.45, color:'#e0a060', size:14, atk:4,   big:1.25, ranged:{ stop:0.52, cd:4.8, dur:2.0,  arc:10,  kind:'pedra',  hand:7.5 } }, // da horda 24 em diante
 ];
 const PACTS = [
   { id:'carne',    name:'Pacto da Carne',    txt:'Inimigos com +40% de vida · +35% de fragmentos', base:15, grow:1.6, max:20, shape:'ghost', color:'#b59cff' },
@@ -2983,7 +2987,7 @@ MODELS.dragao = function (fancy) {
   g.scale.setScalar(1.25);
   return g;
 };
-const SHOW_MAX = 6;
+const SHOW_MAX = 3; // v98: no máximo 3 por local (pedido do Vander)
 function layoutFamiliars() {
   if (!THREEOK) return;
   layoutHouses(window.__booted);
@@ -3054,41 +3058,99 @@ function bakeModel(root, sameMat) {
   return root;
 }
 let famHidden = false;
+// v98 (pedido do Vander): no máximo 3 familiares por local, e cada um com uma rotina própria em vez de só girar em volta da casa.
+// Cada passo da rotina: [f, s, y, ação, segundos, olhar]. f = metros da casa em direção à torre, s = para o lado, y = altura.
+// Entre um passo e outro o familiar anda (pés no chão, com gingado) ou voa (em arco). olhar: 't' = para a torre, 'h' = para a casa.
+const FAM_MOVE = {
+  vela: { v: 1.6, step: 9, bob: 0.08 }, golem: { v: 1.1, step: 6, bob: 0.12 }, sala: { v: 1.9, step: 14, bob: 0.05, hop: 0.6 },
+  ent: { v: 0.7, step: 3, bob: 0.06 }, tita: { v: 0.8, step: 3.5, bob: 0.14 },
+  coruja: { v: 4, fly: 1, hop: 2.5 }, fantasma: { v: 1.6, fly: 1, hop: 1 }, wyrm: { v: 3.5, fly: 1, hop: 3 }, estrela: { v: 2.5, fly: 1, hop: 2 },
+  fenix: { v: 4, fly: 1, hop: 3 }, grifo: { v: 4, fly: 1, hop: 2.5 }, kraken: { v: 1.8, fly: 1, hop: 1 }, dragao: { v: 5, fly: 1, hop: 4 },
+};
+const FAM_ROUT = {
+  vela: [ [[4, -1.5, 0, 'ler', 8, 't'], [6.5, -3, 0, 'look', 3]], [[4, 1.5, 0, 'cast', 4, 't'], [8, 0.5, 0, 'cast', 3, 't'], [5, 3, 0, 'hop', 2]], [[3.2, 0, 0, 'idle', 2, 'h'], [6, 2.5, 0, 'ler', 6, 't'], [5.5, -0.5, 0, 'spin', 1.5]] ],
+  coruja: [ [[0, 0, 6.95, 'look', 6], [7, -3, 5, 'hover', 2], [4.5, -2, 0.45, 'hop', 3, 't'], [0, 0, 6.95, 'sleep', 5]], [[5, 2.5, 0.45, 'hop', 4], [9, 1, 7, 'hover', 2.5], [3, 4, 3, 'hover', 1.5], [0.6, 0, 6.6, 'look', 4]], [[6, 0, 9, 'hover', 3], [2, -4, 8, 'hover', 2], [8, 3, 6, 'hover', 2], [4, 0, 0.45, 'hop', 3]] ],
+  golem: [ [[3.8, -1, 0, 'work', 5, 'h'], [7, -3, 0, 'idle', 2], [7, -3, 0, 'work', 3]], [[4, 1.2, 0, 'work', 6, 'h'], [6.5, 2.5, 0, 'look', 2]], [[6, 0, 0, 'idle', 3, 't'], [4.5, -3.5, 0, 'work', 4], [5.5, 3.5, 0, 'work', 4]] ],
+  sala: [ [[3.5, -1.5, 0.22, 'idle', 3, 'h'], [0, 0, 4.3, 'sleep', 6], [5, -3, 0.22, 'spin', 2]], [[4.5, 1.5, 0.22, 'work', 4, 'h'], [6.5, 0, 0.22, 'spin', 2], [4, 3, 0.22, 'sleep', 4]], [[5.5, -2, 0.22, 'hop', 3], [3.6, 2.5, 0.22, 'work', 4, 'h'], [6, 3, 0.22, 'look', 2]] ],
+  fantasma: [ [[0, 0, 2, 'hover', 3], [0, 0, 5.2, 'spin', 2], [5, -2.5, 1.4, 'look', 4], [0, 0, 2, 'hover', 2]], [[4, 2, 1.3, 'ler', 5, 't'], [2, 0, 5, 'hover', 3], [6, 1, 2.6, 'spin', 2]], [[6, -1, 3, 'hover', 3], [-1, 2, 1.5, 'hover', 3], [4.5, 3, 1, 'look', 3]] ],
+  wyrm: [ [[0, 0, 3.8, 'sleep', 7], [8, -3, 8, 'hover', 2], [5, 2.5, 7, 'hover', 2]], [[5.5, -2, 0.4, 'look', 4, 't'], [6, 2, 8.5, 'hover', 2.5], [4.5, 1.8, 0.4, 'sleep', 5]], [[9, 0, 9, 'hover', 3], [4, -3, 7.5, 'hover', 2], [6.5, 1.5, 0.4, 'hop', 2]] ],
+  estrela: [ [[0, 0, 7, 'twinkle', 5], [5, -3, 10, 'spin', 2], [0, 0, 7, 'twinkle', 3]], [[4, 3, 9, 'twinkle', 4], [8, -1, 12, 'spin', 2], [2, -2, 8, 'hover', 3]], [[6, 0, 6, 'hover', 3], [0, 0, 9.5, 'spin', 3], [3, -4, 7, 'twinkle', 3]] ],
+  fenix: [ [[0, 0, 4.6, 'sleep', 6], [7, -4, 11, 'hover', 2], [10, 2, 8, 'hover', 1.5]], [[6, 3, 10, 'hover', 2], [3, -4, 12, 'spin', 1.5], [0, 0, 4.6, 'look', 4]], [[9, -2, 6, 'hover', 2], [4, 4, 9, 'hover', 2], [6, 0, 1.2, 'hop', 2.5]] ],
+  grifo: [ [[0, 0, 6.6, 'look', 6], [10, -4, 10, 'hover', 2.5], [6, 3, 0.9, 'hop', 3]], [[5.5, -3, 0.9, 'look', 4, 't'], [8, 3, 11, 'hover', 2.5], [0, 0, 6.6, 'sleep', 4]], [[11, 0, 12, 'hover', 3], [3, -5, 9, 'hover', 2], [4.5, 1, 0.9, 'idle', 3]] ],
+  ent: [ [[4.5, -2.5, 0, 'look', 6], [5.5, 1, 0, 'work', 4, 'h']], [[6, 2.5, 0, 'idle', 6], [4, 3.5, 0, 'look', 4]], [[7, -0.5, 0, 'work', 5, 't'], [5, -4, 0, 'idle', 5]] ],
+  tita: [ [[4.5, -3, 0, 'work', 5], [4.5, 3, 0, 'work', 5]], [[7, 0, 0, 'look', 5, 't'], [5, -4.5, 0, 'idle', 4]], [[6, 4.5, 0, 'idle', 4], [8, 1.5, 0, 'work', 3, 't']] ],
+  kraken: [ [[0, 0, -2.5, 'sleep', 4], [0, 0, 3, 'hover', 3], [5, -3, 3, 'spin', 2], [0, 0, 3, 'hover', 2]], [[4, 2, 2.5, 'hover', 4], [6, -1, 4, 'spin', 2], [0, 0, -2.5, 'sleep', 3]], [[0.8, -0.8, 2.2, 'hover', 3], [5.5, 3.5, 3.5, 'hover', 3], [2, -3.5, 2.8, 'look', 3]] ],
+  dragao: [ [[0, 0, 5.6, 'sleep', 8], [10, -6, 13, 'hover', 2], [12, 4, 11, 'hover', 2]], [[11, 0, 14, 'hover', 2.5], [4, -6, 12, 'hover', 2], [6, 2, 0.7, 'look', 4, 't']], [[6, -3, 0.7, 'sleep', 5], [9, 4, 12, 'hover', 2.5], [0, 0, 5.6, 'look', 4]] ],
+};
+const _famV = THREEOK ? new THREE.Vector3() : null;
+function famPt(H, st, out) { const ca = Math.cos(H.a), sa = Math.sin(H.a); return out.set(H.x - sa * st[0] + ca * st[1], st[2], H.z - ca * st[0] - sa * st[1]); }
+const angTo = (a, b, k) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
+function famRoutine(g, m, j, t, dt) {
+  const H = HOMES[g.id], seqs = FAM_ROUT[g.id], mv = FAM_MOVE[g.id]; if (!H || !seqs) return;
+  const seq = seqs[j % seqs.length]; let b = m.userData.rt;
+  if (!b) { // começa já no primeiro passo, cada um num ponto diferente do tempo
+    m.rotation.order = 'YXZ'; b = m.userData.rt = { i: 0, ph: 'act', tt: seq[0][4] * (0.35 + 0.3 * j), tau: 0, from: new THREE.Vector3(), to: famPt(H, seq[0], new THREE.Vector3()), k: 0, dist: 1, yaw: H.a + Math.PI, fired: false };
+  }
+  const st = seq[b.i % seq.length]; let x, y, z, yawT = b.yaw, pitch = 0, roll = 0, sc = 1;
+  if (b.ph === 'move') {
+    b.k = Math.min(1, b.k + dt * mv.v / b.dist); const e = mv.fly ? b.k * b.k * (3 - 2 * b.k) : b.k;
+    x = b.from.x + (b.to.x - b.from.x) * e; z = b.from.z + (b.to.z - b.from.z) * e;
+    y = b.from.y + (b.to.y - b.from.y) * e + Math.sin(b.k * Math.PI) * (mv.hop || 0) * Math.min(1, b.dist / 4);
+    if (Math.hypot(b.to.x - b.from.x, b.to.z - b.from.z) > 0.2) yawT = Math.atan2(b.to.x - b.from.x, b.to.z - b.from.z);
+    if (mv.fly) pitch = 0.12; else { y += Math.abs(Math.sin(t * mv.step)) * mv.bob; roll = Math.sin(t * mv.step) * 0.07; }
+    if (b.k >= 1) { b.ph = 'act'; b.tt = st[4]; b.tau = 0; b.fired = false; }
+  } else {
+    b.tau += dt; b.tt -= dt; const tau = b.tau, k = j * 1.7;
+    x = b.to.x; y = b.to.y; z = b.to.z;
+    if (st[5] === 't') yawT = Math.atan2(-x, -z); else if (st[5] === 'h') yawT = Math.atan2(H.x - x, H.z - z);
+    switch (st[3]) {
+      case 'ler': pitch = 0.14 + Math.sin(tau * 1.2) * 0.05; yawT += Math.sin(tau * 0.4 + k) * 0.15; break; // lendo, cabeça baixa
+      case 'work': pitch = Math.max(0, Math.sin(tau * 4)) * 0.4; y += Math.max(0, Math.sin(tau * 4 + 2)) * 0.06; break; // martelando, cavando
+      case 'look': yawT += Math.sin(tau * 1.3) * 0.8; break; // olha em volta
+      case 'hop': y += Math.abs(Math.sin(tau * 5)) * 0.45; break; // pulinhos
+      case 'spin': yawT = b.yaw + dt * 6; break; // rodopio
+      case 'cast': yawT = b.yaw + dt * (tau < 1 ? 7 : 0); y += Math.max(0, Math.sin(tau * 3)) * 0.2;
+        if (!b.fired && tau > 0.9) { b.fired = true; burst3(_famV.set(x, y + 2.3, z), 8, g.id === 'vela' ? '#ffd76b' : g.color); } break; // pratica um feitiço: gira e solta faíscas
+      case 'sleep': pitch = 0.08; y -= 0.04; sc = 1 + Math.sin(tau * 1.6) * 0.035; break; // dormindo, respirando
+      case 'hover': y += Math.sin(tau * 2 + k) * 0.35; break;
+      case 'twinkle': sc = 1 + Math.sin(tau * 5) * 0.14; yawT = b.yaw + dt * 1.2; y += Math.sin(tau * 1.5) * 0.25; break; // pisca e gira devagar
+      default: sc = 1 + Math.sin(tau * 1.6) * 0.02; // parado, respirando
+    }
+    if (b.tt <= 0) { // próximo passo da rotina
+      b.from.copy(b.to); b.i = (b.i + 1) % seq.length; famPt(H, seq[b.i], b.to);
+      b.dist = Math.max(0.3, b.from.distanceTo(b.to)); b.k = 0; b.ph = 'move';
+    }
+  }
+  b.yaw = st[3] === 'spin' || st[3] === 'cast' || st[3] === 'twinkle' ? yawT : angTo(b.yaw, yawT, Math.min(1, dt * 6));
+  m.position.set(x, y, z); m.rotation.set(pitch, b.yaw, roll);
+  if (m.userData.spawn === undefined) m.scale.setScalar(m.userData.bs * sc);
+}
+// as 3 Faíscas do cristal: uma faz um oito, outra sobe e desce em espiral, a terceira dá piques de um ponto a outro
+function faiscaRoutine(m, j, t, dt, cy) {
+  const b = m.userData.rt || (m.userData.rt = { p: new THREE.Vector3(0, cy, 2), from: new THREE.Vector3(0, cy, 2), to: new THREE.Vector3(0, cy, 2), k: 1, wait: 0.5 + j * 0.4 });
+  let x, y, z;
+  if (j % 3 === 0) { x = Math.sin(t * 0.9) * 2.6; z = Math.sin(t * 1.8) * 1.3; y = cy + Math.sin(t * 1.3) * 0.5; }
+  else if (j % 3 === 1) { const a = t * 1.7, r = 1.6 + Math.sin(t * 0.5) * 0.7; x = Math.cos(a) * r; z = Math.sin(a) * r; y = cy + Math.sin(t * 0.6) * 1.6; }
+  else {
+    if (b.k >= 1) { b.wait -= dt; if (b.wait <= 0) { b.from.copy(b.p); const a = Math.random() * Math.PI * 2, r = 1.4 + Math.random() * 1.6; b.to.set(Math.cos(a) * r, cy + (Math.random() - 0.4) * 2, Math.sin(a) * r); b.k = 0; b.wait = 0.6 + Math.random() * 1.2; } }
+    else b.k = Math.min(1, b.k + dt * 3.5);
+    const e = 1 - Math.pow(1 - b.k, 3); b.p.lerpVectors(b.from, b.to, e);
+    x = b.p.x + (b.k >= 1 ? Math.sin(t * 9) * 0.05 : 0); y = b.p.y + (b.k >= 1 ? Math.cos(t * 7) * 0.05 : 0); z = b.p.z;
+  }
+  const dx = x - m.position.x, dz = z - m.position.z; if (Math.abs(dx) + Math.abs(dz) > 1e-3) m.rotation.y = Math.atan2(dx, dz);
+  m.position.set(x, y, z); b.p.set(x, y, z);
+}
+let famT = -1;
 function animateFamiliars(t) {
   const hide = H_.active;
   if (hide !== famHidden) { famHidden = hide; GENS.forEach(g => famG[g.id].forEach(m => { m.visible = !hide; })); }
+  const dt = famT < 0 ? 0 : Math.min(0.1, Math.max(0, t - famT)); famT = t;
   if (hide) return;
   const cy = TH + CRY_Y;
   GENS.forEach((g, gi) => {
-    const arr = famG[g.id]; const n = arr.length;
-    arr.forEach((m, j) => {
-      const k = j * 1.7 + gi; const base = j / Math.max(n, 1) * Math.PI * 2;
-      let a, r, y, face = true;
-      switch (g.id) {
-        case 'faisca':  a = t * 0.9 + base; r = 2.0; y = cy + Math.sin(t * 2 + k) * 0.5; break;
-        case 'vela': { // em fila na frente da casa, lendo virados para a torre
-          const Hm = HOMES.vela, side = (j - (n - 1) / 2) * 1.1, fwd = 3.9 + Math.sin(t * 0.3 + k) * 0.08;
-          const ca = Math.cos(Hm.a), sa = Math.sin(Hm.a);
-          m.position.set(Hm.x - sa * fwd + ca * side, 0, Hm.z - ca * fwd - sa * side); m.rotation.y = Hm.a + Math.PI; face = false; break; }
-        case 'coruja':  a = -t * 0.45 + base; r = 3.6; y = 11 + Math.sin(t * 1.5 + k) * 0.5; break;
-        case 'golem':   a = t * 0.12 + base; r = 6.2; y = 0; break;
-        case 'sala':    a = -t * 0.3 + base; r = 4.6; y = 0; break;
-        case 'fantasma':a = t * 0.35 + base; r = 5; y = 1.2 + (j % 3) * 1.2 + Math.sin(t * 1.3 + k) * 0.3; break;
-        case 'wyrm':    a = t * 0.3 + base; r = 5.5; y = 8 + Math.sin(t * 0.8 + k) * 0.8; break;
-        case 'estrela': a = t * 0.4 + base; r = 2.4; y = 9.6 + Math.sin(t + k) * 0.3; break;
-        case 'fenix':   a = t * 0.55 + base; r = 3.4 + (j % 2) * 0.8; y = 8.2 + Math.sin(t * 1.4 + k) * 0.6; break;
-        case 'grifo':   a = -t * 0.35 + base; r = 4.2 + (j % 2) * 1.2; y = 10.5 + Math.sin(t * 0.9 + k) * 0.7; break;
-        case 'ent':     a = t * 0.08 + base; r = 5.4; y = 0; break;
-        case 'tita':    a = -t * 0.06 + base; r = 5.6; y = 0; break;
-        case 'dragao':  a = t * 0.22 + base; r = 6.5 + (j % 2) * 1.2; y = 9.5 + Math.sin(t * 0.9 + k) * 0.8; break;
-        case 'kraken':  a = t * 0.25 + base; r = 4.2 + (j % 2) * 0.8; y = 2.4 + Math.sin(t * 1.3 + k) * 0.5; break;
-      }
-      if (face) {
-        const Hm = HOMES[g.id], ox = Hm ? Hm.x : 0, oz = Hm ? Hm.z : 0;
-        m.position.set(ox + Math.sin(a) * r, y, oz + Math.cos(a) * r);
-        const dir = (g.id === 'coruja' || g.id === 'sala' || g.id === 'grifo' || g.id === 'tita') ? -1 : 1; // sentido do movimento
-        m.rotation.y = a + dir * Math.PI / 2;
-      }
+    famG[g.id].forEach((m, j) => {
+      const k = j * 1.7 + gi;
+      if (g.id === 'faisca') faiscaRoutine(m, j, t, dt, cy); else famRoutine(g, m, j, t, dt);
       if (m.userData.spawn !== undefined) { // nascendo da mana: cresce girando
         m.userData.spawn += 1 / 60; const q = m.userData.spawn;
         if (q >= 0.7) { delete m.userData.spawn; m.scale.setScalar(m.userData.bs); }
@@ -3227,6 +3289,69 @@ const FOE_MODELS = {
     g.userData.walk = (t) => { orb.rotation.y = t * 2; orb.position.y = 1.8 + Math.sin(t * 3) * 0.08; g.children[0].rotation.y = Math.sin(t) * 0.1; };
     return g;
   },
+  arqueiro() { // v98: goblin de capuz com arco curto e aljava; para longe do escudo e atira flechas
+    const g = new THREE.Group(), skin = std('#7fae3a'), hood = std('#5a3e2a'), cloth = std('#7a5a34'), wood = std('#6b4a2a'), eye = glow('#ffe066', 2.2);
+    g.add(mesh(new THREE.ConeGeometry(0.4, 0.95, 8), cloth, 0, 0.62, 0)); // túnica
+    const head = mesh(new THREE.SphereGeometry(0.3, 9, 7), skin, 0, 1.28, 0.04); head.scale.set(1.1, 0.95, 1); g.add(head);
+    { const h = mesh(new THREE.ConeGeometry(0.34, 0.55, 8), hood, 0, 1.5, -0.08); h.rotation.x = -0.35; g.add(h); }
+    for (const sx of [-1, 1]) { const ear = mesh(new THREE.ConeGeometry(0.08, 0.42, 4), skin, sx * 0.36, 1.32, 0); ear.rotation.z = -sx * 1.25; g.add(ear); g.add(mesh(new THREE.SphereGeometry(0.055, 6, 4), eye, sx * 0.11, 1.3, 0.3)); }
+    { const n = mesh(new THREE.ConeGeometry(0.06, 0.2, 4), skin, 0, 1.2, 0.36); n.rotation.x = Math.PI / 2; g.add(n); } // nariz
+    const quiver = mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.6, 6), hood, -0.12, 1.0, -0.3); quiver.rotation.z = 0.35; g.add(quiver);
+    for (let i = 0; i < 3; i++) g.add(mesh(new THREE.ConeGeometry(0.05, 0.14, 3), std('#d84a3a'), -0.22 + i * 0.06, 1.38, -0.34));
+    const legs = [-1, 1].map(sx => { const l = mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.32, 5), skin, sx * 0.14, 0.14, 0); g.add(l); return l; });
+    const arm = new THREE.Group(); arm.position.set(0.32, 0.95, 0.05); g.add(arm); // braço do arco (esquerdo do goblin)
+    arm.add(mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.45, 5), skin, 0, -0.2, 0));
+    const bow = new THREE.Group(); bow.position.set(0, -0.42, 0.08); arm.add(bow);
+    { const b = mesh(new THREE.TorusGeometry(0.58, 0.055, 4, 12, Math.PI), wood); b.rotation.set(0, Math.PI / 2, Math.PI / 2); bow.add(b); }
+    const nock = mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.0, 4), std('#d84a3a'), 0, 0, 0.1); nock.rotation.x = Math.PI / 2; bow.add(nock); // flecha pronta no arco
+    g.userData.walk = (t) => { legs[0].rotation.x = Math.sin(t * 10) * 0.6; legs[1].rotation.x = -Math.sin(t * 10) * 0.6; arm.rotation.x = Math.sin(t * 10) * 0.25; };
+    g.userData.shoot = (k, t) => { // ergue o arco, puxa e solta (a flecha some do arco quando sai)
+      const up = k <= 0 ? 0.55 + Math.sin(t * 2) * 0.05 : k < 0.3 ? 0.55 + k / 0.3 * 0.45 : k < 0.75 ? 1 : 1 - (k - 0.75) / 0.25 * 0.45; arm.rotation.x = -1.45 * up; nock.visible = k === 0 || k > 0.6;
+      head.rotation.x = -0.15 * up; legs.forEach(l => l.rotation.x = 0);
+    };
+    return g;
+  },
+  bruxa() { // v98: bruxa corcunda de chapéu pontudo; ergue o cajado e lança um orbe de veneno
+    const g = new THREE.Group(), robe = std('#4a2a6a'), robe2 = std('#33204a'), skin = std('#8fc27a'), hat = std('#2a1a3a'), wood = std('#5a3e2a'), orbM = glow('#c06aff', 1.4);
+    g.add(mesh(new THREE.ConeGeometry(0.5, 1.3, 9), robe, 0, 0.65, 0));
+    for (let i = 0; i < 5; i++) { const a = i / 5 * 6.28; const r = mesh(new THREE.ConeGeometry(0.12, 0.35, 4), robe2, Math.cos(a) * 0.44, 0.12, Math.sin(a) * 0.44); r.rotation.x = Math.PI; g.add(r); }
+    const head = new THREE.Group(); head.position.set(0, 1.42, 0.08); g.add(head);
+    head.add(mesh(new THREE.SphereGeometry(0.27, 9, 7), skin, 0, 0, 0));
+    { const n = mesh(new THREE.ConeGeometry(0.07, 0.38, 5), skin, 0, -0.04, 0.38); n.rotation.x = Math.PI / 2 + 0.35; head.add(n); }
+    for (const sx of [-1, 1]) head.add(mesh(new THREE.SphereGeometry(0.05, 6, 4), glow('#ffe066', 2.4), sx * 0.1, 0.06, 0.24));
+    head.add(mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.05, 14), hat, 0, 0.2, 0));
+    { const c = mesh(new THREE.ConeGeometry(0.28, 0.85, 9), hat, 0, 0.6, -0.08); c.rotation.x = -0.3; head.add(c); head.add(mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.07, 9), std('#c06aff'), 0, 0.28, -0.02)); }
+    const arm = new THREE.Group(); arm.position.set(0.42, 1.05, 0.1); g.add(arm);
+    arm.add(mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.45, 5), robe2, 0, -0.18, 0));
+    const staff = new THREE.Group(); staff.position.set(0, -0.35, 0.1); arm.add(staff);
+    staff.add(mesh(new THREE.CylinderGeometry(0.035, 0.045, 1.7, 5), wood, 0, 0.35, 0));
+    const orb = mesh(new THREE.IcosahedronGeometry(0.17, 0), orbM, 0, 1.25, 0); staff.add(orb);
+    const halo = glowSprite('rgba(230,170,255,.9)', 'rgba(170,90,255,.3)', 1.1); halo.position.y = 1.25; staff.add(halo);
+    g.userData.walk = (t) => { g.children[0].rotation.y = Math.sin(t * 5) * 0.08; head.rotation.z = Math.sin(t * 5) * 0.08; orb.rotation.y = t * 2; };
+    g.userData.shoot = (k, t) => { // gira o cajado para a frente; o orbe incha e solta
+      const up = k > 0 ? Math.sin(Math.min(1, k * 1.6) * Math.PI / 2) : 0; arm.rotation.x = -1.3 * up; orb.rotation.y = t * 3;
+      const sw = k > 0 && k < 0.6 ? 1 + k * 1.6 : 1; orb.scale.setScalar(sw); halo.scale.setScalar(1.1 * sw); head.rotation.x = -0.2 * up;
+    };
+    return g;
+  },
+  ogro() { // v98: ogro grandalhão que arremessa pedras por cima da cabeça
+    const g = new THREE.Group(), skin = std('#c08a52'), dark = std('#8a5e36'), cloth = std('#6a4a8a'), eye = glow('#ff5a3a', 2);
+    const body = mesh(new THREE.SphereGeometry(0.7, 10, 8), skin, 0, 1.15, 0); body.scale.set(1.1, 1, 0.95); g.add(body);
+    g.add(mesh(new THREE.SphereGeometry(0.5, 9, 7), dark, 0, 0.95, 0.3)); // barriga
+    g.add(mesh(new THREE.CylinderGeometry(0.72, 0.66, 0.35, 9), cloth, 0, 0.62, 0)); // tanga
+    const head = mesh(new THREE.SphereGeometry(0.34, 9, 7), skin, 0, 1.92, 0.15); g.add(head);
+    for (const sx of [-1, 1]) { g.add(mesh(new THREE.SphereGeometry(0.06, 6, 4), eye, sx * 0.13, 1.98, 0.45)); const tusk = mesh(new THREE.ConeGeometry(0.05, 0.18, 4), std('#f4ecd8'), sx * 0.12, 1.78, 0.44); g.add(tusk); const ear = mesh(new THREE.SphereGeometry(0.1, 6, 4), skin, sx * 0.36, 1.98, 0.1); ear.scale.set(0.6, 1, 0.5); g.add(ear); }
+    const legs = [-1, 1].map(sx => { const l = mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.55, 6), dark, sx * 0.34, 0.27, 0); g.add(l); return l; });
+    const arms = [-1, 1].map(sx => { const a = new THREE.Group(); a.position.set(sx * 0.78, 1.55, 0.05); a.add(mesh(new THREE.CylinderGeometry(0.16, 0.13, 0.95, 6), skin, 0, -0.45, 0), mesh(new THREE.SphereGeometry(0.2, 7, 5), dark, 0, -0.95, 0.04)); g.add(a); return a; });
+    const rock = mesh(new THREE.DodecahedronGeometry(0.5, 0), mossy(std('#8a8478'), '#4a6a3a', 0.55), 0, 2.75, 0.1); g.add(rock); // a pedra que vai arremessar (o jogo aumenta o ogro em ×1,25: FOES big)
+    g.userData.walk = (t) => { legs.forEach((l, i) => l.rotation.x = Math.sin(t * 5 + i * Math.PI) * 0.4); arms.forEach((a, i) => a.rotation.x = Math.sin(t * 5 + i * Math.PI) * 0.35); body.rotation.z = Math.sin(t * 5) * 0.05; rock.visible = false; };
+    g.userData.shoot = (k, t) => { // pedra erguida sobre a cabeça; arremessa os dois braços para a frente
+      legs.forEach(l => l.rotation.x = 0); body.rotation.z = 0;
+      const sw = k <= 0 ? 0 : k < 0.3 ? k / 0.3 : k < 0.65 ? 1 : 1 - (k - 0.65) / 0.35, back = -2.9 + sw * 3.6 + (k > 0 ? 0 : Math.sin(t * 2) * 0.06);
+      arms.forEach(a => { a.rotation.x = back; }); rock.visible = k === 0 || k > 0.8; // a pedra sai da mão e outra é erguida
+    };
+    return g;
+  },
   chefe() {
     const g = new THREE.Group(); const armor = std('#2a2838', { metalness: 0.6, roughness: 0.4 }), trim = std('#8a2f45', { metalness: 0.4 });
     g.add(mesh(new THREE.CylinderGeometry(0.55, 0.7, 1.3, 8), armor, 0, 1.25, 0));
@@ -3359,16 +3484,20 @@ function updateWorld(dt, t) {
 /* ================= HORDAS ================= */
 const BOLT = THREEOK ? { geo: new THREE.SphereGeometry(0.22, 8, 6), mat: new THREE.MeshBasicMaterial({ color: '#ffc0d0' }), spr: null } : {};
 function boltSpr() { if (!BOLT.spr) BOLT.spr = new THREE.SpriteMaterial({ map: spriteTex('rgba(255,160,190,1)', 'rgba(255,122,156,.4)'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }); return BOLT.spr; }
-const H_ = { active: false, enemies: [], toSpawn: [], spawnT: 0, killed: 0, total: 0, shotT: 0, bolts: [] };
+const H_ = { active: false, enemies: [], toSpawn: [], spawnT: 0, killed: 0, total: 0, shotT: 0, bolts: [], shots: [] };
 function startHorde() {
   if (H_.active || !hordesOpen()) return;
   const n = S.wave; const cnt = waveCount(n) + 2 * pactLvl('multidao'); const q = [];
   const pool = n < 3 ? [0] : n < 6 ? [0, 1] : n < 9 ? [0, 1, 2] : n < 14 ? [0, 1, 2, 4, 4] : n < 19 ? [0, 1, 2, 4, 4, 5] : n < 30 ? [0, 1, 2, 4, 4, 5, 6] : [0, 1, 2, 4, 4, 5, 6, 8];
+  if (n >= 7) pool.push(9); if (n >= 12) pool.push(10); if (n >= 24) pool.push(11); // v98: arqueiros, bruxas e ogros atiram de longe
   for (let i = 0; i < cnt; i++) q.push(FOES[pool[Math.floor(Math.random() * pool.length)]]);
   if (n % 5 === 0) q.push(n % 25 === 0 ? FOES[7] : FOES[3]); // a cada 25 hordas vem o Lich
-  Object.assign(H_, { active: true, enemies: [], toSpawn: q, spawnT: 0, killed: 0, total: q.length, bolts: [], dur: 0 });
+  Object.assign(H_, { active: true, enemies: [], toSpawn: q, spawnT: 0, killed: 0, total: q.length, bolts: [], shots: [], dur: 0 });
   if (S.bestWave < 19 && q.some(f => f.armor)) setTimeout(() => toast('Trolls de Pedra (cinzentos) chegaram: a casca de pedra corta pela metade os disparos da torre. Seus toques e feitiços acertam com força total!', 6000), 9000);
   if (S.bestWave < 30 && q.some(f => f.split)) setTimeout(() => toast('Gosmas Arcanas (verdes) chegaram: ao serem derrotadas, cada uma se divide em duas gosminhas!', 6000), 7000);
+  if (S.bestWave < 7 && q.some(f => f.id === 'arqueiro')) setTimeout(() => toast('Goblins Arqueiros chegaram: eles param longe e atiram flechas no escudo. Toque neles para derrubá-los!', 6000), 6000);
+  if (S.bestWave < 12 && q.some(f => f.id === 'bruxa')) setTimeout(() => toast('Bruxas do Pântano chegaram: lançam orbes de veneno de longe, que tiram muito escudo.', 6000), 8000);
+  if (S.bestWave < 24 && q.some(f => f.id === 'ogro')) setTimeout(() => toast('Ogros Arremessadores chegaram: jogam pedras enormes por cima da floresta. Derrube-os antes que o escudo rache!', 6000), 10000);
   if (S.bestWave < 14 && q.some(f => f.heal)) setTimeout(() => toast('Cuidado: os Xamãs da Névoa (verdes) curam os inimigos por perto. Derrote-os primeiro!', 5000), 5000);
   wall = wallMax(); SND.play('hordaChega'); SND.mood('horda');
   toast(`A noite caiu. A horda ${n} (nível ${hordeLvl()}) sai da floresta! A mana para de fluir até o amanhecer.`, 4500);
@@ -3406,6 +3535,64 @@ function gosmaSplit(x) { // a Gosma Arcana se divide em 2 gosminhas com 35% da v
   for (let i = 0; i < 2; i++) { spawnFoe(x.f); const e = H_.enemies[H_.enemies.length - 1]; e.small = true; e.hp = e.max = x.max * 0.35; e.ang = x.ang + (i ? 0.05 : -0.05); e.d = Math.min(1, x.d + 0.02); if (e.m) e.m.scale.setScalar(0.6); H_.total++; }
   if (THREEOK) { const p = foePos(x); burst3(p.clone().setY(1), 16, '#a8e05f'); }
 }
+// v98: projéteis dos monstros de longe (flecha, orbe de veneno, pedra). Peças e materiais são compartilhados; cada tiro é 1 a 3 desenhos.
+const SHOOT_A = 0.5; // duração da pose de disparo
+const PROJ = {};
+function projMesh(kind) {
+  if (!PROJ[kind]) {
+    const keep = o => { o.userData.keep = true; return o; };
+    if (kind === 'flecha') PROJ.flecha = { parts: [[keep(new THREE.CylinderGeometry(0.09, 0.09, 3.2, 5).rotateX(Math.PI / 2)), keep(std('#8a5a2a'))], [keep(new THREE.ConeGeometry(0.26, 0.7, 5).rotateX(Math.PI / 2).translate(0, 0, 1.9)), keep(glow('#e8ff9a', 1.2))], [keep(new THREE.ConeGeometry(0.34, 0.7, 3).rotateX(-Math.PI / 2).translate(0, 0, -1.5)), keep(std('#d84a3a'))]], spr: ['rgba(240,255,170,1)', 'rgba(200,224,90,.35)', 2.6], trail: 'rgba(230,255,160,.9)' };
+    if (kind === 'orbe') PROJ.orbe = { parts: [[keep(new THREE.IcosahedronGeometry(0.9, 1)), keep(glow('#c06aff', 1.6))], [keep(new THREE.IcosahedronGeometry(0.45, 0)), keep(glow('#8aff7a', 2))]], spr: ['rgba(230,170,255,1)', 'rgba(170,90,255,.45)', 5.5], trail: 'rgba(200,120,255,.9)' };
+    if (kind === 'pedra') PROJ.pedra = { parts: [[keep(new THREE.DodecahedronGeometry(1.6, 0)), keep(mossy(std('#8a8478'), '#4a6a3a', 0.55))]], spr: null, outline: true, trail: 'rgba(210,200,180,.7)' };
+  }
+  const P = PROJ[kind], g = new THREE.Group();
+  P.parts.forEach(([geo, mat]) => g.add(new THREE.Mesh(geo, mat)));
+  if (P.outline) outline(g); // o contorno usa a mesma casca guardada (hullGeo) em todas as pedras
+  if (P.spr) { const sp = new THREE.Sprite(P.sprMat || (P.sprMat = new THREE.SpriteMaterial({ map: spriteTex(P.spr[0], P.spr[1]), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }))); sp.scale.set(P.spr[2], P.spr[2], 1); g.add(sp); }
+  return g;
+}
+// rastro: 4 brilhos atrás do projétil (posições antigas na mesma curva), para ver o tiro de cima
+function projTrail(kind) {
+  const P = PROJ[kind]; if (!P.trailMat) P.trailMat = new THREE.SpriteMaterial({ map: spriteTex(P.trail, 'rgba(0,0,0,0)'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
+  const out = []; for (let i = 0; i < 4; i++) { const sp = new THREE.Sprite(P.trailMat); const z = (kind === 'pedra' ? 4.2 : 3.4) * (1 - i * 0.18); sp.scale.set(z, z, 1); boltLayer.add(sp); out.push(sp); } return out;
+}
+function foeShoot(e) {
+  const R = e.f.ranged, p = foePos(e), a = e.ang + (Math.random() - 0.5) * 0.05;
+  const from = p.clone().setY(R.hand), to = new THREE.Vector3(Math.sin(a) * SR, 1 + Math.random() * 2, Math.cos(a) * SR);
+  const s = { from, to, t: 0, dur: R.dur, arc: R.arc, dmg: foeAtk(e.f), kind: R.kind, color: e.f.color, spin: Math.random() * 6 };
+  if (THREEOK) { s.m = projMesh(R.kind); s.m.scale.setScalar(1.6); s.m.position.copy(from); boltLayer.add(s.m); s.tr = projTrail(R.kind); s.tr.forEach(sp => sp.position.copy(from)); }
+  H_.shots.push(s); e.shootA = SHOOT_A;
+}
+const _sp0 = THREEOK ? new THREE.Vector3() : null;
+function shotPos(s, k, out) { out.lerpVectors(s.from, s.to, k); out.y += Math.sin(k * Math.PI) * s.arc; return out; }
+function updateFoeShots(dt) {
+  for (const s of H_.shots) {
+    s.t += dt; const k = Math.min(1, s.t / s.dur);
+    if (s.m) {
+      shotPos(s, k, s.m.position); s.tr.forEach((sp, i) => shotPos(s, Math.max(0, k - (i + 1) * 0.05), sp.position));
+      if (s.kind === 'flecha') s.m.lookAt(shotPos(s, Math.min(1, k + 0.02), _sp0)); // a flecha aponta para onde vai
+      else if (s.kind === 'pedra') s.m.rotation.set(s.t * 5 + s.spin, s.t * 3, 0);
+      else { s.m.children[1].position.set(Math.sin(s.t * 14) * 0.5, Math.cos(s.t * 11) * 0.5, 0); s.m.scale.setScalar(1.6 * (1 + Math.sin(s.t * 18) * 0.12)); }
+    }
+    if (k >= 1 && !s.done) { s.done = true; if (s.m) { boltLayer.remove(s.m); s.tr.forEach(sp => boltLayer.remove(sp)); } shotHit(s); }
+  }
+  H_.shots = H_.shots.filter(s => !s.done);
+}
+function shotHit(s) {
+  if (!H_.active) return;
+  wall -= s.dmg; shieldHit = Math.max(shieldHit, s.kind === 'pedra' ? 1 : 0.6); SND.play('escudo');
+  if (!THREEOK) return;
+  const sc = toScreen(s.to); floatText(`-${fmt(s.dmg)}`, sc.x, sc.y - 8, '#ff8f87');
+  burst3(s.to, s.kind === 'pedra' ? 18 : 8, s.kind === 'pedra' ? '#b8ae98' : s.color);
+  shieldRipple(s.to, s.kind === 'pedra' ? 6.5 : s.kind === 'orbe' ? 5 : 3.2, s.kind === 'orbe' ? '#c06aff' : '#bff8ff');
+}
+// onda no escudo onde o projétil bate: anel em pé, virado para fora da torre, que abre e some
+let _ripGeo = null;
+function shieldRipple(at, R, color) {
+  if (!_ripGeo) { _ripGeo = new THREE.RingGeometry(0.75, 1, 32); _ripGeo.userData.keep = true; }
+  const m = new THREE.Mesh(_ripGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+  m.position.copy(at); m.lookAt(at.x * 2, at.y, at.z * 2); fxLayer.add(m); fxList.push({ m, t: 0, life: 0.5, R, rip: true });
+}
 function removeFoe(e) { if (e.m) { foeLayer.remove(e.m); disposeTree(e.m); } if (e.el) { e.el.remove(); e.el = null; } }
 function damage(e, amt) { if (e.hp <= 0) return; if (e.f.boss) { if (has('selo')) amt *= 2; amt *= 1 + relicVal('boss'); } e.hp -= amt; e.hit = 0.12; if (e.hp <= 0) killFoe(e); }
 function vigilia(e) { // v91: cada abate adianta a recarga dos feitiços
@@ -3431,7 +3618,7 @@ function killFoe(e) {
 }
 function endHorde(lost) {
   H_.active = false; setAim(null); const n = S.wave; SND.play(lost ? 'derrota' : 'vitoria'); SND.mood('noite');
-  H_.enemies.forEach(removeFoe); H_.enemies = []; H_.toSpawn = []; H_.bolts.forEach(b => b.m && boltLayer.remove(b.m)); H_.bolts = [];
+  H_.enemies.forEach(removeFoe); H_.enemies = []; H_.toSpawn = []; H_.bolts.forEach(b => b.m && boltLayer.remove(b.m)); H_.bolts = []; H_.shots.forEach(b => { if (b.m) { boltLayer.remove(b.m); b.tr.forEach(sp => boltLayer.remove(sp)); } }); H_.shots = [];
   if (!lost) {
     const bonus = Math.ceil(shardPer(hordeLvl()) * 3 * lootMult() * pactMul.loot());
     S.shards += bonus; S.bestWave = Math.max(S.bestWave, n); S.wave++;
@@ -3463,7 +3650,10 @@ function updateHorde(dt, t) {
   const sm = slowMult();
   for (const e of H_.enemies) {
     if (e.slowT > 0) e.slowT -= dt;
-    if (e.d > 0) e.d = Math.max(0, e.d - dt * (1 / 30) * e.f.speed * sm * (e.slowT > 0 ? 0.35 : 1));
+    const R = e.f.ranged, stop = R ? R.stop : 0, moving = e.d > stop;
+    if (moving) e.d = Math.max(stop, e.d - dt * (1 / 30) * e.f.speed * sm * (e.slowT > 0 ? 0.35 : 1));
+    if (R && !moving && e.hp > 0) { e.atkT -= dt * (e.slowT > 0 ? 0.5 : 1); if (e.atkT <= 0) { e.atkT = R.cd * (0.85 + Math.random() * 0.3); foeShoot(e); } } // v98: atira de longe
+    if (e.shootA > 0) e.shootA = Math.max(0, e.shootA - dt);
     e.bob += dt * 8; e.hit = Math.max(0, e.hit - dt);
     if (e.f.summon && e.hp > 0 && (e.sumN || 0) < 2 && e.hp / e.max < (e.sumN ? 0.33 : 0.66)) lichSummon(e);
     if (e.f.heal && e.hp > 0) { e.healT = (e.healT === undefined ? 2 : e.healT) - dt; if (e.healT <= 0) { e.healT = 3; xamaHeal(e); } }
@@ -3473,11 +3663,12 @@ function updateHorde(dt, t) {
     if (e.m) {
       const p = foePos(e); e.m.position.set(p.x, e.f.fly ? 2.4 + Math.sin(e.bob * 0.5) * 0.4 : e.d <= 0 ? Math.abs(Math.sin(e.bob)) * 0.15 : Math.abs(Math.sin(e.bob)) * 0.08, p.z);
       e.m.rotation.y = e.ang + Math.PI;
-      if (e.m.userData.walk) e.m.userData.walk(t);
+      if (e.m.userData.walk && (moving || !R)) e.m.userData.walk(t);
+      if (e.m.userData.shoot) e.m.userData.shoot(e.shootA > 0 ? 1 - e.shootA / SHOOT_A : 0, t);
       if (e.m.userData.swing) e.m.userData.swing.rotation.x = e.d <= 0 ? Math.sin(t * 6) * 0.9 : 0;
-      e.m.scale.setScalar((e.f.boss ? 3.2 : 2.3) * (1 + e.hit * 0.8)); // maiores para enxergar de cima
+      e.m.scale.setScalar((e.f.boss ? 3.2 : 2.3) * (e.f.big || 1) * (1 + e.hit * 0.8)); // maiores para enxergar de cima
       if (e.el) {
-        const sc = toScreen(_fp.copy(p).setY(e.f.boss ? 9 : e.f.fly ? 6.6 : 4.5)); const k = Math.max(0, e.hp / e.max);
+        const sc = toScreen(_fp.copy(p).setY(e.f.boss ? 9 : e.f.fly ? 6.6 : e.f.big ? 4.5 * e.f.big * 1.45 : 4.5)); const k = Math.max(0, e.hp / e.max);
         e.el.style.transform = `translate(${sc.x.toFixed(1)}px, ${sc.y.toFixed(1)}px)`;
         const fill = e.el.firstChild; fill.style.width = (k * 100).toFixed(1) + '%';
         fill.style.background = e.f.boss ? '#ff4f6d' : k > 0.6 ? '#8fe39a' : k > 0.3 ? '#f2d35a' : '#ff7a6b';
@@ -3502,8 +3693,10 @@ function updateHorde(dt, t) {
     if (k >= 1 && !b.done) { b.done = true; if (b.m) boltLayer.remove(b.m); damage(b.target, b.dmg * (b.target.f.armor || 1)); if (b.target.f.armor && THREEOK) burst3(to, 4, '#b8c2d4'); }
   }
   H_.bolts = H_.bolts.filter(b => !b.done);
+  updateFoeShots(dt);
+  if (wall <= 0) { wall = 0; endHorde(true); return; }
   H_.enemies = H_.enemies.filter(e => e.hp > 0);
-  if (!H_.toSpawn.length && !H_.enemies.length && !H_.bolts.length) endHorde(false);
+  if (!H_.toSpawn.length && !H_.enemies.length && !H_.bolts.length && !H_.shots.length) endHorde(false);
 }
 
 /* ================= FEITIÇOS DE BATALHA ================= */
@@ -3648,7 +3841,7 @@ function gustFx(R, color) {
 function updateFx(dt) {
   for (let i = fxList.length - 1; i >= 0; i--) {
     const f = fxList[i]; f.t += dt; const k = f.t / f.life;
-    if (k >= 1) { fxLayer.remove(f.m); if (!f.gust) f.m.geometry.dispose(); f.m.material.dispose(); fxList.splice(i, 1); continue; }
+    if (k >= 1) { fxLayer.remove(f.m); if (!f.gust && !f.rip) f.m.geometry.dispose(); f.m.material.dispose(); fxList.splice(i, 1); continue; }
     if (f.gust) { const e = 1 - (1 - k) * (1 - k); f.m.scale.setScalar(f.gust * (0.3 + 0.75 * e)); f.m.rotation.z += dt * 3.2 * f.dir * (1 - k * 0.6); f.m.material.opacity = 0.9 * (1 - k) * Math.min(1, k * 6); continue; }
     if (f.R) f.m.scale.setScalar(0.2 * f.R + k * 0.8 * f.R); else if (f.col) { f.m.scale.x = f.m.scale.z = 0.6 + k * 0.5; f.m.scale.y = Math.min(1, k * 4); } else f.m.scale.x = f.m.scale.z = 1 - k * 0.6;
     f.m.material.opacity = (f.col ? 0.6 : 1) * (1 - k);
@@ -4215,7 +4408,7 @@ window.addEventListener('beforeunload', save);
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
-window.__t3 = { houseTex, MODELS, FOE_MODELS, outline, merModel, buildMage, renderer: () => renderer };
+window.__t3 = { houseTex, MODELS, FOE_MODELS, outline, merModel, buildMage, renderer: () => renderer, houseG: () => houseG, famG: () => famG, scene: () => scene, HOMES };
 window.__torre = { sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v => { wall = v; }, vigiliaFx, SHOTS: () => SHOTS, RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
 })();
 </script>

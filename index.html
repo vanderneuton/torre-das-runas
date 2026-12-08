@@ -872,6 +872,8 @@ U('acorde','Acorde Perfeito','A Sinfonia Arcana causa o triplo de dano e dá o d
 U('regente','Regente Arcano','A Sinfonia Arcana aceita os 3 feitiços em até 10 segundos (antes 6).', 2e14, s=>(s.sinfonias||0)>=150, 'Faça 150 Sinfonias Arcanas', {kind:'sinf', icon:'spark', color:'#b59cff'});
 U('paciente','Gema Paciente','O Cajado em Repouso começa a carregar com 15 segundos parado (antes 30).', 3e9, s=>(s.cargas||0)>=10, 'Solte 10 cargas do Cajado em Repouso', {kind:'carga', icon:'star', color:'#ffd36a'});
 U('cisterna','Cisterna da Gema','O Cajado em Repouso guarda até 10 minutos (antes 5) e solta 15% da produção (antes 10%).', 1e13, s=>(s.cargas||0)>=75, 'Solte 75 cargas do Cajado em Repouso', {kind:'carga', icon:'spark', color:'#f2b45a'});
+U('metronomo','Metrônomo Rúnico','O Toque no Compasso aceita toques um pouco fora da piscada (janela 60% maior).', 5e9, s=>(s.compassos||0)>=50, 'Acerte 50 toques no compasso', {kind:'ritmo', icon:'star', color:'#7ffff0'});
+U('batuta','Batuta do Arquimago','O Toque no Compasso rende ×5 em vez de ×3.', 2e13, s=>(s.compassos||0)>=400, 'Acerte 400 toques no compasso', {kind:'ritmo', icon:'spark', color:'#5fe8d6'});
 U('diario','Diário do Arquimago','As Tarefas do dia rendem o triplo de mana.', 2e8, s=>(s.dailySets||0)>=5, 'Complete todas as tarefas do dia 5 vezes', {kind:'dailyx', icon:'star'});
 U('fogoancestral','Fogo Ancestral','Fênix Rúnicas e Dragões Ancestrais produzem ×2.', 5e19, s=>s.gens.fenix>=200&&s.gens.dragao>=10, 'Tenha 200 Fênix Rúnicas e 10 Dragões Ancestrais', {kind:'pair', gens:['fenix','dragao'], mult:2, icon:'flame'});
 U('ninhodraco','Ninho Dracônico','Wyrms de Cristal e Dragões Ancestrais produzem ×2.', 1e21, s=>s.gens.wyrm>=300&&s.gens.dragao>=25, 'Tenha 300 Wyrms de Cristal e 25 Dragões Ancestrais', {kind:'pair', gens:['wyrm','dragao'], mult:2, icon:'gem'});
@@ -1322,6 +1324,7 @@ function upgVisibleLocked(u) {
   if (u.kind === 'armorclick') return (S.trolls || 0) > 0;
   if (u.kind === 'sinf') return (S.sinfonias || 0) > 0;
   if (u.kind === 'carga') return (S.cargas || 0) > 0;
+  if (u.kind === 'ritmo') return (S.compassos || 0) > 0;
   if (u.kind === 'vigil') return enchLvl('vigilia') > 0;
   if (u.kind === 'combo') return (S.bestCombo || 0) >= 25;
   if (u.kind === 'wave') return enchLvl('onda') > 0;
@@ -4293,7 +4296,7 @@ function channel(x, y) {
   const cn = comboStep(), fm = folegoMult(), v = mpc() * comboMult() * fm; gain(v); S.totalClicks++; dailyAdd('tap'); SND.play('toque');
   if (x == null && THREEOK) { const sc = toScreen(crystal.position); x = sc.x; y = sc.y; }
   floatText('+' + fmt(v), (x || W / 2) + (Math.random() * 20 - 10), (y || H / 3) - 10, cn >= 50 ? '#ffd36a' : cn >= 25 ? '#ffe7a0' : fm > 1 ? '#c9b3ff' : undefined);
-  if (ritmoDist() <= RITMO.win) { gain(v * 2); S.compassos = (S.compassos || 0) + 1; RITMO.ring = 1; floatText('No compasso! ×3', (x || W / 2), (y || H / 3) - 28, '#9ff3e6'); if (S.compassos === 1) toast('No compasso! Tocar bem quando a gema do cajado pisca rende o triplo de mana.'); if (THREEOK && mage) burst3(staffTip(), 6, '#9ff3e6'); }
+  if (ritmoDist() <= RITMO.win * (has('metronomo') ? 1.6 : 1)) { const rx = has('batuta') ? 5 : 3; gain(v * (rx - 1)); S.compassos = (S.compassos || 0) + 1; RITMO.ring = 1; floatText('No compasso! ×' + rx, (x || W / 2), (y || H / 3) - 28, '#9ff3e6'); if (S.compassos === 1) toast('No compasso! Tocar bem quando a gema do cajado pisca rende o triplo de mana.'); if (THREEOK && mage) burst3(staffTip(), 6, '#9ff3e6'); }
   { const ol = enchLvl('onda'); if (ol && COMBO.k > 0 && COMBO.k % waveEvery() === 0) { const w = mps() * 5 * ol * (1 + relicVal('wave')) * waveMult(); gain(w); S.waves = (S.waves || 0) + 1; { const ml = enchLvl('mare'); if (ml) S.shards = (S.shards || 0) + ml; } /* Maré Arcana */ floatText('Onda do Cajado +' + fmt(w), (x || W / 2), (y || H / 3) - 70, '#7fe3d4'); if (THREEOK) burst3(crystal.position, 30, '#7fe3d4'); } }
   if (cn >= 5 && cn % 5 === 0) floatText(`Combo ×${comboMult().toLocaleString('pt-BR', { maximumFractionDigits: 1 })}`, (x || W / 2), (y || H / 3) - 40, cn >= 100 ? '#ff9ad5' : cn >= 50 ? '#ffd36a' : '#b59cff');
   if (THREEOK && (cn === 25 || cn === 50 || cn === 75 || cn === 100)) burst3(crystal.position, cn >= 50 ? 40 : 24, cn === 100 ? '#ff9ad5' : cn >= 50 ? '#ffd36a' : '#b59cff');
@@ -4846,7 +4849,7 @@ window.__torre = { RITMO, ritmoDist, channel, CARGA, cargaFrac, cargaRelease, si
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v109-82e6af6a', NAME = 'v109', shown = false;
+  var VER = 'v110-fad6d560', NAME = 'v110', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

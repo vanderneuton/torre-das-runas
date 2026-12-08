@@ -1185,6 +1185,9 @@ const ACHS = [
   ['rit1', 'Primeira Batida', 'Toque no cristal no compasso da gema', s => (s.compassos || 0) >= 1],
   ['rit2', 'Mão Ritmada', 'Acerte 250 toques no compasso', s => (s.compassos || 0) >= 250],
   ['rit3', 'Maestro do Cajado', 'Acerte 2.500 toques no compasso', s => (s.compassos || 0) >= 2500],
+  ['raj1', 'Primeira Rajada', 'Solte uma Rajada Rúnica (100 toques no cristal)', s => (s.rajadas || 0) >= 1],
+  ['raj2', 'Dedos de Trovão', 'Solte 50 Rajadas Rúnicas', s => (s.rajadas || 0) >= 50],
+  ['raj3', 'Tempestade de Toques', 'Solte 500 Rajadas Rúnicas', s => (s.rajadas || 0) >= 500],
   ['spl1', 'Grimório Completo', 'Aprenda os 6 feitiços de batalha', s => ['fogo', 'raio', 'gelo', 'cura', 'cadeia', 'vento'].every(id => ((s.spells && s.spells[id]) || 0) > 0)],
 ];
 const achN = () => { let n = 0; for (const k in S.ach) if (S.ach[k]) n++; return n; };
@@ -4860,7 +4863,7 @@ window.__torre = { rajada, RITMO, ritmoDist, channel, CARGA, cargaFrac, cargaRel
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v111-17f537e9', NAME = 'v111', shown = false;
+  var VER = 'v112-9e33709f', NAME = 'v112', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

@@ -827,6 +827,8 @@ U('furacao','Furacão Arcano','O Vendaval Arcano também deixa os inimigos 65% m
 U('ciclone','Ciclone Eterno','O Vendaval Arcano empurra 50% mais longe e causa o triplo de dano.', 3e12, s=>(s.spells&&s.spells.vento||0)>=10, 'Deixe o Vendaval Arcano no nível 10', {kind:'spellup', spell:'vento', icon:'star', color:'#bff7e3'});
 U('vigia','Vigia Noturno','A Vigília do Cajado adianta o dobro da recarga dos feitiços.', 8e10, s=>(s.kills||0)>=3000, 'Derrote 3.000 inimigos', {kind:'vigil', icon:'star', color:'#9fd8ff'});
 U('guardiao','Guardião das Eras','Com a Vigília do Cajado, cada inimigo derrotado também recupera 1% do escudo mágico (chefes: 5%).', 5e14, s=>(s.kills||0)>=25000, 'Derrote 25.000 inimigos', {kind:'vigil', icon:'gem', color:'#7fe3d4'});
+U('acorde','Acorde Perfeito','A Sinfonia Arcana causa o triplo de dano e dá o dobro de fragmentos.', 3e10, s=>(s.sinfonias||0)>=20, 'Faça 20 Sinfonias Arcanas', {kind:'sinf', icon:'star', color:'#f2b45a'});
+U('regente','Regente Arcano','A Sinfonia Arcana aceita os 3 feitiços em até 10 segundos (antes 6).', 2e14, s=>(s.sinfonias||0)>=150, 'Faça 150 Sinfonias Arcanas', {kind:'sinf', icon:'spark', color:'#b59cff'});
 U('diario','Diário do Arquimago','As Tarefas do dia rendem o triplo de mana.', 2e8, s=>(s.dailySets||0)>=5, 'Complete todas as tarefas do dia 5 vezes', {kind:'dailyx', icon:'star'});
 U('fogoancestral','Fogo Ancestral','Fênix Rúnicas e Dragões Ancestrais produzem ×2.', 5e19, s=>s.gens.fenix>=200&&s.gens.dragao>=10, 'Tenha 200 Fênix Rúnicas e 10 Dragões Ancestrais', {kind:'pair', gens:['fenix','dragao'], mult:2, icon:'flame'});
 U('ninhodraco','Ninho Dracônico','Wyrms de Cristal e Dragões Ancestrais produzem ×2.', 1e21, s=>s.gens.wyrm>=300&&s.gens.dragao>=25, 'Tenha 300 Wyrms de Cristal e 25 Dragões Ancestrais', {kind:'pair', gens:['wyrm','dragao'], mult:2, icon:'gem'});
@@ -1269,6 +1271,7 @@ function upgVisibleLocked(u) {
   if (u.kind === 'spellup') return spellLvl(u.spell) > 0;
   if (u.kind === 'look') return S.gens[u.gen] >= 5;
   if (u.kind === 'armorclick') return (S.trolls || 0) > 0;
+  if (u.kind === 'sinf') return (S.sinfonias || 0) > 0;
   if (u.kind === 'vigil') return enchLvl('vigilia') > 0;
   if (u.kind === 'combo') return (S.bestCombo || 0) >= 25;
   if (u.kind === 'wave') return enchLvl('onda') > 0;
@@ -3759,11 +3762,11 @@ let aimRing = null;
 const SPELL_FX = { fogo: '#ff8a5b', raio: '#d9ccff', gelo: '#bfeaff', cadeia: '#f2d35a', cura: '#7fe3d4', vento: '#bff7e3' };
 const SINF = { list: [], win: 6000 }; // v95: Sinfonia Arcana — 3 feitiços diferentes em 6 s
 function sinfonia(id) {
-  const now = performance.now(); SINF.list = SINF.list.filter(c => now - c.t < SINF.win && c.id !== id); SINF.list.push({ id, t: now });
+  const now = performance.now(); SINF.list = SINF.list.filter(c => now - c.t < (has('regente') ? 10000 : SINF.win) && c.id !== id); SINF.list.push({ id, t: now });
   if (SINF.list.length < 3) return false;
   const trio = SINF.list.map(c => c.id); SINF.list = []; S.sinfonias = (S.sinfonias || 0) + 1;
-  const dmg = towerDps() * 8, alive = H_.enemies.filter(e => e.hp > 0); alive.forEach(e => damage(e, dmg));
-  const sh = shardPer(hordeLvl()) * 3; S.shards += sh;
+  const dmg = towerDps() * 8 * (has('acorde') ? 3 : 1), alive = H_.enemies.filter(e => e.hp > 0); alive.forEach(e => damage(e, dmg));
+  const sh = shardPer(hordeLvl()) * 3 * (has('acorde') ? 2 : 1); S.shards += sh;
   if (THREEOK) { ringFx(new THREE.Vector3(0, 0, 0), SR + 1, '#f2b45a'); ringFx(new THREE.Vector3(0, 0, 0), FOREST_R - 4, '#b59cff'); pulse = Math.max(pulse, 2.2); sinfoniaFx(trio); }
   toast(`Sinfonia Arcana! 3 feitiços em sequência: dano em todos e +${fmt(sh)} fragmentos.`, 2400); return true;
 }
@@ -4458,7 +4461,7 @@ window.__torre = { sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v =
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v99-bcc54f05', NAME = 'v99', shown = false;
+  var VER = 'v100-f6216757', NAME = 'v100', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

@@ -1210,6 +1210,9 @@ const ACHS = [
   ['cen1', 'Faísca de Sorte', 'Solte 1 Centelha Rara', s => (s.centelhas || 0) >= 1],
   ['cen2', 'Mão Abençoada', 'Solte 100 Centelhas Raras', s => (s.centelhas || 0) >= 100],
   ['cen3', 'Chuva de Centelhas', 'Solte 1.000 Centelhas Raras', s => (s.centelhas || 0) >= 1000],
+  ['foc1', 'Mente Quieta', 'Fique 5 minutos seguidos em Concentração Arcana', s => (s.focoMax || 0) >= 5],
+  ['foc2', 'Olhar Fixo', 'Fique 15 minutos seguidos em Concentração Arcana', s => (s.focoMax || 0) >= 15],
+  ['foc3', 'Transe do Arquimago', 'Chegue à Concentração Arcana máxima (30 minutos)', s => (s.focoMax || 0) >= 30],
   ['spl1', 'Grimório Completo', 'Aprenda os 6 feitiços de batalha', s => ['fogo', 'raio', 'gelo', 'cura', 'cadeia', 'vento'].every(id => ((s.spells && s.spells[id]) || 0) > 0)],
 ];
 const achN = () => { let n = 0; for (const k in S.ach) if (S.ach[k]) n++; return n; };
@@ -4995,7 +4998,7 @@ window.__torre = { FOCO, focoMin, focoMult, focoTick, centP, centX, CENT, centel
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v131-9a05cb5c', NAME = 'v131', shown = false;
+  var VER = 'v132-65c2837d', NAME = 'v132', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

@@ -2750,6 +2750,17 @@ function buildMage() {
 // v85: aura lilás do Fôlego Arcano — brilho na gema do cajado e anel de runas girando aos pés do mago enquanto o Fôlego dura
 // v105: brilho dourado do Cajado em Repouso — halo na gema e 4 faíscas girando em volta; quando a carga enche (5 min), as faíscas sobem
 // v109: anel ciano que se abre aos pés do mago quando o toque cai no compasso (um só anel reaproveitado)
+// v117: coroa de estrelas douradas girando em volta do chapéu do mago, uma por horda vencida seguida (até 10)
+function serieCrown(t, war) {
+  const n = war ? 0 : Math.min(10, S.serie || 0); let C = mage.userData.crown;
+  if (!C) { if (!n) return;
+    const mat = new THREE.SpriteMaterial({ map: spriteTex('rgba(255,250,200,1)', 'rgba(255,190,40,.85)'), color: '#ffd24a', depthWrite: false, transparent: true });
+    C = mage.userData.crown = new THREE.Group(); C.position.y = 2.45; mage.add(C);
+    for (let i = 0; i < 10; i++) { const s = new THREE.Sprite(mat); s.scale.setScalar(0.26); C.add(s); }
+  }
+  C.visible = n > 0; if (!n) return;
+  C.children.forEach((s, i) => { s.visible = i < n; if (i < n) { const a = i / n * Math.PI * 2 + t * 0.9; s.position.set(Math.cos(a) * 0.85, Math.sin(t * 3 + i) * 0.05, Math.sin(a) * 0.85); s.scale.setScalar(0.4 + 0.08 * Math.sin(t * 4 + i * 1.7)); } });
+}
 function ritmoRing(dt) {
   if (!(RITMO.ring > 0)) { if (mage.userData.rRing) mage.userData.rRing.visible = false; return; }
   let r = mage.userData.rRing;
@@ -2802,7 +2813,7 @@ function updateMage(dt, t) {
   mage.userData.arm.rotation.x = -0.15 - mageAim * 0.35; mage.userData.arm.rotation.z = Math.sin(t * 1.2) * 0.04 - mageAim * 0.25;
   mage.userData.body.scale.x = mage.userData.body.scale.z = 1 + Math.sin(t * 1.6) * 0.02;
   mage.userData.halo.rotation.x = t * 2.2; mage.userData.halo.rotation.y = t * 1.3; mage.userData.halo.scale.setScalar(1 + mageAim * 0.5);
-  folegoAura(dt, t); cargaAura(dt, t, war); ritmoRing(dt);
+  folegoAura(dt, t); cargaAura(dt, t, war); ritmoRing(dt); serieCrown(t, war);
   // raio de mana do cajado até o cristal (ao clicar e durante a horda)
   const k = Math.max(war ? 0.55 + Math.sin(t * 9) * 0.25 : 0, pulse);
   beam.visible = k > 0.02; beam.material.opacity = k * 0.8;
@@ -4877,7 +4888,7 @@ window.__torre = { serieMult, rajadaProx, rajada, RITMO, ritmoDist, channel, CAR
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v116-41fc28c1', NAME = 'v116', shown = false;
+  var VER = 'v117-2e61fc0c', NAME = 'v117', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

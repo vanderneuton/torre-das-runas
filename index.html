@@ -882,6 +882,8 @@ U('empunhadura','Empunhadura Gasta','Cada toque conta em dobro para a Afinidade 
 U('veio','Veio Rúnico','Cada nível da Afinidade do Cajado vale +5% de mana por toque (antes +3%, máximo +250%).', 4e13, s=>(s.afinidade||0)>=90000, 'Chegue ao nível 30 da Afinidade do Cajado', {kind:'afin', icon:'star', color:'#a46bff'});
 U('comporta','Comporta Larga','O Transbordo do Cajado dura 12 segundos em vez de 8.', 1e10, s=>(s.transbordos||0)>=5, 'Libere 5 Transbordos do Cajado', {kind:'trans', icon:'spark', color:'#ff9f5a'});
 U('enxurrada','Enxurrada Arcana','O Transbordo do Cajado libera 2 minutos de produção em vez de 1.', 6e13, s=>(s.transbordos||0)>=50, 'Libere 50 Transbordos do Cajado', {kind:'trans', icon:'star', color:'#ff7a1a'});
+U('lapidada','Gema Lapidada','A Centelha Rara sai em 5% dos toques (antes 3%).', 8e9, s=>(s.centelhas||0)>=25, 'Solte 25 Centelhas Raras', {kind:'cent', icon:'spark', color:'#fff38a'});
+U('estelar','Centelha Estelar','A Centelha Rara vale ×20 em vez de ×10.', 5e13, s=>(s.centelhas||0)>=250, 'Solte 250 Centelhas Raras', {kind:'cent', icon:'star', color:'#ffd24a'});
 U('diario','Diário do Arquimago','As Tarefas do dia rendem o triplo de mana.', 2e8, s=>(s.dailySets||0)>=5, 'Complete todas as tarefas do dia 5 vezes', {kind:'dailyx', icon:'star'});
 U('fogoancestral','Fogo Ancestral','Fênix Rúnicas e Dragões Ancestrais produzem ×2.', 5e19, s=>s.gens.fenix>=200&&s.gens.dragao>=10, 'Tenha 200 Fênix Rúnicas e 10 Dragões Ancestrais', {kind:'pair', gens:['fenix','dragao'], mult:2, icon:'flame'});
 U('ninhodraco','Ninho Dracônico','Wyrms de Cristal e Dragões Ancestrais produzem ×2.', 1e21, s=>s.gens.wyrm>=300&&s.gens.dragao>=25, 'Tenha 300 Wyrms de Cristal e 25 Dragões Ancestrais', {kind:'pair', gens:['wyrm','dragao'], mult:2, icon:'gem'});
@@ -1356,6 +1358,7 @@ function upgVisibleLocked(u) {
   if (u.kind === 'serie') return (S.serie || 0) > 0;
   if (u.kind === 'afin') return (S.afinidade || 0) > 0;
   if (u.kind === 'trans') return (S.transbordos || 0) > 0;
+  if (u.kind === 'cent') return (S.centelhas || 0) > 0;
   if (u.kind === 'vigil') return enchLvl('vigilia') > 0;
   if (u.kind === 'combo') return (S.bestCombo || 0) >= 25;
   if (u.kind === 'wave') return enchLvl('onda') > 0;
@@ -4378,11 +4381,11 @@ function cargaRelease(x, y) {
 // v113: nos últimos 10 toques antes da Rajada a gema do cajado fica rosa (e avisa a partir de 5)
 const RAJ_C = { base: null, pink: null };
 // Centelha Rara: cada toque tem 3% de chance de sair do cajado como centelha (vale ×10)
-const CENT = { p: 0.03, x: 10, rnd: Math.random, fx: 0 };
+const CENT = { p: 0.03, x: 10, rnd: Math.random, fx: 0 }, centP = () => has('lapidada') ? 0.05 : CENT.p, centX = () => has('estelar') ? 20 : CENT.x;
 function centelha(v, x, y) {
-  if (!(v > 0) || CENT.rnd() >= CENT.p) return 0;
-  const extra = v * (CENT.x - 1); gain(extra); S.centelhas = (S.centelhas || 0) + 1; CENT.fx = 1;
-  floatText('Centelha Rara! ×' + CENT.x, (x || W / 2) - 20, (y || H / 3) - 70, '#fff38a');
+  if (!(v > 0) || CENT.rnd() >= centP()) return 0;
+  const cx = centX(), extra = v * (cx - 1); gain(extra); S.centelhas = (S.centelhas || 0) + 1; CENT.fx = 1;
+  floatText('Centelha Rara! ×' + cx, (x || W / 2) - 20, (y || H / 3) - 70, '#fff38a');
   if (S.centelhas === 1) toast('Centelha Rara! De vez em quando um toque sai do cajado como centelha e vale ×10.', 4000);
   if (THREEOK) burst3(crystal.position, 18, '#fff38a'); return extra;
 }
@@ -4975,7 +4978,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 window.__t3 = { mage: () => mage, toScreen: v => toScreen(v), houseTex, MODELS, FOE_MODELS, outline, merModel, buildMage, renderer: () => renderer, houseG: () => houseG, famG: () => famG, scene: () => scene, HOMES };
-window.__torre = { CENT, centelha, TRANS, transTick, transTap, AFV, afinLv, afinMult, afinNext, serieMult, rajadaProx, rajada, RITMO, ritmoDist, channel, CARGA, cargaFrac, cargaRelease, sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v => { wall = v; }, vigiliaFx, SHOTS: () => SHOTS, RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
+window.__torre = { centP, centX, CENT, centelha, TRANS, transTick, transTap, AFV, afinLv, afinMult, afinNext, serieMult, rajadaProx, rajada, RITMO, ritmoDist, channel, CARGA, cargaFrac, cargaRelease, sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v => { wall = v; }, vigiliaFx, SHOTS: () => SHOTS, RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
 })();
 </script>
 
@@ -4983,7 +4986,7 @@ window.__torre = { CENT, centelha, TRANS, transTick, transTap, AFV, afinLv, afin
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v129-98022101', NAME = 'v129', shown = false;
+  var VER = 'v130-25e23dd3', NAME = 'v130', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

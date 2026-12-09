@@ -1215,6 +1215,9 @@ const ACHS = [
   ['foc1', 'Mente Quieta', 'Fique 5 minutos seguidos em Concentração Arcana', s => (s.focoMax || 0) >= 5],
   ['foc2', 'Olhar Fixo', 'Fique 15 minutos seguidos em Concentração Arcana', s => (s.focoMax || 0) >= 15],
   ['foc3', 'Transe do Arquimago', 'Chegue à Concentração Arcana máxima (30 minutos)', s => (s.focoMax || 0) >= 30],
+  ['eru1', 'Cajado em Brasa', 'Provoque 1 Erupção do Cajado', s => (s.erupcoes || 0) >= 1],
+  ['eru2', 'Mãos de Fogo', 'Provoque 25 Erupções do Cajado', s => (s.erupcoes || 0) >= 25],
+  ['eru3', 'Coração de Vulcão', 'Provoque 250 Erupções do Cajado', s => (s.erupcoes || 0) >= 250],
   ['spl1', 'Grimório Completo', 'Aprenda os 6 feitiços de batalha', s => ['fogo', 'raio', 'gelo', 'cura', 'cadeia', 'vento'].every(id => ((s.spells && s.spells[id]) || 0) > 0)],
 ];
 const achN = () => { let n = 0; for (const k in S.ach) if (S.ach[k]) n++; return n; };
@@ -5021,7 +5024,7 @@ window.__torre = { HEAT, heatTap, focoCap, focoPer, FOCO, focoMin, focoMult, foc
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v135-7fd39e42', NAME = 'v135', shown = false;
+  var VER = 'v136-8c2117b5', NAME = 'v136', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

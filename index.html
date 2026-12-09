@@ -1190,6 +1190,9 @@ const ACHS = [
   ['raj1', 'Primeira Rajada', 'Solte uma Rajada Rúnica (100 toques no cristal)', s => (s.rajadas || 0) >= 1],
   ['raj2', 'Dedos de Trovão', 'Solte 50 Rajadas Rúnicas', s => (s.rajadas || 0) >= 50],
   ['raj3', 'Tempestade de Toques', 'Solte 500 Rajadas Rúnicas', s => (s.rajadas || 0) >= 500],
+  ['ser1', 'Três Noites Seguras', 'Vença 3 hordas seguidas sem o escudo cair', s => (s.serie || 0) >= 3],
+  ['ser2', 'Muralha Invicta', 'Vença 10 hordas seguidas sem o escudo cair', s => (s.serie || 0) >= 10],
+  ['ser3', 'Lenda da Torre', 'Vença 25 hordas seguidas sem o escudo cair', s => (s.serie || 0) >= 25],
   ['spl1', 'Grimório Completo', 'Aprenda os 6 feitiços de batalha', s => ['fogo', 'raio', 'gelo', 'cura', 'cadeia', 'vento'].every(id => ((s.spells && s.spells[id]) || 0) > 0)],
 ];
 const achN = () => { let n = 0; for (const k in S.ach) if (S.ach[k]) n++; return n; };
@@ -4874,7 +4877,7 @@ window.__torre = { serieMult, rajadaProx, rajada, RITMO, ritmoDist, channel, CAR
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v115-f0481328', NAME = 'v115', shown = false;
+  var VER = 'v116-41fc28c1', NAME = 'v116', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

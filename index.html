@@ -1200,6 +1200,9 @@ const ACHS = [
   ['afi1', 'Mão Firme', 'Chegue ao nível 5 da Afinidade do Cajado', s => (s.afinidade || 0) >= 2500],
   ['afi2', 'Cajado Companheiro', 'Chegue ao nível 20 da Afinidade do Cajado', s => (s.afinidade || 0) >= 40000],
   ['afi3', 'Um Só com o Cajado', 'Chegue ao nível 50 da Afinidade do Cajado', s => (s.afinidade || 0) >= 250000],
+  ['tra1', 'Comporta Aberta', 'Libere 1 Transbordo do Cajado', s => (s.transbordos || 0) >= 1],
+  ['tra2', 'Mãos Ligeiras', 'Libere 25 Transbordos do Cajado', s => (s.transbordos || 0) >= 25],
+  ['tra3', 'Senhor das Cheias', 'Libere 150 Transbordos do Cajado', s => (s.transbordos || 0) >= 150],
   ['spl1', 'Grimório Completo', 'Aprenda os 6 feitiços de batalha', s => ['fogo', 'raio', 'gelo', 'cura', 'cadeia', 'vento'].every(id => ((s.spells && s.spells[id]) || 0) > 0)],
 ];
 const achN = () => { let n = 0; for (const k in S.ach) if (S.ach[k]) n++; return n; };
@@ -4935,7 +4938,7 @@ window.__torre = { TRANS, transTick, transTap, AFV, afinLv, afinMult, afinNext, 
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v123-3e885b0c', NAME = 'v123', shown = false;
+  var VER = 'v124-b4c371bf', NAME = 'v124', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

@@ -874,6 +874,8 @@ U('paciente','Gema Paciente','O Cajado em Repouso começa a carregar com 15 segu
 U('cisterna','Cisterna da Gema','O Cajado em Repouso guarda até 10 minutos (antes 5) e solta 15% da produção (antes 10%).', 1e13, s=>(s.cargas||0)>=75, 'Solte 75 cargas do Cajado em Repouso', {kind:'carga', icon:'spark', color:'#f2b45a'});
 U('metronomo','Metrônomo Rúnico','O Toque no Compasso aceita toques um pouco fora da piscada (janela 60% maior).', 5e9, s=>(s.compassos||0)>=50, 'Acerte 50 toques no compasso', {kind:'ritmo', icon:'star', color:'#7ffff0'});
 U('batuta','Batuta do Arquimago','O Toque no Compasso rende ×5 em vez de ×3.', 2e13, s=>(s.compassos||0)>=400, 'Acerte 400 toques no compasso', {kind:'ritmo', icon:'spark', color:'#5fe8d6'});
+U('ressoar','Eco da Rajada','A Rajada Rúnica solta 60 segundos de produção (antes 30).', 8e9, s=>(s.rajadas||0)>=10, 'Solte 10 Rajadas Rúnicas', {kind:'rajada', icon:'star', color:'#ff9ad5'});
+U('cadencia','Cadência Rúnica','A Rajada Rúnica sai a cada 75 toques (antes 100).', 3e13, s=>(s.rajadas||0)>=100, 'Solte 100 Rajadas Rúnicas', {kind:'rajada', icon:'spark', color:'#ff4fa8'});
 U('diario','Diário do Arquimago','As Tarefas do dia rendem o triplo de mana.', 2e8, s=>(s.dailySets||0)>=5, 'Complete todas as tarefas do dia 5 vezes', {kind:'dailyx', icon:'star'});
 U('fogoancestral','Fogo Ancestral','Fênix Rúnicas e Dragões Ancestrais produzem ×2.', 5e19, s=>s.gens.fenix>=200&&s.gens.dragao>=10, 'Tenha 200 Fênix Rúnicas e 10 Dragões Ancestrais', {kind:'pair', gens:['fenix','dragao'], mult:2, icon:'flame'});
 U('ninhodraco','Ninho Dracônico','Wyrms de Cristal e Dragões Ancestrais produzem ×2.', 1e21, s=>s.gens.wyrm>=300&&s.gens.dragao>=25, 'Tenha 300 Wyrms de Cristal e 25 Dragões Ancestrais', {kind:'pair', gens:['wyrm','dragao'], mult:2, icon:'gem'});
@@ -1328,6 +1330,7 @@ function upgVisibleLocked(u) {
   if (u.kind === 'sinf') return (S.sinfonias || 0) > 0;
   if (u.kind === 'carga') return (S.cargas || 0) > 0;
   if (u.kind === 'ritmo') return (S.compassos || 0) > 0;
+  if (u.kind === 'rajada') return (S.rajadas || 0) > 0;
   if (u.kind === 'vigil') return enchLvl('vigilia') > 0;
   if (u.kind === 'combo') return (S.bestCombo || 0) >= 25;
   if (u.kind === 'wave') return enchLvl('onda') > 0;
@@ -4292,11 +4295,12 @@ function cargaRelease(x, y) {
 // v111: Rajada Rúnica — a cada 100 toques no cristal o cajado solta 30 s de produção de uma vez
 // v113: nos últimos 10 toques antes da Rajada a gema do cajado fica rosa (e avisa a partir de 5)
 const RAJ_C = { base: null, pink: null };
-const rajadaProx = () => { const n = S.totalClicks % 100; return n >= 90 ? (n - 89) / 10 : 0; };
+const rajN = () => has('cadencia') ? 75 : 100;
+const rajadaProx = () => { const N = rajN(), n = S.totalClicks % N; return n >= N - 10 ? (n - (N - 11)) / 10 : 0; };
 function rajada(x, y) {
-  { const n = S.totalClicks % 100; if (n >= 95) floatText('Rajada em ' + (100 - n), x || W / 2, (y || H / 3) - 42, '#ffb3dc'); }
-  if (S.totalClicks % 100 !== 0) return 0;
-  const v = (mps() + mpc()) * 30; if (!(v > 0) || !Number.isFinite(v)) return 0;
+  { const N = rajN(), n = S.totalClicks % N; if (n >= N - 5) floatText('Rajada em ' + (N - n), x || W / 2, (y || H / 3) - 42, '#ffb3dc'); }
+  if (S.totalClicks % rajN() !== 0) return 0;
+  const v = (mps() + mpc()) * (has('ressoar') ? 60 : 30); if (!(v > 0) || !Number.isFinite(v)) return 0;
   gain(v); S.rajadas = (S.rajadas || 0) + 1;
   floatText('Rajada Rúnica +' + fmt(v), x || W / 2, (y || H / 3) - 55, '#ff9ad5');
   if (S.rajadas === 1) toast('Rajada Rúnica! A cada 100 toques no cristal o cajado solta 30 segundos de produção.');
@@ -4867,7 +4871,7 @@ window.__torre = { rajadaProx, rajada, RITMO, ritmoDist, channel, CARGA, cargaFr
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v113-01919aa2', NAME = 'v113', shown = false;
+  var VER = 'v114-cbfbfa55', NAME = 'v114', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

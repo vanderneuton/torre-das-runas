@@ -2759,6 +2759,21 @@ function buildMage() {
 // v105: brilho dourado do Cajado em Repouso — halo na gema e 4 faíscas girando em volta; quando a carga enche (5 min), as faíscas sobem
 // v109: anel ciano que se abre aos pés do mago quando o toque cai no compasso (um só anel reaproveitado)
 // v117: coroa de estrelas douradas girando em volta do chapéu do mago, uma por horda vencida seguida (até 10)
+// Afinidade do Cajado no cajado: 1 anel de metal por 10 níveis (até 5), cor sobe de bronze a violeta; brilha ao subir de nível
+const AFV = { pulse: 0 }, AFIN_COR = ['#c8834a', '#d8e0ea', '#ffd24a', '#3fd0b8', '#a46bff'];
+function afinBands(dt) {
+  const n = Math.min(5, Math.ceil(afinLv() / 10)); let A = mage.userData.afin;
+  if (!A || A.n !== n) {
+    if (A) { mage.userData.arm.remove(A.g); A.g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); A.mat.dispose(); }
+    if (!n) { mage.userData.afin = { n: 0, g: new THREE.Group(), mat: { dispose() {} } }; return; }
+    const c = AFIN_COR[n - 1], mat = std(c, { emissive: c, emissiveIntensity: 0.15 }), g = new THREE.Group();
+    for (let i = 0; i < n; i++) { const b = new THREE.Mesh(new THREE.TorusGeometry(0.075 - i * 0.002, 0.03, 5, 12), mat); b.rotation.x = Math.PI / 2; b.position.set(0.3, 1.58 - i * 0.13, 0.12); g.add(b); }
+    const m = mergeByMat(g, true); m.userData.afin = true; mage.userData.arm.add(m); A = mage.userData.afin = { n, g: m, mat };
+  }
+  if (!n) return;
+  if (AFV.pulse > 0) { AFV.pulse = Math.max(0, AFV.pulse - dt * 0.8); }
+  A.mat.emissiveIntensity = 0.15 + 1.5 * AFV.pulse;
+}
 function serieCrown(t, war) {
   const n = war ? 0 : Math.min(10, S.serie || 0); let C = mage.userData.crown;
   if (!C) { if (!n) return;
@@ -2821,7 +2836,7 @@ function updateMage(dt, t) {
   mage.userData.arm.rotation.x = -0.15 - mageAim * 0.35; mage.userData.arm.rotation.z = Math.sin(t * 1.2) * 0.04 - mageAim * 0.25;
   mage.userData.body.scale.x = mage.userData.body.scale.z = 1 + Math.sin(t * 1.6) * 0.02;
   mage.userData.halo.rotation.x = t * 2.2; mage.userData.halo.rotation.y = t * 1.3; mage.userData.halo.scale.setScalar(1 + mageAim * 0.5);
-  folegoAura(dt, t); cargaAura(dt, t, war); ritmoRing(dt); serieCrown(t, war);
+  folegoAura(dt, t); cargaAura(dt, t, war); ritmoRing(dt); serieCrown(t, war); afinBands(dt);
   // raio de mana do cajado até o cristal (ao clicar e durante a horda)
   const k = Math.max(war ? 0.55 + Math.sin(t * 9) * 0.25 : 0, pulse);
   beam.visible = k > 0.02; beam.material.opacity = k * 0.8;
@@ -4339,7 +4354,7 @@ const ritmoFlash = () => Math.max(0, 1 - ritmoDist() / 260);
 function channel(x, y) {
   if (H_.active) { floatText('Sem mana durante a horda', x == null ? W / 2 : x, (y == null ? H / 3 : y) - 10, '#ff8f87'); return; }
   cargaRelease(x, y);
-  const cn = comboStep(), fm = folegoMult(), v = mpc() * comboMult() * fm; gain(v); S.totalClicks++; { const l0 = afinLv(); S.afinidade = (S.afinidade || 0) + 1; const l1 = afinLv(); if (l1 > l0) { floatText('Afinidade ' + l1 + '!', (x || W / 2), (y || H / 3) - 54, '#ffe08a'); toast(l1 === 1 ? 'Afinidade do Cajado nível 1! Cada toque conta para sempre: o cajado fica mais forte e o bônus não some no Despertar (+3% de mana por toque por nível).' : `Afinidade do Cajado nível ${l1}: toques valem +${3 * l1}% de mana.`, 4500); } } dailyAdd('tap'); SND.play('toque');
+  const cn = comboStep(), fm = folegoMult(), v = mpc() * comboMult() * fm; gain(v); S.totalClicks++; { const l0 = afinLv(); S.afinidade = (S.afinidade || 0) + 1; const l1 = afinLv(); if (l1 > l0) { AFV.pulse = 1; floatText('Afinidade ' + l1 + '!', (x || W / 2), (y || H / 3) - 54, '#ffe08a'); toast(l1 === 1 ? 'Afinidade do Cajado nível 1! Cada toque conta para sempre: o cajado fica mais forte e o bônus não some no Despertar (+3% de mana por toque por nível).' : `Afinidade do Cajado nível ${l1}: toques valem +${3 * l1}% de mana.`, 4500); } } dailyAdd('tap'); SND.play('toque');
   if (x == null && THREEOK) { const sc = toScreen(crystal.position); x = sc.x; y = sc.y; }
   floatText('+' + fmt(v), (x || W / 2) + (Math.random() * 20 - 10), (y || H / 3) - 10, cn >= 50 ? '#ffd36a' : cn >= 25 ? '#ffe7a0' : fm > 1 ? '#c9b3ff' : undefined);
   rajada(x, y);
@@ -4888,7 +4903,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 window.__t3 = { mage: () => mage, toScreen: v => toScreen(v), houseTex, MODELS, FOE_MODELS, outline, merModel, buildMage, renderer: () => renderer, houseG: () => houseG, famG: () => famG, scene: () => scene, HOMES };
-window.__torre = { afinLv, afinMult, afinNext, serieMult, rajadaProx, rajada, RITMO, ritmoDist, channel, CARGA, cargaFrac, cargaRelease, sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v => { wall = v; }, vigiliaFx, SHOTS: () => SHOTS, RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
+window.__torre = { AFV, afinLv, afinMult, afinNext, serieMult, rajadaProx, rajada, RITMO, ritmoDist, channel, CARGA, cargaFrac, cargaRelease, sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v => { wall = v; }, vigiliaFx, SHOTS: () => SHOTS, RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
 })();
 </script>
 
@@ -4896,7 +4911,7 @@ window.__torre = { afinLv, afinMult, afinNext, serieMult, rajadaProx, rajada, RI
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v120-1015e617', NAME = 'v120', shown = false;
+  var VER = 'v121-47a8e5e0', NAME = 'v121', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

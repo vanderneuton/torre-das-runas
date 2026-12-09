@@ -2800,6 +2800,22 @@ function transDrops(t) {
   D.g.visible = true; const lit = Math.min(10, Math.floor(TRANS.n / TRANS.need * 10)), left = Math.min(1, Math.max(0, (TRANS.end - Date.now()) / TRANS.dur)), r = 0.3 + 0.25 * left;
   D.g.children.forEach((sp, i) => { sp.material = i < lit ? D.on : D.off; const a = i / 10 * Math.PI * 2 + t * 2.2; sp.position.set(Math.cos(a) * r, Math.sin(t * 6 + i) * 0.04, Math.sin(a) * r); sp.scale.setScalar(i < lit ? 0.22 + 0.04 * Math.sin(t * 10 + i) : 0.15); });
 }
+// Centelha Rara: estrela amarela estoura na gema e 6 faíscas saem em leque (CENT.fx 1→0)
+function centFx(dt) {
+  let F = mage.userData.cent;
+  if (!(CENT.fx > 0)) { if (F) F.g.visible = false; return; }
+  if (!F) {
+    const mat = new THREE.SpriteMaterial({ map: spriteTex('rgba(255,255,235,1)', 'rgba(255,225,60,.9)'), color: '#ffe95a', depthWrite: false, transparent: true });
+    const g = new THREE.Group(); g.position.copy(mage.userData.gem.position); mage.userData.arm.add(g);
+    const star = new THREE.Sprite(mat); g.add(star);
+    for (let i = 0; i < 6; i++) { const sp = new THREE.Sprite(mat); sp.userData.a = i / 6 * Math.PI * 2; g.add(sp); }
+    F = mage.userData.cent = { g, mat, star };
+  }
+  CENT.fx = Math.max(0, CENT.fx - Math.min(dt, 0.1) * 1.1); const k = 1 - CENT.fx;
+  F.g.visible = true; F.mat.opacity = Math.min(1, CENT.fx * 2.5);
+  F.star.scale.setScalar((0.4 + 1.0 * Math.sin(Math.min(1, k * 2.5) * Math.PI / 2)) * (1 - k * 0.4));
+  F.g.children.forEach(sp => { if (sp === F.star) return; const r = 0.2 + k * 1.1; sp.position.set(Math.cos(sp.userData.a) * r, Math.sin(sp.userData.a) * r * 0.8 + k * 0.2, 0.05); sp.scale.setScalar(0.22 * (1 - k * 0.5)); });
+}
 function serieCrown(t, war) {
   const n = war ? 0 : Math.min(10, S.serie || 0); let C = mage.userData.crown;
   if (!C) { if (!n) return;
@@ -2862,7 +2878,7 @@ function updateMage(dt, t) {
   mage.userData.arm.rotation.x = -0.15 - mageAim * 0.35; mage.userData.arm.rotation.z = Math.sin(t * 1.2) * 0.04 - mageAim * 0.25;
   mage.userData.body.scale.x = mage.userData.body.scale.z = 1 + Math.sin(t * 1.6) * 0.02;
   mage.userData.halo.rotation.x = t * 2.2; mage.userData.halo.rotation.y = t * 1.3; mage.userData.halo.scale.setScalar(1 + mageAim * 0.5);
-  folegoAura(dt, t); cargaAura(dt, t, war); ritmoRing(dt); serieCrown(t, war); afinBands(dt); transDrops(t);
+  folegoAura(dt, t); cargaAura(dt, t, war); ritmoRing(dt); serieCrown(t, war); afinBands(dt); transDrops(t); centFx(dt);
   // raio de mana do cajado até o cristal (ao clicar e durante a horda)
   const k = Math.max(war ? 0.55 + Math.sin(t * 9) * 0.25 : 0, pulse);
   beam.visible = k > 0.02; beam.material.opacity = k * 0.8;
@@ -4362,10 +4378,10 @@ function cargaRelease(x, y) {
 // v113: nos últimos 10 toques antes da Rajada a gema do cajado fica rosa (e avisa a partir de 5)
 const RAJ_C = { base: null, pink: null };
 // Centelha Rara: cada toque tem 3% de chance de sair do cajado como centelha (vale ×10)
-const CENT = { p: 0.03, x: 10, rnd: Math.random };
+const CENT = { p: 0.03, x: 10, rnd: Math.random, fx: 0 };
 function centelha(v, x, y) {
   if (!(v > 0) || CENT.rnd() >= CENT.p) return 0;
-  const extra = v * (CENT.x - 1); gain(extra); S.centelhas = (S.centelhas || 0) + 1;
+  const extra = v * (CENT.x - 1); gain(extra); S.centelhas = (S.centelhas || 0) + 1; CENT.fx = 1;
   floatText('Centelha Rara! ×' + CENT.x, (x || W / 2) - 20, (y || H / 3) - 70, '#fff38a');
   if (S.centelhas === 1) toast('Centelha Rara! De vez em quando um toque sai do cajado como centelha e vale ×10.', 4000);
   if (THREEOK) burst3(crystal.position, 18, '#fff38a'); return extra;
@@ -4967,7 +4983,7 @@ window.__torre = { CENT, centelha, TRANS, transTick, transTap, AFV, afinLv, afin
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v128-44eeaa7c', NAME = 'v128', shown = false;
+  var VER = 'v129-98022101', NAME = 'v129', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

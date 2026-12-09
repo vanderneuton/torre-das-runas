@@ -2831,6 +2831,18 @@ function centFx(dt) {
   F.star.scale.setScalar((0.4 + 1.0 * Math.sin(Math.min(1, k * 2.5) * Math.PI / 2)) * (1 - k * 0.4));
   F.g.children.forEach(sp => { if (sp === F.star) return; const r = 0.2 + k * 1.1; sp.position.set(Math.cos(sp.userData.a) * r, Math.sin(sp.userData.a) * r * 0.8 + k * 0.2, 0.05); sp.scale.setScalar(0.22 * (1 - k * 0.5)); });
 }
+// Concentração Arcana: 1 runa violeta flutua em volta do mago a cada 5 minutos de concentração (máx. 6); some na horda
+function focoRunes(t, war) {
+  const n = war ? 0 : Math.min(6, Math.ceil(focoMin() / 5)); let G = mage.userData.foco;
+  if (!G) { if (!n) return;
+    const mat = new THREE.SpriteMaterial({ map: spriteTex('rgba(255,250,255,1)', 'rgba(185,150,255,.9)'), color: '#e0d4ff', depthWrite: false, transparent: true });
+    G = mage.userData.foco = new THREE.Group(); G.position.y = 1.2; mage.add(G);
+    for (let i = 0; i < 6; i++) { const sp = new THREE.Sprite(mat); sp.scale.setScalar(0.3); G.add(sp); }
+  }
+  G.visible = n > 0; if (!n) return;
+  const full = focoMin() >= FOCO.max;
+  G.children.forEach((sp, i) => { sp.visible = i < n; if (i < n) { const a = i / 6 * Math.PI * 2 - t * 0.5; sp.position.set(Math.cos(a) * 1.15, Math.sin(t * 1.5 + i * 1.1) * 0.15, Math.sin(a) * 1.15); sp.scale.setScalar((full ? 0.42 : 0.36) + 0.05 * Math.sin(t * 3 + i)); } });
+}
 function serieCrown(t, war) {
   const n = war ? 0 : Math.min(10, S.serie || 0); let C = mage.userData.crown;
   if (!C) { if (!n) return;
@@ -2893,7 +2905,7 @@ function updateMage(dt, t) {
   mage.userData.arm.rotation.x = -0.15 - mageAim * 0.35; mage.userData.arm.rotation.z = Math.sin(t * 1.2) * 0.04 - mageAim * 0.25;
   mage.userData.body.scale.x = mage.userData.body.scale.z = 1 + Math.sin(t * 1.6) * 0.02;
   mage.userData.halo.rotation.x = t * 2.2; mage.userData.halo.rotation.y = t * 1.3; mage.userData.halo.scale.setScalar(1 + mageAim * 0.5);
-  folegoAura(dt, t); cargaAura(dt, t, war); ritmoRing(dt); serieCrown(t, war); afinBands(dt); transDrops(t); centFx(dt);
+  folegoAura(dt, t); cargaAura(dt, t, war); ritmoRing(dt); serieCrown(t, war); afinBands(dt); transDrops(t); centFx(dt); focoRunes(t, war);
   // raio de mana do cajado até o cristal (ao clicar e durante a horda)
   const k = Math.max(war ? 0.55 + Math.sin(t * 9) * 0.25 : 0, pulse);
   beam.visible = k > 0.02; beam.material.opacity = k * 0.8;
@@ -4998,7 +5010,7 @@ window.__torre = { FOCO, focoMin, focoMult, focoTick, centP, centX, CENT, centel
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v132-65c2837d', NAME = 'v132', shown = false;
+  var VER = 'v133-8c07eed6', NAME = 'v133', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

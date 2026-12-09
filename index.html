@@ -878,6 +878,8 @@ U('ressoar','Eco da Rajada','A Rajada Rúnica solta 60 segundos de produção (a
 U('cadencia','Cadência Rúnica','A Rajada Rúnica sai a cada 75 toques (antes 100).', 3e13, s=>(s.rajadas||0)>=100, 'Solte 100 Rajadas Rúnicas', {kind:'rajada', icon:'spark', color:'#ff4fa8'});
 U('estandarte','Estandarte da Torre','Cada vitória da Série de Vitórias vale +8% de produção (antes +5%, máximo +80%).', 1e10, s=>(s.serie||0)>=5, 'Tenha uma série de 5 hordas vencidas seguidas', {kind:'serie', icon:'star', color:'#ffd24a'});
 U('baluarte','Baluarte Inabalável','Se o escudo cair, a Série de Vitórias só perde metade (antes zerava).', 5e13, s=>(s.serie||0)>=15, 'Tenha uma série de 15 hordas vencidas seguidas', {kind:'serie', icon:'spark', color:'#f2b45a'});
+U('empunhadura','Empunhadura Gasta','Cada toque conta em dobro para a Afinidade do Cajado.', 6e9, s=>(s.afinidade||0)>=10000, 'Chegue ao nível 10 da Afinidade do Cajado', {kind:'afin', icon:'spark', color:'#c8834a'});
+U('veio','Veio Rúnico','Cada nível da Afinidade do Cajado vale +5% de mana por toque (antes +3%, máximo +250%).', 4e13, s=>(s.afinidade||0)>=90000, 'Chegue ao nível 30 da Afinidade do Cajado', {kind:'afin', icon:'star', color:'#a46bff'});
 U('diario','Diário do Arquimago','As Tarefas do dia rendem o triplo de mana.', 2e8, s=>(s.dailySets||0)>=5, 'Complete todas as tarefas do dia 5 vezes', {kind:'dailyx', icon:'star'});
 U('fogoancestral','Fogo Ancestral','Fênix Rúnicas e Dragões Ancestrais produzem ×2.', 5e19, s=>s.gens.fenix>=200&&s.gens.dragao>=10, 'Tenha 200 Fênix Rúnicas e 10 Dragões Ancestrais', {kind:'pair', gens:['fenix','dragao'], mult:2, icon:'flame'});
 U('ninhodraco','Ninho Dracônico','Wyrms de Cristal e Dragões Ancestrais produzem ×2.', 1e21, s=>s.gens.wyrm>=300&&s.gens.dragao>=25, 'Tenha 300 Wyrms de Cristal e 25 Dragões Ancestrais', {kind:'pair', gens:['wyrm','dragao'], mult:2, icon:'gem'});
@@ -1206,7 +1208,7 @@ function achMult() { const n = S.ach ? Object.keys(S.ach).length : 0; if (_ac.S 
 const enchSeed = () => { const l = enchLvl('semente'); return l ? 5 * Math.pow(100, l) : 0; };
 // v115: Série de Vitórias — cada horda vencida seguida dá +5% de produção (até +50%); perder zera
 // Afinidade do Cajado: cada toque conta para sempre (fica no Despertar); nível = raiz(toques/100), máx. 50; +3% de mana por toque por nível
-const AFIN_MAX = 50, afinLv = () => Math.min(AFIN_MAX, Math.floor(Math.sqrt((S.afinidade || 0) / 100))), afinMult = () => 1 + 0.03 * afinLv(), afinNext = l => 100 * (l + 1) * (l + 1);
+const AFIN_MAX = 50, afinLv = () => Math.min(AFIN_MAX, Math.floor(Math.sqrt((S.afinidade || 0) / 100))), afinPer = () => has('veio') ? 5 : 3, afinMult = () => 1 + afinPer() / 100 * afinLv(), afinNext = l => 100 * (l + 1) * (l + 1);
 const serieMult = () => 1 + (has('estandarte') ? 0.08 : 0.05) * Math.min(10, S.serie || 0);
 const buffMult = () => (S.buff && S.buff.until > Date.now()) ? S.buff.mult : 1;
 const has = id => !!S.upgrades[id];
@@ -1344,6 +1346,7 @@ function upgVisibleLocked(u) {
   if (u.kind === 'ritmo') return (S.compassos || 0) > 0;
   if (u.kind === 'rajada') return (S.rajadas || 0) > 0;
   if (u.kind === 'serie') return (S.serie || 0) > 0;
+  if (u.kind === 'afin') return (S.afinidade || 0) > 0;
   if (u.kind === 'vigil') return enchLvl('vigilia') > 0;
   if (u.kind === 'combo') return (S.bestCombo || 0) >= 25;
   if (u.kind === 'wave') return enchLvl('onda') > 0;
@@ -4354,7 +4357,7 @@ const ritmoFlash = () => Math.max(0, 1 - ritmoDist() / 260);
 function channel(x, y) {
   if (H_.active) { floatText('Sem mana durante a horda', x == null ? W / 2 : x, (y == null ? H / 3 : y) - 10, '#ff8f87'); return; }
   cargaRelease(x, y);
-  const cn = comboStep(), fm = folegoMult(), v = mpc() * comboMult() * fm; gain(v); S.totalClicks++; { const l0 = afinLv(); S.afinidade = (S.afinidade || 0) + 1; const l1 = afinLv(); if (l1 > l0) { AFV.pulse = 1; floatText('Afinidade ' + l1 + '!', (x || W / 2), (y || H / 3) - 54, '#ffe08a'); toast(l1 === 1 ? 'Afinidade do Cajado nível 1! Cada toque conta para sempre: o cajado fica mais forte e o bônus não some no Despertar (+3% de mana por toque por nível).' : `Afinidade do Cajado nível ${l1}: toques valem +${3 * l1}% de mana.`, 4500); } } dailyAdd('tap'); SND.play('toque');
+  const cn = comboStep(), fm = folegoMult(), v = mpc() * comboMult() * fm; gain(v); S.totalClicks++; { const l0 = afinLv(); S.afinidade = (S.afinidade || 0) + (has('empunhadura') ? 2 : 1); const l1 = afinLv(); if (l1 > l0) { AFV.pulse = 1; floatText('Afinidade ' + l1 + '!', (x || W / 2), (y || H / 3) - 54, '#ffe08a'); toast(l1 === 1 ? 'Afinidade do Cajado nível 1! Cada toque conta para sempre: o cajado fica mais forte e o bônus não some no Despertar (+3% de mana por toque por nível).' : `Afinidade do Cajado nível ${l1}: toques valem +${afinPer() * l1}% de mana.`, 4500); } } dailyAdd('tap'); SND.play('toque');
   if (x == null && THREEOK) { const sc = toScreen(crystal.position); x = sc.x; y = sc.y; }
   floatText('+' + fmt(v), (x || W / 2) + (Math.random() * 20 - 10), (y || H / 3) - 10, cn >= 50 ? '#ffd36a' : cn >= 25 ? '#ffe7a0' : fm > 1 ? '#c9b3ff' : undefined);
   rajada(x, y);
@@ -4911,7 +4914,7 @@ window.__torre = { AFV, afinLv, afinMult, afinNext, serieMult, rajadaProx, rajad
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v121-47a8e5e0', NAME = 'v121', shown = false;
+  var VER = 'v122-e56f0d7f', NAME = 'v122', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

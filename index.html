@@ -884,6 +884,8 @@ U('comporta','Comporta Larga','O Transbordo do Cajado dura 12 segundos em vez de
 U('enxurrada','Enxurrada Arcana','O Transbordo do Cajado libera 2 minutos de produção em vez de 1.', 6e13, s=>(s.transbordos||0)>=50, 'Libere 50 Transbordos do Cajado', {kind:'trans', icon:'star', color:'#ff7a1a'});
 U('lapidada','Gema Lapidada','A Centelha Rara sai em 5% dos toques (antes 3%).', 8e9, s=>(s.centelhas||0)>=25, 'Solte 25 Centelhas Raras', {kind:'cent', icon:'spark', color:'#fff38a'});
 U('estelar','Centelha Estelar','A Centelha Rara vale ×20 em vez de ×10.', 5e13, s=>(s.centelhas||0)>=250, 'Solte 250 Centelhas Raras', {kind:'cent', icon:'star', color:'#ffd24a'});
+U('meditacao','Meditação Profunda','A Concentração Arcana continua subindo até 45 minutos (antes 30).', 1e10, s=>(s.focoMax||0)>=15, 'Fique 15 minutos seguidos em Concentração Arcana', {kind:'foco', icon:'spark', color:'#b59cff'});
+U('clareza','Clareza Absoluta','Cada minuto de Concentração Arcana vale +2% de produção (antes +1%).', 6e13, s=>(s.focoMax||0)>=30, 'Chegue à Concentração Arcana máxima', {kind:'foco', icon:'star', color:'#e0d4ff'});
 U('diario','Diário do Arquimago','As Tarefas do dia rendem o triplo de mana.', 2e8, s=>(s.dailySets||0)>=5, 'Complete todas as tarefas do dia 5 vezes', {kind:'dailyx', icon:'star'});
 U('fogoancestral','Fogo Ancestral','Fênix Rúnicas e Dragões Ancestrais produzem ×2.', 5e19, s=>s.gens.fenix>=200&&s.gens.dragao>=10, 'Tenha 200 Fênix Rúnicas e 10 Dragões Ancestrais', {kind:'pair', gens:['fenix','dragao'], mult:2, icon:'flame'});
 U('ninhodraco','Ninho Dracônico','Wyrms de Cristal e Dragões Ancestrais produzem ×2.', 1e21, s=>s.gens.wyrm>=300&&s.gens.dragao>=25, 'Tenha 300 Wyrms de Cristal e 25 Dragões Ancestrais', {kind:'pair', gens:['wyrm','dragao'], mult:2, icon:'gem'});
@@ -1223,12 +1225,12 @@ const enchSeed = () => { const l = enchLvl('semente'); return l ? 5 * Math.pow(1
 // Afinidade do Cajado: cada toque conta para sempre (fica no Despertar); nível = raiz(toques/100), máx. 50; +3% de mana por toque por nível
 const AFIN_MAX = 50, afinLv = () => Math.min(AFIN_MAX, Math.floor(Math.sqrt((S.afinidade || 0) / 100))), afinPer = () => has('veio') ? 5 : 3, afinMult = () => 1 + afinPer() / 100 * afinLv(), afinNext = l => 100 * (l + 1) * (l + 1);
 // Concentração Arcana: com o jogo aberto, o mago se concentra: +1% de produção por minuto (máx. +30%); sair por mais de 1 min recomeça
-const FOCO = { t0: Date.now(), hid: 0, last: 0, max: 30 }, focoMin = () => Math.min(FOCO.max, Math.max(0, Math.floor((Date.now() - FOCO.t0) / 60000))), focoMult = () => 1 + 0.01 * focoMin();
+const FOCO = { t0: Date.now(), hid: 0, last: 0, max: 30 }, focoCap = () => has('meditacao') ? 45 : FOCO.max, focoPer = () => has('clareza') ? 2 : 1, focoMin = () => Math.min(focoCap(), Math.max(0, Math.floor((Date.now() - FOCO.t0) / 60000))), focoMult = () => 1 + focoPer() / 100 * focoMin();
 function focoTick() {
   const m = focoMin(); if (m === FOCO.last) return; FOCO.last = m;
   if (m > (S.focoMax || 0)) S.focoMax = m;
   if (m === 5 && (S.focoMax || 0) <= 5) toast('Concentração Arcana: com o jogo aberto o mago se concentra e a produção sobe +1% por minuto, até +30%.', 4500);
-  else if (m === FOCO.max) toast('Concentração máxima! Produção +30% enquanto o jogo ficar aberto.', 3500);
+  else if (m === focoCap()) toast(`Concentração máxima! Produção +${focoPer() * m}% enquanto o jogo ficar aberto.`, 3500);
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) FOCO.hid = Date.now(); else if (FOCO.hid && Date.now() - FOCO.hid > 60000) { FOCO.t0 = Date.now(); FOCO.last = 0; } });
 const serieMult = () => 1 + (has('estandarte') ? 0.08 : 0.05) * Math.min(10, S.serie || 0);
@@ -1371,6 +1373,7 @@ function upgVisibleLocked(u) {
   if (u.kind === 'afin') return (S.afinidade || 0) > 0;
   if (u.kind === 'trans') return (S.transbordos || 0) > 0;
   if (u.kind === 'cent') return (S.centelhas || 0) > 0;
+  if (u.kind === 'foco') return (S.focoMax || 0) > 0;
   if (u.kind === 'vigil') return enchLvl('vigilia') > 0;
   if (u.kind === 'combo') return (S.bestCombo || 0) >= 25;
   if (u.kind === 'wave') return enchLvl('onda') > 0;
@@ -2840,7 +2843,7 @@ function focoRunes(t, war) {
     for (let i = 0; i < 6; i++) { const sp = new THREE.Sprite(mat); sp.scale.setScalar(0.3); G.add(sp); }
   }
   G.visible = n > 0; if (!n) return;
-  const full = focoMin() >= FOCO.max;
+  const full = focoMin() >= focoCap();
   G.children.forEach((sp, i) => { sp.visible = i < n; if (i < n) { const a = i / 6 * Math.PI * 2 - t * 0.5; sp.position.set(Math.cos(a) * 1.15, Math.sin(t * 1.5 + i * 1.1) * 0.15, Math.sin(a) * 1.15); sp.scale.setScalar((full ? 0.42 : 0.36) + 0.05 * Math.sin(t * 3 + i)); } });
 }
 function serieCrown(t, war) {
@@ -4851,7 +4854,7 @@ function renderStats() {
   if (!armed) $('awakeBtn').disabled = g <= 0;
   const rows = [
     ['Runas Ancestrais', `${fmt(S.runes)} (+${fmt(S.runes*runePct())}%)`], ['Despertares', S.awakenings], ['Mana nesta torre', fmt(S.lifeMana)],
-    ['Mana de todas as eras', fmt(S.allTimeMana)], ['Toques', S.totalClicks.toLocaleString('pt-BR')], ['Cometas pegos', S.cometsCaught], ['Cargas do cajado', S.cargas || 0], ['Toques no compasso', S.compassos || 0], ['Rajadas rúnicas', S.rajadas || 0], ['Concentração arcana', `+${focoMin()}% agora (recorde ${S.focoMax || 0} min)`], ['Centelhas raras', S.centelhas || 0], ['Transbordos liberados', S.transbordos || 0], ['Afinidade do cajado', afinLv() >= AFIN_MAX ? `nível ${AFIN_MAX} (máximo)` : `nível ${afinLv()} (${(S.afinidade || 0).toLocaleString('pt-BR')}/${afinNext(afinLv()).toLocaleString('pt-BR')} toques)`], ['Série de vitórias', (S.serie || 0) + ' (+' + Math.min(10, S.serie || 0) * (has('estandarte') ? 8 : 5) + '% de produção)'],
+    ['Mana de todas as eras', fmt(S.allTimeMana)], ['Toques', S.totalClicks.toLocaleString('pt-BR')], ['Cometas pegos', S.cometsCaught], ['Cargas do cajado', S.cargas || 0], ['Toques no compasso', S.compassos || 0], ['Rajadas rúnicas', S.rajadas || 0], ['Concentração arcana', `+${focoPer() * focoMin()}% agora (recorde ${S.focoMax || 0} min)`], ['Centelhas raras', S.centelhas || 0], ['Transbordos liberados', S.transbordos || 0], ['Afinidade do cajado', afinLv() >= AFIN_MAX ? `nível ${AFIN_MAX} (máximo)` : `nível ${afinLv()} (${(S.afinidade || 0).toLocaleString('pt-BR')}/${afinNext(afinLv()).toLocaleString('pt-BR')} toques)`], ['Série de vitórias', (S.serie || 0) + ' (+' + Math.min(10, S.serie || 0) * (has('estandarte') ? 8 : 5) + '% de produção)'],
     ['Familiares', Object.values(S.gens).reduce((a,b)=>a+b,0)], ['Inimigos derrotados', S.kills.toLocaleString('pt-BR')],
     ['Melhor horda', S.bestWave], ['Tempo de jogo', fmtTime((Date.now()-S.started)/1000)],
   ];
@@ -5002,7 +5005,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 window.__t3 = { mage: () => mage, toScreen: v => toScreen(v), houseTex, MODELS, FOE_MODELS, outline, merModel, buildMage, renderer: () => renderer, houseG: () => houseG, famG: () => famG, scene: () => scene, HOMES };
-window.__torre = { FOCO, focoMin, focoMult, focoTick, centP, centX, CENT, centelha, TRANS, transTick, transTap, AFV, afinLv, afinMult, afinNext, serieMult, rajadaProx, rajada, RITMO, ritmoDist, channel, CARGA, cargaFrac, cargaRelease, sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v => { wall = v; }, vigiliaFx, SHOTS: () => SHOTS, RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
+window.__torre = { focoCap, focoPer, FOCO, focoMin, focoMult, focoTick, centP, centX, CENT, centelha, TRANS, transTick, transTap, AFV, afinLv, afinMult, afinNext, serieMult, rajadaProx, rajada, RITMO, ritmoDist, channel, CARGA, cargaFrac, cargaRelease, sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v => { wall = v; }, vigiliaFx, SHOTS: () => SHOTS, RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
 })();
 </script>
 
@@ -5010,7 +5013,7 @@ window.__torre = { FOCO, focoMin, focoMult, focoTick, centP, centX, CENT, centel
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v133-8c07eed6', NAME = 'v133', shown = false;
+  var VER = 'v134-e38a2b65', NAME = 'v134', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

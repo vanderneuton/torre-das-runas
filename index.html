@@ -1205,6 +1205,9 @@ const ACHS = [
   ['tra1', 'Comporta Aberta', 'Libere 1 Transbordo do Cajado', s => (s.transbordos || 0) >= 1],
   ['tra2', 'Mãos Ligeiras', 'Libere 25 Transbordos do Cajado', s => (s.transbordos || 0) >= 25],
   ['tra3', 'Senhor das Cheias', 'Libere 150 Transbordos do Cajado', s => (s.transbordos || 0) >= 150],
+  ['cen1', 'Faísca de Sorte', 'Solte 1 Centelha Rara', s => (s.centelhas || 0) >= 1],
+  ['cen2', 'Mão Abençoada', 'Solte 100 Centelhas Raras', s => (s.centelhas || 0) >= 100],
+  ['cen3', 'Chuva de Centelhas', 'Solte 1.000 Centelhas Raras', s => (s.centelhas || 0) >= 1000],
   ['spl1', 'Grimório Completo', 'Aprenda os 6 feitiços de batalha', s => ['fogo', 'raio', 'gelo', 'cura', 'cadeia', 'vento'].every(id => ((s.spells && s.spells[id]) || 0) > 0)],
 ];
 const achN = () => { let n = 0; for (const k in S.ach) if (S.ach[k]) n++; return n; };
@@ -4964,7 +4967,7 @@ window.__torre = { CENT, centelha, TRANS, transTick, transTap, AFV, afinLv, afin
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v127-2669bf03', NAME = 'v127', shown = false;
+  var VER = 'v128-44eeaa7c', NAME = 'v128', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

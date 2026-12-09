@@ -880,6 +880,8 @@ U('estandarte','Estandarte da Torre','Cada vitória da Série de Vitórias vale 
 U('baluarte','Baluarte Inabalável','Se o escudo cair, a Série de Vitórias só perde metade (antes zerava).', 5e13, s=>(s.serie||0)>=15, 'Tenha uma série de 15 hordas vencidas seguidas', {kind:'serie', icon:'spark', color:'#f2b45a'});
 U('empunhadura','Empunhadura Gasta','Cada toque conta em dobro para a Afinidade do Cajado.', 6e9, s=>(s.afinidade||0)>=10000, 'Chegue ao nível 10 da Afinidade do Cajado', {kind:'afin', icon:'spark', color:'#c8834a'});
 U('veio','Veio Rúnico','Cada nível da Afinidade do Cajado vale +5% de mana por toque (antes +3%, máximo +250%).', 4e13, s=>(s.afinidade||0)>=90000, 'Chegue ao nível 30 da Afinidade do Cajado', {kind:'afin', icon:'star', color:'#a46bff'});
+U('comporta','Comporta Larga','O Transbordo do Cajado dura 12 segundos em vez de 8.', 1e10, s=>(s.transbordos||0)>=5, 'Libere 5 Transbordos do Cajado', {kind:'trans', icon:'spark', color:'#ff9f5a'});
+U('enxurrada','Enxurrada Arcana','O Transbordo do Cajado libera 2 minutos de produção em vez de 1.', 6e13, s=>(s.transbordos||0)>=50, 'Libere 50 Transbordos do Cajado', {kind:'trans', icon:'star', color:'#ff7a1a'});
 U('diario','Diário do Arquimago','As Tarefas do dia rendem o triplo de mana.', 2e8, s=>(s.dailySets||0)>=5, 'Complete todas as tarefas do dia 5 vezes', {kind:'dailyx', icon:'star'});
 U('fogoancestral','Fogo Ancestral','Fênix Rúnicas e Dragões Ancestrais produzem ×2.', 5e19, s=>s.gens.fenix>=200&&s.gens.dragao>=10, 'Tenha 200 Fênix Rúnicas e 10 Dragões Ancestrais', {kind:'pair', gens:['fenix','dragao'], mult:2, icon:'flame'});
 U('ninhodraco','Ninho Dracônico','Wyrms de Cristal e Dragões Ancestrais produzem ×2.', 1e21, s=>s.gens.wyrm>=300&&s.gens.dragao>=25, 'Tenha 300 Wyrms de Cristal e 25 Dragões Ancestrais', {kind:'pair', gens:['wyrm','dragao'], mult:2, icon:'gem'});
@@ -1350,6 +1352,7 @@ function upgVisibleLocked(u) {
   if (u.kind === 'rajada') return (S.rajadas || 0) > 0;
   if (u.kind === 'serie') return (S.serie || 0) > 0;
   if (u.kind === 'afin') return (S.afinidade || 0) > 0;
+  if (u.kind === 'trans') return (S.transbordos || 0) > 0;
   if (u.kind === 'vigil') return enchLvl('vigilia') > 0;
   if (u.kind === 'combo') return (S.bestCombo || 0) >= 25;
   if (u.kind === 'wave') return enchLvl('onda') > 0;
@@ -4363,13 +4366,13 @@ function transTick() {
   if (TRANS.on) { if (H_.active) { TRANS.on = false; transAgenda(); } else if (now > TRANS.end) { TRANS.on = false; transAgenda(); toast('O transbordo se acalmou. Fica para a próxima!', 2500); } return; }
   if (!TRANS.next) { transAgenda(); return; }
   if (H_.active || (S.afinidade || 0) < 200 || now < TRANS.next) return;
-  TRANS.on = true; TRANS.n = 0; TRANS.end = now + TRANS.dur;
-  toast(`O cajado está transbordando! Toque ${TRANS.need} vezes em 8 segundos para liberar a mana.`, 4000);
+  TRANS.on = true; TRANS.n = 0; TRANS.dur = has('comporta') ? 12000 : 8000; TRANS.end = now + TRANS.dur;
+  toast(`O cajado está transbordando! Toque ${TRANS.need} vezes em ${TRANS.dur / 1000} segundos para liberar a mana.`, 4000);
 }
 function transTap(x, y) {
   if (!TRANS.on) return 0; TRANS.n++;
   if (TRANS.n < TRANS.need) { floatText(TRANS.n + '/' + TRANS.need, (x || W / 2) + 30, (y || H / 3) - 20, '#ffb070'); return 0; }
-  TRANS.on = false; transAgenda(); const v = (mps() + mpc()) * 60; if (!(v > 0) || !Number.isFinite(v)) return 0;
+  TRANS.on = false; transAgenda(); const v = (mps() + mpc()) * (has('enxurrada') ? 120 : 60); if (!(v > 0) || !Number.isFinite(v)) return 0;
   gain(v); S.transbordos = (S.transbordos || 0) + 1;
   floatText('Transbordo! +' + fmt(v), x || W / 2, (y || H / 3) - 60, '#ff9f5a');
   toast(S.transbordos === 1 ? `Transbordo liberado! +${fmt(v)} mana. De tempos em tempos o cajado transborda de novo: fique de olho na gema laranja.` : `Transbordo liberado! +${fmt(v)} mana.`, 3500);
@@ -4952,7 +4955,7 @@ window.__torre = { TRANS, transTick, transTap, AFV, afinLv, afinMult, afinNext, 
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v125-448b2249', NAME = 'v125', shown = false;
+  var VER = 'v126-7172f997', NAME = 'v126', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

@@ -378,6 +378,7 @@ body.inwar .floorbar { display: none; }
 .gseed { display: grid; justify-items: center; gap: 0; padding: 4px 2px; border-radius: 8px; border: 2px solid #05060c; background: linear-gradient(#4b5682, #2c3354); color: var(--parchment); cursor: pointer; font: inherit; }
 .gseed svg { width: 28px; height: 28px; } .gseed span { font-size: 10.5px; line-height: 1.1; } .gseed em { font-style: normal; font-size: 10px; color: #7fe3d4; font-family: var(--f-num); }
 .gseed.poor em { color: #ff9a9a; } .gseed.poor { opacity: .75; } .gseed:disabled { opacity: .4; cursor: default; } .gseed:not(:disabled):hover { transform: translateY(-1px); background: linear-gradient(#5b67a0, #353e66); }
+.fishlog .atl.on svg { animation: fswim 2.4s ease-in-out infinite; } .fishlog .atl:nth-child(2n) svg { animation-delay: -1.1s; } .fishlog .atl.done { border-color: #7fe3d4; } @keyframes fswim { 50% { transform: translateX(3px) rotate(-4deg); } }
 .giftbtn { width: 46px; height: 46px; border-radius: 50%; border: 2px solid #05060c; background: radial-gradient(circle at 50% 35%, #5a3a6a, #2c2040); cursor: pointer; padding: 6px; animation: giftb 1.4s ease-in-out infinite; box-shadow: 0 3px 0 #05060c; margin-right: 6px; }
 .giftbtn svg { width: 100%; height: 100%; } @keyframes giftb { 0%, 100% { transform: rotate(0); } 10% { transform: rotate(-12deg) scale(1.08); } 20% { transform: rotate(10deg) scale(1.08); } 30% { transform: rotate(0); } }
 .giftv { position: fixed; inset: 0; z-index: 40; background: rgba(5,6,12,.72); display: grid; place-items: center; padding: 16px; }
@@ -916,6 +917,8 @@ body { font-synthesis: none; }
         <div class="achs" id="achList"></div>
         <div class="sub hrow">Atlas das Constelações<span class="atlb" id="atlasBonus"></span><button class="help" type="button" data-help="atlas" aria-label="Como funcionam as constelações">?</button></div>
         <div class="atlas" id="atlasList"></div>
+        <div class="sub hrow">Diário de Pesca<span class="atlb" id="fishBonus"></span><button class="help" type="button" data-help="fish" aria-label="Como funciona a pescaria">?</button></div>
+        <div class="atlas fishlog" id="fishList"></div>
       </div>
 
       <div class="panel" id="panel-pet" role="tabpanel" hidden>
@@ -1230,7 +1233,7 @@ function fresh(keep) {
     runes: k.runes || 0, awakenings: k.awakenings || 0, cometsCaught: k.cometsCaught || 0, buff: null,
     shards: k.shards || 0, wave: 1, bestWave: k.bestWave || 0, kills: k.kills || 0,
     relics: k.relics || {}, arsenal: k.arsenal || {}, pacts: k.pacts || {}, spells: k.spells || {},
-    merBought: k.merBought || 0, rains: k.rains || 0, snowmen: k.snowmen || 0, daily: k.daily || null, dailySets: k.dailySets || 0, ench: k.ench || {}, ach: k.ach || {}, gift: k.gift || { last: '', streak: 0, total: 0 }, garden: k.garden || { plots: [], harv: 0, buff: 0, kinds: {} }, best: k.best || (k.trolls || k.lichs ? { troll: k.trolls || 0, lich: k.lichs || 0 } : {}), auto: k.auto || { gen: false, upg: false }, rainbows: k.rainbows || 0, consts: k.consts || {}, constTotal: k.constTotal || 0, skins: k.skins || { mage: 'classico', pet: 'natural', own: {} }, pet: k.pet || { xp: 0, meals: 5, mealT: Date.now(), name: '', lastPet: 0, fed: 0, finds: 0 }, trolls: k.trolls || 0, gosmas: k.gosmas || 0, discharges: k.discharges || 0, sinfonias: k.sinfonias || 0, cargas: k.cargas || 0, compassos: k.compassos || 0, rajadas: k.rajadas || 0, serie: k.serie || 0, afinidade: k.afinidade || 0, transbordos: k.transbordos || 0, centelhas: k.centelhas || 0, focoMax: k.focoMax || 0, erupcoes: k.erupcoes || 0, lichs: k.lichs || 0, bestCombo: k.bestCombo || 0, waves: k.waves || 0, path: k.path || null, lastSave: Date.now(), started: k.started || Date.now()
+    merBought: k.merBought || 0, rains: k.rains || 0, snowmen: k.snowmen || 0, daily: k.daily || null, dailySets: k.dailySets || 0, ench: k.ench || {}, ach: k.ach || {}, gift: k.gift || { last: '', streak: 0, total: 0 }, fish: k.fish || {}, garden: k.garden || { plots: [], harv: 0, buff: 0, kinds: {} }, best: k.best || (k.trolls || k.lichs ? { troll: k.trolls || 0, lich: k.lichs || 0 } : {}), auto: k.auto || { gen: false, upg: false }, rainbows: k.rainbows || 0, consts: k.consts || {}, constTotal: k.constTotal || 0, skins: k.skins || { mage: 'classico', pet: 'natural', own: {} }, pet: k.pet || { xp: 0, meals: 5, mealT: Date.now(), name: '', lastPet: 0, fed: 0, finds: 0 }, trolls: k.trolls || 0, gosmas: k.gosmas || 0, discharges: k.discharges || 0, sinfonias: k.sinfonias || 0, cargas: k.cargas || 0, compassos: k.compassos || 0, rajadas: k.rajadas || 0, serie: k.serie || 0, afinidade: k.afinidade || 0, transbordos: k.transbordos || 0, centelhas: k.centelhas || 0, focoMax: k.focoMax || 0, erupcoes: k.erupcoes || 0, lichs: k.lichs || 0, bestCombo: k.bestCombo || 0, waves: k.waves || 0, path: k.path || null, lastSave: Date.now(), started: k.started || Date.now()
   };
 }
 let S = fresh();
@@ -1506,6 +1509,9 @@ const ACHS = [
   ['gar1', 'Mão Verde', 'Colha sua primeira planta do jardim', s => ((s.garden && s.garden.harv) || 0) >= 1],
   ['gar2', 'Jardineiro Arcano', 'Colha 100 plantas', s => ((s.garden && s.garden.harv) || 0) >= 100],
   ['gar3', 'Flor da Meia-Noite', 'Colha um Lírio-lunar', s => ((s.garden && s.garden.kinds && s.garden.kinds.lirio) || 0) >= 1],
+  ['fis1', 'Primeira Fisgada', 'Pesque um peixe no lago', s => Object.values(s.fish || {}).reduce((a, b) => a + b, 0) >= 1],
+  ['fis2', 'Pescador de Estrelas', 'Pesque um Peixe-estrela', s => ((s.fish || {}).estrela || 0) >= 1],
+  ['fis3', 'Mestre do Lago', 'Pesque 150 peixes', s => Object.values(s.fish || {}).reduce((a, b) => a + b, 0) >= 150],
   ['spl1', 'Grimório Completo', 'Aprenda os 6 feitiços de batalha', s => ['fogo', 'raio', 'gelo', 'cura', 'cadeia', 'vento'].every(id => ((s.spells && s.spells[id]) || 0) > 0)],
 ];
 const achN = () => { let n = 0; for (const k in S.ach) if (S.ach[k]) n++; return n; };
@@ -1550,7 +1556,7 @@ function pathMult() {
   if (S.path === 'trevas') { let m = enchLvl('d_trono') ? 3 : 1; if (owns('tre2') && CYC.phase === 'night') m *= 3; return m; }
   return 1;
 }
-const manaMult = () => pathMult() * treeMult() * moonMult() * floorMult() * runeMult() * achMult() * blessMul('prod') * buffMult() * serieMult() * focoMult() * globalMult() * (1 + relicVal('mana')) * (1 + armVal('altar')) * petProdMult() * constMult() * weatherMult() * gardenMult();
+const manaMult = () => pathMult() * treeMult() * moonMult() * floorMult() * runeMult() * achMult() * blessMul('prod') * buffMult() * serieMult() * focoMult() * globalMult() * (1 + relicVal('mana')) * (1 + armVal('altar')) * petProdMult() * constMult() * weatherMult() * gardenMult() * fishMult();
 function genRate(g) { return g.rate * genMult(g.id) * manaMult(); }
 function mps() { let t = 0; for (const g of GENS) t += (S.gens[g.id] || 0) * genRate(g); return t; }
 function mpc() {
@@ -3569,7 +3575,7 @@ function buildPond() {
   for (let i = 0; i < 7; i++) { const a = Math.random() * 6.28, r = Math.random() * POND.r * 0.7; POND.pads.push({ x: POND.x + Math.cos(a) * r, z: POND.z + Math.sin(a) * r, s: 0.6 + Math.random() * 0.6, ry: Math.random() * 6, ph: Math.random() * 6 }); }
   outline(pads); scene.add(pads, fl); POND.padM = pads; POND.flM = fl;
   // peixe: corpo laranja + cauda, pula num arco
-  const fg = new THREE.Group(), fo = std('#ff8a3a'); { const b = mesh(new THREE.SphereGeometry(0.32, 10, 8), fo); b.scale.set(0.6, 0.7, 1.4); fg.add(b); } { const tl = mesh(new THREE.ConeGeometry(0.25, 0.4, 4), fo, 0, 0, -0.55); tl.rotation.x = -Math.PI / 2; tl.scale.set(1, 0.3, 1); fg.add(tl); }
+  const fg = new THREE.Group(), fo = std('#ff8a3a'); POND.fishM = fo; { const b = mesh(new THREE.SphereGeometry(0.32, 10, 8), fo); b.scale.set(0.6, 0.7, 1.4); fg.add(b); } { const tl = mesh(new THREE.ConeGeometry(0.25, 0.4, 4), fo, 0, 0, -0.55); tl.rotation.x = -Math.PI / 2; tl.scale.set(1, 0.3, 1); fg.add(tl); }
   fg.add(mesh(new THREE.SphereGeometry(0.05, 6, 5), std('#05060c'), 0.15, 0.08, 0.3), mesh(new THREE.SphereGeometry(0.05, 6, 5), std('#05060c'), -0.15, 0.08, 0.3));
   POND.fish = outline(fg); POND.fish.visible = false; scene.add(POND.fish);
   POND.ring = new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 24), new THREE.MeshBasicMaterial({ color: '#e8f6ff', transparent: true, opacity: 0, depthWrite: false })); POND.ring.rotation.x = -Math.PI / 2; POND.ring.visible = false; scene.add(POND.ring);
@@ -3583,8 +3589,8 @@ function updatePond(dt, t, n, war) {
   // peixe pula
   POND.next -= dt;
   if (POND.next <= 0 && POND.jump <= 0 && !war && SNOW.k.value > 0.4) POND.next = 5;
-  if (POND.next <= 0 && POND.jump <= 0 && !war) { POND.jump = 1; const a = Math.random() * 6.28, r = Math.random() * POND.r * 0.5; POND.jx = POND.x + Math.cos(a) * r; POND.jz = POND.z + Math.sin(a) * r; POND.ja = Math.random() * 6.28; POND.next = 5 + Math.random() * 9; POND.rt = 0; POND.rx = POND.jx - Math.cos(POND.ja) * 1.2; POND.rz = POND.jz - Math.sin(POND.ja) * 1.2; }
-  if (POND.jump > 0) { POND.jump = Math.max(0, POND.jump - dt / 0.9); const k = 1 - POND.jump, F = POND.fish; F.visible = POND.jump > 0;
+  if (POND.next <= 0 && POND.jump <= 0 && !war) { POND.jump = 1; const a = Math.random() * 6.28, r = Math.random() * POND.r * 0.5; POND.jx = POND.x + Math.cos(a) * r; POND.jz = POND.z + Math.sin(a) * r; POND.ja = Math.random() * 6.28; POND.next = 5 + Math.random() * 9; fishPick(); POND.rt = 0; POND.rx = POND.jx - Math.cos(POND.ja) * 1.2; POND.rz = POND.jz - Math.sin(POND.ja) * 1.2; }
+  if (POND.jump > 0) { POND.jump = Math.max(0, POND.jump - dt / 1.25); const k = 1 - POND.jump, F = POND.fish; F.visible = POND.jump > 0;
     F.position.set(POND.jx + Math.cos(POND.ja) * (k - 0.5) * 2.4, 0.1 + Math.sin(k * Math.PI) * 1.6, POND.jz + Math.sin(POND.ja) * (k - 0.5) * 2.4); F.rotation.set(-(k - 0.5) * 2.4, Math.PI / 2 - POND.ja, 0);
     if (POND.jump === 0) { POND.rt = 0; POND.rx = F.position.x; POND.rz = F.position.z; } }
   { const R = POND.ring; if (POND.rt != null && POND.rt < 1.1) { POND.rt += dt; const k = Math.min(1, POND.rt / 1.1); R.visible = true; R.position.set(POND.rx, 0.3, POND.rz); R.scale.setScalar(0.3 + k * 2); R.material.opacity = 0.8 * (1 - k); } else R.visible = false; }
@@ -5161,6 +5167,7 @@ function handleClick(x, y) {
       for (const h of hits) { let o = h.object; while (o && !o.userData.foe) o = o.parent; if (o && o.userData.foe && o.userData.foe.hp > 0) { hitFoe = o.userData.foe; break; } } }
     if (hitFoe) { const dmg = hitFoe.small && has('dissolver') ? hitFoe.hp + 1 : clickDmg() * (hitFoe.f.armor && has('martelo') ? 3 : 1); SND.play('golpe'); damage(hitFoe, dmg); floatText(fmt(dmg), x, y - 10, '#ffffff'); return; }
   }
+  if (!H_.active && fishHit(x, y)) return;
   if (!H_.active && petHit(x, y)) return;
   if (!H_.active && snowHit(x, y)) return;
   if (!H_.active && gardenHit(x, y)) return;
@@ -5436,7 +5443,7 @@ let armed = false;
 $('awakeBtn').addEventListener('click', () => {
   const g = runesFor(S.lifeMana); if (g <= 0) return;
   if (!armed) { armed = true; $('awakeBtn').textContent = `Confirmar: ganhar ${fmt(g)} runa${g>1?'s':''} e recomeçar`; $('awakeCancel').hidden = false; return; }
-  const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: S.shards, bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: S.arsenal, pacts: S.pacts, spells: S.spells, merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets, ench: S.ench, runeSpent: S.runeSpent || 0, ach: S.ach, gift: S.gift, garden: S.garden, best: S.best, auto: S.auto, rainbows: S.rainbows || 0, snowmen: S.snowmen || 0, consts: S.consts, constTotal: S.constTotal || 0, pet: S.pet, skins: S.skins, trolls: S.trolls || 0, gosmas: S.gosmas || 0, discharges: S.discharges || 0, sinfonias: S.sinfonias || 0, cargas: S.cargas || 0, compassos: S.compassos || 0, rajadas: S.rajadas || 0, serie: S.serie || 0, afinidade: S.afinidade || 0, transbordos: S.transbordos || 0, centelhas: S.centelhas || 0, focoMax: S.focoMax || 0, erupcoes: S.erupcoes || 0, lichs: S.lichs || 0, bestCombo: S.bestCombo || 0, waves: S.waves || 0, path: S.path || null };
+  const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: S.shards, bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: S.arsenal, pacts: S.pacts, spells: S.spells, merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets, ench: S.ench, runeSpent: S.runeSpent || 0, ach: S.ach, gift: S.gift, fish: S.fish, garden: S.garden, best: S.best, auto: S.auto, rainbows: S.rainbows || 0, snowmen: S.snowmen || 0, consts: S.consts, constTotal: S.constTotal || 0, pet: S.pet, skins: S.skins, trolls: S.trolls || 0, gosmas: S.gosmas || 0, discharges: S.discharges || 0, sinfonias: S.sinfonias || 0, cargas: S.cargas || 0, compassos: S.compassos || 0, rajadas: S.rajadas || 0, serie: S.serie || 0, afinidade: S.afinidade || 0, transbordos: S.transbordos || 0, centelhas: S.centelhas || 0, focoMax: S.focoMax || 0, erupcoes: S.erupcoes || 0, lichs: S.lichs || 0, bestCombo: S.bestCombo || 0, waves: S.waves || 0, path: S.path || null };
   if (H_.active) endHorde(false);
   S = fresh(keep); if (enchSeed()) gain(enchSeed()); { const ml = enchLvl('memoria'); if (ml) { S.gens.faisca += 5 * ml; S.gens.vela += 3 * ml; } } /* Memória dos Familiares */ disarm(); toDay(); save(); knownUnlocks.clear(); layoutFamiliars(); renderShop(true);
   toast(`A torre despertou. Você tem ${fmt(S.runes)} Runas Ancestrais (+${fmt(S.runes*runePct())}% produção).`, 5000);
@@ -5484,6 +5491,7 @@ const HELP = {
   path: 'No Círculo 6 (ou depois do primeiro Despertar) você escolhe um caminho aqui nas Melhorias. A Aurora é a magia da luz: produção constante, dia mais forte, escudo que se cura e bênçãos maiores. O Eclipse é a magia sombria: toques fortes, noite mais forte, inimigos que rendem mana e combo dobrado. Cada caminho libera melhorias e um ramo da Árvore Rúnica só dele. O caminho continua depois do Despertar. Trocar custa runas; as melhorias do outro caminho ficam guardadas, mas sem efeito.',
   bestiary: () => 'Cada criatura derrotada vai para o Bestiário. Ao derrotar muitas do mesmo tipo ela ganha estrelas (até 4), e cada estrela dá +1% de dano da torre e +1% de Fragmentos. Chefes precisam de bem menos abates. Criaturas que você ainda não enfrentou aparecem só como sombra.',
   garden: () => 'Plante sementes mágicas nos canteiros ao lado do lago. Cada semente custa um pouco da sua mana e cresce em tempo real, mesmo com o jogo fechado. Quando a planta brilhar, colha aqui ou tocando nela no jardim. Erva-luz é rápida; Cogumelo-runa traz Fragmentos; Flor-estrela dá ×1,5 na produção por 20 minutos; Lírio-lunar demora a noite toda, mas rende muito e alimenta a raposa. Novos canteiros e sementes abrem com os Círculos e o Despertar.',
+  fish: () => 'Os peixes do lago pulam de vez em quando. Toque no peixe enquanto ele estiver no ar para pescá-lo! Cada espécie dá uma recompensa diferente, e as mais raras aparecem pouco. Ao pescar 10 de uma espécie, ela dá +1% de produção para sempre. Com o lago congelado, os peixes ficam quietos.',
   atlas: () => 'De tempos em tempos (fora das hordas) algumas estrelas aparecem no céu. Toque nelas na ordem, começando pela que pisca mais forte, para desenhar a constelação antes que ela suma. Cada desenho rende 1 minuto de produção (mais 10% por constelação descoberta) e cada constelação nova dá +2% de produção para sempre, mesmo depois do Despertar.',
   exp: () => 'Mande a raposa explorar: ela some do terraço e volta depois do tempo marcado, mesmo com o jogo fechado, trazendo mana, experiência e, nos lugares mais longe, Fragmentos e Runas Ancestrais. Os bônus de nível continuam valendo enquanto ela está fora, mas ela não acha bolhas nem luta nas hordas. Lugares novos abrem nos níveis 10, 25 e 50.',
   pet: () => 'Sua companheira, a Raposa Rúnica, mora no terraço com você. Ela ganha experiência com cada toque na torre, sozinha com o tempo, com carinho (toque nela) e comendo: cada refeição custa 90 segundos da sua produção e enche a barra mais rápido. Você tem até 5 refeições; volta 1 a cada 30 minutos. Cada nível dá +1% de produção e +2% de mana por toque, e cada evolução libera um poder novo. Ela continua com você depois do Despertar.',
@@ -5668,7 +5676,7 @@ function renderAtlas() {
     const pts = C.p.map(([u, v]) => `${4 + u * 52},${4 + v * 36}`).join(' ');
     d.innerHTML = `<svg viewBox="0 0 60 44"><polyline points="${pts}${C.close ? ' ' + (4 + C.p[0][0] * 52) + ',' + (4 + C.p[0][1] * 36) : ''}" fill="none" stroke="${n ? '#fff1a8' : '#4a5278'}" stroke-width="2"/>${C.p.map(([u, v]) => `<circle cx="${4 + u * 52}" cy="${4 + v * 36}" r="2.6" fill="${n ? '#ffffff' : '#5a6390'}"/>`).join('')}</svg><b></b><small></small>`;
     d.querySelector('b').textContent = n ? C.name : '???'; d.querySelector('small').textContent = n ? `${n}× desenhada` : 'Ainda não vista'; L.appendChild(d); });
-  $('atlasBonus').textContent = `+${2 * constFound()}% de produção`;
+  $('atlasBonus').textContent = `+${2 * constFound()}% de produção`; renderFishLog();
 }
 /* ================= BESTIÁRIO (v152) ================= */
 // abates por tipo de criatura; estrelas a 25/250/2.500/25.000 (chefes 3/15/60/250): +1% de dano e de Fragmentos cada
@@ -5852,6 +5860,36 @@ function updateGarden(dt, t, war) {
     B.o.scale.set(s, s * (ready ? 1 + 0.06 * Math.sin(t * 3 + i) : 1), s); B.o.rotation.y = ready ? Math.sin(t * 1.3 + i) * 0.25 : i * 1.3; B.o.visible = g > 0.03; B.seed.visible = g < 0.5;
     if (ready) { if (!B.sp) { B.sp = new THREE.Sprite(GARV.sparkM); G.add(B.sp); } B.sp.visible = true; B.sp.position.set(GARV.local[i][0], 1.9 + 0.15 * Math.sin(t * 2.5 + i), GARV.local[i][1]); B.sp.scale.setScalar(0.9 + 0.3 * Math.sin(t * 4 + i)); }
     else if (B.sp) B.sp.visible = false; }
+}
+/* ================= PESCARIA (v156) ================= */
+// o peixe que pula no lago agora tem espécie; tocar nele no ar pesca
+const FISH = [
+  { id: 'lume', name: 'Peixinho-lume', col: '#ff8a3a', p: 0.6, min: 1, sc: 1 },
+  { id: 'azul', name: 'Truta-azul', col: '#4aa8ff', p: 0.22, min: 3, sc: 1.1 },
+  { id: 'runa', name: 'Carpa-runa', col: '#b06aff', p: 0.12, min: 6, sc: 1.25, xp: 40 },
+  { id: 'ouro', name: 'Peixe-dourado', col: '#ffd23a', p: 0.05, min: 15, sc: 1.3, sh: 10, em: 0.35 },
+  { id: 'estrela', name: 'Peixe-estrela', col: '#7fffe8', p: 0.01, min: 45, sc: 1.5, xp: 300, em: 0.6 },
+];
+const fishMult = () => 1 + 0.01 * FISH.filter(f => (S.fish[f.id] || 0) >= 10).length;
+function fishPick() { let r = Math.random(), f = FISH[0]; for (const F of FISH) { if (r < F.p) { f = F; break; } r -= F.p; } POND.sp = f; POND.caught = false;
+  if (POND.fishM) { POND.fishM.color.set(f.col); POND.fishM.emissive.set(f.em ? f.col : '#000000'); POND.fishM.emissiveIntensity = f.em || 0; } if (POND.fish) POND.fish.scale.setScalar(f.sc * 1.7); }
+function fishHit(x, y) {
+  if (!THREEOK || !POND.fish || !POND.fish.visible || POND.jump <= 0 || POND.caught) return false;
+  const s = toScreen(POND.fish.position); if (Math.hypot(s.x - x, s.y - y) > 48) return false;
+  const f = POND.sp || FISH[0], P = mps() + mpc(), v = Math.max(20, P * 60 * f.min); POND.caught = true; POND.jump = Math.min(POND.jump, 0.02);
+  gain(v); S.fish[f.id] = (S.fish[f.id] || 0) + 1; const n = S.fish[f.id]; const parts = [`+${fmt(v)} de mana`];
+  if (f.xp) { petXp(f.xp); parts.push(`+${f.xp} xp para a raposa`); } if (f.sh) { const sh = Math.ceil((hordesOpen() ? shardPer(hordeLvl()) : 2) * f.sh); S.shards += sh; parts.push(`+${fmt(sh)} Fragmentos`); }
+  floatText(`${f.name}!`, x, y - 30, f.col); flyGems(x, y, 'mana', f.min >= 15 ? 12 : 6); burst3(POND.fish.position.clone(), f.min >= 15 ? 30 : 14, f.col); SND.play(f.min >= 15 ? 'reliquia' : 'cometa');
+  if (typeof PET !== 'undefined' && PET.hop <= 0) PET.hop = 0.45;
+  toast(n === 1 ? `Nova espécie no Diário de Pesca: ${f.name}! ${parts.join(', ')}.` : n === 10 ? `${f.name}: 10 pescados! +1% de produção para sempre.` : `Pescou ${f.name}: ${parts.join(', ')}.`, n === 1 || n === 10 ? 4500 : 2500);
+  POND.rt = 0; POND.rx = POND.fish.position.x; POND.rz = POND.fish.position.z; return true;
+}
+function fishSvg(col, on) { return `<svg viewBox="0 0 60 44"><path d="M8 22c8-12 26-14 36-4l10-8v24l-10-8C34 36 16 34 8 22Z" fill="${on ? col : '#2a3050'}" stroke="${on ? '#05060c' : '#4a5278'}" stroke-width="2.5" stroke-linejoin="round"/>${on ? '<circle cx="17" cy="20" r="2.6" fill="#05060c"/><path d="M26 14q4 8 0 16" fill="none" stroke="#05060c" stroke-width="1.6" opacity=".5"/>' : ''}</svg>`; }
+function renderFishLog() {
+  const L = $('fishList'); if (!L) return; L.innerHTML = '';
+  FISH.forEach(f => { const n = S.fish[f.id] || 0, d = document.createElement('div'); d.className = 'atl' + (n ? ' on' : '') + (n >= 10 ? ' done' : '');
+    d.innerHTML = `${fishSvg(f.col, n)}<b></b><small></small>`; d.querySelector('b').textContent = n ? f.name : '???'; d.querySelector('small').textContent = n ? `${n} pescado${n > 1 ? 's' : ''}${n >= 10 ? ' · +1%' : ` · ${n}/10`}` : 'Ainda não pescado'; L.appendChild(d); });
+  $('fishBonus').textContent = `+${Math.round((fishMult() - 1) * 100)}% de produção`;
 }
 /* ================= PRESENTE DO DIA (v151) ================= */
 // um presente por dia; abrir em dias seguidos sobe a sequência (7 presentes que se repetem, mais fortes a cada semana completa)
@@ -6211,7 +6249,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 window.__t3 = { camera: () => camera, mage: () => mage, toScreen: v => toScreen(v), houseTex, MODELS, FOE_MODELS, outline, merModel, buildMage, renderer: () => renderer, houseG: () => houseG, famG: () => famG, scene: () => scene, HOMES };
-window.__torre = { GARV, SEEDS, gardenPlant, gardenHarvest, gardenHit, gardenSlots, renderGarden, petSeg, CYC, SKYD, flyGems, awayShow, awayCollect, AWAY, SNOW, snowHit, isWinter, bestMult, bestStars, bestAdd, renderBestiary, BESTV, GIFTS, giftOpen, giftTake, giftReady, dayStr, POND, DYING, victoryFx, AUTO, autoTick, WX, weatherMult, CST, CONSTS, constSpawn, constTap, constFound, constMult, EXPS, expStart, expClaim, expDone, expReward, GUST, MIDLE, SWAY, SKINS, wearSkin, skinCheck, applyMageSkin, renderWardrobe, PET, PET_ST, petLv, petStage, petXp, petFeed, petPoke, petHit, petMealCost, petProdMult, petClickMult, renderPet, petG: () => petG, buyAll, HEAT, heatTap, heatDec, eruptS, focoCap, focoPer, FOCO, focoMin, focoMult, focoTick, centP, centX, CENT, centelha, TRANS, transTick, transTap, AFV, afinLv, afinMult, afinNext, serieMult, rajadaProx, rajada, RITMO, ritmoDist, channel, CARGA, cargaFrac, cargaRelease, sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v => { wall = v; }, vigiliaFx, SHOTS: () => SHOTS, RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
+window.__torre = { FISH, fishHit, fishPick, fishMult, renderFishLog, GARV, SEEDS, gardenPlant, gardenHarvest, gardenHit, gardenSlots, renderGarden, petSeg, CYC, SKYD, flyGems, awayShow, awayCollect, AWAY, SNOW, snowHit, isWinter, bestMult, bestStars, bestAdd, renderBestiary, BESTV, GIFTS, giftOpen, giftTake, giftReady, dayStr, POND, DYING, victoryFx, AUTO, autoTick, WX, weatherMult, CST, CONSTS, constSpawn, constTap, constFound, constMult, EXPS, expStart, expClaim, expDone, expReward, GUST, MIDLE, SWAY, SKINS, wearSkin, skinCheck, applyMageSkin, renderWardrobe, PET, PET_ST, petLv, petStage, petXp, petFeed, petPoke, petHit, petMealCost, petProdMult, petClickMult, renderPet, petG: () => petG, buyAll, HEAT, heatTap, heatDec, eruptS, focoCap, focoPer, FOCO, focoMin, focoMult, focoTick, centP, centX, CENT, centelha, TRANS, transTick, transTap, AFV, afinLv, afinMult, afinNext, serieMult, rajadaProx, rajada, RITMO, ritmoDist, channel, CARGA, cargaFrac, cargaRelease, sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v => { wall = v; }, vigiliaFx, SHOTS: () => SHOTS, RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
 })();
 </script>
 
@@ -6219,7 +6257,7 @@ window.__torre = { GARV, SEEDS, gardenPlant, gardenHarvest, gardenHit, gardenSlo
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v155-b906e5b1', NAME = 'v155', shown = false;
+  var VER = 'v156-1f09c97a', NAME = 'v156', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

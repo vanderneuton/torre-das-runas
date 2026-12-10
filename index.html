@@ -3954,6 +3954,8 @@ function buildHouse(id) {
 
 // O arquimago: é você. Fica no terraço, logo abaixo do cristal, e canaliza a mana por ele.
 let mage = null, beam = null, mageAim = 0;
+// v193: molas da animação do mago (pulo ao tocar, chapéu atrasado, braço que passa do ponto e volta, piscar)
+const MANI = { sq: 0, sv: 0, hx: 0, hvx: 0, hz: 0, hvz: 0, av: 0, lp: 0, ly: 0, bl: 2.5, bt: 0 };
 function buildMage() {
   const g = new THREE.Group(), st = new THREE.Group(), body = new THREE.Group();
   const RT = _tex(robeCanvas(), 1, 1), robeM = std('#3b3f9e', { map: RT }), robe2 = std('#2c2f86', { map: RT }), capeM = std('#262a78', { side: THREE.DoubleSide, map: RT }); [robeM, robe2, capeM].forEach(m => m.color.multiplyScalar(ROBE_K));
@@ -3977,22 +3979,25 @@ function buildMage() {
   // rosto: nariz, olhos, sobrancelhas, bigode e barba comprida
   st.add(mesh(new THREE.SphereGeometry(0.33, 12, 10), skin, 0, 2.15, 0));
   st.add(mesh(new THREE.SphereGeometry(0.085, 8, 6), std('#e8a888'), 0, 2.1, 0.33));
+  // v193: olhos num grupo próprio (piscam) e chapéu num grupo próprio (balança com mola)
+  const eyeG = new THREE.Group(); eyeG.position.set(0, 2.22, 0.29); const hatR = new THREE.Group();
   for (const sx of [-1, 1]) {
-    st.add(mesh(new THREE.SphereGeometry(0.055, 6, 5), dark, sx * 0.12, 2.22, 0.29));
+    eyeG.add(mesh(new THREE.SphereGeometry(0.055, 6, 5), dark, sx * 0.12, 0, 0));
     { const b = mesh(new THREE.BoxGeometry(0.15, 0.045, 0.05), white, sx * 0.13, 2.31, 0.29); b.rotation.z = -sx * 0.25; st.add(b); }
     { const m = mesh(new THREE.SphereGeometry(0.1, 8, 6), white, sx * 0.1, 2.0, 0.31); m.scale.set(1.3, 0.55, 0.7); m.rotation.z = sx * 0.35; st.add(m); }
   }
   { const o = mesh(new THREE.ConeGeometry(0.27, 0.85, 9), white, 0, 1.68, 0.25); o.rotation.x = Math.PI + 0.3; st.add(o); }
   // chapéu: aba larga, faixa dourada e ponta dobrada para trás
-  st.add(mesh(new THREE.CylinderGeometry(0.72, 0.74, 0.06, 18), robe2, 0, 2.38, 0));
-  { const o = mesh(new THREE.TorusGeometry(0.41, 0.05, 6, 16), gold, 0, 2.46, 0); o.rotation.x = Math.PI / 2; st.add(o); }
-  st.add(mesh(new THREE.CylinderGeometry(0.2, 0.43, 0.85, 12), robe2, 0, 2.82, -0.03));
-  { const o = mesh(new THREE.ConeGeometry(0.2, 0.75, 10), robe2, 0, 3.45, -0.22); o.rotation.x = -0.6; st.add(o); }
-  st.add(mesh(new THREE.OctahedronGeometry(0.1, 0), gold, 0, 2.8, 0.37), mesh(new THREE.OctahedronGeometry(0.06, 0), gold, 0.22, 3.0, 0.24));
+  hatR.add(mesh(new THREE.CylinderGeometry(0.72, 0.74, 0.06, 18), robe2, 0, 0, 0));
+  { const o = mesh(new THREE.TorusGeometry(0.41, 0.05, 6, 16), gold, 0, 0.08, 0); o.rotation.x = Math.PI / 2; hatR.add(o); }
+  hatR.add(mesh(new THREE.CylinderGeometry(0.2, 0.43, 0.85, 12), robe2, 0, 0.44, -0.03));
+  { const o = mesh(new THREE.ConeGeometry(0.2, 0.75, 10), robe2, 0, 1.07, -0.22); o.rotation.x = -0.6; hatR.add(o); }
+  hatR.add(mesh(new THREE.OctahedronGeometry(0.1, 0), gold, 0, 0.42, 0.37), mesh(new THREE.OctahedronGeometry(0.06, 0), gold, 0.22, 0.62, 0.24));
   // braço esquerdo com a mão aberta
   { const o = mesh(new THREE.CylinderGeometry(0.11, 0.15, 0.75, 8), robeM, -0.55, 1.45, 0.08); o.rotation.z = -0.5; st.add(o); }
   st.add(mesh(new THREE.SphereGeometry(0.1, 8, 6), skin, -0.74, 1.12, 0.12));
   const mm = mergeByMat(st, true); while (mm.children.length) body.add(mm.children[0]); g.add(body);
+  const hat = mergeByMat(hatR, true); hat.position.set(0, 2.38, 0); body.add(hat, eyeG);
   // braço direito e cajado (giram juntos para erguer o cajado)
   const arm = new THREE.Group(); arm.position.set(0.45, 1.7, 0.05);
   { const o = mesh(new THREE.CylinderGeometry(0.11, 0.15, 0.72, 8), robeM, 0.12, -0.25, 0); o.rotation.z = 0.35; arm.add(o); }
@@ -4001,7 +4006,7 @@ function buildMage() {
   { const c = mesh(new THREE.TorusGeometry(0.22, 0.045, 6, 14, Math.PI * 1.4), gold, 0.3, 1.9, 0.12); c.rotation.z = -Math.PI * 0.2 - Math.PI / 2; arm.add(c); } // meia-lua que segura a gema
   const gem = mesh(new THREE.OctahedronGeometry(0.15, 0), std('#9ff3e6', { emissive: '#2fa898', emissiveIntensity: 0.8 }), 0.3, 1.9, 0.12); gem.scale.y = 1.4; arm.add(gem);
   const halo = mesh(new THREE.TorusGeometry(0.3, 0.02, 4, 20), std('#bff7ef', { emissive: '#3fc8b8', emissiveIntensity: 0.9 }), 0.3, 1.9, 0.12); arm.add(halo);
-  g.add(arm); g.userData.mats = { robeM, robe2, capeM, gold }; g.userData.arm = arm; g.userData.gem = gem; g.userData.halo = halo; g.userData.body = body; g.scale.setScalar(1.0);
+  g.add(arm); g.userData.mats = { robeM, robe2, capeM, gold }; g.userData.arm = arm; g.userData.gem = gem; g.userData.halo = halo; g.userData.body = body; g.userData.hat = hat; g.userData.eyes = eyeG; g.scale.setScalar(1.0);
   return g;
 }
 // v85: aura lilás do Fôlego Arcano — brilho na gema do cajado e anel de runas girando aos pés do mago enquanto o Fôlego dura
@@ -4282,10 +4287,20 @@ function updateMage(dt, t) {
   // olha para o inimigo que está atacando; fora da horda, para a câmera
   const want = aim ? Math.atan2(foePos(aim).x, foePos(aim).z) : camYaw + (MIDLE.yaw || 0);
   let d = want - mage.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); mage.rotation.y += d * Math.min(1, dt * 4);
-  const raise = war ? 1 : pulse; mageAim += (raise - mageAim) * Math.min(1, dt * 8);
+  const raise = war ? 1 : pulse, A = MANI, h = Math.min(dt, 0.05);
+  A.av += ((raise - mageAim) * 160 - A.av * 13) * h; mageAim += A.av * h; // mola: o cajado sobe rápido, passa um pouco e volta
+  if (pulse > A.lp + 0.25) { A.sv -= 2.2; A.hvx += 7; } A.lp = pulse; // toque: o mago se agacha e o chapéu pula
   mage.userData.arm.rotation.x = -0.15 - mageAim * 0.35; mage.userData.arm.rotation.z = Math.sin(t * 1.2) * 0.04 - mageAim * 0.25;
   MIDLE.yaw = mageIdle(dt, t, war); mage.userData.body.rotation.z = Math.sin(t * 0.8) * 0.025;
   mage.userData.body.scale.x = mage.userData.body.scale.z = 1 + Math.sin(t * 1.6) * 0.02;
+  { const u = mage.userData, A = MANI, h = Math.min(dt, 0.05);
+    A.sv += (-A.sq * 220 - A.sv * 14) * h; A.sq += A.sv * h; const q = Math.max(-0.25, Math.min(0.25, A.sq));
+    u.body.scale.y *= 1 + q; u.body.scale.x *= 1 - q * 0.5; u.body.scale.z *= 1 - q * 0.5;
+    if (u.hat) { const yv = (mage.rotation.y - A.ly) / Math.max(h, 1e-3); A.ly = mage.rotation.y; const wind = (SWAY.g.value || 0) * 0.12 + Math.sin(t * 1.3) * 0.02;
+      A.hvz += (-A.hz * 70 - A.hvz * 6 + Math.max(-3, Math.min(3, yv)) * 4 + wind * 70) * h; A.hz += A.hvz * h;
+      A.hvx += (-A.hx * 70 - A.hvx * 6 + mageAim * 6) * h; A.hx += A.hvx * h;
+      u.hat.rotation.set(Math.max(-0.35, Math.min(0.35, A.hx * 0.6)), 0, Math.max(-0.3, Math.min(0.3, A.hz * 0.5))); }
+    if (u.eyes) { A.bl -= dt; if (A.bl <= 0) { A.bt = 0.14; A.bl = Math.random() < 0.2 ? 0.25 : 2 + Math.random() * 3.5; } A.bt = Math.max(0, A.bt - dt); u.eyes.scale.y = A.bt > 0 ? 0.15 : 1; } }
   mage.userData.halo.rotation.x = t * 2.2; mage.userData.halo.rotation.y = t * 1.3; mage.userData.halo.scale.setScalar(1 + mageAim * 0.5);
   folegoAura(dt, t); cargaAura(dt, t, war); ritmoRing(dt); serieCrown(t, war); afinBands(dt); transDrops(t); centFx(dt); focoRunes(t, war); studyBook(dt, t, war); forgeFx(dt, t, war); contrScroll(dt, t, war); ecoTick(dt, t, war); updatePet(dt, t, war);
   // raio de mana do cajado até o cristal (ao clicar e durante a horda)
@@ -7322,7 +7337,7 @@ window.__torre = { WL, ALQ, ALQV, alqOn, alqCost, alqBrew, alqDrink, alqTick, re
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v192-6a7efd9a', NAME = 'v192', shown = false;
+  var VER = 'v193-74017874', NAME = 'v193', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

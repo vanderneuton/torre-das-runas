@@ -981,6 +981,12 @@ U('meditacao','Meditação Profunda','A Concentração Arcana continua subindo a
 U('clareza','Clareza Absoluta','Cada minuto de Concentração Arcana vale +2% de produção (antes +1%).', 6e13, s=>(s.focoMax||0)>=30, 'Chegue à Concentração Arcana máxima', {kind:'foco', icon:'star', color:'#e0d4ff'});
 U('brasa','Brasa Eterna','O Fervor do cajado esfria na metade da velocidade: fica mais fácil manter o calor.', 1e10, s=>(s.erupcoes||0)>=10, 'Provoque 10 Erupções do Cajado', {kind:'fervor', icon:'spark', color:'#ff7a4a'});
 U('vulcao','Alma de Magma','Cada Erupção do Cajado vale 40 s de produção (antes 20 s).', 6e13, s=>(s.erupcoes||0)>=100, 'Provoque 100 Erupções do Cajado', {kind:'fervor', icon:'star', color:'#ff3a1a'});
+U('petisco','Petiscos Rúnicos','Cada refeição da raposa dá o dobro de experiência.', 5e5, s=>((s.pet&&s.pet.fed)||0)>=10, 'Alimente a raposa 10 vezes', {kind:'pet', icon:'flame', color:'#f08a3a'});
+U('ninho','Ninho Quentinho','A raposa guarda até 7 refeições (antes 5).', 5e8, s=>((s.pet&&s.pet.fed)||0)>=40, 'Alimente a raposa 40 vezes', {kind:'pet', icon:'star', color:'#ffd36a'});
+U('mochila','Mochila de Viagem','As expedições da raposa ficam 25% mais curtas.', 2e8, s=>((s.pet&&s.pet.trips)||0)>=5, 'Termine 5 expedições', {kind:'exp', icon:'golem', color:'#c8834a'});
+U('mapa','Mapa do Tesouro','As expedições trazem o dobro de mana.', 5e11, s=>((s.pet&&s.pet.trips)||0)>=25, 'Termine 25 expedições', {kind:'exp', icon:'star', color:'#f2c45a'});
+U('luneta','Luneta Arcana','As constelações aparecem com o dobro da frequência.', 1e8, s=>(s.constTotal||0)>=10, 'Desenhe 10 constelações', {kind:'cst', icon:'star', color:'#fff1a8'});
+U('sextante','Sextante Estelar','As constelações ficam 40 segundos no céu (antes 25) e rendem o triplo.', 1e12, s=>(s.constTotal||0)>=50, 'Desenhe 50 constelações', {kind:'cst', icon:'spark', color:'#cfe0ff'});
 U('diario','Diário do Arquimago','As Tarefas do dia rendem o triplo de mana.', 2e8, s=>(s.dailySets||0)>=5, 'Complete todas as tarefas do dia 5 vezes', {kind:'dailyx', icon:'star'});
 U('fogoancestral','Fogo Ancestral','Fênix Rúnicas e Dragões Ancestrais produzem ×2.', 5e19, s=>s.gens.fenix>=200&&s.gens.dragao>=10, 'Tenha 200 Fênix Rúnicas e 10 Dragões Ancestrais', {kind:'pair', gens:['fenix','dragao'], mult:2, icon:'flame'});
 U('ninhodraco','Ninho Dracônico','Wyrms de Cristal e Dragões Ancestrais produzem ×2.', 1e21, s=>s.gens.wyrm>=300&&s.gens.dragao>=25, 'Tenha 300 Wyrms de Cristal e 25 Dragões Ancestrais', {kind:'pair', gens:['wyrm','dragao'], mult:2, icon:'gem'});
@@ -1270,6 +1276,7 @@ const WX = { st: 'sol', left: 150, k: 0, rb: 0, cl: 0, rain: null, bow: null };
 const WX_DUR = { sol: [150, 260], nublado: [50, 80], chuva: [60, 100], arcoiris: [60, 60] }, WX_NEXT = { sol: 'nublado', nublado: 'chuva', chuva: 'arcoiris', arcoiris: 'sol' };
 const WX_NAME = { sol: '', nublado: 'Nublado', chuva: 'Chuva', arcoiris: 'Arco-íris' };
 const weatherMult = () => WX.st === 'chuva' ? 1.1 : WX.st === 'arcoiris' ? 1.25 : 1;
+const petMax = () => 5 + (has('ninho') ? 2 : 0), expSpeed = () => has('mochila') ? 0.75 : 1, cstGap = () => has('luneta') ? 0.5 : 1;
 const petAway = () => !!(S.pet && S.pet.exp);
 const petAwayMult = () => petStage() >= 4 ? 1.25 : 1;
 // v141: Guarda-roupa — mantos do arquimago e pelagens da raposa (só visual); liberados por metas e ficam para sempre
@@ -1582,6 +1589,9 @@ function upgVisibleLocked(u) {
   if (u.kind === 'cent') return (S.centelhas || 0) > 0;
   if (u.kind === 'foco') return (S.focoMax || 0) > 0;
   if (u.kind === 'fervor') return (S.erupcoes || 0) > 0;
+  if (u.kind === 'pet') return ((S.pet && S.pet.fed) || 0) > 0;
+  if (u.kind === 'exp') return ((S.pet && S.pet.trips) || 0) > 0;
+  if (u.kind === 'cst') return (S.constTotal || 0) > 0;
   if (u.kind === 'vigil') return enchLvl('vigilia') > 0;
   if (u.kind === 'combo') return (S.bestCombo || 0) >= 25;
   if (u.kind === 'wave') return enchLvl('onda') > 0;
@@ -5371,7 +5381,7 @@ function constSpawn() {
   pts.forEach(([x, y], i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cstar'; b.style.left = x + 'px'; b.style.top = y + 'px'; b.setAttribute('aria-label', `Estrela ${i + 1} de ${pts.length}`);
     b.addEventListener('pointerdown', e => { e.stopPropagation(); constTap(i); }); b.addEventListener('click', e => { e.stopPropagation(); if (e.detail === 0) constTap(i); }); box.appendChild(b); stars.push(b); });
   const lab = document.createElement('div'); lab.className = 'cstlab'; lab.textContent = S.consts[C.id] ? C.name : 'Constelação desconhecida'; box.appendChild(lab);
-  view.appendChild(box); CST.cur = { C, box, svg, pts, stars, i: 0, t: 0, dur: 25 }; stars[0].classList.add('next');
+  view.appendChild(box); CST.cur = { C, box, svg, pts, stars, i: 0, t: 0, dur: has('sextante') ? 40 : 25 }; stars[0].classList.add('next');
   if (!(S.constTotal > 0)) toast('Estrelas apareceram no céu! Toque nelas na ordem para desenhar a constelação.', 5500);
 }
 function constLine(a, b, cls) { const NS = 'http://www.w3.org/2000/svg', K = CST.cur, l = document.createElementNS(NS, 'line'); l.setAttribute('x1', K.pts[a][0]); l.setAttribute('y1', K.pts[a][1]); l.setAttribute('x2', K.pts[b][0]); l.setAttribute('y2', K.pts[b][1]); l.setAttribute('class', cls || ''); K.svg.appendChild(l); }
@@ -5382,16 +5392,16 @@ function constTap(i) {
   K.i++; if (K.i < K.pts.length) { K.stars[K.i].classList.add('next'); return; }
   if (K.C.close) constLine(K.pts.length - 1, 0);
   const first = !S.consts[K.C.id]; S.consts[K.C.id] = (S.consts[K.C.id] || 0) + 1; S.constTotal = (S.constTotal || 0) + 1;
-  const v = (mps() + mpc()) * 60 * (1 + 0.1 * constFound()); gain(v); SND.play('reliquia'); K.box.classList.add('done'); K.box.querySelector('.cstlab').textContent = K.C.name;
+  const v = (mps() + mpc()) * 60 * (1 + 0.1 * constFound()) * (has('sextante') ? 3 : 1); gain(v); SND.play('reliquia'); K.box.classList.add('done'); K.box.querySelector('.cstlab').textContent = K.C.name;
   const r = K.box.getBoundingClientRect(), vr = $('view').getBoundingClientRect(); floatText('+' + fmt(v), r.left - vr.left + r.width / 2, r.top - vr.top + r.height / 2, '#fff1a8');
   toast(first ? `Nova constelação: ${K.C.name}! +2% de produção para sempre (${constFound()}/${CONSTS.length}).` : `${K.C.name} desenhada! +${fmt(v)} de mana.`, 5000);
   if (THREEOK) burst3(crystal.position, 30, '#fff1a8');
-  const box = K.box; CST.cur = null; CST.next = Date.now() + (180 + Math.random() * 180) * 1000; setTimeout(() => box.remove(), 2200); renderAtlas();
+  const box = K.box; CST.cur = null; CST.next = Date.now() + (180 + Math.random() * 180) * 1000 * cstGap(); setTimeout(() => box.remove(), 2200); renderAtlas();
 }
 function constTick(dt) {
   const K = CST.cur;
   if (!K) { if (!H_.active && Date.now() > CST.next) constSpawn(); return; }
-  K.t += dt; if (H_.active || K.t > K.dur) { K.box.classList.add('gone'); const b = K.box; setTimeout(() => b.remove(), 900); CST.cur = null; CST.next = Date.now() + (150 + Math.random() * 150) * 1000; }
+  K.t += dt; if (H_.active || K.t > K.dur) { K.box.classList.add('gone'); const b = K.box; setTimeout(() => b.remove(), 900); CST.cur = null; CST.next = Date.now() + (150 + Math.random() * 150) * 1000 * cstGap(); }
   else if (K.t > K.dur - 5) K.box.classList.add('fading');
 }
 function renderAtlas() {
@@ -5409,12 +5419,12 @@ function expReward(E) {
   if (E.id === 'ruinas') { o.mana = m * 1800 * k; o.xp = 500 + 20 * l; o.shards = sh * 15; }
   if (E.id === 'picos')  { o.mana = m * 7200 * k; o.xp = 2000 + 40 * l; o.shards = sh * 40; }
   if (E.id === 'lago')   { o.mana = m * 14400 * k; o.xp = 5000 + 60 * l; o.shards = sh * 60; o.runes = 1 + Math.floor(l / 25); }
-  o.mana = Math.max(o.mana, 100); return o;
+  if (has('mapa')) o.mana *= 2; o.mana = Math.max(o.mana, 100); return o;
 }
 function expStart(id) {
   const E = EXPS.find(e => e.id === id); if (!E || petAway() || petStage() < 1 || petLv() < E.lv) return;
-  PET.orb = false; S.pet.exp = { id, end: Date.now() + E.min * 60000, rew: expReward(E) }; PET.leave = 1.2; SND.play('invocacao');
-  toast(`${S.pet.name || 'Sua raposa'} partiu para ${E.name}! Volta em ${fmtTime(E.min * 60)}.`, 5000); _petSig = ''; renderPet();
+  PET.orb = false; S.pet.exp = { id, end: Date.now() + E.min * 60000 * expSpeed(), dur: E.min * 60000 * expSpeed(), rew: expReward(E) }; PET.leave = 1.2; SND.play('invocacao');
+  toast(`${S.pet.name || 'Sua raposa'} partiu para ${E.name}! Volta em ${fmtTime(E.min * 60 * expSpeed())}.`, 5000); _petSig = ''; renderPet();
 }
 const expDone = () => petAway() && Date.now() >= S.pet.exp.end;
 function expClaim() {
@@ -5436,7 +5446,7 @@ function renderExps() {
   }
   L.querySelectorAll('.exp').forEach(d => { const E = EXPS.find(e => e.id === d.dataset.id), b = d.querySelector('button'), mt = d.querySelector('.meter'), mine = X && X.id === E.id;
     d.classList.toggle('on', !!mine); mt.hidden = !mine;
-    if (mine) { const left = Math.max(0, X.end - now); mt.firstChild.style.width = (100 - left / (E.min * 600)) + '%'; b.disabled = left > 0; b.textContent = left > 0 ? `Volta em ${fmtTime(left / 1000)}` : 'Receber'; }
+    if (mine) { const left = Math.max(0, X.end - now); mt.firstChild.style.width = (100 - left / ((X.dur || E.min * 60000) / 100)) + '%'; b.disabled = left > 0; b.textContent = left > 0 ? `Volta em ${fmtTime(left / 1000)}` : 'Receber'; }
     else { const lock = l < E.lv || petStage() < 1; b.disabled = lock || !!X; b.textContent = lock ? `Nível ${E.lv}` : X ? 'Ocupada' : 'Enviar'; } });
 }
 /* ================= GUARDA-ROUPA (v141) ================= */
@@ -5612,15 +5622,15 @@ function petXp(n) {
 }
 function petMeals() {
   const P = S.pet, now = Date.now();
-  if (P.meals >= PET.MEALS) { P.mealT = now; return P.meals; }
-  const k = Math.floor((now - (P.mealT || now)) / PET.MEAL_MS); if (k > 0) { P.meals = Math.min(PET.MEALS, P.meals + k); P.mealT += k * PET.MEAL_MS; }
+  if (P.meals >= petMax()) { P.mealT = now; return P.meals; }
+  const k = Math.floor((now - (P.mealT || now)) / PET.MEAL_MS); if (k > 0) { P.meals = Math.min(petMax(), P.meals + k); P.mealT += k * PET.MEAL_MS; }
   return P.meals;
 }
 const petMealCost = () => Math.max(50, (mps() + mpc()) * 90);
-const petMealXp = () => 40 + 6 * petLv();
+const petMealXp = () => (40 + 6 * petLv()) * (has('petisco') ? 2 : 1);
 function petFeed() {
   if (petMeals() <= 0) return; const c = petMealCost(); if (S.mana < c) return;
-  S.mana -= c; S.pet.meals--; if (S.pet.meals === PET.MEALS - 1) S.pet.mealT = Date.now(); S.pet.fed = (S.pet.fed || 0) + 1;
+  S.mana -= c; S.pet.meals--; if (S.pet.meals === petMax() - 1) S.pet.mealT = Date.now(); S.pet.fed = (S.pet.fed || 0) + 1;
   petXp(petMealXp()); PET.hop = 0.45; SND.play('melhoria');
   if (THREEOK && petG) { manaShot(petG.position.clone().setY(petG.position.y + 0.8), { color: '#ffd36a', size: 1.3, dur: 0.45, arc: 2, hit: () => burst3(petG.position.clone().setY(petG.position.y + 0.8), 18, '#ffd36a') }); }
   _petSig = '';
@@ -5674,8 +5684,8 @@ function renderPet() {
   $('petLv').textContent = l; $('petXp').textContent = l >= PET.MAXLV ? 'nível máximo' : `${fmt(xp - x0)} / ${fmt(x1 - x0)} xp`;
   $('petMeter').style.width = (l >= PET.MAXLV ? 100 : Math.min(100, (xp - x0) / (x1 - x0) * 100)) + '%';
   const c = petMealCost(), fb = $('petFeed'); fb.disabled = meals <= 0 || S.mana < c; $('petFeedC').textContent = `${fmt(c)} mana · +${petMealXp()} xp`;
-  const mp = $('petMeals'); if (mp.dataset.n !== String(meals)) { mp.dataset.n = meals; mp.innerHTML = ''; for (let i = 0; i < PET.MEALS; i++) { const s = document.createElement('i'); if (i < meals) s.className = 'on'; mp.appendChild(s); } }
-  $('petMealNext').textContent = meals >= PET.MEALS ? 'Refeições cheias' : `Próxima refeição em ${fmtTime(Math.max(1, (PET.MEAL_MS - (Date.now() - P.mealT)) / 1000))}`;
+  const mp = $('petMeals'); if (mp.dataset.n !== String(meals)) { mp.dataset.n = meals; mp.innerHTML = ''; for (let i = 0; i < petMax(); i++) { const s = document.createElement('i'); if (i < meals) s.className = 'on'; mp.appendChild(s); } }
+  $('petMealNext').textContent = meals >= petMax() ? 'Refeições cheias' : `Próxima refeição em ${fmtTime(Math.max(1, (PET.MEAL_MS - (Date.now() - P.mealT)) / 1000))}`;
   const cd = Math.max(0, PET.PET_CD - (Date.now() - (P.lastPet || 0))); $('petPetBtn').disabled = (cd > 0 && !PET.orb) || (petAway() && !expDone()); $('petPetBtn').textContent = petAway() ? (expDone() ? 'Receber a expedição' : 'Em expedição') : PET.orb ? 'Pegar a bolha de mana' : st === 0 ? 'Aquecer o ovo' : cd > 0 ? `Carinho (${Math.ceil(cd / 1000)} s)` : 'Fazer carinho';
 }
 
@@ -5729,7 +5739,7 @@ window.__torre = { DYING, victoryFx, AUTO, autoTick, WX, weatherMult, CST, CONST
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v148-3d395e57', NAME = 'v148', shown = false;
+  var VER = 'v149-3ef94758', NAME = 'v149', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

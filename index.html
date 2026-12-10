@@ -2101,6 +2101,51 @@ function grassCanvas() {
   return (_grassCv = c);
 }
 // material de chão com a grama: cor final ≈ cor pedida (a textura é multiplicada por cor/média)
+// v143: texturas pintadas à mão (canvas) para a mata e o calçamento em volta da torre
+// pinheiro: 2 camadas de galhos por cone, borda serrilhada escura, pontas claras e risquinhos de agulhas; branco = cor do material
+function pineCanvas() {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 256, 256);
+  const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+  for (const [y0, y1] of [[0, 128], [128, 256]]) {
+    const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, 'rgba(0,0,0,0.22)'); gr.addColorStop(0.75, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, y0, 256, y1 - y0);
+    // agulhas
+    g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 2;
+    for (let i = 0; i < 70; i++) { const x = rnd() * 256, y = y0 + 25 + rnd() * (y1 - y0 - 45); g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rnd() - 0.5) * 8, y + 9); g.stroke(); }
+    g.strokeStyle = 'rgba(0,0,0,0.18)';
+    for (let i = 0; i < 50; i++) { const x = rnd() * 256, y = y0 + 15 + rnd() * (y1 - y0 - 35); g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rnd() - 0.5) * 8, y + 8); g.stroke(); }
+    // borda serrilhada da camada (embaixo): faixa clara das pontas + traço escuro
+    const n = 16, w = 256 / n; g.beginPath(); g.moveTo(0, y1 - 26);
+    for (let i = 0; i < n; i++) { g.lineTo(i * w + w / 2, y1 - 6); g.lineTo((i + 1) * w, y1 - 26); }
+    g.lineTo(256, y1); g.lineTo(0, y1); g.closePath(); g.fillStyle = 'rgba(255,255,255,0.0)'; g.fill();
+    g.beginPath(); g.moveTo(0, y1 - 34); for (let i = 0; i < n; i++) { g.lineTo(i * w + w / 2, y1 - 14); g.lineTo((i + 1) * w, y1 - 34); }
+    g.strokeStyle = 'rgba(255,255,255,0.65)'; g.lineWidth = 5; g.stroke();
+    g.beginPath(); g.moveTo(0, y1 - 26); for (let i = 0; i < n; i++) { g.lineTo(i * w + w / 2, y1 - 6); g.lineTo((i + 1) * w, y1 - 26); }
+    g.strokeStyle = 'rgba(10,20,15,0.75)'; g.lineWidth = 4; g.stroke();
+  }
+  return c;
+}
+function barkCanvas() {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, 64, 128);
+  let s = 3; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 14; i++) { const x = rnd() * 64; g.strokeStyle = `rgba(0,0,0,${0.25 + rnd() * 0.3})`; g.lineWidth = 2 + rnd() * 3; g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + 6, 40, x - 6, 80, x + 2, 128); g.stroke(); }
+  for (let i = 0; i < 10; i++) { g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(rnd() * 60, rnd() * 124, 3, 8); }
+  return c;
+}
+// calçamento: pedras irregulares com rejunte escuro (quadrado que se repete)
+function cobbleCanvas() {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#2a2d3c'; g.fillRect(0, 0, 256, 256);
+  let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; const N = 6, w = 256 / N;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const cx = (i + 0.5 + (j % 2) * 0.5) * w, cy = (j + 0.5) * w, k = 0.85 + rnd() * 0.3;
+    for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) {
+      g.beginPath(); for (let a = 0; a < 8; a++) { const an = a / 8 * Math.PI * 2, r = w * (0.4 + 0.06 * Math.sin(a * 2.3 + i + j)); const px = cx + ox + Math.cos(an) * r, py = cy + oy + Math.sin(an) * r * 0.92; a ? g.lineTo(px, py) : g.moveTo(px, py); }
+      g.closePath(); const v = Math.round(200 * k); g.fillStyle = `rgb(${v},${v},${Math.round(v * 1.06)})`; g.fill(); g.strokeStyle = '#0a0b12'; g.lineWidth = 3; g.stroke();
+      g.fillStyle = 'rgba(255,255,255,0.18)'; g.beginPath(); g.ellipse(cx + ox - w * 0.1, cy + oy - w * 0.12, w * 0.18, w * 0.09, -0.4, 0, Math.PI * 2); g.fill();
+    }
+  }
+  return c;
+}
 function grassMat(hex, span) {
   const t = _tex(grassCanvas(), span / 12, span / 12); t.anisotropy = 2; const col = new THREE.Color(hex);
   col.setRGB(Math.min(1, col.r * 255 / GRASS_AVG[0] / 0.86), Math.min(1, col.g * 255 / GRASS_AVG[1] / 0.86), Math.min(1, col.b * 255 / GRASS_AVG[2] / 0.86));
@@ -2144,7 +2189,7 @@ function initScene() {
   scene.add(sunLight); scene.add(sunLight.target);
   // chão
   const ground = new THREE.Mesh(new THREE.CircleGeometry(WORLD_R, 72), grassMat('#24332c', WORLD_R * 2)); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
-  const path = new THREE.Mesh(new THREE.RingGeometry(R0 + 0.3, R0 + 1.8, 40), std('#3b3f52')); path.rotation.x = -Math.PI / 2; path.position.y = 0.14; layerFix(path.material, 3); path.receiveShadow = true; scene.add(path);
+  const path = new THREE.Mesh(new THREE.RingGeometry(R0 + 0.3, R0 + 1.8, 40), std('#6f7288', { map: _tex(cobbleCanvas(), 3.2, 3.2) })); path.rotation.x = -Math.PI / 2; path.position.y = 0.14; layerFix(path.material, 3); path.receiveShadow = true; scene.add(path);
   // árvores e pedras
   buildForest();
   buildEntrance();
@@ -3180,7 +3225,8 @@ function updateFlies(t, n, war) {
 /* ---------- Floresta e escudo ---------- */
 function buildForest() {
   const trunkG = new THREE.CylinderGeometry(0.18, 0.26, 1.4, 6), coneG = new THREE.ConeGeometry(1.35, 3.4, 7);
-  const trunkM = std('#3a2a22'), leafA = treeSway(std('#1d4636')), leafB = treeSway(std('#245a40')), leafC = treeSway(std('#163a2e'));
+  const pineT = _tex(pineCanvas(), 1, 1), barkT = _tex(barkCanvas(), 2, 1); pineT.wrapT = THREE.ClampToEdgeWrapping;
+  const trunkM = std('#5a4234', { map: barkT }), leafA = treeSway(std('#2a6a50', { map: pineT })), leafB = treeSway(std('#33805a', { map: pineT })), leafC = treeSway(std('#215443', { map: pineT }));
   const pts = [];
   const step = 2.3; // grade com variação: anel totalmente fechado
   for (let x = -FOREST_OUT; x <= FOREST_OUT; x += step) for (let z = -FOREST_OUT; z <= FOREST_OUT; z += step) {
@@ -5451,7 +5497,7 @@ window.__torre = { GUST, MIDLE, SWAY, SKINS, wearSkin, skinCheck, applyMageSkin,
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v142-2e31ce1a', NAME = 'v142', shown = false;
+  var VER = 'v143-036e7fd5', NAME = 'v143', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

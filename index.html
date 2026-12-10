@@ -761,6 +761,16 @@ body { font-synthesis: none; }
 .arm .act button.buy { min-width: 104px; justify-content: center; font-variant-numeric: tabular-nums; }
 #relList .item { grid-template-columns: 44px minmax(0,1fr) 64px; } #relList .item .rt { width: 64px; } #relList .item .rt .cost { display: none; }
 @media (max-width: 860px) { .item { grid-template-columns: 40px minmax(0,1fr) 132px; gap: 10px; } .item .rt, .item .rt .cost { width: 132px; } #relList .item { grid-template-columns: 40px minmax(0,1fr) 64px; } #relList .item .rt { width: 64px; } .item .rt .cost { font-size: 16px; } .item .rt .cost .cur { width: 22px; height: 22px; } .chip.mana { width: 164px; } .chip.mana .v { font-size: 20px; } .chip.mana .v.fit { font-size: 15px; line-height: 20px; } .chip.shard, .chip.rune { min-width: 92px; } }
+/* v172: textura no grimório e nos cartões: grão de papel (ruído SVG), manchas suaves, brilho em cima, cantos dourados */
+:root { --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 -.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+  --stain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .62 0 0 0 0 1 0 0 0 .9 -.42'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)' opacity='.35'/%3E%3C/svg%3E");
+  --corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M3 37V14Q3 3 14 3h23' fill='none' stroke='%23f2c45a' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M8 37V17q0-9 9-9h20' fill='none' stroke='%23f2c45a' stroke-width='1' opacity='.6'/%3E%3Ccircle cx='9' cy='9' r='2.6' fill='%23f2c45a'/%3E%3Cpath d='M16 14l3-3 3 3-3 3z' fill='%23f2c45a' opacity='.8'/%3E%3C/svg%3E"); }
+.book { background-image: var(--grain), var(--stain), linear-gradient(180deg, rgba(150,170,255,.07), transparent 120px); background-blend-mode: normal; }
+.book::before, .book::after { content: ''; position: absolute; width: 30px; height: 30px; bottom: 6px; background: var(--corner) center / contain no-repeat; pointer-events: none; opacity: .75; z-index: 1; }
+.book::before { left: 6px; transform: scaleY(-1); } .book::after { right: 6px; transform: scale(-1, -1); }
+.item, .arm, .daily, .ach { background-image: var(--grain), linear-gradient(180deg, rgba(255,255,255,.06), transparent 45%, rgba(0,0,0,.12)); }
+.item .ico { background-image: radial-gradient(circle at 50% 38%, rgba(255,255,255,.12), transparent 62%), var(--grain); box-shadow: inset 0 0 0 2px rgba(242,196,90,.22), inset 0 -3px 6px rgba(0,0,0,.35); }
+@media (max-width: 860px) { .book::before, .book::after { display: none; } }
 </style>
 
 <div class="wrap">
@@ -6767,7 +6777,7 @@ window.__torre = { CHEST, chestHit, chestSpot, XMAS, xmasHit, xmasTick, STORM, s
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v171-f0addff3', NAME = 'v171', shown = false;
+  var VER = 'v172-85acaf21', NAME = 'v172', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

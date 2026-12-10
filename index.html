@@ -1183,6 +1183,8 @@ U('lanterna','Lanterna de Vagalumes','Cada vagalume rende 16 s de produção e o
 U('potevidro','Pote de Vidro Rúnico','O pote enche com 7 vagalumes em vez de 10.', 3e12, s=>(s.jars||0)>=5, 'Encha 5 potes de vagalumes', {kind:'fly', icon:'owl', color:'#d8ff7a'});
 U('vara','Vara de Salgueiro Lunar','Os peixes pulam com mais frequência e cada pesca rende o dobro.', 2e10, s=>Object.values(s.fish||{}).reduce((a,b)=>a+b,0)>=50, 'Pesque 50 peixes', {kind:'fish', icon:'owl', color:'#4aa8ff'});
 U('moedaprata','Moeda de Prata Lunar','O Poço dos Desejos enche em 6 minutos (antes 10).', 1e8, s=>((s.well&&s.well.n)||0)>=10, 'Jogue 10 moedas no poço', {kind:'well', icon:'gem', color:'#cfe0ff'});
+U('bigorna','Bigorna Rúnica','Uma bigorna de runas ajuda a moldar o cajado: as forjas custam metade da mana.', 5e9, s=>(s.forja||0)>=2, 'Forje o cajado em Prata Lunar', {kind:'forja', icon:'spark', color:'#f2c445'});
+U('tempera','Têmpera Estelar','Cada forja do cajado também dá +5% de produção.', 5e13, s=>(s.forja||0)>=5, 'Forje o cajado em Obsidiana Estelar', {kind:'forja', icon:'star', color:'#e6d2ff'});
 U('escriba','Pena do Escriba','Uma pena encantada copia os tomos para você: estudos da Biblioteca 25% mais rápidos.', 5e9, s=>((s.res&&s.res.done)||0)>=5, 'Conclua 5 estudos na Biblioteca', {kind:'lib', icon:'spark', color:'#9ff3e6'});
 U('arquivista','Grande Arquivista','Cada estudo já concluído na Biblioteca dá +1% de produção.', 4e13, s=>((s.res&&s.res.done)||0)>=30, 'Conclua 30 estudos na Biblioteca', {kind:'lib', icon:'star', color:'#b59cff'});
 U('fonte','Fonte dos Desejos','Desejos realizados ficam 2,5× mais comuns e os prêmios do poço rendem 50% a mais.', 3e11, s=>((s.well&&s.well.n)||0)>=40, 'Jogue 40 moedas no poço', {kind:'well', icon:'star', color:'#ffd36a'});
@@ -1690,7 +1692,7 @@ const FORGE = [
   { name: 'Madeira Velha', c: '#6b4a32', e: '#000000' }, { name: 'Carvalho Rúnico', c: '#9a5f2a', e: '#3a1a00' }, { name: 'Prata Lunar', c: '#d4dde8', e: '#334455' },
   { name: 'Ouro Solar', c: '#f2c445', e: '#5a3a00' }, { name: 'Cristal Vivo', c: '#8fe8ff', e: '#1f6a80' }, { name: 'Obsidiana Estelar', c: '#3b2c55', e: '#2a1050' }, { name: 'Luz Astral', c: '#e6d2ff', e: '#7a4ad0' },
 ], FORGE_MAX = FORGE.length - 1, FORGEV = { sig: '', fx: 0 };
-const forgeLv = () => Math.min(FORGE_MAX, (S && S.forja) || 0), forgeMult = () => 1 + 0.3 * forgeLv(), forgeCost = l => 5e4 * Math.pow(100, l);
+const forgeLv = () => Math.min(FORGE_MAX, (S && S.forja) || 0), forgeMult = () => 1 + 0.3 * forgeLv(), forgeCost = l => 5e4 * Math.pow(100, l) * (has('bigorna') ? 0.5 : 1);
 function forgeLook() { if (!THREEOK || !mage) return; const sh = mage.userData.arm && mage.userData.arm.userData.shaft; if (!sh) return; const f = FORGE[forgeLv()]; sh.material.color.set(f.c); sh.material.emissive && sh.material.emissive.set(f.e); }
 function forgeUp() {
   const l = forgeLv(); if (l >= FORGE_MAX) return false; const c = forgeCost(l); if (S.mana < c) return false;
@@ -1700,7 +1702,7 @@ function forgeUp() {
   checkAchs(); renderForge(); return true;
 }
 function renderForge() {
-  if (curTab !== 'upg') return; const l = forgeLv(), mx = l >= FORGE_MAX, c = mx ? 0 : forgeCost(l), ok = !mx && S.mana >= c, sig = l + '|' + ok;
+  if (curTab !== 'upg') return; const l = forgeLv(), mx = l >= FORGE_MAX, c = mx ? 0 : forgeCost(l), ok = !mx && S.mana >= c, sig = l + '|' + ok + '|' + c;
   if (sig === FORGEV.sig) return; FORGEV.sig = sig; const f = FORGE[l], nx = FORGE[l + 1];
   $('forgeBox').innerHTML = `<div class="rescard forge${mx ? ' max' : ''}"><h4><i class="fdot" style="background:${f.c}"></i>${f.name}<small>forja ${l}/${FORGE_MAX}</small></h4>${mx ? '<button class="btn" disabled>Completo</button>' : `<button class="btn" id="forgeBtn" ${ok ? '' : 'disabled'}>Forjar · ${fmt(c)}</button>`}<div class="rd">Toques <b>×${forgeMult().toLocaleString('pt-BR', { maximumFractionDigits: 1 })}</b>${mx ? '' : ` · próximo: <i class="fdot" style="background:${nx.c}"></i>${nx.name}, ×${(1 + 0.3 * (l + 1)).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}`}</div></div>`;
   const b = $('forgeBtn'); if (b) b.addEventListener('click', forgeUp);
@@ -1742,7 +1744,7 @@ function renderLib() {
   if (S.res.cur) { const k = Math.min(1, 1 - (S.res.end - now) / S.res.t), bar = $('libList').querySelector(`[data-rp="${S.res.cur}"]`), bt = $('libList').querySelector(`[data-rt="${S.res.cur}"]`);
     if (bar) bar.style.width = (k * 100).toFixed(1) + '%'; if (bt) bt.textContent = 'Faltam ' + fmtTime((S.res.end - now) / 1000); }
 }
-const manaMult = () => pathMult() * treeMult() * moonMult() * floorMult() * runeMult() * achMult() * blessMul('prod') * buffMult() * serieMult() * focoMult() * globalMult() * (1 + relicVal('mana')) * (1 + armVal('altar')) * petProdMult() * constMult() * weatherMult() * resMult() * gardenMult() * fishMult() * wellMult() * xmasMult();
+const manaMult = () => pathMult() * treeMult() * moonMult() * floorMult() * runeMult() * achMult() * blessMul('prod') * buffMult() * serieMult() * focoMult() * globalMult() * (1 + relicVal('mana')) * (1 + armVal('altar')) * petProdMult() * constMult() * weatherMult() * resMult() * (has('tempera') ? 1 + 0.05 * forgeLv() : 1) * gardenMult() * fishMult() * wellMult() * xmasMult();
 function genRate(g) { return g.rate * genMult(g.id) * manaMult(); }
 function mps() { let t = 0; for (const g of GENS) t += (S.gens[g.id] || 0) * genRate(g); return t; }
 function mpc() {
@@ -1925,6 +1927,7 @@ function upgVisibleLocked(u) {
   if (u.kind === 'xmas') return (S.xmasTotal || 0) > 0;
   if (u.kind === 'chest') return ((S.chests && S.chests.n) || 0) > 0;
   if (u.kind === 'well') return ((S.well && S.well.n) || 0) > 0;
+  if (u.kind === 'forja') return (S.forja || 0) > 0;
   if (u.kind === 'lib') return ((S.res && S.res.done) || 0) > 0;
   if (u.kind === 'cst') return (S.constTotal || 0) > 0;
   if (u.kind === 'vigil') return enchLvl('vigilia') > 0;
@@ -6965,7 +6968,7 @@ window.__torre = { FORGE, FORGEV, forgeUp, forgeLv, forgeMult, forgeCost, forgeL
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v180-677412dc', NAME = 'v180', shown = false;
+  var VER = 'v181-a1adb098', NAME = 'v181', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

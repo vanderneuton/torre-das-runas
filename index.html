@@ -1182,7 +1182,7 @@ function fresh(keep) {
     runes: k.runes || 0, awakenings: k.awakenings || 0, cometsCaught: k.cometsCaught || 0, buff: null,
     shards: k.shards || 0, wave: 1, bestWave: k.bestWave || 0, kills: k.kills || 0,
     relics: k.relics || {}, arsenal: k.arsenal || {}, pacts: k.pacts || {}, spells: k.spells || {},
-    merBought: k.merBought || 0, rains: k.rains || 0, daily: k.daily || null, dailySets: k.dailySets || 0, ench: k.ench || {}, ach: k.ach || {}, gift: k.gift || { last: '', streak: 0, total: 0 }, best: k.best || (k.trolls || k.lichs ? { troll: k.trolls || 0, lich: k.lichs || 0 } : {}), auto: k.auto || { gen: false, upg: false }, rainbows: k.rainbows || 0, consts: k.consts || {}, constTotal: k.constTotal || 0, skins: k.skins || { mage: 'classico', pet: 'natural', own: {} }, pet: k.pet || { xp: 0, meals: 5, mealT: Date.now(), name: '', lastPet: 0, fed: 0, finds: 0 }, trolls: k.trolls || 0, gosmas: k.gosmas || 0, discharges: k.discharges || 0, sinfonias: k.sinfonias || 0, cargas: k.cargas || 0, compassos: k.compassos || 0, rajadas: k.rajadas || 0, serie: k.serie || 0, afinidade: k.afinidade || 0, transbordos: k.transbordos || 0, centelhas: k.centelhas || 0, focoMax: k.focoMax || 0, erupcoes: k.erupcoes || 0, lichs: k.lichs || 0, bestCombo: k.bestCombo || 0, waves: k.waves || 0, path: k.path || null, lastSave: Date.now(), started: k.started || Date.now()
+    merBought: k.merBought || 0, rains: k.rains || 0, snowmen: k.snowmen || 0, daily: k.daily || null, dailySets: k.dailySets || 0, ench: k.ench || {}, ach: k.ach || {}, gift: k.gift || { last: '', streak: 0, total: 0 }, best: k.best || (k.trolls || k.lichs ? { troll: k.trolls || 0, lich: k.lichs || 0 } : {}), auto: k.auto || { gen: false, upg: false }, rainbows: k.rainbows || 0, consts: k.consts || {}, constTotal: k.constTotal || 0, skins: k.skins || { mage: 'classico', pet: 'natural', own: {} }, pet: k.pet || { xp: 0, meals: 5, mealT: Date.now(), name: '', lastPet: 0, fed: 0, finds: 0 }, trolls: k.trolls || 0, gosmas: k.gosmas || 0, discharges: k.discharges || 0, sinfonias: k.sinfonias || 0, cargas: k.cargas || 0, compassos: k.compassos || 0, rajadas: k.rajadas || 0, serie: k.serie || 0, afinidade: k.afinidade || 0, transbordos: k.transbordos || 0, centelhas: k.centelhas || 0, focoMax: k.focoMax || 0, erupcoes: k.erupcoes || 0, lichs: k.lichs || 0, bestCombo: k.bestCombo || 0, waves: k.waves || 0, path: k.path || null, lastSave: Date.now(), started: k.started || Date.now()
   };
 }
 let S = fresh();
@@ -1326,9 +1326,12 @@ const constFound = s => Object.keys((s || S).consts || {}).length;
 const constMult = () => 1 + 0.02 * constFound();
 // v146: Clima: sol → nublado → chuva → arco-íris → sol (de dia). Chuva: familiares +10%; arco-íris: +25%
 const WX = { st: 'sol', left: 150, k: 0, rb: 0, cl: 0, rain: null, bow: null };
-const WX_DUR = { sol: [150, 260], nublado: [50, 80], chuva: [60, 100], arcoiris: [60, 60] }, WX_NEXT = { sol: 'nublado', nublado: 'chuva', chuva: 'arcoiris', arcoiris: 'sol' };
-const WX_NAME = { sol: '', nublado: 'Nublado', chuva: 'Chuva', arcoiris: 'Arco-íris' };
-const weatherMult = () => WX.st === 'chuva' ? 1.1 : WX.st === 'arcoiris' ? 1.25 : 1;
+const WX_DUR = { sol: [150, 260], nublado: [50, 80], chuva: [60, 100], arcoiris: [60, 60], neve: [110, 160] }, WX_NEXT = { sol: 'nublado', nublado: 'chuva', chuva: 'arcoiris', arcoiris: 'sol', neve: 'sol' };
+const WX_NAME = { sol: '', nublado: 'Nublado', chuva: 'Chuva', arcoiris: 'Arco-íris', neve: 'Neve' };
+// v153: no inverno do jogo (dezembro e janeiro) as nuvens trazem neve em vez de chuva
+const isWinter = () => { const m = new Date().getMonth(); return m === 11 || m === 0; };
+const SNOW = { k: { value: 0 }, fall: 0, pts: null, man: null, mk: 0, gift: false, hop: 0, built: false };
+const weatherMult = () => (WX.st === 'chuva' ? 1.1 : WX.st === 'arcoiris' ? 1.25 : WX.st === 'neve' ? 1.15 : 1);
 const petMax = () => 5 + (has('ninho') ? 2 : 0), expSpeed = () => has('mochila') ? 0.75 : 1, cstGap = () => has('luneta') ? 0.5 : 1;
 const petAway = () => !!(S.pet && S.pet.exp);
 const petAwayMult = () => petStage() >= 4 ? 1.25 : 1;
@@ -1447,6 +1450,7 @@ const ACHS = [
   ['cst1', 'Olhos no Céu', 'Desenhe sua primeira constelação', s => (s.constTotal || 0) >= 1],
   ['cst2', 'Atlas Completo', 'Descubra as 9 constelações', s => constFound(s) >= 9],
   ['cst3', 'Astrônomo da Torre', 'Desenhe 150 constelações', s => (s.constTotal || 0) >= 150],
+  ['wx2', 'Amigo Gelado', 'Ganhe o presente de um boneco de neve', s => (s.snowmen || 0) >= 1],
   ['wx1', 'Depois da Tempestade', 'Veja um arco-íris sobre a torre', s => (s.rainbows || 0) >= 1],
   ['gif1', 'Freguês da Torre', 'Abra presentes em 7 dias seguidos', s => ((s.gift && s.gift.best) || 0) >= 7],
   ['bes1', 'Caçador da Névoa', 'Enfrente todas as criaturas do Bestiário', s => FOES.every(f => (s.best || {})[f.id] > 0)],
@@ -2038,7 +2042,9 @@ const TREE_SWAY_GLSL = () => `
       tsW.xz += vec2(${WIND[0]}, ${WIND[1]}) * ts_w * ts_h * 3.0;`;
 function treeSway(mat) {
   mat.onBeforeCompile = sh => {
-    sh.uniforms.swT = SWAY.t; sh.uniforms.swG = SWAY.g;
+    sh.uniforms.swT = SWAY.t; sh.uniforms.swG = SWAY.g; sh.uniforms.snK = SNOW.k;
+    sh.fragmentShader = 'uniform float snK;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      if (snK > 0.001) { float snL = dot(diffuseColor.rgb, vec3(0.333)); float snP = smoothstep(0.1, 0.22, snL + 0.08 * sin(vUv.x * 40.0) ); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.95, 1.0), snK * mix(0.25, 0.92, snP) * smoothstep(0.15, 0.6, 1.0 - vUv.y)); }`);
     sh.vertexShader = 'uniform float swT; uniform float swG;\n' + sh.vertexShader.replace('#include <project_vertex>', `vec4 tsW = vec4(transformed, 1.0); vec3 tsI = vec3(0.0);
       #ifdef USE_INSTANCING
         tsW = instanceMatrix * tsW; tsI = instanceMatrix[3].xyz;
@@ -2301,7 +2307,10 @@ function cobbleCanvas() {
 function grassMat(hex, span) {
   const t = _tex(grassCanvas(), span / 12, span / 12); t.anisotropy = 2; const col = new THREE.Color(hex);
   col.setRGB(Math.min(1, col.r * 255 / GRASS_AVG[0] / 0.86), Math.min(1, col.g * 255 / GRASS_AVG[1] / 0.86), Math.min(1, col.b * 255 / GRASS_AVG[2] / 0.86));
-  return std(col, { map: t, flatShading: false });
+  const m = std(col, { map: t, flatShading: false });
+  m.onBeforeCompile = sh => { sh.uniforms.snK = SNOW.k; sh.fragmentShader = 'uniform float snK;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+    if (snK > 0.001) { float snL = dot(diffuseColor.rgb, vec3(0.333)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8, 0.86, 0.96) * (0.82 + 0.9 * snL), snK * 0.85); }`); };
+  m.customProgramCacheKey = () => 'grasssnow'; return m;
 }
 function _tex(cv, rx, ry, srgb) { const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; if (srgb === false) t.encoding = THREE.LinearEncoding; return t; }
 // devolve as texturas de um nível (2 a 4) e quanto tempo levou para desenhar
@@ -2781,10 +2790,12 @@ function updateGust(dt, t, n, war) {
 }
 function weatherTick(dt, t, n, war) {
   WX.left -= dt;
-  if (WX.left <= 0) { const nx = WX_NEXT[WX.st]; if (nx === 'arcoiris' && (war || n > 0.4)) { WX.st = 'sol'; } else { WX.st = nx; } const [a, b] = WX_DUR[WX.st]; WX.left = a + Math.random() * (b - a);
+  if (WX.left <= 0) { let nx = WX_NEXT[WX.st]; if (nx === 'chuva' && (isWinter() || WX.forceSnow) && (WX.forceSnow || Math.random() < 0.65)) nx = 'neve'; if (nx === 'arcoiris' && (war || n > 0.4)) { WX.st = 'sol'; } else { WX.st = nx; } const [a, b] = WX_DUR[WX.st]; WX.left = a + Math.random() * (b - a);
     if (WX.st === 'chuva') toast('Começou a chover: a mata bebe a água e os familiares produzem +10%.', 4500);
+    if (WX.st === 'neve') toast('Está nevando! O frio aguça a magia: produção +15%. Se a neve cobrir o chão, um boneco de neve aparece na clareira.', 5500);
     if (WX.st === 'arcoiris') { S.rainbows = (S.rainbows || 0) + 1; toast('Um arco-íris sobre a torre! Toda a produção +25% enquanto ele durar.', 5000); } }
-  const wantK = WX.st === 'chuva' && !war ? 1 : 0, wantC = (WX.st === 'nublado' || WX.st === 'chuva') ? 1 : 0, wantB = WX.st === 'arcoiris' && !war ? 1 : 0;
+  snowTick(dt, t, n, war);
+  const wantK = WX.st === 'chuva' && !war ? 1 : 0, wantC = (WX.st === 'nublado' || WX.st === 'chuva' || WX.st === 'neve') ? 1 : 0, wantB = WX.st === 'arcoiris' && !war ? 1 : 0;
   WX.k += (wantK - WX.k) * Math.min(1, dt * 0.6); WX.cl += (wantC - WX.cl) * Math.min(1, dt * 0.4); WX.rb += (wantB - WX.rb) * Math.min(1, dt * (wantB ? 0.5 : 1));
   // céu e luz mais cinzas
   if (WX.cl > 0.01) { const g = WX.cl * (1 - n) * 0.45; scene.background.lerp(WX_GREY, g); if (scene.fog) scene.fog.color.copy(scene.background); sunLight.intensity *= 1 - 0.35 * WX.cl; if (clouds) clouds.userData.mat.color.multiplyScalar(1 - 0.3 * WX.cl); }
@@ -2816,6 +2827,60 @@ function weatherTick(dt, t, n, war) {
   if (WX.bow.visible) { const d = WX.d || 100; WX.bow.position.set(-Math.sin(camYaw) * d, WX.y == null ? -10 : WX.y, -Math.cos(camYaw) * d); WX.bow.scale.setScalar(WX.s || 0.5); WX.bow.rotation.set(0, camYaw, 0); WX.bow.material.uniforms.op.value = WX.rb * (1 - n); }
 }
 const WX_GREY = THREEOK ? new THREE.Color('#8a96a8') : null;
+// v153: neve (Points), chão e pinheiros embranquecem (SNOW.k nos shaders), lago congela e um boneco de neve aparece na clareira
+const SNOWMAN_POS = { a: 2.95, r: 29 };
+function buildSnowman() {
+  const g = new THREE.Group(), wh = std('#f4f8ff'), coal = std('#1c1d26'), car = std('#ff8a2a'), wood = std('#6a4a30'), red = std('#e0404a'), hat = std('#262838'), band = std('#7fe3d4');
+  g.add(mesh(new THREE.SphereGeometry(1.15, 14, 10), wh, 0, 0.95, 0)); g.add(mesh(new THREE.SphereGeometry(0.82, 14, 10), wh, 0, 2.5, 0)); g.add(mesh(new THREE.SphereGeometry(0.58, 14, 10), wh, 0, 3.65, 0));
+  [[-0.2, 3.78, 0.5], [0.2, 3.78, 0.5], [0, 2.75, 0.78], [0, 2.4, 0.81], [0, 1.2, 1.1], [0, 0.85, 1.14]].forEach(([x, y, z]) => g.add(mesh(new THREE.SphereGeometry(0.08, 6, 5), coal, x, y, z)));
+  const nose = mesh(new THREE.ConeGeometry(0.1, 0.6, 7), car, 0, 3.62, 0.78); nose.rotation.x = Math.PI / 2; g.add(nose);
+  const sc = mesh(new THREE.TorusGeometry(0.62, 0.13, 6, 16), red, 0, 3.15, 0); sc.rotation.x = Math.PI / 2; g.add(sc);
+  const tail = mesh(new THREE.BoxGeometry(0.26, 0.7, 0.08), red, 0.35, 2.82, 0.55); tail.rotation.z = 0.25; g.add(tail);
+  [-1, 1].forEach(s => { const arm = mesh(new THREE.CylinderGeometry(0.05, 0.07, 1.5, 5), wood, s * 1.25, 2.85, 0); arm.rotation.z = s * -1.0; g.add(arm);
+    const f = mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.4, 4), wood, s * 1.78, 3.4, 0); f.rotation.z = s * -0.3; g.add(f); });
+  g.add(mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.08, 14), hat, 0, 4.08, 0)); g.add(mesh(new THREE.CylinderGeometry(0.4, 0.44, 0.7, 14), hat, 0, 4.45, 0)); g.add(mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.14, 14), band, 0, 4.2, 0));
+  const m = mergeByMat(g); const W = new THREE.Group(); W.add(m); m.userData.body = true;
+  const x = Math.sin(SNOWMAN_POS.a) * SNOWMAN_POS.r, z = Math.cos(SNOWMAN_POS.a) * SNOWMAN_POS.r; W.position.set(x, Math.max(0, landH(SNOWMAN_POS.r)), z); W.rotation.y = Math.atan2(-x, -z) + 0.5; W.visible = false;
+  scene.add(W); return W;
+}
+function snowTick(dt, t, n, war) {
+  const want = WX.st === 'neve' && !war ? 1 : 0; SNOW.fall += (want - SNOW.fall) * Math.min(1, dt * 0.5);
+  // cobertura: junta devagar enquanto neva, derrete mais devagar ainda
+  const K = SNOW.k; if (WX.st === 'neve') K.value = Math.min(1, K.value + dt / 45); else K.value = Math.max(0, K.value - dt / 110);
+  if (!SNOW.pts && SNOW.fall > 0.01) {
+    const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); const gr = g.createRadialGradient(16, 16, 0, 16, 16, 15);
+    gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.55, '#f4f8ff'); gr.addColorStop(0.7, 'rgba(200,215,255,0.9)'); gr.addColorStop(1, 'rgba(200,215,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32);
+    const N = 900, P = new Float32Array(N * 3); SNOW.seed = new Float32Array(N * 4);
+    for (let i = 0; i < N; i++) { const a = Math.random() * 6.28, r = 2 + Math.sqrt(Math.random()) * 50; SNOW.seed.set([Math.sin(a) * r, Math.random() * 40, Math.cos(a) * r, Math.random() * 6.28], i * 4); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3));
+    SNOW.pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: new THREE.CanvasTexture(c), size: 0.8, transparent: true, depthWrite: false, opacity: 0 })); SNOW.pts.frustumCulled = false; scene.add(SNOW.pts);
+  }
+  if (SNOW.pts) { SNOW.pts.visible = SNOW.fall > 0.02;
+    if (SNOW.pts.visible) { const a = SNOW.pts.geometry.attributes.position.array, s = SNOW.seed, N = s.length / 4, [wx, wz] = WIND, top = TH + 28;
+      for (let i = 0; i < N; i++) { const j = i * 4; s[j + 1] -= dt * (3.2 + (i % 5) * 0.5); if (s[j + 1] < 0) s[j + 1] += top; const ph = s[j + 3], y = s[j + 1], sw = Math.sin(t * 0.9 + ph) * 1.1 + (top - y) * 0.06;
+        a[i * 3] = s[j] + wx * sw + Math.cos(t * 1.3 + ph) * 0.3; a[i * 3 + 1] = y; a[i * 3 + 2] = s[j + 2] + wz * sw; }
+      SNOW.pts.geometry.attributes.position.needsUpdate = true; SNOW.pts.material.opacity = 0.95 * SNOW.fall; } }
+  // boneco de neve: cresce com a cobertura, derrete (achata) quando ela some
+  if (K.value > 0.55 && !SNOW.man) SNOW.man = buildSnowman();
+  if (SNOW.man) { const W = SNOW.man, show = K.value > 0.35 && !war;
+    if (K.value > 0.55 && !SNOW.built) { SNOW.built = true; SNOW.gift = true; SNOW.mk = 0; }
+    if (K.value < 0.05) SNOW.built = false;
+    SNOW.mk += ((show && SNOW.built ? 1 : 0) - SNOW.mk) * Math.min(1, dt * (show ? 0.9 : 0.4)); W.visible = SNOW.mk > 0.02;
+    if (W.visible) { const melt = Math.min(1, K.value / 0.5), k = SNOW.mk; SNOW.hop = Math.max(0, SNOW.hop - dt);
+      const h = SNOW.hop > 0 ? Math.sin((1 - SNOW.hop / 0.6) * Math.PI) : 0;
+      W.scale.set(k * (1 + 0.15 * (1 - melt)), k * (0.35 + 0.65 * melt) * (1 + 0.12 * h), k * (1 + 0.15 * (1 - melt)));
+      W.children[0].position.y = h * 0.9; W.children[0].rotation.z = Math.sin(t * 1.7) * 0.04 + (SNOW.hop > 0 ? Math.sin(SNOW.hop * 20) * 0.08 : 0); } }
+}
+function snowHit(x, y) {
+  const W = SNOW.man; if (!W || !W.visible || SNOW.mk < 0.5 || !THREEOK) return false;
+  const s = toScreen(_pv.copy(W.position).setY(W.position.y + 2.4 * W.scale.y)), s2 = toScreen(_pv.copy(W.position).setY(W.position.y + 4.6 * W.scale.y)); const r = Math.max(24, Math.abs(s.y - s2.y) * 1.2);
+  if (Math.hypot(s.x - x, s.y - y) > r) return false;
+  SNOW.hop = 0.6; SND.play('melhoria');
+  if (SNOW.gift === true) { SNOW.gift = 'used'; const v = (mps() + mpc()) * 180; gain(v); S.snowmen = (S.snowmen || 0) + 1; floatText(`+${fmt(v)}`, x, y - 20, '#bfe6ff');
+    burst3(_pv.copy(W.position).setY(W.position.y + 3), 30, '#eaf4ff'); toast(`O boneco de neve sacudiu um presente: +${fmt(v)} de mana (3 min de produção).`, 4000); }
+  else floatText('❄', x, y - 20, '#eaf4ff');
+  return true;
+}
 function updateSkyFx(dt, t, n, war) {
   if (!clouds) return;
   clouds.visible = !war; clouds.userData.mat.color.setRGB(1 - n * 0.55, 1 - n * 0.55, 1 - n * 0.4); // à noite ficam azuladas
@@ -3413,7 +3478,7 @@ function buildPond() {
   POND.mat = new THREE.ShaderMaterial({ fog: true, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { t: { value: 0 }, n: { value: 0 }, R: { value: POND.r } }]),
     vertexShader: `varying vec2 vP; #include <fog_pars_vertex>
       void main(){ vP = position.xz; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition; #include <fog_vertex> }`.replace(/#include <fog_pars_vertex>/, '\n#include <fog_pars_vertex>\n').replace(/#include <fog_vertex>/, '\n#include <fog_vertex>\n'),
-    fragmentShader: `uniform float t; uniform float n; uniform float R; varying vec2 vP;
+    fragmentShader: `uniform float t; uniform float n; uniform float R; uniform float ic; varying vec2 vP;
       #include <fog_pars_fragment>
       void main(){
         float a = atan(vP.y, vP.x); float edge = R * (1.0 + 0.12 * sin(a * 3.0 + 1.0) + 0.07 * sin(a * 5.0)); float d = length(vP) / edge;
@@ -3423,6 +3488,7 @@ function buildPond() {
         c += step(1.25, w) * vec3(0.12, 0.16, 0.16) * (1.0 - n * 0.6);
         float sp = step(0.993, fract(sin(dot(floor(vP * 2.5), vec2(12.9898, 78.233))) * 43758.5453)) * step(0.3, sin(t * 3.0 + vP.x * 4.0 + vP.y * 2.0));
         c += sp * vec3(0.5, 0.55, 0.5) * (1.0 - n);
+        if (ic > 0.001) { float cr = step(0.96, abs(sin(vP.x * 2.1 + sin(vP.y * 1.3) * 2.0))) + step(0.97, abs(sin(vP.y * 1.7 - vP.x * 0.6))); vec3 ice = mix(vec3(0.74, 0.88, 0.96), vec3(0.3, 0.42, 0.6), n) + 0.1 * smoothstep(0.5, 1.0, d) - cr * 0.18; c = mix(c, ice, ic * 0.92); }
         float foam = smoothstep(0.86, 0.93, d + 0.03 * sin(a * 9.0 + t * 2.0)); c = mix(c, vec3(0.88, 0.96, 0.98) * (1.0 - n * 0.5), foam);
         float rim = smoothstep(0.975, 1.0, d); c = mix(c, vec3(0.04, 0.035, 0.07), rim);
         gl_FragColor = vec4(c, 1.0);
@@ -3445,13 +3511,14 @@ function buildPond() {
   POND.ring = new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 24), new THREE.MeshBasicMaterial({ color: '#e8f6ff', transparent: true, opacity: 0, depthWrite: false })); POND.ring.rotation.x = -Math.PI / 2; POND.ring.visible = false; scene.add(POND.ring);
 }
 function updatePond(dt, t, n, war) {
-  if (!POND.mat) return; POND.mat.uniforms.t.value = t; POND.mat.uniforms.n.value = n;
+  if (!POND.mat) return; POND.mat.uniforms.t.value = t; POND.mat.uniforms.n.value = n; POND.mat.uniforms.ic = SNOW.k;
   const d = _pd || new THREE.Object3D();
   POND.pads.forEach((p, i) => { d.position.set(p.x + Math.sin(t * 0.3 + p.ph) * 0.15, 0.38 + Math.sin(t * 1.1 + p.ph) * 0.02, p.z + Math.cos(t * 0.25 + p.ph) * 0.15); d.rotation.set(0, p.ry + Math.sin(t * 0.2 + p.ph) * 0.2, 0); d.scale.set(p.s, 1, p.s); d.updateMatrix(); POND.padM.setMatrixAt(i, d.matrix);
     if (i < 4) { d.position.y += 0.18; d.scale.setScalar(p.s); d.rotation.set(0, t * 0.2, 0); d.updateMatrix(); POND.flM.setMatrixAt(i, d.matrix); } });
   POND.padM.instanceMatrix.needsUpdate = true; POND.flM.instanceMatrix.needsUpdate = true;
   // peixe pula
   POND.next -= dt;
+  if (POND.next <= 0 && POND.jump <= 0 && !war && SNOW.k.value > 0.4) POND.next = 5;
   if (POND.next <= 0 && POND.jump <= 0 && !war) { POND.jump = 1; const a = Math.random() * 6.28, r = Math.random() * POND.r * 0.5; POND.jx = POND.x + Math.cos(a) * r; POND.jz = POND.z + Math.sin(a) * r; POND.ja = Math.random() * 6.28; POND.next = 5 + Math.random() * 9; POND.rt = 0; POND.rx = POND.jx - Math.cos(POND.ja) * 1.2; POND.rz = POND.jz - Math.sin(POND.ja) * 1.2; }
   if (POND.jump > 0) { POND.jump = Math.max(0, POND.jump - dt / 0.9); const k = 1 - POND.jump, F = POND.fish; F.visible = POND.jump > 0;
     F.position.set(POND.jx + Math.cos(POND.ja) * (k - 0.5) * 2.4, 0.1 + Math.sin(k * Math.PI) * 1.6, POND.jz + Math.sin(POND.ja) * (k - 0.5) * 2.4); F.rotation.set(-(k - 0.5) * 2.4, Math.PI / 2 - POND.ja, 0);
@@ -5022,6 +5089,7 @@ function handleClick(x, y) {
     if (hitFoe) { const dmg = hitFoe.small && has('dissolver') ? hitFoe.hp + 1 : clickDmg() * (hitFoe.f.armor && has('martelo') ? 3 : 1); SND.play('golpe'); damage(hitFoe, dmg); floatText(fmt(dmg), x, y - 10, '#ffffff'); return; }
   }
   if (!H_.active && petHit(x, y)) return;
+  if (!H_.active && snowHit(x, y)) return;
   channel(x, y);
 }
 sky.addEventListener('wheel', e => { e.preventDefault(); setZoom(camZoomT * (1 + Math.sign(e.deltaY) * 0.1)); }, { passive: false });
@@ -5294,7 +5362,7 @@ let armed = false;
 $('awakeBtn').addEventListener('click', () => {
   const g = runesFor(S.lifeMana); if (g <= 0) return;
   if (!armed) { armed = true; $('awakeBtn').textContent = `Confirmar: ganhar ${fmt(g)} runa${g>1?'s':''} e recomeçar`; $('awakeCancel').hidden = false; return; }
-  const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: S.shards, bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: S.arsenal, pacts: S.pacts, spells: S.spells, merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets, ench: S.ench, runeSpent: S.runeSpent || 0, ach: S.ach, gift: S.gift, best: S.best, auto: S.auto, rainbows: S.rainbows || 0, consts: S.consts, constTotal: S.constTotal || 0, pet: S.pet, skins: S.skins, trolls: S.trolls || 0, gosmas: S.gosmas || 0, discharges: S.discharges || 0, sinfonias: S.sinfonias || 0, cargas: S.cargas || 0, compassos: S.compassos || 0, rajadas: S.rajadas || 0, serie: S.serie || 0, afinidade: S.afinidade || 0, transbordos: S.transbordos || 0, centelhas: S.centelhas || 0, focoMax: S.focoMax || 0, erupcoes: S.erupcoes || 0, lichs: S.lichs || 0, bestCombo: S.bestCombo || 0, waves: S.waves || 0, path: S.path || null };
+  const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: S.shards, bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: S.arsenal, pacts: S.pacts, spells: S.spells, merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets, ench: S.ench, runeSpent: S.runeSpent || 0, ach: S.ach, gift: S.gift, best: S.best, auto: S.auto, rainbows: S.rainbows || 0, snowmen: S.snowmen || 0, consts: S.consts, constTotal: S.constTotal || 0, pet: S.pet, skins: S.skins, trolls: S.trolls || 0, gosmas: S.gosmas || 0, discharges: S.discharges || 0, sinfonias: S.sinfonias || 0, cargas: S.cargas || 0, compassos: S.compassos || 0, rajadas: S.rajadas || 0, serie: S.serie || 0, afinidade: S.afinidade || 0, transbordos: S.transbordos || 0, centelhas: S.centelhas || 0, focoMax: S.focoMax || 0, erupcoes: S.erupcoes || 0, lichs: S.lichs || 0, bestCombo: S.bestCombo || 0, waves: S.waves || 0, path: S.path || null };
   if (H_.active) endHorde(false);
   S = fresh(keep); if (enchSeed()) gain(enchSeed()); { const ml = enchLvl('memoria'); if (ml) { S.gens.faisca += 5 * ml; S.gens.vela += 3 * ml; } } /* Memória dos Familiares */ disarm(); toDay(); save(); knownUnlocks.clear(); layoutFamiliars(); renderShop(true);
   toast(`A torre despertou. Você tem ${fmt(S.runes)} Runas Ancestrais (+${fmt(S.runes*runePct())}% produção).`, 5000);
@@ -5917,7 +5985,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 window.__t3 = { mage: () => mage, toScreen: v => toScreen(v), houseTex, MODELS, FOE_MODELS, outline, merModel, buildMage, renderer: () => renderer, houseG: () => houseG, famG: () => famG, scene: () => scene, HOMES };
-window.__torre = { bestMult, bestStars, bestAdd, renderBestiary, BESTV, GIFTS, giftOpen, giftTake, giftReady, dayStr, POND, DYING, victoryFx, AUTO, autoTick, WX, weatherMult, CST, CONSTS, constSpawn, constTap, constFound, constMult, EXPS, expStart, expClaim, expDone, expReward, GUST, MIDLE, SWAY, SKINS, wearSkin, skinCheck, applyMageSkin, renderWardrobe, PET, PET_ST, petLv, petStage, petXp, petFeed, petPoke, petHit, petMealCost, petProdMult, petClickMult, renderPet, petG: () => petG, buyAll, HEAT, heatTap, heatDec, eruptS, focoCap, focoPer, FOCO, focoMin, focoMult, focoTick, centP, centX, CENT, centelha, TRANS, transTick, transTap, AFV, afinLv, afinMult, afinNext, serieMult, rajadaProx, rajada, RITMO, ritmoDist, channel, CARGA, cargaFrac, cargaRelease, sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v => { wall = v; }, vigiliaFx, SHOTS: () => SHOTS, RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
+window.__torre = { SNOW, snowHit, isWinter, bestMult, bestStars, bestAdd, renderBestiary, BESTV, GIFTS, giftOpen, giftTake, giftReady, dayStr, POND, DYING, victoryFx, AUTO, autoTick, WX, weatherMult, CST, CONSTS, constSpawn, constTap, constFound, constMult, EXPS, expStart, expClaim, expDone, expReward, GUST, MIDLE, SWAY, SKINS, wearSkin, skinCheck, applyMageSkin, renderWardrobe, PET, PET_ST, petLv, petStage, petXp, petFeed, petPoke, petHit, petMealCost, petProdMult, petClickMult, renderPet, petG: () => petG, buyAll, HEAT, heatTap, heatDec, eruptS, focoCap, focoPer, FOCO, focoMin, focoMult, focoTick, centP, centX, CENT, centelha, TRANS, transTick, transTap, AFV, afinLv, afinMult, afinNext, serieMult, rajadaProx, rajada, RITMO, ritmoDist, channel, CARGA, cargaFrac, cargaRelease, sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v => { wall = v; }, vigiliaFx, SHOTS: () => SHOTS, RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
 })();
 </script>
 
@@ -5925,7 +5993,7 @@ window.__torre = { bestMult, bestStars, bestAdd, renderBestiary, BESTV, GIFTS, g
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v152-55d1123d', NAME = 'v152', shown = false;
+  var VER = 'v153-62b1a370', NAME = 'v153', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

@@ -341,6 +341,11 @@ body.inwar .floorbar { display: none; }
 .petmeals { display: flex; gap: 4px; } .petmeals i { width: 14px; height: 14px; border-radius: 50%; background: var(--slate); border: 2px solid #05060c; } .petmeals i.on { background: var(--ember); }
 .petnext { margin-left: auto; font-size: 12px; }
 .petbonus { display: flex; flex-wrap: wrap; gap: 8px; } .petbonus div { background: var(--slate); border-radius: 8px; padding: 6px 10px; font-size: 13px; } .petbonus b { color: var(--good); font-family: var(--f-num); }
+.explist { display: grid; gap: 6px; }
+.exp { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--night-2); border: 2px solid var(--line); }
+.exp.on { border-color: var(--ember); } .exp .ico { flex: 0 0 34px; height: 34px; } .exp .ico canvas { width: 34px; height: 34px; }
+.exp .ein { flex: 1; min-width: 0; display: grid; gap: 3px; } .exp b { font-family: var(--f-display); font-weight: 400; font-size: 15px; } .exp small { font-size: 12px; color: var(--muted); }
+.exp .btn { flex: 0 0 auto; min-width: 92px; font-size: 13px !important; padding: 6px 10px !important; } .exp .btn:disabled { opacity: .55; cursor: default; }
 .petstgs { display: grid; gap: 6px; } .petstg { display: grid; gap: 2px; padding: 8px 10px; border-radius: 8px; background: var(--night-2); border: 1px solid var(--line); opacity: .55; }
 .petstg.on { opacity: 1; border-color: var(--ember); } .petstg b { font-family: var(--f-display); font-weight: 400; font-size: 16px; } .petstg span { font-size: 12px; color: var(--muted); }
 .buyall { margin-left: auto; font-size: 13px !important; padding: 4px 10px !important; }
@@ -817,6 +822,8 @@ body { font-synthesis: none; }
             <button class="btn ghost" id="petPetBtn" type="button">Fazer carinho</button>
           </div>
           <div class="petmealrow"><span>Refeições</span><span class="petmeals" id="petMeals"></span><span class="petnext" id="petMealNext"></span></div>
+          <div class="hrow sub">Expedições<button class="help" type="button" data-help="exp" aria-label="Como funcionam as expedições">?</button></div>
+          <div class="explist" id="expList"></div>
           <div class="sub">Bônus da raposa</div>
           <div class="petbonus" id="petBonus"></div>
           <div class="sub">Evoluções</div>
@@ -1213,6 +1220,14 @@ const petStageOf = l => { let s = 0; PET_ST.forEach((p, i) => { if (l >= p.lv) s
 const petStage = () => petStageOf(petLv());
 const petProdMult = () => (1 + 0.01 * petLv()) * (petStage() >= 5 ? 2 : 1);
 const petClickMult = () => 1 + 0.02 * petLv();
+// v144: Expedições da raposa: ela sai por um tempo (conta mesmo com o jogo fechado) e volta com mana, xp e outros achados
+const EXPS = [
+  { id: 'bosque', name: 'Bosque dos Cogumelos', min: 15,  lv: 3,  icon: 'flame', txt: '10 minutos de produção e xp' },
+  { id: 'ruinas', name: 'Ruínas Esquecidas',    min: 60,  lv: 10, icon: 'golem', txt: '30 minutos de produção, Fragmentos e xp' },
+  { id: 'picos',  name: 'Picos Nevados',        min: 240, lv: 25, icon: 'star',  txt: '2 horas de produção, muitos Fragmentos e muito xp' },
+  { id: 'lago',   name: 'Lago das Estrelas',    min: 480, lv: 50, icon: 'gem',   txt: '4 horas de produção, Runas Ancestrais e xp enorme' },
+];
+const petAway = () => !!(S.pet && S.pet.exp);
 const petAwayMult = () => petStage() >= 4 ? 1.25 : 1;
 // v141: Guarda-roupa — mantos do arquimago e pelagens da raposa (só visual); liberados por metas e ficam para sempre
 const SKINS = {
@@ -1325,6 +1340,7 @@ const ACHS = [
   ['pet1', 'Casca Quebrada', 'Choque o Ovo Rúnico', s => petLvOf(s) >= 3],
   ['pet2', 'Fogo-Raposa', 'Leve sua raposa até Raposa Rúnica (nível 25)', s => petLvOf(s) >= 25],
   ['pet3', 'Nove Caudas', 'Leve sua raposa até Raposa Celestial (nível 80)', s => petLvOf(s) >= 80],
+  ['pet4', 'Exploradora', 'Mande a raposa em 10 expedições', s => ((s.pet && s.pet.trips) || 0) >= 10],
   ['spl1', 'Grimório Completo', 'Aprenda os 6 feitiços de batalha', s => ['fogo', 'raio', 'gelo', 'cura', 'cadeia', 'vento'].every(id => ((s.spells && s.spells[id]) || 0) > 0)],
 ];
 const achN = () => { let n = 0; for (const k in S.ach) if (S.ach[k]) n++; return n; };
@@ -5075,6 +5091,7 @@ const HELP = {
   pacts: 'Deixam os inimigos mais fortes e as recompensas maiores. Só podem ser feitos ou desfeitos de dia. Desfazer não devolve os fragmentos.',
   relics: 'Caem dos inimigos (chefes sempre deixam uma). Repetidas sobem de nível: comum +1, rara +2, épica +4, lendária +8. Ficam com você depois do Despertar.',
   path: 'No Círculo 6 (ou depois do primeiro Despertar) você escolhe um caminho aqui nas Melhorias. A Aurora é a magia da luz: produção constante, dia mais forte, escudo que se cura e bênçãos maiores. O Eclipse é a magia sombria: toques fortes, noite mais forte, inimigos que rendem mana e combo dobrado. Cada caminho libera melhorias e um ramo da Árvore Rúnica só dele. O caminho continua depois do Despertar. Trocar custa runas; as melhorias do outro caminho ficam guardadas, mas sem efeito.',
+  exp: () => 'Mande a raposa explorar: ela some do terraço e volta depois do tempo marcado, mesmo com o jogo fechado, trazendo mana, experiência e, nos lugares mais longe, Fragmentos e Runas Ancestrais. Os bônus de nível continuam valendo enquanto ela está fora, mas ela não acha bolhas nem luta nas hordas. Lugares novos abrem nos níveis 10, 25 e 50.',
   pet: () => 'Sua companheira, a Raposa Rúnica, mora no terraço com você. Ela ganha experiência com cada toque na torre, sozinha com o tempo, com carinho (toque nela) e comendo: cada refeição custa 90 segundos da sua produção e enche a barra mais rápido. Você tem até 5 refeições; volta 1 a cada 30 minutos. Cada nível dá +1% de produção e +2% de mana por toque, e cada evolução libera um poder novo. Ela continua com você depois do Despertar.',
   ench: 'Gaste as Runas Ancestrais para aprender habilidades. Comece pelo Coração Rúnico no topo; cada ramo libera o próximo. O bônus de produção das runas continua contando todas as runas que você já ganhou, mesmo as gastas. As habilidades ficam com você para sempre.',
   bless: () => `Hoje (${DIAS[blessDay]}): ${BLESS[blessDay].name}, ${BLESS[blessDay].txt}. Toda semana: ` + BLESS.map((b, i) => `${DIAS[i]}: ${b.txt}`).slice(1).concat(`Domingo: ${BLESS[0].txt}`).join('; ') + '.',
@@ -5214,6 +5231,43 @@ function renderUI() {
 
 /* ================= LAÇO ================= */
 let last = performance.now(), uiAcc = 0, saveAcc = 0, famCount = '';
+/* ================= EXPEDIÇÕES (v144) ================= */
+function expReward(E) {
+  const l = petLv(), m = mps(), k = 1 + l / 25, o = { mana: 0, xp: 0, shards: 0, runes: 0 }, sh = hordesOpen() ? shardPer(hordeLvl()) : 0;
+  if (E.id === 'bosque') { o.mana = (m + mpc()) * 600 * k; o.xp = 150 + 10 * l; }
+  if (E.id === 'ruinas') { o.mana = m * 1800 * k; o.xp = 500 + 20 * l; o.shards = sh * 15; }
+  if (E.id === 'picos')  { o.mana = m * 7200 * k; o.xp = 2000 + 40 * l; o.shards = sh * 40; }
+  if (E.id === 'lago')   { o.mana = m * 14400 * k; o.xp = 5000 + 60 * l; o.shards = sh * 60; o.runes = 1 + Math.floor(l / 25); }
+  o.mana = Math.max(o.mana, 100); return o;
+}
+function expStart(id) {
+  const E = EXPS.find(e => e.id === id); if (!E || petAway() || petStage() < 1 || petLv() < E.lv) return;
+  PET.orb = false; S.pet.exp = { id, end: Date.now() + E.min * 60000, rew: expReward(E) }; PET.leave = 1.2; SND.play('invocacao');
+  toast(`${S.pet.name || 'Sua raposa'} partiu para ${E.name}! Volta em ${fmtTime(E.min * 60)}.`, 5000); _petSig = ''; renderPet();
+}
+const expDone = () => petAway() && Date.now() >= S.pet.exp.end;
+function expClaim() {
+  if (!expDone()) return; const X = S.pet.exp, E = EXPS.find(e => e.id === X.id), r = X.rew || expReward(E);
+  S.pet.exp = null; S.pet.trips = (S.pet.trips || 0) + 1; gain(r.mana); if (r.shards) S.shards += r.shards; if (r.runes) S.runes += r.runes; petXp(r.xp); SND.play('reliquia');
+  const parts = [`+${fmt(r.mana)} de mana`, `+${fmt(r.xp)} xp`]; if (r.shards) parts.push(`+${fmt(r.shards)} Fragmentos`); if (r.runes) parts.push(`+${r.runes} Runa${r.runes > 1 ? 's' : ''} Ancestral${r.runes > 1 ? 'is' : ''}`);
+  toast(`Expedição ${E.name}: ${parts.join(', ')}!`, 6000);
+  if (THREEOK && petG) { burst3(petG.position.clone().setY(petG.position.y + 1), 36, '#ffd36a'); ringFx(petG.position.clone(), 2.4, '#f2c45a'); }
+  _petSig = ''; renderPet();
+}
+function renderExps() {
+  const L = $('expList'), l = petLv(), X = S.pet.exp, now = Date.now();
+  const sig = (X ? X.id + (expDone() ? 'd' : '') : '-') + '|' + l;
+  if (L.dataset.sig !== sig) { L.dataset.sig = sig; L.innerHTML = '';
+    EXPS.forEach(E => { const d = document.createElement('div'); d.className = 'exp'; d.dataset.id = E.id;
+      d.innerHTML = `<span class="ico"><canvas></canvas></span><div class="ein"><b></b><small></small><div class="meter" hidden><i></i></div></div><button class="btn small" type="button"></button>`;
+      drawIcon(d.querySelector('canvas'), E.icon, '#f2b45a'); d.querySelector('b').textContent = `${E.name} · ${E.min < 60 ? E.min + ' min' : E.min / 60 + ' h'}`; d.querySelector('small').textContent = E.txt;
+      d.querySelector('button').addEventListener('click', () => { if (S.pet.exp && S.pet.exp.id === E.id) expClaim(); else expStart(E.id); }); L.appendChild(d); });
+  }
+  L.querySelectorAll('.exp').forEach(d => { const E = EXPS.find(e => e.id === d.dataset.id), b = d.querySelector('button'), mt = d.querySelector('.meter'), mine = X && X.id === E.id;
+    d.classList.toggle('on', !!mine); mt.hidden = !mine;
+    if (mine) { const left = Math.max(0, X.end - now); mt.firstChild.style.width = (100 - left / (E.min * 600)) + '%'; b.disabled = left > 0; b.textContent = left > 0 ? `Volta em ${fmtTime(left / 1000)}` : 'Receber'; }
+    else { const lock = l < E.lv || petStage() < 1; b.disabled = lock || !!X; b.textContent = lock ? `Nível ${E.lv}` : X ? 'Ocupada' : 'Enviar'; } });
+}
 /* ================= GUARDA-ROUPA (v141) ================= */
 const skinOwned = (kind, sk) => !sk.req || !!(S.skins.own && S.skins.own[kind + ':' + sk.id]);
 function skinCheck() { // libera de vez o que já cumpriu a meta
@@ -5324,13 +5378,18 @@ function updatePet(dt, t, war) {
   if (P.shown !== st && !(P.evo > 1.2)) { if (P.evo <= 0) P.evo = 2.4; else { petRebuild(st); burst3(petG.position.clone().setY(petG.position.y + 0.6), 40, '#ffe7a0'); ringFx(petG.position.clone(), 2.6, '#f2c45a'); } }
   if (P.skinDirty) { P.skinDirty = false; petRebuild(P.shown); }
   const ST = PET_ST[P.shown], sc = ST.sc, ud = petG.userData, base = TH + 0.4, fx = petFx();
+  { const away = petAway() && !expDone();
+    if (P.leave > 0) { P.leave = Math.max(0, P.leave - dt); const k = 1 - P.leave / 1.2; petG.scale.setScalar(sc * Math.max(0.01, 1 - k * k)); petG.position.y += dt * 3; petG.rotation.y += dt * 12; if (P.leave === 0) { burst3(petG.position.clone().setY(petG.position.y + 0.5), 30, '#ffe7a0'); petG.visible = false; } fx.orb.visible = false; return; }
+    if (away) { petG.visible = false; fx.orb.visible = false; fx.glo.visible = false; P.wasAway = true; return; }
+    if (!petG.visible || P.wasAway) { P.wasAway = false; petG.visible = true; petG.scale.setScalar(sc); P.hop = 0.45; if (P.pos) burst3(_pv.set(P.pos.x, base + 0.8, P.pos.z), 30, '#ffe7a0'); if (expDone()) toast(`${S.pet.name || 'Sua raposa'} voltou da expedição! Toque nela para ver o que trouxe.`, 5000); }
+  }
   if (!P.pos) { P.pos = new THREE.Vector3(Math.sin(camYaw + 0.9) * 1.9, 0, Math.cos(camYaw + 0.9) * 1.9); P.yaw = camYaw; }
   const night = CYC.phase !== 'day';
   const sleep = !war && night && !ud.egg && P.happy <= 0 && P.evo <= 0 && P.hop <= 0 && !P.orb;
   let walk = false, want = camYaw, y = 0, spin = 0;
   if (war) {
     P.tgt = null; const aim = H_.aim && H_.aim.hp > 0 ? H_.aim : null; if (aim) { const f = foePos(aim); want = Math.atan2(f.x - P.pos.x, f.z - P.pos.z); }
-    if (st >= 3) { P.fire -= dt; if (P.fire <= 0) { P.fire = 2.6; petFire(); } }
+    if (st >= 3 && !petAway()) { P.fire -= dt; if (P.fire <= 0) { P.fire = 2.6; petFire(); } }
   } else if (!sleep && !ud.egg && P.evo <= 0) {
     P.tt -= dt;
     if (!P.tgt && P.tt <= 0) { const a = camYaw + (Math.random() < 0.5 ? -1 : 1) * (0.45 + Math.random() * 0.9), r = 1.6 + Math.random() * 0.8; P.tgt = new THREE.Vector3(Math.sin(a) * r, 0, Math.cos(a) * r); }
@@ -5360,11 +5419,11 @@ function updatePet(dt, t, war) {
     if (sleep) { P.zz = (P.zz || 0) - dt; if (P.zz <= 0) { P.zz = 2.2; const s = toScreen(_pv.set(P.pos.x, base + 1.2 * sc, P.pos.z)); if (s.x > 0 && s.x < W) floatText('z', s.x + 12, s.y - 6, '#c9d4ff'); } }
   }
   // bolha de mana que a raposa achou
-  fx.orb.visible = !!P.orb && !war && !sleep;
+  fx.orb.visible = (!!P.orb || expDone()) && !war && !sleep; if (fx.orb.visible) fx.orb.material.color.set(expDone() ? '#ffd36a' : '#9ff3e6');
   if (fx.orb.visible) { fx.orb.position.set(P.pos.x, base + y + 1.55 * sc + 0.25 + Math.sin(t * 3) * 0.12, P.pos.z); fx.orb.scale.setScalar(0.55 + Math.sin(t * 6) * 0.06); }
   // ganhos com o tempo
   P.acc = (P.acc || 0) + dt; if (P.acc >= 20) { P.acc = 0; petXp(1); }
-  if (!war && st >= 1 && !P.orb && Date.now() > P.next) { P.orb = true; if (!(S.pet.finds > 0)) toast('Sua raposa achou uma bolha de mana! Toque nela para pegar.', 5000); }
+  if (!war && st >= 1 && !P.orb && !petAway() && Date.now() > P.next) { P.orb = true; if (!(S.pet.finds > 0)) toast('Sua raposa achou uma bolha de mana! Toque nela para pegar.', 5000); }
 }
 function petFire() {
   const live = H_.enemies.filter(e => e.hp > 0); if (!live.length || !petG) return;
@@ -5397,6 +5456,7 @@ function petFeed() {
 }
 function petPoke() {
   const P = S.pet, now = Date.now();
+  if (expDone()) { expClaim(); return; }
   if (PET.orb) { PET.orb = false; PET.next = now + (120 + Math.random() * 120) * 1000; P.finds = (P.finds || 0) + 1;
     const v = (mps() + mpc()) * 30 * (1 + petLv() / 25); gain(v); SND.play('cometa');
     if (THREEOK) { const p = PET.fx.orb.position.clone(); burst3(p, 26, '#9ff3e6'); const s = toScreen(p); floatText('+' + fmt(v), s.x, s.y - 10, '#9ff3e6'); }
@@ -5438,13 +5498,14 @@ function renderPet() {
     PET_ST.forEach((p, i) => { const d = document.createElement('div'); d.className = 'petstg' + (i <= st ? ' on' : ''); d.innerHTML = `<b></b><span></span>`; d.querySelector('b').textContent = `${p.name} · nível ${p.lv}`; d.querySelector('span').textContent = i === 0 ? 'Chocar: toque na torre e faça carinho no ovo.' : p.txt; L.appendChild(d); });
     $('petBonus').innerHTML = `<div><b>+${l}%</b> produção</div><div><b>+${2 * l}%</b> mana por toque</div>` + (st >= 5 ? '<div><b>×2</b> produção</div>' : '');
   }
+  renderExps();
   const x0 = 25 * l * l, x1 = petNextXp(l), xp = P.xp;
   $('petLv').textContent = l; $('petXp').textContent = l >= PET.MAXLV ? 'nível máximo' : `${fmt(xp - x0)} / ${fmt(x1 - x0)} xp`;
   $('petMeter').style.width = (l >= PET.MAXLV ? 100 : Math.min(100, (xp - x0) / (x1 - x0) * 100)) + '%';
   const c = petMealCost(), fb = $('petFeed'); fb.disabled = meals <= 0 || S.mana < c; $('petFeedC').textContent = `${fmt(c)} mana · +${petMealXp()} xp`;
   const mp = $('petMeals'); if (mp.dataset.n !== String(meals)) { mp.dataset.n = meals; mp.innerHTML = ''; for (let i = 0; i < PET.MEALS; i++) { const s = document.createElement('i'); if (i < meals) s.className = 'on'; mp.appendChild(s); } }
   $('petMealNext').textContent = meals >= PET.MEALS ? 'Refeições cheias' : `Próxima refeição em ${fmtTime(Math.max(1, (PET.MEAL_MS - (Date.now() - P.mealT)) / 1000))}`;
-  const cd = Math.max(0, PET.PET_CD - (Date.now() - (P.lastPet || 0))); $('petPetBtn').disabled = cd > 0 && !PET.orb; $('petPetBtn').textContent = PET.orb ? 'Pegar a bolha de mana' : st === 0 ? 'Aquecer o ovo' : cd > 0 ? `Carinho (${Math.ceil(cd / 1000)} s)` : 'Fazer carinho';
+  const cd = Math.max(0, PET.PET_CD - (Date.now() - (P.lastPet || 0))); $('petPetBtn').disabled = (cd > 0 && !PET.orb) || (petAway() && !expDone()); $('petPetBtn').textContent = petAway() ? (expDone() ? 'Receber a expedição' : 'Em expedição') : PET.orb ? 'Pegar a bolha de mana' : st === 0 ? 'Aquecer o ovo' : cd > 0 ? `Carinho (${Math.ceil(cd / 1000)} s)` : 'Fazer carinho';
 }
 
 function frame(now) {
@@ -5463,7 +5524,7 @@ function frame(now) {
     updateWorld(dt, t); updateParts(dt); updateFx(dt); updateSummons(dt); renderer.render(scene, camera);
   }
   uiAcc += dt; saveAcc += dt;
-  if (uiAcc > 0.1) { uiAcc = 0; renderUI(); if (curTab === 'pet') renderPet(); $('petDot').hidden = !PET.orb && !$('petDot').dataset.sk; if ((skinAcc = (skinAcc || 0) + 1) % 20 === 0) skinCheck(); }
+  if (uiAcc > 0.1) { uiAcc = 0; renderUI(); if (curTab === 'pet') renderPet(); $('petDot').hidden = !PET.orb && !expDone() && !$('petDot').dataset.sk; if ((skinAcc = (skinAcc || 0) + 1) % 20 === 0) skinCheck(); }
   if (saveAcc > 10) { saveAcc = 0; save(); }
   requestAnimationFrame(frame);
 }
@@ -5489,7 +5550,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 window.__t3 = { mage: () => mage, toScreen: v => toScreen(v), houseTex, MODELS, FOE_MODELS, outline, merModel, buildMage, renderer: () => renderer, houseG: () => houseG, famG: () => famG, scene: () => scene, HOMES };
-window.__torre = { GUST, MIDLE, SWAY, SKINS, wearSkin, skinCheck, applyMageSkin, renderWardrobe, PET, PET_ST, petLv, petStage, petXp, petFeed, petPoke, petHit, petMealCost, petProdMult, petClickMult, renderPet, petG: () => petG, buyAll, HEAT, heatTap, heatDec, eruptS, focoCap, focoPer, FOCO, focoMin, focoMult, focoTick, centP, centX, CENT, centelha, TRANS, transTick, transTap, AFV, afinLv, afinMult, afinNext, serieMult, rajadaProx, rajada, RITMO, ritmoDist, channel, CARGA, cargaFrac, cargaRelease, sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v => { wall = v; }, vigiliaFx, SHOTS: () => SHOTS, RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
+window.__torre = { EXPS, expStart, expClaim, expDone, expReward, GUST, MIDLE, SWAY, SKINS, wearSkin, skinCheck, applyMageSkin, renderWardrobe, PET, PET_ST, petLv, petStage, petXp, petFeed, petPoke, petHit, petMealCost, petProdMult, petClickMult, renderPet, petG: () => petG, buyAll, HEAT, heatTap, heatDec, eruptS, focoCap, focoPer, FOCO, focoMin, focoMult, focoTick, centP, centX, CENT, centelha, TRANS, transTick, transTap, AFV, afinLv, afinMult, afinNext, serieMult, rajadaProx, rajada, RITMO, ritmoDist, channel, CARGA, cargaFrac, cargaRelease, sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v => { wall = v; }, vigiliaFx, SHOTS: () => SHOTS, RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
 })();
 </script>
 
@@ -5497,7 +5558,7 @@ window.__torre = { GUST, MIDLE, SWAY, SKINS, wearSkin, skinCheck, applyMageSkin,
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v143-036e7fd5', NAME = 'v143', shown = false;
+  var VER = 'v144-5b6fb9cd', NAME = 'v144', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

@@ -1639,6 +1639,9 @@ const ACHS = [
   ['bau3', 'Sorte Dourada', 'Abra um Baú de Ouro', s => ((s.chests && s.chests.gold) || 0) >= 1],
   ['rod1', 'Gira, Gira', 'Gire a Roda da Fortuna', s => ((s.wheel && s.wheel.n) || 0) >= 1],
   ['rod2', 'Grande Prêmio', 'Tire o prêmio de 3 horas na Roda da Fortuna', s => ((s.wheel && s.wheel.jack) || 0) >= 1],
+  ['con1', 'A Serviço do Conselho', 'Cumpra um Contrato do Conselho', s => ((s.contr && s.contr.done) || 0) >= 1],
+  ['con2', 'Mago de Confiança', 'Cumpra 10 Contratos do Conselho', s => ((s.contr && s.contr.done) || 0) >= 10],
+  ['con3', 'Cadeira no Conselho', 'Cumpra 50 Contratos do Conselho', s => ((s.contr && s.contr.done) || 0) >= 50],
   ['for1', 'Primeira Forja', 'Forje o cajado pela primeira vez', s => (s.forja || 0) >= 1],
   ['for2', 'Cajado de Ouro', 'Forje o cajado em Ouro Solar', s => (s.forja || 0) >= 3],
   ['for3', 'Luz Astral', 'Forje o cajado até a Luz Astral', s => (s.forja || 0) >= 6],
@@ -1695,6 +1698,8 @@ const CONTR = [
   { id: 'cometas', txt: g => `Pegue ${g} cometas`, goal: () => 2, val: () => S.cometsCaught, min: 20, rw: 420 },
   { id: 'mana', txt: g => `Junte ${fmt(g)} de mana`, goal: () => Math.max(1000, mps() * 900), val: () => S.lifeMana, min: 10, rw: 300 },
   { id: 'erupcoes', txt: g => `Provoque ${g} Erupções do cajado`, goal: () => 3, val: () => S.erupcoes || 0, min: 8, rw: 360 },
+  { id: 'compassos', txt: g => `Toque ${g} vezes no compasso da gema`, goal: () => 15, val: () => S.compassos || 0, min: 6, rw: 300 },
+  { id: 'rajadas', txt: g => `Solte ${g} Rajadas Rúnicas`, goal: () => 4, val: () => S.rajadas || 0, min: 10, rw: 360 },
 ], CONTRV = { sig: '' };
 function contrTick() {
   const C = S.contr; if (!C) return; const now = Date.now();
@@ -6108,7 +6113,7 @@ const HELP = {
   relics: 'Caem dos inimigos (chefes sempre deixam uma). Repetidas sobem de nível: comum +1, rara +2, épica +4, lendária +8. Ficam com você depois do Despertar.',
   path: 'No Círculo 6 (ou depois do primeiro Despertar) você escolhe um caminho aqui nas Melhorias. A Aurora é a magia da luz: produção constante, dia mais forte, escudo que se cura e bênçãos maiores. O Eclipse é a magia sombria: toques fortes, noite mais forte, inimigos que rendem mana e combo dobrado. Cada caminho libera melhorias e um ramo da Árvore Rúnica só dele. O caminho continua depois do Despertar. Trocar custa runas; as melhorias do outro caminho ficam guardadas, mas sem efeito.',
   bestiary: () => 'Cada criatura derrotada vai para o Bestiário. Ao derrotar muitas do mesmo tipo ela ganha estrelas (até 4), e cada estrela dá +1% de dano da torre e +1% de Fragmentos. Chefes precisam de bem menos abates. Criaturas que você ainda não enfrentou aparecem só como sombra.',
-  contr: () => 'De tempos em tempos o Conselho dos Magos propõe um contrato com prazo: tocar o cristal muitas vezes, pegar cometas, juntar mana ou provocar Erupções do cajado. Aceite e cumpra antes do tempo acabar para ganhar minutos de produção de uma vez. Se recusar ou falhar, outro contrato chega mais tarde.',
+  contr: () => 'De tempos em tempos o Conselho dos Magos propõe um contrato com prazo: tocar o cristal muitas vezes, pegar cometas, juntar mana, provocar Erupções, tocar no compasso da gema ou soltar Rajadas Rúnicas. Aceite e cumpra antes do tempo acabar para ganhar minutos de produção de uma vez. Se recusar ou falhar, outro contrato chega mais tarde.',
   forja: () => 'Use mana para forjar o cajado do arquimago em materiais cada vez mais raros. Cada forja deixa cada toque e o dano dos toques na horda 30% mais fortes, e o cajado muda de cor. O cajado forjado é para sempre: continua igual depois do Despertar.',
   lib: () => 'Estude um tomo por vez: cada estudo custa mana e leva um tempo real para terminar, mesmo com o jogo fechado. Cada nível é para sempre, até depois do Despertar. O Tratado da Mana aumenta a produção, a Arte do Toque aumenta a mana por toque, a Economia Arcana barateia os familiares, a Cronomancia acelera os próximos estudos, as Táticas de Cerco aumentam o dano na horda e a Zoologia Mágica faz a raposa crescer mais rápido.',
   garden: () => 'Plante sementes mágicas nos canteiros ao lado do lago. Cada semente custa um pouco da sua mana e cresce em tempo real, mesmo com o jogo fechado. Quando a planta brilhar, colha aqui ou tocando nela no jardim. Erva-luz é rápida; Cogumelo-runa traz Fragmentos; Flor-estrela dá ×1,5 na produção por 20 minutos; Lírio-lunar demora a noite toda, mas rende muito e alimenta a raposa. Novos canteiros e sementes abrem com os Círculos e o Despertar.',
@@ -6145,7 +6150,7 @@ function renderStats() {
   if (!armed) $('awakeBtn').disabled = g <= 0;
   const rows = [
     ['Runas Ancestrais', `${fmt(S.runes)} (+${fmt(S.runes*runePct())}%)`], ['Despertares', S.awakenings], ['Mana nesta torre', fmt(S.lifeMana)],
-    ['Mana de todas as eras', fmt(S.allTimeMana)], ['Toques', S.totalClicks.toLocaleString('pt-BR')], ['Cometas pegos', S.cometsCaught], ['Cargas do cajado', S.cargas || 0], ['Toques no compasso', S.compassos || 0], ['Rajadas rúnicas', S.rajadas || 0], ['Erupções do cajado', S.erupcoes || 0], ['Cajado forjado', FORGE[forgeLv()].name], ['Concentração arcana', `+${focoPer() * focoMin()}% agora (recorde ${S.focoMax || 0} min)`], ['Centelhas raras', S.centelhas || 0], ['Transbordos liberados', S.transbordos || 0], ['Afinidade do cajado', afinLv() >= AFIN_MAX ? `nível ${AFIN_MAX} (máximo)` : `nível ${afinLv()} (${(S.afinidade || 0).toLocaleString('pt-BR')}/${afinNext(afinLv()).toLocaleString('pt-BR')} toques)`], ['Série de vitórias', (S.serie || 0) + ' (+' + Math.min(10, S.serie || 0) * (has('estandarte') ? 8 : 5) + '% de produção)'],
+    ['Mana de todas as eras', fmt(S.allTimeMana)], ['Toques', S.totalClicks.toLocaleString('pt-BR')], ['Cometas pegos', S.cometsCaught], ['Cargas do cajado', S.cargas || 0], ['Toques no compasso', S.compassos || 0], ['Rajadas rúnicas', S.rajadas || 0], ['Erupções do cajado', S.erupcoes || 0], ['Cajado forjado', FORGE[forgeLv()].name], ['Contratos cumpridos', `${(S.contr && S.contr.done) || 0} (falhou ${(S.contr && S.contr.fail) || 0})`], ['Concentração arcana', `+${focoPer() * focoMin()}% agora (recorde ${S.focoMax || 0} min)`], ['Centelhas raras', S.centelhas || 0], ['Transbordos liberados', S.transbordos || 0], ['Afinidade do cajado', afinLv() >= AFIN_MAX ? `nível ${AFIN_MAX} (máximo)` : `nível ${afinLv()} (${(S.afinidade || 0).toLocaleString('pt-BR')}/${afinNext(afinLv()).toLocaleString('pt-BR')} toques)`], ['Série de vitórias', (S.serie || 0) + ' (+' + Math.min(10, S.serie || 0) * (has('estandarte') ? 8 : 5) + '% de produção)'],
     ['Familiares', Object.values(S.gens).reduce((a,b)=>a+b,0)], ['Inimigos derrotados', S.kills.toLocaleString('pt-BR')],
     ['Melhor horda', S.bestWave], ['Tempo de jogo', fmtTime((Date.now()-S.started)/1000)],
   ];
@@ -6999,7 +7004,7 @@ window.__torre = { CONTR, CONTRV, contrTick, contrAccept, contrDecline, renderCo
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v182-900c00b9', NAME = 'v182', shown = false;
+  var VER = 'v183-6e4496ad', NAME = 'v183', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

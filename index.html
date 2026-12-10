@@ -1120,6 +1120,12 @@ U('ninho','Ninho Quentinho','A raposa guarda até 7 refeições (antes 5).', 5e8
 U('mochila','Mochila de Viagem','As expedições da raposa ficam 25% mais curtas.', 2e8, s=>((s.pet&&s.pet.trips)||0)>=5, 'Termine 5 expedições', {kind:'exp', icon:'golem', color:'#c8834a'});
 U('mapa','Mapa do Tesouro','As expedições trazem o dobro de mana.', 5e11, s=>((s.pet&&s.pet.trips)||0)>=25, 'Termine 25 expedições', {kind:'exp', icon:'star', color:'#f2c45a'});
 U('luneta','Luneta Arcana','As constelações aparecem com o dobro da frequência.', 1e8, s=>(s.constTotal||0)>=10, 'Desenhe 10 constelações', {kind:'cst', icon:'star', color:'#fff1a8'});
+U('regador','Regador Encantado','As plantas do jardim crescem 25% mais rápido.', 2e8, s=>((s.garden&&s.garden.harv)||0)>=10, 'Colha 10 plantas', {kind:'gar', icon:'spark', color:'#5fc05a'});
+U('adubo','Adubo de Pó de Estrela','As colheitas do jardim rendem o dobro.', 5e11, s=>((s.garden&&s.garden.harv)||0)>=60, 'Colha 60 plantas', {kind:'gar', icon:'star', color:'#ffe066'});
+U('isca','Isca Rúnica','Peixes raros (Carpa-runa, Dourado e Estrela) aparecem com o dobro da frequência.', 5e7, s=>Object.values(s.fish||{}).reduce((a,b)=>a+b,0)>=10, 'Pesque 10 peixes', {kind:'fish', icon:'gem', color:'#b06aff'});
+U('vara','Vara de Salgueiro Lunar','Os peixes pulam com mais frequência e cada pesca rende o dobro.', 2e10, s=>Object.values(s.fish||{}).reduce((a,b)=>a+b,0)>=50, 'Pesque 50 peixes', {kind:'fish', icon:'owl', color:'#4aa8ff'});
+U('moedaprata','Moeda de Prata Lunar','O Poço dos Desejos enche em 6 minutos (antes 10).', 1e8, s=>((s.well&&s.well.n)||0)>=10, 'Jogue 10 moedas no poço', {kind:'well', icon:'gem', color:'#cfe0ff'});
+U('fonte','Fonte dos Desejos','Desejos realizados ficam 2,5× mais comuns e os prêmios do poço rendem 50% a mais.', 3e11, s=>((s.well&&s.well.n)||0)>=40, 'Jogue 40 moedas no poço', {kind:'well', icon:'star', color:'#ffd36a'});
 U('sextante','Sextante Estelar','As constelações ficam 40 segundos no céu (antes 25) e rendem o triplo.', 1e12, s=>(s.constTotal||0)>=50, 'Desenhe 50 constelações', {kind:'cst', icon:'spark', color:'#cfe0ff'});
 U('diario','Diário do Arquimago','As Tarefas do dia rendem o triplo de mana.', 2e8, s=>(s.dailySets||0)>=5, 'Complete todas as tarefas do dia 5 vezes', {kind:'dailyx', icon:'star'});
 U('fogoancestral','Fogo Ancestral','Fênix Rúnicas e Dragões Ancestrais produzem ×2.', 5e19, s=>s.gens.fenix>=200&&s.gens.dragao>=10, 'Tenha 200 Fênix Rúnicas e 10 Dragões Ancestrais', {kind:'pair', gens:['fenix','dragao'], mult:2, icon:'flame'});
@@ -1756,6 +1762,9 @@ function upgVisibleLocked(u) {
   if (u.kind === 'fervor') return (S.erupcoes || 0) > 0;
   if (u.kind === 'pet') return ((S.pet && S.pet.fed) || 0) > 0;
   if (u.kind === 'exp') return ((S.pet && S.pet.trips) || 0) > 0;
+  if (u.kind === 'gar') return ((S.garden && S.garden.harv) || 0) > 0;
+  if (u.kind === 'fish') return Object.values(S.fish || {}).some(n => n > 0);
+  if (u.kind === 'well') return ((S.well && S.well.n) || 0) > 0;
   if (u.kind === 'cst') return (S.constTotal || 0) > 0;
   if (u.kind === 'vigil') return enchLvl('vigilia') > 0;
   if (u.kind === 'combo') return (S.bestCombo || 0) >= 25;
@@ -3659,7 +3668,7 @@ function updatePond(dt, t, n, war) {
   // peixe pula
   POND.next -= dt;
   if (POND.next <= 0 && POND.jump <= 0 && !war && SNOW.k.value > 0.4) POND.next = 5;
-  if (POND.next <= 0 && POND.jump <= 0 && !war) { POND.jump = 1; const a = Math.random() * 6.28, r = Math.random() * POND.r * 0.5; POND.jx = POND.x + Math.cos(a) * r; POND.jz = POND.z + Math.sin(a) * r; POND.ja = Math.random() * 6.28; POND.next = 5 + Math.random() * 9; fishPick(); POND.rt = 0; POND.rx = POND.jx - Math.cos(POND.ja) * 1.2; POND.rz = POND.jz - Math.sin(POND.ja) * 1.2; }
+  if (POND.next <= 0 && POND.jump <= 0 && !war) { POND.jump = 1; const a = Math.random() * 6.28, r = Math.random() * POND.r * 0.5; POND.jx = POND.x + Math.cos(a) * r; POND.jz = POND.z + Math.sin(a) * r; POND.ja = Math.random() * 6.28; POND.next = (5 + Math.random() * 9) * (has('vara') ? 0.6 : 1); fishPick(); POND.rt = 0; POND.rx = POND.jx - Math.cos(POND.ja) * 1.2; POND.rz = POND.jz - Math.sin(POND.ja) * 1.2; }
   if (POND.jump > 0) { POND.jump = Math.max(0, POND.jump - dt / 1.25); const k = 1 - POND.jump, F = POND.fish; F.visible = POND.jump > 0;
     F.position.set(POND.jx + Math.cos(POND.ja) * (k - 0.5) * 2.4, 0.1 + Math.sin(k * Math.PI) * 1.6, POND.jz + Math.sin(POND.ja) * (k - 0.5) * 2.4); F.rotation.set(-(k - 0.5) * 2.4, Math.PI / 2 - POND.ja, 0);
     if (POND.jump === 0) { POND.rt = 0; POND.rx = F.position.x; POND.rz = F.position.z; } }
@@ -5885,13 +5894,13 @@ function gardenReadyN() { if (!S.garden) return 0; let n = 0; const k = gardenSl
 const seedCost = sd => Math.max(50, (mps() + mpc()) * sd.cost);
 function gardenPlant(i, id) {
   const sd = SEEDS.find(s => s.id === id); if (!sd || !sd.ok() || i >= gardenSlots() || gardenPlot(i)) return; const c = seedCost(sd); if (S.mana < c) return;
-  S.mana -= c; S.garden.plots[i] = { s: id, t0: Date.now(), dur: sd.dur }; SND.play('melhoria'); GARV.sig = ''; renderGarden();
+  S.mana -= c; S.garden.plots[i] = { s: id, t0: Date.now(), dur: Math.round(sd.dur * (has('regador') ? 0.75 : 1)) }; SND.play('melhoria'); GARV.sig = ''; renderGarden();
   if (THREEOK) { const P = GARV.plots[i]; if (P) burst3(P.clone().setY(0.8), 14, '#8adf6a'); }
 }
 function gardenHarvest(i, quiet) {
-  const p = gardenPlot(i); if (!p || plotGrowth(p) < 1) return null; const P = mps() + mpc(), parts = [], G = S.garden;
+  const p = gardenPlot(i); if (!p || plotGrowth(p) < 1) return null; const P = (mps() + mpc()) * (has('adubo') ? 2 : 1), parts = [], G = S.garden;
   if (p.s === 'luz') { const v = P * 480; gain(v); parts.push(`+${fmt(v)} de mana`); }
-  if (p.s === 'cogu') { const v = P * 1800; gain(v); parts.push(`+${fmt(v)} de mana`); const sh = Math.ceil((hordesOpen() ? shardPer(hordeLvl()) : 2) * 15); S.shards += sh; parts.push(`+${fmt(sh)} Fragmentos`); }
+  if (p.s === 'cogu') { const v = P * 1800; gain(v); parts.push(`+${fmt(v)} de mana`); const sh = Math.ceil((hordesOpen() ? shardPer(hordeLvl()) : 2) * 15 * (has('adubo') ? 2 : 1)); S.shards += sh; parts.push(`+${fmt(sh)} Fragmentos`); }
   if (p.s === 'estrela') { G.buff = Math.max(G.buff || 0, Date.now()) + 1200 * 1000; const v = P * 600; gain(v); parts.push(`×1,5 na produção por 20 min`, `+${fmt(v)} de mana`); }
   if (p.s === 'lirio') { const v = P * 10800; gain(v); parts.push(`+${fmt(v)} de mana`); petXp(400 + 20 * petLv()); parts.push('xp para a raposa'); }
   G.plots[i] = null; G.harv = (G.harv || 0) + 1; G.kinds = G.kinds || {}; G.kinds[p.s] = (G.kinds[p.s] || 0) + 1; GARV.sig = '';
@@ -5916,7 +5925,7 @@ function renderGarden() {
       const p = gardenPlot(i);
       if (!p) { d.classList.add('empty'); d.innerHTML = '<b>Canteiro vazio</b><small>Escolha uma semente:</small><div class="gseeds"></div>'; const R = d.querySelector('.gseeds');
         SEEDS.forEach(sd => { const b = document.createElement('button'); b.type = 'button'; b.className = 'gseed'; b.dataset.seed = sd.id; b.dataset.i = i;
-          b.innerHTML = `${SEED_ICO[sd.id]}<span></span><em></em>`; b.querySelector('span').textContent = sd.name; b.querySelector('em').textContent = sd.ok() ? `${fmtTime(sd.dur)}` : sd.need; b.title = sd.ok() ? `${sd.name}: ${sd.txt}` : `Abre com ${sd.need}`;
+          b.innerHTML = `${SEED_ICO[sd.id]}<span></span><em></em>`; b.querySelector('span').textContent = sd.name; b.querySelector('em').textContent = sd.ok() ? `${fmtTime(sd.dur * (has('regador') ? 0.75 : 1))}` : sd.need; b.title = sd.ok() ? `${sd.name}: ${sd.txt}` : `Abre com ${sd.need}`;
           if (!sd.ok()) b.disabled = true; b.addEventListener('click', () => gardenPlant(i, sd.id)); R.appendChild(b); });
         continue; }
       const sd = SEEDS.find(s => s.id === p.s), rd = plotGrowth(p, now) >= 1; d.classList.add(rd ? 'ready' : 'grow');
@@ -5925,7 +5934,7 @@ function renderGarden() {
     }
   }
   GARV.sig = sig;
-  [...L.children].forEach((d, i) => { const p = S.garden.plots[i]; if (!p || i >= k) { d.querySelectorAll('.gseed').forEach(b => { const sd = SEEDS.find(s => s.id === b.dataset.seed); if (sd.ok()) { const c = seedCost(sd); b.classList.toggle('poor', S.mana < c); b.querySelector('em').textContent = `${fmt(c)} · ${fmtTime(sd.dur)}`; } }); return; }
+  [...L.children].forEach((d, i) => { const p = S.garden.plots[i]; if (!p || i >= k) { d.querySelectorAll('.gseed').forEach(b => { const sd = SEEDS.find(s => s.id === b.dataset.seed); if (sd.ok()) { const c = seedCost(sd); b.classList.toggle('poor', S.mana < c); b.querySelector('em').textContent = `${fmt(c)} · ${fmtTime(Math.round(sd.dur * (has('regador') ? 0.75 : 1)))}`; } }); return; }
     const g = plotGrowth(p, now), m = d.querySelector('.meter > i'), t = d.querySelector('.gtxt'); if (m) m.style.width = (g * 100).toFixed(1) + '%';
     if (t) t.textContent = g >= 1 ? SEEDS.find(s => s.id === p.s).txt : `Pronta em ${fmtTime(Math.ceil((p.t0 + p.dur * 1000 - now) / 1000))}`; });
   const rn = gardenReadyN(); $('garAll').hidden = rn < 2;
@@ -5997,16 +6006,16 @@ function wellHit(x, y) {
   if (!WELL.g || !WELL.g.visible || WELL.ct >= 0) return false; const s = toScreen(_pv.copy(WELL.top).setY(WELL.top.y + 0.6)); if (Math.hypot(s.x - x, s.y - y) > 46) return false;
   if (!wellReady()) { floatText(`Enchendo: ${fmtTime(Math.ceil((S.well.next - Date.now()) / 1000))}`, x, y - 20, '#9fd8ff'); return true; }
   const cost = Math.max(10, (mps() + mpc()) * 60); if (S.mana < cost) { floatText('Mana insuficiente', x, y - 20, '#ff9a9a'); return true; }
-  S.mana -= cost; S.well.next = Date.now() + 600e3; S.well.n = (S.well.n || 0) + 1; floatText(`-${fmt(cost)}`, x, y - 20, '#ffd36a');
+  S.mana -= cost; S.well.next = Date.now() + (has('moedaprata') ? 360e3 : 600e3); S.well.n = (S.well.n || 0) + 1; floatText(`-${fmt(cost)}`, x, y - 20, '#ffd36a');
   WELL.cx = (mage ? mage.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(0, TH, 0)).setY(TH + 2.2); WELL.ct = 0; WELL.coin.visible = true; SND.play('compra');
   if (mage && !MIDLE.kind) { MIDLE.kind = 'stomp'; MIDLE.k = 0; MIDLE.dur = 1.0; MIDLE.fired = false; }
   return true;
 }
 function wellPrize() {
-  const P = mps() + mpc(), r = Math.random(), sc = toScreen(_pv.copy(WELL.top).setY(WELL.top.y + 1.5)); let msg;
-  if (r < 0.02) { S.well.wish = (S.well.wish || 0) + 1; S.well.wishUntil = Math.max(S.well.wishUntil || 0, Date.now()) + 300e3; msg = 'Desejo realizado! Toda a produção ×2 por 5 minutos.'; SND.play('reliquia');
+  const P = (mps() + mpc()) * (has('fonte') ? 1.5 : 1), r = Math.random(), sc = toScreen(_pv.copy(WELL.top).setY(WELL.top.y + 1.5)); let msg;
+  if (r < (has('fonte') ? 0.05 : 0.02)) { S.well.wish = (S.well.wish || 0) + 1; S.well.wishUntil = Math.max(S.well.wishUntil || 0, Date.now()) + 300e3; msg = 'Desejo realizado! Toda a produção ×2 por 5 minutos.'; SND.play('reliquia');
     for (let i = 0; i < 3; i++) setTimeout(() => ringFx(WELL.top.clone(), 3 + i * 2.5, ['#ffd36a', '#ff9ab4', '#7fe3d4'][i]), i * 200); flyGems(sc.x, sc.y, 'mana', 14); }
-  else if (r < 0.12 && hordesOpen()) { const sh = Math.ceil(shardPer(hordeLvl()) * 6); S.shards += sh; msg = `O poço devolveu ${fmt(sh)} Fragmentos!`; flyGems(sc.x, sc.y, 'shard', 8); SND.play('cometa'); }
+  else if (r < 0.12 && hordesOpen()) { const sh = Math.ceil(shardPer(hordeLvl()) * 6 * (has('fonte') ? 1.5 : 1)); S.shards += sh; msg = `O poço devolveu ${fmt(sh)} Fragmentos!`; flyGems(sc.x, sc.y, 'shard', 8); SND.play('cometa'); }
   else if (r < 0.18) { petXp(60 + 6 * petLv()); msg = 'Uma bolha de sorte foi direto para a raposa: xp extra!'; if (typeof PET !== 'undefined') PET.hop = 0.45; SND.play('cometa'); }
   else { const m = 2 + Math.floor(Math.random() * 9), v = P * 60 * m; gain(v); msg = `O poço devolveu ${m} min de produção: +${fmt(v)} de mana.`; flyGems(sc.x, sc.y, 'mana', 4 + m); SND.play('cometa'); }
   floatText('✦', sc.x, sc.y, '#fff1c8'); toast(msg, 3500);
@@ -6034,12 +6043,12 @@ const FISH = [
   { id: 'estrela', name: 'Peixe-estrela', col: '#7fffe8', p: 0.01, min: 45, sc: 1.5, xp: 300, em: 0.6 },
 ];
 const fishMult = () => 1 + 0.01 * FISH.filter(f => (S.fish[f.id] || 0) >= 10).length;
-function fishPick() { let r = Math.random(), f = FISH[0]; for (const F of FISH) { if (r < F.p) { f = F; break; } r -= F.p; } POND.sp = f; POND.caught = false;
+function fishPick() { const w = FISH.map(F => F.p * (has('isca') && F.min >= 6 ? 2 : 1)), tot = w.reduce((a, b) => a + b, 0); let r = Math.random() * tot, f = FISH[0]; for (let i = 0; i < FISH.length; i++) { if (r < w[i]) { f = FISH[i]; break; } r -= w[i]; } POND.sp = f; POND.caught = false;
   if (POND.fishM) { POND.fishM.color.set(f.col); POND.fishM.emissive.set(f.em ? f.col : '#000000'); POND.fishM.emissiveIntensity = f.em || 0; } if (POND.fish) POND.fish.scale.setScalar(f.sc * 1.7); }
 function fishHit(x, y) {
   if (!THREEOK || !POND.fish || !POND.fish.visible || POND.jump <= 0 || POND.caught) return false;
   const s = toScreen(POND.fish.position); if (Math.hypot(s.x - x, s.y - y) > 48) return false;
-  const f = POND.sp || FISH[0], P = mps() + mpc(), v = Math.max(20, P * 60 * f.min); POND.caught = true; POND.jump = Math.min(POND.jump, 0.02);
+  const f = POND.sp || FISH[0], P = (mps() + mpc()) * (has('vara') ? 2 : 1), v = Math.max(20, P * 60 * f.min); POND.caught = true; POND.jump = Math.min(POND.jump, 0.02);
   gain(v); S.fish[f.id] = (S.fish[f.id] || 0) + 1; const n = S.fish[f.id]; const parts = [`+${fmt(v)} de mana`];
   if (f.xp) { petXp(f.xp); parts.push(`+${f.xp} xp para a raposa`); } if (f.sh) { const sh = Math.ceil((hordesOpen() ? shardPer(hordeLvl()) : 2) * f.sh); S.shards += sh; parts.push(`+${fmt(sh)} Fragmentos`); }
   floatText(`${f.name}!`, x, y - 30, f.col); flyGems(x, y, 'mana', f.min >= 15 ? 12 : 6); burst3(POND.fish.position.clone(), f.min >= 15 ? 30 : 14, f.col); SND.play(f.min >= 15 ? 'reliquia' : 'cometa');
@@ -6436,7 +6445,7 @@ window.__torre = { BLOOD, bloodRoll, WELL, wellHit, wellPrize, wellReady, circle
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v162-99aaae16', NAME = 'v162', shown = false;
+  var VER = 'v163-b01736a2', NAME = 'v163', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

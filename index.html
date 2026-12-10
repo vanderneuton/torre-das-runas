@@ -425,6 +425,7 @@ body.inwar .floorbar { display: none; }
 .circban { position: fixed; z-index: 55; left: 50%; top: 84px; display: flex; align-items: center; gap: 12px; padding: 10px 26px 10px 14px; border-radius: 16px; pointer-events: none;
   background: linear-gradient(#4a3a8a, #2a2050); border: 3px solid #05060c; box-shadow: 0 5px 0 #05060c, inset 0 0 0 2px #b59cff, 0 0 30px rgba(181,156,255,.5); transform: translateX(-50%); }
 .circban svg { width: 46px; height: 46px; } .circban div { display: grid; } .circban b { font: 400 30px/1 var(--f-fantasy); color: #ffe08a; text-shadow: 0 2px 0 #05060c; } .circban span { font-size: 14px; color: #e8deff; }
+body.dusk .view::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: var(--dusk, 0); mix-blend-mode: soft-light; background: linear-gradient(180deg, rgba(255,120,80,.85) 0%, rgba(255,170,90,.6) 45%, rgba(255,210,140,.25) 100%); }
 .view::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(ellipse at 50% 50%, rgba(120,0,20,0) 45%, rgba(150,10,30,.55) 100%); z-index: 1; }
 body.blood .view::after { opacity: var(--bk, 1); animation: bloodp 3s ease-in-out infinite; } @keyframes bloodp { 50% { filter: brightness(1.25); } }
 .circban.blood { background: linear-gradient(#8a1a2a, #4a0a14); box-shadow: 0 5px 0 #05060c, inset 0 0 0 2px #ff6a5a, 0 0 34px rgba(255,60,60,.6); } .circban.blood b { color: #ffd0c8; }
@@ -2890,7 +2891,7 @@ function initScene() {
   scene.fog = new THREE.Fog('#7fb3dd', 150, 430);
   // montanhas grandes fechando o horizonte
   // uma peça só por montanha: a neve vai pintada nas faces de cima, sem tampa separada
-  const mtMat = toonMat({ color: '#ffffff', vertexColors: true }); mtMat.userData.keep = true;
+  const mtMat = toonMat({ color: '#ffffff', vertexColors: true }); mtMat.userData.keep = true; MT_MAT = mtMat;
   const ringN = 26;
   for (let ring = 0; ring < 2; ring++) for (let i = 0; i < ringN; i++) {
     const a = (i + ring * 0.5) / ringN * Math.PI * 2 + (Math.random() - 0.5) * 0.08;
@@ -4642,6 +4643,7 @@ function buildKingdoms() {
   bar.instanceMatrix.needsUpdate = true; bar.instanceColor.needsUpdate = true; bar.material.userData.keep = true; outline(bar); scene.add(bar); cloudWall = bar;
 }
 let cloudWall = null;
+let MT_MAT = null; const DUSKV = { k: -1 }; // v199: entardecer dourado
 /* ---------- v197: cachoeira ao longe: penhasco de pedra, queda d'água animada, espuma e rio até o lago dos reinos ---------- */
 const FALL = { g: null, u: { t: { value: 0 }, n: { value: 0 } }, foam: null, fd: [] };
 function buildWaterfall() {
@@ -5630,6 +5632,9 @@ function updateWorld(dt, t) {
   if (n > 0.5) sunLight.position.copy(moonSpr.position).multiplyScalar(0.4); else sunLight.position.set(Math.cos(sa) * 30, 34 + Math.sin(sa) * 16, 22);
   sunLight.target.position.set(0, TH / 2, 0);
   sunLight.color.set(n > 0.5 ? '#9fb0ff' : '#ffe9c4').lerp(C('#ffa070'), dusk * 0.6);
+  { const pw = CYC.phase === 'day' ? Math.min(1, Math.max(0, (pDay - 0.62) / 0.3)) : 0, dk = war ? 0 : Math.max(dusk, pw * pw * (3 - 2 * pw) * 0.9); if (MT_MAT) MT_MAT.color.set('#ffffff').lerp(C('#ffb0a8'), dk * 0.75); // montanhas ficam rosadas no fim da tarde
+    if (sunSpr.material.color) sunSpr.material.color.set('#ffffff').lerp(C('#ff9a5a'), dk);
+    const q = Math.round(dk * 50) / 50; if (q !== DUSKV.k) { DUSKV.k = q; document.body.style.setProperty('--dusk', q); document.body.classList.toggle('dusk', q > 0); } }
   sunLight.intensity = lerp(1.2, 0.45, n); BLOOD.k += ((BLOOD.on && war ? 1 : 0) - BLOOD.k) * Math.min(1, dt * 0.8); document.body.classList.toggle('blood', BLOOD.k > 0.05); if (BLOOD.k > 0.05) document.body.style.setProperty('--bk', BLOOD.k.toFixed(2)); if (BLOOD.k > 0.01) { sunLight.color.lerp(BLOOD.light, 0.9 * BLOOD.k); hemi.color.lerp(BLOOD.light, 0.8 * BLOOD.k); hemi.groundColor.lerp(BLOOD.sky, 0.6 * BLOOD.k); sunLight.intensity += 0.45 * BLOOD.k; moonSpr.material.color.setRGB(1, 1 - 0.7 * BLOOD.k, 1 - 0.75 * BLOOD.k); moonSpr.scale.setScalar(70 * (1 + 0.6 * BLOOD.k)); }
   hemi.color.set('#e6ecff').lerp(C('#9fb6ff'), n); hemi.groundColor.set('#4a5a3a').lerp(C('#1a2030'), n);
   hemi.intensity = lerp(0.5, 0.42, n);
@@ -7510,7 +7515,7 @@ window.__torre = { WL, FALL, BAL, PIDLE, MANI, channelAt: (x, y) => channel(x, y
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v198-ccb89b72', NAME = 'v198', shown = false;
+  var VER = 'v199-071f19f3', NAME = 'v199', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

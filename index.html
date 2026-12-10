@@ -1630,6 +1630,9 @@ const ACHS = [
   ['bau3', 'Sorte Dourada', 'Abra um Baú de Ouro', s => ((s.chests && s.chests.gold) || 0) >= 1],
   ['rod1', 'Gira, Gira', 'Gire a Roda da Fortuna', s => ((s.wheel && s.wheel.n) || 0) >= 1],
   ['rod2', 'Grande Prêmio', 'Tire o prêmio de 3 horas na Roda da Fortuna', s => ((s.wheel && s.wheel.jack) || 0) >= 1],
+  ['lib1', 'Primeira Lição', 'Conclua um estudo na Biblioteca Arcana', s => ((s.res && s.res.done) || 0) >= 1],
+  ['lib2', 'Leitor Assíduo', 'Conclua 15 estudos na Biblioteca Arcana', s => ((s.res && s.res.done) || 0) >= 15],
+  ['lib3', 'Sábio da Torre', 'Conclua os 60 estudos da Biblioteca Arcana', s => ((s.res && s.res.done) || 0) >= 60],
   ['spl1', 'Grimório Completo', 'Aprenda os 6 feitiços de batalha', s => ['fogo', 'raio', 'gelo', 'cura', 'cadeia', 'vento'].every(id => ((s.spells && s.spells[id]) || 0) > 0)],
 ];
 const achN = () => { let n = 0; for (const k in S.ach) if (S.ach[k]) n++; return n; };
@@ -1680,6 +1683,8 @@ const RES = [
   { id: 'toque', name: 'Arte do Toque', txt: l => `+${10 * l}% de mana por toque`, base: 5e3, t: 300 },
   { id: 'economia', name: 'Economia Arcana', txt: l => `familiares ${l}% mais baratos`, base: 2e4, t: 600 },
   { id: 'cronos', name: 'Cronomancia', txt: l => `estudos ${5 * l}% mais rápidos`, base: 1e5, t: 900 },
+  { id: 'cerco', name: 'Táticas de Cerco', txt: l => `+${10 * l}% de dano na horda`, base: 5e5, t: 1200 },
+  { id: 'fauna', name: 'Zoologia Mágica', txt: l => `a raposa ganha +${10 * l}% de experiência`, base: 2e6, t: 1200 },
 ], RES_MAX = 10, RESV = { sig: '' };
 const resLv = id => (S && S.res && S.res.lv && S.res.lv[id]) || 0;
 const resCost = (r, l) => r.base * Math.pow(12, l), resTime = (r, l) => Math.round(r.t * Math.pow(1.7, l) * (1 - 0.05 * resLv('cronos')));
@@ -1728,7 +1733,7 @@ const unlockedGen = gi => gi === 0 || S.gens[GENS[gi-1].id] > 0 || S.lifeMana >=
 function towerDps() {
   let d = 3; for (const g of GENS) d += S.gens[g.id] * g.atk;
   let m = 1; for (const u of UPGRADES) if (u.kind === 'dmg' && owns(u.id)) m *= u.mult;
-  return d * m * bestMult() * (1 + 0.3 * enchOn('d_sangue')) * blessMul('dmg') * (1 + armVal('dano')) * (1 + relicVal('dmg')) * (1 + 0.2 * enchLvl('furia'));
+  return d * m * (1 + 0.1 * resLv('cerco')) * bestMult() * (1 + 0.3 * enchOn('d_sangue')) * blessMul('dmg') * (1 + armVal('dano')) * (1 + relicVal('dmg')) * (1 + 0.2 * enchLvl('furia'));
 }
 const fireRate = () => 1.2 * (1 + armVal('cad')) * (1 + relicVal('rate'));
 const clickDmg = () => (5 + towerDps() * 0.4) * (1 + armVal('toque')) * (1 + relicVal('cdmg')) * (owns('tre4') ? 2 : 1);
@@ -6002,7 +6007,7 @@ const HELP = {
   relics: 'Caem dos inimigos (chefes sempre deixam uma). Repetidas sobem de nível: comum +1, rara +2, épica +4, lendária +8. Ficam com você depois do Despertar.',
   path: 'No Círculo 6 (ou depois do primeiro Despertar) você escolhe um caminho aqui nas Melhorias. A Aurora é a magia da luz: produção constante, dia mais forte, escudo que se cura e bênçãos maiores. O Eclipse é a magia sombria: toques fortes, noite mais forte, inimigos que rendem mana e combo dobrado. Cada caminho libera melhorias e um ramo da Árvore Rúnica só dele. O caminho continua depois do Despertar. Trocar custa runas; as melhorias do outro caminho ficam guardadas, mas sem efeito.',
   bestiary: () => 'Cada criatura derrotada vai para o Bestiário. Ao derrotar muitas do mesmo tipo ela ganha estrelas (até 4), e cada estrela dá +1% de dano da torre e +1% de Fragmentos. Chefes precisam de bem menos abates. Criaturas que você ainda não enfrentou aparecem só como sombra.',
-  lib: () => 'Estude um tomo por vez: cada estudo custa mana e leva um tempo real para terminar, mesmo com o jogo fechado. Cada nível é para sempre, até depois do Despertar. O Tratado da Mana aumenta a produção, a Arte do Toque aumenta a mana por toque, a Economia Arcana barateia os familiares e a Cronomancia acelera os próximos estudos.',
+  lib: () => 'Estude um tomo por vez: cada estudo custa mana e leva um tempo real para terminar, mesmo com o jogo fechado. Cada nível é para sempre, até depois do Despertar. O Tratado da Mana aumenta a produção, a Arte do Toque aumenta a mana por toque, a Economia Arcana barateia os familiares, a Cronomancia acelera os próximos estudos, as Táticas de Cerco aumentam o dano na horda e a Zoologia Mágica faz a raposa crescer mais rápido.',
   garden: () => 'Plante sementes mágicas nos canteiros ao lado do lago. Cada semente custa um pouco da sua mana e cresce em tempo real, mesmo com o jogo fechado. Quando a planta brilhar, colha aqui ou tocando nela no jardim. Erva-luz é rápida; Cogumelo-runa traz Fragmentos; Flor-estrela dá ×1,5 na produção por 20 minutos; Lírio-lunar demora a noite toda, mas rende muito e alimenta a raposa. Novos canteiros e sementes abrem com os Círculos e o Despertar.',
   fish: () => 'Os peixes do lago pulam de vez em quando. Toque no peixe enquanto ele estiver no ar para pescá-lo! Cada espécie dá uma recompensa diferente, e as mais raras aparecem pouco. Ao pescar 10 de uma espécie, ela dá +1% de produção para sempre. Com o lago congelado, os peixes ficam quietos.',
   atlas: () => 'De tempos em tempos (fora das hordas) algumas estrelas aparecem no céu. Toque nelas na ordem, começando pela que pisca mais forte, para desenhar a constelação antes que ela suma. Cada desenho rende 1 minuto de produção (mais 10% por constelação descoberta) e cada constelação nova dá +2% de produção para sempre, mesmo depois do Despertar.',
@@ -6763,7 +6768,7 @@ function petFire() {
   PET.hop = 0.3;
 }
 function petXp(n) {
-  const P = S.pet, l0 = petLv(), s0 = petStage(); P.xp += n; const l1 = petLv(), s1 = petStage();
+  const P = S.pet, l0 = petLv(), s0 = petStage(); P.xp += n * (1 + 0.1 * resLv('fauna')); const l1 = petLv(), s1 = petStage();
   if (l1 <= l0) return;
   const nm = P.name || 'Sua raposa';
   if (s1 > s0) { toast(s1 === 1 ? `O Ovo Rúnico chocou! Nasceu um filhote de raposa. Dê um nome para ela na aba Mascote.` : `${nm} evoluiu: ${PET_ST[s1].name}! ${PET_ST[s1].txt}`, 6500); }
@@ -6891,7 +6896,7 @@ window.__torre = { RES, RESV, resStart, resTick, resLv, resMult, resCost, resTim
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v174-e4d24d7f', NAME = 'v174', shown = false;
+  var VER = 'v175-ae5285f3', NAME = 'v175', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

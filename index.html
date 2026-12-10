@@ -3901,6 +3901,22 @@ function focoRunes(t, war) {
 }
 // v176: enquanto há um estudo na Biblioteca, um livro aberto flutua ao lado do mago e vira páginas sozinho
 const BOOKV = { k: 0 };
+// v180: brilho do cajado forjado (Ouro em diante) e chuva de faíscas subindo pela haste ao forjar
+const FORGE_GLOW = [0, 0, 0.1, 0.2, 0.35, 0.3, 0.45];
+function forgeFx(dt, t, war) {
+  const arm = mage.userData.arm, sh = arm && arm.userData.shaft; if (!sh) return; const l = forgeLv();
+  FORGEV.fx = Math.max(0, FORGEV.fx - dt * 0.6); const fx = FORGEV.fx;
+  sh.material.emissiveIntensity = FORGE_GLOW[l] * (l >= 4 ? 0.8 + 0.2 * Math.sin(t * 2.2) : 1) + fx * 1.6;
+  const motes = war ? 0 : l >= 4 ? 3 : 0, n = fx > 0.01 ? 10 : motes; let G = arm.userData.fsp;
+  if (!G) { if (!n) return;
+    G = arm.userData.fsp = new THREE.Group(); arm.add(G); G.userData.mat = new THREE.SpriteMaterial({ map: spriteTex('rgba(255,255,255,1)', 'rgba(255,220,140,.9)'), color: '#ffffff', depthWrite: false, transparent: true });
+    for (let i = 0; i < 10; i++) { const sp = new THREE.Sprite(G.userData.mat); sp.scale.setScalar(0.16); G.add(sp); }
+  }
+  G.visible = n > 0; if (!n) return; G.userData.mat.color.set(FORGE[l].c).lerp(new THREE.Color('#ffffff'), 0.35);
+  G.children.forEach((sp, i) => { sp.visible = i < n; if (i >= n) return;
+    const sp0 = fx > 0.01 ? 1.6 : 0.25, u = ((t * sp0 * 0.5 + i / n) % 1), a = i * 2.4 + t * (fx > 0.01 ? 6 : 1.5), r = 0.2 + 0.08 * Math.sin(i + t * 3);
+    sp.position.set(0.3 + Math.cos(a) * r, -0.9 + u * 2.7, 0.12 + Math.sin(a) * r); sp.scale.setScalar((fx > 0.01 ? 0.42 : 0.26) * (1 - 0.5 * u) + 0.05 * Math.sin(t * 9 + i)); });
+}
 function studyBook(dt, t, war) {
   const on = !war && !!(S.res && S.res.cur); BOOKV.k = Math.max(0, Math.min(1, BOOKV.k + (on ? 2 : -3) * dt)); let B = mage.userData.book;
   if (!B) { if (!on) return;
@@ -4002,7 +4018,7 @@ function updateMage(dt, t) {
   MIDLE.yaw = mageIdle(dt, t, war); mage.userData.body.rotation.z = Math.sin(t * 0.8) * 0.025;
   mage.userData.body.scale.x = mage.userData.body.scale.z = 1 + Math.sin(t * 1.6) * 0.02;
   mage.userData.halo.rotation.x = t * 2.2; mage.userData.halo.rotation.y = t * 1.3; mage.userData.halo.scale.setScalar(1 + mageAim * 0.5);
-  folegoAura(dt, t); cargaAura(dt, t, war); ritmoRing(dt); serieCrown(t, war); afinBands(dt); transDrops(t); centFx(dt); focoRunes(t, war); studyBook(dt, t, war); updatePet(dt, t, war);
+  folegoAura(dt, t); cargaAura(dt, t, war); ritmoRing(dt); serieCrown(t, war); afinBands(dt); transDrops(t); centFx(dt); focoRunes(t, war); studyBook(dt, t, war); forgeFx(dt, t, war); updatePet(dt, t, war);
   // raio de mana do cajado até o cristal (ao clicar e durante a horda)
   const k = Math.max(war ? 0.55 + Math.sin(t * 9) * 0.25 : 0, pulse);
   beam.visible = k > 0.02; beam.material.opacity = k * 0.8;
@@ -6949,7 +6965,7 @@ window.__torre = { FORGE, FORGEV, forgeUp, forgeLv, forgeMult, forgeCost, forgeL
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v179-f469e896', NAME = 'v179', shown = false;
+  var VER = 'v180-677412dc', NAME = 'v180', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

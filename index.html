@@ -314,6 +314,8 @@ body.inwar .floorbar { display: none; }
 .mshop .close { justify-self: end; }
 .helppop { position: fixed; z-index: 30; max-width: min(320px, calc(100vw - 24px)); background: var(--slate); border: 1px solid var(--ember); border-radius: 8px; padding: 10px 12px; font-size: 14px; line-height: 1.45; color: var(--parchment); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
 .hrow { display: flex; align-items: center; gap: 4px; }
+.buyall { margin-left: auto; font-size: 13px !important; padding: 4px 10px !important; }
+.buyall:disabled { opacity: .45; cursor: default; }
 @media (max-width: 860px) { .chip .v { font-size: 20px; } .chip .ic { width: 26px; height: 26px; } .topbar { top: calc(58px + env(safe-area-inset-top, 0px)) !important; } .wall { top: calc(104px + env(safe-area-inset-top, 0px)) !important; } }
 @media (min-width: 861px) { .debug { top: calc(64px + env(safe-area-inset-top, 0px)); } .wall { top: calc(60px + env(safe-area-inset-top, 0px)); } }
 /* ===== v62: fonte de fantasia, botões no mesmo estilo, cards da batalha, árvore rúnica, configurações, mercador em tela cheia ===== */
@@ -668,7 +670,7 @@ body { font-synthesis: none; }
         <div class="sub hrow">Tarefas do dia<button class="help" type="button" data-help="daily" aria-label="Como funcionam as tarefas do dia">?</button></div>
         <div class="list" id="dailyList"></div>
         <div class="pathsec" id="pathSec" hidden><div class="sub hrow">Caminho do Arquimago<button class="help" type="button" data-help="path" aria-label="Como funciona o Caminho do Arquimago">?</button></div><div class="pathbox" id="pathBox"></div></div>
-        <div class="sub" id="upgHead">Melhorias</div>
+        <div class="sub hrow" id="upgHeadRow"><span id="upgHead">Melhorias</span><button class="btn small buyall" id="buyAll" type="button" hidden>Comprar tudo <span id="buyAllN"></span></button></div>
         <div class="list" id="upgList"></div>
         <div class="sub hrow">Ainda bloqueadas<button class="help" type="button" data-help="locked" aria-label="Como liberar melhorias">?</button></div>
         <div class="list" id="lockList"></div>
@@ -887,7 +889,7 @@ U('estelar','Centelha Estelar','A Centelha Rara vale ×20 em vez de ×10.', 5e13
 U('meditacao','Meditação Profunda','A Concentração Arcana continua subindo até 45 minutos (antes 30).', 1e10, s=>(s.focoMax||0)>=15, 'Fique 15 minutos seguidos em Concentração Arcana', {kind:'foco', icon:'spark', color:'#b59cff'});
 U('clareza','Clareza Absoluta','Cada minuto de Concentração Arcana vale +2% de produção (antes +1%).', 6e13, s=>(s.focoMax||0)>=30, 'Chegue à Concentração Arcana máxima', {kind:'foco', icon:'star', color:'#e0d4ff'});
 U('brasa','Brasa Eterna','O Fervor do cajado esfria na metade da velocidade: fica mais fácil manter o calor.', 1e10, s=>(s.erupcoes||0)>=10, 'Provoque 10 Erupções do Cajado', {kind:'fervor', icon:'spark', color:'#ff7a4a'});
-U('vulcao','Coração de Vulcão','Cada Erupção do Cajado vale 40 s de produção (antes 20 s).', 6e13, s=>(s.erupcoes||0)>=100, 'Provoque 100 Erupções do Cajado', {kind:'fervor', icon:'star', color:'#ff3a1a'});
+U('vulcao','Alma de Magma','Cada Erupção do Cajado vale 40 s de produção (antes 20 s).', 6e13, s=>(s.erupcoes||0)>=100, 'Provoque 100 Erupções do Cajado', {kind:'fervor', icon:'star', color:'#ff3a1a'});
 U('diario','Diário do Arquimago','As Tarefas do dia rendem o triplo de mana.', 2e8, s=>(s.dailySets||0)>=5, 'Complete todas as tarefas do dia 5 vezes', {kind:'dailyx', icon:'star'});
 U('fogoancestral','Fogo Ancestral','Fênix Rúnicas e Dragões Ancestrais produzem ×2.', 5e19, s=>s.gens.fenix>=200&&s.gens.dragao>=10, 'Tenha 200 Fênix Rúnicas e 10 Dragões Ancestrais', {kind:'pair', gens:['fenix','dragao'], mult:2, icon:'flame'});
 U('ninhodraco','Ninho Dracônico','Wyrms de Cristal e Dragões Ancestrais produzem ×2.', 1e21, s=>s.gens.wyrm>=300&&s.gens.dragao>=25, 'Tenha 300 Wyrms de Cristal e 25 Dragões Ancestrais', {kind:'pair', gens:['wyrm','dragao'], mult:2, icon:'gem'});
@@ -1350,6 +1352,7 @@ function buyGen(g) {
   const first = S.gens[g.id] === 0;
   S.mana -= c; S.gens[g.id] += n; dailyAdd('buy', n); renderShop(true); SND.play('invocacao', first); if (THREEOK) summon(g, first);
 }
+$('buyAll').addEventListener('click', buyAll);
 document.querySelectorAll('.qty button').forEach(b => b.addEventListener('click', () => {
   buyQty = b.dataset.q === 'max' ? 'max' : +b.dataset.q;
   document.querySelectorAll('.qty button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderShop();
@@ -1359,6 +1362,13 @@ document.querySelectorAll('.qty button').forEach(b => b.addEventListener('click'
 function buyUpg(u) {
   if (has(u.id) || S.mana < u.cost || !u.req(S)) return;
   S.mana -= u.cost; S.upgrades[u.id] = true; renderShop(true); SND.play('melhoria'); upgFx(u); if (u.kind === 'look' && typeof onLook === 'function') onLook(u.gen); toast(`Melhoria comprada: ${u.name}`);
+}
+// v139: Comprar tudo — compra das mais baratas para as mais caras enquanto a mana der
+function buyAllPlan(av) { let m = S.mana; const out = []; for (const u of av || UPGRADES.filter(u => !has(u.id) && u.req(S)).sort((a, b) => a.cost - b.cost)) { if (u.cost > m) break; m -= u.cost; out.push(u); } return out; }
+function buyAll() {
+  const L = buyAllPlan(); if (!L.length) return;
+  for (const u of L) { S.mana -= u.cost; S.upgrades[u.id] = true; if (u.kind === 'look' && typeof onLook === 'function') onLook(u.gen); }
+  renderShop(true); SND.play('melhoria'); upgFx(L[L.length - 1]); toast(L.length === 1 ? `Melhoria comprada: ${L[0].name}` : `${L.length} melhorias compradas!`);
 }
 const knownUnlocks = new Set();
 function upgVisibleLocked(u) {
@@ -1432,6 +1442,7 @@ function renderShop(force) {
   }
   let any = false;
   list.querySelectorAll('.item').forEach(b => { const u = UPGRADES.find(x => x.id === b.dataset.id); const ok = S.mana >= u.cost; b.disabled = !ok; b.classList.toggle('cant', !ok); any = any || ok; });
+  { const n = any ? buyAllPlan(avail).length : 0, ba = $('buyAll'); ba.hidden = !avail.length; ba.disabled = !n; $('buyAllN').textContent = n > 1 ? `(${n})` : ''; }
   $('upgDot').dataset.u = any ? '1' : ''; $('upgDot').hidden = !any && !dailyReady;
   { const pn = pathOpen() && !S.path; if (pn) { $('upgDot').hidden = false; } if (pn && !_pathNoted) { _pathNoted = true; if (booted) toast('Novo: escolha seu caminho (Aurora ou Eclipse) na aba Melhorias!', 5000); } renderPath(); }
   renderArsenal();
@@ -1577,7 +1588,7 @@ function choosePath(p) {
 function renderPath() {
   const box = $('pathBox'); if (!box) return;
   { const sec = $('pathSec'), op = pathOpen(); sec.hidden = !op; const want = S.path ? 'end' : 'top';
-    if (sec.dataset.at !== want) { sec.dataset.at = want; if (want === 'top') $('upgHead').before(sec); else $('lockList').after(sec); } }
+    if (sec.dataset.at !== want) { sec.dataset.at = want; if (want === 'top') $('upgHeadRow').before(sec); else $('lockList').after(sec); } }
   const open = pathOpen(), key = [open, S.path, pathArm, enchFree() >= pathSwapCost(), pathSwapCost(), H_ && H_.active].join('|'); if (key === pathKey) return; pathKey = key;
   if (!open) { box.className = 'pathbox lockd'; box.innerHTML = '<p>Chegue ao <b>Círculo 6</b> (ou desperte a torre uma vez) para escolher entre a magia da luz e a magia sombria.</p>'; return; }
   const card = (p, cur) => { const P = PATHS[p], arm = pathArm === p, swap = !!S.path && !cur, c = pathSwapCost();
@@ -5027,7 +5038,7 @@ window.__torre = { HEAT, heatTap, heatDec, eruptS, focoCap, focoPer, FOCO, focoM
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v138-f4df95e5', NAME = 'v138', shown = false;
+  var VER = 'v139-d1477a1a', NAME = 'v139', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

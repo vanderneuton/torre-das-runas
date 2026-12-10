@@ -2880,7 +2880,7 @@ function initScene() {
     rocks.instanceMatrix.needsUpdate = true; outline(rocks); scene.add(rocks); }
   buildMeadow(); buildPond();
   buildSkyFx();
-  buildKingdoms(); try { buildWorldLife(); } catch (e) { console.warn('mundo vivo', e); }
+  buildKingdoms(); try { buildWorldLife(); } catch (e) { console.warn('mundo vivo', e); } try { buildWaterfall(); } catch (e) { console.warn('cachoeira', e); }
   scene.fog = new THREE.Fog('#7fb3dd', 150, 430);
   // montanhas grandes fechando o horizonte
   // uma peça só por montanha: a neve vai pintada nas faces de cima, sem tampa separada
@@ -4558,7 +4558,7 @@ function buildKingdoms() {
   for (let i = 0; i < 12; i++) { const a = Math.random() * 6.28, r = 22 + Math.random() * 10; S_(cone, '#2a2432', Math.cos(a) * r, 4, Math.sin(a) * r, 0, 2, 9 + Math.random() * 6, 2, (Math.random() - 0.5) * 0.4); } // espinhos de pedra
   // 5) morros, vilarejos soltos, lago, estradas e bosques espalhados
   K = { x: 0, z: 0, a: 0 };
-  const occupied = [[0.7, 165], [2.55, 190], [4.15, 178], [5.45, 200]].map(([a, r]) => [Math.sin(a) * r, Math.cos(a) * r]);
+  const occupied = [[0.7, 165], [2.55, 190], [4.15, 178], [5.45, 200], [3.2, 174]].map(([a, r]) => [Math.sin(a) * r, Math.cos(a) * r]); // v197: [3.2, 174] = cachoeira e rio (sem morros por cima)
   const free = (x, z, d) => occupied.every(([ox, oz]) => Math.hypot(x - ox, z - oz) > d);
   for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, r = 110 + Math.random() * 135, x = Math.sin(a) * r, z = Math.cos(a) * r; if (!free(x, z, 45)) continue; const s = 14 + Math.random() * 18; S_(ico, ['#3f6a3e', '#4b7a44', '#36603a'][i % 3], x, -s * 0.35, z, Math.random() * 3, s, s * (0.45 + Math.random() * 0.3), s * 0.9); }
   for (const a of [1.6, 3.4, 4.9]) { const r = 128, x = Math.sin(a) * r, z = Math.cos(a) * r; K = { x, z, a }; village(0, 0, 6, '#efe2c4', ['#a8592f', '#7a5a8a', '#c4384a']); field(0, 18, 4, ['#d8c25a', '#9cc05a']); K = { x: 0, z: 0, a: 0 }; }
@@ -4595,6 +4595,60 @@ function buildKingdoms() {
   bar.instanceMatrix.needsUpdate = true; bar.instanceColor.needsUpdate = true; bar.material.userData.keep = true; outline(bar); scene.add(bar); cloudWall = bar;
 }
 let cloudWall = null;
+/* ---------- v197: cachoeira ao longe: penhasco de pedra, queda d'água animada, espuma e rio até o lago dos reinos ---------- */
+const FALL = { g: null, u: { t: { value: 0 }, n: { value: 0 } }, foam: null, fd: [] };
+function buildWaterfall() {
+  const a = 3.2, R = 186, cx = Math.sin(a) * R, cz = Math.cos(a) * R, gy = r => landH(r) + (r > 100 ? 0 : 0);
+  const terr = (x, z) => { const r = Math.hypot(x, z); return landH(r) + (r > 100 ? Math.sin(x * 0.05) * Math.cos(z * 0.045) * 3 : 0); };
+  const g = new THREE.Group(); const base = terr(cx, cz), face = Math.atan2(-cx, -cz); // a frente do penhasco olha para a torre
+  const fwd = new THREE.Vector3(Math.sin(face), 0, Math.cos(face)), side = new THREE.Vector3(fwd.z, 0, -fwd.x);
+  // penhasco: pedras empilhadas (uma malha com cor por vértice + contorno)
+  const parts = [], ico = new THREE.IcosahedronGeometry(1, 1), cc = new THREE.Color(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), pp = new THREE.Vector3(), sc = new THREE.Vector3();
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const rock = (sx, up, back, s, sy, col) => { pp.copy(fwd).multiplyScalar(-back).addScaledVector(side, sx).add(new THREE.Vector3(cx, 0, cz)); pp.y = terr(pp.x, pp.z) + up; q.setFromEuler(e.set(rnd() * 0.6, rnd() * 6, rnd() * 0.6)); sc.set(s, s * sy, s * (0.8 + rnd() * 0.4)); const gg = ico.clone(); gg.applyMatrix4(m4.compose(pp, q, sc)); parts.push([gg, cc.set(col).clone()]); };
+  for (let i = 0; i < 9; i++) { const sx = (i - 4) * 4.2 + (rnd() - 0.5) * 2; if (Math.abs(sx) < 7) continue; rock(sx, 6 + rnd() * 8, 1 + rnd() * 3, 6 + rnd() * 3, 1.8 + rnd() * 0.8, ['#6b6f86', '#5c6075', '#777b92'][i % 3]); }
+  for (let i = 0; i < 5; i++) rock((i - 2) * 6.5, 20 + rnd() * 3, 7, 6 + rnd() * 2, 1.0, ['#6b6f86', '#5c6075'][i % 2]); rock(0, 9, 9, 6, 2.2, '#4e5266'); // fundo escuro atrás da água
+  rock(-5.4, 19, 2.5, 3.4, 1.3, '#5c6075'); rock(5.4, 19, 2.5, 3.4, 1.3, '#5c6075'); // as bordas de onde a água cai
+  for (let i = 0; i < 7; i++) rock((rnd() - 0.5) * 30, 27 + rnd() * 2, 6 + rnd() * 3, 2.2 + rnd(), 1.4, '#2f6a44'); // moitas no alto
+  const n = parts.reduce((t, [p]) => t + p.attributes.position.count, 0), P = new Float32Array(n * 3), N = new Float32Array(n * 3), Cc = new Float32Array(n * 3); let o = 0;
+  for (const [p, c] of parts) { p.computeVertexNormals(); const k = p.attributes.position.count; P.set(p.attributes.position.array, o * 3); N.set(p.attributes.normal.array, o * 3); for (let i = 0; i < k; i++) { Cc[(o + i) * 3] = c.r; Cc[(o + i) * 3 + 1] = c.g; Cc[(o + i) * 3 + 2] = c.b; } o += k; p.dispose(); }
+  const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(P, 3)); rg.setAttribute('normal', new THREE.BufferAttribute(N, 3)); rg.setAttribute('color', new THREE.BufferAttribute(Cc, 3));
+  const rocks = new THREE.Mesh(rg, toonMat({ color: '#ffffff', vertexColors: true, flatShading: true })); outline(rocks); g.add(rocks); ico.dispose();
+  // água: faixa com listras que descem (shader), um pouco curvada para fora no alto
+  const top = base + 22, bot = base + 1.5, H = top - bot, wg = new THREE.PlaneGeometry(7, H, 1, 10), wp = wg.attributes.position;
+  for (let i = 0; i < wp.count; i++) { const v = (wp.getY(i) + H / 2) / H; wp.setZ(i, Math.pow(v, 3) * 2.2 + 0.6); wp.setX(i, wp.getX(i) * (0.85 + 0.3 * (1 - v))); }
+  const wm = new THREE.ShaderMaterial({ uniforms: { uT: FALL.u.t, uN: FALL.u.n }, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false,
+    vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: `uniform float uT; uniform float uN; varying vec2 vU;
+      float h(float x){ return fract(sin(x*91.7)*437.5); }
+      void main(){ float col = floor(vU.x*9.0); float sp = 0.9 + h(col)*0.6; float y = vU.y*5.0 + uT*sp*1.6 + h(col+3.0)*4.0;
+        float st = smoothstep(0.55, 0.8, fract(y)) * (0.5 + 0.5*h(col+7.0));
+        vec3 c = mix(vec3(0.32,0.62,0.95), vec3(0.55,0.85,1.0), vU.x*0.4+0.3); c = mix(c, vec3(1.0), st*0.8 + smoothstep(0.12,0.0,vU.y)*0.7);
+        float edge = smoothstep(0.0,0.12,vU.x)*smoothstep(1.0,0.88,vU.x);
+        c *= mix(1.0, 0.45, uN); gl_FragColor = vec4(c, (0.82+0.18*st)*edge); }` });
+  const water = new THREE.Mesh(wg, wm); water.position.set(cx + fwd.x * 1.2, (top + bot) / 2, cz + fwd.z * 1.2); water.rotation.y = face; water.renderOrder = 2; g.add(water);
+  // rio: fita no chão da base da cachoeira até o lago (r 150)
+  const pts = []; for (let i = 0; i <= 14; i++) { const r = R - 2 - i * (R - 2 - 158) / 14, aa = a + Math.sin(i * 0.7) * 0.025; const x = Math.sin(aa) * r, z = Math.cos(aa) * r; pts.push(new THREE.Vector3(x, terr(x, z) + 0.7, z)); }
+  const rgeo = new THREE.BufferGeometry(), rp = [], ru = []; const sv = new THREE.Vector3();
+  pts.forEach((p, i) => { const nx = pts[Math.min(i + 1, pts.length - 1)], pv = pts[Math.max(i - 1, 0)]; sv.subVectors(nx, pv).setY(0).normalize(); const w = 2.4 + i * 0.12; rp.push(p.x - sv.z * w, p.y, p.z + sv.x * w, p.x + sv.z * w, p.y, p.z - sv.x * w); ru.push(0, i / 14, 1, i / 14); });
+  const idx = []; for (let i = 0; i < 14; i++) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+  rgeo.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3)); rgeo.setAttribute('uv', new THREE.Float32BufferAttribute(ru, 2)); rgeo.setIndex(idx);
+  const rm = new THREE.ShaderMaterial({ uniforms: { uT: FALL.u.t, uN: FALL.u.n }, side: THREE.DoubleSide, fog: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -12,
+    vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: `uniform float uT; uniform float uN; varying vec2 vU; void main(){ float w = sin(vU.y*60.0 - uT*5.0 + sin(vU.x*9.0)*1.5); vec3 c = mix(vec3(0.27,0.55,0.83), vec3(0.62,0.86,1.0), smoothstep(0.75,1.0,w)*0.8);
+      c = mix(c, vec3(0.13,0.2,0.3), smoothstep(0.35,0.5,abs(vU.x-0.5))); c *= mix(1.0, 0.45, uN); gl_FragColor = vec4(c,1.0); }` });
+  const river = new THREE.Mesh(rgeo, rm); g.add(river);
+  // espuma: bolinhas brancas que pulsam na base da queda
+  const NF = 14, foam = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), std('#f4f8ff', { emissive: '#8fb8e8', emissiveIntensity: 0.3 }), NF); foam.frustumCulled = false;
+  for (let i = 0; i < NF; i++) FALL.fd.push({ x: cx + fwd.x * (2.5 + rnd() * 2.5) + side.x * (rnd() - 0.5) * 6, z: cz + fwd.z * (2.5 + rnd() * 2.5) + side.z * (rnd() - 0.5) * 6, y: bot - 0.6, s: 0.9 + rnd() * 0.9, ph: rnd() * 6.28 });
+  outline(foam); g.add(foam); FALL.foam = foam;
+  scene.add(g); FALL.g = g;
+}
+function waterfallTick(dt, t, n, war) {
+  if (!FALL.g) return; FALL.g.visible = !war; if (war) return; FALL.u.t.value = t; FALL.u.n.value = n * 0.8;
+  const d = _sd; FALL.fd.forEach((f, i) => { const k = (t * 1.6 + f.ph) % 1; d.position.set(f.x, f.y + k * 1.2, f.z); d.rotation.set(f.ph, t * 0.5 + f.ph, 0); d.scale.setScalar(f.s * (0.6 + Math.sin(k * Math.PI) * 0.6)); d.updateMatrix(); FALL.foam.setMatrixAt(i, d.matrix); });
+  FALL.foam.instanceMatrix.needsUpdate = true;
+}
 /* ---------- v192: mundo vivo ao longe: balões, moinhos girando, luzes nas janelas à noite e um dragão rondando a Fortaleza Sombria ---------- */
 function buildWorldLife() {
   const sd = new THREE.Object3D();
@@ -5541,7 +5595,7 @@ function updateWorld(dt, t) {
   crystal.userData.core.rotation.y = t * 0.6; crystal.userData.core.scale.set(1 + pulse * 0.25, 1.7 + pulse * 0.4, 1 + pulse * 0.25);
   crystalLight.intensity = 1.6 + n * 1.6 + pulse * 3; halo.scale.setScalar(6 + pulse * 3 + Math.sin(t * 2) * 0.4);
   crystalLight.color.set(war ? '#ff9fb8' : '#7fe3d4');
-  updateAwaken(dt); updateSkyFx(dt, t, n, war); worldLifeTick(dt, t, n, war); weatherTick(dt, t, n, war); skyDome(n, dusk, war);
+  updateAwaken(dt); updateSkyFx(dt, t, n, war); worldLifeTick(dt, t, n, war); waterfallTick(dt, t, n, war); weatherTick(dt, t, n, war); skyDome(n, dusk, war);
   SWAY.t.value = t; SWAY.p.value = Math.min(1.5, pulse); updateGust(dt, t, n, war);
   crystal.userData.core.material.emissiveIntensity = 0.95 + Math.sin(t * 2.3) * 0.25 + pulse * 0.35; // o cristal respira luz
   for (const sp of crystal.userData.stars) { sp.userData.t += dt; const k = sp.userData.t % 1.65; if (k < dt) { const a = Math.random() * 6.28, r = 0.9 + Math.random() * 0.7; sp.position.set(Math.cos(a) * r, (Math.random() - 0.5) * 3, Math.sin(a) * r); } const v = k < 0.6 ? Math.sin(k / 0.6 * Math.PI) : 0; sp.scale.setScalar(0.01 + v * (1.3 + pulse)); sp.material.rotation = sp.userData.t * 1.5; }
@@ -7400,7 +7454,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 window.__t3 = { clouds: () => clouds, CSH, camera: () => camera, mage: () => mage, toScreen: v => toScreen(v), houseTex, MODELS, FOE_MODELS, outline, merModel, buildMage, renderer: () => renderer, houseG: () => houseG, famG: () => famG, scene: () => scene, HOMES };
-window.__torre = { WL, PIDLE, MANI, channelAt: (x, y) => channel(x, y), ALQ, ALQV, alqOn, alqCost, alqBrew, alqDrink, alqTick, renderAlq, ecoWin, ecoPrize, ecoBeam, ecoEnd, ECO, ecoTick, ecoHit, ecoStart, ecoLen, contrMin, contrRw, contrWait, SCRV, contrScroll, CONTR, CONTRV, contrTick, contrAccept, contrDecline, renderContr, FORGE, FORGEV, forgeUp, forgeLv, forgeMult, forgeCost, forgeLook, BOOKV, studyBook, RES, RESV, resStart, resTick, resLv, resMult, resCost, resTime, renderLib, WH, WHEEL, wheelSpin, wheelOpen, CHEST, chestHit, chestSpot, XMAS, xmasHit, xmasTick, STORM, stormTick, VAG, fireflyHit, UMB, WIND, BLOOD, bloodRoll, WELL, wellHit, wellPrize, wellReady, circleUpFx, AWK, awakenFx, FISH, fishHit, fishPick, fishMult, renderFishLog, GARV, SEEDS, gardenPlant, gardenHarvest, gardenHit, gardenSlots, renderGarden, petSeg, CYC, SKYD, flyGems, awayShow, awayCollect, AWAY, SNOW, snowHit, isWinter, bestMult, bestStars, bestAdd, renderBestiary, BESTV, GIFTS, giftOpen, giftTake, giftReady, dayStr, POND, DYING, victoryFx, AUTO, autoTick, WX, weatherMult, CST, CONSTS, constSpawn, constTap, constFound, constMult, EXPS, expStart, expClaim, expDone, expReward, GUST, MIDLE, SWAY, SKINS, wearSkin, skinCheck, applyMageSkin, renderWardrobe, PET, PET_ST, petLv, petStage, petXp, petFeed, petPoke, petHit, petMealCost, petProdMult, petClickMult, renderPet, petG: () => petG, buyAll, HEAT, heatTap, heatDec, eruptS, focoCap, focoPer, FOCO, focoMin, focoMult, focoTick, centP, centX, CENT, centelha, TRANS, transTick, transTap, AFV, afinLv, afinMult, afinNext, serieMult, rajadaProx, rajada, RITMO, ritmoDist, channel, CARGA, cargaFrac, cargaRelease, sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v => { wall = v; }, vigiliaFx, SHOTS: () => SHOTS, RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
+window.__torre = { WL, FALL, PIDLE, MANI, channelAt: (x, y) => channel(x, y), ALQ, ALQV, alqOn, alqCost, alqBrew, alqDrink, alqTick, renderAlq, ecoWin, ecoPrize, ecoBeam, ecoEnd, ECO, ecoTick, ecoHit, ecoStart, ecoLen, contrMin, contrRw, contrWait, SCRV, contrScroll, CONTR, CONTRV, contrTick, contrAccept, contrDecline, renderContr, FORGE, FORGEV, forgeUp, forgeLv, forgeMult, forgeCost, forgeLook, BOOKV, studyBook, RES, RESV, resStart, resTick, resLv, resMult, resCost, resTime, renderLib, WH, WHEEL, wheelSpin, wheelOpen, CHEST, chestHit, chestSpot, XMAS, xmasHit, xmasTick, STORM, stormTick, VAG, fireflyHit, UMB, WIND, BLOOD, bloodRoll, WELL, wellHit, wellPrize, wellReady, circleUpFx, AWK, awakenFx, FISH, fishHit, fishPick, fishMult, renderFishLog, GARV, SEEDS, gardenPlant, gardenHarvest, gardenHit, gardenSlots, renderGarden, petSeg, CYC, SKYD, flyGems, awayShow, awayCollect, AWAY, SNOW, snowHit, isWinter, bestMult, bestStars, bestAdd, renderBestiary, BESTV, GIFTS, giftOpen, giftTake, giftReady, dayStr, POND, DYING, victoryFx, AUTO, autoTick, WX, weatherMult, CST, CONSTS, constSpawn, constTap, constFound, constMult, EXPS, expStart, expClaim, expDone, expReward, GUST, MIDLE, SWAY, SKINS, wearSkin, skinCheck, applyMageSkin, renderWardrobe, PET, PET_ST, petLv, petStage, petXp, petFeed, petPoke, petHit, petMealCost, petProdMult, petClickMult, renderPet, petG: () => petG, buyAll, HEAT, heatTap, heatDec, eruptS, focoCap, focoPer, FOCO, focoMin, focoMult, focoTick, centP, centX, CENT, centelha, TRANS, transTick, transTap, AFV, afinLv, afinMult, afinNext, serieMult, rajadaProx, rajada, RITMO, ritmoDist, channel, CARGA, cargaFrac, cargaRelease, sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v => { wall = v; }, vigiliaFx, SHOTS: () => SHOTS, RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
 })();
 </script>
 
@@ -7408,7 +7462,7 @@ window.__torre = { WL, PIDLE, MANI, channelAt: (x, y) => channel(x, y), ALQ, ALQ
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v196-38d15bf3', NAME = 'v196', shown = false;
+  var VER = 'v197-42249d84', NAME = 'v197', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

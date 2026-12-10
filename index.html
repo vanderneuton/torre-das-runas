@@ -2436,7 +2436,7 @@ const boltLayer = THREEOK ? new THREE.Group() : null;
 const fxLayer = THREEOK ? new THREE.Group() : null;
 const ray = THREEOK ? new THREE.Raycaster() : null;
 const C = c => new THREE.Color(c);
-const WL = { lit: [], bl: [], mills: [], t: 0, dr: { a: 0 }, m: null };
+const WL = { lit: [], bl: [], mills: [], t: 0, dr: { a: 0 }, m: null, flags: [], smk: [] };
 /* ---------- Estilo desenho animado: luz em 3 tons + contorno preto ---------- */
 let _grad = null;
 if (THREEOK) THREE.ShaderChunk.gradientmap_pars_fragment = THREE.ShaderChunk.gradientmap_pars_fragment.replace('texture2D( gradientMap, coord ).r )', 'texture2D( gradientMap, coord ).rgb )'); // usa a cor da faixa, não só o cinza
@@ -4588,11 +4588,12 @@ function buildKingdoms() {
   };
   const S_ = (...a) => put(solid, ...a), F_ = (...a) => put(flat, ...a);
   // v192: ponto de luz de janela (aceso à noite), puxado para o lado da torre para não ficar dentro da parede
+  const wpt = (x, y, z) => { const ca = Math.cos(K.a), sa = Math.sin(K.a), wx = K.x + x * ca + z * sa, wz = K.z - x * sa + z * ca; return [wx, y + landH(Math.hypot(wx, wz)), wz]; }; // v201
   const lit = (x, y, z, off) => { const ca = Math.cos(K.a), sa = Math.sin(K.a); let wx = K.x + x * ca + z * sa, wz = K.z - x * sa + z * ca; const r = Math.hypot(wx, wz); wx -= wx / r * off; wz -= wz / r * off; WL.lit.push(wx, y + landH(r), wz); };
   const box = new THREE.BoxGeometry(1, 1, 1), cyl = new THREE.CylinderGeometry(1, 1, 1, 10), cone = new THREE.ConeGeometry(1, 1, 10), cone4 = new THREE.ConeGeometry(1, 1, 4), ico = new THREE.IcosahedronGeometry(1, 1), plane = new THREE.PlaneGeometry(1, 1), disc = new THREE.CircleGeometry(1, 20), pine = new THREE.ConeGeometry(1, 1, 6);
-  const tower = (x, z, r, h, wall, roof, flag) => { S_(cyl, wall, x, h / 2, z, 0, r, h, r); lit(x, h * 0.72, z, r * 1.08); if (h > 20) lit(x, h * 0.42, z, r * 1.08); S_(cyl, wall, x, h + 0.6, z, 0, r * 1.15, 1.2, r * 1.15); S_(cone, roof, x, h + 1.2 + r * 1.4, z, 0, r * 1.3, r * 2.8, r * 1.3); if (flag) { S_(box, '#3a2a22', x, h + r * 3 + 2.4, z, 0, 0.15, 3, 0.15); S_(box, flag, x + 1, h + r * 3 + 3.2, z, 0, 2, 1.2, 0.1); } };
+  const tower = (x, z, r, h, wall, roof, flag) => { S_(cyl, wall, x, h / 2, z, 0, r, h, r); lit(x, h * 0.72, z, r * 1.08); if (h > 20) lit(x, h * 0.42, z, r * 1.08); S_(cyl, wall, x, h + 0.6, z, 0, r * 1.15, 1.2, r * 1.15); S_(cone, roof, x, h + 1.2 + r * 1.4, z, 0, r * 1.3, r * 2.8, r * 1.3); if (flag) { S_(box, '#3a2a22', x, h + r * 3 + 2.4, z, 0, 0.15, 3, 0.15); WL.flags.push([...wpt(x, h + r * 3 + 3.2, z), K.a, flag]); } };
   const wallRing = (w, h, stone, cren) => { for (const [x, z, sx, sz] of [[0, -w / 2, w, 1.6], [0, w / 2, w, 1.6], [-w / 2, 0, 1.6, w], [w / 2, 0, 1.6, w]]) { S_(box, stone, x, h / 2, z, 0, sx, h, sz); const n = Math.round(Math.max(sx, sz) / 2.2); for (let i = 0; i < n; i++) { const t = (i + 0.5) / n - 0.5; S_(box, cren, x + (sx > sz ? t * sx : 0), h + 0.5, z + (sz > sx ? t * sz : 0), 0, 1, 1, 1); } } };
-  const village = (cx, cz, n, wall, roofs) => { for (let i = 0; i < n; i++) { const a = i / n * 6.28 + Math.random() * 0.5, r = 8 + Math.random() * 10, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, w = 2.4 + Math.random() * 1.6, h = 2 + Math.random() * 1.5, ry = Math.random() * 3; S_(box, wall, x, h / 2, z, ry, w, h, w * 0.8); if (i % 3 !== 2) lit(x, h * 0.5, z, w * 0.62); S_(cone4, roofs[i % roofs.length], x, h + 1.1, z, ry + 0.785, w * 0.85, 2.2, w * 0.7); } };
+  const village = (cx, cz, n, wall, roofs) => { for (let i = 0; i < n; i++) { const a = i / n * 6.28 + Math.random() * 0.5, r = 8 + Math.random() * 10, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, w = 2.4 + Math.random() * 1.6, h = 2 + Math.random() * 1.5, ry = Math.random() * 3; S_(box, wall, x, h / 2, z, ry, w, h, w * 0.8); if (i % 3 !== 2) lit(x, h * 0.5, z, w * 0.62); if (i % 2 === 0) WL.smk.push(wpt(x, h + 2.3, z)); S_(cone4, roofs[i % roofs.length], x, h + 1.1, z, ry + 0.785, w * 0.85, 2.2, w * 0.7); } };
   const field = (cx, cz, n, cols) => { for (let i = 0; i < n; i++) F_(plane, cols[i % cols.length], cx + (i - n / 2) * 6.2, 0.18, cz, 0, 6, 18, 1, -Math.PI / 2); };
   // 1) Reino Rubro: castelo de pedra com telhados vermelhos
   K = { x: Math.sin(0.7) * 165, z: Math.cos(0.7) * 165, a: 0.7 };
@@ -4757,6 +4758,31 @@ function buildWorldLife() {
     const m = new THREE.PointsMaterial({ map: spriteTex('rgba(255,236,170,1)', 'rgba(255,180,80,.45)'), size: 3.2, sizeAttenuation: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 });
     WL.lights = new THREE.Points(g, m); WL.lights.frustumCulled = false; scene.add(WL.lights);
   }
+  { // v201: bandeiras que tremulam (InstancedMesh com onda no shader) e fumaça das chaminés (Points animados só no shader)
+    const fg = new THREE.PlaneGeometry(2.2, 1.3, 8, 1).translate(1.1, 0, 0), fm = toonMat({ color: '#ffffff', side: THREE.DoubleSide });
+    fm.onBeforeCompile = sh => { sh.uniforms.swT = SWAY.t; sh.uniforms.swG = SWAY.g; sh.vertexShader = 'uniform float swT; uniform float swG;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      float fk = transformed.x / 2.2; transformed.z += sin(transformed.x * 2.6 - swT * (6.0 + swG * 6.0) + instanceMatrix[3].x) * 0.32 * fk * (1.0 + swG); transformed.y -= fk * fk * 0.18 * (1.0 - swG);`); };
+    fm.customProgramCacheKey = () => 'flagwave';
+    const fl = new THREE.InstancedMesh(fg, fm, Math.max(1, WL.flags.length)), d = new THREE.Object3D();
+    WL.flags.forEach(([x, y, z, a, col], i) => { d.position.set(x, y, z); d.rotation.set(0, a, 0); d.updateMatrix(); fl.setMatrixAt(i, d.matrix); fl.setColorAt(i, C(col)); });
+    fl.count = WL.flags.length; if (fl.instanceColor) fl.instanceColor.needsUpdate = true; fm.userData.keep = true; scene.add(fl); WL.flagM = fl;
+    const n = WL.smk.length * 6, P = new Float32Array(n * 3), SD = new Float32Array(n); for (let i = 0; i < n; i++) { const c = WL.smk[Math.floor(i / 6)]; P.set(c, i * 3); SD[i] = (i % 6) / 6 + Math.random() * 0.05; }
+    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(P, 3)); sg.setAttribute('seed', new THREE.BufferAttribute(SD, 1));
+    WL.smU = { t: { value: 0 }, n: { value: 0 } };
+    const sm = new THREE.ShaderMaterial({ uniforms: Object.assign(THREE.UniformsUtils.merge([THREE.UniformsLib.fog]), { uT: WL.smU.t, uN: WL.smU.n, uMap: { value: spriteTex('rgba(255,255,255,1)', 'rgba(235,240,250,.6)') } }), transparent: true, depthWrite: false, fog: true,
+      vertexShader: `attribute float seed; uniform float uT; varying float vA;
+        #include <fog_pars_vertex>
+        void main(){ float k = fract(seed + uT * 0.12); vec3 p = position + vec3(k * 3.5 + sin(k * 6.0 + seed * 20.0) * 0.6, k * 9.0, k * 1.5); vA = sin(k * 3.14159) * 0.9;
+          vec4 mvPosition = modelViewMatrix * vec4(p, 1.0); gl_PointSize = (4.0 + k * 11.0) * 300.0 / -mvPosition.z; gl_Position = projectionMatrix * mvPosition;
+          #include <fog_vertex>
+        }`,
+      fragmentShader: `uniform sampler2D uMap; uniform float uN; varying float vA;
+        #include <fog_pars_fragment>
+        void main(){ vec4 c = texture2D(uMap, gl_PointCoord); gl_FragColor = vec4(mix(vec3(0.93,0.94,0.97), vec3(0.45,0.48,0.6), uN), c.a * vA);
+          #include <fog_fragment>
+        }` });
+    WL.smoke = new THREE.Points(sg, sm); WL.smoke.frustumCulled = false; scene.add(WL.smoke);
+  }
   { // dragão distante rondando a Fortaleza Sombria
     const d = new THREE.Group(), skin = std('#3b2c4e'), belly = std('#6a4a7a'), eye = glow('#c98aff', 1.2);
     const bodyM = mesh(new THREE.SphereGeometry(1, 8, 6), skin); bodyM.scale.set(0.9, 0.8, 2.2); d.add(bodyM);
@@ -4776,7 +4802,7 @@ function buildWorldLife() {
 }
 function worldLifeTick(dt, t, n, war) {
   if (!WL.env) return; const vis = !war;
-  WL.env.visible = WL.bas.visible = WL.blades.visible = WL.dr.g.visible = vis; if (WL.millBody) WL.millBody.visible = vis;
+  WL.env.visible = WL.bas.visible = WL.blades.visible = WL.dr.g.visible = vis; if (WL.flagM) WL.flagM.visible = vis; if (WL.smoke) { WL.smoke.visible = vis; WL.smU.t.value = t; WL.smU.n.value = n; } if (WL.millBody) WL.millBody.visible = vis;
   WL.lights.visible = vis && n > 0.05; WL.lights.material.opacity = Math.min(1, n * 2.2) * (0.85 + Math.sin(t * 3) * 0.08);
   if (!vis) return;
   if (!WL.m) WL.m = [new THREE.Matrix4(), new THREE.Quaternion(), new THREE.Euler(), new THREE.Vector3(), new THREE.Vector3()]; const [m, q, e, p, s] = WL.m;
@@ -7525,7 +7551,7 @@ window.__torre = { WL, FALL, BAL, PIDLE, MANI, channelAt: (x, y) => channel(x, y
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v200-d9c18f0e', NAME = 'v200', shown = false;
+  var VER = 'v201-b109443f', NAME = 'v201', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

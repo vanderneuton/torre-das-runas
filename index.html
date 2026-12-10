@@ -1954,6 +1954,35 @@ const ICONS = (() => {
 const KIND_ICO = { click:'hand', swarm:'spark', spellup:'wand', chain:'bolt', vigil:'shield', sinf:'note', carga:'hourglass', ritmo:'note', rajada:'arrow', serie:'banner', afin:'wand', trans:'wave', cent:'orb', foco:'eye', fervor:'flame', pet:'paw', exp:'map', cst:'telescope', gar:'sprout', fish:'fish', chest:'key', xmas:'tree', storm:'bolt', fly:'jar', well:'coin', forja:'anvil', contr:'scroll', eco:'bell', lib:'book', dailyx:'scroll', cometlen:'comet', cometpow:'comet', comet:'comet', merchant:'bag', loot:'bag', rain:'cloud', armorclick:'anvil', reso:'bell', dmg:'sword', bossdmg:'skull', combo:'target', wave:'wave', disc:'wave', gosma:'potion', pday:'sun', pchoir:'note', paegis:'shield', pnight:'moon', psouls:'skull', orbe:'orb', flecha:'arrow', global:'crown' };
 const KIND_COL = { pet:'#ff9a4a', exp:'#e3b26a', gar:'#6fd36a', fish:'#4aa8ff', chest:'#ffd36a', xmas:'#3fae5a', storm:'#ffe14a', fly:'#d8ff7a', well:'#c9d4ff', forja:'#9fb0c8', contr:'#d94a5a', lib:'#6a5acd', bell:'#ffd36a', eco:'#ffd36a', reso:'#ffd36a', merchant:'#c9864a', loot:'#c9864a', rain:'#4aa8ff', armorclick:'#9fb0c8', gosma:'#7dff9a', pday:'#ffd36a', pnight:'#ff5a6a', chain:'#ffe14a', cst:'#8fa8ff', dailyx:'#d94a5a', global:'#ffd36a', wave:'#4ad8ff', disc:'#4ad8ff', trans:'#4ad8ff', cent:'#b59cff', afin:'#f2b45a', carga:'#ffd36a', comet:'#9ff3e6', cometlen:'#9ff3e6', cometpow:'#9ff3e6' };
 const upgIcon = u => KIND_ICO[u.kind] || u.icon || 'star';
+// v194: mais 16 ícones (relíquias, árvore, feitiços, expedições, arsenal e pactos)
+Object.assign(ICONS.S, {
+  amulet(c, k, col) { k.L(() => { c.moveTo(-9, -14); c.quadraticCurveTo(0, -2, 9, -14); }, 2.6, '#c99a4b'); k.F('#f2c45a', () => c.arc(0, 4, 9.5, 0, Math.PI * 2)); k.F(col, () => c.arc(0, 4, 6, 0, Math.PI * 2), 1.6); k.D('#fff', () => c.ellipse(-2, 2, 1.4, 2.2, -0.6, 0, Math.PI * 2)); k.F('#f2c45a', () => c.arc(0, -5.5, 2.2, 0, Math.PI * 2), 1.4); },
+  feather(c, k, col) { c.save(); c.rotate(0.6); k.F(col, () => { c.moveTo(0, -15); c.bezierCurveTo(8, -8, 7, 6, 0, 11); c.bezierCurveTo(-7, 6, -8, -8, 0, -15); }); k.L(() => { c.moveTo(0, -12); c.lineTo(0, 16); }, 1.6); k.L(() => { c.moveTo(0, -6); c.lineTo(5, -9); c.moveTo(0, -1); c.lineTo(6, -4); c.moveTo(0, 4); c.lineTo(-6, 1); c.moveTo(0, -3); c.lineTo(-5, -6); }, 1, icoShade(col, -0.45)); c.restore(); },
+  bow(c, k, col) { k.L(() => { c.moveTo(-6, -14); c.quadraticCurveTo(14, 0, -6, 14); }, 5); k.L(() => { c.moveTo(-6, -14); c.quadraticCurveTo(14, 0, -6, 14); }, 2.6, col); k.L(() => { c.moveTo(-6, -14); c.lineTo(-6, 14); }, 1, '#eef'); k.L(() => { c.moveTo(-13, 0); c.lineTo(9, 0); }, 1.8, '#8a5a32'); k.F('#dfe8f4', () => { c.moveTo(13, 0); c.lineTo(8, -3); c.lineTo(8, 3); c.closePath(); }, 1.2); },
+  gauntlet(c, k, col) { k.F(col, () => { c.moveTo(-8, 14); c.lineTo(-9, 2); c.lineTo(-11, -4); c.lineTo(-7, -6); c.lineTo(-6, -12); c.lineTo(-2, -13); c.lineTo(2, -13); c.lineTo(6, -12); c.lineTo(9, -6); c.lineTo(9, 3); c.lineTo(8, 14); c.closePath(); }); k.L(() => { c.moveTo(-6, -6); c.lineTo(9, -6); c.moveTo(-2, -13); c.lineTo(-2, -6); c.moveTo(2, -13); c.lineTo(2, -6); c.moveTo(-8, 6); c.lineTo(8, 6); }, 1.2); k.F('#ff7a9c', () => c.arc(0, 10, 2.2, 0, Math.PI * 2), 1.2); k.H(-5, -1, 1.2, 3, 0); },
+  fang(c, k, col) { k.F('#f4ecd8', () => { c.moveTo(-7, -12); c.bezierCurveTo(-8, 0, -4, 8, 1, 15); c.bezierCurveTo(3, 6, 7, 0, 7, -12); c.closePath(); }); k.D(col, () => { c.moveTo(1, 15); c.bezierCurveTo(2, 11, 3, 9, 4, 7); c.bezierCurveTo(5, 10, 3, 13, 1, 15); }); k.F(icoShade(col, -0.2), () => k.rr(-10, -15, 20, 6, 2), 1.6); k.H(-3, -3, 1, 4, 0.15); },
+  scale(c, k, col) { for (const [x, y] of [[-6, -10], [6, -10], [0, -2], [-12, -2], [12, -2], [-6, 6], [6, 6]]) k.F(col, () => { c.moveTo(x - 6.5, y); c.lineTo(x + 6.5, y); c.bezierCurveTo(x + 6.5, y + 6, x + 2, y + 8.5, x, y + 9); c.bezierCurveTo(x - 2, y + 8.5, x - 6.5, y + 6, x - 6.5, y); }, 1.5); k.H(-8, -7, 1, 2, 0.6); k.H(-2, 1, 1, 2, 0.6); },
+  pearl(c, k, col) { k.F('#c9a4e8', () => { c.moveTo(-14, 4); c.quadraticCurveTo(0, 16, 14, 4); c.lineTo(10, 2); c.quadraticCurveTo(0, 9, -10, 2); c.closePath(); }, 1.8); k.F(col, () => c.arc(0, -2, 8, 0, Math.PI * 2)); k.H(-3, -5, 2.2, 3); k.D('#fff', () => c.arc(4, 1, 1, 0, Math.PI * 2)); },
+  drop(c, k, col) { k.F(col, () => { c.moveTo(0, -15); c.bezierCurveTo(5, -6, 11, 0, 11, 5); c.bezierCurveTo(11, 11, 6, 14, 0, 14); c.bezierCurveTo(-6, 14, -11, 11, -11, 5); c.bezierCurveTo(-11, 0, -5, -6, 0, -15); }); k.H(-4, 4, 1.8, 3.6, 0.3); k.D('rgba(255,255,255,.5)', () => c.arc(5, 8, 1.4, 0, Math.PI * 2)); },
+  shell(c, k, col) { k.F(col, () => { c.moveTo(0, 12); c.lineTo(-13, -2); c.bezierCurveTo(-12, -12, 12, -12, 13, -2); c.closePath(); }); k.L(() => { for (const a of [-0.9, -0.45, 0, 0.45, 0.9]) { c.moveTo(0, 11); c.lineTo(Math.sin(a) * 12, -Math.cos(a) * 9 + 1); } }, 1.2, icoShade(col, -0.4)); k.F(icoShade(col, -0.15), () => k.rr(-4, 9, 8, 5, 1.5), 1.4); },
+  horn(c, k, col) { k.F('#efe2c4', () => { c.moveTo(-12, 12); c.bezierCurveTo(-14, -2, -4, -12, 12, -14); c.bezierCurveTo(2, -8, -3, 2, -3, 12); c.closePath(); }); k.L(() => { c.moveTo(-11, 4); c.lineTo(-4, 6); c.moveTo(-9, -3); c.lineTo(-2, 0); c.moveTo(-5, -8); c.lineTo(1, -5); }, 1.2, '#b79d63'); k.F(col, () => k.rr(-14, 8, 13, 6, 2), 1.6); },
+  chalice(c, k, col) { k.F(col, () => { c.moveTo(-11, -12); c.lineTo(11, -12); c.bezierCurveTo(11, -2, 6, 3, 2, 3); c.lineTo(2, 8); c.lineTo(7, 12); c.lineTo(-7, 12); c.lineTo(-2, 8); c.lineTo(-2, 3); c.bezierCurveTo(-6, 3, -11, -2, -11, -12); }); k.D('#7cf3ff', () => c.ellipse(0, -11, 9, 2.2, 0, 0, Math.PI * 2)); k.D('#7cf3ff', () => { c.moveTo(8, -11); c.quadraticCurveTo(12, -6, 10, -3); c.quadraticCurveTo(8, -6, 6, -10); }); k.F('#ff5a8a', () => c.arc(0, -4, 2, 0, Math.PI * 2), 1); k.H(-7, -6, 1, 3, 0.2); },
+  chain(c, k, col) { c.save(); c.rotate(-0.7); for (const [y, w] of [[-9, 1], [0, 0], [9, 1]]) { if (w) { k.L(() => k.rr(-4.5, y - 6, 9, 12, 4.5), 5); k.L(() => k.rr(-4.5, y - 6, 9, 12, 4.5), 2.6, col); } else { k.L(() => k.rr(-1.6, y - 6, 3.2, 12, 1.6), 5); k.L(() => k.rr(-1.6, y - 6, 3.2, 12, 1.6), 2.6, icoShade(col, 0.2)); } } c.restore(); },
+  swirl(c, k, col) { k.L(() => { c.moveTo(-14, -4); c.bezierCurveTo(-4, -4, 8, -4, 8, -10); c.bezierCurveTo(8, -14, 2, -14, 2, -10); }, 5); k.L(() => { c.moveTo(-14, -4); c.bezierCurveTo(-4, -4, 8, -4, 8, -10); c.bezierCurveTo(8, -14, 2, -14, 2, -10); }, 2.6, col); k.L(() => { c.moveTo(-14, 3); c.lineTo(10, 3); c.bezierCurveTo(16, 3, 16, 11, 10, 11); c.bezierCurveTo(6, 11, 6, 7, 9, 7); }, 5); k.L(() => { c.moveTo(-14, 3); c.lineTo(10, 3); c.bezierCurveTo(16, 3, 16, 11, 10, 11); c.bezierCurveTo(6, 11, 6, 7, 9, 7); }, 2.6, col); k.L(() => { c.moveTo(-10, 10); c.lineTo(0, 10); }, 4.4); k.L(() => { c.moveTo(-10, 10); c.lineTo(0, 10); }, 2, col); },
+  mushroom(c, k, col) { k.F('#f4ead2', () => { c.moveTo(-4, 1); c.lineTo(4, 1); c.bezierCurveTo(5, 8, 6, 12, 4, 13); c.lineTo(-4, 13); c.bezierCurveTo(-6, 12, -5, 8, -4, 1); }); k.F(col, () => { c.moveTo(-14, 3); c.bezierCurveTo(-14, -14, 14, -14, 14, 3); c.closePath(); }); k.D('#fff6dc', () => { c.arc(-6, -3, 2.4, 0, Math.PI * 2); c.arc(3, -7, 2, 0, Math.PI * 2); c.arc(8, -1, 1.6, 0, Math.PI * 2); }); },
+  mountain(c, k, col) { k.F(icoShade(col, -0.2), () => { c.moveTo(-15, 12); c.lineTo(-5, -6); c.lineTo(3, 12); c.closePath(); }); k.F(col, () => { c.moveTo(-6, 12); c.lineTo(5, -13); c.lineTo(16, 12); c.closePath(); }); k.D('#f4f8ff', () => { c.moveTo(5, -13); c.lineTo(9.5, -3); c.lineTo(7, -5); c.lineTo(5, -2); c.lineTo(3, -5); c.lineTo(0.6, -3); c.closePath(); }); k.D('#f4f8ff', () => { c.moveTo(-5, -6); c.lineTo(-2.3, -1); c.lineTo(-5, -2.5); c.lineTo(-7.6, -1.4); c.closePath(); }); },
+  ruins(c, k, col) { k.F(col, () => k.rr(-14, 9, 28, 5, 1)); k.F(col, () => c.rect(-11, -8, 6, 17)); k.F(col, () => { c.moveTo(5, 9); c.lineTo(5, -3); c.lineTo(8, -6); c.lineTo(11, -2); c.lineTo(11, 9); c.closePath(); }); k.F(icoShade(col, 0.15), () => k.rr(-13, -12, 10, 4, 1), 1.6); k.L(() => { c.moveTo(-9, -6); c.lineTo(-9, 7); c.moveTo(-7, -6); c.lineTo(-7, 7); }, 1, icoShade(col, -0.35)); k.D('#4f8a4a', () => { c.ellipse(-1, 8, 3, 1.6, 0, 0, Math.PI * 2); c.ellipse(12, 8, 2.4, 1.4, 0, 0, Math.PI * 2); }); },
+});
+const ICO_BY = {
+  RELICS: { amuleto:'amulet', pena:'feather', arco:'bow', manopla:'gauntlet', ampulheta:'hourglass', moeda:'coin', olho:'eye', presa:'fang', sino:'bell', grimorio:'book', escama:'scale', lasca:'comet', perola:'pearl', lagrima:'drop', concha:'shell', chifre:'horn', calice:'chalice', relogio:'hourglass', plumav:'feather', sentinela:'eye' },
+  ENCH: { raiz:'heart', memoria:'owl', toque:'wand', semente:'sprout', lacos:'chain', astros:'cloud', escudo:'shield', eco:'bell', saque:'bag', lua:'moon', pulso:'wand', coroa:'crown', bolsa:'bag', sangueant:'drop', chuva:'cloud', grimorio:'book', sonho:'moon', diario2:'scroll', onda:'wave', mare:'wave', folego:'swirl', reservatorio:'potion', vigilia:'eye', descarga:'bolt', eterna:'crown', rastro:'comet', pedra:'golem', l_halo:'sun', l_cura:'heart', l_santo:'sun', d_sombra:'ghost', d_sangue:'drop', d_alma:'skull', d_trono:'crown' },
+  SPELLS: { fogo:'flame', raio:'bolt', gelo:'snow', cura:'heart', cadeia:'chain', vento:'swirl' },
+  EXPS: { bosque:'mushroom', ruinas:'ruins', picos:'mountain', lago:'pearl' },
+  ARSENAL: { dano:'arrow', cad:'orb', toque:'gauntlet', gelo:'snow', saque:'bag', muralha:'shield', altar:'chalice' },
+  PACTS: { carne:'fang', furia:'flame', multidao:'skull', coroa:'crown' },
+};
+const icoOf = (list, d) => (ICO_BY[list] && ICO_BY[list][d.id]) || d.shape || d.icon || 'star';
+
 const THUMB = {}; const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV'];
 // v191: melhoria de familiar mostra a miniatura 3D do próprio familiar (com selo do nível); de dupla mostra os dois
 function upgThumb(b, u) {
@@ -2155,7 +2184,7 @@ const armEls = {}, pactEls = {};
 function makeArm(def, isPact) {
   const el = document.createElement('div'); el.className = 'arm' + (isPact ? ' pact' : '');
   el.innerHTML = `<span class="ico"><canvas></canvas></span><div style="min-width:0"><div class="nm"></div><div class="ds"></div></div><div class="act"><span class="lv"></span>${isPact ? '<button type="button" class="minus" aria-label="Desfazer um nível">−</button>' : ''}<button type="button" class="buy"></button></div><div class="seg"></div>`;
-  drawIcon(el.querySelector('canvas'), def.shape, def.color);
+  drawIcon(el.querySelector('canvas'), icoOf(isPact ? 'PACTS' : 'ARSENAL', def), def.color);
   el.querySelector('.nm').textContent = def.name; el.querySelector('.ds').textContent = def.txt;
   const seg = el.querySelector('.seg'); seg.style.gridTemplateColumns = `repeat(${def.max}, 1fr)`;
   for (let i = 0; i < def.max; i++) seg.appendChild(document.createElement('i'));
@@ -2205,7 +2234,7 @@ const TREE_COLS = 7, TREE_ROWS = 9;
     + `<svg class="tlines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>`;
   ENCH.forEach(e => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'tnode' + (e.id === 'coroa' || e.big ? ' big' : '') + (e.path ? ' p-' + e.path : ''); b.style.left = X(e.col) + '%'; b.style.top = Y(e.row) + '%';
-    b.innerHTML = '<canvas></canvas><span class="tl"></span>'; drawIcon(b.querySelector('canvas'), e.shape, e.color); b.style.setProperty('--nc', e.color);
+    b.innerHTML = '<canvas></canvas><span class="tl"></span>'; drawIcon(b.querySelector('canvas'), icoOf('ENCH', e), e.color); b.style.setProperty('--nc', e.color);
     b.addEventListener('click', () => { enchSel = e.id; renderEnch(); });
     T.appendChild(b); enchEls[e.id] = b;
   });
@@ -2330,7 +2359,7 @@ function renderAchs() {
   ACHS.forEach(([id]) => achEls[id].classList.toggle('on', !!S.ach[id]));
 }
 const relEls = {};
-RELICS.forEach(r => { const b = makeItem(r.shape, r.color, true); b.classList.add('static'); b.tabIndex = -1; $('relList').appendChild(b); relEls[r.id] = b; });
+RELICS.forEach(r => { const b = makeItem(icoOf('RELICS', r), r.color, true); b.classList.add('static'); b.tabIndex = -1; $('relList').appendChild(b); relEls[r.id] = b; });
 function renderRelics() {
   RELICS.forEach(r => {
     const b = relEls[r.id]; const lv = relicLvl(r.id);
@@ -5793,7 +5822,7 @@ const spellEls = {}, spellBtns = {};
 SPELLS.forEach(sp => {
   const el = makeArm(sp, false); el.querySelector('.buy').addEventListener('click', () => buySpell(sp)); $('spellList').appendChild(el); spellEls[sp.id] = el;
   const b = document.createElement('button'); b.type = 'button'; b.className = 'sp'; b.hidden = true; b.title = `${sp.name} (tecla ${sp.key}): ${sp.txt}`; b.setAttribute('aria-label', `${sp.name}, tecla ${sp.key}`);
-  b.innerHTML = `<canvas></canvas><span class="k">${sp.key}</span><span class="cdv"></span><span class="cdn"></span>`; drawIcon(b.querySelector('canvas'), sp.shape, sp.color);
+  b.innerHTML = `<canvas></canvas><span class="k">${sp.key}</span><span class="cdv"></span><span class="cdn"></span>`; drawIcon(b.querySelector('canvas'), icoOf('SPELLS', sp), sp.color);
   b.addEventListener('click', () => trySpell(sp)); $('spellBar').appendChild(b); spellBtns[sp.id] = b;
 });
 function buySpell(sp) { if (spellLvl(sp.id) >= sp.max || !hordesOpen()) return; const c = spellCost(sp); if (S.shards < c) return; S.shards -= c; S.spells[sp.id] = spellLvl(sp.id) + 1; renderSpells(); renderSpellBar(); SND.play('compra'); }
@@ -7021,7 +7050,7 @@ function renderExps() {
   if (L.dataset.sig !== sig) { L.dataset.sig = sig; L.innerHTML = '';
     EXPS.forEach(E => { const d = document.createElement('div'); d.className = 'exp'; d.dataset.id = E.id;
       d.innerHTML = `<span class="ico"><canvas></canvas></span><div class="ein"><b></b><small></small><div class="meter" hidden><i></i></div></div><button class="btn small" type="button"></button>`;
-      drawIcon(d.querySelector('canvas'), E.icon, '#f2b45a'); d.querySelector('b').textContent = `${E.name} · ${E.min < 60 ? E.min + ' min' : E.min / 60 + ' h'}`; d.querySelector('small').textContent = E.txt;
+      drawIcon(d.querySelector('canvas'), icoOf('EXPS', E), { bosque: '#e8453c', ruinas: '#c9a46a', picos: '#7a9ad8', lago: '#9ff3e6' }[E.id] || '#f2b45a'); d.querySelector('b').textContent = `${E.name} · ${E.min < 60 ? E.min + ' min' : E.min / 60 + ' h'}`; d.querySelector('small').textContent = E.txt;
       d.querySelector('button').addEventListener('click', () => { if (S.pet.exp && S.pet.exp.id === E.id) expClaim(); else expStart(E.id); }); L.appendChild(d); });
   }
   L.querySelectorAll('.exp').forEach(d => { const E = EXPS.find(e => e.id === d.dataset.id), b = d.querySelector('button'), mt = d.querySelector('.meter'), mine = X && X.id === E.id;
@@ -7337,7 +7366,7 @@ window.__torre = { WL, ALQ, ALQV, alqOn, alqCost, alqBrew, alqDrink, alqTick, re
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v193-74017874', NAME = 'v193', shown = false;
+  var VER = 'v194-4f1ac969', NAME = 'v194', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

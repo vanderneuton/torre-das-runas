@@ -1131,6 +1131,8 @@ U('luneta','Luneta Arcana','As constelações aparecem com o dobro da frequênci
 U('regador','Regador Encantado','As plantas do jardim crescem 25% mais rápido.', 2e8, s=>((s.garden&&s.garden.harv)||0)>=10, 'Colha 10 plantas', {kind:'gar', icon:'spark', color:'#5fc05a'});
 U('adubo','Adubo de Pó de Estrela','As colheitas do jardim rendem o dobro.', 5e11, s=>((s.garden&&s.garden.harv)||0)>=60, 'Colha 60 plantas', {kind:'gar', icon:'star', color:'#ffe066'});
 U('isca','Isca Rúnica','Peixes raros (Carpa-runa, Dourado e Estrela) aparecem com o dobro da frequência.', 5e7, s=>Object.values(s.fish||{}).reduce((a,b)=>a+b,0)>=10, 'Pesque 10 peixes', {kind:'fish', icon:'gem', color:'#b06aff'});
+U('lanterna','Lanterna de Vagalumes','Cada vagalume rende 16 s de produção e o pote cheio rende o dobro.', 4e9, s=>(s.flies||0)>=30, 'Pegue 30 vagalumes', {kind:'fly', icon:'owl', color:'#d8ff7a'});
+U('potevidro','Pote de Vidro Rúnico','O pote enche com 7 vagalumes em vez de 10.', 3e12, s=>(s.jars||0)>=5, 'Encha 5 potes de vagalumes', {kind:'fly', icon:'owl', color:'#d8ff7a'});
 U('vara','Vara de Salgueiro Lunar','Os peixes pulam com mais frequência e cada pesca rende o dobro.', 2e10, s=>Object.values(s.fish||{}).reduce((a,b)=>a+b,0)>=50, 'Pesque 50 peixes', {kind:'fish', icon:'owl', color:'#4aa8ff'});
 U('moedaprata','Moeda de Prata Lunar','O Poço dos Desejos enche em 6 minutos (antes 10).', 1e8, s=>((s.well&&s.well.n)||0)>=10, 'Jogue 10 moedas no poço', {kind:'well', icon:'gem', color:'#cfe0ff'});
 U('fonte','Fonte dos Desejos','Desejos realizados ficam 2,5× mais comuns e os prêmios do poço rendem 50% a mais.', 3e11, s=>((s.well&&s.well.n)||0)>=40, 'Jogue 40 moedas no poço', {kind:'well', icon:'star', color:'#ffd36a'});
@@ -1277,7 +1279,7 @@ function fresh(keep) {
     runes: k.runes || 0, awakenings: k.awakenings || 0, cometsCaught: k.cometsCaught || 0, buff: null,
     shards: k.shards || 0, wave: 1, bestWave: k.bestWave || 0, kills: k.kills || 0,
     relics: k.relics || {}, arsenal: k.arsenal || {}, pacts: k.pacts || {}, spells: k.spells || {},
-    merBought: k.merBought || 0, rains: k.rains || 0, snowmen: k.snowmen || 0, bloods: k.bloods || 0, bloodWins: k.bloodWins || 0, bloodPity: k.bloodPity || 0, daily: k.daily || null, dailySets: k.dailySets || 0, ench: k.ench || {}, ach: k.ach || {}, gift: k.gift || { last: '', streak: 0, total: 0 }, well: k.well || { next: 0, n: 0, wish: 0 }, fish: k.fish || {}, garden: k.garden || { plots: [], harv: 0, buff: 0, kinds: {} }, best: k.best || (k.trolls || k.lichs ? { troll: k.trolls || 0, lich: k.lichs || 0 } : {}), auto: k.auto || { gen: false, upg: false }, rainbows: k.rainbows || 0, consts: k.consts || {}, constTotal: k.constTotal || 0, skins: k.skins || { mage: 'classico', pet: 'natural', own: {} }, pet: k.pet || { xp: 0, meals: 5, mealT: Date.now(), name: '', lastPet: 0, fed: 0, finds: 0 }, trolls: k.trolls || 0, gosmas: k.gosmas || 0, discharges: k.discharges || 0, sinfonias: k.sinfonias || 0, cargas: k.cargas || 0, compassos: k.compassos || 0, rajadas: k.rajadas || 0, serie: k.serie || 0, afinidade: k.afinidade || 0, transbordos: k.transbordos || 0, centelhas: k.centelhas || 0, focoMax: k.focoMax || 0, erupcoes: k.erupcoes || 0, lichs: k.lichs || 0, bestCombo: k.bestCombo || 0, waves: k.waves || 0, path: k.path || null, lastSave: Date.now(), started: k.started || Date.now()
+    merBought: k.merBought || 0, rains: k.rains || 0, snowmen: k.snowmen || 0, flies: k.flies || 0, jars: k.jars || 0, bloods: k.bloods || 0, bloodWins: k.bloodWins || 0, bloodPity: k.bloodPity || 0, daily: k.daily || null, dailySets: k.dailySets || 0, ench: k.ench || {}, ach: k.ach || {}, gift: k.gift || { last: '', streak: 0, total: 0 }, well: k.well || { next: 0, n: 0, wish: 0 }, fish: k.fish || {}, garden: k.garden || { plots: [], harv: 0, buff: 0, kinds: {} }, best: k.best || (k.trolls || k.lichs ? { troll: k.trolls || 0, lich: k.lichs || 0 } : {}), auto: k.auto || { gen: false, upg: false }, rainbows: k.rainbows || 0, consts: k.consts || {}, constTotal: k.constTotal || 0, skins: k.skins || { mage: 'classico', pet: 'natural', own: {} }, pet: k.pet || { xp: 0, meals: 5, mealT: Date.now(), name: '', lastPet: 0, fed: 0, finds: 0 }, trolls: k.trolls || 0, gosmas: k.gosmas || 0, discharges: k.discharges || 0, sinfonias: k.sinfonias || 0, cargas: k.cargas || 0, compassos: k.compassos || 0, rajadas: k.rajadas || 0, serie: k.serie || 0, afinidade: k.afinidade || 0, transbordos: k.transbordos || 0, centelhas: k.centelhas || 0, focoMax: k.focoMax || 0, erupcoes: k.erupcoes || 0, lichs: k.lichs || 0, bestCombo: k.bestCombo || 0, waves: k.waves || 0, path: k.path || null, lastSave: Date.now(), started: k.started || Date.now()
   };
 }
 let S = fresh();
@@ -1570,6 +1572,9 @@ const ACHS = [
   ['wel3', 'Desejo Realizado', 'Tenha um desejo realizado no poço', s => ((s.well && s.well.wish) || 0) >= 1],
   ['blo1', 'Sob a Lua Vermelha', 'Vença uma horda de Lua de Sangue', s => (s.bloodWins || 0) >= 1],
   ['blo2', 'Caçador da Lua de Sangue', 'Vença 10 hordas de Lua de Sangue', s => (s.bloodWins || 0) >= 10],
+  ['vag1', 'Luz na Palma', 'Pegue um vagalume à noite', s => (s.flies || 0) >= 1],
+  ['vag2', 'Pote Cheio', 'Encha um pote de vagalumes numa noite', s => (s.jars || 0) >= 1],
+  ['vag3', 'Guardião das Luzinhas', 'Pegue 500 vagalumes', s => (s.flies || 0) >= 500],
   ['spl1', 'Grimório Completo', 'Aprenda os 6 feitiços de batalha', s => ['fogo', 'raio', 'gelo', 'cura', 'cadeia', 'vento'].every(id => ((s.spells && s.spells[id]) || 0) > 0)],
 ];
 const achN = () => { let n = 0; for (const k in S.ach) if (S.ach[k]) n++; return n; };
@@ -1791,6 +1796,7 @@ function upgVisibleLocked(u) {
   if (u.kind === 'exp') return ((S.pet && S.pet.trips) || 0) > 0;
   if (u.kind === 'gar') return ((S.garden && S.garden.harv) || 0) > 0;
   if (u.kind === 'fish') return Object.values(S.fish || {}).some(n => n > 0);
+  if (u.kind === 'fly') return (S.flies || 0) > 0;
   if (u.kind === 'well') return ((S.well && S.well.n) || 0) > 0;
   if (u.kind === 'cst') return (S.constTotal || 0) > 0;
   if (u.kind === 'vigil') return enchLvl('vigilia') > 0;
@@ -3036,8 +3042,40 @@ function umbrellaTick(dt, t, war) {
   UMB.m.position.set(p.x + 0.6, p.y + 2.4 + 0.08 * Math.sin(t * 1.3), p.z); UMB.m.scale.set(s, s * 0.8, s); UMB.m.rotation.y = t * 0.3; UMB.m.material.uniforms.k.value = UMB.k;
   UMB.drip -= dt; if (UMB.drip <= 0 && UMB.k > 0.6) { UMB.drip = 0.35 + Math.random() * 0.5; const a = Math.random() * 6.28; burst3(_pv.set(UMB.m.position.x + Math.cos(a) * s * 0.85, UMB.m.position.y + s * 0.25, UMB.m.position.z + Math.sin(a) * s * 0.85), 3, '#cfe0ff'); }
 }
+// v167: vagalumes de noite: 40 luzinhas (um Points só, piscam no shader) passeiam pela clareira; tocar num pega o vagalume (8 s de produção); 10 numa noite enchem o pote (+60 s)
+const VAG = { pts: null, d: [], k: 0, night: 0, jar: 0, N: 40 };
+function fireflyTick(dt, t, n, war) {
+  const want = n > 0.35 && !war ? Math.min(1, (n - 0.35) / 0.3) : 0; VAG.k += (want - VAG.k) * Math.min(1, dt * 0.8);
+  if (n < 0.2 && VAG.jar) VAG.jar = 0; // amanheceu: pote vazio de novo
+  if (!VAG.pts) { if (VAG.k < 0.01) return;
+    const N = VAG.N, pos = new Float32Array(N * 3), ph = new Float32Array(N * 2);
+    for (let i = 0; i < N; i++) { const a = Math.random() * 6.283, r = 9 + Math.random() * 15; VAG.d.push({ x: Math.cos(a) * r, z: Math.sin(a) * r, y: 0.7 + Math.random() * 2, ph: Math.random() * 9, sp: 0.25 + Math.random() * 0.3, off: 0 }); ph[i * 2] = Math.random() * 9; ph[i * 2 + 1] = 1; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('ph', new THREE.BufferAttribute(ph, 2));
+    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: SWAY.t, k: { value: 0 }, px: { value: renderer.getPixelRatio() } },
+      vertexShader: 'attribute vec2 ph; uniform float t; uniform float k; uniform float px; varying float vB; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); float b = 0.35 + 0.65 * pow(0.5 + 0.5 * sin(t * (1.6 + fract(ph.x) * 1.4) + ph.x * 7.0), 3.0); vB = b * k * ph.y; gl_PointSize = ph.y * px * (14.0 + 10.0 * b) * (30.0 / -mv.z); gl_Position = projectionMatrix * mv; }',
+      fragmentShader: 'varying float vB; void main(){ vec2 c = gl_PointCoord - 0.5; float d = length(c); float core = smoothstep(0.16, 0.05, d); float halo = smoothstep(0.5, 0.0, d); vec3 col = mix(vec3(0.75, 1.0, 0.35), vec3(1.0, 1.0, 0.85), core); gl_FragColor = vec4(col * (halo * 0.55 + core) * vB, 1.0); }' });
+    VAG.pts = new THREE.Points(g, m); VAG.pts.frustumCulled = false; VAG.pts.renderOrder = 4; scene.add(VAG.pts); }
+  VAG.pts.visible = VAG.k > 0.01; if (!VAG.pts.visible) return; VAG.pts.material.uniforms.k.value = VAG.k;
+  const P = VAG.pts.geometry.attributes.position, A = VAG.pts.geometry.attributes.ph; let ch = false;
+  VAG.d.forEach((f, i) => { const u = t * f.sp + f.ph, x = f.x + Math.sin(u) * 2.6 + Math.sin(u * 2.3) * 0.6, z = f.z + Math.sin(u * 0.7) * 2.2, y = f.y + Math.sin(u * 1.9) * 0.5 + Math.max(0, landH(Math.hypot(x, z)));
+    P.setXYZ(i, x, y, z); if (f.off > 0) { f.off -= dt; if (f.off <= 0) { A.setY(i, 1); ch = true; } } });
+  P.needsUpdate = true; if (ch) A.needsUpdate = true;
+}
+function fireflyHit(x, y) {
+  if (!THREEOK || !VAG.pts || !VAG.pts.visible || VAG.k < 0.5) return false;
+  const P = VAG.pts.geometry.attributes.position, A = VAG.pts.geometry.attributes.ph; let bi = -1, bd = 28;
+  for (let i = 0; i < VAG.N; i++) { if (VAG.d[i].off > 0) continue; const s = toScreen(_pv.set(P.getX(i), P.getY(i), P.getZ(i))), d = Math.hypot(s.x - x, s.y - y); if (d < bd) { bd = d; bi = i; } }
+  if (bi < 0) return false;
+  VAG.d[bi].off = 25; A.setY(bi, 0); A.needsUpdate = true; const p = new THREE.Vector3(P.getX(bi), P.getY(bi), P.getZ(bi));
+  const per = has('lanterna') ? 16 : 8, v = Math.max(5, (mps() + mpc()) * per); gain(v); S.flies = (S.flies || 0) + 1; VAG.jar++;
+  floatText(`+${fmt(v)}`, x, y - 20, '#d8ff7a'); flyGems(x, y, 'mana', 4); burst3(p, 8, '#e6ff8a'); SND.play('cometa');
+  const cap = has('potevidro') ? 7 : 10;
+  if (VAG.jar === cap) { const b = (mps() + mpc()) * 60 * (has('lanterna') ? 2 : 1); gain(b); S.jars = (S.jars || 0) + 1; burst3(p, 30, '#fff7a8'); floatText(`Pote cheio! +${fmt(b)}`, x, y - 50, '#fff7a8'); toast(`Pote de vagalumes cheio! +${fmt(b)} de mana. Solte-os e pegue mais amanhã à noite.`, 4000); }
+  else if (S.flies === 1) toast(`Você pegou um vagalume: +${fmt(v)} de mana. Pegue ${cap} numa mesma noite para encher o pote.`, 4500);
+  return true;
+}
 function snowTick(dt, t, n, war) {
-  umbrellaTick(dt, t, war);
+  umbrellaTick(dt, t, war); fireflyTick(dt, t, n, war);
   if (SNOW.fall > 0.5 && !war && typeof PET !== 'undefined' && PET.hop <= 0 && PET.happy <= 0 && Math.random() < dt * 0.35) PET.hop = 0.45;
   const want = WX.st === 'neve' && !war ? 1 : 0; SNOW.fall += (want - SNOW.fall) * Math.min(1, dt * 0.5);
   // cobertura: junta devagar enquanto neva, derrete mais devagar ainda
@@ -5333,6 +5371,7 @@ function handleClick(x, y) {
     if (hitFoe) { const dmg = hitFoe.small && has('dissolver') ? hitFoe.hp + 1 : clickDmg() * (hitFoe.f.armor && has('martelo') ? 3 : 1); SND.play('golpe'); damage(hitFoe, dmg); floatText(fmt(dmg), x, y - 10, '#ffffff'); return; }
   }
   if (!H_.active && fishHit(x, y)) return;
+  if (!H_.active && fireflyHit(x, y)) return;
   if (!H_.active && petHit(x, y)) return;
   if (!H_.active && snowHit(x, y)) return;
   if (!H_.active && gardenHit(x, y)) return;
@@ -5610,7 +5649,7 @@ $('awakeBtn').addEventListener('click', () => {
   const g = runesFor(S.lifeMana); if (g <= 0) return;
   if (!armed) { armed = true; $('awakeBtn').textContent = `Confirmar: ganhar ${fmt(g)} runa${g>1?'s':''} e recomeçar`; $('awakeCancel').hidden = false; return; }
   if (AWK.busy) return; AWK.busy = true; $('awakeBtn').disabled = true; awakenFx(g, () => { AWK.busy = false; $('awakeBtn').disabled = false;
-  const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: S.shards, bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: S.arsenal, pacts: S.pacts, spells: S.spells, merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets, ench: S.ench, runeSpent: S.runeSpent || 0, ach: S.ach, gift: S.gift, well: S.well, fish: S.fish, garden: S.garden, best: S.best, auto: S.auto, rainbows: S.rainbows || 0, snowmen: S.snowmen || 0, bloods: S.bloods || 0, bloodWins: S.bloodWins || 0, bloodPity: S.bloodPity || 0, consts: S.consts, constTotal: S.constTotal || 0, pet: S.pet, skins: S.skins, trolls: S.trolls || 0, gosmas: S.gosmas || 0, discharges: S.discharges || 0, sinfonias: S.sinfonias || 0, cargas: S.cargas || 0, compassos: S.compassos || 0, rajadas: S.rajadas || 0, serie: S.serie || 0, afinidade: S.afinidade || 0, transbordos: S.transbordos || 0, centelhas: S.centelhas || 0, focoMax: S.focoMax || 0, erupcoes: S.erupcoes || 0, lichs: S.lichs || 0, bestCombo: S.bestCombo || 0, waves: S.waves || 0, path: S.path || null };
+  const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: S.shards, bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: S.arsenal, pacts: S.pacts, spells: S.spells, merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets, ench: S.ench, runeSpent: S.runeSpent || 0, ach: S.ach, gift: S.gift, well: S.well, fish: S.fish, garden: S.garden, best: S.best, auto: S.auto, rainbows: S.rainbows || 0, snowmen: S.snowmen || 0, flies: S.flies || 0, jars: S.jars || 0, bloods: S.bloods || 0, bloodWins: S.bloodWins || 0, bloodPity: S.bloodPity || 0, consts: S.consts, constTotal: S.constTotal || 0, pet: S.pet, skins: S.skins, trolls: S.trolls || 0, gosmas: S.gosmas || 0, discharges: S.discharges || 0, sinfonias: S.sinfonias || 0, cargas: S.cargas || 0, compassos: S.compassos || 0, rajadas: S.rajadas || 0, serie: S.serie || 0, afinidade: S.afinidade || 0, transbordos: S.transbordos || 0, centelhas: S.centelhas || 0, focoMax: S.focoMax || 0, erupcoes: S.erupcoes || 0, lichs: S.lichs || 0, bestCombo: S.bestCombo || 0, waves: S.waves || 0, path: S.path || null };
   if (H_.active) endHorde(false);
   S = fresh(keep); if (enchSeed()) gain(enchSeed()); { const ml = enchLvl('memoria'); if (ml) { S.gens.faisca += 5 * ml; S.gens.vela += 3 * ml; } } /* Memória dos Familiares */ disarm(); toDay(); save(); knownUnlocks.clear(); layoutFamiliars(); renderShop(true);
   toast(`A torre despertou. Você tem ${fmt(S.runes)} Runas Ancestrais (+${fmt(S.runes*runePct())}% produção).`, 5000);
@@ -6493,7 +6532,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 window.__t3 = { clouds: () => clouds, CSH, camera: () => camera, mage: () => mage, toScreen: v => toScreen(v), houseTex, MODELS, FOE_MODELS, outline, merModel, buildMage, renderer: () => renderer, houseG: () => houseG, famG: () => famG, scene: () => scene, HOMES };
-window.__torre = { UMB, WIND, BLOOD, bloodRoll, WELL, wellHit, wellPrize, wellReady, circleUpFx, AWK, awakenFx, FISH, fishHit, fishPick, fishMult, renderFishLog, GARV, SEEDS, gardenPlant, gardenHarvest, gardenHit, gardenSlots, renderGarden, petSeg, CYC, SKYD, flyGems, awayShow, awayCollect, AWAY, SNOW, snowHit, isWinter, bestMult, bestStars, bestAdd, renderBestiary, BESTV, GIFTS, giftOpen, giftTake, giftReady, dayStr, POND, DYING, victoryFx, AUTO, autoTick, WX, weatherMult, CST, CONSTS, constSpawn, constTap, constFound, constMult, EXPS, expStart, expClaim, expDone, expReward, GUST, MIDLE, SWAY, SKINS, wearSkin, skinCheck, applyMageSkin, renderWardrobe, PET, PET_ST, petLv, petStage, petXp, petFeed, petPoke, petHit, petMealCost, petProdMult, petClickMult, renderPet, petG: () => petG, buyAll, HEAT, heatTap, heatDec, eruptS, focoCap, focoPer, FOCO, focoMin, focoMult, focoTick, centP, centX, CENT, centelha, TRANS, transTick, transTap, AFV, afinLv, afinMult, afinNext, serieMult, rajadaProx, rajada, RITMO, ritmoDist, channel, CARGA, cargaFrac, cargaRelease, sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v => { wall = v; }, vigiliaFx, SHOTS: () => SHOTS, RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
+window.__torre = { VAG, fireflyHit, UMB, WIND, BLOOD, bloodRoll, WELL, wellHit, wellPrize, wellReady, circleUpFx, AWK, awakenFx, FISH, fishHit, fishPick, fishMult, renderFishLog, GARV, SEEDS, gardenPlant, gardenHarvest, gardenHit, gardenSlots, renderGarden, petSeg, CYC, SKYD, flyGems, awayShow, awayCollect, AWAY, SNOW, snowHit, isWinter, bestMult, bestStars, bestAdd, renderBestiary, BESTV, GIFTS, giftOpen, giftTake, giftReady, dayStr, POND, DYING, victoryFx, AUTO, autoTick, WX, weatherMult, CST, CONSTS, constSpawn, constTap, constFound, constMult, EXPS, expStart, expClaim, expDone, expReward, GUST, MIDLE, SWAY, SKINS, wearSkin, skinCheck, applyMageSkin, renderWardrobe, PET, PET_ST, petLv, petStage, petXp, petFeed, petPoke, petHit, petMealCost, petProdMult, petClickMult, renderPet, petG: () => petG, buyAll, HEAT, heatTap, heatDec, eruptS, focoCap, focoPer, FOCO, focoMin, focoMult, focoTick, centP, centX, CENT, centelha, TRANS, transTick, transTap, AFV, afinLv, afinMult, afinNext, serieMult, rajadaProx, rajada, RITMO, ritmoDist, channel, CARGA, cargaFrac, cargaRelease, sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v => { wall = v; }, vigiliaFx, SHOTS: () => SHOTS, RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
 })();
 </script>
 
@@ -6501,7 +6540,7 @@ window.__torre = { UMB, WIND, BLOOD, bloodRoll, WELL, wellHit, wellPrize, wellRe
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v166-7240e52b', NAME = 'v166', shown = false;
+  var VER = 'v167-5c4178d1', NAME = 'v167', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

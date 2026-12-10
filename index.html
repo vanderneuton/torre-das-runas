@@ -958,6 +958,7 @@ body { font-synthesis: none; }
         <div class="petbox wardrobe" id="wrBox" hidden>
           <div class="sub">Mantos do arquimago</div><div class="wrgrid" id="wrMage"></div>
           <div class="sub">Pelagens da raposa</div><div class="wrgrid" id="wrPet"></div>
+          <div class="sub">Acessórios da raposa</div><div class="wrgrid" id="wrHat"></div>
           <p class="wrnote">Só muda a aparência. Cada visual é liberado por uma meta e fica seu para sempre, até depois do Despertar.</p>
         </div>
         <div class="petbox" id="petBox">
@@ -1424,6 +1425,15 @@ const SKINS = {
     { id: 'eclipse',   name: 'Manto do Eclipse',   c: ['#4d2c80', '#3b1f66', '#2a154f', '#c48cff'], req: s => s.path === 'trevas', rt: 'Siga o caminho do Eclipse' },
     { id: 'estelar',   name: 'Manto Estelar',      c: ['#18285e', '#101c48', '#0b1436', '#fff1a8'], req: s => Object.values(s.ach || {}).filter(Boolean).length >= 60, rt: 'Ganhe 60 conquistas' },
     { id: 'mestre',    name: 'Grão-Mestre',        c: ['#f4f4f8', '#d8d8e6', '#9a3040', '#f2c45a'], req: s => (s.awakenings || 0) >= 10, rt: 'Faça 10 Despertares' },
+  ],
+  hat: [
+    { id: 'none',     name: 'Sem acessório',     col: ['#3a4060'] },
+    { id: 'laco',     name: 'Laço de Fita',      col: ['#ff7aa8', '#ffd6e6'], req: s => ((s.pet && s.pet.fed) || 0) >= 10, rt: 'Alimente a raposa 10 vezes' },
+    { id: 'gorro',    name: 'Gorro de Inverno',  col: ['#d83a3a', '#ffffff'], req: s => (s.snowmen || 0) >= 1 || new Date().getMonth() === 11, rt: 'Em dezembro, ou ganhe o presente de um boneco de neve' },
+    { id: 'flores',   name: 'Coroa de Flores',   col: ['#ff9ccf', '#ffe066', '#5fc05a'], req: s => ((s.garden && s.garden.harv) || 0) >= 20, rt: 'Colha 20 plantas do jardim' },
+    { id: 'cachecol', name: 'Cachecol Listrado', col: ['#3a8adf', '#ffffff'], req: s => Object.values(s.fish || {}).reduce((a, b) => a + b, 0) >= 20, rt: 'Pesque 20 peixes' },
+    { id: 'chapeu',   name: 'Chapéu de Aprendiz', col: ['#5a4ed8', '#ffd36a'], req: s => petLvOf(s) >= 25, rt: 'Leve a raposa ao nível 25' },
+    { id: 'coroa',    name: 'Coroa Real',        col: ['#f2c45a', '#e0404a'], req: s => (s.bestWave || 0) >= 25 || (s.awakenings || 0) >= 3, rt: 'Vença a horda 25 ou faça 3 Despertares' },
   ],
   pet: [
     { id: 'natural', name: 'Pelagem Natural', c: null },
@@ -6106,10 +6116,10 @@ function renderExps() {
 const skinOwned = (kind, sk) => !sk.req || !!(S.skins.own && S.skins.own[kind + ':' + sk.id]);
 function skinCheck() { // libera de vez o que já cumpriu a meta
   const o = S.skins.own || (S.skins.own = {}); let nw = null;
-  for (const kind of ['mage', 'pet']) for (const sk of SKINS[kind]) if (sk.req && !o[kind + ':' + sk.id] && sk.req(S)) { o[kind + ':' + sk.id] = 1; nw = sk; }
+  for (const kind of ['mage', 'pet', 'hat']) for (const sk of SKINS[kind]) if (sk.req && !o[kind + ':' + sk.id] && sk.req(S)) { o[kind + ':' + sk.id] = 1; nw = sk; }
   if (nw && booted) { toast(`Novo visual no Guarda-roupa: ${nw.name}! Veja na aba Mascote.`, 5000); $('petDot').dataset.sk = '1'; }
 }
-const skinSig = () => S.skins.mage + '|' + S.skins.pet + '|' + Object.keys(S.skins.own || {}).length;
+const skinSig = () => S.skins.mage + '|' + S.skins.pet + '|' + (S.skins.hat || '') + '|' + Object.keys(S.skins.own || {}).length;
 function skinPetPal(st) { if (!st) return null; const sk = SKINS.pet.find(k => k.id === S.skins.pet); return sk && sk.c ? sk.c : null; }
 function applyMageSkin() {
   if (!THREEOK || !mage || !mage.userData.mats) return; const sk = SKINS.mage.find(k => k.id === S.skins.mage) || SKINS.mage[0], M = mage.userData.mats;
@@ -6119,16 +6129,16 @@ function wearSkin(kind, id) {
   const sk = SKINS[kind].find(k => k.id === id); if (!sk || !skinOwned(kind, sk)) return;
   S.skins[kind] = id; SND.play('compra');
   if (kind === 'mage') { applyMageSkin(); if (THREEOK && mage) burst3(mage.position.clone().setY(mage.position.y + 1.5), 30, sk.c[3]); }
-  else { PET.skinDirty = true; if (THREEOK && petG) burst3(petG.position.clone().setY(petG.position.y + 0.7), 24, (sk.c && sk.c.fur) || '#f08a3a'); }
+  else { PET.skinDirty = true; if (THREEOK && petG) burst3(petG.position.clone().setY(petG.position.y + 0.7), 24, kind === 'hat' ? sk.col[0] : (sk.c && sk.c.fur) || '#f08a3a'); if (kind === 'hat' && PET.hop <= 0) PET.hop = 0.45; }
   _petSig = ''; renderWardrobe();
 }
 function renderWardrobe() {
-  for (const kind of ['mage', 'pet']) {
-    const L = $(kind === 'mage' ? 'wrMage' : 'wrPet'); L.innerHTML = '';
+  for (const kind of ['mage', 'pet', 'hat']) {
+    const L = $(kind === 'mage' ? 'wrMage' : kind === 'hat' ? 'wrHat' : 'wrPet'); L.innerHTML = ''; const cur = S.skins[kind] || (kind === 'hat' ? 'none' : '');
     for (const sk of SKINS[kind]) {
-      const own = skinOwned(kind, sk), on = S.skins[kind] === sk.id, b = document.createElement('button');
+      const own = skinOwned(kind, sk), on = cur === sk.id, b = document.createElement('button');
       b.type = 'button'; b.className = 'wr' + (on ? ' on' : '') + (own ? '' : ' lock'); b.disabled = !own;
-      const cols = kind === 'mage' ? sk.c : sk.c ? [sk.c.fur, sk.c.cream, sk.c.dark] : ['#f08a3a', '#fff1dc', '#3a2418'];
+      const cols = kind === 'hat' ? sk.col : kind === 'mage' ? sk.c : sk.c ? [sk.c.fur, sk.c.cream, sk.c.dark] : ['#f08a3a', '#fff1dc', '#3a2418'];
       b.innerHTML = `<span class="sw">${cols.map(c => `<i style="background:${c}"></i>`).join('')}</span><b></b><small></small>`;
       b.querySelector('b').textContent = sk.name; b.querySelector('small').textContent = on ? 'Usando' : own ? 'Vestir' : sk.rt;
       b.addEventListener('click', () => wearSkin(kind, sk.id)); L.appendChild(b);
@@ -6180,6 +6190,7 @@ function buildPet(st) {
     const tA = new THREE.InstancedMesh(tf, fur, n), tB = new THREE.InstancedMesh(tt, cream, n);
     tmp.add(legs, tA, tB); outline(tmp); [legs, tA, tB].forEach(m => { m.frustumCulled = false; g.add(m); });
     ud.legs = legs; ud.tails = [tA, tB]; ud.n = n; ud.legP = [[0.17, 0.46, 0.28], [-0.17, 0.46, 0.28], [0.17, 0.46, -0.3], [-0.17, 0.46, -0.3]];
+    petHat(g, head);
   }
   g.scale.setScalar(P.sc); return g;
 }
@@ -6201,6 +6212,21 @@ function petFx() {
   const orb = new THREE.Sprite(new THREE.SpriteMaterial({ map: spriteTex('rgba(240,255,252,1)', 'rgba(127,227,212,.85)'), color: '#9ff3e6', depthWrite: false, transparent: true }));
   const glo = new THREE.Sprite(new THREE.SpriteMaterial({ map: spriteTex('rgba(255,255,240,1)', 'rgba(255,214,110,.7)'), color: '#ffe7a0', depthWrite: false, transparent: true, blending: THREE.AdditiveBlending }));
   orb.visible = glo.visible = false; scene.add(orb, glo); return PET.fx = { orb, glo };
+}
+// v161: acessórios da raposa (presos na cabeça; o cachecol vai no pescoço)
+function petHat(g, head) {
+  const id = S.skins && S.skins.hat; if (!id || id === 'none') return; const h = new THREE.Group(), m = c => std(c);
+  if (id === 'gorro') { const c = mesh(new THREE.ConeGeometry(0.2, 0.46, 10), m('#d83a3a'), 0, 0.2, 0); c.rotation.x = -0.15; const tip = new THREE.Group(); tip.position.set(0, 0.42, -0.06); tip.add(mesh(new THREE.SphereGeometry(0.075, 8, 6), m('#ffffff')));
+    const br = mesh(new THREE.TorusGeometry(0.19, 0.055, 6, 16), m('#ffffff'), 0, 0, 0); br.rotation.x = Math.PI / 2; h.add(c, br, tip); h.position.set(0, 0.27, -0.03); h.rotation.x = -0.35; }
+  if (id === 'coroa') { const gd = m('#f2c45a'); h.add(mesh(new THREE.CylinderGeometry(0.17, 0.15, 0.1, 12, 1, true), gd, 0, 0, 0)); for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; h.add(mesh(new THREE.ConeGeometry(0.04, 0.12, 4), gd, Math.sin(a) * 0.16, 0.1, Math.cos(a) * 0.16)); }
+    h.add(mesh(new THREE.SphereGeometry(0.035, 6, 5), m('#e0404a'), 0, 0.01, 0.165)); h.position.set(0, 0.3, -0.02); }
+  if (id === 'flores') { const v = mesh(new THREE.TorusGeometry(0.21, 0.025, 5, 18), m('#4a9a4a')); v.rotation.x = Math.PI / 2; h.add(v); ['#ff9ccf', '#ffe066', '#ffffff', '#ff9ccf', '#c48cff', '#ffe066', '#ffffff'].forEach((c, k) => { const a = k / 7 * Math.PI * 2; h.add(mesh(new THREE.SphereGeometry(0.05, 6, 5), m(c), Math.sin(a) * 0.21, 0.02, Math.cos(a) * 0.21)); });
+    h.position.set(0, 0.22, 0); h.rotation.x = -0.2; }
+  if (id === 'laco') { const pk = m('#ff7aa8'); [-1, 1].forEach(s => { const c = mesh(new THREE.ConeGeometry(0.07, 0.14, 4), pk, s * 0.07, 0, 0); c.rotation.z = s * Math.PI / 2; h.add(c); }); h.add(mesh(new THREE.SphereGeometry(0.035, 6, 5), m('#ffd6e6'))); h.position.set(0.17, 0.3, 0.06); h.rotation.z = -0.4; }
+  if (id === 'chapeu') { const p = m('#5a4ed8'); h.add(mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.03, 14), p)); const c = mesh(new THREE.ConeGeometry(0.15, 0.42, 10), p, 0, 0.21, 0); c.rotation.x = -0.25; h.add(c); h.add(mesh(new THREE.OctahedronGeometry(0.05, 0), glow('#ffd36a', 0.5), 0, 0.2, 0.1)); h.position.set(0, 0.3, -0.02); }
+  if (id === 'cachecol') { const s = new THREE.Group(); const t1 = mesh(new THREE.TorusGeometry(0.2, 0.06, 6, 16), m('#3a8adf')); t1.rotation.x = Math.PI / 2; s.add(t1); const t2 = mesh(new THREE.TorusGeometry(0.2, 0.062, 6, 16, Math.PI * 0.5), m('#ffffff')); t2.rotation.x = Math.PI / 2; s.add(t2);
+    const tl = mesh(new THREE.BoxGeometry(0.1, 0.26, 0.04), m('#3a8adf'), 0.1, -0.14, 0.16); tl.rotation.z = 0.25; s.add(tl); s.position.set(0, 0.84, 0.36); s.rotation.x = 0.35; g.add(outline(s)); return; }
+  h.scale.multiplyScalar(1.25); head.add(outline(h));
 }
 function petRebuild(st) {
   if (petG) { scene.remove(petG); disposeTree(petG); }
@@ -6394,7 +6420,7 @@ window.__torre = { WELL, wellHit, wellPrize, wellReady, circleUpFx, AWK, awakenF
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v160-5de8ddb9', NAME = 'v160', shown = false;
+  var VER = 'v161-293fed13', NAME = 'v161', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

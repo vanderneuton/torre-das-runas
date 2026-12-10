@@ -1697,6 +1697,9 @@ const ACHS = [
   ['bal1', 'Carona nas Nuvens', 'Pegue um Balão da Sorte', s => (s.balloons || 0) >= 1],
   ['bal2', 'Colecionador de Balões', 'Pegue 10 Balões da Sorte', s => (s.balloons || 0) >= 10],
   ['bal3', 'Rei dos Céus', 'Pegue 50 Balões da Sorte', s => (s.balloons || 0) >= 50],
+  ['alq1', 'Aprendiz de Alquimia', 'Prepare um elixir no Caldeirão', s => ((s.alq && s.alq.brews) || 0) >= 1],
+  ['alq2', 'Mestre Alquimista', 'Prepare 50 elixires no Caldeirão', s => ((s.alq && s.alq.brews) || 0) >= 50],
+  ['alq3', 'Banquete de Elixires', 'Tenha os 4 elixires ativos ao mesmo tempo', s => !!(s.alq && ALQ.every(k => (s.alq.act[k.id] || 0) > Date.now()))],
   ['spl1', 'Grimório Completo', 'Aprenda os 6 feitiços de batalha', s => ['fogo', 'raio', 'gelo', 'cura', 'cadeia', 'vento'].every(id => ((s.spells && s.spells[id]) || 0) > 0)],
 ];
 const achN = () => { let n = 0; for (const k in S.ach) if (S.ach[k]) n++; return n; };
@@ -1828,11 +1831,11 @@ const alqCost = () => Math.max(1000, mps() * 600);
 function alqBrew(id) { const A = S.alq, k = ALQ.find(q => q.id === id), c = alqCost(); if (!k || A.cur || (A.inv[id] || 0) >= ALQV.cap || S.mana < c) return false;
   S.mana -= c; A.cur = id; A.t = ALQV.brewS * 1000; A.end = Date.now() + A.t; ALQV.sig = ''; SND.play('melhoria'); renderAlq(); return true; }
 function alqDrink(id) { const A = S.alq, k = ALQ.find(q => q.id === id); if (!k || !(A.inv[id] > 0)) return false;
-  A.inv[id]--; A.act[id] = Math.max(Date.now(), A.act[id] || 0) + k.min * 60000; A.drinks = (A.drinks || 0) + 1; ALQV.sig = ''; SND.play('feitico');
+  A.inv[id]--; A.act[id] = Math.max(Date.now(), A.act[id] || 0) + k.min * 60000; A.drinks = (A.drinks || 0) + 1; ALQV.sig = ''; checkAchs(); SND.play('feitico');
   toast(`${k.name}: ${k.txt} por ${fmtTime((A.act[id] - Date.now()) / 1000)}.`, 3500); if (THREEOK) burst3(staffTip(), 24, k.c); renderAlq(); return true; }
 function alqTick() {
   const A = S.alq; if (!A || !A.cur || Date.now() < A.end) return; const k = ALQ.find(q => q.id === A.cur); const id = A.cur; A.cur = null; if (!k) return;
-  A.inv[id] = Math.min(ALQV.cap, (A.inv[id] || 0) + 1); A.brews = (A.brews || 0) + 1; ALQV.sig = ''; SND.play('reliquia');
+  A.inv[id] = Math.min(ALQV.cap, (A.inv[id] || 0) + 1); A.brews = (A.brews || 0) + 1; ALQV.sig = ''; SND.play('reliquia'); checkAchs();
   toast(`${k.name} pronto! Está na prateleira do caldeirão (aba Biblioteca).`, 4000); if (curTab !== 'lib') $('libDot').hidden = false;
 }
 function renderAlq() {
@@ -7559,7 +7562,7 @@ window.__torre = { WL, FALL, BAL, PIDLE, MANI, channelAt: (x, y) => channel(x, y
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v202-a0f6537a', NAME = 'v202', shown = false;
+  var VER = 'v203-a00607e8', NAME = 'v203', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

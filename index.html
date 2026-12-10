@@ -1180,6 +1180,8 @@ U('lanterna','Lanterna de Vagalumes','Cada vagalume rende 16 s de produção e o
 U('potevidro','Pote de Vidro Rúnico','O pote enche com 7 vagalumes em vez de 10.', 3e12, s=>(s.jars||0)>=5, 'Encha 5 potes de vagalumes', {kind:'fly', icon:'owl', color:'#d8ff7a'});
 U('vara','Vara de Salgueiro Lunar','Os peixes pulam com mais frequência e cada pesca rende o dobro.', 2e10, s=>Object.values(s.fish||{}).reduce((a,b)=>a+b,0)>=50, 'Pesque 50 peixes', {kind:'fish', icon:'owl', color:'#4aa8ff'});
 U('moedaprata','Moeda de Prata Lunar','O Poço dos Desejos enche em 6 minutos (antes 10).', 1e8, s=>((s.well&&s.well.n)||0)>=10, 'Jogue 10 moedas no poço', {kind:'well', icon:'gem', color:'#cfe0ff'});
+U('escriba','Pena do Escriba','Uma pena encantada copia os tomos para você: estudos da Biblioteca 25% mais rápidos.', 5e9, s=>((s.res&&s.res.done)||0)>=5, 'Conclua 5 estudos na Biblioteca', {kind:'lib', icon:'spark', color:'#9ff3e6'});
+U('arquivista','Grande Arquivista','Cada estudo já concluído na Biblioteca dá +1% de produção.', 4e13, s=>((s.res&&s.res.done)||0)>=30, 'Conclua 30 estudos na Biblioteca', {kind:'lib', icon:'star', color:'#b59cff'});
 U('fonte','Fonte dos Desejos','Desejos realizados ficam 2,5× mais comuns e os prêmios do poço rendem 50% a mais.', 3e11, s=>((s.well&&s.well.n)||0)>=40, 'Jogue 40 moedas no poço', {kind:'well', icon:'star', color:'#ffd36a'});
 U('sextante','Sextante Estelar','As constelações ficam 40 segundos no céu (antes 25) e rendem o triplo.', 1e12, s=>(s.constTotal||0)>=50, 'Desenhe 50 constelações', {kind:'cst', icon:'spark', color:'#cfe0ff'});
 U('diario','Diário do Arquimago','As Tarefas do dia rendem o triplo de mana.', 2e8, s=>(s.dailySets||0)>=5, 'Complete todas as tarefas do dia 5 vezes', {kind:'dailyx', icon:'star'});
@@ -1687,8 +1689,8 @@ const RES = [
   { id: 'fauna', name: 'Zoologia Mágica', txt: l => `a raposa ganha +${10 * l}% de experiência`, base: 2e6, t: 1200 },
 ], RES_MAX = 10, RESV = { sig: '' };
 const resLv = id => (S && S.res && S.res.lv && S.res.lv[id]) || 0;
-const resCost = (r, l) => r.base * Math.pow(12, l), resTime = (r, l) => Math.round(r.t * Math.pow(1.7, l) * (1 - 0.05 * resLv('cronos')));
-const resMult = () => 1 + 0.05 * resLv('tratado');
+const resCost = (r, l) => r.base * Math.pow(12, l), resTime = (r, l) => Math.round(r.t * Math.pow(1.7, l) * (1 - 0.05 * resLv('cronos')) * (has('escriba') ? 0.75 : 1));
+const resMult = () => 1 + 0.05 * resLv('tratado') + (has('arquivista') ? 0.01 * ((S.res && S.res.done) || 0) : 0);
 function resStart(id) {
   const r = RES.find(q => q.id === id), l = resLv(id); if (!r || S.res.cur || l >= RES_MAX) return false;
   const c = resCost(r, l); if (S.mana < c) return false;
@@ -1897,6 +1899,7 @@ function upgVisibleLocked(u) {
   if (u.kind === 'xmas') return (S.xmasTotal || 0) > 0;
   if (u.kind === 'chest') return ((S.chests && S.chests.n) || 0) > 0;
   if (u.kind === 'well') return ((S.well && S.well.n) || 0) > 0;
+  if (u.kind === 'lib') return ((S.res && S.res.done) || 0) > 0;
   if (u.kind === 'cst') return (S.constTotal || 0) > 0;
   if (u.kind === 'vigil') return enchLvl('vigilia') > 0;
   if (u.kind === 'combo') return (S.bestCombo || 0) >= 25;
@@ -6918,7 +6921,7 @@ window.__torre = { BOOKV, studyBook, RES, RESV, resStart, resTick, resLv, resMul
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v176-d20359fd', NAME = 'v176', shown = false;
+  var VER = 'v177-a1e3269c', NAME = 'v177', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

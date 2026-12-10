@@ -2473,13 +2473,36 @@ function cobbleCanvas() {
   }
   return c;
 }
+const _gpos = (a, r) => `vec2(${(Math.sin(a) * r).toFixed(2)}, ${(Math.cos(a) * r).toFixed(2)})`;
+const GROUND_GLSL = `
+float gSeg(vec2 p, vec2 a, vec2 b) { vec2 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0); return length(pa - ba * h); }
+float gN(vec2 p) { return sin(p.x * 0.11 + sin(p.y * 0.07) * 2.0) * sin(p.y * 0.13 + sin(p.x * 0.05) * 2.4); }
+void groundPaint(inout vec3 c, vec2 p) {
+  float r = length(p), n = gN(p), n2 = gN(p * 2.7 + 13.0);
+  c *= 0.9 + 0.12 * n + 0.05 * n2;
+  c = mix(c, c * vec3(1.12, 1.1, 0.8), smoothstep(0.45, 0.9, n2) * 0.5);
+  float w = sin(p.x * 0.8 + p.y * 0.3) * 0.22 + sin(p.y * 1.1 - p.x * 0.4) * 0.18;
+  float d = min(gSeg(p, ${_gpos(-2.2, 6.5)}, ${_gpos(-2.33, 38.5)}), gSeg(p, ${_gpos(3.25, 6.5)}, ${_gpos(3.25, 34.2)}));
+  d = min(d, gSeg(p, ${_gpos(-2.27, 22.0)}, ${_gpos(-2.12, 28.6)}));
+  d += w; float m = smoothstep(1.35, 0.85, d), e = smoothstep(1.9, 1.35, d) - m;
+  float lum = dot(c, vec3(0.333));
+  vec3 dirt = vec3(0.62, 0.47, 0.31) * (0.75 + 0.5 * lum) * (0.92 + 0.1 * n2);
+  float peb = step(0.93, fract(sin(dot(floor(p * 3.0), vec2(12.9898, 78.233))) * 43758.5453));
+  dirt = mix(dirt, vec3(0.78, 0.74, 0.68), peb * 0.6);
+  c = mix(c, c * 0.78, e * 0.7);
+  c = mix(c, dirt, m * 0.92 * smoothstep(5.5, 7.5, r));
+}`;
 function grassMat(hex, span) {
   const t = _tex(grassCanvas(), span / 12, span / 12); t.anisotropy = 2; const col = new THREE.Color(hex);
   col.setRGB(Math.min(1, col.r * 255 / GRASS_AVG[0] / 0.86), Math.min(1, col.g * 255 / GRASS_AVG[1] / 0.86), Math.min(1, col.b * 255 / GRASS_AVG[2] / 0.86));
   const m = std(col, { map: t, flatShading: false });
-  m.onBeforeCompile = sh => { sh.uniforms.snK = SNOW.k; sh.fragmentShader = 'uniform float snK;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+  m.onBeforeCompile = sh => { sh.uniforms.snK = SNOW.k;
+    // v169: chão com manchas grandes (quebra a repetição), trevos mais claros e trilhas de terra batida da torre até o lago, o jardim e o poço
+    sh.vertexShader = 'varying vec2 vGw;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vGw = (modelMatrix * vec4(transformed, 1.0)).xz;');
+    sh.fragmentShader = 'uniform float snK; varying vec2 vGw;\n' + GROUND_GLSL + '\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+    groundPaint(diffuseColor.rgb, vGw);
     if (snK > 0.001) { float snL = dot(diffuseColor.rgb, vec3(0.333)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8, 0.86, 0.96) * (0.82 + 0.9 * snL), snK * 0.85); }`); };
-  m.customProgramCacheKey = () => 'grasssnow'; return m;
+  m.customProgramCacheKey = () => 'grasssnow2'; return m;
 }
 function _tex(cv, rx, ry, srgb) { const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; if (srgb === false) t.encoding = THREE.LinearEncoding; return t; }
 // devolve as texturas de um nível (2 a 4) e quanto tempo levou para desenhar
@@ -6582,7 +6605,7 @@ window.__torre = { STORM, stormTick, VAG, fireflyHit, UMB, WIND, BLOOD, bloodRol
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v168-545ea0ce', NAME = 'v168', shown = false;
+  var VER = 'v169-6eb2f72c', NAME = 'v169', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

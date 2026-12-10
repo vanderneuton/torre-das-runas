@@ -333,6 +333,28 @@ body.inwar .floorbar { display: none; }
 .helppop { position: fixed; z-index: 30; max-width: min(320px, calc(100vw - 24px)); background: var(--slate); border: 1px solid var(--ember); border-radius: 8px; padding: 10px 12px; font-size: 14px; line-height: 1.45; color: var(--parchment); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
 .hrow { display: flex; align-items: center; gap: 4px; }
 .petbox { display: grid; gap: 10px; padding: 4px; }
+.giftbtn { width: 46px; height: 46px; border-radius: 50%; border: 2px solid #05060c; background: radial-gradient(circle at 50% 35%, #5a3a6a, #2c2040); cursor: pointer; padding: 6px; animation: giftb 1.4s ease-in-out infinite; box-shadow: 0 3px 0 #05060c; margin-right: 6px; }
+.giftbtn svg { width: 100%; height: 100%; } @keyframes giftb { 0%, 100% { transform: rotate(0); } 10% { transform: rotate(-12deg) scale(1.08); } 20% { transform: rotate(10deg) scale(1.08); } 30% { transform: rotate(0); } }
+.giftv { position: fixed; inset: 0; z-index: 40; background: rgba(5,6,12,.72); display: grid; place-items: center; padding: 16px; }
+.giftbox { width: min(520px, 100%); max-height: 100%; overflow: auto; background: var(--night-2); border: 3px solid #05060c; border-radius: 16px; box-shadow: 0 6px 0 #05060c, inset 0 0 0 2px var(--line); padding: 16px; display: grid; gap: 10px; justify-items: center; text-align: center; }
+.giftbox h3 { margin: 0; font-family: var(--f-display); font-size: 28px; color: var(--ember); }
+.giftbox .btn { justify-self: center; min-width: 180px; }
+.chest { position: relative; width: 120px; height: 100px; margin-top: 26px; }
+.chest i { position: absolute; left: 10px; right: 10px; border: 3px solid #05060c; }
+.chest .base { bottom: 0; height: 56px; background: linear-gradient(#b06a2c, #7a4418); border-radius: 0 0 10px 10px; box-shadow: inset 0 -6px 0 rgba(0,0,0,.25); }
+.chest .base::after { content: ''; position: absolute; left: 50%; top: 4px; width: 16px; height: 20px; margin-left: -8px; background: #ffd36a; border: 2px solid #05060c; border-radius: 3px; }
+.chest .lid { bottom: 52px; height: 34px; background: linear-gradient(#d08a3c, #9a5a24); border-radius: 30px 30px 4px 4px; transform-origin: 10% 100%; transition: transform .5s cubic-bezier(.3,1.6,.5,1); z-index: 2; }
+.chest .shine { left: 30px; right: 30px; bottom: 50px; height: 0; border: 0; background: radial-gradient(ellipse at 50% 100%, rgba(255,240,180,.95), rgba(255,211,106,0) 70%); transition: height .5s; }
+.chest:not(.open) { animation: chestw 1.3s ease-in-out infinite; } @keyframes chestw { 0%, 70%, 100% { transform: rotate(0); } 78% { transform: rotate(-5deg); } 86% { transform: rotate(5deg); } 94% { transform: rotate(-3deg); } }
+.chest.open .lid { transform: rotate(-110deg); } .chest.open .shine { height: 90px; }
+.giftres { font-family: var(--f-num); color: var(--good); min-height: 1.2em; font-size: 15px; }
+.giftst { font-size: 13px; color: var(--muted); }
+.gdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; width: 100%; }
+.gday { display: grid; gap: 2px; padding: 6px 3px; border-radius: 8px; background: var(--slate); border: 2px solid var(--line); font-size: 10px; line-height: 1.2; color: var(--muted); overflow-wrap: anywhere; }
+@media (max-width: 520px) { .gday { font-size: 8.5px; padding: 5px 1px; } .gday b { font-size: 11px; } .giftbox { padding: 12px 8px; } }
+.gday b { font-family: var(--f-display); font-weight: 400; font-size: 13px; color: var(--parchment); }
+.gday.got { opacity: .55; border-color: var(--good); } .gday.got b::after { content: ' ✓'; color: var(--good); }
+.gday.now { border-color: var(--ember); background: #3a3050; color: var(--parchment); animation: gnow 1s ease-in-out infinite; } @keyframes gnow { 50% { box-shadow: 0 0 0 3px rgba(242,180,90,.35); } }
 .petseg { display: flex; gap: 6px; padding: 4px 4px 8px; } .petseg button { flex: 1; background: linear-gradient(#4b5682, #2c3354); color: var(--parchment); border: 2px solid #05060c; border-radius: 8px; padding: 7px 8px; font-family: var(--f-fantasy); font-size: 16px; cursor: pointer; }
 .petseg button[aria-pressed="true"] { background: linear-gradient(var(--gold-hi, #ffe08a), var(--gold, #f2b45a) 55%, var(--gold-lo, #b07a2a)); color: #2a1606; }
 .wrgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
@@ -683,7 +705,7 @@ body { font-synthesis: none; }
         <div class="floaters" id="floaters"></div>
         <div class="spellbar" id="spellBar" role="toolbar" aria-label="Feitiços de batalha"></div>
         <div class="aimtip" id="aimTip" hidden>Clique no chão para lançar · Esc cancela</div>
-        <div class="topbar"><span class="clock" id="clock">Dia</span><button class="clock bless" id="blessChip" type="button" data-help="bless" aria-label="Bênção do dia"></button><span class="tright"><button class="btn small" id="waitBtn" type="button">Esperar até a noite</button><button class="sndbtn cfgbtn" id="sndBtn" type="button" aria-label="Configurações" aria-expanded="false" aria-controls="sndPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2.5h3.4l.5 2.6 1.8.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.8 2.6.5v3.4l-2.6.5-.8 1.8 1.5 2.2-2.4 2.4-2.2-1.5-1.8.8-.5 2.6h-3.4l-.5-2.6-1.8-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.8-2.6-.5v-3.4l2.6-.5.8-1.8-1.5-2.2 2.4-2.4 2.2 1.5 1.8-.8Z" fill="currentColor" stroke="#05060c" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.6" fill="#2c3354" stroke="#05060c" stroke-width="1.5"/></svg><span class="mutex" aria-hidden="true"></span></button><div class="sndpanel cfgpanel" id="sndPanel" hidden role="dialog" aria-label="Configurações">
+        <div class="topbar"><span class="clock" id="clock">Dia</span><button class="clock bless" id="blessChip" type="button" data-help="bless" aria-label="Bênção do dia"></button><span class="tright"><button class="btn small" id="waitBtn" type="button">Esperar até a noite</button><button class="giftbtn" id="giftBtn" type="button" aria-label="Presente do dia" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="13" width="22" height="15" rx="2" fill="#ff7a9c" stroke="#05060c" stroke-width="2.4"/><rect x="3" y="9" width="26" height="6" rx="2" fill="#ff9ab4" stroke="#05060c" stroke-width="2.4"/><rect x="14" y="9" width="4" height="19" fill="#ffd36a" stroke="#05060c" stroke-width="2"/><path d="M16 9c-3-6-9-5-7-1 1 2 4 1 7 1zM16 9c3-6 9-5 7-1-1 2-4 1-7 1z" fill="#ffd36a" stroke="#05060c" stroke-width="2"/></svg></button><button class="sndbtn cfgbtn" id="sndBtn" type="button" aria-label="Configurações" aria-expanded="false" aria-controls="sndPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2.5h3.4l.5 2.6 1.8.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.8 2.6.5v3.4l-2.6.5-.8 1.8 1.5 2.2-2.4 2.4-2.2-1.5-1.8.8-.5 2.6h-3.4l-.5-2.6-1.8-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.8-2.6-.5v-3.4l2.6-.5.8-1.8-1.5-2.2 2.4-2.4 2.2 1.5 1.8-.8Z" fill="currentColor" stroke="#05060c" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.6" fill="#2c3354" stroke="#05060c" stroke-width="1.5"/></svg><span class="mutex" aria-hidden="true"></span></button><div class="sndpanel cfgpanel" id="sndPanel" hidden role="dialog" aria-label="Configurações">
           <div class="cfghead"><b>Configurações</b><button class="cfgclose" type="button" id="cfgClose" aria-label="Fechar">✕</button></div>
           <div class="cfgsec">Som e música</div>
           <label class="sw"><input type="checkbox" id="sndOn"> Som ligado <small>(tecla M)</small></label>
@@ -707,6 +729,16 @@ body { font-synthesis: none; }
       </div>
     </section>
 
+    <div class="giftv" id="giftView" hidden role="dialog" aria-modal="true" aria-label="Presente do dia">
+      <div class="giftbox">
+        <h3>Presente do dia</h3>
+        <div class="chest" id="giftChest" aria-hidden="true"><i class="lid"></i><i class="base"></i><i class="shine"></i></div>
+        <div class="giftres" id="giftRes" aria-live="polite"></div>
+        <div class="giftst" id="giftStreak"></div>
+        <div class="gdays" id="giftDays"></div>
+        <button class="btn" id="giftTake" type="button">Abrir presente</button><button class="btn ghost" id="giftClose" type="button" hidden>Fechar</button>
+      </div>
+    </div>
     <section class="book" aria-label="Grimório">
       <button class="grip" id="sheetGrip" type="button" aria-expanded="true" aria-controls="panel-fam" aria-label="Recolher o grimório"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="tabs" role="tablist">
@@ -1129,7 +1161,7 @@ function fresh(keep) {
     runes: k.runes || 0, awakenings: k.awakenings || 0, cometsCaught: k.cometsCaught || 0, buff: null,
     shards: k.shards || 0, wave: 1, bestWave: k.bestWave || 0, kills: k.kills || 0,
     relics: k.relics || {}, arsenal: k.arsenal || {}, pacts: k.pacts || {}, spells: k.spells || {},
-    merBought: k.merBought || 0, rains: k.rains || 0, daily: k.daily || null, dailySets: k.dailySets || 0, ench: k.ench || {}, ach: k.ach || {}, auto: k.auto || { gen: false, upg: false }, rainbows: k.rainbows || 0, consts: k.consts || {}, constTotal: k.constTotal || 0, skins: k.skins || { mage: 'classico', pet: 'natural', own: {} }, pet: k.pet || { xp: 0, meals: 5, mealT: Date.now(), name: '', lastPet: 0, fed: 0, finds: 0 }, trolls: k.trolls || 0, gosmas: k.gosmas || 0, discharges: k.discharges || 0, sinfonias: k.sinfonias || 0, cargas: k.cargas || 0, compassos: k.compassos || 0, rajadas: k.rajadas || 0, serie: k.serie || 0, afinidade: k.afinidade || 0, transbordos: k.transbordos || 0, centelhas: k.centelhas || 0, focoMax: k.focoMax || 0, erupcoes: k.erupcoes || 0, lichs: k.lichs || 0, bestCombo: k.bestCombo || 0, waves: k.waves || 0, path: k.path || null, lastSave: Date.now(), started: k.started || Date.now()
+    merBought: k.merBought || 0, rains: k.rains || 0, daily: k.daily || null, dailySets: k.dailySets || 0, ench: k.ench || {}, ach: k.ach || {}, gift: k.gift || { last: '', streak: 0, total: 0 }, auto: k.auto || { gen: false, upg: false }, rainbows: k.rainbows || 0, consts: k.consts || {}, constTotal: k.constTotal || 0, skins: k.skins || { mage: 'classico', pet: 'natural', own: {} }, pet: k.pet || { xp: 0, meals: 5, mealT: Date.now(), name: '', lastPet: 0, fed: 0, finds: 0 }, trolls: k.trolls || 0, gosmas: k.gosmas || 0, discharges: k.discharges || 0, sinfonias: k.sinfonias || 0, cargas: k.cargas || 0, compassos: k.compassos || 0, rajadas: k.rajadas || 0, serie: k.serie || 0, afinidade: k.afinidade || 0, transbordos: k.transbordos || 0, centelhas: k.centelhas || 0, focoMax: k.focoMax || 0, erupcoes: k.erupcoes || 0, lichs: k.lichs || 0, bestCombo: k.bestCombo || 0, waves: k.waves || 0, path: k.path || null, lastSave: Date.now(), started: k.started || Date.now()
   };
 }
 let S = fresh();
@@ -1395,6 +1427,7 @@ const ACHS = [
   ['cst2', 'Atlas Completo', 'Descubra as 9 constelações', s => constFound(s) >= 9],
   ['cst3', 'Astrônomo da Torre', 'Desenhe 150 constelações', s => (s.constTotal || 0) >= 150],
   ['wx1', 'Depois da Tempestade', 'Veja um arco-íris sobre a torre', s => (s.rainbows || 0) >= 1],
+  ['gif1', 'Freguês da Torre', 'Abra presentes em 7 dias seguidos', s => ((s.gift && s.gift.best) || 0) >= 7],
   ['spl1', 'Grimório Completo', 'Aprenda os 6 feitiços de batalha', s => ['fogo', 'raio', 'gelo', 'cura', 'cadeia', 'vento'].every(id => ((s.spells && s.spells[id]) || 0) > 0)],
 ];
 const achN = () => { let n = 0; for (const k in S.ach) if (S.ach[k]) n++; return n; };
@@ -1526,6 +1559,9 @@ function buyGen(g) {
   S.mana -= c; S.gens[g.id] += n; dailyAdd('buy', n); renderShop(true); SND.play('invocacao', first); if (THREEOK) summon(g, first);
 }
 $('buyAll').addEventListener('click', buyAll);
+$('giftBtn').addEventListener('click', () => giftOpen()); $('giftTake').addEventListener('click', giftTake);
+$('giftClose').addEventListener('click', () => { $('giftView').hidden = true; giftCheck(); });
+$('giftView').addEventListener('pointerdown', e => { e.stopPropagation(); if (e.target === $('giftView') && !giftReady()) { $('giftView').hidden = true; giftCheck(); } });
 // v147: Autocompra. Familiares: libera no Círculo 6 ou depois do 1º Despertar. Melhorias: Círculo 10 ou 2 Despertares
 const autoGenOk = () => fi() >= 5 || (S.awakenings || 0) >= 1, autoUpgOk = () => fi() >= 9 || (S.awakenings || 0) >= 2;
 const AUTO = { t: 0, sum: 0, n: 0, shown: null };
@@ -5235,7 +5271,7 @@ let armed = false;
 $('awakeBtn').addEventListener('click', () => {
   const g = runesFor(S.lifeMana); if (g <= 0) return;
   if (!armed) { armed = true; $('awakeBtn').textContent = `Confirmar: ganhar ${fmt(g)} runa${g>1?'s':''} e recomeçar`; $('awakeCancel').hidden = false; return; }
-  const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: S.shards, bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: S.arsenal, pacts: S.pacts, spells: S.spells, merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets, ench: S.ench, runeSpent: S.runeSpent || 0, ach: S.ach, auto: S.auto, rainbows: S.rainbows || 0, consts: S.consts, constTotal: S.constTotal || 0, pet: S.pet, skins: S.skins, trolls: S.trolls || 0, gosmas: S.gosmas || 0, discharges: S.discharges || 0, sinfonias: S.sinfonias || 0, cargas: S.cargas || 0, compassos: S.compassos || 0, rajadas: S.rajadas || 0, serie: S.serie || 0, afinidade: S.afinidade || 0, transbordos: S.transbordos || 0, centelhas: S.centelhas || 0, focoMax: S.focoMax || 0, erupcoes: S.erupcoes || 0, lichs: S.lichs || 0, bestCombo: S.bestCombo || 0, waves: S.waves || 0, path: S.path || null };
+  const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: S.shards, bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: S.arsenal, pacts: S.pacts, spells: S.spells, merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets, ench: S.ench, runeSpent: S.runeSpent || 0, ach: S.ach, gift: S.gift, auto: S.auto, rainbows: S.rainbows || 0, consts: S.consts, constTotal: S.constTotal || 0, pet: S.pet, skins: S.skins, trolls: S.trolls || 0, gosmas: S.gosmas || 0, discharges: S.discharges || 0, sinfonias: S.sinfonias || 0, cargas: S.cargas || 0, compassos: S.compassos || 0, rajadas: S.rajadas || 0, serie: S.serie || 0, afinidade: S.afinidade || 0, transbordos: S.transbordos || 0, centelhas: S.centelhas || 0, focoMax: S.focoMax || 0, erupcoes: S.erupcoes || 0, lichs: S.lichs || 0, bestCombo: S.bestCombo || 0, waves: S.waves || 0, path: S.path || null };
   if (H_.active) endHorde(false);
   S = fresh(keep); if (enchSeed()) gain(enchSeed()); { const ml = enchLvl('memoria'); if (ml) { S.gens.faisca += 5 * ml; S.gens.vela += 3 * ml; } } /* Memória dos Familiares */ disarm(); toDay(); save(); knownUnlocks.clear(); layoutFamiliars(); renderShop(true);
   toast(`A torre despertou. Você tem ${fmt(S.runes)} Runas Ancestrais (+${fmt(S.runes*runePct())}% produção).`, 5000);
@@ -5467,6 +5503,42 @@ function renderAtlas() {
     d.querySelector('b').textContent = n ? C.name : '???'; d.querySelector('small').textContent = n ? `${n}× desenhada` : 'Ainda não vista'; L.appendChild(d); });
   $('atlasBonus').textContent = `+${2 * constFound()}% de produção`;
 }
+/* ================= PRESENTE DO DIA (v151) ================= */
+// um presente por dia; abrir em dias seguidos sobe a sequência (7 presentes que se repetem, mais fortes a cada semana completa)
+const GIFTS = [
+  { t: '10 min de produção', f: w => ({ mana: (mps() + mpc()) * 600 * w }) },
+  { t: 'Fragmentos', f: w => ({ shards: Math.ceil((hordesOpen() ? shardPer(hordeLvl()) : 2) * 12 * w) }) },
+  { t: '30 min de produção', f: w => ({ mana: (mps() + mpc()) * 1800 * w }) },
+  { t: 'Xp da raposa e refeições cheias', f: w => ({ xp: Math.round((300 + 30 * petLv()) * w), meals: 1 }) },
+  { t: '1 hora de produção', f: w => ({ mana: (mps() + mpc()) * 3600 * w }) },
+  { t: 'Muitos Fragmentos', f: w => ({ shards: Math.ceil((hordesOpen() ? shardPer(hordeLvl()) : 2) * 36 * w) }) },
+  { t: 'Baú: 2 horas de produção e Runas', f: w => ({ mana: (mps() + mpc()) * 7200 * w, runes: 2 + Math.floor((S.gift.streak || 0) / 7) }) },
+];
+const dayStr = (off = 0) => { const d = new Date(Date.now() + off * 86400000); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+const giftReady = () => S.gift.last !== dayStr();
+const giftNextStreak = () => S.gift.last === dayStr(-1) ? (S.gift.streak || 0) + 1 : 1;
+function giftOpen(auto) {
+  const v = $('giftView'), st = giftNextStreak(), idx = (st - 1) % 7, week = Math.floor((st - 1) / 7), w = 1 + Math.min(0.5, 0.1 * week);
+  const L = $('giftDays'); L.innerHTML = '';
+  GIFTS.forEach((G, i) => { const d = document.createElement('div'); d.className = 'gday' + (i < idx ? ' got' : i === idx ? ' now' : ''); d.innerHTML = `<b>Dia ${i + 1}</b><span></span>`; d.querySelector('span').textContent = G.t; L.appendChild(d); });
+  $('giftStreak').textContent = st > 1 ? `Sequência: ${st} dias seguidos${week ? ` · presentes +${Math.round((w - 1) * 100)}%` : ''}` : 'Volte amanhã para continuar a sequência!';
+  $('giftChest').className = 'chest'; $('giftRes').textContent = ''; $('giftTake').hidden = false; $('giftTake').disabled = !giftReady(); $('giftClose').hidden = true;
+  v.hidden = false; GIFT.idx = idx; GIFT.w = w; GIFT.st = st;
+}
+const GIFT = { idx: 0, w: 1, st: 1 };
+function giftTake() {
+  if (!giftReady()) return; const G = GIFTS[GIFT.idx], r = G.f(GIFT.w), parts = [];
+  S.gift.last = dayStr(); S.gift.streak = GIFT.st; S.gift.total = (S.gift.total || 0) + 1; S.gift.best = Math.max(S.gift.best || 0, GIFT.st);
+  if (r.mana) { gain(r.mana); parts.push(`+${fmt(r.mana)} de mana`); }
+  if (r.shards) { S.shards += r.shards; parts.push(`+${fmt(r.shards)} Fragmentos`); }
+  if (r.xp) { petXp(r.xp); parts.push(`+${fmt(r.xp)} xp para a raposa`); }
+  if (r.meals) { S.pet.meals = petMax(); parts.push('refeições cheias'); }
+  if (r.runes) { S.runes += r.runes; parts.push(`+${r.runes} Runas Ancestrais`); }
+  $('giftChest').className = 'chest open'; $('giftRes').textContent = parts.join(' · '); $('giftTake').hidden = true; $('giftClose').hidden = false; SND.play('reliquia');
+  document.querySelectorAll('#giftDays .gday.now').forEach(d => d.classList.add('got')); save();
+  if (THREEOK) burst3(crystal.position, 40, '#ff9ab4');
+}
+function giftCheck() { const ok = giftReady(); $('giftBtn').hidden = !ok; return ok; }
 /* ================= EXPEDIÇÕES (v144) ================= */
 function expReward(E) {
   const l = petLv(), m = mps(), k = 1 + l / 25, o = { mana: 0, xp: 0, shards: 0, runes: 0 }, sh = hordesOpen() ? shardPer(hordeLvl()) : 0;
@@ -5760,7 +5832,7 @@ function frame(now) {
     updateWorld(dt, t); updateParts(dt); updateFx(dt); updateSummons(dt); renderer.render(scene, camera);
   }
   uiAcc += dt; saveAcc += dt;
-  if (uiAcc > 0.1) { uiAcc = 0; renderUI(); if (curTab === 'pet') renderPet(); $('petDot').hidden = !PET.orb && !expDone() && !$('petDot').dataset.sk; if ((skinAcc = (skinAcc || 0) + 1) % 20 === 0) skinCheck(); }
+  if (uiAcc > 0.1) { uiAcc = 0; renderUI(); if (curTab === 'pet') renderPet(); $('petDot').hidden = !PET.orb && !expDone() && !$('petDot').dataset.sk; if ((skinAcc = (skinAcc || 0) + 1) % 20 === 0) { skinCheck(); giftCheck(); } }
   if (saveAcc > 10) { saveAcc = 0; save(); }
   requestAnimationFrame(frame);
 }
@@ -5779,6 +5851,7 @@ function start() {
   renderShop(true); renderRelics(); scheduleComet(); nextComet = Date.now() + 35000; toDay(); CYC.left = 60;
   try { makeThumbnails(); } catch (e) {}
   skinCheck(); renderUI(); booted = true; window.__booted = true;
+  if (giftCheck()) setTimeout(() => { if (giftReady()) giftOpen(true); }, had ? 2500 : 60000);
   requestAnimationFrame(t => { last = t; frame(t); });
 }
 window.addEventListener('beforeunload', save);
@@ -5786,7 +5859,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 window.__t3 = { mage: () => mage, toScreen: v => toScreen(v), houseTex, MODELS, FOE_MODELS, outline, merModel, buildMage, renderer: () => renderer, houseG: () => houseG, famG: () => famG, scene: () => scene, HOMES };
-window.__torre = { POND, DYING, victoryFx, AUTO, autoTick, WX, weatherMult, CST, CONSTS, constSpawn, constTap, constFound, constMult, EXPS, expStart, expClaim, expDone, expReward, GUST, MIDLE, SWAY, SKINS, wearSkin, skinCheck, applyMageSkin, renderWardrobe, PET, PET_ST, petLv, petStage, petXp, petFeed, petPoke, petHit, petMealCost, petProdMult, petClickMult, renderPet, petG: () => petG, buyAll, HEAT, heatTap, heatDec, eruptS, focoCap, focoPer, FOCO, focoMin, focoMult, focoTick, centP, centX, CENT, centelha, TRANS, transTick, transTap, AFV, afinLv, afinMult, afinNext, serieMult, rajadaProx, rajada, RITMO, ritmoDist, channel, CARGA, cargaFrac, cargaRelease, sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v => { wall = v; }, vigiliaFx, SHOTS: () => SHOTS, RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
+window.__torre = { GIFTS, giftOpen, giftTake, giftReady, dayStr, POND, DYING, victoryFx, AUTO, autoTick, WX, weatherMult, CST, CONSTS, constSpawn, constTap, constFound, constMult, EXPS, expStart, expClaim, expDone, expReward, GUST, MIDLE, SWAY, SKINS, wearSkin, skinCheck, applyMageSkin, renderWardrobe, PET, PET_ST, petLv, petStage, petXp, petFeed, petPoke, petHit, petMealCost, petProdMult, petClickMult, renderPet, petG: () => petG, buyAll, HEAT, heatTap, heatDec, eruptS, focoCap, focoPer, FOCO, focoMin, focoMult, focoTick, centP, centX, CENT, centelha, TRANS, transTick, transTap, AFV, afinLv, afinMult, afinNext, serieMult, rajadaProx, rajada, RITMO, ritmoDist, channel, CARGA, cargaFrac, cargaRelease, sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v => { wall = v; }, vigiliaFx, SHOTS: () => SHOTS, RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
 })();
 </script>
 
@@ -5794,7 +5867,7 @@ window.__torre = { POND, DYING, victoryFx, AUTO, autoTick, WX, weatherMult, CST,
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v150-9532624f', NAME = 'v150', shown = false;
+  var VER = 'v151-ed3b6a6b', NAME = 'v151', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

@@ -4398,6 +4398,14 @@ function updateMage(dt, t) {
       A.hvz += (-A.hz * 70 - A.hvz * 6 + Math.max(-3, Math.min(3, yv)) * 4 + wind * 70) * h; A.hz += A.hvz * h;
       A.hvx += (-A.hx * 70 - A.hvx * 6 + mageAim * 6) * h; A.hx += A.hvx * h;
       u.hat.rotation.set(Math.max(-0.35, Math.min(0.35, A.hx * 0.6)), 0, Math.max(-0.3, Math.min(0.3, A.hz * 0.5))); }
+    if (A.cast) { A.ct += dt; const k = Math.min(1, A.ct / 0.75), e = Math.sin(Math.PI * Math.min(1, k * 1.3)) * (k < 1 ? 1 : 0), ar = u.arm.rotation;
+      if (A.cast === 'fogo') { ar.x -= 1.1 * e; u.body.rotation.x += 0.14 * e; }
+      else if (A.cast === 'raio') { ar.x -= 1.7 * e; ar.z += 0.3 * e; u.body.scale.y *= 1 + 0.06 * e; }
+      else if (A.cast === 'gelo') { ar.x += 0.5 * e; u.body.rotation.x += 0.1 * e; }
+      else if (A.cast === 'cura') { ar.z -= 0.7 * e; ar.x -= 0.6 * e; u.body.scale.y *= 1 + 0.05 * e; }
+      else if (A.cast === 'cadeia') { ar.y = k * Math.PI * 2 * (k < 1 ? 1 : 0); ar.x -= 0.6 * e; }
+      else if (A.cast === 'vento') { u.body.rotation.z += Math.sin(k * Math.PI * 4) * 0.12 * e; ar.y = -k * Math.PI * 2 * (k < 1 ? 1 : 0); }
+      if (k >= 1) A.cast = null; }
     if (u.eyes) { A.bl -= dt; if (A.bl <= 0) { A.bt = 0.14; A.bl = Math.random() < 0.2 ? 0.25 : 2 + Math.random() * 3.5; } A.bt = Math.max(0, A.bt - dt); u.eyes.scale.y = A.bt > 0 ? 0.15 : 1; } }
   mage.userData.halo.rotation.x = t * 2.2; mage.userData.halo.rotation.y = t * 1.3; mage.userData.halo.scale.setScalar(1 + mageAim * 0.5);
   folegoAura(dt, t); cargaAura(dt, t, war); ritmoRing(dt); serieCrown(t, war); afinBands(dt); transDrops(t); centFx(dt); focoRunes(t, war); studyBook(dt, t, war); forgeFx(dt, t, war); contrScroll(dt, t, war); ecoTick(dt, t, war); updatePet(dt, t, war);
@@ -6023,7 +6031,7 @@ function sinfoniaFx(trio) { // v97: 12 notas de mana nas cores dos 3 feitiços s
   columnFx(new THREE.Vector3(0, 0, 0), '#f2b45a', 14);
 }
 function castSpell(sp, at) {
-  sinfonia(sp.id);
+  sinfonia(sp.id); MANI.cast = sp.id; MANI.ct = 0; if (sp.id === 'gelo' || sp.id === 'raio') MANI.sv -= 2.6; if (sp.id === 'vento') MANI.hvz += 9; // v202: pose do mago para cada feitiço
   spellReady[sp.id] = performance.now() + spellCd(sp) * 1000; SND.play('feitico', sp.id === 'cadeia' ? 'raio' : sp.id === 'vento' ? 'gelo' : sp.id);
   // o feitiço sai do cajado como um orbe de mana e faz efeito ao chegar
   let to = at ? at.clone() : null; const alive0 = H_.enemies.filter(e => e.hp > 0);
@@ -7551,7 +7559,7 @@ window.__torre = { WL, FALL, BAL, PIDLE, MANI, channelAt: (x, y) => channel(x, y
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v201-b109443f', NAME = 'v201', shown = false;
+  var VER = 'v202-a0f6537a', NAME = 'v202', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

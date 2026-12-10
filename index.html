@@ -187,6 +187,20 @@ header.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: 
 .item.static:hover { border-color: var(--line); }
 .item .ico { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--night); }
 .item .ico canvas { width: 34px; height: 34px; }
+/* v191: ícones novos */
+.item .ico { position: relative; }
+.item .ico canvas, .arm .ico canvas, .item .ico img { transition: transform .25s cubic-bezier(.3,1.6,.5,1); }
+@media (hover: hover) { .item:not(:disabled):hover .ico canvas, .item:not(:disabled):hover .ico img, .arm:hover .ico canvas { transform: scale(1.14) rotate(-7deg); } }
+.item .ico.thumb { overflow: visible; }
+.item .ico img.th { width: 40px; height: 40px; border-radius: 50%; }
+.item .ico.pair img.th { position: absolute; width: 30px; height: 30px; }
+.item .ico.pair img.a { left: -1px; top: 2px; } .item .ico.pair img.b { right: -1px; bottom: 0; filter: drop-shadow(-2px 0 0 #0d1120); }
+.item .ico .tier { position: absolute; right: -6px; bottom: -4px; min-width: 18px; height: 16px; padding: 0 3px; border-radius: 8px; background: linear-gradient(#ffe39a, #e0a93c); border: 2px solid #0d1120; color: #2a1a08; font: 800 9px/12px system-ui, sans-serif; font-style: normal; text-align: center; box-sizing: border-box; }
+.item .ico .tier.new { background: linear-gradient(#ffd0f0, #c98bff); font-size: 10px; }
+.item.sealed .ico canvas, .item.sealed .ico img { filter: grayscale(1) brightness(.55); }
+.item.sealed .ico .tier { filter: grayscale(1); opacity: .7; }
+.item .ico .lock { position: absolute; left: -4px; bottom: -3px; width: 15px; height: 13px; border-radius: 3px; background: #c9d0e8; border: 2px solid #0d1120; box-sizing: border-box; }
+.item .ico .lock::before { content: ''; position: absolute; left: 1.5px; top: -8px; width: 6px; height: 7px; border: 2px solid #0d1120; border-bottom: 0; border-radius: 5px 5px 0 0; background: transparent; box-shadow: inset 0 0 0 1.5px #c9d0e8; }
 .item .nm { font-family: var(--f-display); font-weight: 700; font-size: 16px; letter-spacing: .02em; }
 .item .ds { color: var(--muted); font-size: 13px; }
 .item .req { color: var(--ember); font-size: 13px; }
@@ -1873,21 +1887,89 @@ function floatText(txt, x, y, color) {
 }
 let toastT = 0;
 function toast(msg, ms = 3400) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, ms); }
-function drawIcon(cv, shape, color) {
-  const d = Math.min(window.devicePixelRatio || 1, 2); cv.width = 34*d; cv.height = 34*d;
-  const c = cv.getContext('2d'); c.scale(d, d); c.translate(17, 17);
-  c.fillStyle = color; c.strokeStyle = color; c.lineWidth = 2; c.shadowColor = color; c.shadowBlur = 6; c.beginPath();
-  switch (shape) {
-    case 'spark': for (let i=0;i<8;i++){const a=i*Math.PI/4,r=i%2?4:12;c.lineTo(Math.cos(a)*r,Math.sin(a)*r);} c.closePath(); c.fill(); break;
-    case 'candle': c.fillRect(-4,-2,8,14); c.beginPath(); c.ellipse(0,-8,3.5,6,0,0,Math.PI*2); c.fill(); break;
-    case 'owl': c.ellipse(0,3,9,11,0,0,Math.PI*2); c.fill(); c.fillStyle='#0d1120'; c.beginPath(); c.arc(-4,0,3,0,7); c.arc(4,0,3,0,7); c.fill(); break;
-    case 'golem': c.fillRect(-10,-6,20,16); c.fillRect(-6,-13,12,8); c.fillStyle='#0d1120'; c.fillRect(-4,-10,2,2); c.fillRect(2,-10,2,2); break;
-    case 'flame': c.moveTo(0,-13); c.quadraticCurveTo(11,0,6,10); c.quadraticCurveTo(0,14,-6,10); c.quadraticCurveTo(-11,0,0,-13); c.fill(); break;
-    case 'ghost': c.arc(0,-3,9,Math.PI,0); c.lineTo(9,11); for(let i=0;i<3;i++){c.lineTo(9-6*i-3,7);c.lineTo(9-6*(i+1),11);} c.closePath(); c.fill(); break;
-    case 'gem': c.moveTo(0,-13); c.lineTo(11,-3); c.lineTo(0,13); c.lineTo(-11,-3); c.closePath(); c.fill(); break;
-    case 'star': for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?5:13;c.lineTo(Math.cos(a)*r,Math.sin(a)*r);} c.closePath(); c.fill(); break;
-  }
+// v191: ícones novos no estilo desenho animado: contorno preto, duas cores, brilho branco; 40+ formas
+function icoShade(hex, k) { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = n >> 8 & 255, b = n & 255; if (k > 0) { r += (255 - r) * k; g += (255 - g) * k; b += (255 - b) * k; } else { r *= 1 + k; g *= 1 + k; b *= 1 + k; } return `rgb(${r | 0},${g | 0},${b | 0})`; }
+const ICO_INK = '#0d1120';
+const ICONS = (() => {
+  const P = Math.PI;
+  // F: forma com gradiente e contorno; D: detalhe sem contorno; L: linha escura; H: brilho branco
+  const mk = c => ({
+    F(col, b, lw = 2.2) { c.beginPath(); b(); const g = c.createLinearGradient(-10, -14, 8, 14); g.addColorStop(0, icoShade(col, 0.38)); g.addColorStop(0.55, col); g.addColorStop(1, icoShade(col, -0.32)); c.fillStyle = g; c.fill(); c.lineWidth = lw; c.strokeStyle = ICO_INK; c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke(); },
+    D(col, b) { c.beginPath(); const A = c.arc, E = c.ellipse; c.arc = function (x, y, r, a0, a1) { c.moveTo(x + r * Math.cos(a0), y + r * Math.sin(a0)); A.apply(c, arguments); }; c.ellipse = function (x, y, rx, ry, rt, a0) { c.moveTo(x + rx * Math.cos(rt), y + rx * Math.sin(rt)); E.apply(c, arguments); }; try { b(); } finally { c.arc = A; c.ellipse = E; } c.fillStyle = col; c.fill(); },
+    L(b, w = 1.8, col = ICO_INK) { c.beginPath(); b(); c.lineWidth = w; c.strokeStyle = col; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(); },
+    H(x, y, rx, ry, a = -0.6) { c.beginPath(); c.ellipse(x, y, rx, ry, a, 0, P * 2); c.fillStyle = 'rgba(255,255,255,.75)'; c.fill(); },
+    star(cx, cy, n, r1, r2, rot = -P / 2) { for (let i = 0; i < n * 2; i++) { const a = rot + i * P / n, r = i % 2 ? r2 : r1; c.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } c.closePath(); },
+    rr(x, y, w, h, r) { c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); },
+  });
+  const S = {
+    spark(c, k, col) { k.F(col, () => k.star(0, 0, 4, 13, 3.6, -P / 2)); k.F(col, () => k.star(9, -9, 4, 4.5, 1.4, -P / 2), 1.4); k.F(col, () => k.star(-9, 9, 4, 3.6, 1.2, -P / 2), 1.2); k.H(-2, -4, 1.6, 3.2, 0); },
+    star(c, k, col) { k.F(col, () => k.star(0, 1, 5, 14, 6.2)); k.H(-3, -3, 2, 3.4); },
+    gem(c, k, col) { k.F(col, () => { c.moveTo(-12, -4); c.lineTo(-7, -11); c.lineTo(7, -11); c.lineTo(12, -4); c.lineTo(0, 13); c.closePath(); }); k.L(() => { c.moveTo(-12, -4); c.lineTo(12, -4); c.moveTo(-4, -11); c.lineTo(-5, -4); c.lineTo(0, 13); c.moveTo(4, -11); c.lineTo(5, -4); c.lineTo(0, 13); }, 1.2); k.H(-6, -7, 1.6, 2.6, -0.8); },
+    flame(c, k, col) { k.F(col, () => { c.moveTo(0, -14); c.bezierCurveTo(4, -6, 12, -3, 10, 5); c.bezierCurveTo(9, 11, 4, 13, 0, 13); c.bezierCurveTo(-5, 13, -10, 10, -10, 4); c.bezierCurveTo(-10, -2, -5, -3, -4, -9); c.bezierCurveTo(-2, -5, 0, -6, 0, -14); }); k.D('#fff4c2', () => { c.moveTo(0, -1); c.bezierCurveTo(3, 3, 6, 6, 4, 9); c.bezierCurveTo(2, 12, -3, 12, -4, 9); c.bezierCurveTo(-5, 5, -2, 3, 0, -1); }); },
+    owl(c, k, col) { k.F(col, () => { c.moveTo(-10, -11); c.lineTo(-5, -7); c.lineTo(5, -7); c.lineTo(10, -11); c.bezierCurveTo(12, -2, 12, 6, 9, 10); c.bezierCurveTo(5, 14, -5, 14, -9, 10); c.bezierCurveTo(-12, 6, -12, -2, -10, -11); }); k.D(icoShade(col, 0.55), () => c.ellipse(0, 7, 5, 4.5, 0, 0, P * 2)); k.F('#fff6dc', () => { c.arc(-4.5, -1.5, 4, 0, P * 2); }, 1.4); k.F('#fff6dc', () => { c.arc(4.5, -1.5, 4, 0, P * 2); }, 1.4); k.D(ICO_INK, () => { c.arc(-4, -1.2, 1.8, 0, P * 2); c.arc(5, -1.2, 1.8, 0, P * 2); }); k.F('#f2b45a', () => { c.moveTo(-1.8, 2); c.lineTo(1.8, 2); c.lineTo(0, 5); c.closePath(); }, 1); },
+    golem(c, k, col) { k.F(col, () => k.rr(-12, -7, 24, 18, 4)); k.F(col, () => k.rr(-7, -14, 14, 9, 3)); k.D('#7cf3ff', () => { c.rect(-4.5, -11, 3, 2.5); c.rect(1.5, -11, 3, 2.5); }); k.L(() => { c.moveTo(-6, -1); c.lineTo(-2, 3); c.lineTo(-4, 8); c.moveTo(5, 0); c.lineTo(8, 5); }, 1.2); k.H(-8, -3, 1.4, 2.4, 0); },
+    ghost(c, k, col) { k.F(col, () => { c.moveTo(-10, 12); c.lineTo(-10, -3); c.bezierCurveTo(-10, -16, 10, -16, 10, -3); c.lineTo(10, 12); c.lineTo(6.5, 9); c.lineTo(3.3, 12); c.lineTo(0, 9); c.lineTo(-3.3, 12); c.lineTo(-6.5, 9); c.closePath(); }); k.D(ICO_INK, () => { c.ellipse(-3.8, -3, 2, 2.8, 0, 0, P * 2); c.ellipse(3.8, -3, 2, 2.8, 0, 0, P * 2); }); k.D(ICO_INK, () => c.ellipse(0, 3, 2, 2.4, 0, 0, P * 2)); k.H(-6, -8, 1.5, 2.6); },
+    candle(c, k, col) { k.F('#f4ead2', () => k.rr(-5, -3, 10, 16, 2)); k.D('#d9c9a4', () => c.rect(-5, 8, 10, 2)); k.F('#ffd36a', () => { c.moveTo(0, -15); c.bezierCurveTo(5, -9, 4, -4, 0, -4); c.bezierCurveTo(-4, -4, -5, -9, 0, -15); }, 1.6); k.D('#fff', () => c.ellipse(0, -7, 1.2, 2.2, 0, 0, P * 2)); k.F(col, () => c.ellipse(0, 13, 9, 2.6, 0, 0, P * 2), 1.6); },
+    fish(c, k, col) { k.F(col, () => { c.moveTo(-12, 0); c.bezierCurveTo(-6, -10, 6, -9, 9, 0); c.bezierCurveTo(6, 9, -6, 10, -12, 0); }); k.F(col, () => { c.moveTo(7, 0); c.lineTo(15, -7); c.lineTo(14, 0); c.lineTo(15, 7); c.closePath(); }, 1.8); k.D('#fff', () => c.arc(-6, -2, 2.4, 0, P * 2)); k.D(ICO_INK, () => c.arc(-6.4, -2, 1.2, 0, P * 2)); k.L(() => { c.moveTo(-1, -5); c.quadraticCurveTo(2, 0, -1, 5); }, 1.3); },
+    jar(c, k, col) { k.F('#9fd8ff', () => { c.moveTo(-8, -7); c.lineTo(8, -7); c.bezierCurveTo(12, -2, 12, 9, 8, 13); c.lineTo(-8, 13); c.bezierCurveTo(-12, 9, -12, -2, -8, -7); }); k.F('#b07a46', () => k.rr(-8, -13, 16, 6, 2), 1.8); [[-3, 2], [4, 6], [2, -2], [-4, 8]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 3.2, 0, P * 2); c.fillStyle = 'rgba(216,255,122,.35)'; c.fill(); k.D(col, () => c.arc(x, y, 1.5, 0, P * 2)); }); k.H(-6, 1, 1.3, 4, 0); },
+    key(c, k, col) { k.F(col, () => { c.arc(-6, -6, 6.5, 0, P * 2); }); k.D(ICO_INK, () => c.arc(-6, -6, 2.4, 0, P * 2)); k.F(col, () => { c.moveTo(-2, -1); c.lineTo(11, 12); c.lineTo(8, 14); c.lineTo(5.5, 11.5); c.lineTo(3.5, 13); c.lineTo(1.5, 11); c.lineTo(3.2, 9.4); c.lineTo(-5, 1.5); c.closePath(); }, 1.8); k.H(-9, -9, 1.2, 2); },
+    chest(c, k, col) { k.F('#b5793f', () => k.rr(-13, -2, 26, 14, 2)); k.F('#c98b4b', () => { c.moveTo(-13, -2); c.lineTo(-13, -6); c.bezierCurveTo(-13, -13, 13, -13, 13, -6); c.lineTo(13, -2); c.closePath(); }); k.F(col, () => { c.rect(-3, -12, 6, 24); }, 1.4); k.F(col, () => k.rr(-3.5, -4, 7, 7, 1.5), 1.4); k.D(ICO_INK, () => c.rect(-0.8, -1.5, 1.6, 3)); },
+    bolt(c, k, col) { k.F(col, () => { c.moveTo(3, -15); c.lineTo(-9, 2); c.lineTo(-1, 2); c.lineTo(-4, 15); c.lineTo(9, -3); c.lineTo(1, -3); c.closePath(); }); k.H(0, -8, 1, 3, 0.6); },
+    sprout(c, k, col) { k.F('#8a5a32', () => { c.moveTo(-10, 9); c.bezierCurveTo(-8, 4, 8, 4, 10, 9); c.lineTo(10, 13); c.lineTo(-10, 13); c.closePath(); }); k.L(() => { c.moveTo(0, 7); c.quadraticCurveTo(-1, 0, 0, -4); }, 2.4, '#2f7a3a'); k.F(col, () => { c.moveTo(0, -3); c.bezierCurveTo(-3, -12, -12, -12, -13, -7); c.bezierCurveTo(-10, -2, -3, -1, 0, -3); }); k.F(col, () => { c.moveTo(0, -4); c.bezierCurveTo(3, -14, 12, -15, 13, -10); c.bezierCurveTo(10, -4, 3, -3, 0, -4); }); },
+    coin(c, k, col) { k.F(icoShade(col, -0.25), () => c.ellipse(1.5, 1.5, 12, 12, 0, 0, P * 2)); k.F(col, () => c.ellipse(0, 0, 12, 12, 0, 0, P * 2)); k.L(() => c.arc(0, 0, 8, 0, P * 2), 1.2, icoShade(col, -0.4)); k.L(() => { c.moveTo(0, -5); c.lineTo(0, 5); c.moveTo(-4, -2); c.lineTo(0, -5); c.lineTo(4, -2); }, 1.8, icoShade(col, -0.5)); k.H(-5, -5, 1.6, 3); },
+    tree(c, k, col) { k.F('#8a5a32', () => c.rect(-2.5, 8, 5, 6), 1.6); k.F(col, () => { c.moveTo(0, -12); c.lineTo(12, 10); c.lineTo(-12, 10); c.closePath(); }); k.L(() => { c.moveTo(-6, 0); c.quadraticCurveTo(0, 4, 7, 0); c.moveTo(-9, 6); c.quadraticCurveTo(0, 10, 9, 5); }, 1.4, '#ffd36a'); k.F('#ffd36a', () => k.star(0, -12, 5, 5, 2.2), 1.3); k.D('#ff5a6a', () => { c.arc(-4, 4, 1.6, 0, P * 2); c.arc(4, 7, 1.6, 0, P * 2); c.arc(2, -3, 1.4, 0, P * 2); }); },
+    paw(c, k, col) { k.F(col, () => { c.moveTo(0, 0); c.bezierCurveTo(8, 0, 11, 9, 6, 12); c.bezierCurveTo(3, 13, -3, 13, -6, 12); c.bezierCurveTo(-11, 9, -8, 0, 0, 0); }); [[-9, -4, 3.2], [-3.5, -10, 3.4], [3.5, -10, 3.4], [9, -4, 3.2]].forEach(([x, y, r]) => k.F(col, () => c.ellipse(x, y, r, r * 1.2, x / 30, 0, P * 2), 1.8)); k.H(-2, 4, 1.4, 2.4); },
+    map(c, k, col) { k.F('#f1dfae', () => { c.moveTo(-13, -9); c.lineTo(-5, -12); c.lineTo(4, -9); c.lineTo(13, -12); c.lineTo(13, 9); c.lineTo(4, 12); c.lineTo(-5, 9); c.lineTo(-13, 12); c.closePath(); }); k.L(() => { c.moveTo(-5, -12); c.lineTo(-5, 9); c.moveTo(4, -9); c.lineTo(4, 12); }, 1, '#b79d63'); k.L(() => { c.setLineDash([2, 2.5]); c.moveTo(-10, 6); c.quadraticCurveTo(-4, -6, 6, 0); }, 1.4, '#8a5a32'); c.setLineDash([]); k.L(() => { c.moveTo(6, -4); c.lineTo(11, 1); c.moveTo(11, -4); c.lineTo(6, 1); }, 2.2, col); },
+    telescope(c, k, col) { c.save(); c.rotate(-0.5); k.F(col, () => k.rr(-13, -4, 15, 8, 2)); k.F(icoShade(col, 0.25), () => k.rr(1, -5.5, 11, 11, 2)); k.F('#cfe8ff', () => c.ellipse(12, 0, 2, 5, 0, 0, P * 2), 1.4); c.restore(); k.L(() => { c.moveTo(-2, 4); c.lineTo(-8, 14); c.moveTo(-2, 4); c.lineTo(3, 14); }, 2); k.F('#ffd36a', () => k.star(9, -11, 4, 4, 1.3), 1.2); },
+    hand(c, k, col) { k.F(col, () => { c.moveTo(-8, 13); c.lineTo(-10, 0); c.bezierCurveTo(-11, -3, -7, -4, -6, -1); c.lineTo(-6, -10); c.bezierCurveTo(-6, -13, -2, -13, -2, -10); c.lineTo(-2, -12); c.bezierCurveTo(-2, -15, 2, -15, 2, -12); c.lineTo(2, -10); c.bezierCurveTo(2, -13, 6, -13, 6, -10); c.lineTo(6, -7); c.bezierCurveTo(6, -10, 10, -10, 10, -7); c.lineTo(10, 4); c.bezierCurveTo(10, 10, 7, 13, 5, 13); c.closePath(); }); k.L(() => { c.moveTo(-2, -10); c.lineTo(-2, -3); c.moveTo(2, -10); c.lineTo(2, -3); c.moveTo(6, -7); c.lineTo(6, -2); }, 1.1); k.F('#ffe68a', () => k.star(12, -13, 4, 4.5, 1.4), 1.2); },
+    wand(c, k, col) { k.L(() => { c.moveTo(-11, 12); c.lineTo(5, -4); }, 5.5); k.L(() => { c.moveTo(-11, 12); c.lineTo(5, -4); }, 3, '#8a5a32'); k.F(col, () => k.star(7, -6, 5, 8, 3.4)); k.D('#fff', () => { c.arc(-2, -11, 1.3, 0, P * 2); c.arc(12, 5, 1.1, 0, P * 2); c.arc(13, -13, 1, 0, P * 2); }); },
+    shield(c, k, col) { k.F(col, () => { c.moveTo(0, -14); c.bezierCurveTo(5, -11, 9, -11, 12, -11); c.bezierCurveTo(12, 2, 8, 10, 0, 14); c.bezierCurveTo(-8, 10, -12, 2, -12, -11); c.bezierCurveTo(-9, -11, -5, -11, 0, -14); }); k.F(icoShade(col, 0.45), () => { c.moveTo(0, -9); c.lineTo(0, 9); c.bezierCurveTo(-5, 6, -7, 1, -7, -7); c.bezierCurveTo(-4, -7, -2, -8, 0, -9); }, 1.2); k.H(-5, -6, 1.2, 2.4, 0); },
+    note(c, k, col) { k.L(() => { c.moveTo(-3, 8); c.lineTo(-3, -11); c.lineTo(10, -14); c.lineTo(10, 5); }, 4.5); k.L(() => { c.moveTo(-3, 8); c.lineTo(-3, -11); c.lineTo(10, -14); c.lineTo(10, 5); }, 2, icoShade(col, -0.2)); k.F(col, () => c.ellipse(-7, 9, 5.5, 4.2, -0.4, 0, P * 2)); k.F(col, () => c.ellipse(6, 6, 5.5, 4.2, -0.4, 0, P * 2)); k.H(-9, 7.5, 1.1, 1.8, 0.9); },
+    hourglass(c, k, col) { k.F('#cfe8ff', () => { c.moveTo(-8, -11); c.lineTo(8, -11); c.bezierCurveTo(8, -3, 2, -2, 2, 0); c.bezierCurveTo(2, 2, 8, 3, 8, 11); c.lineTo(-8, 11); c.bezierCurveTo(-8, 3, -2, 2, -2, 0); c.bezierCurveTo(-2, -2, -8, -3, -8, -11); }); k.D(col, () => { c.moveTo(-6, 10); c.lineTo(6, 10); c.bezierCurveTo(5, 5, 1, 4, 0, 3); c.bezierCurveTo(-1, 4, -5, 5, -6, 10); c.moveTo(-4, -6); c.lineTo(4, -6); c.lineTo(0, -2); c.closePath(); }); k.F('#b07a46', () => k.rr(-11, -15, 22, 4, 1.5), 1.6); k.F('#b07a46', () => k.rr(-11, 11, 22, 4, 1.5), 1.6); },
+    target(c, k, col) { k.F('#f4ead2', () => c.arc(0, 0, 13, 0, P * 2)); k.F(col, () => c.arc(0, 0, 9, 0, P * 2), 1.4); k.F('#f4ead2', () => c.arc(0, 0, 5, 0, P * 2), 1.2); k.F(col, () => c.arc(0, 0, 2, 0, P * 2), 1); k.L(() => { c.moveTo(2, -2); c.lineTo(14, -14); }, 2.6); k.L(() => { c.moveTo(10, -14); c.lineTo(14, -14); c.lineTo(14, -10); }, 2.2, '#ff7a9c'); },
+    banner(c, k, col) { k.L(() => { c.moveTo(-10, -14); c.lineTo(-10, 15); }, 4.4); k.L(() => { c.moveTo(-10, -14); c.lineTo(-10, 15); }, 2.2, '#c99a4b'); k.F(col, () => { c.moveTo(-9, -12); c.lineTo(12, -12); c.lineTo(12, 6); c.lineTo(1.5, 1); c.lineTo(-9, 6); c.closePath(); }); k.F('#ffd36a', () => k.star(1.5, -5, 5, 4.4, 1.9), 1.2); k.D('#ffd36a', () => c.arc(-10, -14.5, 2.2, 0, P * 2)); },
+    wave(c, k, col) { k.F(col, () => { c.moveTo(-14, 13); c.lineTo(-14, 2); c.bezierCurveTo(-12, -8, -2, -14, 6, -10); c.bezierCurveTo(12, -7, 10, 1, 4, 0); c.bezierCurveTo(0, -1, 1, -6, 4, -5); c.bezierCurveTo(-4, -6, -6, 4, 2, 7); c.bezierCurveTo(7, 9, 11, 6, 14, 5); c.lineTo(14, 13); c.closePath(); }); k.L(() => { c.moveTo(-10, 9); c.quadraticCurveTo(-6, 6, -2, 9); }, 1.4, '#fff'); k.H(-8, -3, 1.3, 3, 0.7); },
+    orb(c, k, col) { k.F('#b07a46', () => { c.moveTo(-8, 13); c.lineTo(-5, 7); c.lineTo(5, 7); c.lineTo(8, 13); c.closePath(); }, 1.8); k.F(col, () => c.arc(0, -2, 10, 0, P * 2)); k.D(icoShade(col, 0.6), () => { c.moveTo(-6, -2); c.bezierCurveTo(-3, -8, 3, 4, 6, -2); c.bezierCurveTo(3, 2, -3, -6, -6, -2); }); k.H(-4, -7, 2, 3.4); },
+    eye(c, k, col) { k.F('#fff6dc', () => { c.moveTo(-14, 0); c.bezierCurveTo(-7, -10, 7, -10, 14, 0); c.bezierCurveTo(7, 10, -7, 10, -14, 0); }); k.F(col, () => c.arc(0, 0, 6, 0, P * 2), 1.6); k.D(ICO_INK, () => c.arc(0, 0, 2.6, 0, P * 2)); k.D('#fff', () => c.arc(-2, -2, 1.3, 0, P * 2)); k.L(() => { c.moveTo(-8, -9); c.lineTo(-10, -13); c.moveTo(0, -10); c.lineTo(0, -14); c.moveTo(8, -9); c.lineTo(10, -13); }, 1.6); },
+    anvil(c, k, col) { k.F(col, () => { c.moveTo(-14, -6); c.lineTo(10, -6); c.bezierCurveTo(13, -6, 14, -3, 14, -2); c.lineTo(4, 0); c.lineTo(4, 5); c.lineTo(8, 10); c.lineTo(-8, 10); c.lineTo(-4, 5); c.lineTo(-4, 0); c.bezierCurveTo(-10, 0, -14, -2, -14, -6); }); k.F('#ffb24a', () => k.star(-3, -12, 4, 4, 1.2), 1); k.F('#ffd36a', () => k.star(5, -12, 4, 3, 1), 1); k.H(-6, -4, 1, 3, 1.57); },
+    scroll(c, k, col) { k.F('#f1dfae', () => k.rr(-10, -12, 20, 22, 2)); k.F('#e3c98a', () => c.ellipse(0, -12, 11, 3, 0, 0, P * 2), 1.6); k.F('#e3c98a', () => c.ellipse(0, 10, 11, 3, 0, 0, P * 2), 1.6); k.L(() => { c.moveTo(-6, -6); c.lineTo(6, -6); c.moveTo(-6, -2); c.lineTo(4, -2); c.moveTo(-6, 2); c.lineTo(1, 2); }, 1.2, '#8a6a3a'); k.F(col, () => c.arc(6, 6, 4.5, 0, P * 2), 1.6); k.D(icoShade(col, -0.35), () => c.arc(6, 6, 2, 0, P * 2)); },
+    book(c, k, col) { k.F('#f4ead2', () => { c.moveTo(-11, -9); c.lineTo(11, -9); c.lineTo(11, 11); c.lineTo(-11, 11); c.closePath(); }, 1.6); k.F(col, () => k.rr(-13, -13, 24, 23, 2.5)); k.F(icoShade(col, -0.3), () => c.rect(-13, -13, 4, 23), 1.6); k.F('#ffd36a', () => { c.moveTo(1, -9); c.lineTo(6, -2.5); c.lineTo(1, 4); c.lineTo(-4, -2.5); c.closePath(); }, 1.3); k.H(-4, -10, 1, 2.6, 1.57); },
+    comet(c, k, col) { k.D(icoShade(col, 0.2), () => { c.moveTo(4, -4); c.lineTo(-15, 10); c.lineTo(-11, 4); c.lineTo(-14, 2); c.lineTo(-2, -2); c.lineTo(-10, -6); c.lineTo(-4, -8); c.lineTo(-1, -9); c.closePath(); }); k.F(col, () => c.arc(6, -6, 7.5, 0, P * 2)); k.H(4, -9, 1.6, 2.6); },
+    bag(c, k, col) { k.F(col, () => { c.moveTo(-4, -8); c.bezierCurveTo(-14, -2, -14, 13, 0, 13); c.bezierCurveTo(14, 13, 14, -2, 4, -8); c.closePath(); }); k.F(icoShade(col, -0.15), () => { c.moveTo(-5, -8); c.lineTo(5, -8); c.lineTo(8, -14); c.lineTo(3, -12); c.lineTo(0, -15); c.lineTo(-3, -12); c.lineTo(-8, -14); c.closePath(); }, 1.6); k.L(() => { c.moveTo(-5, -8); c.lineTo(5, -8); }, 2.4, '#ffd36a'); k.F('#ffd36a', () => c.arc(0, 4, 4.5, 0, P * 2), 1.4); k.H(-6, 0, 1.4, 3, 0.3); },
+    cloud(c, k, col) { k.F('#eef3ff', () => { c.moveTo(-11, 2); c.bezierCurveTo(-16, 2, -15, -7, -9, -6); c.bezierCurveTo(-8, -13, 2, -14, 3, -8); c.bezierCurveTo(8, -12, 14, -7, 12, -2); c.bezierCurveTo(16, -1, 15, 4, 11, 4); c.lineTo(-11, 4); c.closePath(); }); [[-7, 8], [0, 10], [7, 8]].forEach(([x, y]) => k.F(col, () => { c.moveTo(x, y - 3.5); c.bezierCurveTo(x + 2.5, y, x + 2, y + 3, x, y + 3); c.bezierCurveTo(x - 2, y + 3, x - 2.5, y, x, y - 3.5); }, 1.2)); },
+    bell(c, k, col) { k.F(col, () => { c.moveTo(-11, 8); c.bezierCurveTo(-8, 5, -8, 2, -8, -3); c.bezierCurveTo(-8, -10, -4, -12, 0, -12); c.bezierCurveTo(4, -12, 8, -10, 8, -3); c.bezierCurveTo(8, 2, 8, 5, 11, 8); c.closePath(); }); k.F(icoShade(col, -0.2), () => c.arc(0, 11, 3, 0, P * 2), 1.4); k.L(() => { c.moveTo(-14, -6); c.quadraticCurveTo(-16, 0, -14, 5); c.moveTo(14, -6); c.quadraticCurveTo(16, 0, 14, 5); }, 1.6, col); k.H(-4, -5, 1.4, 3.4, 0.2); },
+    sword(c, k, col) { c.save(); c.rotate(P / 4); k.F('#dfe8f4', () => { c.moveTo(-2.5, 3); c.lineTo(-2.5, -13); c.lineTo(0, -17); c.lineTo(2.5, -13); c.lineTo(2.5, 3); c.closePath(); }, 1.8); k.F(col, () => k.rr(-7, 3, 14, 3.5, 1.5), 1.6); k.F('#8a5a32', () => c.rect(-1.8, 6.5, 3.6, 7), 1.4); k.F(col, () => c.arc(0, 15, 2.4, 0, P * 2), 1.4); k.L(() => { c.moveTo(0, -12); c.lineTo(0, 1); }, 1, '#9fb0c8'); c.restore(); },
+    skull(c, k, col) { k.F('#f1ead8', () => { c.moveTo(-6, 13); c.lineTo(-6, 8); c.bezierCurveTo(-13, 5, -13, -13, 0, -13); c.bezierCurveTo(13, -13, 13, 5, 6, 8); c.lineTo(6, 13); c.closePath(); }); k.D(col, () => { c.ellipse(-4.5, -2, 3, 3.6, 0, 0, P * 2); c.ellipse(4.5, -2, 3, 3.6, 0, 0, P * 2); }); k.D(ICO_INK, () => { c.moveTo(0, 3); c.lineTo(-1.8, 6); c.lineTo(1.8, 6); c.closePath(); }); k.L(() => { c.moveTo(-2, 10); c.lineTo(-2, 13); c.moveTo(2, 10); c.lineTo(2, 13); }, 1.2); },
+    potion(c, k, col) { k.F('#cfe8ff', () => { c.moveTo(-3, -9); c.lineTo(3, -9); c.lineTo(3, -4); c.bezierCurveTo(10, -2, 12, 4, 10, 8); c.bezierCurveTo(8, 13, -8, 13, -10, 8); c.bezierCurveTo(-12, 4, -10, -2, -3, -4); c.closePath(); }); k.D(col, () => { c.moveTo(-10.5, 4); c.bezierCurveTo(-4, 2, 4, 6, 10.5, 4); c.bezierCurveTo(11, 8, 8, 12.5, 0, 12.5); c.bezierCurveTo(-8, 12.5, -11, 8, -10.5, 4); }); k.F('#b07a46', () => k.rr(-4, -14, 8, 5, 1.5), 1.6); k.D('#fff', () => { c.arc(-3, 7, 1.4, 0, P * 2); c.arc(3, 9, 1, 0, P * 2); c.arc(1, -16, 1.2, 0, P * 2); }); k.H(-6, 1, 1.2, 3, 0.4); },
+    sun(c, k, col) { for (let i = 0; i < 8; i++) { const a = i * P / 4; k.F(col, () => { c.moveTo(Math.cos(a - 0.22) * 9, Math.sin(a - 0.22) * 9); c.lineTo(Math.cos(a) * 15, Math.sin(a) * 15); c.lineTo(Math.cos(a + 0.22) * 9, Math.sin(a + 0.22) * 9); c.closePath(); }, 1.4); } k.F(col, () => c.arc(0, 0, 8.5, 0, P * 2)); k.D(ICO_INK, () => { c.arc(-3, -1, 1.2, 0, P * 2); c.arc(3, -1, 1.2, 0, P * 2); }); k.L(() => c.arc(0, 1.5, 3, 0.3, P - 0.3), 1.2); },
+    moon(c, k, col) { k.F(col, () => { c.arc(0, 0, 13, P * 0.32, P * 1.68); c.bezierCurveTo(-4, -9, -4, 9, 6.9, 11); }); k.D(icoShade(col, -0.2), () => { c.arc(-5, 4, 2.2, 0, P * 2); c.arc(-3, -6, 1.5, 0, P * 2); }); k.F('#fff6dc', () => k.star(9, -2, 4, 4, 1.3), 1.1); k.H(-8, -4, 1.3, 3, 0.4); },
+    arrow(c, k, col) { c.save(); c.rotate(-P / 4); k.L(() => { c.moveTo(0, 14); c.lineTo(0, -8); }, 4.6); k.L(() => { c.moveTo(0, 14); c.lineTo(0, -8); }, 2.4, '#c99a4b'); k.F(col, () => { c.moveTo(0, -16); c.lineTo(5, -7); c.lineTo(-5, -7); c.closePath(); }, 1.6); k.F('#f4ead2', () => { c.moveTo(0, 8); c.lineTo(4, 14); c.lineTo(4, 17); c.lineTo(0, 12); c.lineTo(-4, 17); c.lineTo(-4, 14); c.closePath(); }, 1.3); c.restore(); },
+    crown(c, k, col) { k.F(col, () => { c.moveTo(-12, 9); c.lineTo(-13, -6); c.lineTo(-6, 0); c.lineTo(0, -11); c.lineTo(6, 0); c.lineTo(13, -6); c.lineTo(12, 9); c.closePath(); }); k.F(icoShade(col, -0.15), () => k.rr(-12, 7, 24, 5, 1.5), 1.6); k.D('#ff5a8a', () => c.arc(0, 0, 2, 0, P * 2)); k.D('#7cf3ff', () => { c.arc(-7, 4, 1.5, 0, P * 2); c.arc(7, 4, 1.5, 0, P * 2); }); k.H(-8, 1, 1, 2.4, 0.3); },
+    heart(c, k, col) { k.F(col, () => { c.moveTo(0, 12); c.bezierCurveTo(-16, 2, -12, -14, 0, -6); c.bezierCurveTo(12, -14, 16, 2, 0, 12); }); k.H(-6, -4, 1.6, 3, 0.6); },
+    snow(c, k, col) { for (let i = 0; i < 3; i++) { c.save(); c.rotate(i * P / 3); k.L(() => { c.moveTo(0, -13); c.lineTo(0, 13); c.moveTo(-4, -10); c.lineTo(0, -6); c.lineTo(4, -10); c.moveTo(-4, 10); c.lineTo(0, 6); c.lineTo(4, 10); }, 4.4); c.restore(); } for (let i = 0; i < 3; i++) { c.save(); c.rotate(i * P / 3); k.L(() => { c.moveTo(0, -13); c.lineTo(0, 13); c.moveTo(-4, -10); c.lineTo(0, -6); c.lineTo(4, -10); c.moveTo(-4, 10); c.lineTo(0, 6); c.lineTo(4, 10); }, 2, col); c.restore(); } },
+  };
+  return { S, mk };
+})();
+// ícone por tipo de melhoria (as melhorias antigas só tinham 9 formas)
+const KIND_ICO = { click:'hand', swarm:'spark', spellup:'wand', chain:'bolt', vigil:'shield', sinf:'note', carga:'hourglass', ritmo:'note', rajada:'arrow', serie:'banner', afin:'wand', trans:'wave', cent:'orb', foco:'eye', fervor:'flame', pet:'paw', exp:'map', cst:'telescope', gar:'sprout', fish:'fish', chest:'key', xmas:'tree', storm:'bolt', fly:'jar', well:'coin', forja:'anvil', contr:'scroll', eco:'bell', lib:'book', dailyx:'scroll', cometlen:'comet', cometpow:'comet', comet:'comet', merchant:'bag', loot:'bag', rain:'cloud', armorclick:'anvil', reso:'bell', dmg:'sword', bossdmg:'skull', combo:'target', wave:'wave', disc:'wave', gosma:'potion', pday:'sun', pchoir:'note', paegis:'shield', pnight:'moon', psouls:'skull', orbe:'orb', flecha:'arrow', global:'crown' };
+const KIND_COL = { pet:'#ff9a4a', exp:'#e3b26a', gar:'#6fd36a', fish:'#4aa8ff', chest:'#ffd36a', xmas:'#3fae5a', storm:'#ffe14a', fly:'#d8ff7a', well:'#c9d4ff', forja:'#9fb0c8', contr:'#d94a5a', lib:'#6a5acd', bell:'#ffd36a', eco:'#ffd36a', reso:'#ffd36a', merchant:'#c9864a', loot:'#c9864a', rain:'#4aa8ff', armorclick:'#9fb0c8', gosma:'#7dff9a', pday:'#ffd36a', pnight:'#ff5a6a', chain:'#ffe14a', cst:'#8fa8ff', dailyx:'#d94a5a', global:'#ffd36a', wave:'#4ad8ff', disc:'#4ad8ff', trans:'#4ad8ff', cent:'#b59cff', afin:'#f2b45a', carga:'#ffd36a', comet:'#9ff3e6', cometlen:'#9ff3e6', cometpow:'#9ff3e6' };
+const upgIcon = u => KIND_ICO[u.kind] || u.icon || 'star';
+const THUMB = {}; const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV'];
+// v191: melhoria de familiar mostra a miniatura 3D do próprio familiar (com selo do nível); de dupla mostra os dois
+function upgThumb(b, u) {
+  const ico = b.querySelector('.ico'); if (!ico) return;
+  if ((u.kind === 'gen' || u.kind === 'look') && THUMB[u.gen]) { ico.innerHTML = `<img class="th" alt="" src="${THUMB[u.gen]}">` + (u.kind === 'gen' ? `<i class="tier">${ROMAN[+u.id.split('_').pop()] || ''}</i>` : '<i class="tier new">✦</i>'); ico.classList.add('thumb'); }
+  else if (u.kind === 'pair' && u.gens && THUMB[u.gens[0]] && THUMB[u.gens[1]]) { ico.innerHTML = `<img class="th a" alt="" src="${THUMB[u.gens[0]]}"><img class="th b" alt="" src="${THUMB[u.gens[1]]}">`; ico.classList.add('thumb', 'pair'); }
 }
+function drawIcon(cv, shape, color, scale = 1) {
+  const d = Math.min(window.devicePixelRatio || 1, 2) * scale; cv.width = 34 * d; cv.height = 34 * d;
+  const c = cv.getContext('2d'); c.scale(d, d); c.translate(17, 17); color = /^#[0-9a-f]{6}$/i.test(color) ? color : '#b59cff';
+  // halo suave atrás do ícone
+  const hg = c.createRadialGradient(0, 0, 2, 0, 0, 17); hg.addColorStop(0, color + '55'); hg.addColorStop(1, color + '00'); c.fillStyle = hg; c.fillRect(-17, -17, 34, 34);
+  c.scale(0.9, 0.9);
+  const f = ICONS.S[shape] || ICONS.S.star; f(c, ICONS.mk(c), color);
+}
+
 function makeItem(shape, color, withOwn) {
   const b = document.createElement('button'); b.className = 'item'; b.type = 'button';
   b.innerHTML = `<span class="ico"><canvas></canvas></span><span><span class="nm"></span><br><span class="ds"></span></span><span class="rt">${withOwn ? '<span class="own"></span><br>' : ''}<span class="cost">${curSvg('mana')}<span class="cq"></span><span class="cv"></span></span></span>`;
@@ -2046,7 +2128,7 @@ function renderShop(force) {
     list.dataset.sig = sig; list.innerHTML = '';
     if (!avail.length) list.innerHTML = '<div class="empty">Nenhuma melhoria liberada agora. Veja abaixo o que falta para liberar as próximas.</div>';
     avail.forEach(u => {
-      const b = makeItem(u.icon || 'star', u.color || (u.kind === 'click' || u.kind === 'swarm' ? '#f2b45a' : (u.kind === 'dmg' || u.kind === 'bossdmg') ? '#ff7a9c' : '#b59cff'), false);
+      const b = makeItem(upgIcon(u), u.color || KIND_COL[u.kind] || (u.kind === 'click' || u.kind === 'swarm' ? '#f2b45a' : (u.kind === 'dmg' || u.kind === 'bossdmg') ? '#ff7a9c' : '#b59cff'), false); upgThumb(b, u);
       b.dataset.id = u.id; b.querySelector('.nm').textContent = u.name; b.querySelector('.ds').textContent = u.desc; setCost(b, fmt(u.cost));
       if (u.kind === 'look') { b.classList.add('special'); const tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = 'Novo visual'; b.querySelector('.nm').after(tg); }
       b.addEventListener('click', () => buyUpg(u)); list.appendChild(b);
@@ -2055,7 +2137,7 @@ function renderShop(force) {
     const ll = $('lockList'); ll.innerHTML = '';
     if (!locked.length) ll.innerHTML = '<div class="empty">Nada bloqueado à vista por enquanto.</div>';
     locked.forEach(u => {
-      const b = makeItem('star', '#5a6390', false); b.classList.add('sealed'); b.disabled = true; b.classList.add('static');
+      const b = makeItem(upgIcon(u), '#7a84b0', false); upgThumb(b, u); b.querySelector('.ico').insertAdjacentHTML('beforeend', '<i class="lock"></i>'); b.classList.add('sealed'); b.disabled = true; b.classList.add('static');
       b.querySelector('.nm').textContent = u.name + (u.kind === 'look' ? ' (novo visual)' : ''); b.querySelector('.ds').innerHTML = `<span class="req"></span>`; b.querySelector('.req').textContent = 'Para liberar: ' + u.reqText;
       setCost(b, fmt(u.cost)); ll.appendChild(b);
     });
@@ -5036,12 +5118,12 @@ function makeThumbnails(only) {
     const box = new THREE.Box3().setFromObject(m); const c = box.getCenter(new THREE.Vector3()); const sz = box.getSize(new THREE.Vector3()).length();
     thumbCam.position.set(c.x, c.y + sz * 0.2, c.z + sz * 1.35); thumbCam.lookAt(c);
     thumbR.render(thumbS, thumbCam);
-    const url = thumbR.domElement.toDataURL();
+    const url = thumbR.domElement.toDataURL(); THUMB[g.id] = url;
     const ico = famEls[g.id].querySelector('.ico'); ico.innerHTML = ''; const img = new Image(); img.src = url; img.alt = ''; img.width = 44; img.height = 44; ico.appendChild(img);
     thumbS.remove(m); disposeTree(m);
   });
 }
-function onLook(gen) { try { makeThumbnails(gen); } catch (e) {} layoutFamiliars(); }
+function onLook(gen) { try { makeThumbnails(gen); } catch (e) {} layoutFamiliars(); try { renderShop(true); } catch (e) {} }
 
 /* ---------- Modelos dos inimigos ---------- */
 let TROLL_ROCK = null; // material das pedras nas costas (compartilhado)
@@ -7136,7 +7218,7 @@ function start() {
   lastFloor = fi(); wall = wallMax();
   UPGRADES.forEach(u => { if (u.req(S)) knownUnlocks.add(u.id); });
   renderShop(true); renderRelics(); scheduleComet(); nextComet = Date.now() + 35000; toDay(); CYC.left = 60;
-  try { makeThumbnails(); } catch (e) {}
+  try { makeThumbnails(); renderShop(true); } catch (e) {}
   skinCheck(); renderUI(); booted = true; window.__booted = true;
   if (giftCheck()) setTimeout(() => { if (giftReady() && $('awayView').hidden) giftOpen(true); }, had ? 2500 : 60000);
   requestAnimationFrame(t => { last = t; frame(t); });
@@ -7154,7 +7236,7 @@ window.__torre = { ALQ, ALQV, alqOn, alqCost, alqBrew, alqDrink, alqTick, render
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v190-2d4ed162', NAME = 'v190', shown = false;
+  var VER = 'v191-2bbe4734', NAME = 'v191', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

@@ -2319,6 +2319,24 @@ function grassCanvas() {
 // material de chão com a grama: cor final ≈ cor pedida (a textura é multiplicada por cor/média)
 // v143: texturas pintadas à mão (canvas) para a mata e o calçamento em volta da torre
 // pinheiro: 2 camadas de galhos por cone, borda serrilhada escura, pontas claras e risquinhos de agulhas; branco = cor do material
+// v157: tecido do manto em tons de cinza (a cor vem do material e das roupas do guarda-roupa): dobras, estrelinhas bordadas e barra com runas
+const ROBE_K = 1 / 0.86;
+function robeCanvas() {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#dbdbdb'; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 9; i++) { const x = i * 256 / 9 + 6; const gr = g.createLinearGradient(x - 10, 0, x + 18, 0); gr.addColorStop(0, 'rgba(160,160,160,0)'); gr.addColorStop(0.35, 'rgba(160,160,160,.75)'); gr.addColorStop(0.5, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(x - 10, 0, 28, 256); }
+  const star = (x, y, r) => { g.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, rr = k % 2 ? r * 0.32 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill(); };
+  g.fillStyle = '#ffffff'; let sd = 7; const rnd = () => (sd = (sd * 9301 + 49297) % 233280) / 233280;
+  g.strokeStyle = '#a8a8a8'; g.lineWidth = 2; const st2 = (x, y, r) => { star(x, y, r); g.stroke(); };
+  for (let i = 0; i < 11; i++) { const x = (i + 0.5) * 256 / 11 + (rnd() - 0.5) * 10, y = 20 + rnd() * 140, r = 8 + rnd() * 6; st2(x, y, r); if (x < 16) st2(x + 256, y, r); if (x > 240) st2(x - 256, y, r); }
+  g.fillStyle = 'rgba(255,255,255,.8)'; for (let i = 0; i < 50; i++) { g.beginPath(); g.arc(rnd() * 256, 10 + rnd() * 190, 1.2, 0, 7); g.fill(); }
+  // barra: faixa clara com runas em traço escuro e uma linha dourada (clara) em cima
+  g.fillStyle = '#ffffff'; g.fillRect(0, 190, 256, 66); g.fillStyle = '#9a9a9a'; g.fillRect(0, 188, 256, 4); g.fillRect(0, 232, 256, 3);
+  g.strokeStyle = '#8a8a8a'; g.lineWidth = 2.4; g.lineCap = 'round';
+  g.lineWidth = 3.2; for (let i = 0; i < 8; i++) { const x = 16 + i * 32, y = 210; g.save(); g.translate(x, y); g.beginPath(); const k = i % 4;
+    if (k === 0) { g.moveTo(0, -10); g.lineTo(0, 10); g.moveTo(0, -4); g.lineTo(7, -10); } else if (k === 1) { g.moveTo(-6, -10); g.lineTo(0, 10); g.lineTo(6, -10); } else if (k === 2) { g.moveTo(-6, 10); g.lineTo(-6, -10); g.lineTo(6, 0); g.lineTo(-6, 0); } else { g.moveTo(0, -10); g.lineTo(6, 0); g.lineTo(0, 10); g.lineTo(-6, 0); g.closePath(); }
+    g.stroke(); g.restore(); }
+  return c;
+}
 function pineCanvas() {
   const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
   g.fillStyle = '#ffffff'; g.fillRect(0, 0, 256, 256);
@@ -3289,7 +3307,15 @@ function buildHouse(id) {
 let mage = null, beam = null, mageAim = 0;
 function buildMage() {
   const g = new THREE.Group(), st = new THREE.Group(), body = new THREE.Group();
-  const robeM = std('#3b3f9e'), robe2 = std('#2c2f86'), capeM = std('#262a78', { side: THREE.DoubleSide }), gold = std('#f2c45a'), skin = std('#e2a982'), white = std('#ecebf2'), dark = std('#1a1630'), belt = std('#5a3f2e');
+  const RT = _tex(robeCanvas(), 1, 1), robeM = std('#3b3f9e', { map: RT }), robe2 = std('#2c2f86', { map: RT }), capeM = std('#262a78', { side: THREE.DoubleSide, map: RT }); [robeM, robe2, capeM].forEach(m => m.color.multiplyScalar(ROBE_K));
+  // a capa balança: a parte de baixo vai para trás e ondula, mais forte nas rajadas de vento e quando o cajado brilha
+  capeM.onBeforeCompile = sh => { sh.uniforms.swT = SWAY.t; sh.uniforms.swG = SWAY.g; sh.uniforms.swP = SWAY.p;
+    sh.vertexShader = 'uniform float swT; uniform float swG; uniform float swP;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      float cy = clamp((1.9 - transformed.y) / 1.85, 0.0, 1.0); cy *= cy;
+      transformed.z -= cy * (0.05 + 0.05 * sin(swT * 1.7 + transformed.x * 3.0) + swG * 0.3 + swP * 0.12);
+      transformed.x += cy * (0.04 * sin(swT * 1.2 + transformed.y * 2.0) + swG * 0.08);`); };
+  capeM.customProgramCacheKey = () => 'capesway';
+  const gold = std('#f2c45a'), skin = std('#e2a982'), white = std('#ecebf2'), dark = std('#1a1630'), belt = std('#5a3f2e');
   // túnica com barra dourada, cinto e estrelinhas bordadas
   st.add(mesh(new THREE.CylinderGeometry(0.34, 0.82, 1.9, 14), robeM, 0, 0.95, 0));
   { const o = mesh(new THREE.TorusGeometry(0.8, 0.07, 6, 24), gold, 0, 0.08, 0); o.rotation.x = Math.PI / 2; st.add(o); }
@@ -5976,7 +6002,7 @@ const skinSig = () => S.skins.mage + '|' + S.skins.pet + '|' + Object.keys(S.ski
 function skinPetPal(st) { if (!st) return null; const sk = SKINS.pet.find(k => k.id === S.skins.pet); return sk && sk.c ? sk.c : null; }
 function applyMageSkin() {
   if (!THREEOK || !mage || !mage.userData.mats) return; const sk = SKINS.mage.find(k => k.id === S.skins.mage) || SKINS.mage[0], M = mage.userData.mats;
-  M.robeM.color.set(sk.c[0]); M.robe2.color.set(sk.c[1]); M.capeM.color.set(sk.c[2]); M.gold.color.set(sk.c[3]);
+  M.robeM.color.set(sk.c[0]); M.robe2.color.set(sk.c[1]); M.capeM.color.set(sk.c[2]); if (M.robeM.map) [M.robeM, M.robe2, M.capeM].forEach(m => m.color.multiplyScalar(ROBE_K)); M.gold.color.set(sk.c[3]);
 }
 function wearSkin(kind, id) {
   const sk = SKINS[kind].find(k => k.id === id); if (!sk || !skinOwned(kind, sk)) return;
@@ -6257,7 +6283,7 @@ window.__torre = { FISH, fishHit, fishPick, fishMult, renderFishLog, GARV, SEEDS
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v156-1f09c97a', NAME = 'v156', shown = false;
+  var VER = 'v157-2dc4e1ae', NAME = 'v157', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

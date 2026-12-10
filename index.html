@@ -159,6 +159,16 @@ header.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: 
 .floorbar .row .bonus { color: var(--ember); font-family: var(--f-num); font-size: 13px; }
 .meter { height: 8px; background: var(--slate); border-radius: 4px; overflow: hidden; }
 .meter > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--rune), var(--mana)); transition: width .25s linear; }
+/* v200: interface viva: botões de prêmio balançam, pontinhos das abas pulsam, barra do círculo tem brilho correndo */
+@keyframes wig { 0%, 70%, 100% { transform: rotate(0) scale(1); } 74% { transform: rotate(-14deg) scale(1.12); } 78% { transform: rotate(12deg) scale(1.12); } 82% { transform: rotate(-8deg) scale(1.06); } 86% { transform: rotate(5deg); } 90% { transform: rotate(0); } }
+#giftBtn:not([hidden]), #wheelBtn:not([hidden]) { animation: wig 3.2s ease-in-out infinite; }
+#wheelBtn:not([hidden]) { animation-delay: 1.6s; }
+@keyframes dotp { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 currentColor; } 50% { transform: scale(1.35); box-shadow: 0 0 0 4px transparent; } }
+.tabs .dot:not([hidden]) { color: var(--ember); animation: dotp 1.6s ease-in-out infinite; }
+.floorbar .meter { position: relative; } .floorbar .meter > i { position: relative; overflow: hidden; }
+.floorbar .meter > i::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 40px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); animation: shim 2.6s linear infinite; }
+@keyframes shim { from { transform: translateX(-40px); } to { transform: translateX(460px); } }
+@media (prefers-reduced-motion: reduce) { #giftBtn, #wheelBtn, .tabs .dot, .floorbar .meter > i::after { animation: none !important; } }
 .meter.war > i { background: linear-gradient(90deg, var(--shard), var(--ember)); }
 .floorbar .next { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
@@ -7515,7 +7525,7 @@ window.__torre = { WL, FALL, BAL, PIDLE, MANI, channelAt: (x, y) => channel(x, y
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v199-071f19f3', NAME = 'v199', shown = false;
+  var VER = 'v200-d9c18f0e', NAME = 'v200', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

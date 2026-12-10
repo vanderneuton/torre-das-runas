@@ -366,6 +366,10 @@ body.inwar .floorbar { display: none; }
 .exp .btn { flex: 0 0 auto; min-width: 92px; font-size: 13px !important; padding: 6px 10px !important; } .exp .btn:disabled { opacity: .55; cursor: default; }
 .petstgs { display: grid; gap: 6px; } .petstg { display: grid; gap: 2px; padding: 8px 10px; border-radius: 8px; background: var(--night-2); border: 1px solid var(--line); opacity: .55; }
 .petstg.on { opacity: 1; border-color: var(--ember); } .petstg b { font-family: var(--f-display); font-weight: 400; font-size: 16px; } .petstg span { font-size: 12px; color: var(--muted); }
+.autob { background: linear-gradient(#4b5682, #2c3354) !important; color: var(--muted) !important; border: 2px solid #05060c !important; border-radius: 6px; padding: 4px 9px !important; font-family: var(--f-fantasy); font-size: 13px !important; cursor: pointer; margin-right: auto; }
+.autob[aria-pressed="true"] { background: linear-gradient(#5fe8d6, #2fa898) !important; color: #05201c !important; animation: autop 1.6s ease-in-out infinite; }
+@keyframes autop { 50% { filter: brightness(1.2); } }
+#upgHeadRow .autob { margin-left: auto; margin-right: 6px; } #upgHeadRow .autob:not([hidden]) + .buyall { margin-left: 0; }
 .buyall { margin-left: auto; font-size: 13px !important; padding: 4px 10px !important; }
 .buyall:disabled { opacity: .45; cursor: default; }
 @media (max-width: 860px) { .chip .v { font-size: 20px; } .chip .ic { width: 26px; height: 26px; } .topbar { top: calc(58px + env(safe-area-inset-top, 0px)) !important; } .wall { top: calc(104px + env(safe-area-inset-top, 0px)) !important; } }
@@ -715,7 +719,7 @@ body { font-synthesis: none; }
       </div>
 
       <div class="panel" id="panel-fam" role="tabpanel">
-        <div class="qty">Comprar <button data-q="1" aria-pressed="true">×1</button><button data-q="10" aria-pressed="false">×10</button><button data-q="max" aria-pressed="false">Máx</button></div>
+        <div class="qty"><button type="button" class="autob" id="autoGen" aria-pressed="false" hidden title="Compra sozinho o familiar que rende mais pelo preço">Auto</button>Comprar <button data-q="1" aria-pressed="true">×1</button><button data-q="10" aria-pressed="false">×10</button><button data-q="max" aria-pressed="false">Máx</button></div>
         <div class="list" id="famList"></div>
       </div>
 
@@ -723,7 +727,7 @@ body { font-synthesis: none; }
         <div class="sub hrow">Tarefas do dia<button class="help" type="button" data-help="daily" aria-label="Como funcionam as tarefas do dia">?</button></div>
         <div class="list" id="dailyList"></div>
         <div class="pathsec" id="pathSec" hidden><div class="sub hrow">Caminho do Arquimago<button class="help" type="button" data-help="path" aria-label="Como funciona o Caminho do Arquimago">?</button></div><div class="pathbox" id="pathBox"></div></div>
-        <div class="sub hrow" id="upgHeadRow"><span id="upgHead">Melhorias</span><button class="btn small buyall" id="buyAll" type="button" hidden>Comprar tudo <span id="buyAllN"></span></button></div>
+        <div class="sub hrow" id="upgHeadRow"><span id="upgHead">Melhorias</span><button type="button" class="autob" id="autoUpg" aria-pressed="false" hidden title="Compra sozinho as melhorias mais baratas">Auto</button><button class="btn small buyall" id="buyAll" type="button" hidden>Comprar tudo <span id="buyAllN"></span></button></div>
         <div class="list" id="upgList"></div>
         <div class="sub hrow">Ainda bloqueadas<button class="help" type="button" data-help="locked" aria-label="Como liberar melhorias">?</button></div>
         <div class="list" id="lockList"></div>
@@ -1119,7 +1123,7 @@ function fresh(keep) {
     runes: k.runes || 0, awakenings: k.awakenings || 0, cometsCaught: k.cometsCaught || 0, buff: null,
     shards: k.shards || 0, wave: 1, bestWave: k.bestWave || 0, kills: k.kills || 0,
     relics: k.relics || {}, arsenal: k.arsenal || {}, pacts: k.pacts || {}, spells: k.spells || {},
-    merBought: k.merBought || 0, rains: k.rains || 0, daily: k.daily || null, dailySets: k.dailySets || 0, ench: k.ench || {}, ach: k.ach || {}, rainbows: k.rainbows || 0, consts: k.consts || {}, constTotal: k.constTotal || 0, skins: k.skins || { mage: 'classico', pet: 'natural', own: {} }, pet: k.pet || { xp: 0, meals: 5, mealT: Date.now(), name: '', lastPet: 0, fed: 0, finds: 0 }, trolls: k.trolls || 0, gosmas: k.gosmas || 0, discharges: k.discharges || 0, sinfonias: k.sinfonias || 0, cargas: k.cargas || 0, compassos: k.compassos || 0, rajadas: k.rajadas || 0, serie: k.serie || 0, afinidade: k.afinidade || 0, transbordos: k.transbordos || 0, centelhas: k.centelhas || 0, focoMax: k.focoMax || 0, erupcoes: k.erupcoes || 0, lichs: k.lichs || 0, bestCombo: k.bestCombo || 0, waves: k.waves || 0, path: k.path || null, lastSave: Date.now(), started: k.started || Date.now()
+    merBought: k.merBought || 0, rains: k.rains || 0, daily: k.daily || null, dailySets: k.dailySets || 0, ench: k.ench || {}, ach: k.ach || {}, auto: k.auto || { gen: false, upg: false }, rainbows: k.rainbows || 0, consts: k.consts || {}, constTotal: k.constTotal || 0, skins: k.skins || { mage: 'classico', pet: 'natural', own: {} }, pet: k.pet || { xp: 0, meals: 5, mealT: Date.now(), name: '', lastPet: 0, fed: 0, finds: 0 }, trolls: k.trolls || 0, gosmas: k.gosmas || 0, discharges: k.discharges || 0, sinfonias: k.sinfonias || 0, cargas: k.cargas || 0, compassos: k.compassos || 0, rajadas: k.rajadas || 0, serie: k.serie || 0, afinidade: k.afinidade || 0, transbordos: k.transbordos || 0, centelhas: k.centelhas || 0, focoMax: k.focoMax || 0, erupcoes: k.erupcoes || 0, lichs: k.lichs || 0, bestCombo: k.bestCombo || 0, waves: k.waves || 0, path: k.path || null, lastSave: Date.now(), started: k.started || Date.now()
   };
 }
 let S = fresh();
@@ -1515,15 +1519,35 @@ function buyGen(g) {
   S.mana -= c; S.gens[g.id] += n; dailyAdd('buy', n); renderShop(true); SND.play('invocacao', first); if (THREEOK) summon(g, first);
 }
 $('buyAll').addEventListener('click', buyAll);
+// v147: Autocompra. Familiares: libera no Círculo 6 ou depois do 1º Despertar. Melhorias: Círculo 10 ou 2 Despertares
+const autoGenOk = () => fi() >= 5 || (S.awakenings || 0) >= 1, autoUpgOk = () => fi() >= 9 || (S.awakenings || 0) >= 2;
+const AUTO = { t: 0, sum: 0, n: 0, shown: null };
+function autoTick(dt) {
+  AUTO.t += dt; if (AUTO.t < 0.6) return; AUTO.t = 0;
+  const sig = (autoGenOk() ? 'g' : '') + (autoUpgOk() ? 'u' : '');
+  if (sig !== AUTO.shown) { const old = AUTO.shown; AUTO.shown = sig; $('autoGen').hidden = !autoGenOk(); $('autoUpg').hidden = !autoUpgOk(); if (booted && old !== null) { if (sig.includes('u') && !old.includes('u')) toast('Nova: Autocompra de melhorias! Ligue o botão Auto na aba Melhorias.', 5000); else if (sig.includes('g') && !old.includes('g')) toast('Nova: Autocompra de familiares! Ligue o botão Auto na aba Familiares.', 5000); } }
+  $('autoGen').setAttribute('aria-pressed', !!S.auto.gen); $('autoUpg').setAttribute('aria-pressed', !!S.auto.upg);
+  let bought = false;
+  if (S.auto.upg && autoUpgOk()) { const L = buyAllPlan(); if (L.length) { const u = L[0]; S.mana -= u.cost; S.upgrades[u.id] = true; if (u.kind === 'look' && typeof onLook === 'function') onLook(u.gen); bought = true; floatText('Auto: ' + u.name, W / 2, 70, '#ffd36a'); } }
+  if (S.auto.gen && autoGenOk()) {
+    let best = null, bv = 0;
+    GENS.forEach((g, gi) => { if (!unlockedGen(gi)) return; const c = costOf(g, 1); if (c > S.mana) return; const v = genRate(g) / c; if (v > bv) { bv = v; best = g; } });
+    if (best) { const n = Math.max(1, Math.min(10, maxAfford(best))), c = costOf(best, n), first = S.gens[best.id] === 0; S.mana -= c; S.gens[best.id] += n; dailyAdd('buy', n); bought = true;
+      if (THREEOK && (first || performance.now() - AUTO.sum > 2500)) { AUTO.sum = performance.now(); summon(best, first); SND.play('invocacao', first); } }
+  }
+  if (bought) renderShop(true);
+}
+$('autoGen').addEventListener('click', () => { S.auto.gen = !S.auto.gen; $('autoGen').setAttribute('aria-pressed', S.auto.gen); toast(S.auto.gen ? 'Autocompra de familiares ligada: compra o que rende mais pelo preço.' : 'Autocompra de familiares desligada.'); });
+$('autoUpg').addEventListener('click', () => { S.auto.upg = !S.auto.upg; $('autoUpg').setAttribute('aria-pressed', S.auto.upg); toast(S.auto.upg ? 'Autocompra de melhorias ligada: compra as mais baratas.' : 'Autocompra de melhorias desligada.'); });
 $('petFeed').addEventListener('click', () => { petFeed(); renderPet(); });
 function petSeg(wr) { $('segPet').setAttribute('aria-pressed', !wr); $('segWr').setAttribute('aria-pressed', wr); $('petBox').hidden = wr; $('wrBox').hidden = !wr; if (wr) { $('petDot').dataset.sk = ''; renderWardrobe(); } }
 $('segPet').addEventListener('click', () => petSeg(false)); $('segWr').addEventListener('click', () => petSeg(true));
 $('petPetBtn').addEventListener('click', () => { petPoke(); renderPet(); });
 $('petNameIn').addEventListener('input', e => { S.pet.name = e.target.value.replace(/[<>]/g, '').trim().slice(0, 16); _petSig = ''; renderPet(); });
 $('petNameIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') e.target.blur(); });
-document.querySelectorAll('.qty button').forEach(b => b.addEventListener('click', () => {
+document.querySelectorAll('.qty button[data-q]').forEach(b => b.addEventListener('click', () => {
   buyQty = b.dataset.q === 'max' ? 'max' : +b.dataset.q;
-  document.querySelectorAll('.qty button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderShop();
+  document.querySelectorAll('.qty button[data-q]').forEach(x => x.setAttribute('aria-pressed', x === b)); renderShop();
 }));
 
 /* ================= FEITIÇOS ================= */
@@ -5125,7 +5149,7 @@ let armed = false;
 $('awakeBtn').addEventListener('click', () => {
   const g = runesFor(S.lifeMana); if (g <= 0) return;
   if (!armed) { armed = true; $('awakeBtn').textContent = `Confirmar: ganhar ${fmt(g)} runa${g>1?'s':''} e recomeçar`; $('awakeCancel').hidden = false; return; }
-  const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: S.shards, bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: S.arsenal, pacts: S.pacts, spells: S.spells, merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets, ench: S.ench, runeSpent: S.runeSpent || 0, ach: S.ach, rainbows: S.rainbows || 0, consts: S.consts, constTotal: S.constTotal || 0, pet: S.pet, skins: S.skins, trolls: S.trolls || 0, gosmas: S.gosmas || 0, discharges: S.discharges || 0, sinfonias: S.sinfonias || 0, cargas: S.cargas || 0, compassos: S.compassos || 0, rajadas: S.rajadas || 0, serie: S.serie || 0, afinidade: S.afinidade || 0, transbordos: S.transbordos || 0, centelhas: S.centelhas || 0, focoMax: S.focoMax || 0, erupcoes: S.erupcoes || 0, lichs: S.lichs || 0, bestCombo: S.bestCombo || 0, waves: S.waves || 0, path: S.path || null };
+  const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: S.shards, bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: S.arsenal, pacts: S.pacts, spells: S.spells, merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets, ench: S.ench, runeSpent: S.runeSpent || 0, ach: S.ach, auto: S.auto, rainbows: S.rainbows || 0, consts: S.consts, constTotal: S.constTotal || 0, pet: S.pet, skins: S.skins, trolls: S.trolls || 0, gosmas: S.gosmas || 0, discharges: S.discharges || 0, sinfonias: S.sinfonias || 0, cargas: S.cargas || 0, compassos: S.compassos || 0, rajadas: S.rajadas || 0, serie: S.serie || 0, afinidade: S.afinidade || 0, transbordos: S.transbordos || 0, centelhas: S.centelhas || 0, focoMax: S.focoMax || 0, erupcoes: S.erupcoes || 0, lichs: S.lichs || 0, bestCombo: S.bestCombo || 0, waves: S.waves || 0, path: S.path || null };
   if (H_.active) endHorde(false);
   S = fresh(keep); if (enchSeed()) gain(enchSeed()); { const ml = enchLvl('memoria'); if (ml) { S.gens.faisca += 5 * ml; S.gens.vela += 3 * ml; } } /* Memória dos Familiares */ disarm(); toDay(); save(); knownUnlocks.clear(); layoutFamiliars(); renderShop(true);
   toast(`A torre despertou. Você tem ${fmt(S.runes)} Runas Ancestrais (+${fmt(S.runes*runePct())}% produção).`, 5000);
@@ -5641,7 +5665,7 @@ function frame(now) {
   if (S.buff && S.buff.until <= Date.now()) S.buff = null;
   if (!comet && !H_.active && Date.now() > nextComet) spawnComet();
   if (comet) moveComet(dt);
-  transTick(); focoTick(); constTick(dt); if (HEAT.h > 0) HEAT.h = Math.max(0, HEAT.h - heatDec() * dt);
+  transTick(); focoTick(); constTick(dt); autoTick(dt); if (HEAT.h > 0) HEAT.h = Math.max(0, HEAT.h - heatDec() * dt);
   updateMerchant(dt, t); updateRain(dt);
   updateCycle(dt);
   updateHorde(dt, t);
@@ -5676,7 +5700,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 window.__t3 = { mage: () => mage, toScreen: v => toScreen(v), houseTex, MODELS, FOE_MODELS, outline, merModel, buildMage, renderer: () => renderer, houseG: () => houseG, famG: () => famG, scene: () => scene, HOMES };
-window.__torre = { WX, weatherMult, CST, CONSTS, constSpawn, constTap, constFound, constMult, EXPS, expStart, expClaim, expDone, expReward, GUST, MIDLE, SWAY, SKINS, wearSkin, skinCheck, applyMageSkin, renderWardrobe, PET, PET_ST, petLv, petStage, petXp, petFeed, petPoke, petHit, petMealCost, petProdMult, petClickMult, renderPet, petG: () => petG, buyAll, HEAT, heatTap, heatDec, eruptS, focoCap, focoPer, FOCO, focoMin, focoMult, focoTick, centP, centX, CENT, centelha, TRANS, transTick, transTap, AFV, afinLv, afinMult, afinNext, serieMult, rajadaProx, rajada, RITMO, ritmoDist, channel, CARGA, cargaFrac, cargaRelease, sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v => { wall = v; }, vigiliaFx, SHOTS: () => SHOTS, RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
+window.__torre = { AUTO, autoTick, WX, weatherMult, CST, CONSTS, constSpawn, constTap, constFound, constMult, EXPS, expStart, expClaim, expDone, expReward, GUST, MIDLE, SWAY, SKINS, wearSkin, skinCheck, applyMageSkin, renderWardrobe, PET, PET_ST, petLv, petStage, petXp, petFeed, petPoke, petHit, petMealCost, petProdMult, petClickMult, renderPet, petG: () => petG, buyAll, HEAT, heatTap, heatDec, eruptS, focoCap, focoPer, FOCO, focoMin, focoMult, focoTick, centP, centX, CENT, centelha, TRANS, transTick, transTap, AFV, afinLv, afinMult, afinNext, serieMult, rajadaProx, rajada, RITMO, ritmoDist, channel, CARGA, cargaFrac, cargaRelease, sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v => { wall = v; }, vigiliaFx, SHOTS: () => SHOTS, RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
 })();
 </script>
 
@@ -5684,7 +5708,7 @@ window.__torre = { WX, weatherMult, CST, CONSTS, constSpawn, constTap, constFoun
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v146-b3efeda4', NAME = 'v146', shown = false;
+  var VER = 'v147-15a434c5', NAME = 'v147', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

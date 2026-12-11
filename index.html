@@ -4528,31 +4528,42 @@ function riftTick(dt, t, war) {
 }
 // R143 (v218): Meteoro Rúnico: de vez em quando um meteoro de cristal cai do céu rumo à clareira; toques disparam mana do cajado e o racham; quebrado antes de cair = chuva de mana (45 s de produção); se cair, fica uma cratera com cristal para colher (10 s)
 const METEO = { st: '', next: 420, p: null, g: null, rock: null, glow: null, tr: [], ring: null, a: null, hp: 0, max: 0, t: 0, T: 14, k: 0, shake: 0, force: false };
+function meteoFireTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  g.beginPath(); for (let i = 0; i <= 16; i++) { const a = i / 16 * Math.PI * 2, r = i % 2 ? 50 : 58; g.lineTo(64 + Math.cos(a) * r, 64 + Math.sin(a) * r); } g.closePath(); g.fillStyle = '#ff7a2a'; g.fill(); g.lineWidth = 6; g.strokeStyle = '#2a140a'; g.stroke();
+  g.beginPath(); g.arc(64, 64, 34, 0, 7); g.fillStyle = '#ffc23a'; g.fill(); g.beginPath(); g.arc(64, 64, 16, 0, 7); g.fillStyle = '#fff6d0'; g.fill();
+  const tx = new THREE.CanvasTexture(c); tx.userData.keep = true; return tx;
+}
 function meteoBuild() {
-  const tmp = new THREE.Group(), rock = std('#5a4a6a'), cry = std('#7fe3ff'); cry.emissive && cry.emissive.set('#1f6a80');
+  const tmp = new THREE.Group(), rock = METEO.rm = std('#5a4a6a'), cry = std('#7fe3ff'); cry.emissive && cry.emissive.set('#1f6a80');
   tmp.add(mesh(new THREE.IcosahedronGeometry(0.95, 0), rock, 0, 0, 0));
   for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2, c = mesh(new THREE.OctahedronGeometry(0.32, 0), cry, Math.cos(a) * 0.75, (i % 2 ? 0.4 : -0.3), Math.sin(a) * 0.75); c.scale.set(0.8, 1.5, 0.8); c.lookAt(0, 0, 0); c.rotateX(Math.PI / 2); tmp.add(c); }
   const G = new THREE.Group(); G.add(mergeByMat(tmp)); METEO.rock = G.children[0];
   const fm = new THREE.SpriteMaterial({ map: spriteTex('rgba(255,250,220,1)', 'rgba(255,140,40,.55)'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
   METEO.glow = new THREE.Sprite(fm); METEO.glow.scale.setScalar(3.2); G.add(METEO.glow);
-  for (let i = 0; i < 7; i++) { const s = new THREE.Sprite(fm); s.renderOrder = 3; scene.add(s); METEO.tr.push(s); }
+  const ft = meteoFireTex(); METEO.fire = new THREE.Sprite(new THREE.SpriteMaterial({ map: ft, transparent: true, depthWrite: false })); METEO.fire.scale.setScalar(2.4); G.add(METEO.fire);
+  const c0 = new THREE.Color('#ffffff'), c1 = new THREE.Color('#6a6070');
+  for (let i = 0; i < 7; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: ft, transparent: true, depthWrite: false, color: c0.clone().lerp(c1, i / 6), opacity: 1 - i * 0.1 })); s.renderOrder = 3; scene.add(s); METEO.tr.push(s); }
+  METEO.wave = new THREE.Mesh(new THREE.RingGeometry(0.85, 1.25, 36), new THREE.MeshBasicMaterial({ color: '#ffd07a', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide })); METEO.wave.rotation.x = -Math.PI / 2; METEO.wave.visible = false; METEO.wave.renderOrder = 4; scene.add(METEO.wave); METEO.wt = 0;
   METEO.ring = new THREE.Mesh(new THREE.RingGeometry(1.4, 1.9, 32), new THREE.MeshBasicMaterial({ color: '#ff7a3a', transparent: true, opacity: 0.7, depthWrite: false, side: THREE.DoubleSide })); METEO.ring.rotation.x = -Math.PI / 2; METEO.ring.renderOrder = 2; scene.add(METEO.ring);
   G.scale.setScalar(1.3); scene.add(G); METEO.g = G;
 }
 function meteoStart() {
   const p = chestSpot(); if (!p) { METEO.next = 30; return false; } if (!METEO.g) meteoBuild();
   const e = camera.matrixWorld.elements, sg = toScreen(p).x < toScreen(new THREE.Vector3(0, 4, 0)).x ? 1 : -1; METEO.p = p; (METEO.a || (METEO.a = new THREE.Vector3())).set(p.x + e[0] * 9 * sg, p.y + 15, p.z + e[2] * 9 * sg);
-  METEO.st = 'fall'; METEO.t = 0; METEO.max = METEO.hp = 12 + Math.min(18, S.meteors || 0); METEO.g.visible = true; METEO.ring.visible = true; METEO.ring.position.set(p.x, p.y + 0.08, p.z); METEO.tr.forEach(s => s.visible = true);
+  METEO.st = 'fall'; METEO.t = 0; METEO.fire.material.opacity = 1; METEO.fire.visible = true; if (METEO.rm.emissive) METEO.rm.emissive.setRGB(0, 0, 0); METEO.max = METEO.hp = 12 + Math.min(18, S.meteors || 0); METEO.g.visible = true; METEO.ring.visible = true; METEO.ring.position.set(p.x, p.y + 0.08, p.z); METEO.tr.forEach(s => s.visible = true);
   SND.play('cometa'); toast(S.meteors || S.craters ? 'Um Meteoro Rúnico está caindo! Toque nele para quebrá-lo no ar.' : 'Um Meteoro Rúnico está caindo na clareira! Toque nele várias vezes para quebrá-lo no ar com mana do cajado e ganhar uma chuva de mana.', 5000);
   return true;
 }
 function meteoHide() { METEO.st = ''; if (!METEO.g) return; METEO.g.visible = false; METEO.ring.visible = false; METEO.tr.forEach(s => s.visible = false); }
 function meteoBreak() {
-  const P = METEO.g.position.clone(), v = Math.max(100, (mps() + mpc()) * 45); gain(v); S.meteors = (S.meteors || 0) + 1; METEO.next = 420 + Math.random() * 300;
+  const P = METEO.g.position.clone(), v = Math.max(100, (mps() + mpc()) * 45); meteoWave(P, '#9ff3ff'); gain(v); S.meteors = (S.meteors || 0) + 1; METEO.next = 420 + Math.random() * 300;
   burst3(P, 60, '#7fe3ff'); burst3(P, 30, '#ffb04a'); SND.play('reliquia'); const s = toScreen(P); floatText(`Meteoro quebrado! +${fmt(v)}`, s.x, s.y - 30, '#9ff3ff'); if (typeof flyGems === 'function') flyGems(s.x, s.y, 8);
   toast(`Você quebrou o Meteoro Rúnico no ar: +${fmt(v)} de mana!`, 4000); meteoHide(); if (typeof checkAchs === 'function') checkAchs();
 }
+function meteoWave(P, c) { if (!METEO.wave) return; METEO.wave.position.copy(P); METEO.wave.material.color.set(c); METEO.wt = 1; METEO.wave.visible = true; }
 function meteoTick(dt, t, war) {
+  if (METEO.wt > 0) { METEO.wt = Math.max(0, METEO.wt - dt * 1.7); const w = METEO.wave; w.visible = METEO.wt > 0; w.scale.setScalar(1 + (1 - METEO.wt) * 6); w.material.opacity = METEO.wt * 0.9; }
   if (war && METEO.st) { meteoHide(); METEO.next = 240; return; }
   if (!METEO.st) { if (!war && (S.totalClicks >= 400 || METEO.force)) { METEO.next -= dt; if (METEO.next <= 0) { METEO.force = false; meteoStart(); } } return; }
   const G = METEO.g, P = METEO.p; METEO.t += dt; METEO.shake = Math.max(0, METEO.shake - dt * 4);
@@ -4560,14 +4571,15 @@ function meteoTick(dt, t, war) {
     G.position.lerpVectors(METEO.a, P, e).y += 1.2; G.rotation.x += dt * 1.6; G.rotation.z += dt * 1.1;
     if (METEO.shake > 0) { G.position.x += (Math.random() - 0.5) * METEO.shake * 0.6; G.position.y += (Math.random() - 0.5) * METEO.shake * 0.6; }
     const hpF = METEO.hp / METEO.max; G.scale.setScalar(1.3 * (0.65 + 0.35 * hpF)); METEO.glow.scale.setScalar(3.2 + 0.4 * Math.sin(t * 12));
+    METEO.fire.scale.setScalar(2.3 + 0.25 * Math.sin(t * 15)); METEO.fire.material.rotation = t * 3; if (METEO.rm.emissive) METEO.rm.emissive.setRGB(1, 0.35, 0.1).multiplyScalar((1 - hpF) * (0.55 + 0.25 * Math.sin(t * 20)) + METEO.shake * 0.3);
     const dx = METEO.a.x - P.x, dy = METEO.a.y - P.y, dz = METEO.a.z - P.z, dl = Math.hypot(dx, dy, dz) || 1;
-    METEO.tr.forEach((s, i) => { const d = 0.9 + i * 0.85 + 0.2 * Math.sin(t * 9 + i); s.position.set(G.position.x + dx / dl * d, G.position.y + dy / dl * d, G.position.z + dz / dl * d); s.scale.setScalar(Math.max(0.3, 2.4 - i * 0.3)); });
+    METEO.tr.forEach((s, i) => { s.material.rotation = t * 2 + i; const d = 1.1 + i * 0.95 + 0.2 * Math.sin(t * 9 + i); s.position.set(G.position.x + dx / dl * d, G.position.y + dy / dl * d, G.position.z + dz / dl * d); s.scale.setScalar(Math.max(0.4, 2.1 - i * 0.24) * (1 + 0.1 * Math.sin(t * 11 + i))); });
     METEO.ring.scale.setScalar(0.6 + 0.6 * u + 0.08 * Math.sin(t * 8)); METEO.ring.material.opacity = 0.35 + 0.5 * u;
-    if (u >= 1) { METEO.st = 'crater'; METEO.t = 0; S.craters = (S.craters || 0) + 1; METEO.tr.forEach(s => s.visible = false); G.position.set(P.x, P.y + 0.3, P.z); G.rotation.set(0.3, 0, 0.2); G.scale.setScalar(1.1); METEO.glow.scale.setScalar(1.8);
+    if (u >= 1) { METEO.st = 'crater'; METEO.t = 0; S.craters = (S.craters || 0) + 1; METEO.tr.forEach(s => s.visible = false); G.position.set(P.x, P.y + 0.3, P.z); G.rotation.set(0.3, 0, 0.2); G.scale.setScalar(1.1); METEO.glow.scale.setScalar(1.8); METEO.fire.scale.setScalar(1.2); meteoWave(P.clone().setY(P.y + 0.15), '#ffb04a'); if (METEO.rm.emissive) METEO.rm.emissive.setRGB(0.5, 0.15, 0.05);
       burst3(P.clone().setY(P.y + 0.5), 50, '#a08060'); burst3(P.clone().setY(P.y + 0.8), 20, '#ff8a3a'); SND.play('golpe');
       METEO.ring.material.color.set('#3a2a20'); METEO.ring.material.opacity = 0.55; METEO.ring.scale.setScalar(1.3); METEO.next = 420 + Math.random() * 300;
       toast('O meteoro caiu e abriu uma cratera! Toque no cristal dele para colher um pouco de mana antes que ele apague.', 4500); } }
-  else if (METEO.st === 'crater') { METEO.glow.material.opacity = Math.max(0, 1 - METEO.t / 20); if (METEO.t > 20) { METEO.ring.material.color.set('#ff7a3a'); METEO.glow.material.opacity = 1; meteoHide(); } }
+  else if (METEO.st === 'crater') { const fo = Math.max(0, 1 - METEO.t / 20); METEO.glow.material.opacity = fo; METEO.fire.material.opacity = fo * fo; METEO.fire.scale.setScalar(1.2 * fo + 0.2 * Math.sin(t * 9) * fo); if (METEO.t > 20) { METEO.ring.material.color.set('#ff7a3a'); METEO.glow.material.opacity = 1; meteoHide(); } }
 }
 function meteoHit(x, y) {
   if (!THREEOK || !METEO.st || !METEO.g) return false; const P = METEO.g.position, s = toScreen(P); if (Math.hypot(s.x - x, s.y - y) > 70) return false;
@@ -7859,7 +7871,7 @@ window.__torre = { METEO, meteoStart, meteoTick, meteoHit, meteoBreak, COFX, cof
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v219-7a9da769', NAME = 'v219', shown = false;
+  var VER = 'v220-525414eb', NAME = 'v220', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

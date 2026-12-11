@@ -1707,6 +1707,9 @@ const ACHS = [
   ['due1', 'Primeiro Duelo', 'Vença um Duelo Arcano', s => (s.duels || 0) >= 1],
   ['due2', 'Duelista', 'Vença 25 Duelos Arcanos', s => (s.duels || 0) >= 25],
   ['due3', 'Arquimago Invicto', 'Vença o mago rival no nível 20', s => (s.duelLv || 0) >= 20],
+  ['fen1', 'Selador de Fendas', 'Sele uma Fenda das Sombras sem deixar nenhuma sombra escapar', s => (s.rifts || 0) >= 1],
+  ['fen2', 'Caçador de Sombras', 'Desfaça 100 sombras', s => (s.wisps || 0) >= 100],
+  ['fen3', 'Guardião da Clareira', 'Sele 25 Fendas das Sombras', s => (s.rifts || 0) >= 25],
   ['spl1', 'Grimório Completo', 'Aprenda os 6 feitiços de batalha', s => ['fogo', 'raio', 'gelo', 'cura', 'cadeia', 'vento'].every(id => ((s.spells && s.spells[id]) || 0) > 0)],
 ];
 const achN = () => { let n = 0; for (const k in S.ach) if (S.ach[k]) n++; return n; };
@@ -7719,7 +7722,7 @@ window.__torre = { RIFT, riftTick, riftHit, riftStart, duelPush, DUEL, duelTick,
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v210-937ed878', NAME = 'v210', shown = false;
+  var VER = 'v211-9dbc2b7d', NAME = 'v211', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

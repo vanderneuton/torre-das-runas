@@ -1235,6 +1235,8 @@ U('esgrima','Esgrima Arcana','Você aprende a firmar o cajado no duelo: cada toq
 U('campeao','Cinturão de Campeão','O Conselho premia o campeão de duelos: cada vitória dá o dobro de mana e o rival volta 30% mais cedo.', 5e13, s=>(s.duels||0)>=25, 'Vença 25 Duelos Arcanos', {kind:'duel', icon:'crown', color:'#ffd36a'});
 U('espantalho','Lanterna Exorcista','Uma lanterna de mana no alto da torre assusta as sombras: elas flutuam 35% mais devagar até a torre.', 5e9, s=>(s.rifts||0)>=3, 'Sele 3 Fendas das Sombras', {kind:'rift', icon:'candle', color:'#c9a0ff'});
 U('exorcista','Selo do Exorcista','Cada sombra desfeita e cada fenda selada dão o dobro de mana.', 5e13, s=>(s.wisps||0)>=100, 'Desfaça 100 sombras', {kind:'rift', icon:'swirl', color:'#9a5af0'});
+U('juros','Juros Rúnicos','As runas do cofre trabalham mais rápido: a mana guardada rende 1,5% por minuto (em vez de 1%).', 5e9, s=>((s.cofre&&s.cofre.n)||0)>=5, 'Retire o Cofre Rúnico 5 vezes', {kind:'cofre', icon:'coin', color:'#ffd36a'});
+U('tesouraria','Tesouraria Arcana','O Conselho amplia o cofre: guarda até 2 h de produção e rende até +100% (em vez de +60%).', 5e13, s=>((s.cofre&&s.cofre.n)||0)>=30, 'Retire o Cofre Rúnico 30 vezes', {kind:'cofre', icon:'chest', color:'#7fe3ff'});
 U('diapasao','Diapasão Rúnico','Um diapasão afina o cajado com as runas: o Eco Rúnico dá 20 s para repetir a sequência (em vez de 12) e volta 30% mais cedo.', 5e9, s=>(s.ecos||0)>=5, 'Complete 5 Ecos Rúnicos', {kind:'eco', icon:'spark', color:'#7fe3ff'});
 U('coro','Coro das Runas','As runas cantam juntas: o prêmio do Eco Rúnico dobra.', 5e13, s=>(s.ecos||0)>=25, 'Complete 25 Ecos Rúnicos', {kind:'eco', icon:'star', color:'#ff8ad0'});
 U('tempera','Têmpera Estelar','Cada forja do cajado também dá +5% de produção.', 5e13, s=>(s.forja||0)>=5, 'Forje o cajado em Obsidiana Estelar', {kind:'forja', icon:'star', color:'#e6d2ff'});
@@ -1793,25 +1795,25 @@ function renderContr() {
   else if (C.offer < 0) { const w = $('contrWait'); if (w) w.textContent = S.totalClicks < 30 ? 'Toque mais no cristal para chamar a atenção do Conselho.' : `O próximo chega em ${fmtTime(Math.max(0, C.next - now) / 1000)}.`; }
 }
 // R139 (v214): Cofre Rúnico: guarde metade da mana (até 1 h de produção) num cristal selado; ela rende 1% por minuto (até +60%, também com o jogo fechado); retire quando quiser
-const COFRE = { rate: 0.01, max: 0.6 }, COFREV = { sig: '', ripe: false };
-const cofreCap = () => Math.max(1000, mps() * 3600), cofreMin = () => S.cofre && S.cofre.amt > 0 ? Math.max(0, (Date.now() - S.cofre.t0) / 60000) : 0;
+const COFRE = { get rate() { return has('juros') ? 0.015 : 0.01; }, get max() { return has('tesouraria') ? 1 : 0.6; }, get hrs() { return has('tesouraria') ? 2 : 1; } }, COFREV = { sig: '', ripe: false };
+const cofreCap = () => Math.max(1000, mps() * 3600 * COFRE.hrs), cofreMin = () => S.cofre && S.cofre.amt > 0 ? Math.max(0, (Date.now() - S.cofre.t0) / 60000) : 0;
 const cofreBonus = () => Math.min(COFRE.max, cofreMin() * COFRE.rate), cofreVal = () => S.cofre && S.cofre.amt > 0 ? S.cofre.amt * (1 + cofreBonus()) : 0;
 function cofrePut() { const K = S.cofre; if (!K || K.amt > 0) return false; const v = Math.min(S.mana * 0.5, cofreCap()); if (!(v >= 100)) return false;
-  S.mana -= v; K.amt = v; K.t0 = Date.now(); COFREV.sig = ''; COFREV.ripe = false; SND.play('escudo'); toast(`Você selou ${fmt(v)} de mana no Cofre Rúnico. Ela rende 1% por minuto, até +${Math.round(COFRE.max * 100)}%.`, 4000); renderCofre(); return true; }
+  S.mana -= v; K.amt = v; K.t0 = Date.now(); COFREV.sig = ''; COFREV.ripe = false; SND.play('escudo'); toast(`Você selou ${fmt(v)} de mana no Cofre Rúnico. Ela rende ${+(COFRE.rate * 100).toFixed(1)}% por minuto, até +${Math.round(COFRE.max * 100)}%.`, 4000); renderCofre(); return true; }
 function cofreTake() { const K = S.cofre; if (!K || !(K.amt > 0)) return false; const v = cofreVal(), lucro = v - K.amt;
   S.mana += K.amt; if (lucro > 0) gain(lucro); K.gain = (K.gain || 0) + lucro; K.n = (K.n || 0) + 1; K.best = Math.max(K.best || 0, cofreBonus()); K.amt = 0; K.t0 = 0; COFREV.sig = '';
   SND.play('reliquia'); toast(`Cofre aberto: +${fmt(v)} de mana (${fmt(lucro)} de rendimento).`, 4000); if (THREEOK) burst3(crystal.position, 30, '#7fe3ff'); if (typeof checkAchs === 'function') checkAchs(); renderCofre(); return true; }
 function cofreTick() { if (!S.cofre || !(S.cofre.amt > 0) || COFREV.ripe) return; if (cofreBonus() >= COFRE.max) { COFREV.ripe = true; toast('O Cofre Rúnico chegou ao rendimento máximo. Retire na aba Melhorias.', 4000); if (curTab !== 'upg') $('upgDot').hidden = false; } }
 function renderCofre() {
   if (curTab !== 'upg' || !S.cofre) return; const K = S.cofre, box = $('cofreBox'), on = K.amt > 0;
-  const sig = (on ? 'on' : 'off') + '|' + (K.n || 0);
+  const sig = (on ? 'on' : 'off') + '|' + (K.n || 0) + (has('juros') ? 'J' : '') + (has('tesouraria') ? 'T' : '');
   if (sig !== COFREV.sig) { COFREV.sig = sig;
     box.innerHTML = on ? `<div class="rescard on"><h4>Mana selada<small>${fmt(K.amt)}</small></h4><button class="btn" id="cofreTake">Retirar</button><div class="rd" id="cofreInfo"></div><div class="rp"><i id="cofreBar"></i></div></div>`
-      : `<div class="rescard"><h4>Cofre vazio<small>${K.n ? `${K.n} retiradas · +${fmt(K.gain || 0)}` : 'rende 1% por minuto'}</small></h4><button class="btn" id="cofrePut">Guardar</button><div class="rd" id="cofreInfo"></div></div>`;
+      : `<div class="rescard"><h4>Cofre vazio<small>${K.n ? `${K.n} retiradas · +${fmt(K.gain || 0)}` : `rende ${+(COFRE.rate * 100).toFixed(1)}% por minuto`}</small></h4><button class="btn" id="cofrePut">Guardar</button><div class="rd" id="cofreInfo"></div></div>`;
     const b = $(on ? 'cofreTake' : 'cofrePut'); b.addEventListener('click', on ? cofreTake : cofrePut); }
   const inf = $('cofreInfo'); if (!inf) return;
   if (on) { const f = cofreBonus() / COFRE.max; $('cofreBar').style.width = (f * 100).toFixed(1) + '%'; inf.innerHTML = `Vale <b>${fmt(cofreVal())}</b> (+${Math.floor(cofreBonus() * 100)}%)` + (f < 1 ? ` · máximo em ${fmtTime((COFRE.max - cofreBonus()) / COFRE.rate * 60)}` : ' · rendimento máximo!'); }
-  else { const v = Math.min(S.mana * 0.5, cofreCap()); inf.innerHTML = `Guarda <b>${fmt(v)}</b> (metade da mana, até 1 h de produção)`; const b = $('cofrePut'); if (b) b.disabled = !(v >= 100); }
+  else { const v = Math.min(S.mana * 0.5, cofreCap()); inf.innerHTML = `Guarda <b>${fmt(v)}</b> (metade da mana, até ${COFRE.hrs} h de produção)`; const b = $('cofrePut'); if (b) b.disabled = !(v >= 100); }
 }
 // v178: Forja do Cajado: a mana forja o cajado em materiais mais raros (para sempre); cada forja = toques ×1,3 e muda a cor
 const FORGE = [
@@ -2018,8 +2020,8 @@ const ICONS = (() => {
   return { S, mk };
 })();
 // ícone por tipo de melhoria (as melhorias antigas só tinham 9 formas)
-const KIND_ICO = { rift:'swirl', duel:'sword', alq:'potion', click:'hand', swarm:'spark', spellup:'wand', chain:'bolt', vigil:'shield', sinf:'note', carga:'hourglass', ritmo:'note', rajada:'arrow', serie:'banner', afin:'wand', trans:'wave', cent:'orb', foco:'eye', fervor:'flame', pet:'paw', exp:'map', cst:'telescope', gar:'sprout', fish:'fish', chest:'key', bal:'balloon', xmas:'tree', storm:'bolt', fly:'jar', well:'coin', forja:'anvil', contr:'scroll', eco:'bell', lib:'book', dailyx:'scroll', cometlen:'comet', cometpow:'comet', comet:'comet', merchant:'bag', loot:'bag', rain:'cloud', armorclick:'anvil', reso:'bell', dmg:'sword', bossdmg:'skull', combo:'target', wave:'wave', disc:'wave', gosma:'potion', pday:'sun', pchoir:'note', paegis:'shield', pnight:'moon', psouls:'skull', orbe:'orb', flecha:'arrow', global:'crown' };
-const KIND_COL = { rift:'#b070ff', duel:'#4ad8ff', alq:'#ff7a5a', pet:'#ff9a4a', exp:'#e3b26a', gar:'#6fd36a', fish:'#4aa8ff', chest:'#ffd36a', xmas:'#3fae5a', storm:'#ffe14a', fly:'#d8ff7a', well:'#c9d4ff', forja:'#9fb0c8', contr:'#d94a5a', lib:'#6a5acd', bell:'#ffd36a', eco:'#ffd36a', reso:'#ffd36a', merchant:'#c9864a', loot:'#c9864a', rain:'#4aa8ff', armorclick:'#9fb0c8', gosma:'#7dff9a', pday:'#ffd36a', pnight:'#ff5a6a', chain:'#ffe14a', cst:'#8fa8ff', dailyx:'#d94a5a', global:'#ffd36a', wave:'#4ad8ff', disc:'#4ad8ff', trans:'#4ad8ff', cent:'#b59cff', afin:'#f2b45a', carga:'#ffd36a', comet:'#9ff3e6', cometlen:'#9ff3e6', cometpow:'#9ff3e6' };
+const KIND_ICO = { cofre:'coin', rift:'swirl', duel:'sword', alq:'potion', click:'hand', swarm:'spark', spellup:'wand', chain:'bolt', vigil:'shield', sinf:'note', carga:'hourglass', ritmo:'note', rajada:'arrow', serie:'banner', afin:'wand', trans:'wave', cent:'orb', foco:'eye', fervor:'flame', pet:'paw', exp:'map', cst:'telescope', gar:'sprout', fish:'fish', chest:'key', bal:'balloon', xmas:'tree', storm:'bolt', fly:'jar', well:'coin', forja:'anvil', contr:'scroll', eco:'bell', lib:'book', dailyx:'scroll', cometlen:'comet', cometpow:'comet', comet:'comet', merchant:'bag', loot:'bag', rain:'cloud', armorclick:'anvil', reso:'bell', dmg:'sword', bossdmg:'skull', combo:'target', wave:'wave', disc:'wave', gosma:'potion', pday:'sun', pchoir:'note', paegis:'shield', pnight:'moon', psouls:'skull', orbe:'orb', flecha:'arrow', global:'crown' };
+const KIND_COL = { cofre:'#ffd36a', rift:'#b070ff', duel:'#4ad8ff', alq:'#ff7a5a', pet:'#ff9a4a', exp:'#e3b26a', gar:'#6fd36a', fish:'#4aa8ff', chest:'#ffd36a', xmas:'#3fae5a', storm:'#ffe14a', fly:'#d8ff7a', well:'#c9d4ff', forja:'#9fb0c8', contr:'#d94a5a', lib:'#6a5acd', bell:'#ffd36a', eco:'#ffd36a', reso:'#ffd36a', merchant:'#c9864a', loot:'#c9864a', rain:'#4aa8ff', armorclick:'#9fb0c8', gosma:'#7dff9a', pday:'#ffd36a', pnight:'#ff5a6a', chain:'#ffe14a', cst:'#8fa8ff', dailyx:'#d94a5a', global:'#ffd36a', wave:'#4ad8ff', disc:'#4ad8ff', trans:'#4ad8ff', cent:'#b59cff', afin:'#f2b45a', carga:'#ffd36a', comet:'#9ff3e6', cometlen:'#9ff3e6', cometpow:'#9ff3e6' };
 const upgIcon = u => KIND_ICO[u.kind] || u.icon || 'star';
 // v194: mais 16 ícones (relíquias, árvore, feitiços, expedições, arsenal e pactos)
 Object.assign(ICONS.S, {
@@ -2187,6 +2189,7 @@ function upgVisibleLocked(u) {
   if (u.kind === 'well') return ((S.well && S.well.n) || 0) > 0;
   if (u.kind === 'forja') return (S.forja || 0) > 0;
   if (u.kind === 'duel') return (S.duels || 0) > 0;
+  if (u.kind === 'cofre') return ((S.cofre && S.cofre.n) || 0) > 0;
   if (u.kind === 'rift') return (S.rifts || 0) + (S.wisps || 0) > 0;
   if (u.kind === 'alq') return ((S.alq && S.alq.brews) || 0) > 0;
   if (u.kind === 'eco') return (S.ecos || 0) > 0;
@@ -6883,7 +6886,7 @@ const HELP = {
   relics: 'Caem dos inimigos (chefes sempre deixam uma). Repetidas sobem de nível: comum +1, rara +2, épica +4, lendária +8. Ficam com você depois do Despertar.',
   path: 'No Círculo 6 (ou depois do primeiro Despertar) você escolhe um caminho aqui nas Melhorias. A Aurora é a magia da luz: produção constante, dia mais forte, escudo que se cura e bênçãos maiores. O Eclipse é a magia sombria: toques fortes, noite mais forte, inimigos que rendem mana e combo dobrado. Cada caminho libera melhorias e um ramo da Árvore Rúnica só dele. O caminho continua depois do Despertar. Trocar custa runas; as melhorias do outro caminho ficam guardadas, mas sem efeito.',
   bestiary: () => 'Cada criatura derrotada vai para o Bestiário. Ao derrotar muitas do mesmo tipo ela ganha estrelas (até 4), e cada estrela dá +1% de dano da torre e +1% de Fragmentos. Chefes precisam de bem menos abates. Criaturas que você ainda não enfrentou aparecem só como sombra.',
-  cofre: () => 'Guarde metade da sua mana (no máximo 1 hora de produção) no Cofre Rúnico. Ela rende 1% por minuto, até +60% depois de 1 hora, e continua rendendo com o jogo fechado. Retire quando quiser: você recebe a mana guardada mais o rendimento. Retire antes de Despertar, porque o Despertar esvazia o cofre.',
+  cofre: () => 'Guarde metade da sua mana (no máximo 1 hora de produção) no Cofre Rúnico. Ela rende 1% por minuto, até +60% depois de 1 hora, e continua rendendo com o jogo fechado. Retire quando quiser: você recebe a mana guardada mais o rendimento. Retire antes de Despertar, porque o Despertar esvazia o cofre. As melhorias Juros Rúnicos e Tesouraria Arcana aumentam o rendimento, o teto e o limite.',
   contr: () => 'De tempos em tempos o Conselho dos Magos propõe um contrato com prazo: tocar o cristal muitas vezes, pegar cometas, juntar mana, provocar Erupções, tocar no compasso da gema ou soltar Rajadas Rúnicas. Aceite e cumpra antes do tempo acabar para ganhar minutos de produção de uma vez. Se recusar ou falhar, outro contrato chega mais tarde.',
   forja: () => 'Use mana para forjar o cajado do arquimago em materiais cada vez mais raros. Cada forja deixa cada toque e o dano dos toques na horda 30% mais fortes, e o cajado muda de cor. O cajado forjado é para sempre: continua igual depois do Despertar.',
   alq: () => 'Prepare um elixir por vez no caldeirão: custa mana (10 min de produção) e leva 3 minutos, mesmo com o jogo fechado. Cada elixir pronto vai para a prateleira (até 3 de cada). Beba quando quiser: o efeito dura alguns minutos e, se beber de novo, o tempo soma. Os elixires ficam guardados até depois do Despertar.',
@@ -7802,7 +7805,7 @@ window.__torre = { COFX, cofreFx, COFRE, COFREV, cofreCap, cofreVal, cofreBonus,
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v216-617da542', NAME = 'v216', shown = false;
+  var VER = 'v217-9712b265', NAME = 'v217', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

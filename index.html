@@ -1714,6 +1714,9 @@ const ACHS = [
   ['fen1', 'Selador de Fendas', 'Sele uma Fenda das Sombras sem deixar nenhuma sombra escapar', s => (s.rifts || 0) >= 1],
   ['fen2', 'Caçador de Sombras', 'Desfaça 100 sombras', s => (s.wisps || 0) >= 100],
   ['fen3', 'Guardião da Clareira', 'Sele 25 Fendas das Sombras', s => (s.rifts || 0) >= 25],
+  ['cof1', 'Poupador Arcano', 'Retire a mana do Cofre Rúnico pela primeira vez', s => ((s.cofre && s.cofre.n) || 0) >= 1],
+  ['cof2', 'Paciência Rúnica', 'Retire o Cofre Rúnico com o rendimento máximo', s => ((s.cofre && s.cofre.best) || 0) >= 0.6],
+  ['cof3', 'Tesoureiro do Conselho', 'Retire o Cofre Rúnico 50 vezes', s => ((s.cofre && s.cofre.n) || 0) >= 50],
   ['spl1', 'Grimório Completo', 'Aprenda os 6 feitiços de batalha', s => ['fogo', 'raio', 'gelo', 'cura', 'cadeia', 'vento'].every(id => ((s.spells && s.spells[id]) || 0) > 0)],
 ];
 const achN = () => { let n = 0; for (const k in S.ach) if (S.ach[k]) n++; return n; };
@@ -7776,7 +7779,7 @@ window.__torre = { COFRE, COFREV, cofreCap, cofreVal, cofreBonus, cofrePut, cofr
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v214-80cd57b5', NAME = 'v214', shown = false;
+  var VER = 'v215-30f23adc', NAME = 'v215', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

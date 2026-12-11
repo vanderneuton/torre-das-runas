@@ -1239,6 +1239,8 @@ U('juros','Juros Rúnicos','As runas do cofre trabalham mais rápido: a mana gua
 U('tesouraria','Tesouraria Arcana','O Conselho amplia o cofre: guarda até 2 h de produção e rende até +100% (em vez de +60%).', 5e13, s=>((s.cofre&&s.cofre.n)||0)>=30, 'Retire o Cofre Rúnico 30 vezes', {kind:'cofre', icon:'chest', color:'#7fe3ff'});
 U('gravidade','Âncora Gravitacional','Uma runa de peso no alto da torre segura o céu: os Meteoros Rúnicos caem 40% mais devagar, dando mais tempo para quebrá-los.', 5e9, s=>(s.meteors||0)>=5, 'Quebre 5 Meteoros Rúnicos', {kind:'meteo', icon:'comet', color:'#ff9a4a'});
 U('chuvaestelar','Chuva de Estrelas','Os meteoros quebrados derramam o dobro de mana (toques, chuva e cratera) e voltam 30% mais cedo.', 5e13, s=>(s.meteors||0)>=25, 'Quebre 25 Meteoros Rúnicos', {kind:'meteo', icon:'star', color:'#ffd36a'});
+U('raizley','Raízes de Ley','O cajado finca raízes de mana nos nós: cada Nó de Ley ancorado dura 5 minutos (em vez de 3) e espera 75 s pelo seu toque.', 5e9, s=>(s.leys||0)>=10, 'Ancore 10 Nós de Ley', {kind:'ley', icon:'sprout', color:'#3fd6a8'});
+U('tramaley','Grande Trama','A trama de ley se alarga: até 4 nós ao mesmo tempo, e cada um dá +15% de produção (em vez de +10%).', 5e13, s=>(s.leys||0)>=50, 'Ancore 50 Nós de Ley', {kind:'ley', icon:'chain', color:'#7ff5d0'});
 U('diapasao','Diapasão Rúnico','Um diapasão afina o cajado com as runas: o Eco Rúnico dá 20 s para repetir a sequência (em vez de 12) e volta 30% mais cedo.', 5e9, s=>(s.ecos||0)>=5, 'Complete 5 Ecos Rúnicos', {kind:'eco', icon:'spark', color:'#7fe3ff'});
 U('coro','Coro das Runas','As runas cantam juntas: o prêmio do Eco Rúnico dobra.', 5e13, s=>(s.ecos||0)>=25, 'Complete 25 Ecos Rúnicos', {kind:'eco', icon:'star', color:'#ff8ad0'});
 U('tempera','Têmpera Estelar','Cada forja do cajado também dá +5% de produção.', 5e13, s=>(s.forja||0)>=5, 'Forje o cajado em Obsidiana Estelar', {kind:'forja', icon:'star', color:'#e6d2ff'});
@@ -2028,8 +2030,8 @@ const ICONS = (() => {
   return { S, mk };
 })();
 // ícone por tipo de melhoria (as melhorias antigas só tinham 9 formas)
-const KIND_ICO = { meteo:'comet', cofre:'coin', rift:'swirl', duel:'sword', alq:'potion', click:'hand', swarm:'spark', spellup:'wand', chain:'bolt', vigil:'shield', sinf:'note', carga:'hourglass', ritmo:'note', rajada:'arrow', serie:'banner', afin:'wand', trans:'wave', cent:'orb', foco:'eye', fervor:'flame', pet:'paw', exp:'map', cst:'telescope', gar:'sprout', fish:'fish', chest:'key', bal:'balloon', xmas:'tree', storm:'bolt', fly:'jar', well:'coin', forja:'anvil', contr:'scroll', eco:'bell', lib:'book', dailyx:'scroll', cometlen:'comet', cometpow:'comet', comet:'comet', merchant:'bag', loot:'bag', rain:'cloud', armorclick:'anvil', reso:'bell', dmg:'sword', bossdmg:'skull', combo:'target', wave:'wave', disc:'wave', gosma:'potion', pday:'sun', pchoir:'note', paegis:'shield', pnight:'moon', psouls:'skull', orbe:'orb', flecha:'arrow', global:'crown' };
-const KIND_COL = { meteo:'#ff9a4a', cofre:'#ffd36a', rift:'#b070ff', duel:'#4ad8ff', alq:'#ff7a5a', pet:'#ff9a4a', exp:'#e3b26a', gar:'#6fd36a', fish:'#4aa8ff', chest:'#ffd36a', xmas:'#3fae5a', storm:'#ffe14a', fly:'#d8ff7a', well:'#c9d4ff', forja:'#9fb0c8', contr:'#d94a5a', lib:'#6a5acd', bell:'#ffd36a', eco:'#ffd36a', reso:'#ffd36a', merchant:'#c9864a', loot:'#c9864a', rain:'#4aa8ff', armorclick:'#9fb0c8', gosma:'#7dff9a', pday:'#ffd36a', pnight:'#ff5a6a', chain:'#ffe14a', cst:'#8fa8ff', dailyx:'#d94a5a', global:'#ffd36a', wave:'#4ad8ff', disc:'#4ad8ff', trans:'#4ad8ff', cent:'#b59cff', afin:'#f2b45a', carga:'#ffd36a', comet:'#9ff3e6', cometlen:'#9ff3e6', cometpow:'#9ff3e6' };
+const KIND_ICO = { ley:'sprout', meteo:'comet', cofre:'coin', rift:'swirl', duel:'sword', alq:'potion', click:'hand', swarm:'spark', spellup:'wand', chain:'bolt', vigil:'shield', sinf:'note', carga:'hourglass', ritmo:'note', rajada:'arrow', serie:'banner', afin:'wand', trans:'wave', cent:'orb', foco:'eye', fervor:'flame', pet:'paw', exp:'map', cst:'telescope', gar:'sprout', fish:'fish', chest:'key', bal:'balloon', xmas:'tree', storm:'bolt', fly:'jar', well:'coin', forja:'anvil', contr:'scroll', eco:'bell', lib:'book', dailyx:'scroll', cometlen:'comet', cometpow:'comet', comet:'comet', merchant:'bag', loot:'bag', rain:'cloud', armorclick:'anvil', reso:'bell', dmg:'sword', bossdmg:'skull', combo:'target', wave:'wave', disc:'wave', gosma:'potion', pday:'sun', pchoir:'note', paegis:'shield', pnight:'moon', psouls:'skull', orbe:'orb', flecha:'arrow', global:'crown' };
+const KIND_COL = { ley:'#3fd6a8', meteo:'#ff9a4a', cofre:'#ffd36a', rift:'#b070ff', duel:'#4ad8ff', alq:'#ff7a5a', pet:'#ff9a4a', exp:'#e3b26a', gar:'#6fd36a', fish:'#4aa8ff', chest:'#ffd36a', xmas:'#3fae5a', storm:'#ffe14a', fly:'#d8ff7a', well:'#c9d4ff', forja:'#9fb0c8', contr:'#d94a5a', lib:'#6a5acd', bell:'#ffd36a', eco:'#ffd36a', reso:'#ffd36a', merchant:'#c9864a', loot:'#c9864a', rain:'#4aa8ff', armorclick:'#9fb0c8', gosma:'#7dff9a', pday:'#ffd36a', pnight:'#ff5a6a', chain:'#ffe14a', cst:'#8fa8ff', dailyx:'#d94a5a', global:'#ffd36a', wave:'#4ad8ff', disc:'#4ad8ff', trans:'#4ad8ff', cent:'#b59cff', afin:'#f2b45a', carga:'#ffd36a', comet:'#9ff3e6', cometlen:'#9ff3e6', cometpow:'#9ff3e6' };
 const upgIcon = u => KIND_ICO[u.kind] || u.icon || 'star';
 // v194: mais 16 ícones (relíquias, árvore, feitiços, expedições, arsenal e pactos)
 Object.assign(ICONS.S, {
@@ -2197,6 +2199,7 @@ function upgVisibleLocked(u) {
   if (u.kind === 'well') return ((S.well && S.well.n) || 0) > 0;
   if (u.kind === 'forja') return (S.forja || 0) > 0;
   if (u.kind === 'duel') return (S.duels || 0) > 0;
+  if (u.kind === 'ley') return (S.leys || 0) > 0;
   if (u.kind === 'meteo') return (S.meteors || 0) + (S.craters || 0) > 0;
   if (u.kind === 'cofre') return ((S.cofre && S.cofre.n) || 0) > 0;
   if (u.kind === 'rift') return (S.rifts || 0) + (S.wisps || 0) > 0;
@@ -4596,7 +4599,7 @@ function meteoHit(x, y) {
   if (METEO.hp <= 0) meteoBreak(); return true;
 }
 // R147 (v222): Nós de Ley: de vez em quando um nó de energia brota no chão da clareira; toque nele para ancorá-lo ao cajado: cada nó ancorado dá +10% de produção por 3 min (até 3 nós)
-var LEY = { nodes: [], next: 200, on: 0, wait: 45, dur: 180, max: 3, per: 0.1, tex: null, force: false };
+var LEY = { nodes: [], next: 200, on: 0, get wait() { return has('raizley') ? 75 : 45; }, get dur() { return has('raizley') ? 300 : 180; }, get max() { return has('tramaley') ? 4 : 3; }, get per() { return has('tramaley') ? 0.15 : 0.1; }, tex: null, force: false };
 function leyMult() { return LEY && LEY.on ? 1 + LEY.per * LEY.on : 1; }
 function leyTex() {
   const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
@@ -4634,7 +4637,7 @@ function leySpawn() {
   let n = LEY.nodes.find(q => !q.st); if (!n) { if (LEY.nodes.length >= LEY.max) return false; n = leyNode(); LEY.nodes.push(n); }
   let p = null; for (let i = 0; i < 6 && !p; i++) { const q = chestSpot(); if (q && !LEY.nodes.some(o => o.st && o.p && o.p.distanceTo(q) < 4)) p = q; } if (!p) return false;
   n.p = p; n.st = 'wait'; n.t = LEY.wait; n.g.position.copy(p); n.g.visible = true; n.g.userData.ring.material.color.set('#3fd6a8'); n.g.scale.setScalar(0.01); SND.play('toque');
-  if (!S.leys) toast('Um Nó de Ley brotou na clareira! Toque nele para ancorá-lo ao cajado: +10% de produção por 3 minutos.', 5000);
+  if (!S.leys) toast(`Um Nó de Ley brotou na clareira! Toque nele para ancorá-lo ao cajado: +${Math.round(LEY.per * 100)}% de produção por ${fmtTime(LEY.dur)}.`, 5000);
   return true;
 }
 function leyTick(dt, t, war) {
@@ -7938,7 +7941,7 @@ window.__torre = { LEY, leyMult, leySpawn, leyTick, leyHit, meteoT, meteoX, mete
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v224-90bdc2e7', NAME = 'v224', shown = false;
+  var VER = 'v225-45576ff4', NAME = 'v225', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

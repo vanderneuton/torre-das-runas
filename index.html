@@ -1742,6 +1742,9 @@ const ACHS = [
   ['ley1', 'Ancorador', 'Ancore um Nó de Ley ao cajado', s => (s.leys || 0) >= 1],
   ['ley2', 'Trama de Ley', 'Mantenha 3 Nós de Ley ancorados ao mesmo tempo', s => (s.leyMax || 0) >= 3],
   ['ley3', 'Senhor das Linhas', 'Ancore 100 Nós de Ley', s => (s.leys || 0) >= 100],
+  ['fus1', 'Primeira Liga', 'Funda duas Pedras Rúnicas', s => ((s.fus && s.fus.n) || 0) >= 1],
+  ['fus2', 'Pedra Perfeita', 'Crie uma Pedra Rúnica nível VIII', s => ((s.fus && s.fus.best) || 0) >= 8],
+  ['fus3', 'Mestre Fundidor', 'Faça 250 fusões de Pedras Rúnicas', s => ((s.fus && s.fus.n) || 0) >= 250],
   ['spl1', 'Grimório Completo', 'Aprenda os 6 feitiços de batalha', s => ['fogo', 'raio', 'gelo', 'cura', 'cadeia', 'vento'].every(id => ((s.spells && s.spells[id]) || 0) > 0)],
 ];
 const achN = () => { let n = 0; for (const k in S.ach) if (S.ach[k]) n++; return n; };
@@ -7987,7 +7990,7 @@ window.__torre = { FUS, FUSV, fusVal, fusSum, fusMult, fusDrop, fusTap, fusMerge
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v226-5eb2268f', NAME = 'v226', shown = false;
+  var VER = 'v227-7911311a', NAME = 'v227', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

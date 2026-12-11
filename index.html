@@ -4346,7 +4346,7 @@ function alqFx(dt, t, war) {
     const a = t * 1.3 + i / act.length * Math.PI * 2; sp.position.set(Math.cos(a) * 1.15, 0.18 * Math.sin(t * 2.2 + i * 1.7), Math.sin(a) * 1.0); sp.scale.setScalar(0.55 + 0.1 * Math.sin(t * 5 + i)); });
 }
 // v206: Duelo Arcano: de tempos em tempos um mago rival aparece na clareira e lança um raio contra o cajado; os dois raios se chocam no meio e cada toque empurra o choque na direção do rival. Levar o choque até ele vence (mana e o rival sobe de nível); deixar chegar ao mago, ou o tempo acabar do lado dele, perde.
-const DUEL = { st: '', next: 420, t: 0, pos: 0.5, g: null, at: null, bm: null, clash: null, push: 0.06, dur: 25, k: 0, bar: null, _a: null, _b: null, _c: null, force: false };
+const DUEL = { st: '', next: 420, t: 0, pos: 0.5, g: null, at: null, bm: null, clash: null, push: 0.06, dur: 25, k: 0, bar: null, _a: null, _b: null, _c: null, force: false, kick: 0, win: false, gy: 0 };
 const duelRate = () => Math.min(0.55, 0.2 + 0.03 * (S.duelLv || 0));
 function duelBuild() {
   const robe = std('#b8324a'), trim = std('#f2c45a'), skin = std('#f1c9a5'), wood = std('#6b4a2e'), tmp = new THREE.Group();
@@ -4370,7 +4370,7 @@ function duelStart() {
   duelUI(true); $('duelTxt').textContent = 'Duelo Arcano · prepare-se!'; return true;
 }
 function duelEnd(win) {
-  DUEL.st = 'end'; DUEL.t = 1.6; DUEL.next = 480 + Math.random() * 240; duelUI(false);
+  DUEL.st = 'end'; DUEL.t = 1.6; DUEL.win = !!win; DUEL.gy = DUEL.g.position.y; DUEL.next = 480 + Math.random() * 240; duelUI(false);
   const at = DUEL._c, s = toScreen(at);
   if (win) { const lv = S.duelLv || 0, v = Math.max(50, (mps() + mpc()) * 60 * (1 + 0.1 * lv)); gain(v); S.duels = (S.duels || 0) + 1; S.duelLv = lv + 1;
     SND.play('reliquia'); burst3(DUEL.g.position.clone().setY(DUEL.g.position.y + 2), 50, '#ffd36a'); floatText(`Duelo vencido! +${fmt(v)}`, s.x, s.y - 30, '#ffe9a8'); flyGems(s.x, s.y, 'mana', 12);
@@ -4378,7 +4378,7 @@ function duelEnd(win) {
   else { S.duelLoss = (S.duelLoss || 0) + 1; SND.play('golpe'); burst3(staffTip(), 20, '#ff5a4a'); toast('O rival venceu o duelo desta vez. Ele volta daqui a alguns minutos.', 3500); }
   if (typeof checkAchs === 'function') checkAchs();
 }
-function duelTap() { if (DUEL.st !== 'fight') return; DUEL.pos = Math.min(1, DUEL.pos + DUEL.push); if (DUEL.pos >= 1) duelEnd(true); }
+function duelTap() { if (DUEL.st !== 'fight') return; DUEL.kick = 1; DUEL.pos = Math.min(1, DUEL.pos + DUEL.push); if (DUEL.pos >= 1) duelEnd(true); }
 function duelTick(dt, t, war) {
   if (war && DUEL.st && DUEL.st !== 'end') { DUEL.st = 'end'; DUEL.t = 0.01; DUEL.next = 240; duelUI(false); }
   if (!DUEL.st) { if (DUEL.g) DUEL.g.visible = false; if (DUEL.bm) DUEL.bm.forEach(m => m.visible = false);
@@ -4387,7 +4387,15 @@ function duelTick(dt, t, war) {
   if (DUEL.st === 'ready') { DUEL.t -= dt; G.position.y = Math.max(0, landH(Math.hypot(G.position.x, G.position.z))) + Math.max(0, DUEL.t - 1.5) * 4; if (DUEL.t <= 0) { DUEL.st = 'fight'; DUEL.t = DUEL.dur; } }
   else if (DUEL.st === 'fight') { DUEL.t -= dt; DUEL.pos = Math.max(0, DUEL.pos - duelRate() * dt); $('duelTxt').textContent = `Duelo Arcano · ${Math.ceil(DUEL.t)} s`; $('duelFill').style.width = (DUEL.pos * 100).toFixed(1) + '%';
     if (DUEL.pos <= 0) duelEnd(false); else if (DUEL.t <= 0) duelEnd(DUEL.pos > 0.5); }
-  else if (DUEL.st === 'end') { DUEL.t -= dt; if (DUEL.t <= 0) { DUEL.st = ''; G.visible = false; } }
+  else if (DUEL.st === 'end') { DUEL.t -= dt; if (DUEL.t <= 0) { DUEL.st = ''; G.visible = false; G.scale.setScalar(1.5); } }
+  // v208: animação do rival: desce girando, recua inclinado quando o choque se aproxima, treme a cada toque; derrotado sobe girando e some num puf; vencedor pula de alegria e afunda
+  DUEL.kick = Math.max(0, DUEL.kick - dt * 6);
+  if (DUEL.st === 'ready') { G.rotateY(Math.max(0, DUEL.t - 1.5) * 6.3); G.scale.setScalar(1.5); }
+  else if (DUEL.st === 'fight') { G.rotateX(-0.45 * Math.max(0, DUEL.pos - 0.35) - 0.12 * DUEL.kick); G.rotateZ(0.05 * Math.sin(t * 30) * DUEL.kick); G.scale.set(1.5 * (1 + 0.06 * DUEL.kick), 1.5 * (1 - 0.06 * DUEL.kick + 0.03 * Math.sin(t * 6)), 1.5 * (1 + 0.06 * DUEL.kick)); }
+  else if (DUEL.st === 'end' && G.visible) { const u = 1 - Math.max(0, DUEL.t) / 1.6;
+    if (DUEL.win) { G.rotateY(u * u * 25); G.position.y = DUEL.gy + u * u * 6; G.scale.setScalar(1.5 * Math.max(0.01, 1 - u * u)); if (u > 0.92 && !G.userData.puf) { G.userData.puf = 1; burst3(G.position.clone().setY(G.position.y + 1), 30, '#d8d2e8'); } }
+    else { G.position.y = DUEL.gy + Math.abs(Math.sin(u * Math.PI * 3)) * 0.8 * (1 - u) - Math.max(0, u - 0.6) * 6; G.scale.setScalar(1.5 * (u > 0.6 ? Math.max(0.01, 1 - (u - 0.6) * 2.5) : 1)); } }
+  if (DUEL.st !== 'end') G.userData.puf = 0;
   // raios: do cajado e do rival até o ponto de choque
   const fight = DUEL.st === 'fight'; DUEL.k = Math.max(0, Math.min(1, DUEL.k + (fight ? 3 : -3) * dt));
   if (!DUEL.bm) { DUEL.bm = [];
@@ -4398,7 +4406,7 @@ function duelTick(dt, t, war) {
   const a = staffTip(DUEL._a), b = G.localToWorld(DUEL._b.copy(G.userData.tip)), c = DUEL._c.copy(a).lerp(b, DUEL.pos);
   duelRibbon(DUEL.bm[0], a, c, 0.07 * DUEL.k, 0.25); duelRibbon(DUEL.bm[1], a, c, 0.26 * DUEL.k, 0.25); duelRibbon(DUEL.bm[2], b, c, 0.07 * DUEL.k, 0.25); duelRibbon(DUEL.bm[3], b, c, 0.26 * DUEL.k, 0.25);
   DUEL.bm[1].material.opacity = DUEL.bm[3].material.opacity = 0.7 * DUEL.k;
-  DUEL.clash.position.copy(c); DUEL.clash.scale.setScalar((2.4 + 0.6 * Math.sin(t * 18)) * DUEL.k);
+  DUEL.clash.position.copy(c); DUEL.clash.scale.setScalar((2.4 + 0.6 * Math.sin(t * 18) + 0.8 * DUEL.kick) * DUEL.k); DUEL.clash.material.color.setRGB(1, 0.85 + 0.15 * DUEL.pos, 0.6 + 0.4 * DUEL.pos);
   if (fight && Math.random() < dt * 8) burst3(c, 2, Math.random() < 0.5 ? '#4ad8ff' : '#ff5a4a');
 }
 function duelRibbon(m, a, b, W, jit) {
@@ -7659,7 +7667,7 @@ window.__torre = { DUEL, duelTick, duelTap, duelStart, duelEnd, duelRate, alqCap
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v207-9deb6e97', NAME = 'v207', shown = false;
+  var VER = 'v208-d67a0583', NAME = 'v208', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

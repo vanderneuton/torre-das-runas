@@ -4605,6 +4605,25 @@ function leyTex() {
   g.lineWidth = 7; g.lineCap = 'round'; g.strokeStyle = '#0d5a46'; g.beginPath(); g.moveTo(64, 40); g.lineTo(64, 88); g.moveTo(64, 52); g.lineTo(82, 40); g.moveTo(64, 64); g.lineTo(46, 52); g.moveTo(64, 76); g.lineTo(80, 88); g.stroke();
   const tx = new THREE.CanvasTexture(c); tx.userData.keep = true; return tx;
 }
+function leySparkTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  g.beginPath(); g.moveTo(32, 4); g.lineTo(54, 32); g.lineTo(32, 60); g.lineTo(10, 32); g.closePath(); g.fillStyle = '#7ff5d0'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#0d3a2e'; g.stroke();
+  g.beginPath(); g.moveTo(32, 18); g.lineTo(42, 32); g.lineTo(32, 46); g.lineTo(22, 32); g.closePath(); g.fillStyle = '#f0fffa'; g.fill();
+  const tx = new THREE.CanvasTexture(c); tx.userData.keep = true; return tx;
+}
+// R149: visual dos Nós de Ley: fita de mana ondulante do cajado até cada nó ancorado e losangos que sobem do nó
+function leyFx(n, t, war) {
+  const u = n.g.userData; if (!u.bm) { u.bm = [];
+    for (const [c, op] of [['#3fd6a8', 0.6], ['#f0fffa', 0.95]]) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12 * 18), 3));
+      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide })); m.frustumCulled = false; m.renderOrder = 6; m.visible = false; scene.add(m); u.bm.push(m); }
+    if (!LEY.sp) LEY.sp = leySparkTex(); u.sp = [];
+    for (let i = 0; i < 4; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: LEY.sp, transparent: true, depthWrite: false })); s.userData.ph = i / 4; n.g.add(s); u.sp.push(s); }
+    u.a = new THREE.Vector3(); u.b = new THREE.Vector3(); }
+  const on = n.st === 'on' && !war; u.bm.forEach(m => m.visible = on); u.sp.forEach(s => s.visible = on); if (!on) return;
+  staffTip(u.a); u.rune.getWorldPosition(u.b); const k = Math.min(1, n.t / 3);
+  u.bm.forEach((m, i) => { duelRibbon(m, u.a, u.b, (i ? 0.05 : 0.16) * (0.7 + 0.3 * Math.sin(t * 6 + n.ph)) * k, 0.12); m.material.opacity = (i ? 0.95 : 0.6) * k; });
+  u.sp.forEach(s => { const f = (t * 0.5 + s.userData.ph) % 1, a = s.userData.ph * 6.283 + t; s.position.set(Math.cos(a) * 0.9 * (1 - f), 0.3 + f * 3.2, Math.sin(a) * 0.9 * (1 - f)); s.scale.setScalar(0.5 * (1 - f * 0.7)); s.material.opacity = 1 - f * f; });
+}
 function leyNode() {
   if (!LEY.tex) LEY.tex = leyTex(); const G = new THREE.Group();
   const ring = new THREE.Mesh(new THREE.RingGeometry(1.4, 1.9, 6), new THREE.MeshBasicMaterial({ color: '#3fd6a8', transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.08; ring.renderOrder = 2; G.add(ring);
@@ -4624,8 +4643,8 @@ function leyTick(dt, t, war) {
   for (const n of LEY.nodes) { if (!n.st) continue; n.t -= dt; const G = n.g, u = G.userData;
     if (n.st === 'wait') { G.scale.setScalar(Math.min(1, G.scale.x + dt * 2)); u.rune.position.y = 1.8 + 0.25 * Math.sin(t * 2.5 + n.ph); u.rune.material.rotation = 0.15 * Math.sin(t * 2 + n.ph); u.ring.material.opacity = 0.5 + 0.35 * Math.sin(t * 4 + n.ph); if (n.t <= 0) n.st = 'fade'; }
     else if (n.st === 'on') { on++; u.rune.position.y = 2.3 + 0.15 * Math.sin(t * 3 + n.ph); u.rune.material.rotation += dt * 1.5; u.ring.material.opacity = 0.9; u.ring.rotation.z += dt * 0.8; if (n.t <= 0) { n.st = 'fade'; toast('Um Nó de Ley se desfez.', 2500); } }
-    else if (n.st === 'fade') { G.scale.setScalar(Math.max(0, G.scale.x - dt * 2)); if (G.scale.x <= 0.01) { n.st = ''; G.visible = false; } }
-    G.visible = !!n.st && !war; }
+    else if (n.st === 'fade') { if (G.userData.bm) G.userData.bm.forEach(m => m.visible = false); G.scale.setScalar(Math.max(0, G.scale.x - dt * 2)); if (G.scale.x <= 0.01) { n.st = ''; G.visible = false; } }
+    G.visible = !!n.st && !war; leyFx(n, t, war); }
   if (on !== LEY.on) { LEY.on = on; if (typeof _mc === 'object' && _mc) _mc.n = -1; if (on > (S.leyMax || 0)) { S.leyMax = on; if (typeof checkAchs === 'function') checkAchs(); } }
 }
 function leyHit(x, y) {
@@ -7919,7 +7938,7 @@ window.__torre = { LEY, leyMult, leySpawn, leyTick, leyHit, meteoT, meteoX, mete
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v223-23f54374', NAME = 'v223', shown = false;
+  var VER = 'v224-90bdc2e7', NAME = 'v224', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

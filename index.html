@@ -1719,6 +1719,9 @@ const ACHS = [
   ['cof1', 'Poupador Arcano', 'Retire a mana do Cofre Rúnico pela primeira vez', s => ((s.cofre && s.cofre.n) || 0) >= 1],
   ['cof2', 'Paciência Rúnica', 'Retire o Cofre Rúnico com o rendimento máximo', s => ((s.cofre && s.cofre.best) || 0) >= 0.6],
   ['cof3', 'Tesoureiro do Conselho', 'Retire o Cofre Rúnico 50 vezes', s => ((s.cofre && s.cofre.n) || 0) >= 50],
+  ['met1', 'Quebra-Estrelas', 'Quebre um Meteoro Rúnico no ar', s => (s.meteors || 0) >= 1],
+  ['met2', 'Céu Limpo', 'Quebre 25 Meteoros Rúnicos no ar', s => (s.meteors || 0) >= 25],
+  ['met3', 'Guardião do Firmamento', 'Quebre 100 Meteoros Rúnicos no ar', s => (s.meteors || 0) >= 100],
   ['spl1', 'Grimório Completo', 'Aprenda os 6 feitiços de batalha', s => ['fogo', 'raio', 'gelo', 'cura', 'cadeia', 'vento'].every(id => ((s.spells && s.spells[id]) || 0) > 0)],
 ];
 const achN = () => { let n = 0; for (const k in S.ach) if (S.ach[k]) n++; return n; };
@@ -7856,7 +7859,7 @@ window.__torre = { METEO, meteoStart, meteoTick, meteoHit, meteoBreak, COFX, cof
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v218-14c229fd', NAME = 'v218', shown = false;
+  var VER = 'v219-7a9da769', NAME = 'v219', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

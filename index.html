@@ -1702,6 +1702,9 @@ const ACHS = [
   ['alq1', 'Aprendiz de Alquimia', 'Prepare um elixir no Caldeirão', s => ((s.alq && s.alq.brews) || 0) >= 1],
   ['alq2', 'Mestre Alquimista', 'Prepare 50 elixires no Caldeirão', s => ((s.alq && s.alq.brews) || 0) >= 50],
   ['alq3', 'Banquete de Elixires', 'Tenha os 4 elixires ativos ao mesmo tempo', s => !!(s.alq && ALQ.every(k => (s.alq.act[k.id] || 0) > Date.now()))],
+  ['due1', 'Primeiro Duelo', 'Vença um Duelo Arcano', s => (s.duels || 0) >= 1],
+  ['due2', 'Duelista', 'Vença 25 Duelos Arcanos', s => (s.duels || 0) >= 25],
+  ['due3', 'Arquimago Invicto', 'Vença o mago rival no nível 20', s => (s.duelLv || 0) >= 20],
   ['spl1', 'Grimório Completo', 'Aprenda os 6 feitiços de batalha', s => ['fogo', 'raio', 'gelo', 'cura', 'cadeia', 'vento'].every(id => ((s.spells && s.spells[id]) || 0) > 0)],
 ];
 const achN = () => { let n = 0; for (const k in S.ach) if (S.ach[k]) n++; return n; };
@@ -7656,7 +7659,7 @@ window.__torre = { DUEL, duelTick, duelTap, duelStart, duelEnd, duelRate, alqCap
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v206-897c1f11', NAME = 'v206', shown = false;
+  var VER = 'v207-9deb6e97', NAME = 'v207', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

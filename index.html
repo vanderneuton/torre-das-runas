@@ -188,7 +188,7 @@ header.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: 
 .ach.on { opacity: 1; border-color: color-mix(in srgb, var(--rune) 60%, var(--line)); }
 .ach.on b::before { content: '★ '; color: var(--rune); }
 .daily { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--slate); }
-.daily .dt { font-size: 14px; } .daily .dp { grid-column: 1; height: 5px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
+.daily .dt { font-size: 14px; display: grid; gap: 2px; } .daily .drw { font-size: 12px; color: #7fe3d4; } .daily.got .drw { display: none; } .daily .dp { grid-column: 1; height: 5px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
 .daily .dp i { display: block; height: 100%; background: var(--rune); width: 0; }
 .daily .dn { font-family: var(--f-num); font-size: 12px; color: var(--muted); }
 .daily button { grid-row: 1 / span 2; grid-column: 2; padding: 7px 12px; font-size: 13px; }
@@ -366,6 +366,8 @@ body.inwar .floorbar { display: none; }
 .moffer.rare { border-color: #f2c45a; background: linear-gradient(135deg, rgba(242,196,90,.14), var(--night) 60%); }
 .moffer b em { font: 700 10px/1 var(--f-body, inherit); font-style: normal; text-transform: uppercase; letter-spacing: .08em; color: #1a1630; background: #f2c45a; border-radius: 4px; padding: 2px 5px; vertical-align: middle; }
 .mshop .close { justify-self: end; }
+.blesswk { display: grid; gap: 3px; } .blesswk .bw { color: var(--muted); } .blesswk .bw b { color: var(--parchment); font-weight: 600; } .blesswk .bw.today { color: #ffd36a; font-weight: 700; } .blesswk .bw.today b { color: #ffd36a; } .blesswk .bw.today::after { content: ' ← hoje'; font-size: 12px; }
+.helppop .hl { margin: 0; padding-left: 18px; display: grid; gap: 4px; } .helppop .hl b { color: #ffd36a; font-weight: 700; }
 .helppop { position: fixed; z-index: 30; max-width: min(320px, calc(100vw - 24px)); background: var(--slate); border: 1px solid var(--ember); border-radius: 8px; padding: 10px 12px; font-size: 14px; line-height: 1.45; color: var(--parchment); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
 .hrow { display: flex; align-items: center; gap: 4px; }
 .petbox { display: grid; gap: 10px; padding: 4px; }
@@ -676,11 +678,12 @@ body { font-synthesis: none; }
 .debug .btn.small { font-family: var(--f-fantasy); font-size: 15px; }
 .item .ds, .arm .ds, .tnode-info p, .runepurse { font-family: var(--f-body); }
 /* v69: árvore rúnica maior (7×9) com os ramos da Aurora e do Eclipse */
-.tree { height: calc(9 * 62px); }
+.tree { height: calc(11 * 62px); }
 .tnode { width: 44px; height: 44px; margin: -22px 0 0 -22px; } .tnode canvas { width: 24px; height: 24px; }
 .tnode.big { width: 56px; height: 56px; margin: -28px 0 0 -28px; } .tnode.big canvas { width: 30px; height: 30px; }
 .tzone { position: absolute; bottom: 6px; width: calc(43% - 6px); border-radius: 10px; border: 2px dashed rgba(255,255,255,.18); pointer-events: none; }
 .tzone.luz { left: 6px; background: linear-gradient(rgba(255,211,106,.16), rgba(255,211,106,.04)); border-color: rgba(255,211,106,.4); }
+.tzone.vig { left: 6px; right: 6px; width: auto; background: linear-gradient(rgba(159,216,255,.14), rgba(159,216,255,.03)); border-color: rgba(159,216,255,.4); } .tzone.vig span { left: 8px; background: linear-gradient(#e0f4ff, #9fd8ff); color: #0c2236; }
 .tzone.trevas { right: 6px; background: linear-gradient(rgba(196,140,255,.18), rgba(255,79,109,.05)); border-color: rgba(196,140,255,.45); }
 .tzone span { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); font: 400 15px/1 var(--f-fantasy); padding: 3px 10px; border-radius: 999px; border: 2px solid var(--ink); white-space: nowrap; }
 .tzone span { top: 6px; transform: none; } .tzone.luz span { left: 8px; } .tzone.trevas span { left: auto; right: 8px; } /* v83: rótulos dentro do canto, sem cobrir os nós da linha 5 */
@@ -690,7 +693,7 @@ body { font-synthesis: none; }
 .tnode.p-luz.has { box-shadow: inset 0 2px 0 rgba(255,255,255,.28), 0 3px 0 var(--ink), 0 0 12px 2px rgba(255,211,106,.6); }
 .tnode.p-trevas.has { box-shadow: inset 0 2px 0 rgba(255,255,255,.28), 0 3px 0 var(--ink), 0 0 12px 2px rgba(196,140,255,.6); }
 .tnode .tl { font-size: 13px; }
-@media (max-width: 860px) { .tree { height: calc(9 * 54px); } .tnode { width: 40px; height: 40px; margin: -20px 0 0 -20px; } .tnode.big { width: 50px; height: 50px; margin: -25px 0 0 -25px; } .tnode canvas { width: 22px; height: 22px; } }
+@media (max-width: 860px) { .tree { height: calc(11 * 54px); } .tnode { width: 40px; height: 40px; margin: -20px 0 0 -20px; } .tnode.big { width: 50px; height: 50px; margin: -25px 0 0 -25px; } .tnode canvas { width: 22px; height: 22px; } }
 /* caminho do arquimago */
 .pathbox { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .pathbox.lockd { display: block; padding: 10px 12px; border-radius: 10px; border: 2px dashed var(--line); color: var(--muted); } .pathbox.lockd p { margin: 0; font-size: 14px; } .pathbox.lockd b { color: var(--gold-hi); font-weight: 400; font-family: var(--f-fantasy); font-size: 16px; }
@@ -795,8 +798,8 @@ body { font-synthesis: none; }
 .tvhead { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
 .tvhead h3 { margin: 0; font: 400 32px/1 var(--f-fantasy); color: var(--gold-hi); text-shadow: 0 3px 0 var(--ink); }
 .tvtree { overflow-y: auto; min-height: 0; border-radius: 12px; overscroll-behavior: contain; }
-.treeview .tree { height: calc(9 * 64px); }
-@media (max-width: 860px) { .tvbox { padding: 12px; gap: 10px; } .tvhead h3 { font-size: 26px; } .treeview .tree { height: calc(9 * 56px); } }
+.treeview .tree { height: calc(11 * 64px); }
+@media (max-width: 860px) { .tvbox { padding: 12px; gap: 10px; } .tvhead h3 { font-size: 26px; } .treeview .tree { height: calc(11 * 56px); } }
 @media (prefers-reduced-motion: reduce) { .treeview { animation: none; } }
 /* números: caixas com largura e altura fixas, não mudam com a mana */
 .item { grid-template-columns: 44px minmax(0,1fr) 150px; }
@@ -834,6 +837,51 @@ body { font-synthesis: none; }
 .item, .arm, .daily, .ach { background-image: var(--grain), linear-gradient(180deg, rgba(255,255,255,.06), transparent 45%, rgba(0,0,0,.12)); }
 .item .ico { background-image: radial-gradient(circle at 50% 38%, rgba(255,255,255,.12), transparent 62%), var(--grain); box-shadow: inset 0 0 0 2px rgba(242,196,90,.22), inset 0 -3px 6px rgba(0,0,0,.35); }
 @media (max-width: 860px) { .book::before, .book::after { display: none; } }
+
+/* v231: cartões das abas (mesmo estilo da Batalha) */
+.wcards.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ccard { position: relative; min-height: 118px; align-content: center; }
+.ccard .ci { width: 58px; height: 58px; overflow: visible; filter: drop-shadow(0 3px 0 rgba(0,0,0,.35)); }
+.ccard .ci * { transform-box: fill-box; transform-origin: center; }
+.ccard .cdot { position: absolute; top: 7px; right: 7px; width: 12px; height: 12px; border-radius: 50%; background: var(--ember); border: 2px solid #05060c; animation: dotp 1.6s ease-in-out infinite; }
+.cview { display: grid; gap: 8px; } .cview > .wvhead { flex-wrap: wrap; } .cview > .wvhead .sub { flex: 1; }
+.cview #garBox > .hrow:first-child { display: none; }
+.c-list { background: linear-gradient(#3e3a7a, #221f48); } .c-daily { background: linear-gradient(#4a4a2a, #2a2a16); } .c-forja { background: linear-gradient(#5a3424, #2a1810); }
+.c-contr { background: linear-gradient(#4a2a3a, #26141e); } .c-cofre { background: linear-gradient(#4a3a1a, #261c0c); } .c-fus { background: linear-gradient(#3a2a5a, #1e1430); } .c-path { background: linear-gradient(#4a3a5e, #231a30); }
+.c-relic { background: linear-gradient(#5a2a46, #2a1222); } .c-achs { background: linear-gradient(#5a4a1e, #2a220c); } .c-atlas { background: linear-gradient(#252a5e, #11142e); } .c-fish { background: linear-gradient(#1e4a5e, #0e2430); }
+.c-fox { background: linear-gradient(#5e3a1e, #2e1a0c); } .c-exp { background: linear-gradient(#4a4230, #241e14); } .c-gar { background: linear-gradient(#2a5a34, #122a18); } .c-wr { background: linear-gradient(#3a347a, #1c1840); }
+.c-lib { background: linear-gradient(#24406a, #101e36); } .c-alq { background: linear-gradient(#2a4a2e, #122414); }
+.ccard:is(:hover, :focus-visible, .play) .a-bob { animation: ciBob 1s ease-in-out infinite; }
+.ccard:is(:hover, :focus-visible, .play) .a-bob.d2 { animation-delay: .3s; }
+.ccard:is(:hover, :focus-visible, .play) .a-glow { animation: ciGlow .8s ease-in-out infinite alternate; }
+.ccard:is(:hover, :focus-visible, .play) .a-glow.d2 { animation-delay: .4s; }
+.ccard:is(:hover, :focus-visible, .play) .a-spin { animation: ciSpin 3s linear infinite; }
+.ccard:is(:hover, :focus-visible, .play) .a-pop { animation: ciPop .9s ease-out infinite; }
+.ccard:is(:hover, :focus-visible, .play) .a-pop.d2 { animation-delay: .45s; }
+.ccard:is(:hover, :focus-visible, .play) .a-wig { animation: ciWig .7s ease-in-out infinite; }
+.ccard:is(:hover, :focus-visible, .play) .a-hit { transform-origin: 100% 0%; animation: ciHit .6s ease-in infinite; }
+.ccard:is(:hover, :focus-visible, .play) .a-inl { animation: ciInL 1.2s ease-in-out infinite; } .ccard:is(:hover, :focus-visible, .play) .a-inr { animation: ciInR 1.2s ease-in-out infinite; }
+.ccard:is(:hover, :focus-visible, .play) .a-line { animation: ciDash 1s linear infinite; }
+.ccard:is(:hover, :focus-visible, .play) .a-jump { animation: ciJump 1.3s ease-in-out infinite; }
+.ccard:is(:hover, :focus-visible, .play) .a-blink { animation: ciBlink 1.6s ease-in-out infinite; }
+.ccard:is(:hover, :focus-visible, .play) .a-grow { transform-origin: 50% 100%; animation: ciGrow 1.4s ease-in-out infinite; }
+.ccard:is(:hover, :focus-visible, .play) .a-rise { animation: ciRise 1.5s ease-out infinite; } .ccard:is(:hover, :focus-visible, .play) .a-rise.d2 { animation-delay: .5s; } .ccard:is(:hover, :focus-visible, .play) .a-rise.d3 { animation-delay: 1s; }
+@keyframes ciBob { 50% { transform: translateY(-5px); } } @keyframes ciGlow { from { opacity: .35; } to { opacity: 1; transform: scale(1.12); } } @keyframes ciSpin { to { transform: rotate(360deg); } }
+@keyframes ciPop { 0% { transform: scale(.6); } 40% { transform: scale(1.25); } 100% { transform: scale(1); } } @keyframes ciWig { 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+@keyframes ciHit { 0% { transform: rotate(-28deg); } 70% { transform: rotate(8deg); } 100% { transform: rotate(-28deg); } }
+@keyframes ciInL { 50% { transform: translateX(12px) scale(.7); opacity: .4; } } @keyframes ciInR { 50% { transform: translateX(-12px) scale(.7); opacity: .4; } }
+@keyframes ciDash { to { stroke-dashoffset: -14; } } @keyframes ciJump { 0%, 100% { transform: translateY(8px) rotate(15deg); } 50% { transform: translateY(-10px) rotate(-15deg); } }
+@keyframes ciBlink { 0%, 44%, 52%, 100% { transform: scaleY(1); } 48% { transform: scaleY(.1); } } @keyframes ciGrow { 0%, 100% { transform: scaleY(.85); } 50% { transform: scaleY(1.08); } }
+@keyframes ciRise { 0% { transform: translateY(6px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-14px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ccard .ci *, .ccard .cdot { animation: none !important; } }
+/* v231: todas as abas aparecem de uma vez (quebram em duas linhas em vez de rolar para o lado) */
+.tabs { flex-wrap: wrap; overflow-x: visible; }
+.tabs button { flex: 1 1 auto; padding: 9px 8px; font-size: 13.5px; }
+
+/* v231: opções de desempenho */
+.gfxq { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .gfxq button { padding: 7px 4px; border-radius: 8px; border: 2px solid var(--ink); background: linear-gradient(#323a5e, #20263f); color: var(--parchment); font: 600 14px/1 var(--f-display); cursor: pointer; }
+.gfxq button[aria-pressed="true"] { background: linear-gradient(#ffd36a, #e0a83a); color: #2a1a06; } .gfxnote { color: var(--muted); font-size: 12px; line-height: 1.35; }
+body.calm *, body.calm *::before, body.calm *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
 </style>
 
 <div class="wrap">
@@ -855,7 +903,7 @@ body { font-synthesis: none; }
         <div class="floaters" id="floaters"></div>
         <div class="spellbar" id="spellBar" role="toolbar" aria-label="Feitiços de batalha"></div>
         <div class="aimtip" id="aimTip" hidden>Clique no chão para lançar · Esc cancela</div>
-        <div class="topbar"><span class="clock" id="clock">Dia</span><button class="clock bless" id="blessChip" type="button" data-help="bless" aria-label="Bênção do dia"></button><span class="tright"><button class="btn small" id="waitBtn" type="button">Esperar até a noite</button><button class="giftbtn wheelbtn" id="wheelBtn" type="button" aria-label="Roda da Fortuna" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12.5" fill="#2c3354" stroke="#05060c" stroke-width="2.4"/><path d="M16 16V3.5A12.5 12.5 0 0 1 28.5 16Z" fill="#ffd36a"/><path d="M16 16H3.5A12.5 12.5 0 0 1 16 3.5Z" fill="#7fe3d4"/><path d="M16 16v12.5A12.5 12.5 0 0 1 3.5 16Z" fill="#ff8ad0"/><path d="M16 16h12.5A12.5 12.5 0 0 1 16 28.5Z" fill="#b59cff"/><circle cx="16" cy="16" r="12.5" fill="none" stroke="#05060c" stroke-width="2.4"/><circle cx="16" cy="16" r="3" fill="#fff3c0" stroke="#05060c" stroke-width="2"/></svg></button><button class="giftbtn" id="giftBtn" type="button" aria-label="Presente do dia" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="13" width="22" height="15" rx="2" fill="#ff7a9c" stroke="#05060c" stroke-width="2.4"/><rect x="3" y="9" width="26" height="6" rx="2" fill="#ff9ab4" stroke="#05060c" stroke-width="2.4"/><rect x="14" y="9" width="4" height="19" fill="#ffd36a" stroke="#05060c" stroke-width="2"/><path d="M16 9c-3-6-9-5-7-1 1 2 4 1 7 1zM16 9c3-6 9-5 7-1-1 2-4 1-7 1z" fill="#ffd36a" stroke="#05060c" stroke-width="2"/></svg></button><button class="sndbtn cfgbtn" id="sndBtn" type="button" aria-label="Configurações" aria-expanded="false" aria-controls="sndPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2.5h3.4l.5 2.6 1.8.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.8 2.6.5v3.4l-2.6.5-.8 1.8 1.5 2.2-2.4 2.4-2.2-1.5-1.8.8-.5 2.6h-3.4l-.5-2.6-1.8-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.8-2.6-.5v-3.4l2.6-.5.8-1.8-1.5-2.2 2.4-2.4 2.2 1.5 1.8-.8Z" fill="currentColor" stroke="#05060c" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.6" fill="#2c3354" stroke="#05060c" stroke-width="1.5"/></svg><span class="mutex" aria-hidden="true"></span></button><div class="sndpanel cfgpanel" id="sndPanel" hidden role="dialog" aria-label="Configurações">
+        <div class="topbar"><span class="clock" id="clock">Dia</span><button class="clock bless" id="blessChip" type="button" data-help="bless" aria-label="Bênção do dia"></button><span class="tright"><button class="btn small" id="waitBtn" type="button">Esperar até a noite</button><button class="giftbtn" id="giftBtn" type="button" aria-label="Presente do dia" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="13" width="22" height="15" rx="2" fill="#ff7a9c" stroke="#05060c" stroke-width="2.4"/><rect x="3" y="9" width="26" height="6" rx="2" fill="#ff9ab4" stroke="#05060c" stroke-width="2.4"/><rect x="14" y="9" width="4" height="19" fill="#ffd36a" stroke="#05060c" stroke-width="2"/><path d="M16 9c-3-6-9-5-7-1 1 2 4 1 7 1zM16 9c3-6 9-5 7-1-1 2-4 1-7 1z" fill="#ffd36a" stroke="#05060c" stroke-width="2"/></svg></button><button class="sndbtn cfgbtn" id="sndBtn" type="button" aria-label="Configurações" aria-expanded="false" aria-controls="sndPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2.5h3.4l.5 2.6 1.8.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.8 2.6.5v3.4l-2.6.5-.8 1.8 1.5 2.2-2.4 2.4-2.2-1.5-1.8.8-.5 2.6h-3.4l-.5-2.6-1.8-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.8-2.6-.5v-3.4l2.6-.5.8-1.8-1.5-2.2 2.4-2.4 2.2 1.5 1.8-.8Z" fill="currentColor" stroke="#05060c" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.6" fill="#2c3354" stroke="#05060c" stroke-width="1.5"/></svg><span class="mutex" aria-hidden="true"></span></button><div class="sndpanel cfgpanel" id="sndPanel" hidden role="dialog" aria-label="Configurações">
           <div class="cfghead"><b>Configurações</b><button class="cfgclose" type="button" id="cfgClose" aria-label="Fechar">✕</button></div>
           <div class="cfgsec">Som e música</div>
           <label class="sw"><input type="checkbox" id="sndOn"> Som ligado <small>(tecla M)</small></label>
@@ -864,6 +912,11 @@ body { font-synthesis: none; }
           <label>Efeitos<input type="range" id="sndSfx" min="0" max="100" step="1"></label>
           <div class="cfgsec">Jogo</div>
           <label class="sw"><input type="checkbox" id="cfgDbg"> Mostrar ferramentas de teste</label>
+          <div class="cfgsec">Desempenho</div>
+          <div class="gfxq" role="group" aria-label="Qualidade gráfica"><button type="button" data-gq="alta">Alta</button><button type="button" data-gq="media">Média</button><button type="button" data-gq="leve">Leve</button></div>
+          <small class="gfxnote" id="gfxNote"></small>
+          <label class="sw"><input type="checkbox" id="cfgCalm"> Menos animações na tela <small>(botões, ícones e efeitos)</small></label>
+          <label class="sw"><input type="checkbox" id="cfgFps"> Limitar a 30 quadros por segundo <small>(gasta menos bateria)</small></label>
           <div class="cfgsec">Informações do jogo</div>
           <div class="stats" id="stats"></div>
           <button class="btn small danger" id="wipeBtn" type="button">Apagar progresso</button>
@@ -910,16 +963,7 @@ body { font-synthesis: none; }
         <button class="btn" id="giftTake" type="button">Abrir presente</button><button class="btn ghost" id="giftClose" type="button" hidden>Fechar</button>
       </div>
     </div>
-    <div class="giftv" id="wheelView" hidden role="dialog" aria-modal="true" aria-label="Roda da Fortuna">
-      <div class="giftbox">
-        <h3>Roda da Fortuna</h3>
-        <div class="wheelwrap"><div class="wptr" aria-hidden="true"></div><svg id="wheelSvg" viewBox="-110 -110 220 220" aria-hidden="true"></svg><div class="whub" aria-hidden="true"></div></div>
-        <div class="giftres" id="wheelRes" aria-live="polite"></div>
-        <div class="giftst" id="wheelInfo"></div>
-        <button class="btn" id="wheelSpin" type="button">Girar</button><button class="btn ghost" id="wheelClose" type="button">Fechar</button>
-      </div>
-    </div>
-    <section class="book" aria-label="Grimório">
+        <section class="book" aria-label="Grimório">
       <button class="grip" id="sheetGrip" type="button" aria-expanded="true" aria-controls="panel-fam" aria-label="Recolher o grimório"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="tabs" role="tablist">
         <button role="tab" aria-selected="true" data-tab="fam">Familiares</button>
@@ -937,21 +981,14 @@ body { font-synthesis: none; }
       </div>
 
       <div class="panel" id="panel-upg" role="tabpanel" hidden>
-        <div class="sub hrow">Tarefas do dia<button class="help" type="button" data-help="daily" aria-label="Como funcionam as tarefas do dia">?</button></div>
-        <div class="list" id="dailyList"></div>
-        <div class="sub hrow">Forja do Cajado<button class="help" type="button" data-help="forja" aria-label="Como funciona a forja do cajado">?</button></div>
-        <div class="libgrid" id="forgeBox"></div>
-        <div class="sub hrow">Contrato do Conselho<button class="help" type="button" data-help="contr" aria-label="Como funcionam os contratos">?</button></div>
-        <div class="libgrid" id="contrBox"></div>
-        <div class="sub hrow">Cofre Rúnico<button class="help" type="button" data-help="cofre" aria-label="Como funciona o cofre rúnico">?</button></div>
-        <div class="libgrid" id="cofreBox"></div>
-        <div class="sub hrow">Fusão de Runas<button class="help" type="button" data-help="fus" aria-label="Como funciona a fusão de runas">?</button></div>
-        <div class="libgrid" id="fusBox"></div>
-        <div class="pathsec" id="pathSec" hidden><div class="sub hrow">Caminho do Arquimago<button class="help" type="button" data-help="path" aria-label="Como funciona o Caminho do Arquimago">?</button></div><div class="pathbox" id="pathBox"></div></div>
-        <div class="sub hrow" id="upgHeadRow"><span id="upgHead">Melhorias</span><button type="button" class="autob" id="autoUpg" aria-pressed="false" hidden title="Compra sozinho as melhorias mais baratas">Auto</button><button class="btn small buyall" id="buyAll" type="button" hidden>Comprar tudo <span id="buyAllN"></span></button></div>
-        <div class="list" id="upgList"></div>
-        <div class="sub hrow">Ainda bloqueadas<button class="help" type="button" data-help="locked" aria-label="Como liberar melhorias">?</button></div>
-        <div class="list" id="lockList"></div>
+        <div class="wcards" data-cards="upg"><button class="wcard ccard c-list" type="button" data-cv="upg:list"><svg class="ci" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 10h36a4 4 0 0 1 4 4v38a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4Z" fill="#4a3f8f" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><path d="M18 46h28M18 51h20" stroke="#8f84d8" stroke-width="2.4" stroke-linecap="round"/><g class="a-bob"><path d="M32 12 46 28h-8v12H26V28h-8Z" fill="#ffd36a" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 16 41 26" stroke="#fff1c8" stroke-width="2" stroke-linecap="round"/></g><g class="a-glow"><path d="M52 6v6M49 9h6M10 40v5M7.5 42.5h5" stroke="#fff1a8" stroke-width="2.2" stroke-linecap="round"/></g></svg><b>Melhorias</b><small id="ccUpg"></small><i class="cdot" id="ccUpgD" hidden></i></button><button class="wcard ccard c-daily" type="button" data-cv="upg:daily"><svg class="ci" viewBox="0 0 64 64" aria-hidden="true"><g class="a-spin"><circle cx="49" cy="15" r="7" fill="#ffd36a" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/><path d="M49 3v3M49 24v3M37 15h3M58 15h3M40.5 6.5l2 2M55.5 21.5l2 2M57.5 6.5l-2 2M42.5 21.5l-2 2" stroke="#ffb347" stroke-width="2" stroke-linecap="round"/></g><path d="M10 18h30v38H10Z" fill="#f1e6c8" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 18c0-4 6-4 6 0M34 56c0 4 6 4 6 0" fill="#e2d4ae" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/><g class="a-pop"><path d="M15 28l3 3 5-6" fill="none" stroke="#2fae6a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M26 28h9" stroke="#8a7a5a" stroke-width="2.2" stroke-linecap="round"/><g class="a-pop d2"><path d="M15 38l3 3 5-6" fill="none" stroke="#2fae6a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M26 38h9" stroke="#8a7a5a" stroke-width="2.2" stroke-linecap="round"/><rect x="15" y="45" width="7" height="6" rx="1" fill="none" stroke="#8a7a5a" stroke-width="2"/><path d="M26 48h9" stroke="#8a7a5a" stroke-width="2.2" stroke-linecap="round"/></svg><b>Tarefas do Dia</b><small id="ccDaily"></small><i class="cdot" id="ccDailyD" hidden></i></button><button class="wcard ccard c-forja" type="button" data-cv="upg:forja"><svg class="ci" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34h40c0 6-6 9-12 9v6h6v6H18v-6h6v-6c-8 0-14-5-14-15Z" fill="#6b7290" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><path d="M14 36h32" stroke="#9aa3c8" stroke-width="2" stroke-linecap="round"/><g class="a-hit"><path d="M40 6l10 10-4 4-10-10Z" fill="#8a5a3a" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/><path d="M33 8l9-3 8 8-3 9-14-14Z" fill="#c9ccd8" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/></g><g class="a-glow"><path d="M26 26l-4-6M32 24v-7M38 27l4-5" stroke="#ffb347" stroke-width="2.4" stroke-linecap="round"/><circle cx="21" cy="17" r="1.6" fill="#ffd36a"/><circle cx="43" cy="20" r="1.4" fill="#ffd36a"/></g></svg><b>Forja do Cajado</b><small id="ccForja"></small><i class="cdot" id="ccForjaD" hidden></i></button><button class="wcard ccard c-contr" type="button" data-cv="upg:contr"><svg class="ci" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 12h32v42H12Z" fill="#f1e6c8" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><path d="M17 20h22M17 26h22M17 32h16" stroke="#8a7a5a" stroke-width="2" stroke-linecap="round"/><g class="a-wig"><path d="M58 4c-10 4-18 14-22 26l3 1c5-9 11-17 19-27Z" fill="#e9e1cc" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/><path d="M36 30l-2 6" stroke="#05060c" stroke-width="2" stroke-linecap="round"/></g><g class="a-pop"><circle cx="38" cy="46" r="8" fill="#d8384a" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/><path d="M38 41l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6Z" fill="#ff8a8a"/></g></svg><b>Contrato do Conselho</b><small id="ccContr"></small><i class="cdot" id="ccContrD" hidden></i></button><button class="wcard ccard c-cofre" type="button" data-cv="upg:cofre"><svg class="ci" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 28h48v26a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3Z" fill="#8a5a3a" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 28c0-10 8-16 24-16s24 6 24 16Z" fill="#a8703f" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 34h48" stroke="#f2c45a" stroke-width="3"/><path d="M28 36h8v8h-8Z" fill="#f2c45a" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/><g class="a-glow"><path d="M32 2l5 7-5 7-5-7Z" fill="#7fe3d4" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/></g><g class="a-bob"><circle cx="15" cy="18" r="4" fill="#ffd36a" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/></g><g class="a-bob d2"><circle cx="50" cy="16" r="3.4" fill="#ffd36a" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/></g></svg><b>Cofre Rúnico</b><small id="ccCofre"></small><i class="cdot" id="ccCofreD" hidden></i></button><button class="wcard ccard c-fus" type="button" data-cv="upg:fus"><svg class="ci" viewBox="0 0 64 64" aria-hidden="true"><g class="a-glow"><path d="M32 14l11 18-11 18-11-18Z" fill="#b59cff" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 20l5 12-5-3Z" fill="#e6dcff"/></g><g class="a-inl"><path d="M10 24l6 9-6 9-6-9Z" fill="#7fe3d4" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/></g><g class="a-inr"><path d="M54 24l6 9-6 9-6-9Z" fill="#ff8ad0" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/></g><path d="M24 56h16" stroke="#05060c" stroke-width="3" stroke-linecap="round"/></svg><b>Fusão de Runas</b><small id="ccFus"></small><i class="cdot" id="ccFusD" hidden></i></button><button class="wcard ccard c-path" type="button" data-cv="upg:path"><svg class="ci" viewBox="0 0 64 64" aria-hidden="true"><g class="a-spin"><path d="M32 8a24 24 0 0 1 0 48Z" fill="#6a3a9a" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 8a24 24 0 0 0 0 48Z" fill="#ffd36a" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><circle cx="22" cy="32" r="6" fill="#fff1a8"/><path d="M44 24a8 8 0 1 0 0 16 6 6 0 1 1 0-16Z" fill="#e0c8ff"/></g></svg><b>Caminho do Arquimago</b><small id="ccPath"></small><i class="cdot" id="ccPathD" hidden></i></button></div>
+        <div class="cview" data-view="upg:list" hidden><div class="wvhead"><button class="btn small back" type="button" data-cback>‹ Voltar</button><div class="sub hrow" id="upgHeadRow"><span id="upgHead">Melhorias</span><button type="button" class="autob" id="autoUpg" aria-pressed="false" hidden title="Compra sozinho as melhorias mais baratas">Auto</button><button class="btn small buyall" id="buyAll" type="button" hidden>Comprar tudo <span id="buyAllN"></span></button></div></div><div class="list" id="upgList"></div><div class="sub hrow">Ainda bloqueadas<button class="help" type="button" data-help="locked" aria-label="Como liberar melhorias">?</button></div><div class="list" id="lockList"></div></div>
+        <div class="cview" data-view="upg:daily" hidden><div class="wvhead"><button class="btn small back" type="button" data-cback>‹ Voltar</button><div class="sub hrow">Tarefas do dia<button class="help" type="button" data-help="daily" aria-label="Como funcionam as tarefas do dia">?</button></div></div><div class="list" id="dailyList"></div></div>
+        <div class="cview" data-view="upg:forja" hidden><div class="wvhead"><button class="btn small back" type="button" data-cback>‹ Voltar</button><div class="sub hrow">Forja do Cajado<button class="help" type="button" data-help="forja" aria-label="Como funciona a forja do cajado">?</button></div></div><div class="libgrid" id="forgeBox"></div></div>
+        <div class="cview" data-view="upg:contr" hidden><div class="wvhead"><button class="btn small back" type="button" data-cback>‹ Voltar</button><div class="sub hrow">Contrato do Conselho<button class="help" type="button" data-help="contr" aria-label="Como funcionam os contratos">?</button></div></div><div class="libgrid" id="contrBox"></div></div>
+        <div class="cview" data-view="upg:cofre" hidden><div class="wvhead"><button class="btn small back" type="button" data-cback>‹ Voltar</button><div class="sub hrow">Cofre Rúnico<button class="help" type="button" data-help="cofre" aria-label="Como funciona o cofre rúnico">?</button></div></div><div class="libgrid" id="cofreBox"></div></div>
+        <div class="cview" data-view="upg:fus" hidden><div class="wvhead"><button class="btn small back" type="button" data-cback>‹ Voltar</button><div class="sub hrow">Fusão de Runas<button class="help" type="button" data-help="fus" aria-label="Como funciona a fusão de runas">?</button></div></div><div class="libgrid" id="fusBox"></div></div>
+        <div class="cview" data-view="upg:path" hidden><div class="wvhead"><button class="btn small back" type="button" data-cback>‹ Voltar</button><div class="sub hrow">Caminho do Arquimago<button class="help" type="button" data-help="path" aria-label="Como funciona o Caminho do Arquimago">?</button></div></div><div class="pathsec" id="pathSec" hidden><div class="pathbox" id="pathBox"></div></div></div>
       </div>
 
       <div class="panel" id="panel-war" role="tabpanel" hidden>
@@ -1040,24 +1077,22 @@ body { font-synthesis: none; }
       </div>
 
       <div class="panel" id="panel-rel" role="tabpanel" hidden>
-        <div class="sub hrow">Relíquias<button class="help" type="button" data-help="relics" aria-label="Como funcionam as relíquias">?</button></div>
-        <div class="list" id="relList"></div>
-        <div class="sub hrow" id="achHead">Conquistas<button class="help" type="button" data-help="achs" aria-label="Como funcionam as conquistas">?</button></div>
-        <div class="achs" id="achList"></div>
-        <div class="sub hrow">Atlas das Constelações<span class="atlb" id="atlasBonus"></span><button class="help" type="button" data-help="atlas" aria-label="Como funcionam as constelações">?</button></div>
-        <div class="atlas" id="atlasList"></div>
-        <div class="sub hrow">Diário de Pesca<span class="atlb" id="fishBonus"></span><button class="help" type="button" data-help="fish" aria-label="Como funciona a pescaria">?</button></div>
-        <div class="atlas fishlog" id="fishList"></div>
+        <div class="wcards c2" data-cards="rel"><button class="wcard ccard c-relic" type="button" data-cv="rel:relic"><svg class="ci" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 6c0 10 5 16 12 18 7-2 12-8 12-18" fill="none" stroke="#c9a24a" stroke-width="3"/><g class="a-bob"><path d="M32 22l16 12-6 20H22l-6-20Z" fill="#f2c45a" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><g class="a-glow"><path d="M32 28l8 8-8 12-8-12Z" fill="#ff5a8a" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/><path d="M32 31l3 5-3 2Z" fill="#ffd0e0"/></g></g></svg><b>Relíquias</b><small id="ccRelic"></small><i class="cdot" id="ccRelicD" hidden></i></button><button class="wcard ccard c-achs" type="button" data-cv="rel:achs"><svg class="ci" viewBox="0 0 64 64" aria-hidden="true"><g class="a-wig"><path d="M18 8h28v12c0 10-6 16-14 16s-14-6-14-16Z" fill="#ffd36a" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><path d="M18 12h-6c0 8 4 12 8 12M46 12h6c0 8-4 12-8 12" fill="none" stroke="#05060c" stroke-width="2.4"/><path d="M28 36h8v8h-8Z" fill="#e0a83a" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/><path d="M20 44h24v8H20Z" fill="#8a5a3a" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 14l2 4 4.5.6-3.3 3.1.8 4.5-4-2.1-4 2.1.8-4.5-3.3-3.1 4.5-.6Z" fill="#fff6c8"/></g><g class="a-glow"><path d="M8 34v6M5 37h6M56 30v6M53 33h6" stroke="#fff1a8" stroke-width="2.2" stroke-linecap="round"/></g></svg><b>Conquistas</b><small id="ccAchs"></small><i class="cdot" id="ccAchsD" hidden></i></button><button class="wcard ccard c-atlas" type="button" data-cv="rel:atlas"><svg class="ci" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#1c2048" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><path class="a-line" d="M14 40 24 22 38 28 48 14M38 28 44 44" fill="none" stroke="#9fd8ff" stroke-width="2" stroke-dasharray="4 3"/><g class="a-glow"><circle cx="14" cy="40" r="3" fill="#fff"/><circle cx="24" cy="22" r="3.4" fill="#fff6c8"/><circle cx="38" cy="28" r="2.6" fill="#fff"/></g><g class="a-glow d2"><circle cx="48" cy="14" r="3" fill="#fff6c8"/><circle cx="44" cy="44" r="2.6" fill="#fff"/></g></svg><b>Constelações</b><small id="ccAtlas"></small><i class="cdot" id="ccAtlasD" hidden></i></button><button class="wcard ccard c-fish" type="button" data-cv="rel:fish"><svg class="ci" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 50c6-4 10-4 14 0s8 4 14 0 8-4 14 0 8 4 14 0v10H4Z" fill="#4a8fc4" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><g class="a-jump"><path d="M14 30c8-10 22-10 30 0-8 10-22 10-30 0Z" fill="#ff9a4a" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><path d="M44 30l10-7v14Z" fill="#ff7a3a" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><circle cx="21" cy="28" r="2" fill="#05060c"/></g></svg><b>Diário de Pesca</b><small id="ccFish"></small><i class="cdot" id="ccFishD" hidden></i></button></div>
+        <div class="cview" data-view="rel:relic" hidden><div class="wvhead"><button class="btn small back" type="button" data-cback>‹ Voltar</button><div class="sub hrow">Relíquias<button class="help" type="button" data-help="relics" aria-label="Como funcionam as relíquias">?</button></div></div><div class="list" id="relList"></div></div>
+        <div class="cview" data-view="rel:achs" hidden><div class="wvhead"><button class="btn small back" type="button" data-cback>‹ Voltar</button><div class="sub hrow" id="achHead">Conquistas<button class="help" type="button" data-help="achs" aria-label="Como funcionam as conquistas">?</button></div></div><div class="achs" id="achList"></div></div>
+        <div class="cview" data-view="rel:atlas" hidden><div class="wvhead"><button class="btn small back" type="button" data-cback>‹ Voltar</button><div class="sub hrow">Atlas das Constelações<span class="atlb" id="atlasBonus"></span><button class="help" type="button" data-help="atlas" aria-label="Como funcionam as constelações">?</button></div></div><div class="atlas" id="atlasList"></div></div>
+        <div class="cview" data-view="rel:fish" hidden><div class="wvhead"><button class="btn small back" type="button" data-cback>‹ Voltar</button><div class="sub hrow">Diário de Pesca<span class="atlb" id="fishBonus"></span><button class="help" type="button" data-help="fish" aria-label="Como funciona a pescaria">?</button></div></div><div class="atlas fishlog" id="fishList"></div></div>
       </div>
 
       <div class="panel" id="panel-lib" role="tabpanel" hidden>
-        <div class="hrow"><h3>Biblioteca Arcana</h3><button class="help" type="button" data-help="lib" aria-label="Como funciona a biblioteca">?</button></div>
-        <div class="libgrid" id="libList"></div>
-        <div class="hrow"><h3>Caldeirão de Elixires</h3><button class="help" type="button" data-help="alq" aria-label="Como funciona o caldeirão">?</button></div>
-        <div class="libgrid" id="alqList"></div>
+        <div class="wcards c2" data-cards="lib"><button class="wcard ccard c-lib" type="button" data-cv="lib:lib"><svg class="ci" viewBox="0 0 64 64" aria-hidden="true"><path d="M6 26c9-4 18-3 26 3 8-6 17-7 26-3v28c-9-4-18-3-26 3-8-6-17-7-26-3Z" fill="#3a5a9a" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 29c8-3 15-2 22 3v21c-7-4-14-5-22-3Z" fill="#f1e6c8" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/><path d="M54 29c-8-3-15-2-22 3v21c7-4 14-5 22-3Z" fill="#e2d4ae" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/><g class="a-rise"><text x="18" y="22" font-size="11" fill="#9fd8ff" font-family="serif">ᚱ</text></g><g class="a-rise d2"><text x="36" y="18" font-size="12" fill="#ffd36a" font-family="serif">ᚢ</text></g><g class="a-rise d3"><text x="27" y="12" font-size="10" fill="#b59cff" font-family="serif">ᛟ</text></g></svg><b>Biblioteca Arcana</b><small id="ccLib"></small><i class="cdot" id="ccLibD" hidden></i></button><button class="wcard ccard c-alq" type="button" data-cv="lib:alq"><svg class="ci" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 30h44c0 16-8 26-22 26S10 46 10 30Z" fill="#3a3446" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 28h48v5H8Z" fill="#4e4660" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 56l-3 5M48 56l3 5" stroke="#05060c" stroke-width="3" stroke-linecap="round"/><ellipse cx="32" cy="28" rx="20" ry="3.5" fill="#7fe37a"/><g class="a-rise"><circle cx="24" cy="20" r="3.4" fill="#9ff3a0" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/></g><g class="a-rise d2"><circle cx="36" cy="16" r="4" fill="#9ff3a0" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/></g><g class="a-rise d3"><circle cx="44" cy="22" r="2.6" fill="#9ff3a0" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/></g></svg><b>Caldeirão de Elixires</b><small id="ccAlq"></small><i class="cdot" id="ccAlqD" hidden></i></button></div>
+        <div class="cview" data-view="lib:lib" hidden><div class="wvhead"><button class="btn small back" type="button" data-cback>‹ Voltar</button><div class="sub hrow">Biblioteca Arcana<button class="help" type="button" data-help="lib" aria-label="Como funciona a biblioteca">?</button></div></div><div class="libgrid" id="libList"></div></div>
+        <div class="cview" data-view="lib:alq" hidden><div class="wvhead"><button class="btn small back" type="button" data-cback>‹ Voltar</button><div class="sub hrow">Caldeirão de Elixires<button class="help" type="button" data-help="alq" aria-label="Como funciona o caldeirão">?</button></div></div><div class="libgrid" id="alqList"></div></div>
       </div>
       <div class="panel" id="panel-pet" role="tabpanel" hidden>
-        <div class="petseg" role="group" aria-label="Mascote ou guarda-roupa"><button type="button" id="segPet" aria-pressed="true">Raposa</button><button type="button" id="segGar" aria-pressed="false">Jardim<span class="dot" id="garDot" hidden></span></button><button type="button" id="segWr" aria-pressed="false">Guarda-roupa</button></div>
+        <div class="wcards c2" data-cards="pet"><button class="wcard ccard c-fox" type="button" data-cv="pet:pet"><svg class="ci" viewBox="0 0 64 64" aria-hidden="true"><g class="a-wig"><path d="M14 8l8 16-10 2Z M50 8l-8 16 10 2Z" fill="#ff8a3d" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 14l4 8-5 1ZM48 14l-4 8 5 1Z" fill="#ffd8b0"/></g><path d="M12 26c4-6 12-8 20-8s16 2 20 8c2 12-8 26-20 30-12-4-22-18-20-30Z" fill="#ff8a3d" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><path d="M20 40c4 2 8 4 12 10 4-6 8-8 12-10-4 8-8 12-12 14-4-2-8-6-12-14Z" fill="#fff3e0"/><g class="a-blink"><circle cx="24" cy="34" r="2.6" fill="#05060c"/><circle cx="40" cy="34" r="2.6" fill="#05060c"/></g><path d="M29 47h6l-3 3Z" fill="#05060c"/></svg><b>Raposa</b><small id="ccFox"></small><i class="cdot" id="ccFoxD" hidden></i></button><button class="wcard ccard c-exp" type="button" data-cv="pet:exp"><svg class="ci" viewBox="0 0 64 64" aria-hidden="true"><path d="M6 14l16-6 20 6 16-6v42l-16 6-20-6-16 6Z" fill="#f1e6c8" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><path d="M22 8v42M42 14v42" stroke="#b9a77d" stroke-width="1.6"/><path class="a-line" d="M12 44c6-10 14 2 20-8s10-14 16-18" fill="none" stroke="#d8384a" stroke-width="2.4" stroke-dasharray="3 3" stroke-linecap="round"/><path d="M45 14l6 6M51 14l-6 6" stroke="#d8384a" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="22" r="7" fill="#2c3354" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/><g class="a-spin"><path d="M16 16l2 6-2 6-2-6Z" fill="#ff6a5a"/></g></svg><b>Expedições</b><small id="ccExp"></small><i class="cdot" id="ccExpD" hidden></i></button><button class="wcard ccard c-gar" type="button" data-cv="pet:gar"><svg class="ci" viewBox="0 0 64 64" aria-hidden="true"><path d="M18 40h28l-4 18H22Z" fill="#c96a3a" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 36h32v6H16Z" fill="#e0844a" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><g class="a-grow"><path d="M32 36V18" stroke="#2f8a4a" stroke-width="3.5" stroke-linecap="round"/><path d="M32 30c-8 0-12-4-12-10 8 0 12 4 12 10ZM32 26c6 0 10-3 10-8-6 0-10 3-10 8Z" fill="#5fd07a" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/><circle cx="32" cy="12" r="7" fill="#ff8ad0" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/><circle cx="32" cy="12" r="3" fill="#ffd36a"/></g></svg><b>Jardim</b><small id="ccGar"></small><i class="cdot" id="ccGarD" hidden></i></button><button class="wcard ccard c-wr" type="button" data-cv="pet:wr"><svg class="ci" viewBox="0 0 64 64" aria-hidden="true"><g class="a-wig"><path d="M32 4 20 44h24Z" fill="#5a4ed8" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 4c6 10 14 12 22 8" fill="none" stroke="#05060c" stroke-width="2.4"/><circle cx="54" cy="12" r="4" fill="#ffd36a" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/><path d="M30 20l1.5 3 3 .4-2.2 2.1.5 3-2.8-1.5-2.8 1.5.5-3-2.2-2.1 3-.4Z" fill="#ffd36a"/></g><ellipse cx="32" cy="46" rx="24" ry="7" fill="#4636b8" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><g class="a-glow"><path d="M8 26v5M5.5 28.5h5M56 30v5M53.5 32.5h5" stroke="#fff1a8" stroke-width="2.2" stroke-linecap="round"/></g></svg><b>Guarda-roupa</b><small id="ccWr"></small><i class="cdot" id="ccWrD" hidden></i></button></div>
+        <div class="cview" data-view="pet:box" hidden><div class="wvhead"><button class="btn small back" type="button" data-cback>‹ Voltar</button><div class="sub hrow"><span id="petVT">Raposa</span><button class="help" type="button" data-help="pet" id="petVH" aria-label="Como funciona">?</button></div></div>
+        <div class="petseg" role="group" aria-label="Mascote ou guarda-roupa" hidden><button type="button" id="segPet" aria-pressed="true">Raposa</button><button type="button" id="segGar" aria-pressed="false">Jardim<span class="dot" id="garDot" hidden></span></button><button type="button" id="segWr" aria-pressed="false">Guarda-roupa</button></div>
         <div class="petbox garden" id="garBox" hidden>
           <div class="hrow"><h3>Jardim de Ervas Mágicas</h3><button class="help" type="button" data-help="garden" aria-label="Como funciona o jardim">?</button></div>
           <div class="garbuff" id="garBuff" hidden></div>
@@ -1070,6 +1105,7 @@ body { font-synthesis: none; }
           <div class="sub">Acessórios da raposa</div><div class="wrgrid" id="wrHat"></div>
           <p class="wrnote">Só muda a aparência. Cada visual é liberado por uma meta e fica seu para sempre, até depois do Despertar.</p>
         </div>
+        <div class="petbox expbox" id="expBox" hidden><div class="explist" id="expList"></div></div>
         <div class="petbox" id="petBox">
           <div class="petcard">
             <div class="petpic" id="petPic" aria-hidden="true"></div>
@@ -1086,12 +1122,11 @@ body { font-synthesis: none; }
             <button class="btn ghost" id="petPetBtn" type="button">Fazer carinho</button>
           </div>
           <div class="petmealrow"><span>Refeições</span><span class="petmeals" id="petMeals"></span><span class="petnext" id="petMealNext"></span></div>
-          <div class="hrow sub">Expedições<button class="help" type="button" data-help="exp" aria-label="Como funcionam as expedições">?</button></div>
-          <div class="explist" id="expList"></div>
           <div class="sub">Bônus da raposa</div>
           <div class="petbonus" id="petBonus"></div>
           <div class="sub">Evoluções</div>
           <div class="petstgs" id="petStages"></div>
+        </div>
         </div>
       </div>
 
@@ -1475,6 +1510,10 @@ const ENCH = [
   { id:'eterna',  name:'Coroa Eterna',     txt:'Toda a produção ×3', max:1, shape:'star', color:'#ffe08a', col:3, row:5, req:['coroa', 'sangueant', 'chuva'], base:3000, grow:1, big:true },
   { id:'rastro',  name:'Rastro de Cometa', txt:'A Fúria Arcana dos cometas dura +20% por nível', max:5, shape:'spark', color:'#ffd36a', col:4, row:5, req:'chuva', base:200, grow:3 },
   { id:'pedra',   name:'Pedra Viva',       txt:'Na horda, o escudo se recupera 0,5% por segundo por nível', max:4, shape:'golem', color:'#9aa3c8', col:6, row:5, req:'grimorio', base:200, grow:3 },
+  // v231 (pedido do Vander): Vigílias — com o jogo fechado a torre continua enfrentando hordas por mais tempo, até sem limite
+  { id:'sentinela', name:'Sentinela Incansável', txt:'Com o jogo fechado, a torre continua enfrentando hordas por +2 horas por nível', max:5, shape:'hourglass', color:'#9fd8ff', col:2, row:9, req:'vigilia', base:300, grow:2.5 },
+  { id:'atalaia', name:'Atalaia Arcana', txt:'Com o jogo fechado, a torre continua enfrentando hordas por +6 horas por nível', max:3, shape:'eye', color:'#b9a3ff', col:4, row:9, req:'vigilia', base:1500, grow:3 },
+  { id:'eternavig', name:'Vigília Eterna', txt:'Com o jogo fechado, a torre enfrenta hordas sem limite de tempo, até a primeira que ela não conseguir vencer', max:1, shape:'hourglass', color:'#ffe08a', col:3, row:10, req:['sentinela', 'atalaia'], base:8000, grow:1, big:true },
   // Caminho da Aurora (só para quem escolheu a Aurora)
   { id:'l_halo',  name:'Halo Dourado',     txt:'Toda a produção +25% por nível', max:5, shape:'star', color:'#ffd36a', col:1, row:6, path:'luz', base:20, grow:2.5 },
   { id:'l_cura',  name:'Mãos Curadoras',   txt:'Escudo +30% por nível e, na horda, recupera 0,5% por segundo por nível', max:4, shape:'gem', color:'#fff1a8', col:0, row:7, req:'l_halo', path:'luz', base:60, grow:3 },
@@ -1709,8 +1748,6 @@ const ACHS = [
   ['bau1', 'Caçador de Tesouros', 'Abra um baú encantado', s => ((s.chests && s.chests.n) || 0) >= 1],
   ['bau2', 'Arrombador Arcano', 'Abra 50 baús', s => ((s.chests && s.chests.n) || 0) >= 50],
   ['bau3', 'Sorte Dourada', 'Abra um Baú de Ouro', s => ((s.chests && s.chests.gold) || 0) >= 1],
-  ['rod1', 'Gira, Gira', 'Gire a Roda da Fortuna', s => ((s.wheel && s.wheel.n) || 0) >= 1],
-  ['rod2', 'Grande Prêmio', 'Tire o prêmio de 3 horas na Roda da Fortuna', s => ((s.wheel && s.wheel.jack) || 0) >= 1],
   ['con1', 'A Serviço do Conselho', 'Cumpra um Contrato do Conselho', s => ((s.contr && s.contr.done) || 0) >= 1],
   ['con2', 'Mago de Confiança', 'Cumpra 10 Contratos do Conselho', s => ((s.contr && s.contr.done) || 0) >= 10],
   ['con3', 'Cadeira no Conselho', 'Cumpra 50 Contratos do Conselho', s => ((s.contr && s.contr.done) || 0) >= 50],
@@ -2106,7 +2143,7 @@ Object.assign(ICONS.S, {
 ICONS.S.balloon = (c, k, col) => { k.L(() => { c.moveTo(-5, 4); c.lineTo(-3, 9); c.moveTo(5, 4); c.lineTo(3, 9); }, 1.4); k.F(col, () => { c.moveTo(0, 6); c.bezierCurveTo(-13, -2, -11, -15, 0, -15); c.bezierCurveTo(11, -15, 13, -2, 0, 6); }); k.D('#ffd34a', () => { c.moveTo(0, -15); c.bezierCurveTo(-4, -12, -4, 0, 0, 6); c.bezierCurveTo(4, 0, 4, -12, 0, -15); }); k.F('#a8743f', () => k.rr(-4, 9, 8, 5, 1.2), 1.6); k.H(-6, -8, 1.6, 3); };
 const ICO_BY = {
   RELICS: { amuleto:'amulet', pena:'feather', arco:'bow', manopla:'gauntlet', ampulheta:'hourglass', moeda:'coin', olho:'eye', presa:'fang', sino:'bell', grimorio:'book', escama:'scale', lasca:'comet', perola:'pearl', lagrima:'drop', concha:'shell', chifre:'horn', calice:'chalice', relogio:'hourglass', plumav:'feather', sentinela:'eye' },
-  ENCH: { raiz:'heart', memoria:'owl', toque:'wand', semente:'sprout', lacos:'chain', astros:'cloud', escudo:'shield', eco:'bell', saque:'bag', lua:'moon', pulso:'wand', coroa:'crown', bolsa:'bag', sangueant:'drop', chuva:'cloud', grimorio:'book', sonho:'moon', diario2:'scroll', onda:'wave', mare:'wave', folego:'swirl', reservatorio:'potion', vigilia:'eye', descarga:'bolt', eterna:'crown', rastro:'comet', pedra:'golem', l_halo:'sun', l_cura:'heart', l_santo:'sun', d_sombra:'ghost', d_sangue:'drop', d_alma:'skull', d_trono:'crown' },
+  ENCH: { sentinela:'hourglass', atalaia:'eye', eternavig:'hourglass', raiz:'heart', memoria:'owl', toque:'wand', semente:'sprout', lacos:'chain', astros:'cloud', escudo:'shield', eco:'bell', saque:'bag', lua:'moon', pulso:'wand', coroa:'crown', bolsa:'bag', sangueant:'drop', chuva:'cloud', grimorio:'book', sonho:'moon', diario2:'scroll', onda:'wave', mare:'wave', folego:'swirl', reservatorio:'potion', vigilia:'eye', descarga:'bolt', eterna:'crown', rastro:'comet', pedra:'golem', l_halo:'sun', l_cura:'heart', l_santo:'sun', d_sombra:'ghost', d_sangue:'drop', d_alma:'skull', d_trono:'crown' },
   SPELLS: { fogo:'flame', raio:'bolt', gelo:'snow', cura:'heart', cadeia:'chain', vento:'swirl' },
   EXPS: { bosque:'mushroom', ruinas:'ruins', picos:'mountain', lago:'pearl' },
   ARSENAL: { dano:'arrow', cad:'orb', toque:'gauntlet', gelo:'snow', saque:'bag', muralha:'shield', altar:'chalice' },
@@ -2145,7 +2182,18 @@ let buyQty = 1;
 const famEls = {};
 GENS.forEach(g => { const b = makeItem(g.shape, g.color, true); b.querySelector('.ds').innerHTML = '<span class="dtx"></span><span class="drate"></span>'; b.addEventListener('click', () => buyGen(g)); $('famList').appendChild(b); famEls[g.id] = b; });
 // v165: animações de interface: cartão pula e brilha na compra, faíscas DOM, "+N" subindo, melhoria comprada voa e some, abas entram deslizando
-const reducedMo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// v231 (pedido do Vander): opções de desempenho. q = qualidade (alta/media/leve), calm = menos animações na tela, fps30 = limita a 30 quadros por segundo
+const GFX = (() => { const d = { q: 'alta', calm: false, fps30: false }; try { Object.assign(d, JSON.parse(localStorage.getItem('torre-gfx') || '{}')); } catch (e) {} if (!['alta', 'media', 'leve'].includes(d.q)) d.q = 'alta'; return d; })();
+const FOREST_OUTL = [];
+const gfxPR = () => { const r = window.devicePixelRatio || 1; return GFX.q === 'alta' ? Math.min(r, 1.5) : GFX.q === 'media' ? Math.min(r, 1) : Math.min(r, 0.75); };
+function gfxApply(save) {
+  document.body.classList.toggle('calm', !!GFX.calm); FOREST_OUTL.forEach(o => o.visible = GFX.q !== 'leve');
+  if (typeof renderer !== 'undefined' && renderer) { renderer.setPixelRatio(gfxPR()); resize(); }
+  if (save) try { localStorage.setItem('torre-gfx', JSON.stringify(GFX)); } catch (e) {}
+  document.querySelectorAll('[data-gq]').forEach(b => b.setAttribute('aria-pressed', b.dataset.gq === GFX.q)); if ($('cfgCalm')) { $('cfgCalm').checked = !!GFX.calm; $('cfgFps').checked = !!GFX.fps30; }
+  if ($('gfxNote')) $('gfxNote').textContent = GFX.q === 'alta' ? 'Tudo ligado, imagem mais nítida.' : GFX.q === 'media' ? 'Imagem um pouco menos nítida e sem balões, dragão, moinhos e fumaça ao longe.' : 'O mais leve: imagem simples, sem enfeites ao longe, sem cachoeira e com árvores sem contorno. Ao abrir o jogo de novo ele também desliga a suavização das bordas.';
+}
+const reducedMo = () => GFX.calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
 function juice(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); clearTimeout(el._jt); el._jt = setTimeout(() => el.classList.remove(cls), 800); }
 function domBurst(el, color, n = 10) {
   if (reducedMo() || document.hidden) return; const r = el.getBoundingClientRect(); if (!r.width) return; const L = $('flyLayer'), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
@@ -2168,8 +2216,8 @@ function buyGen(g) {
   { const el = famEls[g.id]; if (el) { juice(el, 'buy'); domBurst(el, g.color, 8); domPop(el, `+${n}`, g.color); } }
 }
 $('buyAll').addEventListener('click', buyAll);
-$('giftBtn').addEventListener('click', () => giftOpen()); $('wheelBtn').addEventListener('click', wheelOpen); $('wheelSpin').addEventListener('click', wheelSpin);
-$('wheelClose').addEventListener('click', () => { if (!WH.spinning) { $('wheelView').hidden = true; wheelCheck(); } }); $('wheelView').addEventListener('pointerdown', e => { e.stopPropagation(); if (e.target === $('wheelView') && !WH.spinning) { $('wheelView').hidden = true; wheelCheck(); } }); $('awayTake').addEventListener('click', awayCollect); $('awayView').addEventListener('pointerdown', e => e.stopPropagation()); $('giftTake').addEventListener('click', giftTake);
+$('giftBtn').addEventListener('click', () => giftOpen()); 
+$('awayTake').addEventListener('click', awayCollect); $('awayView').addEventListener('pointerdown', e => e.stopPropagation()); $('giftTake').addEventListener('click', giftTake);
 $('giftClose').addEventListener('click', () => { $('giftView').hidden = true; giftCheck(); });
 $('giftView').addEventListener('pointerdown', e => { e.stopPropagation(); if (e.target === $('giftView') && !giftReady()) { $('giftView').hidden = true; giftCheck(); } });
 // v147: Autocompra. Familiares: libera no Círculo 6 ou depois do 1º Despertar. Melhorias: Círculo 10 ou 2 Despertares
@@ -2194,7 +2242,7 @@ $('autoGen').addEventListener('click', () => { S.auto.gen = !S.auto.gen; $('auto
 $('autoUpg').addEventListener('click', () => { S.auto.upg = !S.auto.upg; $('autoUpg').setAttribute('aria-pressed', S.auto.upg); toast(S.auto.upg ? 'Autocompra de melhorias ligada: compra as mais baratas.' : 'Autocompra de melhorias desligada.'); });
 $('petFeed').addEventListener('click', () => { petFeed(); renderPet(); });
 function petSeg(wr) { const md = wr === true ? 'wr' : wr === false ? 'pet' : wr; GARV.on = md === 'gar'; $('segPet').setAttribute('aria-pressed', md === 'pet'); $('segWr').setAttribute('aria-pressed', md === 'wr'); $('segGar').setAttribute('aria-pressed', md === 'gar');
-  $('petBox').hidden = md !== 'pet'; $('wrBox').hidden = md !== 'wr'; $('garBox').hidden = md !== 'gar'; if (md === 'wr') { $('petDot').dataset.sk = ''; renderWardrobe(); } if (md === 'gar') { GARV.sig = ''; renderGarden(); } }
+  $('petBox').hidden = md !== 'pet'; $('wrBox').hidden = md !== 'wr'; $('garBox').hidden = md !== 'gar'; $('expBox').hidden = md !== 'exp'; if (md === 'wr') { $('petDot').dataset.sk = ''; renderWardrobe(); } if (md === 'gar') { GARV.sig = ''; renderGarden(); } }
 $('segPet').addEventListener('click', () => petSeg(false)); $('segGar').addEventListener('click', () => petSeg('gar')); $('garAll').addEventListener('click', () => gardenHarvestAll()); $('segWr').addEventListener('click', () => petSeg(true));
 $('petPetBtn').addEventListener('click', () => { petPoke(); renderPet(); });
 $('petNameIn').addEventListener('input', e => { S.pet.name = e.target.value.replace(/[<>]/g, '').trim().slice(0, 16); _petSig = ''; renderPet(); });
@@ -2362,14 +2410,14 @@ function renderArsenal() {
   });
 }
 const enchEls = {}; let enchSel = 'raiz'; const TREEV = { open: false, last: null }; // v102: árvore em tela cheia
-const TREE_COLS = 7, TREE_ROWS = 9;
+const TREE_COLS = 7, TREE_ROWS = 11; // v231: +2 linhas (Vigílias: hordas com o jogo fechado)
 (function buildTree() {
   const T = $('enchTree'), X = c => (c + 0.5) / TREE_COLS * 100, Y = r => (r + 0.5) / TREE_ROWS * 100;
   let lines = '';
   ENCH.forEach(e => [].concat(e.req || []).forEach(r => { const p = ENCH.find(x => x.id === r); lines += `<line data-a="${p.id}" data-b="${e.id}" x1="${X(p.col)}" y1="${Y(p.row)}" x2="${X(e.col)}" y2="${Y(e.row)}"/>`; }));
   // as 3 últimas linhas são dos dois caminhos: Aurora à esquerda, Eclipse à direita
-  const zt = 6 / TREE_ROWS * 100;
-  T.innerHTML = `<div class="tzone luz" style="top:calc(${zt}% - 14px)"><span>Aurora</span></div><div class="tzone trevas" style="top:calc(${zt}% - 14px)"><span>Eclipse</span></div>`
+  const zt = 6 / TREE_ROWS * 100, zb = (TREE_ROWS - 9) / TREE_ROWS * 100, zv = 9 / TREE_ROWS * 100;
+  T.innerHTML = `<div class="tzone luz" style="top:calc(${zt}% - 14px);bottom:calc(${zb}% + 6px)"><span>Aurora</span></div><div class="tzone trevas" style="top:calc(${zt}% - 14px);bottom:calc(${zb}% + 6px)"><span>Eclipse</span></div><div class="tzone vig" style="top:calc(${zv}% - 4px)"><span>Vigílias</span></div>`
     + `<svg class="tlines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>`;
   ENCH.forEach(e => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'tnode' + (e.id === 'coroa' || e.big ? ' big' : '') + (e.path ? ' p-' + e.path : ''); b.style.left = X(e.col) + '%'; b.style.top = Y(e.row) + '%';
@@ -2539,7 +2587,7 @@ const famG = {}; // id -> array de modelos
 let camYaw = 0.35, camPitch = 0.26, dragState = null, lastDrag = 0;
 let warCam = 0, camZoom = 0.62, camZoomT = 0.62, shelter = 0, shieldHit = 0, shieldMesh = null;
 const SR = 31; let SH = 12; const WALL_H = 3.6; // raio do escudo-muralha e altura
-const FOREST_R = 60, FOREST_OUT = 86, FOREST_A = 0, FOREST_SPAN = Math.PI * 2; // anel de floresta em volta da torre, de onde saem os inimigos
+const FOREST_R = 60, FOREST_OUT = 108, FOREST_A = 0, FOREST_SPAN = Math.PI * 2; // anel de floresta em volta da torre, de onde saem os inimigos
 try { const z = parseFloat(localStorage.getItem('torre-zoom')); if (z > 0.4 && z < 2) camZoom = camZoomT = Math.min(1.3, z); } catch (e) {}
 function setZoom(z) { camZoomT = Math.min(1.3, Math.max(0.45, z)); try { localStorage.setItem('torre-zoom', camZoomT); } catch (e) {} }
 const foeLayer = THREEOK ? new THREE.Group() : null;
@@ -2978,8 +3026,8 @@ function archShape(w, h) { const s = new THREE.Shape(); s.moveTo(-w/2, 0); s.lin
 
 let MAT = {};
 function initScene() {
-  renderer = new THREE.WebGLRenderer({ canvas: sky, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer = new THREE.WebGLRenderer({ canvas: sky, antialias: GFX.q !== 'leve' });
+  renderer.setPixelRatio(gfxPR());
   renderer.powerPreference = 'high-performance';
   renderer.shadowMap.enabled = false;
   scene = new THREE.Scene(); scene.background = C('#0b0f22');
@@ -3477,20 +3525,21 @@ function weatherTick(dt, t, n, war) {
     for (let i = 0; i < N; i++) { s[i * 3 + 1] -= dt * 38; if (s[i * 3 + 1] < 0) s[i * 3 + 1] += top; const x = s[i * 3], y = s[i * 3 + 1], z = s[i * 3 + 2];
       a[i * 6] = x; a[i * 6 + 1] = y; a[i * 6 + 2] = z; a[i * 6 + 3] = x - wx * 0.35; a[i * 6 + 4] = y - 1.3; a[i * 6 + 5] = z - wz * 0.35; }
     WX.rain.geometry.attributes.position.needsUpdate = true; WX.rain.material.opacity = 0.55 * WX.k; }
-  // arco-íris: meio anel bem longe, atrás da torre (de frente para a câmera), faixas de cor no shader
+  // v231 (pedido do Vander): arco-íris de verdade em 3D, parado num lugar do mundo (antes era um anel chapado que girava junto com a câmera)
   if (!WX.bow) {
-    const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, uniforms: { op: { value: 0 } },
-      vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: `uniform float op; varying vec2 vP;
-        void main(){ float r = (length(vP) - 70.0) / 16.0; if (r < 0.0 || r > 1.0) discard;
-          vec3 c[7]; c[0]=vec3(.62,.36,.95); c[1]=vec3(.36,.45,1.); c[2]=vec3(.36,.8,1.); c[3]=vec3(.45,.9,.45); c[4]=vec3(1.,.92,.4); c[5]=vec3(1.,.62,.3); c[6]=vec3(1.,.36,.4);
-          int i = int(clamp(floor(r * 7.0), 0.0, 6.0)); vec3 col = c[0]; for (int k = 0; k < 7; k++) if (k == i) col = c[k];
-          float edge = smoothstep(0.0, 0.08, r) * smoothstep(1.0, 0.92, r); float foot = smoothstep(0.0, 40.0, vP.y + 10.0);
-          gl_FragColor = vec4(col, op * 0.62 * edge * foot); }` });
-    WX.bow = new THREE.Mesh(new THREE.RingGeometry(70, 86, 64, 1, 0, Math.PI), mat); WX.bow.frustumCulled = false; WX.bow.visible = false; WX.bow.renderOrder = -1; scene.add(WX.bow);
+    const cols = ['#ff5a6a', '#ff9a4a', '#ffe066', '#6ee07a', '#5fd0ff', '#5a7bff', '#a066f0'], R = 58, tb = 1.5, parts = [];
+    cols.forEach((c, k) => { const g = new THREE.TorusGeometry(R - k * tb * 1.7, tb, 7, 72, Math.PI).toNonIndexed(), cc = new THREE.Color(c), n = g.attributes.position.count, A = new Float32Array(n * 3);
+      for (let v = 0; v < n; v++) { A[v * 3] = cc.r; A[v * 3 + 1] = cc.g; A[v * 3 + 2] = cc.b; } g.setAttribute('color', new THREE.BufferAttribute(A, 3)); parts.push(g); });
+    const N = parts.reduce((t, q) => t + q.attributes.position.count, 0), P = new Float32Array(N * 3), CL = new Float32Array(N * 3), NO = new Float32Array(N * 3); let o = 0;
+    for (const q of parts) { P.set(q.attributes.position.array, o * 3); CL.set(q.attributes.color.array, o * 3); NO.set(q.attributes.normal.array, o * 3); o += q.attributes.position.count; q.dispose(); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('color', new THREE.BufferAttribute(CL, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(NO, 3));
+    const mat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false, fog: false });
+    WX.bow = new THREE.Mesh(geo, mat); WX.bow.visible = false; WX.bow.renderOrder = -1;
+    const a = WX.ba == null ? 3.7 : WX.ba, r = 232; // atrás da torre para quem olha da câmera inicial; o arco fica virado para a torre
+    WX.bow.position.set(Math.sin(a) * r, terrY(Math.sin(a) * r, Math.cos(a) * r) - 6, Math.cos(a) * r); WX.bow.rotation.y = a; scene.add(WX.bow);
   }
   WX.bow.visible = WX.rb > 0.02 && !war;
-  if (WX.bow.visible) { const d = WX.d || 100; WX.bow.position.set(-Math.sin(camYaw) * d, WX.y == null ? -10 : WX.y, -Math.cos(camYaw) * d); WX.bow.scale.setScalar(WX.s || 0.5); WX.bow.rotation.set(0, camYaw, 0); WX.bow.material.uniforms.op.value = WX.rb * (1 - n); }
+  if (WX.bow.visible) WX.bow.material.opacity = Math.min(1, WX.rb * (1 - n) * 0.8);
 }
 const WX_GREY = THREEOK ? new THREE.Color('#8a96a8') : null;
 // v153: neve (Points), chão e pinheiros embranquecem (SNOW.k nos shaders), lago congela e um boneco de neve aparece na clareira
@@ -3779,7 +3828,7 @@ function chestHit(x, y) {
   C.taps++; C.shake = 0.25; burst3(_pv.set(0, 1.0, 0.3).applyMatrix4(C.g.matrixWorld), 5, C.kind.glow); SND.play('toque');
   if (C.taps >= chestNeed()) { const K = C.kind, P = mps() + mpc(), v = Math.max(30, P * K.sec); gain(v); const parts = [`+${fmt(v)} de mana`];
     if (K.xp) { petXp(K.xp); parts.push(`+${K.xp} xp para a raposa`); } if (K.sh && hordesOpen()) { const sh = Math.ceil(shardPer(Math.max(1, S.bestWave || 1)) * K.sh); S.shards += sh; parts.push(`+${fmt(sh)} Fragmentos`); }
-    S.chests = S.chests || { n: 0, gold: 0 }; S.chests.n++; if (K.id === 'ouro') { S.chests.gold++; S.wheel.tok = (S.wheel.tok || 0) + 1; parts.push('+1 giro na Roda da Fortuna'); wheelCheck(); }
+    S.chests = S.chests || { n: 0, gold: 0 }; S.chests.n++; if (K.id === 'ouro') { S.chests.gold++; const vb = P * 1800; gain(vb); parts.push(`+${fmt(vb)} de mana extra (30 min de produção)`); }
     C.st = 'open'; C.t = 0; C.g.userData.fount = 0; SND.play(K.id === 'ouro' ? 'reliquia' : 'compra'); floatText(`${K.name}!`, x, y - 40, K.glow); floatText(parts[0], x, y - 12, '#ffffff'); flyGems(x, y, 'mana', K.id === 'madeira' ? 8 : 14);
     toast(`${K.name} aberto: ${parts.join(', ')}.`, K.id === 'madeira' ? 3000 : 5000);
   } else floatText(`${C.taps}/${chestNeed()}`, x, y - 20, C.kind.glow);
@@ -5028,7 +5077,7 @@ function buildForest() {
   const step = 2.3; // grade com variação: anel totalmente fechado
   for (let x = -FOREST_OUT; x <= FOREST_OUT; x += step) for (let z = -FOREST_OUT; z <= FOREST_OUT; z += step) {
     const jx = x + (Math.random() - 0.5) * step * 0.8, jz = z + (Math.random() - 0.5) * step * 0.8; const r = Math.hypot(jx, jz);
-    if (r < FOREST_R + Math.random() * 1.5 || r > FOREST_OUT) continue; pts.push([jx, jz]);
+    if (r < FOREST_R + Math.random() * 1.5 || r > FOREST_OUT - Math.random() * 4) continue; if (r > 88 && TSITES.some(s => Math.hypot(jx - s.x, jz - s.z) < s.rad * 0.8)) continue; if (r > 89 && Math.random() < 0.6) continue; /* mata funda mais rala (árvores maiores lá): menos triângulos */ pts.push([jx, jz]); // v231: mata mais funda (até 108), sem invadir vilarejos
   }
   const tcol = new THREE.Color();
   // desempenho (v70): a mata é dividida em 8 fatias (pedaços de pizza); a fatia que está fora da tela não é desenhada
@@ -5039,12 +5088,13 @@ function buildForest() {
   const d = new THREE.Object3D();
   pts.forEach(([x, z], pi) => {
     const [trunks, c1, c2, c3] = SEC[secOf[pi]], i = slot[pi];
-    const r = Math.hypot(x, z); const s = 0.85 + Math.random() * 0.7 + Math.min(0.6, (r - FOREST_R) / 60);
+    const r = Math.hypot(x, z); const s = (0.85 + Math.random() * 0.7 + Math.min(0.6, (r - FOREST_R) / 60)) * (r > 89 ? 1.3 : 1);
     d.rotation.set(0, Math.random() * 6.28, 0);
-    d.position.set(x, 0.7 * s, z); d.scale.setScalar(s); d.updateMatrix(); trunks.setMatrixAt(i, d.matrix);
-    d.position.set(x, 2.8 * s, z); d.updateMatrix(); c1.setMatrixAt(i, d.matrix);
-    d.position.set(x, 4.0 * s, z); d.scale.setScalar(s * 0.75); d.updateMatrix(); c2.setMatrixAt(i, d.matrix);
-    d.position.set(x, 5.0 * s, z); d.scale.setScalar(s * 0.5); d.updateMatrix(); c3.setMatrixAt(i, d.matrix);
+    const b = r > 90 ? terrY(x, z) - 0.2 : 0; // no morro a árvore pisa no chão de verdade
+    d.position.set(x, b + 0.7 * s, z); d.scale.setScalar(s); d.updateMatrix(); trunks.setMatrixAt(i, d.matrix);
+    d.position.set(x, b + 2.8 * s, z); d.updateMatrix(); c1.setMatrixAt(i, d.matrix);
+    d.position.set(x, b + 4.0 * s, z); d.scale.setScalar(s * 0.75); d.updateMatrix(); c2.setMatrixAt(i, d.matrix);
+    d.position.set(x, b + 5.0 * s, z); d.scale.setScalar(s * 0.5); d.updateMatrix(); c3.setMatrixAt(i, d.matrix);
     const k = 0.84 + Math.random() * 0.3, t = (Math.random() - 0.5) * 0.24; tcol.setRGB(k * (1 + t), k, k * (1 - t)); // cada árvore com seu tom
     c1.setColorAt(i, tcol); c2.setColorAt(i, tcol); c3.setColorAt(i, tcol); tcol.multiplyScalar(0.95 + Math.random() * 0.1); trunks.setColorAt(i, tcol);
   });
@@ -5054,33 +5104,43 @@ function buildForest() {
     let R = 0; pts.forEach(([x, z], i) => { if (secOf[i] === si) R = Math.max(R, Math.hypot(x - c.x, z - c.z)); }); const sph = new THREE.Sphere(c, Math.hypot(R + 4, 8));
     for (const m of list) {
       m.instanceColor.needsUpdate = true; m.instanceMatrix.needsUpdate = true; m.geometry.boundingSphere = sph.clone(); outline(m);
-      m.children.forEach(h => { h.frustumCulled = true; h.geometry.boundingSphere = sph.clone(); if (m.material !== trunkM) h.material = outlineTreeMat(); }); scene.add(m);
+      m.children.forEach(h => { FOREST_OUTL.push(h); h.frustumCulled = true; h.geometry.boundingSphere = sph.clone(); if (m.material !== trunkM) h.material = outlineTreeMat(); }); scene.add(m);
     }
   });
   // chão escuro sob a mata e clareira de terra até a muralha
-  const under = new THREE.Mesh(new THREE.RingGeometry(FOREST_R - 1, FOREST_OUT + 4, 64), grassMat('#18281f', (FOREST_OUT + 4) * 2)); under.rotation.x = -Math.PI / 2; under.position.y = 0.05; layerFix(under.material, 1); scene.add(under);
+  const under = new THREE.Mesh(new THREE.RingGeometry(FOREST_R - 1, 91, 64), grassMat('#18281f', 182)); under.rotation.x = -Math.PI / 2; under.position.y = 0.05; layerFix(under.material, 1); scene.add(under);
   const clear = new THREE.Mesh(new THREE.RingGeometry(SR + 0.3, FOREST_R - 1, 64), grassMat('#2b3a2c', (FOREST_R - 1) * 2)); clear.rotation.x = -Math.PI / 2; clear.position.y = 0.09; layerFix(clear.material, 2); clear.receiveShadow = true; scene.add(clear);
 }
 /* ---------- Mapa aberto (v62): reinos, castelos e vilas além da floresta, fechados por uma barreira de nuvens ---------- */
 // tudo que é sólido vira UMA peça com cor por vértice (1 desenho + contorno); chão de campos/estradas/lago é outra peça sem contorno
 const WORLD_R = 420, BARRIER_R = 262;
 const landH = r => r < 92 ? 0 : Math.min(42, Math.pow(r - 92, 1.15) * 0.17); // o vale: fora da floresta o terreno sobe em planaltos, onde ficam os reinos
+// v231 (pedido do Vander: nada flutuando ou enterrado no fundo): lugares onde o morro é aplainado (castelos, vilarejos, lago) e a altura real do chão em (x, z)
+const VILLAGE_A = [1.6, 3.75, 4.9], LAKE = { a: 3.2, r: 150 };
+const TSITES = [[0.7, 165, 40], [2.55, 190, 50], [4.15, 178, 44], [5.45, 200, 46], ...VILLAGE_A.map(a => [a, 128, 34]), [LAKE.a, LAKE.r, 44], [3.2, 184, 18]].map(([a, r, rad]) => ({ x: Math.sin(a) * r, z: Math.cos(a) * r, rad, h: landH(r) }));
+function terrY(x, z) {
+  const r = Math.hypot(x, z); let y = landH(r) + (r > 100 ? Math.sin(x * 0.05) * Math.cos(z * 0.045) * 3 : 0);
+  for (const s of TSITES) { const d = Math.hypot(x - s.x, z - s.z); if (d < s.rad) { const k = Math.min(1, (s.rad - d) / (s.rad * 0.4)); y += (s.h - y) * k * k * (3 - 2 * k); } }
+  return y;
+}
 function buildKingdoms() {
   const solid = [], flat = []; const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _p = new THREE.Vector3(), _s = new THREE.Vector3();
   let K = { x: 0, z: 0, a: 0 }; // reino atual (posição e giro)
   const put = (list, geo, col, x, y, z, ry = 0, sx = 1, sy = 1, sz = 1, rx = 0) => {
     const ca = Math.cos(K.a), sa = Math.sin(K.a);
     _p.set(K.x + x * ca + z * sa, y, K.z - x * sa + z * ca); _q.setFromEuler(_e.set(rx, ry + K.a, 0)); _s.set(sx, sy, sz);
-    _p.y += landH(Math.hypot(_p.x, _p.z)); const g = (geo.index ? geo.toNonIndexed() : geo.clone()); g.applyMatrix4(_m.compose(_p, _q, _s)); list.push([g, new THREE.Color(col)]);
+    const y0 = y; _p.y += (K.y || 0) + terrY(_p.x, _p.z); const g = (geo.index ? geo.toNonIndexed() : geo.clone()); g.applyMatrix4(_m.compose(_p, _q, _s));
+    if (list === flat) { const P = g.attributes.position; for (let i = 0; i < P.count; i++) P.setY(i, terrY(P.getX(i), P.getZ(i)) + y0 + 0.85); } // v231: estradas, campos e lago seguem o chão
+    list.push([g, new THREE.Color(col)]);
   };
   const S_ = (...a) => put(solid, ...a), F_ = (...a) => put(flat, ...a);
   // v192: ponto de luz de janela (aceso à noite), puxado para o lado da torre para não ficar dentro da parede
-  const wpt = (x, y, z) => { const ca = Math.cos(K.a), sa = Math.sin(K.a), wx = K.x + x * ca + z * sa, wz = K.z - x * sa + z * ca; return [wx, y + landH(Math.hypot(wx, wz)), wz]; }; // v201
-  const lit = (x, y, z, off) => { const ca = Math.cos(K.a), sa = Math.sin(K.a); let wx = K.x + x * ca + z * sa, wz = K.z - x * sa + z * ca; const r = Math.hypot(wx, wz); wx -= wx / r * off; wz -= wz / r * off; WL.lit.push(wx, y + landH(r), wz); };
-  const box = new THREE.BoxGeometry(1, 1, 1), cyl = new THREE.CylinderGeometry(1, 1, 1, 10), cone = new THREE.ConeGeometry(1, 1, 10), cone4 = new THREE.ConeGeometry(1, 1, 4), ico = new THREE.IcosahedronGeometry(1, 1), plane = new THREE.PlaneGeometry(1, 1), disc = new THREE.CircleGeometry(1, 20), pine = new THREE.ConeGeometry(1, 1, 6);
+  const wpt = (x, y, z) => { const ca = Math.cos(K.a), sa = Math.sin(K.a), wx = K.x + x * ca + z * sa, wz = K.z - x * sa + z * ca; return [wx, y + (K.y || 0) + terrY(wx, wz), wz]; }; // v201
+  const lit = (x, y, z, off) => { const ca = Math.cos(K.a), sa = Math.sin(K.a); let wx = K.x + x * ca + z * sa, wz = K.z - x * sa + z * ca; const r = Math.hypot(wx, wz); wx -= wx / r * off; wz -= wz / r * off; WL.lit.push(wx, y + (K.y || 0) + terrY(wx, wz), wz); };
+  const plat = new THREE.CylinderGeometry(1, 1.8, 1, 26), box = new THREE.BoxGeometry(1, 1, 1), cyl = new THREE.CylinderGeometry(1, 1, 1, 10), cone = new THREE.ConeGeometry(1, 1, 10), cone4 = new THREE.ConeGeometry(1, 1, 4), ico = new THREE.IcosahedronGeometry(1, 1), plane = new THREE.PlaneGeometry(1, 1, 4, 24), disc = new THREE.CircleGeometry(1, 20), pine = new THREE.ConeGeometry(1, 1, 6);
   const tower = (x, z, r, h, wall, roof, flag) => { S_(cyl, wall, x, h / 2, z, 0, r, h, r); lit(x, h * 0.72, z, r * 1.08); if (h > 20) lit(x, h * 0.42, z, r * 1.08); S_(cyl, wall, x, h + 0.6, z, 0, r * 1.15, 1.2, r * 1.15); S_(cone, roof, x, h + 1.2 + r * 1.4, z, 0, r * 1.3, r * 2.8, r * 1.3); if (flag) { S_(box, '#3a2a22', x, h + r * 3 + 2.4, z, 0, 0.15, 3, 0.15); WL.flags.push([...wpt(x, h + r * 3 + 3.2, z), K.a, flag]); } };
   const wallRing = (w, h, stone, cren) => { for (const [x, z, sx, sz] of [[0, -w / 2, w, 1.6], [0, w / 2, w, 1.6], [-w / 2, 0, 1.6, w], [w / 2, 0, 1.6, w]]) { S_(box, stone, x, h / 2, z, 0, sx, h, sz); const n = Math.round(Math.max(sx, sz) / 2.2); for (let i = 0; i < n; i++) { const t = (i + 0.5) / n - 0.5; S_(box, cren, x + (sx > sz ? t * sx : 0), h + 0.5, z + (sz > sx ? t * sz : 0), 0, 1, 1, 1); } } };
-  const village = (cx, cz, n, wall, roofs) => { for (let i = 0; i < n; i++) { const a = i / n * 6.28 + Math.random() * 0.5, r = 8 + Math.random() * 10, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, w = 2.4 + Math.random() * 1.6, h = 2 + Math.random() * 1.5, ry = Math.random() * 3; S_(box, wall, x, h / 2, z, ry, w, h, w * 0.8); if (i % 3 !== 2) lit(x, h * 0.5, z, w * 0.62); if (i % 2 === 0) WL.smk.push(wpt(x, h + 2.3, z)); S_(cone4, roofs[i % roofs.length], x, h + 1.1, z, ry + 0.785, w * 0.85, 2.2, w * 0.7); } };
+  const village = (cx, cz, n, wall, roofs, fz) => { for (let i = 0; i < n; i++) { const a = i / n * 6.28 + Math.random() * 0.5, r = 8 + Math.random() * 10, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, w = 2.4 + Math.random() * 1.6, h = 2 + Math.random() * 1.5, ry = Math.random() * 3; if (Math.hypot(x + 22, z + 6) < 8 || (fz != null && z > fz - 12 && Math.abs(x) < 16)) continue; S_(box, wall, x, h / 2 - 0.6, z, ry, w, h + 1.2, w * 0.8); if (i % 3 !== 2) lit(x, h * 0.5, z, w * 0.62); if (i % 2 === 0) WL.smk.push(wpt(x, h + 2.3, z)); S_(cone4, roofs[i % roofs.length], x, h + 1.1, z, ry + 0.785, w * 0.85, 2.2, w * 0.7); } };
   const field = (cx, cz, n, cols) => { for (let i = 0; i < n; i++) F_(plane, cols[i % cols.length], cx + (i - n / 2) * 6.2, 0.18, cz, 0, 6, 18, 1, -Math.PI / 2); };
   // 1) Reino Rubro: castelo de pedra com telhados vermelhos
   K = { x: Math.sin(0.7) * 165, z: Math.cos(0.7) * 165, a: 0.7 };
@@ -5089,8 +5149,10 @@ function buildKingdoms() {
   K = { x: Math.sin(0.7) * 165, z: Math.cos(0.7) * 165, a: 0.7 }; village(-34, -30, 9, '#efe2c4', ['#c4384a', '#a8592f']); field(-22, -58, 6, ['#d8c25a', '#9cc05a']);
   // 2) Reino Azul: castelo grande em cima de um morro
   K = { x: Math.sin(2.55) * 190, z: Math.cos(2.55) * 190, a: 2.55 };
-  S_(ico, '#3f6a3e', 0, -4, 0, 0, 34, 14, 30); wallRing(40, 9, '#b8bccb', '#cfd2de'); S_(box, '#b0b5c6', 0, 11, 0, 0, 14, 22, 14);
+  S_(plat, '#3f6a3e', 0, -1.2, 0, 0, 31, 22, 31); // v231: morro em forma de platô (topo plano a 9,8) com encosta larga que entra no chão
+  K.y = 9.8; wallRing(40, 9, '#b8bccb', '#cfd2de'); S_(box, '#b0b5c6', 0, 11, 0, 0, 14, 22, 14);
   for (const [x, z] of [[-20, -20], [20, -20], [-20, 20], [20, 20], [0, -20]]) tower(x, z, 3.4, 16, '#c3c7d6', '#3a6fd1', '#4a90ff'); tower(-5, 4, 4.5, 34, '#cfd2de', '#3a6fd1', '#f2f2f2'); tower(6, -3, 3.2, 26, '#cfd2de', '#2d58ad');
+  K.y = 0;
   village(36, 26, 10, '#f3ead3', ['#3a6fd1', '#6a7da8']); field(30, 60, 7, ['#9cc05a', '#d8c25a', '#7fae4a']);
   // 3) Cidade Élfica: torres finas e brancas com cúpulas douradas
   K = { x: Math.sin(4.15) * 178, z: Math.cos(4.15) * 178, a: 4.15 };
@@ -5099,16 +5161,18 @@ function buildKingdoms() {
   for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, r = 20 + Math.random() * 14, s = 2.4 + Math.random() * 2; S_(cyl, '#5a3f2e', Math.cos(a) * r, s, Math.sin(a) * r, 0, 0.5, s * 2, 0.5); S_(ico, i % 2 ? '#e3a6d8' : '#8fd07a', Math.cos(a) * r, s * 2.4, Math.sin(a) * r, 0, s * 1.4, s * 1.2, s * 1.4); } // árvores floridas
   // 4) Fortaleza Sombria: de onde vem a névoa (torres pontudas e roxas)
   K = { x: Math.sin(5.45) * 200, z: Math.cos(5.45) * 200, a: 5.45 };
-  S_(ico, '#3a3446', 0, -6, 0, 0, 36, 16, 32);
+  S_(plat, '#3a3446', 0, -1.2, 0, 0, 22, 22, 22); // v231: morro de pedra com topo plano sob as torres
+  K.y = 9.8;
   for (const [x, z, h, r] of [[0, 0, 40, 4], [-12, 6, 28, 3], [11, 7, 30, 3], [-8, -11, 22, 2.6], [10, -10, 25, 2.8]]) { S_(cyl, '#2e2838', x, h / 2, z, 0, r, h, r * 0.9); S_(cone, '#5b2f7a', x, h + r * 2.2, z, 0, r * 1.2, r * 4.4, r * 1.2); S_(box, '#c98aff', x, h * 0.8, z + r * 0.95, 0, r * 0.5, r * 0.8, 0.3); }
+  K.y = 0;
   for (let i = 0; i < 12; i++) { const a = Math.random() * 6.28, r = 22 + Math.random() * 10; S_(cone, '#2a2432', Math.cos(a) * r, 4, Math.sin(a) * r, 0, 2, 9 + Math.random() * 6, 2, (Math.random() - 0.5) * 0.4); } // espinhos de pedra
   // 5) morros, vilarejos soltos, lago, estradas e bosques espalhados
   K = { x: 0, z: 0, a: 0 };
-  const occupied = [[0.7, 165], [2.55, 190], [4.15, 178], [5.45, 200], [3.2, 174]].map(([a, r]) => [Math.sin(a) * r, Math.cos(a) * r]); // v197: [3.2, 174] = cachoeira e rio (sem morros por cima)
+  const occupied = [[0.7, 165], [2.55, 190], [4.15, 178], [5.45, 200], [3.2, 174], ...VILLAGE_A.map(a => [a, 128]), [LAKE.a, LAKE.r]].map(([a, r]) => [Math.sin(a) * r, Math.cos(a) * r]); // v197: [3.2, 174] = cachoeira e rio (sem morros por cima)
   const free = (x, z, d) => occupied.every(([ox, oz]) => Math.hypot(x - ox, z - oz) > d);
-  for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, r = 110 + Math.random() * 135, x = Math.sin(a) * r, z = Math.cos(a) * r; if (!free(x, z, 45)) continue; const s = 14 + Math.random() * 18; S_(ico, ['#3f6a3e', '#4b7a44', '#36603a'][i % 3], x, -s * 0.35, z, Math.random() * 3, s, s * (0.45 + Math.random() * 0.3), s * 0.9); }
-  for (const a of [1.6, 3.4, 4.9]) { const r = 128, x = Math.sin(a) * r, z = Math.cos(a) * r; K = { x, z, a }; village(0, 0, 6, '#efe2c4', ['#a8592f', '#7a5a8a', '#c4384a']); field(0, 18, 4, ['#d8c25a', '#9cc05a']); K = { x: 0, z: 0, a: 0 }; }
-  F_(disc, '#4a8fc4', Math.sin(3.2) * 150, 0.2, Math.cos(3.2) * 150, 0, 26, 16, 1, -Math.PI / 2); F_(disc, '#7fb8e0', Math.sin(3.2) * 150, 0.24, Math.cos(3.2) * 150, 0, 18, 10, 1, -Math.PI / 2);
+  for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, r = 110 + Math.random() * 135, x = Math.sin(a) * r, z = Math.cos(a) * r; if (!free(x, z, 45)) continue; const s = 14 + Math.random() * 18; if (i >= 0) continue; /* v231: morros soltos tirados (viravam manchas cortadas no chão novo, que já tem relevo) */ S_(ico, ['#3f6a3e', '#4b7a44', '#36603a'][i % 3], x, -s * 0.35, z, Math.random() * 3, s, s * (0.45 + Math.random() * 0.3), s * 0.9); }
+  for (const a of VILLAGE_A) { const r = 128, x = Math.sin(a) * r, z = Math.cos(a) * r; K = { x, z, a }; village(0, 0, 7, '#efe2c4', ['#a8592f', '#7a5a8a', '#c4384a'], 14); field(0, 14, 4, ['#d8c25a', '#9cc05a']); K = { x: 0, z: 0, a: 0 }; }
+  { const lx = Math.sin(LAKE.a) * LAKE.r, lz = Math.cos(LAKE.a) * LAKE.r; F_(disc, '#4a8fc4', lx, 0.3, lz, LAKE.a, 17, 15, 1, -Math.PI / 2); F_(disc, '#7fb8e0', lx, 0.4, lz, LAKE.a, 11, 9.5, 1, -Math.PI / 2); } // v231: lago no fim do rio, em chão plano
   for (const [a, r] of [[0.7, 165], [2.55, 190], [4.15, 178], [5.45, 200]]) { const L = r - 90; K = { x: Math.sin(a) * (90 + L / 2), z: Math.cos(a) * (90 + L / 2), a }; F_(plane, '#8a7456', 0, 0.16, 0, 0, 3.2, L, 1, -Math.PI / 2); }
   K = { x: 0, z: 0, a: 0 };
   for (let i = 0; i < 520; i++) { // bosques: pinheiros em grupos
@@ -5122,15 +5186,17 @@ function buildKingdoms() {
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); geo.setAttribute('color', new THREE.BufferAttribute(Cc, 3)); return geo;
   };
   { // encosta do vale: anel que sobe da borda da floresta até a barreira de nuvens
-    const rg = new THREE.RingGeometry(86, WORLD_R, 96, 14); rg.rotateX(-Math.PI / 2); const P = rg.attributes.position, Cc = new Float32Array(P.count * 3), c = new THREE.Color();
-    for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), r = Math.hypot(x, z), w = Math.sin(x * 0.05) * Math.cos(z * 0.045); P.setY(i, landH(r) + (r > 100 ? w * 3 : 0) - 0.05); c.set(w > 0.3 ? '#3f6e40' : w < -0.3 ? '#2f5636' : '#376239'); Cc[i * 3] = c.r; Cc[i * 3 + 1] = c.g; Cc[i * 3 + 2] = c.b; }
-    rg.setAttribute('color', new THREE.BufferAttribute(Cc, 3)); rg.computeVertexNormals();
+    const GC2 = new THREE.Color(), rg = new THREE.RingGeometry(86, WORLD_R, 300, 72); rg.rotateX(-Math.PI / 2); const P = rg.attributes.position;
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), r = Math.hypot(x, z), r2 = 86 + (WORLD_R - 86) * Math.pow((r - 86) / (WORLD_R - 86), 1.6); P.setX(i, x * r2 / r); P.setZ(i, z * r2 / r); } /* malha mais fina perto dos reinos, para o chão bater com estradas e campos */
+    const Cc = new Float32Array(P.count * 3), c = new THREE.Color();
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), r = Math.hypot(x, z), w = Math.sin(x * 0.05) * Math.cos(z * 0.045); P.setY(i, terrY(x, z) - 0.05); if (r < FOREST_OUT + 3) c.set('#1d3024'); else { c.set('#376239'); c.lerp(GC2.set(w > 0 ? '#3f6e40' : '#2f5636'), Math.min(1, Math.abs(w) * 1.6)); } /* chão escuro sob a mata funda */ Cc[i * 3] = c.r; Cc[i * 3 + 1] = c.g; Cc[i * 3 + 2] = c.b; }
+    rg.setAttribute('color', new THREE.BufferAttribute(Cc, 3)); rg.computeVertexNormals(); { const Nn = rg.attributes.normal; for (let i = 0; i < Nn.count; i++) { const nx = Nn.getX(i) * 0.3, ny = Nn.getY(i) * 0.3 + 1, nz = Nn.getZ(i) * 0.3, l = Math.hypot(nx, ny, nz); Nn.setXYZ(i, nx / l, ny / l, nz / l); } } /* luz suave no chão: sem faixas escuras recortadas do desenho animado */
     const sm = toonMat({ color: '#ffffff', vertexColors: true }); scene.add(new THREE.Mesh(rg, sm));
   }
   const km = toonMat({ color: '#ffffff', vertexColors: true }); km.userData.keep = true;
   const solidM = new THREE.Mesh(mergeCol(solid), km); outline(solidM); scene.add(solidM);
   const fm = toonMat({ color: '#ffffff', vertexColors: true }); layerFix(fm, 2); const flatM = new THREE.Mesh(mergeCol(flat), fm); scene.add(flatM);
-  [box, cyl, cone, cone4, ico, plane, disc, pine].forEach(g => g.dispose());
+  [plat, box, cyl, cone, cone4, ico, plane, disc, pine].forEach(g => g.dispose());
   // barreira de nuvens: um anel de bolas fofas (uma InstancedMesh só) que esconde o fim do mapa
   const NB = 150, bar = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), std('#ffffff', { emissive: '#8890b0', emissiveIntensity: 0.35 }), NB), d = new THREE.Object3D(), bc = new THREE.Color();
   for (let i = 0; i < NB; i++) {
@@ -5146,7 +5212,7 @@ let MT_MAT = null; const DUSKV = { k: -1 }; // v199: entardecer dourado
 const FALL = { g: null, u: { t: { value: 0 }, n: { value: 0 } }, foam: null, fd: [] };
 function buildWaterfall() {
   const a = 3.2, R = 186, cx = Math.sin(a) * R, cz = Math.cos(a) * R, gy = r => landH(r) + (r > 100 ? 0 : 0);
-  const terr = (x, z) => { const r = Math.hypot(x, z); return landH(r) + (r > 100 ? Math.sin(x * 0.05) * Math.cos(z * 0.045) * 3 : 0); };
+  const terr = terrY;
   const g = new THREE.Group(); const base = terr(cx, cz), face = Math.atan2(-cx, -cz); // a frente do penhasco olha para a torre
   const fwd = new THREE.Vector3(Math.sin(face), 0, Math.cos(face)), side = new THREE.Vector3(fwd.z, 0, -fwd.x);
   // penhasco: pedras empilhadas (uma malha com cor por vértice + contorno)
@@ -5175,10 +5241,10 @@ function buildWaterfall() {
         c *= mix(1.0, 0.45, uN); gl_FragColor = vec4(c, (0.82+0.18*st)*edge); }` });
   const water = new THREE.Mesh(wg, wm); water.position.set(cx + fwd.x * 1.2, (top + bot) / 2, cz + fwd.z * 1.2); water.rotation.y = face; water.renderOrder = 2; g.add(water);
   // rio: fita no chão da base da cachoeira até o lago (r 150)
-  const pts = []; for (let i = 0; i <= 14; i++) { const r = R - 2 - i * (R - 2 - 158) / 14, aa = a + Math.sin(i * 0.7) * 0.025; const x = Math.sin(aa) * r, z = Math.cos(aa) * r; pts.push(new THREE.Vector3(x, terr(x, z) + 0.7, z)); }
+  const pts = []; for (let i = 0; i <= 42; i++) { const r = R - 2 - i * (R - 2 - 150) / 42, aa = a + Math.sin(i * 0.7 / 3) * 0.025; const x = Math.sin(aa) * r, z = Math.cos(aa) * r; pts.push(new THREE.Vector3(x, terr(x, z) + 0.7, z)); }
   const rgeo = new THREE.BufferGeometry(), rp = [], ru = []; const sv = new THREE.Vector3();
-  pts.forEach((p, i) => { const nx = pts[Math.min(i + 1, pts.length - 1)], pv = pts[Math.max(i - 1, 0)]; sv.subVectors(nx, pv).setY(0).normalize(); const w = 2.4 + i * 0.12; rp.push(p.x - sv.z * w, p.y, p.z + sv.x * w, p.x + sv.z * w, p.y, p.z - sv.x * w); ru.push(0, i / 14, 1, i / 14); });
-  const idx = []; for (let i = 0; i < 14; i++) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+  pts.forEach((p, i) => { const nx = pts[Math.min(i + 1, pts.length - 1)], pv = pts[Math.max(i - 1, 0)]; sv.subVectors(nx, pv).setY(0).normalize(); const w = 2.4 + i * 0.04; rp.push(p.x - sv.z * w, p.y, p.z + sv.x * w, p.x + sv.z * w, p.y, p.z - sv.x * w); ru.push(0, i / 42, 1, i / 42); });
+  const idx = []; for (let i = 0; i < 42; i++) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
   rgeo.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3)); rgeo.setAttribute('uv', new THREE.Float32BufferAttribute(ru, 2)); rgeo.setIndex(idx);
   const rm = new THREE.ShaderMaterial({ uniforms: { uT: FALL.u.t, uN: FALL.u.n }, side: THREE.DoubleSide, fog: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -12,
     vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
@@ -5230,8 +5296,8 @@ function buildWorldLife() {
     for (const m of bl) { const q = (m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()); q.applyMatrix4(m.matrixWorld); Pp.set(q.attributes.position.array, o * 3); Nn.set(q.attributes.normal.array, o * 3); o += q.attributes.position.count; q.dispose(); m.geometry.dispose(); }
     const bgeo = new THREE.BufferGeometry(); bgeo.setAttribute('position', new THREE.BufferAttribute(Pp, 3)); bgeo.setAttribute('normal', new THREE.BufferAttribute(Nn, 3));
     const blades = new THREE.InstancedMesh(bgeo, bw, 3);
-    [1.6, 3.4, 4.9].forEach((a, i) => {
-      const lx = -17, lz = 12, ca = Math.cos(a), sa = Math.sin(a), cx = Math.sin(a) * 128, cz = Math.cos(a) * 128, x = cx + lx * ca + lz * sa, z = cz - lx * sa + lz * ca, y = landH(Math.hypot(x, z));
+    VILLAGE_A.forEach((a, i) => {
+      const lx = -22, lz = -6, ca = Math.cos(a), sa = Math.sin(a), cx = Math.sin(a) * 128, cz = Math.cos(a) * 128, x = cx + lx * ca + lz * sa, z = cz - lx * sa + lz * ca, y = terrY(x, z);
       const face = Math.atan2(-x, -z); // pás viradas para a torre
       body.add(mesh(new THREE.CylinderGeometry(1.5, 2.3, 7, 8), wall, x, y + 3.5, z)); const rf = mesh(new THREE.ConeGeometry(2, 2.6, 8), roof, x, y + 8.3, z); body.add(rf);
       const door = mesh(new THREE.BoxGeometry(1, 1.6, 0.3), roof, x + Math.sin(face) * 2.05, y + 0.8, z + Math.cos(face) * 2.05); door.rotation.y = face; body.add(door);
@@ -5694,7 +5760,7 @@ MODELS.dragao = function (fancy) {
   g.scale.setScalar(1.25);
   return g;
 };
-const SHOW_MAX = 3; // v98: no máximo 3 por local (pedido do Vander)
+const SHOW_MAX = 2; // v231: no máximo 2 por local (pedido do Vander; antes 3)
 function layoutFamiliars() {
   if (!THREEOK) return;
   layoutHouses(window.__booted);
@@ -6170,7 +6236,7 @@ function updateWorld(dt, t) {
   crystal.userData.core.rotation.y = t * 0.6; crystal.userData.core.scale.set(1 + pulse * 0.25, 1.7 + pulse * 0.4, 1 + pulse * 0.25);
   crystalLight.intensity = 1.6 + n * 1.6 + pulse * 3; halo.scale.setScalar(6 + pulse * 3 + Math.sin(t * 2) * 0.4);
   crystalLight.color.set(war ? '#ff9fb8' : '#7fe3d4');
-  updateAwaken(dt); updateSkyFx(dt, t, n, war); worldLifeTick(dt, t, n, war); waterfallTick(dt, t, n, war); weatherTick(dt, t, n, war); skyDome(n, dusk, war);
+  updateAwaken(dt); updateSkyFx(dt, t, n, war); worldLifeTick(dt, t, n, war || GFX.q !== 'alta'); waterfallTick(dt, t, n, war || GFX.q === 'leve'); weatherTick(dt, t, n, war); skyDome(n, dusk, war);
   SWAY.t.value = t; SWAY.p.value = Math.min(1.5, pulse); updateGust(dt, t, n, war);
   crystal.userData.core.material.emissiveIntensity = 0.95 + Math.sin(t * 2.3) * 0.25 + pulse * 0.35; // o cristal respira luz
   for (const sp of crystal.userData.stars) { sp.userData.t += dt; const k = sp.userData.t % 1.65; if (k < dt) { const a = Math.random() * 6.28, r = 0.9 + Math.random() * 0.7; sp.position.set(Math.cos(a) * r, (Math.random() - 0.5) * 3, Math.sin(a) * r); } const v = k < 0.6 ? Math.sin(k / 0.6 * Math.PI) : 0; sp.scale.setScalar(0.01 + v * (1.3 + pulse)); sp.material.rotation = sp.userData.t * 1.5; }
@@ -7018,6 +7084,8 @@ const SND = (() => {
   [['sndVol', 'vol'], ['sndMus', 'music'], ['sndSfx', 'sfx']].forEach(([id, k]) => $(id).addEventListener('input', e => { cfg[k] = +e.target.value; apply(); store(); }));
   $('sndSfx').addEventListener('change', () => play('toque')); // amostra ao soltar o controle
   $('cfgClose').addEventListener('click', () => { open(false); btn.focus(); });
+  document.querySelectorAll('[data-gq]').forEach(b => b.addEventListener('click', () => { GFX.q = b.dataset.gq; gfxApply(true); }));
+  $('cfgCalm').addEventListener('change', () => { GFX.calm = $('cfgCalm').checked; gfxApply(true); }); $('cfgFps').addEventListener('change', () => { GFX.fps30 = $('cfgFps').checked; gfxApply(true); });
   { let dbg = true; try { dbg = localStorage.getItem('torre-dbg') !== '0'; } catch (e) {} const d = document.querySelector('.debug'), cb = $('cfgDbg');
     const setDbg = v => { d.hidden = !v; cb.checked = v; try { localStorage.setItem('torre-dbg', v ? '1' : '0'); } catch (e) {} }; setDbg(dbg); cb.addEventListener('change', () => setDbg(cb.checked)); }
   window.addEventListener('keydown', e => { if ((e.key === 'm' || e.key === 'M') && !(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) setOn(!cfg.on); });
@@ -7028,7 +7096,7 @@ const SND = (() => {
 window.__som = SND; // para os testes
 
 /* ================= ABAS, DESPERTAR, TESTE ================= */
-let curTab = 'fam';
+let curTab = 'fam', cardAcc = 0;
 /* gaveta recolhível no celular: botão, arrastar para baixo/cima, tocar na aba aberta */
 const SHEET = (() => {
   const root = document.documentElement, grip = $('sheetGrip'), mob = () => window.innerWidth <= 860;
@@ -7061,6 +7129,7 @@ document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click
   if (curTab === 'lib') { RESV.sig = ''; $('libDot').hidden = true; renderLib(); }
   if (curTab === 'pet') { _petSig = ''; renderPet(); $('petNameIn').value = S.pet.name || ''; }
   if (curTab === 'rel') { unseenRelic = false; renderAtlas(); }
+  if (curTab in CV && !CV[curTab]) playCards(curTab);
   if (curTab === 'war') { playWarCards(); BESTV.dirty = true; renderBestiary(); }
 }));
 // sem mouse (celular), os ícones da batalha tocam a animação uma vez ao abrir a aba
@@ -7113,33 +7182,35 @@ document.querySelectorAll('[data-dbg]').forEach(b => b.addEventListener('click',
 }));
 
 /* ================= AJUDA ("?") ================= */
+// v231 (pedido do Vander): textos de ajuda mais simples, em tópicos curtos, mas explicando tudo
+const HL = (...l) => ({ html: '<ul class="hl">' + l.filter(Boolean).map(x => `<li>${x}</li>`).join('') + '</ul>' });
 const HELP = {
-  daily: () => 'Todo dia aparecem 3 tarefas novas. Cada tarefa cumprida rende 10 minutos da sua produção de mana (30 com o Diário do Arquimago) (e Fragmentos, se as hordas já começaram). Cumprir as 3 no mesmo dia conta para as melhorias Rotina do Arquimago e Disciplina Arcana.',
+  daily: () => HL('Todo dia aparecem <b>3 tarefas</b> novas.', `Cada tarefa cumprida dá <b>${dailyMins()} minutos da sua produção</b> de mana de uma vez${hordesOpen() ? ' e alguns Fragmentos' : ''}.`, 'Aperte <b>Receber</b> quando a barra encher.', 'Fazer as 3 no mesmo dia conta para algumas melhorias.'),
   war: () => hordesOpen()
-    ? `Toda noite as criaturas saem da floresta. Você, o arquimago, ataca sozinho pelo cristal; toque nos inimigos para golpes extras. Sem mana durante a horda. Se o escudo cair, levam 10% da sua mana. A horda fica mais forte a cada vitória e a cada Círculo.`
-    : `As hordas despertam no Círculo ${HORDE_FLOOR + 1}. Inimigos deixam Fragmentos e Relíquias.`,
-  spells: 'Aprenda com Fragmentos. Na horda, use os botões embaixo da tela ou as teclas 1 a 5. Cada nível deixa o feitiço mais forte e mais rápido.',
-  arsenal: 'Melhorias permanentes de defesa, compradas com Fragmentos. Ficam com você depois do Despertar.',
-  pacts: 'Deixam os inimigos mais fortes e as recompensas maiores. Só podem ser feitos ou desfeitos de dia. Desfazer não devolve os fragmentos.',
-  relics: 'Caem dos inimigos (chefes sempre deixam uma). Repetidas sobem de nível: comum +1, rara +2, épica +4, lendária +8. Ficam com você depois do Despertar.',
-  path: 'No Círculo 6 (ou depois do primeiro Despertar) você escolhe um caminho aqui nas Melhorias. A Aurora é a magia da luz: produção constante, dia mais forte, escudo que se cura e bênçãos maiores. O Eclipse é a magia sombria: toques fortes, noite mais forte, inimigos que rendem mana e combo dobrado. Cada caminho libera melhorias e um ramo da Árvore Rúnica só dele. O caminho continua depois do Despertar. Trocar custa runas; as melhorias do outro caminho ficam guardadas, mas sem efeito.',
-  bestiary: () => 'Cada criatura derrotada vai para o Bestiário. Ao derrotar muitas do mesmo tipo ela ganha estrelas (até 4), e cada estrela dá +1% de dano da torre e +1% de Fragmentos. Chefes precisam de bem menos abates. Criaturas que você ainda não enfrentou aparecem só como sombra.',
-  fus: () => `A cada ${FUS.every} toques no cristal cai uma Pedra Rúnica nível I na mesa (${FUS.slots} espaços). Toque numa pedra e depois noutra igual para fundir as duas numa pedra do nível seguinte (até o VIII). Cada pedra dá produção para sempre, e o valor cresce rápido: nível I = +0,5%, IV = +8%, VIII = +32%. O botão Fundir tudo junta todos os pares. As pedras continuam depois do Despertar.`,
-  cofre: () => 'Guarde metade da sua mana (no máximo 1 hora de produção) no Cofre Rúnico. Ela rende 1% por minuto, até +60% depois de 1 hora, e continua rendendo com o jogo fechado. Retire quando quiser: você recebe a mana guardada mais o rendimento. Retire antes de Despertar, porque o Despertar esvazia o cofre. As melhorias Juros Rúnicos e Tesouraria Arcana aumentam o rendimento, o teto e o limite.',
-  contr: () => 'De tempos em tempos o Conselho dos Magos propõe um contrato com prazo: tocar o cristal muitas vezes, pegar cometas, juntar mana, provocar Erupções, tocar no compasso da gema ou soltar Rajadas Rúnicas. Aceite e cumpra antes do tempo acabar para ganhar minutos de produção de uma vez. Se recusar ou falhar, outro contrato chega mais tarde.',
-  forja: () => 'Use mana para forjar o cajado do arquimago em materiais cada vez mais raros. Cada forja deixa cada toque e o dano dos toques na horda 30% mais fortes, e o cajado muda de cor. O cajado forjado é para sempre: continua igual depois do Despertar.',
-  alq: () => 'Prepare um elixir por vez no caldeirão: custa mana (10 min de produção) e leva 3 minutos, mesmo com o jogo fechado. Cada elixir pronto vai para a prateleira (até 3 de cada). Beba quando quiser: o efeito dura alguns minutos e, se beber de novo, o tempo soma. Os elixires ficam guardados até depois do Despertar.',
-  lib: () => 'Estude um tomo por vez: cada estudo custa mana e leva um tempo real para terminar, mesmo com o jogo fechado. Cada nível é para sempre, até depois do Despertar. O Tratado da Mana aumenta a produção, a Arte do Toque aumenta a mana por toque, a Economia Arcana barateia os familiares, a Cronomancia acelera os próximos estudos, as Táticas de Cerco aumentam o dano na horda e a Zoologia Mágica faz a raposa crescer mais rápido.',
-  garden: () => 'Plante sementes mágicas nos canteiros ao lado do lago. Cada semente custa um pouco da sua mana e cresce em tempo real, mesmo com o jogo fechado. Quando a planta brilhar, colha aqui ou tocando nela no jardim. Erva-luz é rápida; Cogumelo-runa traz Fragmentos; Flor-estrela dá ×1,5 na produção por 20 minutos; Lírio-lunar demora a noite toda, mas rende muito e alimenta a raposa. Novos canteiros e sementes abrem com os Círculos e o Despertar.',
-  fish: () => 'Os peixes do lago pulam de vez em quando. Toque no peixe enquanto ele estiver no ar para pescá-lo! Cada espécie dá uma recompensa diferente, e as mais raras aparecem pouco. Ao pescar 10 de uma espécie, ela dá +1% de produção para sempre. Com o lago congelado, os peixes ficam quietos.',
-  atlas: () => 'De tempos em tempos (fora das hordas) algumas estrelas aparecem no céu. Toque nelas na ordem, começando pela que pisca mais forte, para desenhar a constelação antes que ela suma. Cada desenho rende 1 minuto de produção (mais 10% por constelação descoberta) e cada constelação nova dá +2% de produção para sempre, mesmo depois do Despertar.',
-  exp: () => 'Mande a raposa explorar: ela some do terraço e volta depois do tempo marcado, mesmo com o jogo fechado, trazendo mana, experiência e, nos lugares mais longe, Fragmentos e Runas Ancestrais. Os bônus de nível continuam valendo enquanto ela está fora, mas ela não acha bolhas nem luta nas hordas. Lugares novos abrem nos níveis 10, 25 e 50.',
-  pet: () => 'Sua companheira, a Raposa Rúnica, mora no terraço com você. Ela ganha experiência com cada toque na torre, sozinha com o tempo, com carinho (toque nela) e comendo: cada refeição custa 90 segundos da sua produção e enche a barra mais rápido. Você tem até 5 refeições; volta 1 a cada 30 minutos. Cada nível dá +1% de produção e +2% de mana por toque, e cada evolução libera um poder novo. Ela continua com você depois do Despertar.',
-  ench: 'Gaste as Runas Ancestrais para aprender habilidades. Comece pelo Coração Rúnico no topo; cada ramo libera o próximo. O bônus de produção das runas continua contando todas as runas que você já ganhou, mesmo as gastas. As habilidades ficam com você para sempre.',
-  bless: () => `Hoje (${DIAS[blessDay]}): ${BLESS[blessDay].name}, ${BLESS[blessDay].txt}. Toda semana: ` + BLESS.map((b, i) => `${DIAS[i]}: ${b.txt}`).slice(1).concat(`Domingo: ${BLESS[0].txt}`).join('; ') + '.',
-  achs: 'Cada conquista dá +2% de produção para sempre. Elas ficam com você depois do Despertar.',
-  awake: 'Recomece a torre e ganhe Runas Ancestrais: cada uma dá +5% de produção para sempre (mais com Runas Vivas). Relíquias, Fragmentos, Arsenal e Feitiços ficam com você. O progresso fica salvo neste aparelho.',
-  locked: 'Melhorias se liberam com toques no cristal, quantidade de familiares e Círculos alcançados.',
+    ? HL('Toda <b>noite</b> vem uma horda de monstros da floresta.', 'O mago ataca sozinho pelo cristal. <b>Toque nos monstros</b> para dar golpes extras.', 'Durante a horda a mana para de entrar.', 'Se o <b>escudo</b> quebrar, eles levam 10% da sua mana e você volta uma horda.', 'Cada vitória dá <b>Fragmentos</b> e a próxima horda fica mais forte.', 'Com o jogo fechado, a torre continua lutando sozinha até a horda que ela consegue vencer.')
+    : HL(`As hordas começam no <b>Círculo ${HORDE_FLOOR + 1}</b>.`, 'Os monstros deixam Fragmentos e Relíquias.'),
+  spells: () => HL('Feitiços usados na horda, comprados com <b>Fragmentos</b>.', 'Use pelos botões embaixo da tela ou pelas teclas de número.', 'Cada nível deixa o feitiço mais forte e recarregando mais rápido.'),
+  arsenal: () => HL('Melhorias de defesa da torre, compradas com <b>Fragmentos</b>.', 'São para sempre: continuam depois do Despertar.'),
+  pacts: () => HL('Deixam os monstros <b>mais fortes</b>, mas dão <b>mais recompensas</b>.', 'Só dá para mudar de dia.', 'Desfazer não devolve os Fragmentos.'),
+  relics: () => HL('Caem dos monstros (chefes sempre deixam uma).', 'Cada relíquia dá um bônus para sempre.', 'Repetidas sobem de nível: comum +1, rara +2, épica +4, lendária +8.', 'Continuam depois do Despertar.'),
+  path: () => HL('Escolha um caminho no Círculo 6 (ou depois do 1º Despertar).', '<b>Aurora</b> (luz): produção constante, dia mais forte, escudo que se cura.', '<b>Eclipse</b> (sombra): toques fortes, noite mais forte, combo dobrado.', 'Cada caminho libera melhorias e um ramo da Árvore Rúnica só dele.', 'Trocar custa runas.'),
+  bestiary: () => HL('Cada monstro derrotado entra no Bestiário.', 'Derrotando muitos do mesmo tipo ele ganha <b>estrelas</b> (até 4).', 'Cada estrela dá +1% de dano da torre e +1% de Fragmentos.', 'Monstros que você ainda não enfrentou aparecem só como sombra.'),
+  fus: () => HL(`A cada <b>${FUS.every} toques</b> no cristal cai uma Pedra Rúnica na mesa.`, 'Toque numa pedra e depois em outra <b>igual</b> para juntar as duas numa pedra mais forte.', 'Cada pedra aumenta a produção para sempre: nível I = +0,5%, IV = +8%, VIII = +32%.', '<b>Fundir tudo</b> junta todos os pares de uma vez.', 'As pedras continuam depois do Despertar.'),
+  cofre: () => HL(`Guarda metade da sua mana (até ${COFRE.hrs || 1} hora${(COFRE.hrs || 1) > 1 ? 's' : ''} de produção).`, `Ela rende <b>${fmtPct(COFRE.rate)} por minuto</b>, até +${Math.round(COFRE.max * 100)}%, mesmo com o jogo fechado.`, 'Retire quando quiser: volta tudo mais o rendimento.', 'Retire antes de Despertar, porque o Despertar esvazia o cofre.'),
+  contr: () => HL('De tempos em tempos o Conselho dos Magos propõe um <b>desafio com prazo</b>.', 'Aceite e cumpra a tempo para ganhar <b>vários minutos de produção</b> de uma vez.', 'Se recusar ou não der tempo, outro chega mais tarde.'),
+  forja: () => HL('Gaste mana para forjar o cajado em materiais mais raros.', 'Cada forja deixa os <b>toques 30% mais fortes</b>, inclusive o dano na horda.', 'O cajado muda de cor e fica assim para sempre.'),
+  alq: () => HL('Prepare um elixir por vez: custa 10 minutos de produção e leva <b>3 minutos</b>.', 'Ele fica pronto mesmo com o jogo fechado e vai para a prateleira (até 3 de cada).', 'Beba quando quiser: o efeito dura alguns minutos e soma se beber de novo.'),
+  lib: () => HL('Estude um livro por vez: custa mana e leva um tempo real, mesmo com o jogo fechado.', 'Cada nível é <b>para sempre</b>.', 'Tratado da Mana: mais produção. Arte do Toque: mais mana por toque. Economia Arcana: familiares mais baratos.', 'Cronomancia: estudos mais rápidos. Táticas de Cerco: mais dano na horda. Zoologia Mágica: raposa cresce mais rápido.'),
+  garden: () => HL('Plante sementes nos canteiros perto do lago. Cada uma custa um pouco de mana.', 'Elas crescem em tempo real, mesmo com o jogo fechado.', 'Quando a planta brilhar, <b>colha</b> aqui ou tocando nela no jardim.', 'Erva-luz: rápida. Cogumelo-runa: dá Fragmentos. Flor-estrela: produção ×1,5 por 20 min. Lírio-lunar: demora, mas rende muito.'),
+  fish: () => HL('Os peixes do lago pulam de vez em quando.', '<b>Toque no peixe no ar</b> para pescar.', 'Cada espécie dá um prêmio diferente.', 'Pescando 10 de uma espécie você ganha <b>+1% de produção</b> para sempre.'),
+  atlas: () => HL('Às vezes aparecem estrelas no céu (fora da horda).', 'Toque nelas <b>na ordem</b>, começando pela que pisca mais forte.', 'Cada desenho completo dá produção, e cada constelação nova dá <b>+2% de produção</b> para sempre.'),
+  exp: () => HL('Mande a raposa explorar: ela volta depois do tempo marcado, mesmo com o jogo fechado.', 'Ela traz mana, experiência e, nos lugares longe, Fragmentos e Runas.', 'Os bônus dela continuam valendo enquanto está fora.', 'Lugares novos abrem nos níveis 10, 25 e 50.'),
+  pet: () => HL('A Raposa Rúnica ganha experiência com seus toques, com carinho e comendo.', 'Cada refeição custa 90 segundos de produção. Você tem até 5, e volta 1 a cada 30 minutos.', 'Cada nível dá <b>+1% de produção</b> e <b>+2% de mana por toque</b>.', 'Cada evolução libera um poder novo. Ela continua depois do Despertar.'),
+  ench: () => HL('Gaste <b>Runas Ancestrais</b> para aprender habilidades para sempre.', 'Comece pelo Coração Rúnico no topo; cada ramo libera o próximo.', 'O bônus das runas conta todas as que você já ganhou, mesmo as gastas.', 'No fim da árvore ficam as Vigílias, que deixam a torre lutar sozinha por mais tempo com o jogo fechado.'),
+  bless: () => ({ html: '<div class="blesswk">' + [1, 2, 3, 4, 5, 6, 0].map(i => `<div class="bw${i === blessDay ? ' today' : ''}"><b>${DIAS[i]}:</b> ${BLESS[i].txt}</div>`).join('') + '</div>' }), // v231: uma linha por dia, hoje em destaque
+  achs: () => HL('Cada conquista dá <b>+2% de produção</b> para sempre.', 'Continuam depois do Despertar.'),
+  awake: () => HL('Recomece a torre do zero e ganhe <b>Runas Ancestrais</b>.', 'Cada runa dá <b>+5% de produção</b> para sempre.', 'Relíquias, Fragmentos, feitiços e melhorias da torre continuam com você.'),
+  locked: () => HL('Melhorias novas aparecem com toques no cristal, mais familiares e Círculos novos.'),
 };
 let helpEl = null, helpBtn = null;
 function closeHelp() { if (helpEl) { helpEl.remove(); helpEl = null; } if (helpBtn) { helpBtn.setAttribute('aria-expanded', 'false'); helpBtn = null; } }
@@ -7148,7 +7219,7 @@ document.addEventListener('click', e => {
   if (!b) { if (helpEl && !helpEl.contains(e.target)) closeHelp(); return; }
   e.stopPropagation(); const same = helpBtn === b; closeHelp(); if (same) return;
   const t = HELP[b.dataset.help]; helpEl = document.createElement('div'); helpEl.className = 'helppop'; helpEl.setAttribute('role', 'tooltip');
-  helpEl.textContent = typeof t === 'function' ? t() : t; document.body.appendChild(helpEl); helpBtn = b; b.setAttribute('aria-expanded', 'true');
+  { const tv = typeof t === 'function' ? t() : t; if (tv && tv.html) helpEl.innerHTML = tv.html; else helpEl.textContent = tv; } document.body.appendChild(helpEl); helpBtn = b; b.setAttribute('aria-expanded', 'true');
   const r = b.getBoundingClientRect(), w = helpEl.offsetWidth, h = helpEl.offsetHeight;
   let x = Math.min(window.innerWidth - w - 12, Math.max(12, r.left + r.width / 2 - w / 2)); let y = r.bottom + 8; if (y + h > window.innerHeight - 12) y = Math.max(12, r.top - h - 8);
   helpEl.style.left = x + 'px'; helpEl.style.top = y + 'px';
@@ -7211,12 +7282,13 @@ function ensureDaily() {
 }
 function dailyAdd(id, n = 1) { const D = ensureDaily(); for (const t of D.list) if (t.id === id && !t.got) t.prog = Math.min(t.goal, t.prog + n); }
 function dailyReward() { return Math.max(200, mps() * 600) * (has('diario') ? 3 : 1) * (1 + 0.5 * enchLvl('diario2')); }
+const dailyMins = () => Math.round(10 * (has('diario') ? 3 : 1) * (1 + 0.5 * enchLvl('diario2'))); // v231: o prêmio da tarefa em minutos de produção, escrito no cartão
 function claimDaily(i) {
   const D = ensureDaily(), t = D.list[i]; if (!t || t.got || t.prog < t.goal) return;
   t.got = true; const m = dailyReward(); gain(m); { const row = document.querySelectorAll('#dailyList .daily button')[i] || $('dailyList'); flyFrom(row, 'mana', 8); } let sh = 0; if (hordesOpen()) { sh = 10 + S.bestWave * 2; S.shards += sh; }
   SND.play('melhoria');
   if (D.list.every(x => x.got)) { S.dailySets = (S.dailySets || 0) + 1; toast(`Todas as tarefas do dia cumpridas! (${S.dailySets} no total)`, 3500); }
-  else toast(`Tarefa cumprida: +${fmt(m)} de mana${sh ? ` e +${sh} Fragmentos` : ''}.`, 2500);
+  else toast(`Tarefa cumprida: +${fmt(m)} de mana (${dailyMins()} min de produção)${sh ? ` e +${sh} Fragmentos` : ''}.`, 2500);
   dailyKey = ''; renderShop(true);
 }
 let dailyKey = '';
@@ -7227,8 +7299,8 @@ function renderDaily() {
     dailyKey = key; el.innerHTML = '';
     D.list.forEach((t, i) => {
       const def = DAILY_POOL.find(d => d.id === t.id), row = document.createElement('div'); row.className = 'daily';
-      row.innerHTML = '<span class="dt"></span><button class="btn" type="button">Receber</button><span class="dp"><i></i></span><span class="dn"></span>';
-      row.querySelector('.dt').textContent = def ? def.txt(t.goal) : t.id; row.querySelector('button').addEventListener('click', () => claimDaily(i)); el.appendChild(row);
+      row.innerHTML = '<span class="dt"><span class="dtt"></span><small class="drw"></small></span><button class="btn" type="button">Receber</button><span class="dp"><i></i></span><span class="dn"></span>';
+      row.querySelector('.dtt').textContent = def ? def.txt(t.goal) : t.id; row.querySelector('button').addEventListener('click', () => claimDaily(i)); el.appendChild(row);
     });
   }
   let any = false;
@@ -7236,6 +7308,7 @@ function renderDaily() {
     const t = D.list[i]; if (!t) return; const ok = t.prog >= t.goal && !t.got; any = any || ok;
     row.querySelector('.dp i').style.width = (t.prog / t.goal * 100).toFixed(1) + '%';
     row.querySelector('.dn').textContent = t.got ? 'Recebida' : `${fmt(Math.floor(t.prog))} / ${fmt(t.goal)}`;
+    { const rw = row.querySelector('.drw'), tx = t.got ? '' : `Prêmio: ${dailyMins()} min de produção (+${fmt(dailyReward())} de mana)${hordesOpen() ? ` e +${fmt(10 + S.bestWave * 2)} Fragmentos` : ''}`; if (rw.textContent !== tx) rw.textContent = tx; }
     const b = row.querySelector('button'); b.disabled = !ok; b.hidden = t.got; row.classList.toggle('ok', ok); row.classList.toggle('got', t.got);
   });
   return any;
@@ -7385,11 +7458,103 @@ function flyGems(x, y, kind = 'mana', n = 8, rel = true) {
   }
 }
 function flyFrom(el, kind, n) { if (!el) return; const r = el.getBoundingClientRect(); flyGems(r.left + r.width / 2, r.top + r.height / 2, kind, n, false); }
+/* ================= CARTÕES DAS ABAS (v231, pedido do Vander): Melhorias, Relíquias, Mascote e Biblioteca divididas em cartões animados, como a Batalha ================= */
+const CV = { upg: null, rel: null, pet: null, lib: null };
+const PET_V = { pet: ['Raposa', 'pet'], exp: ['Expedições', 'exp'], gar: ['Jardim de Ervas Mágicas', 'garden'], wr: ['Guarda-roupa', ''] };
+function cardOpen(tab, v) {
+  const P = $('panel-' + tab); if (!P) return; CV[tab] = v || null;
+  const view = !v ? '' : tab === 'pet' ? 'pet:box' : tab + ':' + v;
+  P.querySelector('[data-cards]').hidden = !!v; P.querySelectorAll('.cview').forEach(e => e.hidden = e.dataset.view !== view); P.scrollTop = 0;
+  if (!v) { playCards(tab); return; }
+  if (tab === 'upg') { FORGEV.sig = ''; CONTRV.sig = ''; COFREV.sig = ''; FUSV.sig = ''; dailyKey = ''; renderShop(true); }
+  if (tab === 'lib') { RESV.sig = ''; renderLib(); renderAlq(); }
+  if (tab === 'rel') renderAtlas();
+  if (tab === 'pet') { const [t, h] = PET_V[v] || PET_V.pet; $('petVT').textContent = t; $('petVH').hidden = !h; if (h) $('petVH').dataset.help = h; petSeg(v === 'pet' ? false : v === 'wr' ? true : v); _petSig = ''; renderPet(); }
+}
+document.querySelectorAll('[data-cv]').forEach(b => b.addEventListener('click', () => { const [t, v] = b.dataset.cv.split(':'); cardOpen(t, v); }));
+document.querySelectorAll('[data-cback]').forEach(b => b.addEventListener('click', () => cardOpen(b.closest('.panel').id.slice(6), null)));
+// sem mouse (celular), os desenhos dos cartões tocam a animação uma vez ao abrir a aba
+const _ccT = {};
+function playCards(tab) { if (matchMedia('(hover: hover) and (pointer: fine)').matches || reducedMo()) return; const cs = document.querySelectorAll(`[data-cards="${tab}"] .wcard`); cs.forEach(c => c.classList.add('play')); clearTimeout(_ccT[tab]); _ccT[tab] = setTimeout(() => cs.forEach(c => c.classList.remove('play')), 2400); }
+const _cc = {};
+function ccSet(id, tx, dot) { if (_cc[id] !== tx) { _cc[id] = tx; const e = $(id); if (e) e.textContent = tx; } const d = $(id + 'D'); if (d && d.hidden === !!dot) d.hidden = !dot; }
+function renderCards() {
+  const tab = curTab; if (!(tab in CV) || CV[tab]) return;
+  try {
+    if (tab === 'upg') {
+      const bn = $('buyAll').hidden ? '' : $('buyAllN').textContent; ccSet('ccUpg', bn ? `Dá para comprar ${bn.replace(/[()]/g, '')}` : 'Comprar melhorias', !!bn);
+      const D = ensureDaily(), done = D.list.filter(t => t.got).length, ready = D.list.some(t => !t.got && t.prog >= t.goal); ccSet('ccDaily', ready ? 'Prêmio para receber!' : `${done} de ${D.list.length} feitas`, ready);
+      const fl = S.forja || 0; ccSet('ccForja', `${FORGE[fl] ? FORGE[fl].name : ''} · ${fl}/${FORGE.length - 1}`, false);
+      const C = S.contr || {}; ccSet('ccContr', C.cur ? 'Contrato em andamento' : C.offer >= 0 ? 'Proposta nova!' : 'Aguardando o Conselho', !C.cur && C.offer >= 0);
+      const K = S.cofre || {}; ccSet('ccCofre', K.amt > 0 ? `Rendendo +${Math.round(cofreBonus() * 100)}%` : 'Cofre vazio', !!COFREV.ripe);
+      const g = (S.fus && S.fus.g) || []; ccSet('ccFus', `${g.filter(x => x > 0).length} pedras · +${fmtPct(fusSum())}`, false);
+      const pc = document.querySelector('[data-cv="upg:path"]'), ph = $('pathSec').hidden; if (pc.hidden !== ph) pc.hidden = ph; if (!ph) ccSet('ccPath', S.path ? PATHS[S.path].full : 'Escolha seu caminho', !S.path);
+    } else if (tab === 'rel') {
+      const nr = RELICS.filter(r => relicLvl(r.id) > 0).length; ccSet('ccRelic', `${nr} de ${RELICS.length} encontradas`, false);
+      ccSet('ccAchs', `${ACHS.filter(([id]) => S.ach[id]).length} de ${ACHS.length}`, false);
+      ccSet('ccAtlas', `${CONSTS.filter(c => S.consts && S.consts[c.id]).length} de ${CONSTS.length} descobertas`, false);
+      ccSet('ccFish', `${FISH.filter(f => S.fish && S.fish[f.id]).length} de ${FISH.length} espécies`, false);
+    } else if (tab === 'pet') {
+      ccSet('ccFox', `${S.pet.name || 'Raposa'} · nível ${petLv()}`, !!PET.orb);
+      ccSet('ccExp', expDone() ? 'Voltou com uma bolsa!' : petAway() ? `Volta em ${fmtTime(Math.max(0, (S.pet.exp.end - Date.now()) / 1000))}` : 'Pronta para explorar', expDone());
+      const gr = gardenReadyN(); ccSet('ccGar', gr ? `${gr} planta${gr > 1 ? 's' : ''} para colher!` : 'Plantas crescendo', gr > 0);
+      ccSet('ccWr', 'Mantos, pelagens e chapéus', !!$('petDot').dataset.sk);
+    } else if (tab === 'lib') {
+      const R_ = S.res && S.res.cur; ccSet('ccLib', R_ ? (Date.now() >= S.res.end ? 'Estudo pronto!' : 'Estudando...') : 'Escolha um estudo', !!R_ && Date.now() >= S.res.end);
+      const A = S.alq || {}; ccSet('ccAlq', A.cur ? (Date.now() >= A.end ? 'Elixir pronto!' : 'Preparando...') : 'Prepare um elixir', !!A.cur && Date.now() >= A.end);
+    }
+  } catch (e) {}
+}
+const fmtPct = v => (v * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
+/* ================= HORDAS COM O JOGO FECHADO (v231, pedido do Vander) ================= */
+// Com o jogo fechado a torre continua lutando sozinha (sem toques nem feitiços), uma horda por noite, até a primeira que ela não vence:
+// ali ela para e espera você. As Vigílias da Árvore Rúnica aumentam o tempo (Vigília Eterna: sem limite).
+const offWaveHrs = () => enchLvl('eternavig') ? Infinity : 1 + 2 * enchLvl('sentinela') + 6 * enchLvl('atalaia');
+function offPool(n) { const p = n < 3 ? [0] : n < 6 ? [0, 1] : n < 9 ? [0, 1, 2] : n < 14 ? [0, 1, 2, 4, 4] : n < 19 ? [0, 1, 2, 4, 4, 5] : n < 30 ? [0, 1, 2, 4, 4, 5, 6] : [0, 1, 2, 4, 4, 5, 6, 8]; if (n >= 7) p.push(9); if (n >= 12) p.push(10); if (n >= 24) p.push(11); return p; }
+function simWave(n) { // devolve os segundos que a torre levou para vencer a horda n sozinha, ou 0 se ela perde
+  const lvl = n + 2 * fi(), pool = offPool(n), cnt = waveCount(n) + 2 * pactLvl('multidao'), q = [];
+  for (let i = 0; i < cnt; i++) q.push(FOES[pool[(i * 7 + n) % pool.length]]); if (n % 5 === 0) q.push(n % 25 === 0 ? FOES[7] : FOES[3]);
+  const hp0 = waveHp(lvl) * pactMul.hp(), atk0 = 2 * Math.pow(1.22, lvl - 1) * pactMul.dmg(), dps = towerDps(), sm = slowMult();
+  const life = f => hp0 * f.hp * (f.boss ? 1 + 0.6 * pactLvl('coroa') : 1) * (f.split ? 1.6 : 1) * (f.summon ? 1.5 : 1);
+  let tot = 0; for (const f of q) tot += life(f) / (f.armor ? 1 - f.armor : 1);
+  if (tot <= dps * 12) return 12 + q.length * 0.9; // fácil demais: vence antes de alguém chegar perto
+  if (tot > dps * 900) return 0; // impossível
+  const W0 = wallMax(), rg = wallRegen() * W0; let wall = W0, t = 0, sp = 0; const E = []; const dt = 0.25;
+  while (t < 900) {
+    t += dt; sp -= dt; if (q.length && sp <= 0) { const f = q.shift(); E.push({ f, hp: life(f), d: 1, k: 0 }); sp = 0.9; }
+    let tg = null; for (const e of E) if (e.hp > 0 && (!tg || e.d < tg.d)) tg = e;
+    if (tg) tg.hp -= dps * dt * (tg.f.armor ? 1 - tg.f.armor : 1);
+    let alive = 0;
+    for (const e of E) { if (e.hp <= 0) continue; alive++; const R = e.f.ranged, stop = R ? R.stop : 0;
+      if (e.d > stop) e.d = Math.max(stop, e.d - dt / 30 * e.f.speed * sm);
+      else { e.k -= dt; if (e.k <= 0) { e.k = R ? R.cd : 1; wall -= atk0 * (e.f.atk || 1); } } }
+    wall = Math.min(W0, wall + rg * dt); if (wall <= 0) return 0;
+    if (!alive && !q.length) return t;
+  }
+  return 0;
+}
+function offlineWaves(sec) {
+  const out = { won: 0, from: S.wave, sh: 0, stop: '' }; if (!hordesOpen() || !(sec > 0)) return out;
+  let left = Math.min(sec, offWaveHrs() * 3600), guard = 0;
+  while (guard++ < 5000) {
+    const n = S.wave, need = DAY_LEN + QUIET_NIGHT * 0.3; if (left < need) { out.stop = 'tempo'; break; }
+    const tw = simWave(n); if (!tw) { out.stop = 'forte'; break; }
+    left -= need + tw + 8; const lvl = n + 2 * fi(), cnt = waveCount(n) + 2 * pactLvl('multidao') + (n % 5 === 0 ? 1 : 0), lm = lootMult() * pactMul.loot();
+    const sh = Math.ceil(shardPer(lvl) * lm) * cnt + (n % 5 === 0 ? Math.ceil(shardPer(lvl) * 7 * lm) : 0) + Math.ceil(shardPer(lvl) * 3 * lm);
+    S.shards += sh; out.sh += sh; S.kills = (S.kills || 0) + cnt; S.bestWave = Math.max(S.bestWave, n); S.wave = n + 1; S.serie = (S.serie || 0) + 1; out.won++;
+  }
+  out.to = S.wave; return out;
+}
+function offWaveTxt(ow) {
+  const st = ow.stop === 'forte' ? ` Ela parou na horda ${ow.to}, que é forte demais para ela sozinha.` : ow.stop === 'tempo' ? ` Ela parou porque o tempo de vigília acabou (${offWaveHrs()} h; a Árvore Rúnica aumenta).` : '';
+  return ow.won ? `A torre venceu ${ow.won} horda${ow.won > 1 ? 's' : ''} sozinha (até a horda ${ow.to - 1}) e juntou ${fmt(ow.sh)} Fragmentos.${st}` : `A torre não conseguiu vencer a horda ${ow.to} sozinha. Volte para ajudá-la com toques e feitiços!`;
+}
 /* ================= BEM-VINDO DE VOLTA (v154) ================= */
 const AWAY = { v: 0, done: true };
-function awayShow(away, earned) {
+function awayShow(away, earned, ow) {
   AWAY.v = earned; AWAY.done = false; $('awayTime').textContent = fmtTime(away); $('awayView').hidden = false;
   const extra = []; if (S.pet && S.pet.exp && expDone()) extra.push(`${S.pet.name || 'A raposa'} voltou da expedição com uma bolsa.`);
+  if (ow && (ow.won || ow.stop === 'forte')) extra.push(offWaveTxt(ow));
   if (giftReady()) extra.push('Há um presente do dia esperando por você.'); if (petAwayMult() > 1) extra.push(`A raposa ajudou: +${Math.round((petAwayMult() - 1) * 100)}% no ganho fora.`);
   $('awayExtra').innerHTML = ''; extra.forEach(t => { const li = document.createElement('li'); li.textContent = t; $('awayExtra').appendChild(li); });
   const t0 = performance.now(), dur = 1400; const step = () => { const k = Math.min(1, (performance.now() - t0) / dur), e = 1 - Math.pow(1 - k, 3); $('awayAmt').textContent = '+' + fmt(earned * e); if (k < 1 && !AWAY.done) requestAnimationFrame(step); }; requestAnimationFrame(step);
@@ -7627,51 +7792,7 @@ function giftTake() {
   if (THREEOK) burst3(crystal.position, 40, '#ff9ab4');
 }
 function chipsFit() { const c = document.querySelector('header.top'); if (!c) return; const r = c.getBoundingClientRect().right; document.documentElement.style.setProperty('--chipsR', Math.round(r + 10) + 'px'); }
-// v173: Roda da Fortuna: um giro grátis a cada 4 h (o Baú de Ouro dá giros extras); 8 prêmios com chances diferentes
-const WHEEL_MS = 4 * 3600e3;
-const WHEEL = [
-  { l: '5 min', c: '#7fe3d4', w: 25, f: P => { const v = P * 300; gain(v); return `+${fmt(v)} de mana (5 min de produção)`; } },
-  { l: '+50 xp', c: '#ffb36a', w: 14, f: () => { petXp(50); return `+50 xp para a raposa`; } },
-  { l: '15 min', c: '#b59cff', w: 15, f: P => { const v = P * 900; gain(v); return `+${fmt(v)} de mana (15 min de produção)`; } },
-  { l: 'Refeição', c: '#ff8ad0', w: 12, f: P => { if (S.pet.meals < PET.MEALS) { S.pet.meals++; return 'Uma refeição a mais para a raposa'; } const v = P * 300; gain(v); return `A raposa está cheia: +${fmt(v)} de mana`; } },
-  { l: 'Fúria ×3', c: '#ff6a5a', w: 10, f: () => { const now = Date.now(); if (S.buff && S.buff.until > now && S.buff.mult >= 3) S.buff.until += 300000; else S.buff = { mult: 3, until: now + 300000, name: 'Roda da Fortuna' }; return 'Toda a produção ×3 por 5 minutos'; } },
-  { l: '1 hora', c: '#6ac8ff', w: 8, f: P => { const v = P * 3600; gain(v); return `+${fmt(v)} de mana (1 hora de produção)`; } },
-  { l: 'Fragmentos', c: '#a8e06a', w: 11, f: P => { if (hordesOpen()) { const sh = shardPer(Math.max(1, S.bestWave || 1)) * 5; S.shards += sh; return `+${fmt(sh)} Fragmentos`; } const v = P * 600; gain(v); return `+${fmt(v)} de mana (10 min de produção)`; } },
-  { l: '3 horas!', c: '#ffd36a', w: 5, f: P => { const v = P * 10800; gain(v); S.wheel.jack = (S.wheel.jack || 0) + 1; return `GRANDE PRÊMIO! +${fmt(v)} de mana (3 horas de produção)`; } } ];
-const WH = { rot: 0, spinning: false, built: false };
-const wheelReady = () => !!S.wheel && ((S.wheel.tok || 0) > 0 || Date.now() >= (S.wheel.next || 0));
-function wheelBuild() {
-  if (WH.built) return; WH.built = true; const n = WHEEL.length, R = 104; let h = '';
-  WHEEL.forEach((p, i) => { const a0 = (i / n) * Math.PI * 2 - Math.PI / 2, a1 = ((i + 1) / n) * Math.PI * 2 - Math.PI / 2, am = (a0 + a1) / 2;
-    h += `<path class="wsl" data-i="${i}" d="M0 0L${(Math.cos(a0) * R).toFixed(2)} ${(Math.sin(a0) * R).toFixed(2)}A${R} ${R} 0 0 1 ${(Math.cos(a1) * R).toFixed(2)} ${(Math.sin(a1) * R).toFixed(2)}Z" fill="${p.c}"/>`;
-    const tx = Math.cos(am) * 66, ty = Math.sin(am) * 66, deg = am * 180 / Math.PI + 90;
-    h += `<text class="wl"${p.l.length > 8 ? ' style="font-size:10.5px"' : ''} x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${deg.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)})">${p.l}</text>`; });
-  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; h += `<circle cx="${(Math.cos(a) * 99).toFixed(1)}" cy="${(Math.sin(a) * 99).toFixed(1)}" r="3" fill="${i % 2 ? '#fff3c0' : '#ffd36a'}" stroke="#05060c" stroke-width="1.2"/>`; }
-  h += `<circle r="${R}" fill="none" stroke="#05060c" stroke-width="4"/>`; $('wheelSvg').innerHTML = h;
-}
-function wheelInfo() {
-  const W = S.wheel, ready = wheelReady(), tok = W.tok || 0;
-  $('wheelSpin').disabled = !ready || WH.spinning; $('wheelSpin').textContent = ready ? (tok > 0 && Date.now() < (W.next || 0) ? `Girar (${tok} giro${tok > 1 ? 's' : ''} extra)` : 'Girar') : 'Aguarde';
-  $('wheelInfo').textContent = ready ? 'Um giro grátis a cada 4 horas. Baús de Ouro dão giros extras.' : `Próximo giro grátis em ${fmtTime(Math.ceil(((W.next || 0) - Date.now()) / 1000))}.`;
-}
-function wheelOpen() { wheelBuild(); $('wheelRes').textContent = ''; $('wheelView').hidden = false; wheelInfo(); $('wheelView').querySelector('.wheelwrap').classList.remove('win'); }
-function wheelSpin() {
-  if (WH.spinning || !wheelReady()) return; const W = S.wheel;
-  if (Date.now() >= (W.next || 0)) W.next = Date.now() + WHEEL_MS; else W.tok = Math.max(0, (W.tok || 0) - 1);
-  const tot = WHEEL.reduce((a, p) => a + p.w, 0); let r = (WH.force != null ? -1 : Math.random() * tot), idx = WH.force != null ? WH.force : 0;
-  if (WH.force == null) for (let i = 0; i < WHEEL.length; i++) { if (r < WHEEL[i].w) { idx = i; break; } r -= WHEEL[i].w; }
-  const n = WHEEL.length, seg = 360 / n, center = idx * seg + seg / 2, jit = (Math.random() - 0.5) * seg * 0.6;
-  const base = Math.ceil(WH.rot / 360) * 360; WH.rot = base + 360 * 6 - center + jit; WH.spinning = true; wheelInfo(); $('wheelRes').textContent = '';
-  const svg = $('wheelSvg'), dur = reducedMo() ? 300 : 4600; svg.style.transition = `transform ${dur}ms cubic-bezier(.12,.72,.1,1)`; svg.style.transform = `rotate(${WH.rot}deg)`;
-  // tique-taque do ponteiro: mais rápido no começo, devagar no fim
-  if (!reducedMo()) { let tt = 0; for (let k = 0; k < 26; k++) { tt += 40 + Math.pow(k / 26, 2.2) * 380; if (tt > dur - 60) break; setTimeout(() => { const p = $('wheelView').querySelector('.wptr'); p.classList.remove('tick'); void p.offsetWidth; p.classList.add('tick'); if (k % 2 === 0) SND.play('toque'); }, tt); } }
-  setTimeout(() => { WH.spinning = false; const P = Math.max(1, mps() + mpc()), msg = WHEEL[idx].f(P); W.n = (W.n || 0) + 1;
-    $('wheelRes').textContent = msg; const wrap = $('wheelView').querySelector('.wheelwrap'); wrap.classList.remove('win'); void wrap.offsetWidth; wrap.classList.add('win');
-    svg.querySelectorAll('.wsl.hit').forEach(e => e.classList.remove('hit')); const sl = svg.querySelector(`.wsl[data-i="${idx}"]`); if (sl) sl.classList.add('hit');
-    domBurst(wrap, WHEEL[idx].c, idx === 7 ? 30 : 14); SND.play(idx === 7 ? 'reliquia' : 'compra'); if (idx === 0 || idx === 2 || idx === 5 || idx === 7) flyFrom(wrap, 'mana', 10);
-    wheelInfo(); wheelCheck(); save(); }, dur + 80);
-}
-function wheelCheck() { const b = $('wheelBtn'); if (!b || !S.wheel) return false; const ok = wheelReady(); if (b.hidden === ok) { b.hidden = !ok; chipsFit(); } return ok; }
+function wheelCheck() { return false; } // v231: Roda da Fortuna removida (pedido do Vander)
 function giftCheck() { wheelCheck(); chipsFit(); const ok = giftReady(); $('giftBtn').hidden = !ok; return ok; }
 /* ================= EXPEDIÇÕES (v144) ================= */
 function expReward(E) {
@@ -7993,6 +8114,7 @@ function renderPet() {
 }
 
 function frame(now) {
+  if (GFX.fps30 && now - last < 30) { requestAnimationFrame(frame); return; } // v231: limite de 30 quadros por segundo
   const dt = Math.min(0.1, (now - last) / 1000); last = now; const t = now / 1000;
   if (!H_.active) gain(mps() * dt);
   if (COMBO.k) comboTick();
@@ -8008,20 +8130,22 @@ function frame(now) {
     updateWorld(dt, t); updateParts(dt); updateFx(dt); updateSummons(dt); renderer.render(scene, camera);
   }
   uiAcc += dt; saveAcc += dt;
-  if (uiAcc > 0.1) { uiAcc = 0; renderUI(); if (curTab === 'pet') { renderPet(); if (GARV.on) renderGarden(); } { const gr = gardenReadyN() > 0; $('garDot').hidden = !gr; $('petDot').hidden = !PET.orb && !expDone() && !$('petDot').dataset.sk && !gr; } if ((skinAcc = (skinAcc || 0) + 1) % 20 === 0) { skinCheck(); giftCheck(); } }
+  if (uiAcc > 0.1) { uiAcc = 0; renderUI(); if ((cardAcc = (cardAcc || 0) + 1) % 4 === 0) renderCards(); if (curTab === 'pet') { renderPet(); if (GARV.on) renderGarden(); } { const gr = gardenReadyN() > 0; $('garDot').hidden = !gr; $('petDot').hidden = !PET.orb && !expDone() && !$('petDot').dataset.sk && !gr; } if ((skinAcc = (skinAcc || 0) + 1) % 20 === 0) { skinCheck(); giftCheck(); } }
   if (saveAcc > 10) { saveAcc = 0; save(); }
   requestAnimationFrame(frame);
 }
 function start() {
   const had = load();
   if (THREEOK) { try { initScene(); } catch (e) { THREEOK = false; console.error("3D falhou:", e); } }
+  gfxApply(false);
   if (!THREEOK) { const n = document.createElement('div'); n.className = 'no3d'; n.textContent = 'Seu navegador não conseguiu abrir o 3D. O jogo funciona, mas sem a torre animada.'; $('view').appendChild(n); }
   resize();
   if (had) {
-    const away = Math.min((Date.now() - (S.lastSave || Date.now())) / 1000, (8 + 2 * enchLvl('sonho')) * 3600); S.buff = null;
+    const rawAway = Math.max(0, (Date.now() - (S.lastSave || Date.now())) / 1000), away = Math.min(rawAway, (8 + 2 * enchLvl('sonho')) * 3600); S.buff = null;
+    let ow = null; try { if (rawAway > 60) ow = offlineWaves(rawAway); } catch (e) { console.warn('hordas fora', e); }
     const earned = mps() * away * (0.5 + 0.1 * enchLvl('eco')) * (owns('luz5') ? 1.25 : 1) * petAwayMult();
-    if (away > 300 && earned > 0) setTimeout(() => awayShow(away, earned), 600);
-    else if (away > 30 && earned > 0) { gain(earned); setTimeout(() => toast(`Enquanto você estava fora (${fmtTime(away)}), seus familiares juntaram ${fmt(earned)} de mana.`, 6000), 400); }
+    if (away > 300 && earned > 0) setTimeout(() => awayShow(away, earned, ow), 600);
+    else if (away > 30 && earned > 0) { gain(earned); setTimeout(() => toast(`Enquanto você estava fora (${fmtTime(away)}), seus familiares juntaram ${fmt(earned)} de mana.${ow && ow.won ? ' ' + offWaveTxt(ow) : ''}`, 6000), 400); }
   } else setTimeout(() => toast('Bem-vindo, aprendiz. Clique na torre para juntar mana e contrate seu primeiro familiar.', 6000), 400);
   lastFloor = fi(); wall = wallMax();
   UPGRADES.forEach(u => { if (u.req(S)) knownUnlocks.add(u.id); });
@@ -8036,27 +8160,11 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 window.__t3 = { clouds: () => clouds, CSH, camera: () => camera, mage: () => mage, toScreen: v => toScreen(v), houseTex, MODELS, FOE_MODELS, outline, merModel, buildMage, renderer: () => renderer, houseG: () => houseG, famG: () => famG, scene: () => scene, HOMES };
-window.__torre = { RUNC, runcStart, runcEnd, runcTick, runcHit, fusFit, FUSFX, fusFx, FUS, FUSV, fusVal, fusSum, fusMult, fusDrop, fusTap, fusMerge, fusPick, fusAll, renderFus, LEY, leyMult, leySpawn, leyTick, leyHit, meteoT, meteoX, meteoNx, METEO, meteoStart, meteoTick, meteoHit, meteoBreak, COFX, cofreFx, COFRE, COFREV, cofreCap, cofreVal, cofreBonus, cofrePut, cofreTake, cofreTick, renderCofre, riftSpd, riftX, riftEnd, riftFx, RIFT, riftTick, riftHit, riftStart, duelPush, DUEL, duelTick, duelTap, duelStart, duelEnd, duelRate, alqCap, alqBrewS, alqDur, ALQFX, alqFx, WL, FALL, BAL, PIDLE, MANI, channelAt: (x, y) => channel(x, y), ALQ, ALQV, alqOn, alqCost, alqBrew, alqDrink, alqTick, renderAlq, ecoWin, ecoPrize, ecoBeam, ecoEnd, ECO, ecoTick, ecoHit, ecoStart, ecoLen, contrMin, contrRw, contrWait, SCRV, contrScroll, CONTR, CONTRV, contrTick, contrAccept, contrDecline, renderContr, FORGE, FORGEV, forgeUp, forgeLv, forgeMult, forgeCost, forgeLook, BOOKV, studyBook, RES, RESV, resStart, resTick, resLv, resMult, resCost, resTime, renderLib, WH, WHEEL, wheelSpin, wheelOpen, CHEST, chestHit, chestSpot, XMAS, xmasHit, xmasTick, STORM, stormTick, VAG, fireflyHit, UMB, WIND, BLOOD, bloodRoll, WELL, wellHit, wellPrize, wellReady, circleUpFx, AWK, awakenFx, FISH, fishHit, fishPick, fishMult, renderFishLog, GARV, SEEDS, gardenPlant, gardenHarvest, gardenHit, gardenSlots, renderGarden, petSeg, CYC, SKYD, flyGems, awayShow, awayCollect, AWAY, SNOW, snowHit, isWinter, bestMult, bestStars, bestAdd, renderBestiary, BESTV, GIFTS, giftOpen, giftTake, giftReady, dayStr, POND, DYING, victoryFx, AUTO, autoTick, WX, weatherMult, CST, CONSTS, constSpawn, constTap, constFound, constMult, EXPS, expStart, expClaim, expDone, expReward, GUST, MIDLE, SWAY, SKINS, wearSkin, skinCheck, applyMageSkin, renderWardrobe, PET, PET_ST, petLv, petStage, petXp, petFeed, petPoke, petHit, petMealCost, petProdMult, petClickMult, renderPet, petG: () => petG, buyAll, HEAT, heatTap, heatDec, eruptS, focoCap, focoPer, FOCO, focoMin, focoMult, focoTick, centP, centX, CENT, centelha, TRANS, transTick, transTap, AFV, afinLv, afinMult, afinNext, serieMult, rajadaProx, rajada, RITMO, ritmoDist, channel, CARGA, cargaFrac, cargaRelease, sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v => { wall = v; }, vigiliaFx, SHOTS: () => SHOTS, RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
+window.__torre = { RUNC, runcStart, runcEnd, runcTick, runcHit, fusFit, FUSFX, fusFx, FUS, FUSV, fusVal, fusSum, fusMult, fusDrop, fusTap, fusMerge, fusPick, fusAll, renderFus, LEY, leyMult, leySpawn, leyTick, leyHit, meteoT, meteoX, meteoNx, METEO, meteoStart, meteoTick, meteoHit, meteoBreak, COFX, cofreFx, COFRE, COFREV, cofreCap, cofreVal, cofreBonus, cofrePut, cofreTake, cofreTick, renderCofre, riftSpd, riftX, riftEnd, riftFx, RIFT, riftTick, riftHit, riftStart, duelPush, DUEL, duelTick, duelTap, duelStart, duelEnd, duelRate, alqCap, alqBrewS, alqDur, ALQFX, alqFx, WL, FALL, BAL, PIDLE, MANI, channelAt: (x, y) => channel(x, y), ALQ, ALQV, alqOn, alqCost, alqBrew, alqDrink, alqTick, renderAlq, ecoWin, ecoPrize, ecoBeam, ecoEnd, ECO, ecoTick, ecoHit, ecoStart, ecoLen, contrMin, contrRw, contrWait, SCRV, contrScroll, CONTR, CONTRV, contrTick, contrAccept, contrDecline, renderContr, FORGE, FORGEV, forgeUp, forgeLv, forgeMult, forgeCost, forgeLook, BOOKV, studyBook, RES, RESV, resStart, resTick, resLv, resMult, resCost, resTime, renderLib, CHEST, chestHit, chestSpot, XMAS, xmasHit, xmasTick, STORM, stormTick, VAG, fireflyHit, UMB, WIND, BLOOD, bloodRoll, WELL, wellHit, wellPrize, wellReady, circleUpFx, AWK, awakenFx, FISH, fishHit, fishPick, fishMult, renderFishLog, GARV, SEEDS, gardenPlant, gardenHarvest, gardenHit, gardenSlots, renderGarden, petSeg, CYC, SKYD, flyGems, awayShow, awayCollect, AWAY, SNOW, snowHit, isWinter, bestMult, bestStars, bestAdd, renderBestiary, BESTV, GIFTS, giftOpen, giftTake, giftReady, dayStr, POND, DYING, victoryFx, AUTO, autoTick, WX, weatherMult, CST, CONSTS, constSpawn, constTap, constFound, constMult, EXPS, expStart, expClaim, expDone, expReward, GUST, MIDLE, SWAY, SKINS, wearSkin, skinCheck, applyMageSkin, renderWardrobe, PET, PET_ST, petLv, petStage, petXp, petFeed, petPoke, petHit, petMealCost, petProdMult, petClickMult, renderPet, petG: () => petG, buyAll, HEAT, heatTap, heatDec, eruptS, focoCap, focoPer, FOCO, focoMin, focoMult, focoTick, centP, centX, CENT, centelha, TRANS, transTick, transTap, AFV, afinLv, afinMult, afinNext, serieMult, rajadaProx, rajada, RITMO, ritmoDist, channel, CARGA, cargaFrac, cargaRelease, sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v => { wall = v; }, vigiliaFx, SHOTS: () => SHOTS, RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
 })();
 </script>
 
 <script>
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-// versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
-(function () {
-  var VER = 'v230-60e34060', NAME = 'v230', shown = false;
-  function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
-  function offer() {
-    if (shown) return; shown = true;
-    var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Versão nova do jogo! Toque para atualizar';
-    b.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);z-index:9999;padding:10px 16px;border-radius:12px;border:2px solid #05060c;background:#f2c45a;color:#1a1420;font:600 14px system-ui,sans-serif;box-shadow:0 3px 0 #05060c';
-    b.onclick = function () { try { if (typeof save === 'function') save(); } catch (e) {} location.reload(); };
-    document.body.appendChild(b);
-  }
-  function check() { fetch('index.html', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { var m = t.match(/var VER = '([^']+)'/); if (m && m[1] !== VER) offer(); }).catch(function () {}); }
-  window.addEventListener('load', function () { label(); setTimeout(check, 4000); });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
-  setInterval(check, 10 * 60 * 1000);
-})();
 </script>
 </html>

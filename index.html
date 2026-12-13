@@ -1802,7 +1802,7 @@ const petAwayMult = () => petStage() >= 4 ? 1.25 : 1;
 // v141: Guarda-roupa — mantos do arquimago e pelagens da raposa (só visual); liberados por metas e ficam para sempre
 const SKINS = {
   mage: [
-    { id: 'classico',  name: 'Arquimago Azul',     c: ['#3b3f9e', '#2c2f86', '#262a78', '#f2c45a'] },
+    { id: 'classico',  name: 'Arquimago Azul',     c: ['#2a3cb0', '#1d2878', '#121a4a', '#f2c45a'] },
     { id: 'rubi',      name: 'Manto Rubi',         c: ['#a32c40', '#7f1f31', '#5c1626', '#f2c45a'], req: s => (s.awakenings || 0) >= 1, rt: 'Faça 1 Despertar' },
     { id: 'druida',    name: 'Druida Esmeralda',   c: ['#2f7f4c', '#24623b', '#1a4a2c', '#e3cf86'], req: s => (s.afinidade || 0) >= 10000, rt: 'Chegue ao nível 10 da Afinidade do Cajado' },
     { id: 'fervor',    name: 'Manto do Fervor',    c: ['#c8461c', '#9c3414', '#71240d', '#ffc15a'], req: s => (s.erupcoes || 0) >= 25, rt: 'Provoque 25 Erupções do Cajado' },
@@ -2783,7 +2783,7 @@ function renderPath() {
 // a cor da mana do cajado mostra o caminho (gema, halo e raio)
 function applyPathLook() {
   if (!THREEOK || !mage) return; const P = PATHS[S.path], u = mage.userData;
-  const gc = P ? P.gem : '#9ff3e6', ge = P ? P.emi : '#2fa898', bc = P ? P.beam : '#9ff3e6';
+  const gc = P ? P.gem : '#5fdcff', ge = P ? P.emi : '#1590c8', bc = P ? P.beam : '#9ff3e6';
   u.gem.material.color.set(gc); u.gem.material.emissive.set(ge); u.halo.material.color.set(P ? P.beam : '#bff7ef'); u.halo.material.emissive.set(ge); if (beam) beam.material.color.set(bc);
 }
 // v102: a Árvore Rúnica abre em tela cheia por um botão no Despertar
@@ -4477,57 +4477,93 @@ function buildHouse(id) {
 let mage = null, beam = null, mageAim = 0;
 // v193: molas da animação do mago (pulo ao tocar, chapéu atrasado, braço que passa do ponto e volta, piscar)
 const MANI = { sq: 0, sv: 0, hx: 0, hvx: 0, hz: 0, hvz: 0, av: 0, lp: 0, ly: 0, bl: 2.5, bt: 0 };
+// v239: Mago Arcano (ficha de design do Vander): capuz com o rosto na sombra e olhos brancos, gola de pele, manto aberto com
+// bordas douradas e runas ciano, broches de losango, estrela dourada nas costas, cinto com 2 frascos, livro no quadril e cajado com anéis.
+// Cores do Guarda-roupa: robeM = casaco/capuz/mangas (c0), robe2 = faixas escuras (c1), capeM = painel de dentro (c2), gold = dourado (c3).
 function buildMage() {
-  const g = new THREE.Group(), st = new THREE.Group(), body = new THREE.Group();
-  const RT = _tex(robeCanvas(), 1, 1), robeM = std('#3b3f9e', { map: RT }), robe2 = std('#2c2f86', { map: RT }), capeM = std('#262a78', { side: THREE.DoubleSide, map: RT }); [robeM, robe2, capeM].forEach(m => m.color.multiplyScalar(ROBE_K));
-  // a capa balança: a parte de baixo vai para trás e ondula, mais forte nas rajadas de vento e quando o cajado brilha
-  capeM.onBeforeCompile = sh => { sh.uniforms.swT = SWAY.t; sh.uniforms.swG = SWAY.g; sh.uniforms.swP = SWAY.p;
-    sh.vertexShader = 'uniform float swT; uniform float swG; uniform float swP;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-      float cy = clamp((1.9 - transformed.y) / 1.85, 0.0, 1.0); cy *= cy;
-      transformed.z -= cy * (0.05 + 0.05 * sin(swT * 1.7 + transformed.x * 3.0) + swG * 0.3 + swP * 0.12);
-      transformed.x += cy * (0.04 * sin(swT * 1.2 + transformed.y * 2.0) + swG * 0.08);`); };
-  capeM.customProgramCacheKey = () => 'capesway';
-  const gold = std('#f2c45a'), skin = std('#e2a982'), white = std('#ecebf2'), dark = std('#1a1630'), belt = std('#5a3f2e');
-  // túnica com barra dourada, cinto e estrelinhas bordadas
-  st.add(mesh(new THREE.CylinderGeometry(0.34, 0.82, 1.9, 14), robeM, 0, 0.95, 0));
-  { const o = mesh(new THREE.TorusGeometry(0.8, 0.07, 6, 24), gold, 0, 0.08, 0); o.rotation.x = Math.PI / 2; st.add(o); }
-  { const o = mesh(new THREE.TorusGeometry(0.5, 0.06, 6, 18), belt, 0, 1.22, 0); o.rotation.x = Math.PI / 2; st.add(o); }
-  st.add(mesh(new THREE.BoxGeometry(0.17, 0.15, 0.07), gold, 0, 1.22, 0.5));
-  for (const [x, y, z] of [[0.33, 0.7, 0.6], [-0.42, 0.45, 0.62], [-0.18, 0.95, 0.5], [0.52, 0.3, 0.58], [0.05, 0.4, 0.74]]) st.add(mesh(new THREE.OctahedronGeometry(0.06, 0), gold, x, y, z));
-  // ombros e capa
-  st.add(mesh(new THREE.SphereGeometry(0.44, 12, 8), robe2, 0, 1.75, -0.02));
-  st.add(mesh(new THREE.CylinderGeometry(0.44, 0.92, 1.85, 14, 1, true, Math.PI * 0.6, Math.PI * 0.8), capeM, 0, 0.95, -0.05));
-  // rosto: nariz, olhos, sobrancelhas, bigode e barba comprida
-  st.add(mesh(new THREE.SphereGeometry(0.33, 12, 10), skin, 0, 2.15, 0));
-  st.add(mesh(new THREE.SphereGeometry(0.085, 8, 6), std('#e8a888'), 0, 2.1, 0.33));
-  // v193: olhos num grupo próprio (piscam) e chapéu num grupo próprio (balança com mola)
-  const eyeG = new THREE.Group(); eyeG.position.set(0, 2.22, 0.29); const hatR = new THREE.Group();
-  for (const sx of [-1, 1]) {
-    eyeG.add(mesh(new THREE.SphereGeometry(0.055, 6, 5), dark, sx * 0.12, 0, 0));
-    { const b = mesh(new THREE.BoxGeometry(0.15, 0.045, 0.05), white, sx * 0.13, 2.31, 0.29); b.rotation.z = -sx * 0.25; st.add(b); }
-    { const m = mesh(new THREE.SphereGeometry(0.1, 8, 6), white, sx * 0.1, 2.0, 0.31); m.scale.set(1.3, 0.55, 0.7); m.rotation.z = sx * 0.35; st.add(m); }
-  }
-  { const o = mesh(new THREE.ConeGeometry(0.27, 0.85, 9), white, 0, 1.68, 0.25); o.rotation.x = Math.PI + 0.3; st.add(o); }
-  // chapéu: aba larga, faixa dourada e ponta dobrada para trás
-  hatR.add(mesh(new THREE.CylinderGeometry(0.72, 0.74, 0.06, 18), robe2, 0, 0, 0));
-  { const o = mesh(new THREE.TorusGeometry(0.41, 0.05, 6, 16), gold, 0, 0.08, 0); o.rotation.x = Math.PI / 2; hatR.add(o); }
-  hatR.add(mesh(new THREE.CylinderGeometry(0.2, 0.43, 0.85, 12), robe2, 0, 0.44, -0.03));
-  { const o = mesh(new THREE.ConeGeometry(0.2, 0.75, 10), robe2, 0, 1.07, -0.22); o.rotation.x = -0.6; hatR.add(o); }
-  hatR.add(mesh(new THREE.OctahedronGeometry(0.1, 0), gold, 0, 0.42, 0.37), mesh(new THREE.OctahedronGeometry(0.06, 0), gold, 0.22, 0.62, 0.24));
-  // braço esquerdo com a mão aberta
-  { const o = mesh(new THREE.CylinderGeometry(0.11, 0.15, 0.75, 8), robeM, -0.55, 1.45, 0.08); o.rotation.z = -0.5; st.add(o); }
-  st.add(mesh(new THREE.SphereGeometry(0.1, 8, 6), skin, -0.74, 1.12, 0.12));
-  const mm = mergeByMat(st, true); while (mm.children.length) body.add(mm.children[0]); g.add(body);
-  const hat = mergeByMat(hatR, true); hat.position.set(0, 2.38, 0); body.add(hat, eyeG);
-  // braço direito e cajado (giram juntos para erguer o cajado)
-  const arm = new THREE.Group(); arm.position.set(0.45, 1.7, 0.05);
-  { const o = mesh(new THREE.CylinderGeometry(0.11, 0.15, 0.72, 8), robeM, 0.12, -0.25, 0); o.rotation.z = 0.35; arm.add(o); }
-  arm.add(mesh(new THREE.SphereGeometry(0.1, 8, 6), skin, 0.28, -0.52, 0.1));
-  { const sh = mesh(new THREE.CylinderGeometry(0.045, 0.065, 2.8, 7), std('#6b4a32'), 0.3, 0.4, 0.12); arm.add(sh); arm.userData.shaft = sh; }
-  { const c = mesh(new THREE.TorusGeometry(0.22, 0.045, 6, 14, Math.PI * 1.4), gold, 0.3, 1.9, 0.12); c.rotation.z = -Math.PI * 0.2 - Math.PI / 2; arm.add(c); } // meia-lua que segura a gema
-  const gem = mesh(new THREE.OctahedronGeometry(0.15, 0), std('#9ff3e6', { emissive: '#2fa898', emissiveIntensity: 0.8 }), 0.3, 1.9, 0.12); gem.scale.y = 1.4; arm.add(gem);
-  const halo = mesh(new THREE.TorusGeometry(0.3, 0.02, 4, 20), std('#bff7ef', { emissive: '#3fc8b8', emissiveIntensity: 0.9 }), 0.3, 1.9, 0.12); arm.add(halo);
-  g.add(arm); g.userData.mats = { robeM, robe2, capeM, gold }; g.userData.arm = arm; g.userData.gem = gem; g.userData.halo = halo; g.userData.body = body; g.userData.hat = hat; g.userData.eyes = eyeG; g.scale.setScalar(1.0);
+  const g = new THREE.Group(), st = new THREE.Group(), hatR = new THREE.Group();
+  const robeM = std('#2a3cb0'), robe2 = std('#1d2878'), capeM = std('#121a4a'), gold = std('#f2c45a');
+  const fur = std('#f1eff6'), dark = std('#0b0a1c'), leather = std('#6a4428'), leather2 = std('#4a2e1a'), navy = std('#1a1e46');
+  const cyan = std('#3cc8f0', { emissive: '#0a6f9a', emissiveIntensity: 0.7 }), eyeM = std('#ffffff', { emissive: '#ffffff', emissiveIntensity: 0.5 });
+  const A = (o, x, y, z) => { if (x != null) o.rotation.set(x, y || 0, z || 0); return o; };
+  const bar = (p, q, r, m, par) => { const a = new THREE.Vector3(...p), b = new THREE.Vector3(...q), d = b.clone().sub(a), o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 6), m); o.position.copy(a).add(b).multiplyScalar(0.5); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); (par || st).add(o); return o; };
+  const diamond = (s, m) => { const o = new THREE.Mesh(new THREE.OctahedronGeometry(s, 0), m); o.scale.set(0.8, 1.15, 0.45); return o; };
+  const star4 = (R, r, depth) => { const s = new THREE.Shape(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + Math.PI / 2, rr = k % 2 ? r : R * (k % 4 === 0 ? 1 : 0.8); k ? s.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : s.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); } s.closePath(); const geo = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false }); geo.translate(0, 0, -depth / 2); return geo; };
+  // superfície do manto: raio na altura y (cone de 0.38 em cima a 1.0 embaixo, altura 1.95)
+  const H = 1.95, R0 = 0.38, R1 = 1.0, rAt = y => R1 - (R1 - R0) * (y / H), TILT = Math.atan((R1 - R0) / H);
+  const onRobe = (th, y, out = 0.02) => { const r = rAt(y) + out; return [Math.sin(th) * r, y, Math.cos(th) * r]; };
+  // corpo de dentro (painel escuro) e casaco aberto na frente
+  st.add(mesh(new THREE.CylinderGeometry(R0 - 0.02, R1 - 0.04, H, 20), capeM, 0, H / 2, 0));
+  const GAP = 0.42; st.add(mesh(new THREE.CylinderGeometry(R0 + 0.01, R1, H, 24, 1, false, GAP, Math.PI * 2 - GAP * 2), robeM, 0, H / 2, 0));
+  // bordas douradas da abertura (2 de cada lado) e barra dourada embaixo
+  for (const s of [-1, 1]) { bar(onRobe(s * GAP, H - 0.05, 0.03), onRobe(s * GAP, 0.05, 0.03), 0.045, gold); bar(onRobe(s * (GAP + 0.17), H - 0.25, 0.03), onRobe(s * (GAP + 0.13), 0.05, 0.03), 0.03, gold); }
+  st.add(A(mesh(new THREE.TorusGeometry(R1 + 0.01, 0.07, 6, 30), gold, 0, 0.06, 0), Math.PI / 2));
+  st.add(A(mesh(new THREE.TorusGeometry(rAt(0.3) + 0.01, 0.05, 5, 30), robe2, 0, 0.3, 0), Math.PI / 2));
+  // pontas douradas em V na barra e losangos dourados acima dela
+  for (let k = 0; k < 10; k++) { const th = GAP + 0.25 + k * (Math.PI * 2 - GAP * 2 - 0.5) / 9; const p = onRobe(th, 0.2, 0.04); const d0 = diamond(0.05, gold); d0.position.set(...onRobe(th, 0.2, 0.02)); d0.rotation.y = th; d0.rotateX(-TILT); st.add(d0);
+    if (k % 2) { const d = diamond(0.06, gold); d.position.set(...onRobe(th, 0.5, 0.03)); d.rotation.y = th; d.rotateX(-TILT); st.add(d); } }
+  // runas ciano descendo pelo painel da frente
+  const RUNES = [[[0, -0.09, 0, 0.09], [0, -0.02, 0.06, -0.08]], [[-0.05, 0.08, 0, -0.08], [0, -0.08, 0.05, 0.08]], [[0, -0.09, 0, 0.09], [-0.06, 0.01, 0.06, 0.01]], [[0, -0.09, 0, 0.09], [0, 0.03, -0.06, 0.09], [0, 0.03, 0.06, 0.09]], [[0, -0.09, 0, 0.09], [0, -0.02, 0.06, 0.05]]];
+  RUNES.forEach((L, i) => { const y = 1.55 - i * 0.28, c = onRobe(0, y, 0.0); const rg = new THREE.Group(); rg.position.set(...c); rg.rotation.x = -TILT;
+    for (const [x1, y1, x2, y2] of L) bar([x1, y1, 0], [x2, y2, 0], 0.016, cyan, rg); rg.updateMatrixWorld(true); [...rg.children].forEach(o => { o.applyMatrix4(rg.matrix); st.add(o); }); });
+  // ombros, gola de pele e broches
+  st.add(mesh(new THREE.SphereGeometry(0.47, 14, 10), robeM, 0, 1.8, -0.02));
+  for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, r = 0.44 + (k % 2) * 0.03; const f = mesh(new THREE.SphereGeometry(0.13 + (k % 3) * 0.015, 7, 6), fur, Math.sin(a) * r, 1.98 - Math.cos(a) * 0.05 + (k % 2) * 0.03, Math.cos(a) * r * 0.92); f.scale.set(1.1, 0.8, 1.1); st.add(f); }
+  for (const s of [-1, 1]) { const b = diamond(0.11, gold); b.position.set(s * 0.32, 1.78, 0.4); b.rotation.y = s * 0.5; st.add(b); const c = diamond(0.065, cyan); c.position.set(s * 0.33, 1.78, 0.44); c.rotation.y = s * 0.5; st.add(c); }
+  // costas: colarinho dourado em V com 3 gemas e a estrela de 4 pontas
+  { const s = new THREE.Shape(); s.moveTo(-0.5, 0); s.lineTo(0.5, 0); s.lineTo(0, -0.42); s.closePath(); const geo = new THREE.ExtrudeGeometry(s, { depth: 0.04, bevelEnabled: false }); const y = 1.82;
+    const o = mesh(geo, gold, 0, y, -rAt(y) - 0.06); o.rotation.set(TILT * 0.6, Math.PI, 0); st.add(o);
+    const s2 = new THREE.Shape(); s2.moveTo(-0.4, -0.02); s2.lineTo(0.4, -0.02); s2.lineTo(0, -0.34); s2.closePath(); const o2 = mesh(new THREE.ExtrudeGeometry(s2, { depth: 0.04, bevelEnabled: false }), robe2, 0, y, -rAt(y) - 0.075); o2.rotation.copy(o.rotation); st.add(o2);
+    for (const [x, dy, sz] of [[-0.28, -0.07, 0.07], [0, -0.13, 0.09], [0.28, -0.07, 0.07]]) { const d = diamond(sz, cyan); d.position.set(x, y + dy, -rAt(y + dy) - 0.12); d.rotation.x = -TILT * 0.6; st.add(d); } }
+  { const y = 0.9, st4 = mesh(star4(0.4, 0.09, 0.04), gold, 0, y, -rAt(y) - 0.03); st4.rotation.set(TILT, Math.PI, 0); st.add(st4);
+    const c = diamond(0.07, cyan); c.position.set(0, y, -rAt(y) - 0.07); c.rotation.x = TILT; st.add(c);
+    for (const [x, yy] of [[-0.45, 1.3], [0.45, 1.3], [-0.6, 0.6], [0.6, 0.6]]) { const p = onRobe(Math.PI + Math.atan2(x, 1) * 0.9, yy, 0.02); const d = diamond(0.05, gold); d.position.set(...p); d.rotation.y = Math.PI + Math.atan2(x, 1) * 0.9; d.rotateX(TILT); st.add(d); } }
+  // cinto de couro com fivela, 2 frascos ciano pendurados e livro com estrela no quadril
+  st.add(A(mesh(new THREE.TorusGeometry(rAt(1.25) + 0.02, 0.07, 6, 24), leather, 0, 1.25, 0), Math.PI / 2));
+  st.add(mesh(new THREE.BoxGeometry(0.17, 0.15, 0.06), gold, 0, 1.25, rAt(1.25) + 0.08));
+  for (const [x, dy] of [[-0.42, 0], [-0.24, -0.06]]) { const z = 0.52; st.add(mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.12, 4), leather2, x, 1.17 + dy, z));
+    st.add(mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.07, 6), leather2, x, 1.09 + dy, z)); st.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.05, 6), cyan, x, 1.04 + dy, z)); st.add(mesh(new THREE.SphereGeometry(0.1, 8, 6), cyan, x, 0.93 + dy, z)); }
+  { const bk = new THREE.Group(); bk.position.set(0.66, 0.98, -0.02); bk.rotation.set(0, 0.25, 0.14);
+    bk.add(mesh(new THREE.BoxGeometry(0.12, 0.42, 0.34), leather)); bk.add(mesh(new THREE.BoxGeometry(0.1, 0.38, 0.3), std('#efe3c4'), 0.01, 0, 0.01));
+    const sg = mesh(star4(0.11, 0.03, 0.02), cyan, 0.065, 0, 0); sg.rotation.y = Math.PI / 2; bk.add(sg);
+    for (const z of [-0.12, 0.12]) bk.add(mesh(new THREE.BoxGeometry(0.13, 0.43, 0.03), gold, 0, 0, z));
+    bar([-0.4, 0.27, 0], [-0.02, 0.2, 0], 0.015, leather2, bk);
+    bk.updateMatrixWorld(true); [...bk.children].forEach(o => { o.applyMatrix4(bk.matrix); st.add(o); }); }
+  // pés (botas escuras aparecendo)
+  for (const s of [-1, 1]) { const b = mesh(new THREE.SphereGeometry(0.17, 8, 6), navy, s * 0.26, 0.06, 0.82); b.scale.set(1, 0.6, 1.4); st.add(b); }
+  // braço esquerdo: manga larga, punho de pele e luva
+  { const o = mesh(new THREE.CylinderGeometry(0.13, 0.24, 0.78, 10), robeM, -0.6, 1.45, 0.08); o.rotation.z = -0.5; st.add(o); }
+  { const c = mesh(new THREE.CylinderGeometry(0.21, 0.22, 0.13, 10), fur, -0.79, 1.12, 0.12); c.rotation.z = -0.5; st.add(c); }
+  st.add(mesh(new THREE.SphereGeometry(0.11, 8, 6), fur, -0.84, 1.03, 0.13));
+  // rosto: escuro, com olhos brancos ovais (o grupo pisca)
+  st.add(mesh(new THREE.SphereGeometry(0.34, 14, 10), dark, 0, 2.22, 0.02));
+  const eyeG = new THREE.Group(); eyeG.position.set(0, 2.24, 0.33);
+  for (const s of [-1, 1]) { const e = mesh(new THREE.SphereGeometry(0.06, 10, 8), eyeM, s * 0.12, 0, 0); e.scale.set(1.25, 0.85, 0.4); eyeG.add(e); }
+  // capuz (balança com mola): casca aberta na frente, ponta caída atrás, borda dourada e gema no alto
+  { const h = mesh(new THREE.SphereGeometry(0.5, 18, 12, Math.PI * 0.74, Math.PI * 1.52, 0, Math.PI * 0.64), robeM, 0, 0, -0.02); h.scale.set(1, 1.1, 1.05); hatR.add(h); }
+  { const t = mesh(new THREE.ConeGeometry(0.24, 0.62, 10), robeM, 0, 0.22, -0.5); t.rotation.x = -1.95; hatR.add(t); }
+  { const r = mesh(new THREE.TorusGeometry(0.41, 0.05, 6, 22, Math.PI * 1.25), gold, 0, -0.04, 0.28); r.rotation.set(-0.3, 0, -Math.PI * 0.125); r.scale.set(1, 1.15, 1); hatR.add(r); }
+  { const d = diamond(0.1, gold); d.position.set(0, 0.47, 0.33); d.rotation.x = -0.4; hatR.add(d); const c = diamond(0.06, cyan); c.position.set(0, 0.47, 0.37); c.rotation.x = -0.4; hatR.add(c); }
+  // braço direito e cajado: haste azul-escura com faixas douradas e traços ciano; cristal ciano dentro de anéis dourados
+  const arm = new THREE.Group(); arm.position.set(0.47, 1.72, 0.05);
+  { const o = mesh(new THREE.CylinderGeometry(0.13, 0.24, 0.74, 10), robeM, 0.13, -0.26, 0); o.rotation.z = 0.35; arm.add(o); }
+  { const c = mesh(new THREE.CylinderGeometry(0.21, 0.22, 0.13, 10), fur, 0.25, -0.58, 0.02); c.rotation.z = 0.35; arm.add(c); }
+  arm.add(mesh(new THREE.SphereGeometry(0.11, 8, 6), fur, 0.3, -0.62, 0.1));
+  const shaft = mesh(new THREE.CylinderGeometry(0.055, 0.065, 2.9, 8), navy, 0.3, 0.35, 0.12); arm.add(shaft); arm.userData.shaft = shaft;
+  for (const yy of [-1.05, -0.3, 0.5, 1.2, 1.55]) arm.add(mesh(new THREE.CylinderGeometry(0.08, 0.08, yy > 1.4 ? 0.14 : 0.07, 8), gold, 0.3, yy, 0.12));
+  for (const yy of [-0.7, 0.05, 0.85]) arm.add(mesh(new THREE.BoxGeometry(0.025, 0.2, 0.025), cyan, 0.3, yy, 0.185));
+  arm.add(mesh(new THREE.CylinderGeometry(0.15, 0.07, 0.16, 8), gold, 0.3, 1.7, 0.12));
+  for (const s of [-1, 1]) { const p = mesh(new THREE.ConeGeometry(0.035, 0.3, 5), gold, 0.3 + s * 0.13, 1.86, 0.12); p.rotation.z = -s * 0.3; arm.add(p); }
+  const GP = [0.3, 2.02, 0.12];
+  const gem = mesh(new THREE.OctahedronGeometry(0.17, 0), std('#9ff3ff', { emissive: '#2fb8e0', emissiveIntensity: 1.0 }), ...GP); gem.scale.set(0.85, 1.6, 0.85); arm.add(gem);
+  for (const [rx, rz, R] of [[1.2, 0.5, 0.33], [1.9, -0.6, 0.37]]) { const r = mesh(new THREE.TorusGeometry(R, 0.03, 5, 26), gold, ...GP); r.rotation.set(rx, 0, rz); arm.add(r); }
+  const halo = mesh(new THREE.TorusGeometry(0.3, 0.02, 4, 20), std('#bff7ff', { emissive: '#3fc8e8', emissiveIntensity: 0.9 }), ...GP); arm.add(halo);
+  arm.remove(gem, halo); const tg = new THREE.Group(); [...arm.children].forEach(c => tg.add(c)); const sm = mergeByMat(tg, true); while (sm.children.length) arm.add(sm.children[0]);
+  arm.add(gem, halo); arm.userData.shaft = arm.children.find(c => c.material === navy) || shaft;
+  // junta tudo
+  const body = new THREE.Group(); const mm = mergeByMat(st, true); while (mm.children.length) body.add(mm.children[0]); g.add(body);
+  const hat = mergeByMat(hatR, true); hat.position.set(0, 2.3, 0); body.add(hat, eyeG); g.add(arm);
+  g.userData.mats = { robeM, robe2, capeM, gold }; Object.assign(g.userData, { arm, gem, halo, body, hat, eyes: eyeG });
   return g;
 }
 // v85: aura lilás do Fôlego Arcano — brilho na gema do cajado e anel de runas girando aos pés do mago enquanto o Fôlego dura
@@ -9003,7 +9039,7 @@ window.__torre = { INTRO, introEnd, toast, marco, MARCO_NEED, enchRing, TRN_UP, 
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v239-7588697a', NAME = 'v239', shown = false;
+  var VER = 'v240-7173e53f', NAME = 'v240', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

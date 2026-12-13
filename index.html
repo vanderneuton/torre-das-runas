@@ -896,6 +896,13 @@ body.calm *, body.calm *::before, body.calm *::after { animation-duration: .001s
   .chip .v { font-size: 18px !important; } .chip .ic { width: 22px !important; height: 22px !important; }
   .chip.mana { width: min(172px, 42vw); padding-top: 3px; padding-bottom: 3px; } .chip.mana .v { font-size: 20px !important; } .chip.mana .r { font-size: 11px; }
   .chip.shard, .chip.rune { min-width: 0; }
+  /* v233: as 3 caixas de cima ficam paradas: grade de colunas fixas, o número se ajusta dentro da caixa */
+  header.top .chips { display: grid !important; grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr) minmax(0, 1fr); width: 100%; flex-wrap: nowrap; }
+  header.top .chips > .chip { width: auto !important; min-width: 0; overflow: hidden; }
+  header.top .chips > .chip.mana { grid-column: 1; } header.top .chips > .chip.shard { grid-column: 2; } header.top .chips > .chip.rune { grid-column: 3; }
+  header.top .chips > .chip[hidden] { display: none !important; }
+  header.top .chips > .chip:not(.mana) .v { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px !important; }
+  header.top .chips > .chip .ic { flex: 0 0 auto; }
   .topbar { top: var(--hudTop, 58px) !important; left: var(--gap) !important; right: var(--gap) !important; display: flex; flex-wrap: wrap; justify-content: flex-start !important; align-items: center; gap: 6px; padding-right: 52px; min-height: 30px; }
   .topbar .clock { font-size: 13px; padding: 4px 10px; margin: 0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .topbar .tright { position: absolute; right: 0; top: 0; flex-direction: column; align-items: center; gap: 8px; }
@@ -913,6 +920,11 @@ body.calm *, body.calm *::before, body.calm *::after { animation-duration: .001s
   body.inwar .hint { bottom: calc(var(--sheet) + 104px) !important; } body.inwar .debug { bottom: calc(var(--sheet) + 136px) !important; }
   .toast { bottom: calc(var(--sheet) + 74px + var(--fbH, 70px)) !important; max-width: calc(100% - 40px); }
   body.inwar .toast { bottom: calc(var(--sheet) + 104px) !important; }
+}
+@media (max-width: 400px) {
+  header.top .chips { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 4px; }
+  header.top .chips > .chip { gap: 4px; padding: 4px 6px 4px 4px; } header.top .chips > .chip .ic { width: 18px !important; height: 18px !important; }
+  header.top .chips > .chip:not(.mana) .v { font-size: 15px !important; }
 }
 </style>
 

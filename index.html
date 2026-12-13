@@ -68,20 +68,20 @@ header.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: 
 .hint .war { color: var(--shard); font-weight: 600; }
 .floaters { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 /* v234: barra do Toque no Compasso ao lado do mago + brilho grande na gema */
-#ritmoHud { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1; display: flex; flex-direction: row; align-items: center; gap: 6px; will-change: transform; }
+#ritmoHud { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1; display: flex; flex-direction: row; align-items: center; gap: 5px; will-change: transform; }
 #ritmoHud[hidden] { display: none; }
-#ritmoHud .rbar { position: relative; height: 18px; width: var(--rh, 120px); border: 3px solid #0b1020; border-radius: 10px; background: #1d2a3f; overflow: hidden; box-shadow: 0 2px 0 rgba(0,0,0,.35); }
+#ritmoHud .rbar { position: relative; height: 11px; width: var(--rh, 80px); border: 2.5px solid #0b1020; border-radius: 8px; background: #1d2a3f; overflow: hidden; box-shadow: 0 2px 0 rgba(0,0,0,.35); }
 #ritmoHud .rzone { position: absolute; top: 0; bottom: 0; right: 0; width: var(--rz, 20%); background: repeating-linear-gradient(135deg, #2f6f6a 0 4px, #3d8a83 4px 8px); border-left: 2px solid #0b1020; }
 #ritmoHud .rfill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: linear-gradient(#bffff6, #3fd0b8); transform-origin: 0 50%; transform: scaleX(0); }
-#ritmoHud.on .rbar { border-color: #fff; background: #7ffff0; box-shadow: 0 0 0 3px #0b1020, 0 0 16px #7ffff0; }
+#ritmoHud.on .rbar { border-color: #fff; background: #7ffff0; box-shadow: 0 0 0 2.5px #0b1020, 0 0 12px #7ffff0; }
 #ritmoHud.on .rfill { background: #fff; }
-#ritmoHud .rstk { min-width: 48px; text-align: left; font-weight: 900; line-height: 1.05; color: #fff; -webkit-text-stroke: 3px #0b1020; paint-order: stroke fill; font-size: 15px; }
-#ritmoHud .rstk small { display: block; font-size: 11px; color: #9ff3e6; }
+#ritmoHud .rstk { min-width: 40px; text-align: left; font-weight: 900; line-height: 1.05; color: #fff; -webkit-text-stroke: 3px #0b1020; paint-order: stroke fill; font-size: 13px; }
+#ritmoHud .rstk small { display: block; font-size: 10px; color: #9ff3e6; }
 #ritmoHud .rstk.hot b { color: #ffd36a; }
 #ritmoHud .rstk.bump { animation: rBump .28s ease-out; }
 #ritmoHud.lost .rbar { border-color: #ff5a4a; }
 @keyframes rBump { 0% { transform: scale(1.45); } 100% { transform: scale(1); } }
-#ritmoGem { position: absolute; left: 0; top: 0; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 3px solid #0b1020; background: radial-gradient(circle, #fff 0 30%, #7ffff0 55%, #2fa898 100%); box-shadow: 0 0 18px 6px rgba(127,255,240,.85); pointer-events: none; opacity: 0; will-change: transform, opacity; }
+#ritmoGem { position: absolute; left: 0; top: 0; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; border: 3px solid #0b1020; background: radial-gradient(circle, #fff 0 30%, #7ffff0 55%, #2fa898 100%); box-shadow: 0 0 18px 6px rgba(127,255,240,.85); pointer-events: none; opacity: 0; will-change: transform, opacity; }
 #ritmoGem[hidden] { display: none; }
 .floater { position: absolute; font-family: var(--f-num); font-weight: 600; color: var(--mana); font-size: 15px; animation: rise 1s ease-out forwards; white-space: nowrap; text-shadow: 0 0 8px var(--night); }
 @keyframes rise { from { transform: translate(-50%, 0); opacity: 1; } to { transform: translate(-50%, -60px); opacity: 0; } }
@@ -4917,7 +4917,7 @@ function ritmoHud(war) {
   if (RITMO.stk > 0 && performance.now() / RITMO.P - RITMO.last > 1 + ritmoWin() / RITMO.P) ritmoLose(null, null);
   if (!show) { RH.el.hidden = true; RH.gem.hidden = true; return; }
   mage.updateMatrixWorld(); const p0 = toScreen(_rv.setFromMatrixPosition(mage.matrixWorld)), p1 = toScreen(_rv.set(0, 2.3, 0).applyMatrix4(mage.matrixWorld));
-  const h = Math.abs(p0.y - p1.y), rh = Math.round(Math.max(96, Math.min(150, h * 1.3)));
+  const h = Math.abs(p0.y - p1.y), rh = Math.round(Math.max(64, Math.min(100, h * 0.9)));
   if (p0.x < -40 || p0.x > W + 40 || p0.y < -40 || p0.y > H + 80) { RH.el.hidden = true; RH.gem.hidden = true; return; }
   RH.el.hidden = false; RH.gem.hidden = false;
   if (rh !== RH.rh) { RH.rh = rh; RH.el.style.setProperty('--rh', rh + 'px'); }
@@ -6877,7 +6877,7 @@ function rajada(x, y) {
   return v;
 }
 // v107: Toque no Compasso — a gema do cajado pisca a cada 1,5 s; um toque bem na piscada rende o triplo
-const RITMO = { P: 1500, win: 160, stk: 0, last: -9, lost: 0 };
+const RITMO = { P: 800, win: 100, stk: 0, last: -9, lost: 0 };
 // v234: sequência do compasso: cada batida seguida acertada soma +10% ao bônus do compasso (até +200% com 20 seguidas); errar o toque ou deixar passar uma batida zera
 const RITMO_STEP = 0.1, RITMO_MAX = 20;
 const ritmoWin = () => RITMO.win * (has('metronomo') ? 1.6 : 1);
@@ -6885,7 +6885,7 @@ const ritmoBeat = () => Math.round(performance.now() / RITMO.P);
 const ritmoBonus = () => Math.min(RITMO_MAX, RITMO.stk) * RITMO_STEP;
 function ritmoLose(x, y) { if (RITMO.stk >= 3) floatText('Sequência perdida', x == null ? W / 2 : x, (y == null ? H / 3 : y) - 44, '#ff8f87'); if (RITMO.stk > 0) RITMO.lost = 1; RITMO.stk = 0; }
 function ritmoDist() { const ph = performance.now() % RITMO.P; return Math.min(ph, RITMO.P - ph); }
-const ritmoFlash = () => Math.max(0, 1 - ritmoDist() / 260);
+const ritmoFlash = () => Math.max(0, 1 - ritmoDist() / 170);
 let _ringN = 0, _bumpT = 0;
 function tapRing(x, y, col) {
   if (reducedMo() || _ringN > 5) return; const L = $('floaters'); if (!L) return; const r = document.createElement('i'); r.className = 'tapRing'; r.style.left = x + 'px'; r.style.top = y + 'px'; r.style.setProperty('--rc', col); L.appendChild(r); _ringN++; setTimeout(() => { r.remove(); _ringN--; }, 520);

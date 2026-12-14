@@ -230,7 +230,7 @@ header.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: 
 /* v191: ícones novos */
 .item .ico { position: relative; }
 .item .ico canvas, .arm .ico canvas, .item .ico img { transition: transform .25s cubic-bezier(.3,1.6,.5,1); }
-@media (hover: hover) { .item:not(:disabled):hover .ico canvas, .item:not(:disabled):hover .ico img, .arm:hover .ico canvas { transform: scale(1.14) rotate(-7deg); } }
+
 .item .ico.thumb { overflow: visible; }
 .item .ico img.th { width: 42px; height: 42px; filter: drop-shadow(1.2px 0 0 #0b0d1a) drop-shadow(-1.2px 0 0 #0b0d1a) drop-shadow(0 1.2px 0 #0b0d1a) drop-shadow(0 -1.2px 0 #0b0d1a) drop-shadow(0 2px 1px rgba(0,0,0,.45)); }
 .item .ico.pair img.th { position: absolute; width: 30px; height: 30px; }
@@ -906,6 +906,56 @@ body { font-synthesis: none; }
 @keyframes ciBlink { 0%, 44%, 52%, 100% { transform: scaleY(1); } 48% { transform: scaleY(.1); } } @keyframes ciGrow { 0%, 100% { transform: scaleY(.85); } 50% { transform: scaleY(1.08); } }
 @keyframes ciRise { 0% { transform: translateY(6px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-14px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .ccard .ci *, .ccard .cdot { animation: none !important; } }
+
+/* v243: animações próprias de cada ícone. Tocam ao passar o mouse, ao tocar/comprar e, de vez em quando, um ícone por vez sozinho */
+canvas.ia, img.th, .bpic img { transform-origin: 50% 55%; }
+canvas.ia.play { animation: var(--ia) .95s cubic-bezier(.3,1.3,.5,1) both; }
+@media (hover: hover) { .item:not(:disabled):hover .ico canvas.ia, .arm:hover .ico canvas.ia, .tnode:hover canvas.ia, .sp:hover canvas.ia { animation: var(--ia) 1.1s cubic-bezier(.3,1.3,.5,1) infinite; transform: none; } }
+.arm .ico { position: relative; } :is(.item, .arm) .ico::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.38) 50%, transparent 65%) -60px 0 / 200% 100% no-repeat; opacity: 0; }
+:is(.item, .arm) .ico.shine::after { animation: iShine .8s ease-out; } @keyframes iShine { 0% { opacity: 1; background-position: 120% 0; } 100% { opacity: 1; background-position: -60% 0; } }
+@keyframes iTwinkle { 0% { transform: scale(1) rotate(0); filter: brightness(1); } 35% { transform: scale(1.3) rotate(40deg); filter: brightness(1.5); } 70% { transform: scale(.92) rotate(72deg); } 100% { transform: scale(1) rotate(72deg); filter: brightness(1); } }
+@keyframes iDash { 0% { transform: translate(0, 0); } 30% { transform: translate(-6px, 5px) scale(.9); } 60% { transform: translate(7px, -6px) scale(1.15); } 100% { transform: none; } }
+@keyframes iFlip { 0% { transform: perspective(80px) rotateY(0); } 60% { transform: perspective(80px) rotateY(360deg) scale(1.15); filter: brightness(1.4); } 100% { transform: perspective(80px) rotateY(360deg); } }
+@keyframes iFlick { 0%, 100% { transform: scale(1); } 20% { transform: scale(.94, 1.14) skewX(4deg); filter: brightness(1.3); } 45% { transform: scale(1.06, .94) skewX(-5deg); } 70% { transform: scale(.97, 1.1) skewX(3deg); filter: brightness(1.2); } }
+@keyframes iSwing { 0%, 100% { transform: rotate(0); } 15% { transform: rotate(22deg); } 35% { transform: rotate(-17deg); } 55% { transform: rotate(10deg); } 75% { transform: rotate(-5deg); } }
+@keyframes iTurn { 0% { transform: rotate(0); } 40% { transform: rotate(-30deg) scale(1.1); } 70% { transform: rotate(60deg) scale(1.1); } 100% { transform: rotate(0); } }
+@keyframes iWave { 0%, 100% { transform: skewY(0); } 25% { transform: skewY(-8deg) scaleX(.94); } 50% { transform: skewY(6deg) scaleX(1.04); } 75% { transform: skewY(-3deg); } }
+@keyframes iBeat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.28); } 30% { transform: scale(.96); } 45% { transform: scale(1.16); } 60% { transform: scale(1); } }
+@keyframes iDrip { 0% { transform: translateY(-8px) scale(.8, 1.2); } 45% { transform: translateY(3px) scale(1.25, .8); } 70% { transform: translateY(-2px) scale(.95, 1.06); } 100% { transform: none; } }
+@keyframes iSlosh { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-14deg) translateY(-2px); } 45% { transform: rotate(11deg); } 70% { transform: rotate(-6deg); } }
+@keyframes iHop { 0%, 100% { transform: translateY(0) scale(1); } 15% { transform: translateY(2px) scale(1.15, .82); } 45% { transform: translateY(-9px) scale(.9, 1.12); } 75% { transform: translateY(1px) scale(1.1, .9); } }
+@keyframes iStomp { 0%, 100% { transform: none; } 30% { transform: translateY(-7px) rotate(-8deg); } 50% { transform: translateY(2px) scale(1.12, .86); } 60% { transform: translateX(-2px); } 70% { transform: translateX(2px); } 80% { transform: none; } }
+@keyframes iTilt { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-18deg) scale(1.08); } 60% { transform: rotate(12deg) scale(1.08); } }
+@keyframes iFloat { 0%, 100% { transform: translateY(0) rotate(0); } 35% { transform: translateY(-8px) rotate(-6deg); } 70% { transform: translateY(-3px) rotate(5deg); } }
+@keyframes iSwim { 0%, 100% { transform: translateX(0) rotate(0); } 25% { transform: translateX(-5px) rotate(-10deg); } 50% { transform: translateX(5px) rotate(8deg); } 75% { transform: translateX(-2px) rotate(-4deg); } }
+@keyframes iSpin { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(200deg) scale(1.15); } 100% { transform: rotate(360deg) scale(1); } }
+@keyframes iHit { 0%, 100% { transform: scale(1); } 25% { transform: scale(.85); } 45% { transform: scale(1.18) rotate(-6deg); } 65% { transform: scale(1) rotate(3deg); } }
+@keyframes iSlash { 0% { transform: rotate(0); } 30% { transform: rotate(-35deg) translate(-2px, 2px); } 55% { transform: rotate(40deg) scale(1.12); } 100% { transform: rotate(0); } }
+@keyframes iTap { 0%, 100% { transform: none; } 30% { transform: translateY(-6px) rotate(-10deg); } 50% { transform: translateY(2px) scale(1.1, .9); } 70% { transform: translateY(-2px); } }
+@keyframes iCast { 0% { transform: rotate(0); } 30% { transform: rotate(-30deg); } 55% { transform: rotate(25deg) scale(1.15); filter: brightness(1.5) drop-shadow(0 0 5px #fff6a0); } 100% { transform: rotate(0); } }
+@keyframes iShoot { 0% { transform: none; } 30% { transform: translate(-6px, 6px); } 55% { transform: translate(8px, -8px); opacity: .2; } 56% { transform: translate(-8px, 8px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes iDraw { 0%, 100% { transform: scaleX(1); } 40% { transform: scaleX(.8) translateX(-3px); } 55% { transform: scaleX(1.12) translateX(2px); } }
+@keyframes iChomp { 0%, 100% { transform: none; } 25% { transform: translateY(-5px) rotate(-12deg); } 45% { transform: translateY(3px) scale(1.1, .9); } 60% { transform: translateY(-2px); } }
+@keyframes iTurnOver { 0% { transform: rotate(0); } 35% { transform: rotate(195deg) scale(1.1); } 50% { transform: rotate(180deg); } 85% { transform: rotate(370deg) scale(1.08); } 100% { transform: rotate(360deg); } }
+@keyframes iZap { 0%, 100% { transform: none; filter: none; } 15% { transform: scale(1.25) translateX(-2px); filter: brightness(1.8); } 30% { transform: scale(1.1) translateX(2px); filter: brightness(1); } 45% { transform: scale(1.2) translateX(-1px); filter: brightness(1.6); } 60% { transform: scale(1); } }
+@keyframes iGrow { 0% { transform: scaleY(1); transform-origin: 50% 100%; } 30% { transform: scale(1.1, .75); transform-origin: 50% 100%; } 60% { transform: scale(.94, 1.2); transform-origin: 50% 100%; } 100% { transform: scale(1); transform-origin: 50% 100%; } }
+@keyframes iShake { 0%, 100% { transform: none; } 20% { transform: translateX(-3px) rotate(-4deg); } 40% { transform: translateX(3px) rotate(4deg); } 60% { transform: translateX(-2px); } 80% { transform: translateX(1px); } }
+@keyframes iShimmer { 0%, 100% { filter: none; transform: none; } 40% { filter: brightness(1.6) saturate(1.4); transform: scale(1.12); } }
+@keyframes iRead { 0%, 100% { transform: none; } 25% { transform: rotate(-10deg) translateY(-4px); } 55% { transform: rotate(8deg) translateY(-2px) scale(1.08); } }
+@keyframes iSing { 0%, 100% { transform: none; } 20% { transform: translate(-3px, -6px) rotate(-12deg); } 45% { transform: translate(3px, -3px) rotate(10deg); } 70% { transform: translate(-1px, -6px) rotate(-6deg); } }
+@keyframes iRock { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-25deg) scale(1.08); } 65% { transform: rotate(15deg); } }
+@keyframes iCrown { 0%, 100% { transform: none; filter: none; } 30% { transform: translateY(-8px) rotate(-6deg); } 55% { transform: translateY(1px) scale(1.12, .9); filter: brightness(1.4); } }
+@keyframes iBlink { 0%, 100% { transform: none; } 20% { transform: scaleY(.1); } 35% { transform: scaleY(1); } 55% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+@keyframes iChatter { 0%, 100% { transform: none; } 15%, 45%, 75% { transform: translateY(-3px) rotate(-6deg); } 30%, 60%, 90% { transform: translateY(1px) rotate(6deg); } }
+/* miniaturas 3D dos familiares: pulinho ao passar o mouse ou tocar */
+.item .ico img.th.play { animation: iHop .9s cubic-bezier(.3,1.3,.5,1); }
+@media (hover: hover) { .item:not(:disabled):hover .ico img.th { animation: iHop 1s cubic-bezier(.3,1.3,.5,1) infinite; transform: none; } }
+/* cards das abas: entram com um pulo, um depois do outro */
+.ccard.enter .ci, .wcard.enter svg { animation: cEnter .55s cubic-bezier(.3,1.5,.5,1) both; animation-delay: calc(var(--k, 0) * 55ms); }
+@keyframes cEnter { 0% { transform: scale(.4) rotate(-12deg); opacity: 0; } 70% { transform: scale(1.12) rotate(3deg); opacity: 1; } 100% { transform: none; } }
+@keyframes ciBob { 0%, 100% { transform: translateY(0) scale(1); } 15% { transform: translateY(1px) scale(1.08, .92); } 50% { transform: translateY(-6px) scale(.96, 1.05); } }
+@keyframes ciWig { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-10deg) scale(1.05); } 75% { transform: rotate(10deg) scale(1.05); } }
+@media (prefers-reduced-motion: reduce) { canvas.ia, .item .ico img.th, .ccard.enter .ci, .wcard.enter svg, :is(.item, .arm) .ico::after { animation: none !important; } }
 /* v231: todas as abas aparecem de uma vez (quebram em duas linhas em vez de rolar para o lado) */
 .tabs { flex-wrap: wrap; overflow-x: visible; }
 .tabs button { flex: 1 1 auto; padding: 9px 8px; font-size: 13.5px; }
@@ -2281,7 +2331,7 @@ function toast(msg, ms = 3400, ico) {
   const el = document.createElement('div'); el.className = 'tst'; el._msg = msg; el.setAttribute('role', 'status');
   el.innerHTML = '<span class="ti"><canvas></canvas></span><span class="tt"></span><button class="tx" type="button" aria-label="Fechar aviso">×</button>';
   el.querySelector('.tt').textContent = msg; const ic = ico || toastIco(msg);
-  try { drawIcon(el.querySelector('canvas'), ic[0], ic[1]); } catch (e) { el.querySelector('.ti').remove(); }
+  try { drawIcon(el.querySelector('canvas'), ic[0], ic[1]); setTimeout(() => icoPlay(el.querySelector('canvas')), 120); } catch (e) { el.querySelector('.ti').remove(); }
   el.querySelector('.tx').addEventListener('click', ev => { ev.stopPropagation(); toastClose(el); });
   let x0 = null; el.addEventListener('pointerdown', e => { x0 = e.clientX; }); el.addEventListener('pointerup', e => { if (x0 !== null && Math.abs(e.clientX - x0) > 50) toastClose(el); x0 = null; });
   box.appendChild(el); const live = [...box.children].filter(c => !c._gone); if (live.length > 3) toastClose(live[0]);
@@ -2475,7 +2525,12 @@ function celify(svg) {
 function celStr(html) { let r = CEL.cache.get(html); if (r) return r; const t = document.createElement('template'); t.innerHTML = html.trim(); const sv = t.content.querySelector('svg'); if (sv) celify(sv); r = t.innerHTML; CEL.cache.set(html, r); return r; }
 function celInner(inner, vb) { const r = celStr(`<svg viewBox="${vb}">${inner}</svg>`); return r.slice(r.indexOf('>') + 1, r.lastIndexOf('</svg>')); }
 const ICO_OFF = document.createElement('canvas');
+const IANIM = { spark:'iTwinkle', star:'iTwinkle', comet:'iDash', gem:'iFlip', coin:'iFlip', pearl:'iFlip', flame:'iFlick', candle:'iFlick', bell:'iSwing', amulet:'iSwing', key:'iTurn', banner:'iWave', heart:'iBeat', orb:'iBeat', drop:'iDrip', potion:'iSlosh', jar:'iSlosh', chalice:'iSlosh',
+  paw:'iHop', mushroom:'iHop', golem:'iStomp', owl:'iTilt', bag:'iHop', chest:'iHop', ghost:'iFloat', balloon:'iFloat', cloud:'iFloat', feather:'iFloat', fish:'iSwim', wave:'iSwim', swirl:'iSpin', snow:'iSpin', sun:'iSpin', target:'iHit', telescope:'iTilt',
+  sword:'iSlash', anvil:'iStomp', hand:'iTap', gauntlet:'iTap', wand:'iCast', arrow:'iShoot', bow:'iDraw', fang:'iChomp', horn:'iTilt', hourglass:'iTurnOver', bolt:'iZap', sprout:'iGrow', tree:'iGrow', mountain:'iGrow', ruins:'iShake', shell:'iGrow', scale:'iShimmer',
+  book:'iRead', scroll:'iRead', map:'iRead', note:'iSing', moon:'iRock', crown:'iCrown', eye:'iBlink', skull:'iChatter', chain:'iShake', telescope2:'iTilt' };
 function drawIcon(cv, shape, color, scale = 1) {
+  cv.classList.add('ia'); cv.style.setProperty('--ia', IANIM[shape] || 'iBeat');
   const d = Math.min(window.devicePixelRatio || 1, 2) * scale; cv.width = 34 * d; cv.height = 34 * d;
   const c = cv.getContext('2d'); color = /^#[0-9a-f]{6}$/i.test(color) ? color : '#b59cff';
   // brilho suave atrás do ícone
@@ -8060,7 +8115,20 @@ document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click
   if (curTab === 'rel') { unseenRelic = false; renderAtlas(); }
   if (curTab in CV && !CV[curTab]) playCards(curTab);
   if (curTab === 'war') { playWarCards(); BESTV.dirty = true; renderBestiary(); }
+  cardsEnter($('panel-' + curTab));
 }));
+
+// v243: animações dos ícones
+function icoPlay(el) { if (!el || document.body.classList.contains('calm')) return; el.classList.remove('play'); void el.offsetWidth; el.classList.add('play'); const tile = el.closest('.ico'); if (tile) { tile.classList.remove('shine'); void tile.offsetWidth; tile.classList.add('shine'); } }
+document.addEventListener('animationend', e => { const t = e.target; if (t.classList && t.classList.contains('play') && (t.matches('canvas.ia') || t.matches('img.th'))) t.classList.remove('play'); if (e.animationName === 'iShine') t.classList.remove('shine'); if (e.animationName === 'cEnter') { const c = t.closest('.enter'); if (c && !c.querySelector('.ci:not(.done), svg:not(.done)')) {} } }, true);
+document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('.item, .arm, .tnode, .sp'); if (b) icoPlay(b.querySelector('canvas.ia, img.th')); }, true);
+const ICOIDLE = { t: 0 };
+setInterval(() => { if (document.hidden || document.body.classList.contains('calm') || (typeof INTRO !== 'undefined' && INTRO.on)) return;
+  const vis = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
+  const L = [...document.querySelectorAll('.book canvas.ia, .book img.th, #toast canvas.ia')].filter(vis); if (L.length) icoPlay(L[Math.random() * L.length | 0]);
+  const C = [...document.querySelectorAll('.ccard, .wcard')].filter(c => !c.classList.contains('play') && c.querySelector('svg') && vis(c)); if (C.length && Math.random() < 0.6) { const c = C[Math.random() * C.length | 0]; c.classList.add('play'); setTimeout(() => c.classList.remove('play'), 1900); }
+}, 2600);
+function cardsEnter(panel) { if (!panel || document.body.classList.contains('calm')) return; panel.querySelectorAll('.ccard, .wcard').forEach((c, k) => { if (!c.offsetParent) return; c.style.setProperty('--k', k); c.classList.remove('enter'); void c.offsetWidth; c.classList.add('enter'); clearTimeout(c._et); c._et = setTimeout(() => c.classList.remove('enter'), 600 + k * 55); }); }
 // sem mouse (celular), os ícones da batalha tocam a animação uma vez ao abrir a aba
 let _wcT = 0;
 function playWarCards() { if (matchMedia('(hover: hover) and (pointer: fine)').matches) return; const cs = document.querySelectorAll('#warCards .wcard'); cs.forEach(c => c.classList.add('play')); clearTimeout(_wcT); _wcT = setTimeout(() => cs.forEach(c => c.classList.remove('play')), 2200); }
@@ -9187,7 +9255,7 @@ window.__torre = { INTRO, introEnd, toast, marco, MARCO_NEED, enchRing, TRN_UP, 
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v242-0f60f6a0', NAME = 'v242', shown = false;
+  var VER = 'v243-e39c758b', NAME = 'v243', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

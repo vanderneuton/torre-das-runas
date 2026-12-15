@@ -1,6 +1,20 @@
 /* ================= HORDAS ================= */
-const BOLT = THREEOK ? { geo: new THREE.SphereGeometry(0.22, 8, 6), mat: new THREE.MeshBasicMaterial({ color: '#ffc0d0' }), spr: null } : {};
-function boltSpr() { if (!BOLT.spr) BOLT.spr = new THREE.SpriteMaterial({ map: spriteTex('rgba(255,160,190,1)', 'rgba(255,122,156,.4)'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }); return BOLT.spr; }
+const BOLT = THREEOK ? { geo: new THREE.SphereGeometry(0.5, 10, 8), mat: new THREE.MeshBasicMaterial({ color: '#fff4f8' }), spr: null, trail: null, burstT: 0 } : {};
+function boltSpr() { if (!BOLT.spr) BOLT.spr = new THREE.SpriteMaterial({ map: spriteTex('rgba(255,200,220,1)', 'rgba(255,92,140,.55)'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }); return BOLT.spr; }
+// v259 (pedido do Vander): a magia que a torre lança nos monstros ficou maior, com rastro de 3 brilhos e um clarão quando acerta
+function boltTrail() { if (!BOLT.trail) BOLT.trail = new THREE.SpriteMaterial({ map: spriteTex('rgba(255,190,215,.9)', 'rgba(255,92,140,.3)'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.7 }); return BOLT.trail; }
+function boltOrb() { // orbe de desenho: miolo branco, rosa por fora e contorno preto (aparece bem em cima da grama)
+  if (BOLT.orb) return BOLT.orb; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(26, 26, 2, 32, 32, 26); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.45, '#ffd0e0'); gr.addColorStop(1, '#ff4f8a');
+  g.beginPath(); g.arc(32, 32, 26, 0, 7); g.fillStyle = gr; g.fill(); g.lineWidth = 5; g.strokeStyle = '#05060c'; g.stroke();
+  const t = new THREE.CanvasTexture(c); t.userData.keep = true; return BOLT.orb = new THREE.SpriteMaterial({ map: t, depthWrite: false, transparent: true });
+}
+function boltMesh() {
+  const m = new THREE.Mesh(BOLT.geo, BOLT.mat), g = new THREE.Sprite(boltSpr()); g.scale.set(8, 8, 1); m.add(g);
+  const o = new THREE.Sprite(boltOrb()); o.scale.set(3.4, 3.4, 1); o.renderOrder = 25; m.add(o); boltLayer.add(m);
+  m.userData.tr = [0.75, 0.55, 0.38].map(k => { const t = new THREE.Sprite(boltTrail()); t.scale.set(6.5 * k, 6.5 * k, 1); boltLayer.add(t); return t; }); return m;
+}
+function boltDrop(b) { if (!b.m) return; boltLayer.remove(b.m); b.m.userData.tr.forEach(t => boltLayer.remove(t)); }
 const H_ = { active: false, enemies: [], toSpawn: [], spawnT: 0, killed: 0, total: 0, shotT: 0, bolts: [], shots: [] };
 function startHorde() {
   if (H_.active || !hordesOpen()) return;
@@ -165,7 +179,7 @@ function killFoe(e) {
 function endHorde(lost) {
   bloodEnd(!lost);
   H_.active = false; setAim(null); const n = S.wave; SND.play(lost ? 'derrota' : 'vitoria'); SND.mood('noite'); if (!lost) setTimeout(victoryFx, 300);
-  H_.enemies.forEach(removeFoe); H_.enemies = []; H_.toSpawn = []; H_.bolts.forEach(b => b.m && boltLayer.remove(b.m)); H_.bolts = []; H_.shots.forEach(b => { if (b.m) { boltLayer.remove(b.m); b.tr.forEach(sp => boltLayer.remove(sp)); } }); H_.shots = [];
+  H_.enemies.forEach(removeFoe); H_.enemies = []; H_.toSpawn = []; H_.bolts.forEach(boltDrop); H_.bolts = []; H_.shots.forEach(b => { if (b.m) { boltLayer.remove(b.m); b.tr.forEach(sp => boltLayer.remove(sp)); } }); H_.shots = [];
   if (!lost) {
     const bonus = Math.ceil(shardPer(hordeLvl()) * 3 * lootMult() * pactMul.loot());
     S.shards += bonus; S.bestWave = Math.max(S.bestWave, n); S.wave++;
@@ -236,15 +250,17 @@ function updateHorde(dt, t) {
     H_.shotT = 1 / fireRate(); SND.play('tiro');
     const tgt = alive.reduce((a, b) => a.d < b.d ? a : b); H_.aim = tgt;
     const b = { t: 0, dur: 0.35, target: tgt, dmg: towerDps() / fireRate(), from: crystal.position.clone() };
-    if (THREEOK) { b.m = new THREE.Mesh(BOLT.geo, BOLT.mat); b.m.add(new THREE.Sprite(boltSpr())); b.m.children[0].scale.set(1.6, 1.6, 1); boltLayer.add(b.m); }
+    if (THREEOK) { b.m = boltMesh(); b.hist = []; }
     H_.bolts.push(b);
   }
   for (const b of H_.bolts) {
     b.t += dt; const k = Math.min(1, b.t / b.dur); const to = foePos(b.target).add(new THREE.Vector3(0, 0.8, 0));
-    if (b.m) { b.m.position.lerpVectors(b.from, to, k); b.m.position.y += Math.sin(k * Math.PI) * 2; }
-    if (k >= 1 && !b.done) { b.done = true; if (b.m) boltLayer.remove(b.m); damage(b.target, b.dmg * (b.target.f.armor || 1)); if (b.target.f.armor && THREEOK) burst3(to, 4, '#b8c2d4'); }
+    if (b.m) { b.m.position.lerpVectors(b.from, to, k); b.m.position.y += Math.sin(k * Math.PI) * 2; 
+      b.hist.unshift(b.m.position.clone()); if (b.hist.length > 7) b.hist.pop(); b.m.userData.tr.forEach((t, i) => t.position.copy(b.hist[Math.min(b.hist.length - 1, i * 2 + 2)])); }
+    if (k >= 1 && !b.done) { b.done = true; boltDrop(b); damage(b.target, b.dmg * (b.target.f.armor || 1));
+      if (THREEOK) { flashFx(to, 8, '#ff9cc0', 0.3); if (b.target.f.armor) burst3(to, 4, '#b8c2d4'); else if (BOLT.burstT <= 0) { BOLT.burstT = 0.2; burst3(to, 6, '#ffc0d6'); } } }
   }
-  H_.bolts = H_.bolts.filter(b => !b.done);
+  H_.bolts = H_.bolts.filter(b => !b.done); BOLT.burstT -= dt;
   updateFoeShots(dt);
   if (wall <= 0) { wall = 0; endHorde(true); return; }
   H_.enemies = H_.enemies.filter(e => e.hp > 0);
@@ -317,7 +333,8 @@ function castSpell(sp, at) {
   if (sp.id === 'cadeia' && alive0.length) to = foePos(alive0.reduce((a, b) => foePos(a).length() < foePos(b).length() ? a : b));
   if (sp.id === 'gelo' || sp.id === 'vento') to = new THREE.Vector3(0, TH + 10, 0);
   if (sp.id === 'cura' || !to) to = crystal.position.clone();
-  manaShot(to.setY(Math.max(to.y, 0.8)), { color: SPELL_FX[sp.id], tc: SPELL_FX[sp.id], size: 1.8, dur: 0.3, arc: sp.id === 'fogo' ? 4 : 1, trail: 0.9, pulse: 1.4, hit: () => spellHit(sp, at) });
+  manaShot(to.setY(Math.max(to.y, 0.8)), { color: SPELL_FX[sp.id], tc: SPELL_FX[sp.id], size: 3, dur: 0.38, arc: sp.id === 'fogo' ? 4 : 1, trail: 1, pulse: 1.8, hit: () => spellHit(sp, at) }); // v259: orbe maior
+  if (THREEOK) burst3(staffTip(), 16, SPELL_FX[sp.id]);
   renderSpellBar();
 }
 function spellHit(sp, at) {
@@ -326,16 +343,18 @@ function spellHit(sp, at) {
   if (sp.id === 'fogo') {
     const R = has('fogo2') ? 9 : 6; let n = 0;
     for (const e of alive) if (foePos(e).distanceTo(at) < R + (e.f.boss ? 1.5 : 0)) { damage(e, base * 5 * pow); n++; }
-    ringFx(at, R, '#ff8a5b'); burst3(at.clone().setY(0.6), 40, '#ff8a5b'); burst3(at.clone().setY(0.6), 20, '#f2d35a');
+    ringFx(at, R * 1.3, '#ff8a5b', 0.6); ringFx(at, R * 0.7, '#f2d35a', 0.6); burst3(at.clone().setY(0.6), 50, '#ff8a5b'); burst3(at.clone().setY(0.6), 26, '#f2d35a');
+    if (THREEOK) { flashFx(at.clone().setY(1.5), R * 5, '#ff9a5b', 0.7); flashFx(at.clone().setY(1.8), R * 2.8, '#ffe08a', 0.45); columnFx(at, '#ff8a5b', 7); fxShake(0.7); } // v259: explosão bem maior
     const sc = toScreen(at); floatText(n ? `Bola de Fogo! ${n} atingido${n > 1 ? 's' : ''}` : 'Bola de Fogo', sc.x, sc.y - 20, '#ff8a5b');
   } else if (sp.id === 'raio') {
     if (!alive.length) return; const tgt = alive.reduce((a, b) => a.hp > b.hp ? a : b); const p = foePos(tgt);
-    damage(tgt, base * 14 * pow); boltFx(p); burst3(p.clone().setY(1), 30, '#d9ccff');
-    if (has('raio2')) { const rest = alive.filter(e => e !== tgt && e.hp > 0); if (rest.length) { const t2 = rest.reduce((a, b) => a.hp > b.hp ? a : b), p2 = foePos(t2); damage(t2, base * 14 * pow); boltFx(p2); burst3(p2.clone().setY(1), 20, '#d9ccff'); } }
+    damage(tgt, base * 14 * pow); boltFx(p, '#d9ccff'); burst3(p.clone().setY(1), 36, '#d9ccff'); ringFx(p, 5, '#b59cff', 0.6); fxShake(0.6);
+    if (has('raio2')) { const rest = alive.filter(e => e !== tgt && e.hp > 0); if (rest.length) { const t2 = rest.reduce((a, b) => a.hp > b.hp ? a : b), p2 = foePos(t2); damage(t2, base * 14 * pow); boltFx(p2, '#d9ccff'); burst3(p2.clone().setY(1), 20, '#d9ccff'); } }
     const sc = toScreen(p); floatText('Raio Arcano!', sc.x, sc.y - 30, '#b59cff');
   } else if (sp.id === 'gelo') {
-    for (const e of alive) { e.slowT = has('gelo2') ? 10 : 6; damage(e, base * 1.2 * pow); if (THREEOK) burst3(foePos(e).setY(1), 6, '#bfeaff'); }
-    ringFx(new THREE.Vector3(0, 0, 0), FOREST_R + 2, '#5fd0ff'); toast('Nevasca! Os inimigos estão congelando.', 1800);
+    let nf = 0; for (const e of alive) { e.slowT = has('gelo2') ? 10 : 6; damage(e, base * 1.2 * pow); if (THREEOK) { const q = foePos(e).setY(1); burst3(q, 8, '#bfeaff'); if (nf++ < 14) flashFx(q, 6, '#9fe2ff', 0.6); } }
+    ringFx(new THREE.Vector3(0, 0, 0), FOREST_R + 2, '#5fd0ff', 0.75); ringFx(new THREE.Vector3(0, 0, 0), (SR + FOREST_R) / 2, '#bfeaff', 0.75); ringFx(new THREE.Vector3(0, 0, 0), SR + 1, '#5fd0ff', 0.6);
+    if (THREEOK) { columnFx(new THREE.Vector3(0, 0, 0), '#9fe2ff', TH + 14); fxShake(0.35); } // v259: onda de gelo bem visível toast('Nevasca! Os inimigos estão congelando.', 1800);
   } else if (sp.id === 'cadeia') {
     if (!alive.length) return;
     const hops = 5 + Math.floor((spellLvl(sp.id) - 1) / 2) + (has('tempestade') ? 3 : 0), left = alive.slice(); let cur = null, n = 0, dmg = base * 6 * pow;
@@ -343,17 +362,22 @@ function spellHit(sp, at) {
       const from = cur ? foePos(cur) : new THREE.Vector3(0, 0, 0); let bi = 0, bd = Infinity;
       left.forEach((e, i) => { const d = foePos(e).distanceTo(from); if (d < bd) { bd = d; bi = i; } });
       cur = left.splice(bi, 1)[0]; const p = foePos(cur); damage(cur, dmg); dmg *= 0.9; n++;
-      if (THREEOK) { boltFx(p); burst3(p.clone().setY(1), 10, '#f2d35a'); }
+      if (THREEOK) { // v259: o trovão aparece pulando de um monstro para o outro
+        if (n === 1) boltFx(p, '#f2d35a'); else { jagFx(from.clone().setY(1.2), p.clone().setY(1.2), '#f2d35a', 0.5, 0.45 + n * 0.04); flashFx(p.clone().setY(1.2), 6, '#fff0a0', 0.35); }
+        burst3(p.clone().setY(1), 12, '#f2d35a'); }
     }
-    const sc = toScreen(foePos(cur)); floatText(`Corrente Trovejante! ${n} salto${n > 1 ? 's' : ''}`, sc.x, sc.y - 30, '#f2d35a');
+    fxShake(0.45); const sc = toScreen(foePos(cur)); floatText(`Corrente Trovejante! ${n} salto${n > 1 ? 's' : ''}`, sc.x, sc.y - 30, '#f2d35a');
   } else if (sp.id === 'vento') {
     const cic = has('ciclone'), push = (0.18 + 0.02 * (spellLvl(sp.id) - 1)) * (cic ? 1.5 : 1) * (1 + relicVal('gust')); let n = 0;
     for (const e of alive) { e.d = Math.min(1, e.d + push * (e.f.boss ? 0.3 : 1)); if (has('furacao')) e.slowT = Math.max(e.slowT || 0, 4); damage(e, base * 2 * pow * (cic ? 3 : 1)); n++; if (THREEOK) burst3(foePos(e).setY(1), 6, '#bff7e3'); }
-    if (THREEOK) { gustFx(FOREST_R + 4, '#8ff0cf'); ringFx(new THREE.Vector3(0, 0, 0), SR + 2, '#8ff0cf'); ringFx(new THREE.Vector3(0, 0, 0), FOREST_R, '#bff7e3'); }
+    if (THREEOK) { gustFx(FOREST_R + 4, '#8ff0cf'); ringFx(new THREE.Vector3(0, 0, 0), SR + 2, '#8ff0cf', 0.75); ringFx(new THREE.Vector3(0, 0, 0), FOREST_R, '#bff7e3', 0.75); fxShake(0.4); }
     toast(n ? `Vendaval Arcano! ${n} inimigo${n > 1 ? 's' : ''} empurrado${n > 1 ? 's' : ''} para trás.` : 'Vendaval Arcano!', 1800);
   } else if (sp.id === 'cura') {
     const heal = wallMax() * Math.min((has('cura2') ? 0.5 : 0.3) * pow, 0.9); wall = Math.min(wallMax(), wall + heal); shieldHit = 0.6;
-    ringFx(new THREE.Vector3(0, 0, 0), SR, '#7fe3d4'); toast(`Selo Restaurador: +${fmt(heal)} de escudo.`, 1800);
+    ringFx(new THREE.Vector3(0, 0, 0), SR, '#7fe3d4', 0.7);
+    if (THREEOK) { columnFx(new THREE.Vector3(0, 0, 0), '#7fe3d4', TH + 16); burst3(crystal.position, 40, '#7fe3d4'); // v259: o selo sobe pela torre e se espalha no escudo
+      [250, 500].forEach((d, i) => setTimeout(() => ringFx(new THREE.Vector3(0, 0, 0), SR * (0.55 + 0.25 * i), i ? '#bff7ef' : '#7fe3d4', 0.7), d)); }
+    toast(`Selo Restaurador: +${fmt(heal)} de escudo.`, 1800);
   }
   renderSpellBar();
 }
@@ -431,16 +455,42 @@ function updateAwaken(dt) {
   B.rotation.y = t * 2; B.material.opacity = fade; pulse = Math.max(pulse, fade * 1.2);
   if (t > 3.2) { AWK.t = -1; AWK.shake = 0; B.visible = false; }
 }
-function ringFx(at, R, color) {
+function ringFx(at, R, color, inner = 0.85) { // v259: inner menor = anel mais grosso (feitiços)
   if (!THREEOK) return;
-  const m = new THREE.Mesh(new THREE.RingGeometry(0.85, 1, 48), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
+  const m = new THREE.Mesh(new THREE.RingGeometry(inner, 1, 48), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
   m.rotation.x = -Math.PI / 2; m.position.set(at.x, 0.3, at.z); fxLayer.add(m); fxList.push({ m, t: 0, life: 0.6, R });
 }
-function boltFx(p) {
+// v259 (pedido do Vander): raio em zigue-zague, grosso, com contorno escuro e clarão no chão (antes era um cilindro fino)
+function boltFx(p, color = '#e7dcff') {
   if (!THREEOK) return;
-  const h = 60; const m = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.15, h, 6), new THREE.MeshBasicMaterial({ color: '#e7dcff', transparent: true, opacity: 1, depthWrite: false }));
-  m.position.set(p.x, h / 2, p.z); fxLayer.add(m); fxList.push({ m, t: 0, life: 0.35, bolt: true });
+  jagFx(staffTip(), new THREE.Vector3(p.x, 0.8, p.z), color, 0.8, 0.6); // sai do cajado (vista de cima na horda: a linha aparece inteira)
+  flashFx(new THREE.Vector3(p.x, 1.4, p.z), 10, color, 0.45);
 }
+function jagFx(a, b, color, w = 0.5, life = 0.5) { // linha quebrada de a até b: núcleo branco, cor por fora e traço preto (estilo desenho)
+  const n = Math.max(4, Math.round(a.distanceTo(b) / 3)), pts = [a.clone()], d = b.clone().sub(a), side = new THREE.Vector3(-d.z, 0, d.x).normalize(); if (side.lengthSq() < 0.1) side.set(1, 0, 0);
+  for (let i = 1; i < n; i++) { const k = i / n, q = a.clone().addScaledVector(d, k); q.addScaledVector(side, (Math.random() - 0.5) * 2.4).y += (Math.random() - 0.5) * 1.6; pts.push(q); }
+  pts.push(b.clone()); const path = new THREE.CurvePath(); for (let i = 1; i < pts.length; i++) path.add(new THREE.LineCurve3(pts[i - 1], pts[i]));
+  [[w * 1.9, '#05060c', 0.9, 0], [w * 1.35, color, 1, 1], [w * 0.55, '#ffffff', 1, 2]].forEach(([r, c, op, o]) => {
+    const m = new THREE.Mesh(new THREE.TubeGeometry(path, pts.length * 2, r, 5, false), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op, depthWrite: false })); m.renderOrder = 30 + o; m.frustumCulled = false;
+    fxLayer.add(m); fxList.push({ m, t: 0, life, jag: op });
+  });
+}
+const FLASH_POOL = []; let _flashTex = null;
+function flashTex() { // estrela de explosão de desenho: miolo branco, ponta na cor (o material tinge) e contorno preto
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.lineJoin = 'round';
+  const burst = (r1, r2, n) => { g.beginPath(); for (let i = 0; i < n * 2; i++) { const a = i * Math.PI / n, r = i % 2 ? r2 : r1; g.lineTo(64 + Math.cos(a) * r, 64 + Math.sin(a) * r); } g.closePath(); };
+  burst(58, 34, 9); g.fillStyle = '#ffffff'; g.fill(); g.lineWidth = 6; g.strokeStyle = '#05060c'; g.stroke();
+  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 34); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,.6)'); g.globalCompositeOperation = 'lighter'; burst(36, 22, 9); g.fillStyle = gr; g.fill();
+  const t = new THREE.CanvasTexture(c); t.userData.keep = true; return t;
+}
+function flashFx(at, size, color, life = 0.35) { // clarão redondo que cresce e some (sprites reaproveitados)
+  if (!THREEOK) return;
+  let m = FLASH_POOL.pop();
+  if (!m) m = new THREE.Sprite(new THREE.SpriteMaterial({ map: _flashTex || (_flashTex = flashTex()), depthWrite: false, transparent: true })); m.material.rotation = Math.random() * 6.28;
+  m.material.color.set(color); m.material.opacity = 1; m.position.copy(at); m.scale.setScalar(size * 0.4); fxLayer.add(m); fxList.push({ m, t: 0, life, flash: size });
+}
+const FXK = { shake: 0 };
+function fxShake(k) { if (reducedMo()) return; FXK.shake = Math.max(FXK.shake, k); } // tremidinha da câmera nos feitiços fortes
 let _gustGeo = null;
 function gustGeo() { // 7 braços em espiral (faixas que afinam nas pontas), achatados no chão: o redemoinho do Vendaval
   if (_gustGeo) return _gustGeo;
@@ -464,9 +514,12 @@ function gustFx(R, color) {
   });
 }
 function updateFx(dt) {
+  FXK.shake = Math.max(0, FXK.shake - dt * 2.2);
   for (let i = fxList.length - 1; i >= 0; i--) {
     const f = fxList[i]; f.t += dt; const k = f.t / f.life;
-    if (k >= 1) { fxLayer.remove(f.m); if (!f.gust && !f.rip) f.m.geometry.dispose(); f.m.material.dispose(); fxList.splice(i, 1); continue; }
+    if (k >= 1) { fxLayer.remove(f.m); if (f.flash) { FLASH_POOL.push(f.m); fxList.splice(i, 1); continue; } if (!f.gust && !f.rip) f.m.geometry.dispose(); f.m.material.dispose(); fxList.splice(i, 1); continue; }
+    if (f.flash) { const e = 1 - (1 - k) * (1 - k); f.m.scale.setScalar(f.flash * (0.4 + 0.6 * e)); f.m.material.opacity = 1 - k * k; continue; }
+    if (f.jag) { f.m.material.opacity = f.jag * (k < 0.6 ? (Math.random() < 0.15 ? 0.35 : 1) : 1 - (k - 0.6) / 0.4); continue; } // pisca e some
     if (f.gust) { const e = 1 - (1 - k) * (1 - k); f.m.scale.setScalar(f.gust * (0.3 + 0.75 * e)); f.m.rotation.z += dt * 3.2 * f.dir * (1 - k * 0.6); f.m.material.opacity = 0.9 * (1 - k) * Math.min(1, k * 6); continue; }
     if (f.R) f.m.scale.setScalar(0.2 * f.R + k * 0.8 * f.R); else if (f.col) { f.m.scale.x = f.m.scale.z = 0.6 + k * 0.5; f.m.scale.y = Math.min(1, k * 4); } else f.m.scale.x = f.m.scale.z = 1 - k * 0.6;
     f.m.material.opacity = (f.col ? 0.6 : 1) * (1 - k);

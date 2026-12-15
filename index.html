@@ -448,6 +448,18 @@ body.inwar .floorbar { display: none; }
 @keyframes zz { 0%, 100% { opacity: .2; transform: translateY(4px); } 50% { opacity: 1; transform: translateY(-3px); } }
 .awayp { margin: 0; color: var(--muted); font-size: 14px; } .awayp b { color: var(--parchment); }
 .awayamt { font: 400 38px/1.1 var(--f-num); color: #7fe3d4; text-shadow: 0 3px 0 #05060c; }
+.awaybox { width: min(600px, 100%); gap: 8px; } .awaybox .awaymage { width: 96px; height: 80px; } .awaybox h3 { font-size: 24px; } .awaybox .awayamt { font-size: 34px; }
+.awaybox #awayTake { position: sticky; bottom: 0; box-shadow: 0 3px 0 #05060c, 0 -10px 18px 6px var(--night-2); z-index: 1; }
+.awstats { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; } .awstats:empty { display: none; }
+.awst { display: grid; justify-items: center; min-width: 70px; padding: 4px 8px; border: 2px solid #05060c; border-radius: 10px; background: var(--night-3, #1c2140); box-shadow: 0 3px 0 #05060c; animation: awst .45s cubic-bezier(.3,1.5,.5,1) backwards; }
+.awst b { font: 400 16px/1.1 var(--f-num); color: var(--c, #ffd36a); } .awst span { font-size: 11px; color: var(--muted); }
+@keyframes awst { from { opacity: 0; transform: translateY(10px) scale(.85); } }
+.awsec { width: 100%; display: grid; gap: 6px; } .awsec h4 { margin: 0; font: 700 12px var(--f-body, sans-serif); letter-spacing: .06em; text-transform: uppercase; color: var(--ember); }
+.awbuy { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; max-height: 128px; overflow: auto; padding: 2px; }
+.awit { display: flex; align-items: center; gap: 6px; padding: 3px 9px 3px 3px; border: 2px solid #05060c; border-radius: 99px; background: #262b52; font-size: 12px; color: var(--parchment); box-shadow: 0 2px 0 #05060c; animation: awst .4s cubic-bezier(.3,1.5,.5,1) backwards; }
+.awit canvas, .awit img { width: 24px; height: 24px; border-radius: 50%; background: #10132a; } .awit b { color: #7fe3d4; font-family: var(--f-num); font-weight: 400; } .awit.more { padding: 4px 10px; color: var(--muted); }
+.awnotes { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; max-height: 96px; overflow: auto; text-align: left; } .awnotes li { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); background: rgba(255,255,255,.04); border-radius: 8px; padding: 3px 6px; }
+.awnotes canvas { width: 20px; height: 20px; flex: none; } #awayNoteN { color: var(--muted); font-weight: 400; }
 .awayx { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 13px; color: var(--parchment); } .awayx li::before { content: '✦ '; color: var(--ember); }
 .petseg button { position: relative; } .petseg .dot { position: absolute; top: 4px; right: 6px; }
 .garden h3 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 20px; color: var(--ember); }
@@ -1270,7 +1282,10 @@ body.intro header.top, body.intro .grid > :not(.stage), body.intro .stage > :not
         <h3>Bem-vindo de volta!</h3>
         <p class="awayp">Você ficou fora por <b id="awayTime"></b>. Enquanto o mago cochilava, os familiares juntaram:</p>
         <div class="awayamt" id="awayAmt">+0</div>
+        <div class="awstats" id="awayStats"></div>
+        <section class="awsec" id="awayBuySec" hidden><h4>Comprado enquanto você estava fora</h4><div class="awbuy" id="awayBuy"></div></section>
         <ul class="awayx" id="awayExtra"></ul>
+        <section class="awsec" id="awayNoteSec" hidden><h4>Avisos <span id="awayNoteN"></span></h4><ul class="awnotes" id="awayNotes"></ul></section>
         <button class="btn" id="awayTake" type="button">Coletar</button>
       </div>
     </div>
@@ -2426,9 +2441,11 @@ function toastIco(msg) {
   return ['spark', '#ffd36a'];
 }
 function toastClose(el) { if (!el || el._gone) return; el._gone = true; clearTimeout(el._t); el.classList.add('out'); setTimeout(() => el.remove(), 230); }
+var AWAYN = { hold: false, notes: [] }; // v245: avisos que chegam junto com a volta vão para o resumo, não viram uma chuva de notificações
 var TOASTQ = []; // v239: avisos que chegam durante a abertura esperam ela acabar
 function toast(msg, ms = 3400, ico) {
   try { if (INTRO.on) { if (!TOASTQ.some(q => q[0] === msg)) TOASTQ.push([msg, ms, ico]); return; } } catch (e) {}
+  if (AWAYN.hold) { if (!AWAYN.notes.some(q => q[0] === msg)) { AWAYN.notes.push([msg, ico]); try { awayNotes(); } catch (e) {} } return; }
   const box = $('toast'); if (!box) return;
   for (const el of box.children) if (el._msg === msg && !el._gone) { clearTimeout(el._t); el._t = setTimeout(() => toastClose(el), ms); return; } // a mesma mensagem só renova o tempo
   const el = document.createElement('div'); el.className = 'tst'; el._msg = msg; el.setAttribute('role', 'status');
@@ -3051,7 +3068,7 @@ function checkAchs() {
   for (const [id, nm, , ok] of ACHS) if (!S.ach[id]) { let r = false; try { r = ok(S); } catch (e) {} if (r) { S.ach[id] = 1; got.push(nm); } }
   if (got.length || achBoot) renderAchs();
   if (got.length && !achBoot) { toast(got.length === 1 ? `Conquista: ${got[0]}! (+2% de produção)` : `${got.length} conquistas novas! (+${got.length * 2}% de produção)`, 4500); SND.play('reliquia'); }
-  else if (got.length > 1 && achBoot) setTimeout(() => toast(`Você já tinha ${got.length} conquistas: +${got.length * 2}% de produção. Veja na aba Colecionáveis.`, 6000), 7000);
+  else if (got.length > 1 && achBoot) (AWAYN.hold ? f => f() : f => setTimeout(f, 7000))(() => toast(`Você já tinha ${got.length} conquistas: +${got.length * 2}% de produção. Veja na aba Colecionáveis.`, 6000));
   achBoot = false;
 }
 function renderAchs() {
@@ -8745,18 +8762,55 @@ function offWaveTxt(ow) {
   return ow.won ? `A torre venceu ${ow.won} horda${ow.won > 1 ? 's' : ''} sozinha (até a horda ${ow.to - 1}) e juntou ${fmt(ow.sh)} Fragmentos.${st}` : `A torre não conseguiu vencer a horda ${ow.to} sozinha. Volte para ajudá-la com toques e feitiços!`;
 }
 /* ================= BEM-VINDO DE VOLTA (v154) ================= */
-const AWAY = { v: 0, done: true };
+const AWAY = { v: 0, done: true, sum: null };
+// v245: a mana do tempo fora entra aos poucos (40 partes) e a autocompra gasta como gastaria se o jogo estivesse aberto
+function awaySim(earned) {
+  const g0 = { ...S.gens }, f0 = fi(), m0 = S.mana, ups = [], gens = {};
+  let upOn = !!(S.auto && S.auto.upg && autoUpgOk()), genOn = !!(S.auto && S.auto.gen && autoGenOk()); const N = upOn || genOn ? 40 : 1;
+  for (let i = 0; i < N; i++) {
+    gain(earned / N); if (!upOn && !genOn) continue;
+    try { for (let k = 0; k < 6; k++) { let any = false;
+      if (upOn) { const L = buyAllPlan(); for (const u of L) { S.mana -= u.cost; S.upgrades[u.id] = true; ups.push(u); if (u.kind === 'look' && typeof onLook === 'function') try { onLook(u.gen); } catch (e) {} } if (L.length) any = true; }
+      if (genOn) for (let j = 0; j < 60; j++) { let best = null, bv = 0;
+        GENS.forEach((g, gi) => { if (!unlockedGen(gi)) return; const c = costOf(g, 1); if (c > S.mana) return; const v = genRate(g) / c; if (v > bv) { bv = v; best = g; } });
+        if (!best) break; const n = Math.max(1, maxAfford(best)), c = costOf(best, n); if (!(c <= S.mana)) break; S.mana -= c; S.gens[best.id] += n; dailyAdd('buy', n); gens[best.id] = (gens[best.id] || 0) + n; any = true; }
+      if (!any) break; } } catch (e) { console.warn('autocompra fora', e); upOn = genOn = false; }
+  }
+  return { ups, gens, spent: Math.max(0, m0 + earned - S.mana), f0, f1: fi(), g0 };
+}
+function awayNotes() {
+  const L = AWAYN.notes, ul = $('awayNotes'); if (!ul) return; $('awayNoteSec').hidden = !L.length; $('awayNoteN').textContent = L.length > 1 ? `(${L.length})` : '';
+  for (let i = ul.children.length; i < L.length; i++) { const [msg, ico] = L[i], li = document.createElement('li'); li.innerHTML = '<canvas></canvas><span></span>'; li.lastChild.textContent = msg; try { const ic = ico || toastIco(msg); drawIcon(li.firstChild, ic[0], ic[1]); } catch (e) { li.firstChild.remove(); } ul.appendChild(li); }
+}
 function awayShow(away, earned, ow) {
   AWAY.v = earned; AWAY.done = false; $('awayTime').textContent = fmtTime(away); $('awayView').hidden = false;
+  { const R_ = AWAY.sum || { ups: [], gens: {}, spent: 0, f0: fi(), f1: fi() }, st = []; let d = 0;
+    const stat = (v, t, c) => st.push(`<div class="awst" style="--c:${c};animation-delay:${0.35 + 0.08 * d++}s"><b>${v}</b><span>${t}</span></div>`);
+    if (R_.spent > 0) stat(fmt(R_.spent), 'mana gasta', '#ffd36a');
+    const nf = Object.values(R_.gens).reduce((a, b) => a + b, 0); if (nf) stat('+' + nf, nf > 1 ? 'familiares' : 'familiar', '#b59cff');
+    if (R_.ups.length) stat('+' + R_.ups.length, R_.ups.length > 1 ? 'melhorias' : 'melhoria', '#8ad86a');
+    if (R_.f1 > R_.f0) stat(`${R_.f0 + 1} → ${R_.f1 + 1}`, 'Círculo Estelar', '#7fe3d4');
+    if (ow && ow.won) { stat('+' + ow.won, ow.won > 1 ? 'hordas vencidas' : 'horda vencida', '#ff7a9c'); if (ow.sh > 0) stat('+' + fmt(ow.sh), 'Fragmentos', '#c48cff'); }
+    $('awayStats').innerHTML = st.join('');
+    const box = $('awayBuy'); box.innerHTML = ''; let k = 0; const MAX = 14, items = [];
+    GENS.forEach(g => { if (R_.gens[g.id]) items.push(['g', g, R_.gens[g.id]]); }); R_.ups.forEach(u => items.push(['u', u]));
+    items.slice(0, MAX).forEach(([t, d_, n]) => { const el = document.createElement('div'); el.className = 'awit'; el.style.animationDelay = (0.5 + 0.05 * k++) + 's';
+      if (t === 'g' && THUMB[d_.id]) { el.innerHTML = '<img alt=""><span></span>'; el.firstChild.src = THUMB[d_.id]; } else { el.innerHTML = '<canvas></canvas><span></span>'; try { if (t === 'g') drawIcon(el.firstChild, icoOf('GENS', d_), d_.color); else drawIcon(el.firstChild, upgIcon(d_), d_.color || KIND_COL[d_.kind] || '#b59cff'); } catch (e) {} }
+      el.lastChild.textContent = d_.name; if (t === 'g') el.lastChild.insertAdjacentHTML('beforeend', ` <b>×${n}</b>`); box.appendChild(el); });
+    if (items.length > MAX) { const el = document.createElement('div'); el.className = 'awit more'; el.textContent = `e mais ${items.length - MAX}`; box.appendChild(el); }
+    $('awayBuySec').hidden = !items.length; AWAY.sum = null; }
+  awayNotes();
   const extra = []; if (S.pet && S.pet.exp && expDone()) extra.push(`${S.pet.name || 'A raposa'} voltou da expedição com uma bolsa.`);
   if (ow && (ow.won || ow.stop === 'forte')) extra.push(offWaveTxt(ow));
-  if (giftReady()) extra.push('Há um presente do dia esperando por você.'); if (petAwayMult() > 1) extra.push(`A raposa ajudou: +${Math.round((petAwayMult() - 1) * 100)}% no ganho fora.`);
+  if (giftReady()) extra.push('Há um presente do dia esperando por você.');
+  try { const now_ = Date.now(), gr = gardenReadyN(); if (gr > 0) extra.push(`${gr} planta${gr > 1 ? 's' : ''} do jardim pronta${gr > 1 ? 's' : ''} para colher.`); if (S.alq && S.alq.cur && now_ >= S.alq.end) extra.push('O caldeirão terminou um elixir.'); if (S.res && S.res.cur && now_ >= S.res.end) extra.push('A pesquisa da Biblioteca terminou.'); if (COFREV.ripe) extra.push('O Cofre Rúnico está pronto para abrir.'); } catch (e) {}
+  if (!(S.auto && ((S.auto.upg && autoUpgOk()) || (S.auto.gen && autoGenOk())))) { const n = buyAllPlan().length; if (n) extra.push(`Dá para comprar ${n} melhoria${n > 1 ? 's' : ''} agora na aba Melhorias.`); } if (petAwayMult() > 1) extra.push(`A raposa ajudou: +${Math.round((petAwayMult() - 1) * 100)}% no ganho fora.`);
   $('awayExtra').innerHTML = ''; extra.forEach(t => { const li = document.createElement('li'); li.textContent = t; $('awayExtra').appendChild(li); });
   const t0 = performance.now(), dur = 1400; const step = () => { const k = Math.min(1, (performance.now() - t0) / dur), e = 1 - Math.pow(1 - k, 3); $('awayAmt').textContent = '+' + fmt(earned * e); if (k < 1 && !AWAY.done) requestAnimationFrame(step); }; requestAnimationFrame(step);
 }
 function awayCollect() {
-  if (AWAY.done) return; AWAY.done = true; gain(AWAY.v); $('awayAmt').textContent = '+' + fmt(AWAY.v); flyFrom($('awayAmt'), 'mana', 14); SND.play('reliquia');
-  $('awayView').classList.add('out'); setTimeout(() => { $('awayView').hidden = true; $('awayView').classList.remove('out'); if (giftCheck() && giftReady()) setTimeout(() => giftOpen(true), 700); }, 450);
+  if (AWAY.done) return; AWAY.done = true; $('awayAmt').textContent = '+' + fmt(AWAY.v); flyFrom($('awayAmt'), 'mana', 14); SND.play('reliquia');
+  $('awayView').classList.add('out'); setTimeout(() => { AWAYN.hold = false; AWAYN.notes = []; $('awayNotes').innerHTML = ''; $('awayView').hidden = true; $('awayView').classList.remove('out'); renderShop(true); if (giftCheck() && giftReady()) setTimeout(() => giftOpen(true), 700); }, 450);
 }
 /* ================= JARDIM DE ERVAS MÁGICAS (v155) ================= */
 // canteiros perto do lago; sementes custam mana (minutos da produção atual) e crescem em tempo real
@@ -9349,7 +9403,7 @@ function start() {
     const rawAway = Math.max(0, (Date.now() - (S.lastSave || Date.now())) / 1000), away = Math.min(rawAway, (8 + 2 * enchLvl('sonho')) * 3600); S.buff = null;
     let ow = null; try { if (rawAway > 60) ow = offlineWaves(rawAway); } catch (e) { console.warn('hordas fora', e); }
     const earned = mps() * away * (0.5 + 0.1 * enchLvl('eco')) * (owns('luz5') ? 1.25 : 1) * petAwayMult();
-    if (away > 300 && earned > 0) setTimeout(() => awayShow(away, earned, ow), 600);
+    if (away > 300 && earned > 0) { AWAYN.hold = true; AWAY.sum = awaySim(earned); setTimeout(() => { try { awayShow(away, earned, ow); } catch (e) { console.warn('resumo fora', e); AWAYN.hold = false; $('awayView').hidden = true; } }, 600); }
     else if (away > 30 && earned > 0) { gain(earned); setTimeout(() => toast(`Enquanto você estava fora (${fmtTime(away)}), seus familiares juntaram ${fmt(earned)} de mana.${ow && ow.won ? ' ' + offWaveTxt(ow) : ''}`, 6000), 400); }
   }
   lastFloor = fi(); wall = wallMax();
@@ -9373,21 +9427,5 @@ window.__torre = { INTRO, introEnd, toast, marco, MARCO_NEED, enchRing, TRN_UP, 
 
 <script>
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-// versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
-(function () {
-  var VER = 'v246-arvore1', NAME = 'v246', shown = false;
-  function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
-  function offer() {
-    if (shown) return; shown = true;
-    var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Versão nova do jogo! Toque para atualizar';
-    b.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);z-index:9999;padding:10px 16px;border-radius:12px;border:2px solid #05060c;background:#f2c45a;color:#1a1420;font:600 14px system-ui,sans-serif;box-shadow:0 3px 0 #05060c';
-    b.onclick = function () { try { if (typeof save === 'function') save(); } catch (e) {} location.reload(); };
-    document.body.appendChild(b);
-  }
-  function check() { fetch('index.html', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { var m = t.match(/var VER = '([^']+)'/); if (m && m[1] !== VER) offer(); }).catch(function () {}); }
-  window.addEventListener('load', function () { label(); setTimeout(check, 4000); });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
-  setInterval(check, 10 * 60 * 1000);
-})();
 </script>
 </html>

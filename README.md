@@ -6,4 +6,23 @@ Jogo incremental de fantasia (3D, estilo desenho animado). Instale como aplicati
 - iPhone (Safari): Compartilhar → "Adicionar à Tela de Início"
 - Computador (Chrome/Edge): ícone de instalar na barra de endereço
 
-`index.html` é gerado a partir do jogo com `build-app.py`. `sw.js` busca a versão nova sempre que há internet e guarda uma cópia para jogar offline.
+## Como o código está organizado
+
+O jogo publicado é um arquivo só, `index.html`, mas ele é **montado** a partir dos pedaços em `src/`. Não edite o `index.html` à mão: mude `src/` e rode `python3 build.py`.
+
+- `src/pagina.html`: o molde da página; cada linha `<!-- incluir ... -->` vira um arquivo de `src/`.
+- `src/css/`: o estilo (base, tela cheia, botões e cards, animações dos ícones, abas/treinos/árvore).
+- `src/corpo.html`: o HTML das telas e painéis.
+- `src/js/`: o código, na ordem em que roda (dados, estado e salvamento, economia, telas, cena 3D, treinos, hordas, cliques, som, abas, mundo vivo, mascote, laço). Todos ficam dentro do mesmo `<script>`, como antes.
+- `src/som-gerado.html`: o áudio já empacotado (fonte em `som/som.js`; para refazer: `python3 som/build-som.py src/som-gerado.html`).
+- `sw.js`: busca a versão nova sempre que há internet e guarda uma cópia para jogar offline. Suba o número de `CACHE` a cada versão.
+
+## Testes antes de publicar
+
+`bash testes/antes-de-publicar.sh` roda os três:
+
+1. `python3 build.py --conferir`: o `index.html` tem que ser exatamente o que `src/` monta.
+2. `node testes/ritmo.js`: um robô joga 12 dias (5 toques por segundo, desperta na melhor hora) e confere em que hora chega em cada Marco. Se algum Marco chegar mais cedo que as metas de `testes/metas-ritmo.json`, falha.
+3. `node testes/prints.js`: fotografa 13 telas (topo, as 9 abas, Árvore Rúnica, configurações e horda) em tamanho de celular e de PC, na versão da `main` e na nova, com o relógio parado e sorteios fixos, e compara pixel a pixel. As telas que mudaram vão lado a lado em `testes/prints/folha.png`. Com `--igual`, qualquer mudança faz falhar (para versões de arrumação).
+
+Precisa de Node com Playwright e Chromium, e Python 3. O three.js dos testes vem do npm e fica em `testes/.cache/`.

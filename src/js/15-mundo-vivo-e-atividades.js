@@ -490,7 +490,11 @@ function updateWell(dt, t, war) {
 function wellHit(x, y) {
   if (!WELL.g || !WELL.g.visible || WELL.ct >= 0) return false; const s = toScreen(_pv.copy(WELL.top).setY(WELL.top.y + 0.6)); if (Math.hypot(s.x - x, s.y - y) > 46) return false;
   if (!wellReady()) { floatText(`Enchendo: ${fmtTime(Math.ceil((S.well.next - Date.now()) / 1000))}`, x, y - 20, '#9fd8ff'); return true; }
-  const cost = Math.max(10, (mps() + mpc()) * 60); if (S.mana < cost) { floatText('Mana insuficiente', x, y - 20, '#ff9a9a'); return true; }
+  if (!wellThrow()) floatText('Mana insuficiente', x, y - 20, '#ff9a9a'); return true;
+}
+function wellThrow(auto) { // v260: separado do toque para o Balde Encantado jogar a moeda sozinho (sem aviso)
+  WELL.quiet = !!auto;
+  const cost = Math.max(10, (mps() + mpc()) * 60); if (S.mana < cost) return false; const s = toScreen(_pv.copy(WELL.top).setY(WELL.top.y + 0.6)), x = s.x, y = s.y;
   S.mana -= cost; S.well.next = Date.now() + (has('moedaprata') ? 360e3 : 600e3); S.well.n = (S.well.n || 0) + 1; floatText(`-${fmt(cost)}`, x, y - 20, '#ffd36a');
   WELL.cx = (mage ? mage.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(0, TH, 0)).setY(TH + 2.2); WELL.ct = 0; WELL.coin.visible = true; SND.play('compra');
   if (mage && !MIDLE.kind) { MIDLE.kind = 'stomp'; MIDLE.k = 0; MIDLE.dur = 1.0; MIDLE.fired = false; }
@@ -503,7 +507,7 @@ function wellPrize() {
   else if (r < 0.12 && hordesOpen()) { const sh = Math.ceil(shardPer(hordeLvl()) * 6 * (has('fonte') ? 1.5 : 1)); S.shards += sh; msg = `O poço devolveu ${fmt(sh)} Fragmentos!`; flyGems(sc.x, sc.y, 'shard', 8); SND.play('cometa'); }
   else if (r < 0.18) { petXp(60 + 6 * petLv()); msg = 'Uma bolha de sorte foi direto para a raposa: xp extra!'; if (typeof PET !== 'undefined') PET.hop = 0.45; SND.play('cometa'); }
   else { const m = 2 + Math.floor(Math.random() * 9), v = P * 60 * m; gain(v); msg = `O poço devolveu ${m} min de produção: +${fmt(v)} de mana.`; flyGems(sc.x, sc.y, 'mana', 4 + m); SND.play('cometa'); }
-  floatText('✦', sc.x, sc.y, '#fff1c8'); toast(msg, 3500);
+  floatText('✦', sc.x, sc.y, '#fff1c8'); if (!WELL.quiet) toast(msg, 3500); WELL.quiet = false;
 }
 function updateGarden(dt, t, war) {
   if (!GARV.g) { if (!THREEOK) return; buildGarden(); }

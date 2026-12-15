@@ -107,7 +107,7 @@ const trnMul = id => 1 + trnOn(id) / 100;
 const trnReady = id => Date.now() >= (trnS(id).next || 0);
 function trnXp(id, q) {
   const s = trnS(id); if (s.lv >= TRN_MAX) return 0;
-  const g = Math.round((1 + Math.round(2 * Math.max(0, Math.min(1, q))) + trnUpLv('foco')) * (1 + 0.25 * enchLvl('mestretrn'))); s.xp += g;
+  const g = Math.round((1 + Math.round(2 * Math.max(0, Math.min(1, q))) + trnUpLv('foco')) * (1 + 0.25 * enchLvl('mestretrn') + 0.25 * enchLvl('disciplina'))); s.xp += g;
   while (s.lv < TRN_MAX && s.xp >= trnNeed(s.lv)) { s.xp -= trnNeed(s.lv); s.lv++; }
   if (s.lv >= TRN_MAX) s.xp = 0;
   return g;

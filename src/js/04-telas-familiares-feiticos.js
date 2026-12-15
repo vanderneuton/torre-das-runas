@@ -308,6 +308,9 @@ function autoTick(dt) {
   const sig = (autoGenOk() ? 'g' : '') + (autoUpgOk() ? 'u' : '');
   if (sig !== AUTO.shown) { const old = AUTO.shown; AUTO.shown = sig; $('autoGen').hidden = !autoGenOk(); $('autoUpg').hidden = !autoUpgOk(); }
   $('autoGen').setAttribute('aria-pressed', !!S.auto.gen); $('autoUpg').setAttribute('aria-pressed', !!S.auto.upg);
+  // v260: Jardineiro Rúnico colhe o jardim e o Balde Encantado joga a moeda no poço
+  if (enchLvl('jardineiro') && S.garden && gardenReadyN() > 0) { for (let i = 0; i < gardenSlots(); i++) gardenHarvest(i, true); GARV.sig = ''; }
+  if (enchLvl('balde') && S.well && WELL.g && WELL.g.visible && WELL.ct < 0 && wellReady()) wellThrow(true);
   let bought = false;
   if (S.auto.upg && autoUpgOk()) { const L = buyAllPlan(); if (L.length) { const u = L[0]; S.mana -= u.cost; S.upgrades[u.id] = true; if (u.kind === 'look' && typeof onLook === 'function') onLook(u.gen); bought = true; floatText('Auto: ' + u.name, W / 2, 70, '#ffd36a'); } }
   if (S.auto.gen && autoGenOk()) {
@@ -502,7 +505,7 @@ const TREE_BR = [
   { id: 'run', name: 'Runas e Vigílias', root: 'runico', bg: '#cdb8ff' },
   { id: 'auto', name: 'Automação', root: 'autofam', bg: '#9fd8ff' },
 ];
-const TREE_SZ = 1500, TREE_R = d => d ? 150 + 55 * (d - 1) : 0; // raio de cada anel (v247: 10 anéis = 10 marcos; os de dentro mais largos)
+const TREE_SZ = 1620, TREE_R = d => d ? 195 + 60 * (d - 1) : 0; // raio de cada anel (v247: 10 anéis = 10 marcos; v260: mais largos para caber os 30 nós novos)
 function treeLayout() {
   const by = id => ENCH.find(e => e.id === id), kids = {}; ENCH.forEach(e => { const p = [].concat(e.req || [])[0]; if (p) (kids[p] = kids[p] || []).push(e.id); });
   const depth = {}, leaves = {}; const dfs = (id, d) => { depth[id] = d; const k = kids[id] || []; let n = 0; k.forEach(c => n += dfs(c, d + 1)); return leaves[id] = Math.max(1, n); };
@@ -623,7 +626,7 @@ function escribaPick() {
 let escT = 0;
 function escribaTick() {
   if (!S.autoTree || !enchLvl('escriba') || (typeof AWK !== 'undefined' && AWK.busy)) return;
-  const now = Date.now(); if (now - escT < (enchLvl('pressa') ? 1200 : 2400)) return; escT = now;
+  const now = Date.now(); if (now - escT < (enchLvl('pressa') ? 1200 : 2400) / (enchLvl('escriba2') ? 2 : 1)) return; escT = now;
   const e = escribaPick(); if (!e) return; const lv = enchLvl(e.id);
   buyEnch(e, true); _mc.n = -1; renderShop(true); renderEnch(); if (typeof treeBuyFx === 'function') treeBuyFx(e, lv + 1);
   if (lv + 1 >= e.max) toast(`Escriba completou ${e.name}.`, 2600, [icoOf('ENCH', e), e.color]);

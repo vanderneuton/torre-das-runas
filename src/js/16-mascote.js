@@ -171,7 +171,7 @@ function petFire() {
   PET.hop = 0.3;
 }
 function petXp(n) {
-  const P = S.pet, l0 = petLv(), s0 = petStage(); P.xp += n * (1 + 0.1 * resLv('fauna')) * (alqOn('raposa') ? 2 : 1); const l1 = petLv(), s1 = petStage();
+  const P = S.pet, l0 = petLv(), s0 = petStage(); P.xp += n * (1 + 0.1 * resLv('fauna')) * (alqOn('raposa') ? 2 : 1) * (1 + 0.25 * enchLvl('raposaluz')); const l1 = petLv(), s1 = petStage();
   if (l1 <= l0) return;
   const nm = P.name || 'Sua raposa';
   if (s1 > s0) { toast(s1 === 1 ? `O Ovo Rúnico chocou! Nasceu um filhote de raposa. Dê um nome para ela na aba Mascote.` : `${nm} evoluiu: ${PET_ST[s1].name}! ${PET_ST[s1].txt}`, 6500); }

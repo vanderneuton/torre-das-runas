@@ -1350,7 +1350,6 @@ function layoutHouses(announce) {
   houseG = new THREE.Group();
   key.split(',').filter(Boolean).forEach(id => { const hg = buildHouse(id); if (announce && !before.includes(id)) { hg.userData.rise = -SUMMON_T; hg.scale.setScalar(0.001); risers.push(hg); } houseG.add(hg); });
   outline(houseG); houseG.children.forEach(h => bakeModel(h, true)); scene.add(houseG);
-  if (announce) key.split(',').filter(id => id && !before.includes(id)).forEach(id => toast(`Nova construção: ${HOMES[id].name}! Os familiares agora moram lá.`, 4000));
 }
 const SUMMON_T = 0.9; let camLook = null; const risers = [], summons = [];
 // o mago ergue o cajado e lança um orbe de mana até onde o familiar vai morar

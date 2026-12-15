@@ -12,7 +12,7 @@ function skyDome(n, dusk, war) { // chamado depois do clima, que já acinzentou 
   u.sunD.value.copy(sunSpr.position).normalize(); u.moonD.value.copy(moonSpr.position).normalize(); u.mk.value = n;
 }
 function updateWorld(dt, t) {
-  const stg = stageOf(fi() + 1); if (stg !== builtFloors) { if (builtFloors >= 0 && stg > builtFloors) { if (towerFloors(stg) > towerFloors(builtFloors)) toast('A torre principal ganhou um andar!', 3500); } buildTower(stg); }
+  const stg = stageOf(fi() + 1); if (stg !== builtFloors) { buildTower(stg); }
   { const gy = towerGrow(fi() + 1); TOWER_GY += (gy - TOWER_GY) * Math.min(1, dt * 1.5); if (towerG && !INTRO.on) { towerG.scale.set(TS, TS * TOWER_GY, TS); TH = towerG.userData.fl * FH * TS * TOWER_GY; } }
   // noite: 0 dia, 1 noite
   const target = CYC.phase === 'night' ? 1 : (CYC.phase === 'day' && CYC.left < 6 ? 0.5 * (1 - CYC.left / 6) : 0);

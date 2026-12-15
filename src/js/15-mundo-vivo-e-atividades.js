@@ -29,8 +29,9 @@ function cstSafe() {
 function cstPos(K, u, v, out) { const a = K.yaw + (u - 0.5) * K.span; return out.set(Math.sin(a) * K.R, K.yb + (1 - v) * K.hs, Math.cos(a) * K.R); }
 function cstFit(C) {
   const sf = cstSafe(), K = { yaw: camYaw, span: 1, R: 20, yb: 4, hs: 10 }, P = new THREE.Vector3(); let best = null;
-  camera.updateMatrixWorld(); const top = TH + 34;
-  for (const R of [20, 16, 24, 12]) for (const span of [1.7, 1.4, 1.15, 0.9, 0.7, 0.55, 0.42]) for (const hs of [14, 11, 8, 6, 4.5, 3.2]) for (let yb = 1; yb + hs < top; yb += 1.5) {
+  camera.updateMatrixWorld(); const my = TH + 0.4 * TS + 1.8; // v259 (pedido do Vander): o meio do desenho fica na altura do mago
+  for (const R of [20, 16, 24, 12]) for (const span of [1.7, 1.4, 1.15, 0.9, 0.7, 0.55, 0.42]) for (const hs of [14, 11, 8, 6, 4.5, 3.2]) for (const dy of [0, -1, 1]) {
+    const yb = my - hs / 2 + dy; if (yb < 0.5) continue;
     K.R = R; K.span = span; K.hs = hs; K.yb = yb; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     for (const sw of [-0.12, 0, 0.12]) { K.yaw = camYaw + sw; for (const [u, v] of C.p) { const s = toScreen(cstPos(K, u, v, P)); x0 = Math.min(x0, s.x); x1 = Math.max(x1, s.x); y0 = Math.min(y0, s.y); y1 = Math.max(y1, s.y); } } K.yaw = camYaw;
     const out = Math.max(0, sf.l - x0) + Math.max(0, x1 - sf.r) + Math.max(0, sf.t - y0) + Math.max(0, y1 - sf.b); // quanto sai da faixa livre
@@ -493,7 +494,11 @@ function updateWell(dt, t, war) {
 function wellHit(x, y) {
   if (!WELL.g || !WELL.g.visible || WELL.ct >= 0) return false; const s = toScreen(_pv.copy(WELL.top).setY(WELL.top.y + 0.6)); if (Math.hypot(s.x - x, s.y - y) > 46) return false;
   if (!wellReady()) { floatText(`Enchendo: ${fmtTime(Math.ceil((S.well.next - Date.now()) / 1000))}`, x, y - 20, '#9fd8ff'); return true; }
-  const cost = Math.max(10, (mps() + mpc()) * 60); if (S.mana < cost) { floatText('Mana insuficiente', x, y - 20, '#ff9a9a'); return true; }
+  if (!wellThrow()) floatText('Mana insuficiente', x, y - 20, '#ff9a9a'); return true;
+}
+function wellThrow(auto) { // v260: separado do toque para o Balde Encantado jogar a moeda sozinho (sem aviso)
+  WELL.quiet = !!auto;
+  const cost = Math.max(10, (mps() + mpc()) * 60); if (S.mana < cost) return false; const s = toScreen(_pv.copy(WELL.top).setY(WELL.top.y + 0.6)), x = s.x, y = s.y;
   S.mana -= cost; S.well.next = Date.now() + (has('moedaprata') ? 360e3 : 600e3); S.well.n = (S.well.n || 0) + 1; floatText(`-${fmt(cost)}`, x, y - 20, '#ffd36a');
   WELL.cx = (mage ? mage.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(0, TH, 0)).setY(TH + 2.2); WELL.ct = 0; WELL.coin.visible = true; SND.play('compra');
   if (mage && !MIDLE.kind) { MIDLE.kind = 'stomp'; MIDLE.k = 0; MIDLE.dur = 1.0; MIDLE.fired = false; }
@@ -506,7 +511,7 @@ function wellPrize() {
   else if (r < 0.12 && hordesOpen()) { const sh = Math.ceil(shardPer(hordeLvl()) * 6 * (has('fonte') ? 1.5 : 1)); S.shards += sh; msg = `O poço devolveu ${fmt(sh)} Fragmentos!`; flyGems(sc.x, sc.y, 'shard', 8); SND.play('cometa'); }
   else if (r < 0.18) { petXp(60 + 6 * petLv()); msg = 'Uma bolha de sorte foi direto para a raposa: xp extra!'; if (typeof PET !== 'undefined') PET.hop = 0.45; SND.play('cometa'); }
   else { const m = 2 + Math.floor(Math.random() * 9), v = P * 60 * m; gain(v); msg = `O poço devolveu ${m} min de produção: +${fmt(v)} de mana.`; flyGems(sc.x, sc.y, 'mana', 4 + m); SND.play('cometa'); }
-  floatText('✦', sc.x, sc.y, '#fff1c8'); toast(msg, 3500);
+  floatText('✦', sc.x, sc.y, '#fff1c8'); if (!WELL.quiet) toast(msg, 3500); WELL.quiet = false;
 }
 function updateGarden(dt, t, war) {
   if (!GARV.g) { if (!THREEOK) return; buildGarden(); }

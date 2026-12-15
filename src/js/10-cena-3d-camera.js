@@ -73,7 +73,7 @@ function updateWorld(dt, t) {
     const k = warCam * warCam * (3 - 2 * warCam); _camA.lerp(_camB, k); _lookA.lerp(_lookB, k);
   }
   if (INTRO.on && INTRO.cam) { _camA.copy(INTRO.cam); _lookA.copy(INTRO.look); }
-  camera.position.copy(_camA); if (AWK.shake > 0) { const k = AWK.shake * 0.35; camera.position.x += (Math.random() - 0.5) * k; camera.position.y += (Math.random() - 0.5) * k; } camera.lookAt(_lookA);
+  camera.position.copy(_camA); { const sh = Math.max(AWK.shake, FXK.shake); if (sh > 0) { const k = sh * 0.35; camera.position.x += (Math.random() - 0.5) * k; camera.position.y += (Math.random() - 0.5) * k; } } camera.lookAt(_lookA);
   hemi.intensity += warCam * 0.45; sunLight.intensity += warCam * 0.5; // mais luz na batalha para ver os inimigos
   sunLight.shadow.camera.top = TH + 10; sunLight.shadow.camera.updateProjectionMatrix();
   shelter += ((H_.active ? 1 : 0) - shelter) * Math.min(1, dt * 1.5);

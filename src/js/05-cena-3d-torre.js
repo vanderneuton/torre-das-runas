@@ -6,7 +6,7 @@ let towerG = null, crystal, crystalLight, halo, sunLight, hemi, stars, moonSpr, 
 let TH = 0, TOWER_GY = 1, ENTR = null; const CRY_Y = 6.4; const FH = 3.6, R0 = 4, TS = 1.5, RT = R0 * TS, MAIN_MAX = 9, STAGE = 5; // v238: a torre é 1,5× maior que o mago (TS) e estica um pouco a cada círculo (TOWER_GY) // o visual muda a cada 5 andares
 const famG = {}; // id -> array de modelos
 let camYaw = 0.35, camPitch = 0.26, dragState = null, lastDrag = 0;
-const ZOOM_MAX = 2.2; // v256: dá para afastar bem mais (antes 1.3)
+const ZOOM_MAX = 1.7; // v259: o Vander achou 2.2 longe demais (v256); antes da v256 era 1.3
 let warCam = 0, camZoom = 0.62, camZoomT = 0.62, shelter = 0, shieldHit = 0, shieldMesh = null;
 // v259 (pedido do Vander): castelo de verdade. A torre fica no meio de uma muralha de pedra (WALL_R), com pátio de pedra (PATIO_R),
 // casas, lago, jardim e poço dentro dos muros; o escudo (SR) fica do lado de fora e a floresta foi para mais longe, deixando campo para as hordas
@@ -1312,8 +1312,10 @@ function updateSkyFx(dt, t, n, war) {
   if (!war) { let j = 0; const [wx, wz] = WIND;
     for (const c of clouds.userData.list) {
       c.u += c.sp * dt; if (c.u > CLOUD_SPAN) c.u -= CLOUD_SPAN * 2; // passou do fim: volta pelo outro lado, atrás da barreira
-      let x = c.u * wx - c.v * wz, z = c.u * wz + c.v * wx, r = Math.hypot(x, z); const y = Math.max(c.y, landH(r) + 12);
-      { const rc = RT * 1.25 + c.sc * 3.6 + 1.5; if (r < rc && y - c.sc < TH + CRY_Y + 3) { const k = rc / Math.max(r, 0.001); if (r < 0.001) { x = -wz * rc; z = wx * rc; } else { x *= k; z *= k; } r = rc; } } // v256: a nuvem contorna a torre em vez de atravessar
+      // v259 (pedido do Vander): cada nuvem anda numa linha reta que passa longe da torre. Em vez de contornar a torre, a faixa
+      // da nuvem (distância lateral v) nunca fica mais perto do centro que a torre + o tamanho da nuvem; ela só passa ao lado.
+      const vmin = RT * 1.35 + c.sc * 2.4 + 3, v = Math.abs(c.v) < vmin ? (c.v < 0 ? -vmin : vmin) : c.v;
+      const x = c.u * wx - v * wz, z = c.u * wz + v * wx, r = Math.hypot(x, z); const y = Math.max(c.y, landH(r) + 12);
       const fade = Math.max(0, Math.min(1, (BARRIER_R - r) / 25));
       if (CSH.mesh) { const i = j / c.puffs.length, k = r < 98 ? fade * Math.min(1, (98 - r) / 12) : 0; _sd.position.set(x, 0.12 + Math.max(0, landH(r)), z); _sd.rotation.set(0, Math.atan2(wx, wz), 0); _sd.scale.set(3.2 * c.sc * k + 0.0001, 1, 6.2 * c.sc * k + 0.0001); _sd.updateMatrix(); CSH.mesh.setMatrixAt(i, _sd.matrix); }
       for (const [px, py, pz, ps] of c.puffs) { _sd.position.set(x + px * wx - pz * wz, y + py, z + px * wz + pz * wx); _sd.rotation.set(0, 0, 0); _sd.scale.set(ps * fade, ps * 0.8 * fade, ps * fade); _sd.updateMatrix(); clouds.setMatrixAt(j++, _sd.matrix); }

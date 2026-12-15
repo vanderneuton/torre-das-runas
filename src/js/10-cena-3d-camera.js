@@ -66,7 +66,7 @@ function updateWorld(dt, t) {
   // batalha: câmera sobe e olha de cima da torre, mostrando todo o campo até a floresta
   warCam += ((H_.active ? 1 : 0) - warCam) * Math.min(1, dt * 1.6);
   if (warCam > 0.001) {
-    const view = FOREST_R + 4; let td = view / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.02; if (aspect < 1) td /= Math.max(0.55, aspect);
+    const view = FOREST_R - 6; /* v259: mundo maior, a câmera da batalha enquadra até a beira da mata */ let td = view / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.02; if (aspect < 1) td /= Math.max(0.55, aspect);
     td *= Math.min(1.15, Math.max(0.7, camZoom / 0.62));
     const tp = 1.5; // quase na vertical (um fiozinho de inclinação mantém o norte estável)
     _camB.set(Math.sin(camYaw) * td * Math.cos(tp), td * Math.sin(tp), Math.cos(camYaw) * td * Math.cos(tp)); _lookB.set(0, 0, 0);

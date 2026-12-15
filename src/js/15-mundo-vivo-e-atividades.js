@@ -370,7 +370,7 @@ const SEED_ICO = {
   lirio: '<svg viewBox="0 0 40 40"><path d="M20 38V24" stroke="#2f8a4a" stroke-width="3"/><path d="M20 26c-9-2-13-10-12-18 5 3 9 8 12 18Zm0 0c9-2 13-10 12-18-5 3-9 8-12 18Zm0 0c-3-8-3-16 0-22 3 6 3 14 0 22Z" fill="#dfe8ff" stroke="#05060c" stroke-width="2.2" stroke-linejoin="round"/><circle cx="20" cy="20" r="2" fill="#9fd8ff"/></svg>',
 };
 const GARV = { on: false, sig: '', g: null, plots: [], built: [] , spark: null };
-const GARDEN_POS = { a: -2.1, r: 32 };
+const GARDEN_POS = { a: 0.9, r: 26 }, GARDEN_X = Math.sin(0.9) * 26, GARDEN_Z = Math.cos(0.9) * 26; // v259: dentro da muralha
 const gardenMult = () => S.garden && S.garden.buff > Date.now() ? 1.5 : 1;
 const gardenSlots = () => 3 + (fi() >= 7 ? 1 : 0) + (fi() >= 14 ? 1 : 0) + (S.awakenings >= 1 ? 1 : 0);
 function gardenPlot(i) { const P = S.garden.plots; while (P.length <= i) P.push(null); return P[i]; }
@@ -459,7 +459,8 @@ function plantModel(id) {
 }
 /* ================= POÇO DOS DESEJOS (v160) ================= */
 // um poço na clareira: tocar nele joga uma moeda de mana (1 min de produção); a cada 10 min ele enche de novo; o prêmio é sorteado
-const WELL = { a: 3.25, r: 37, g: null, water: null, spark: null, coin: null, ct: -1, cx: null, pend: null, wish: 0 };
+const WELL_X = Math.sin(-0.9) * 29, WELL_Z = Math.cos(-0.9) * 29; // v259: dentro da muralha
+const WELL = { a: -0.9, r: 29, g: null, water: null, spark: null, coin: null, ct: -1, cx: null, pend: null, wish: 0 };
 const wellMult = () => S.well && S.well.wishUntil > Date.now() ? 2 : 1;
 const wellReady = () => Date.now() >= ((S.well && S.well.next) || 0);
 function buildWell() {

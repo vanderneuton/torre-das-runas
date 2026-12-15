@@ -269,7 +269,6 @@ function renderUI() {
   const f = fi();
   if (f !== lastFloor) {
     if (lastFloor >= 0 && f > lastFloor) {
-      toast(f === HORDE_FLOOR && S.bestWave === 0 ? `Círculo Estelar ${f+1} desperto! A névoa se agita: na próxima noite chegam as hordas. Veja a aba Batalha.` : `Círculo Estelar ${f + 1}! Produção +10%.`, 4500);
       if (THREEOK) burst3(crystal.position, 30, '#b59cff'); SND.play('circulo'); circleUpFx(f);
     }
     lastFloor = f;

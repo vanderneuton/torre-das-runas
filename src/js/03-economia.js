@@ -389,8 +389,6 @@ const FOCO = { t0: Date.now(), hid: 0, last: 0, max: 30 }, focoCap = () => has('
 function focoTick() {
   const m = focoMin(); if (m === FOCO.last) return; FOCO.last = m;
   if (m > (S.focoMax || 0)) S.focoMax = m;
-  if (m === 5 && (S.focoMax || 0) <= 5) toast('Concentração Arcana: com o jogo aberto o mago se concentra e a produção sobe +1% por minuto, até +30%.', 4500);
-  else if (m === focoCap()) toast(`Concentração máxima! Produção +${focoPer() * m}% enquanto o jogo ficar aberto.`, 3500);
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) FOCO.hid = Date.now(); else if (FOCO.hid && Date.now() - FOCO.hid > 60000) { FOCO.t0 = Date.now(); FOCO.last = 0; } });
 const serieMult = () => 1 + (has('estandarte') ? 0.08 : 0.05) * Math.min(10, S.serie || 0);
@@ -459,13 +457,10 @@ const fusSum = () => { const g = S.fus && S.fus.g; if (!g) return 0; let t = 0; 
 const fusMult = () => 1 + fusSum();
 function fusFit() { const g = S.fus && S.fus.g; if (!g) return; while (g.length < FUS.slots) g.push(0); while (g.length > FUS.slots && g[g.length - 1] === 0) g.pop(); }
 function fusDrop() { fusFit(); const F = S.fus; let i = -1; for (let j = 0; j < FUS.slots; j++) if (!F.g[j]) { i = j; break; } if (i < 0) return false; F.g[i] = 1; F.drops = (F.drops || 0) + 1; F.c = 0; FUS.pop = i; FUSV.sig = '';
-  if (F.drops === 1) toast('Uma Pedra Rúnica caiu do cajado! Junte duas iguais em Melhorias › Fusão de Runas para criar uma mais forte.', 6000);
   if (curTab !== 'upg') $('upgDot').hidden = false; return true; }
 function fusTap(x, y) { const F = S.fus; if (!F) return; F.c = (F.c || 0) + 1; if (F.c >= FUS.every) { if (fusDrop()) { floatText('Pedra Rúnica!', (x || W / 2), (y || H / 3) - 86, '#b59cff'); if (THREEOK) burst3(crystal.position, 14, '#b59cff'); } else F.c = FUS.every; } }
 function fusMerge(a, b) { const F = S.fus, lv = F.g[a]; if (a === b || !lv || F.g[b] !== lv || lv >= FUS.max) return false;
   F.g[b] = lv + 1; F.g[a] = 0; F.n = (F.n || 0) + 1; F.best = Math.max(F.best || 0, lv + 1); FUS.pop = b; FUS.sel = -1; FUSV.sig = ''; FUSFX.fx = 1; FUSFX.fi = b; FUSFX.burst = true; SND.play(lv + 1 >= 6 ? 'reliquia' : 'melhoria');
-  if (F.n === 1) toast(`Primeira fusão! Pedra nível ${lv + 1}: +${+(fusVal(lv + 1) * 100).toFixed(1)}% de produção. Pedras maiores valem muito mais.`, 5000);
-  else if (lv + 1 === FUS.max) toast('Pedra Rúnica nível VIII! É o nível máximo: +32% de produção só com ela.', 5000);
   if (typeof checkAchs === 'function') checkAchs(); return true; }
 function fusPick(i) { const F = S.fus; if (!F || i < 0 || i >= F.g.length) return; const s0 = FUS.sel;
   if (s0 < 0) { if (F.g[i]) FUS.sel = i; }
@@ -514,7 +509,6 @@ function forgeLook() { if (!THREEOK || !mage) return; const sh = mage.userData.a
 function forgeUp() {
   const l = forgeLv(); if (l >= FORGE_MAX) return false; const c = forgeCost(l); if (S.mana < c) return false;
   S.mana -= c; S.forja = l + 1; forgeLook(); FORGEV.sig = ''; FORGEV.fx = 1; SND.play('reliquia');
-  toast(`O cajado foi forjado em ${FORGE[l + 1].name}! Cada toque agora vale ×${forgeMult().toLocaleString('pt-BR', { maximumFractionDigits: 1 })}.`, 4500);
   if (THREEOK && mage) { const p = staffTip(); burst3(p, 36, FORGE[l + 1].c); ringFx(p, 1.2, FORGE[l + 1].c); }
   checkAchs(); renderForge(); return true;
 }

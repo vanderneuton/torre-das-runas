@@ -306,7 +306,7 @@ const AUTO = { t: 0, sum: 0, n: 0, shown: null };
 function autoTick(dt) {
   AUTO.t += dt; if (AUTO.t < (enchLvl('pressa') ? 0.3 : 0.6)) return; AUTO.t = 0; if (booted && marcoReady() && !S.marcoTold) { S.marcoTold = 1; toast(`Você já tem runas para o Marco ${marco() + 1} da Árvore Rúnica! Desperte para abri-lo.`, 7000, ['crown', '#ffd36a']); }
   const sig = (autoGenOk() ? 'g' : '') + (autoUpgOk() ? 'u' : '');
-  if (sig !== AUTO.shown) { const old = AUTO.shown; AUTO.shown = sig; $('autoGen').hidden = !autoGenOk(); $('autoUpg').hidden = !autoUpgOk(); if (booted && old !== null) { if (sig.includes('u') && !old.includes('u')) toast('Nova: Autocompra de melhorias! Ligue o botão Auto na aba Melhorias.', 5000); else if (sig.includes('g') && !old.includes('g')) toast('Nova: Autocompra de familiares! Ligue o botão Auto na aba Familiares.', 5000); } }
+  if (sig !== AUTO.shown) { const old = AUTO.shown; AUTO.shown = sig; $('autoGen').hidden = !autoGenOk(); $('autoUpg').hidden = !autoUpgOk(); }
   $('autoGen').setAttribute('aria-pressed', !!S.auto.gen); $('autoUpg').setAttribute('aria-pressed', !!S.auto.upg);
   let bought = false;
   if (S.auto.upg && autoUpgOk()) { const L = buyAllPlan(); if (L.length) { const u = L[0]; S.mana -= u.cost; S.upgrades[u.id] = true; if (u.kind === 'look' && typeof onLook === 'function') onLook(u.gen); bought = true; floatText('Auto: ' + u.name, W / 2, 70, '#ffd36a'); } }
@@ -318,8 +318,8 @@ function autoTick(dt) {
   }
   if (bought) renderShop(true);
 }
-$('autoGen').addEventListener('click', () => { S.auto.gen = !S.auto.gen; $('autoGen').setAttribute('aria-pressed', S.auto.gen); toast(S.auto.gen ? 'Autocompra de familiares ligada: compra o que rende mais pelo preço.' : 'Autocompra de familiares desligada.'); });
-$('autoUpg').addEventListener('click', () => { S.auto.upg = !S.auto.upg; $('autoUpg').setAttribute('aria-pressed', S.auto.upg); toast(S.auto.upg ? 'Autocompra de melhorias ligada: compra as mais baratas.' : 'Autocompra de melhorias desligada.'); });
+$('autoGen').addEventListener('click', () => { S.auto.gen = !S.auto.gen; $('autoGen').setAttribute('aria-pressed', S.auto.gen); });
+$('autoUpg').addEventListener('click', () => { S.auto.upg = !S.auto.upg; $('autoUpg').setAttribute('aria-pressed', S.auto.upg); });
 $('petFeed').addEventListener('click', () => { petFeed(); renderPet(); });
 function petSeg(md) { if (md === 'gar' || md === 'exp') cardOpen('lib', md); else if (md === true || md === 'wr') cardOpen('cos', 'mage'); }
 $('garAll').addEventListener('click', () => gardenHarvestAll());
@@ -335,7 +335,7 @@ document.querySelectorAll('.qty button[data-q]').forEach(b => b.addEventListener
 function buyUpg(u) {
   if (has(u.id) || S.mana < u.cost || !u.req(S)) return;
   { const el = document.querySelector(`#upgList [data-id="${u.id}"], [data-id="${u.id}"]`); if (el) { domBurst(el, u.color || '#ffd36a', 14); ghostFly(el); } }
-  S.mana -= u.cost; S.upgrades[u.id] = true; renderShop(true); SND.play('melhoria'); upgFx(u); if (u.kind === 'look' && typeof onLook === 'function') onLook(u.gen); toast(`Melhoria comprada: ${u.name}`);
+  S.mana -= u.cost; S.upgrades[u.id] = true; renderShop(true); SND.play('melhoria'); upgFx(u); if (u.kind === 'look' && typeof onLook === 'function') onLook(u.gen); 
 }
 // v139: Comprar tudo — compra das mais baratas para as mais caras enquanto a mana der
 function buyAllPlan(av) { let m = S.mana; const out = []; for (const u of av || UPGRADES.filter(u => !has(u.id) && u.req(S)).sort((a, b) => a.cost - b.cost)) { if (u.cost > m) break; m -= u.cost; out.push(u); } return out; }
@@ -343,7 +343,7 @@ function buyAll() {
   const L = buyAllPlan(); if (!L.length) return;
   for (const u of L) { S.mana -= u.cost; S.upgrades[u.id] = true; if (u.kind === 'look' && typeof onLook === 'function') onLook(u.gen); }
   { const el = $('buyAll'); domBurst(el, '#ffd36a', 18); juice(el, 'buy'); }
-  renderShop(true); SND.play('melhoria'); upgFx(L[L.length - 1]); toast(L.length === 1 ? `Melhoria comprada: ${L[0].name}` : `${L.length} melhorias compradas!`);
+  renderShop(true); SND.play('melhoria'); upgFx(L[L.length - 1]); 
 }
 const knownUnlocks = new Set();
 function upgVisibleLocked(u) {
@@ -416,7 +416,7 @@ function renderShop(force) {
   });
   // feitiços disponíveis
   const avail = UPGRADES.filter(u => !has(u.id) && u.req(S)).sort((a, b) => a.cost - b.cost);
-  for (const u of avail) if (!knownUnlocks.has(u.id)) { knownUnlocks.add(u.id); if (!force && booted) toast(`Nova melhoria liberada: ${u.name}`); }
+  for (const u of avail) if (!knownUnlocks.has(u.id)) { knownUnlocks.add(u.id); }
   const locked = UPGRADES.filter(u => !has(u.id) && !u.req(S) && upgVisibleLocked(u)).sort((a, b) => a.cost - b.cost).slice(0, 6);
   const sig = avail.map(u => u.id).join(',') + '|' + locked.map(u => u.id).join(',');
   const list = $('upgList');
@@ -443,7 +443,7 @@ function renderShop(force) {
   list.querySelectorAll('.item').forEach(b => { const u = UPGRADES.find(x => x.id === b.dataset.id); const ok = S.mana >= u.cost; b.disabled = !ok; b.classList.toggle('cant', !ok); any = any || ok; });
   { const n = any ? buyAllPlan(avail).length : 0, ba = $('buyAll'); ba.hidden = !avail.length; ba.disabled = !n; $('buyAllN').textContent = n > 1 ? `(${n})` : ''; }
   $('upgDot').dataset.u = any ? '1' : ''; $('upgDot').hidden = !any;
-  { const pn = pathOpen() && !S.path; if (pn) { $('upgDot').hidden = false; } if (pn && !_pathNoted) { _pathNoted = true; if (booted) toast('Novo: escolha seu caminho (Aurora ou Eclipse) na aba Melhorias!', 5000); } renderPath(); }
+  { const pn = pathOpen() && !S.path; if (pn) { $('upgDot').hidden = false; } if (pn && !_pathNoted) { _pathNoted = true; } renderPath(); }
   renderArsenal();
 }
 
@@ -686,7 +686,6 @@ function choosePath(p) {
   const firstNode = p === 'luz' ? 'l_halo' : 'd_sombra'; enchSel = firstNode;
   renderShop(true); renderEnch(); renderPath(); applyPathLook(); SND.play('melhoria'); save();
   if (THREEOK && typeof columnFx === 'function' && typeof crystal !== 'undefined' && crystal) columnFx(crystal.position.clone().setY(0), PATHS[p].gem, 14);
-  toast(`Você seguiu o ${PATHS[p].full}! Novas melhorias e um ramo novo na Árvore Rúnica.`, 5000);
 }
 function renderPath() {
   const box = $('pathBox'); if (!box) return;
@@ -722,8 +721,7 @@ function checkAchs() {
   if (!S.ach) S.ach = {}; const got = [];
   for (const [id, nm, , ok] of ACHS) if (!S.ach[id]) { let r = false; try { r = ok(S); } catch (e) {} if (r) { S.ach[id] = 1; got.push(nm); } }
   if (got.length || achBoot) renderAchs();
-  if (got.length && !achBoot) { toast(got.length === 1 ? `Conquista: ${got[0]}! (+2% de produção)` : `${got.length} conquistas novas! (+${got.length * 2}% de produção)`, 4500); SND.play('reliquia'); }
-  else if (got.length > 1 && achBoot) (AWAYN.hold ? f => f() : f => setTimeout(f, 7000))(() => toast(`Você já tinha ${got.length} conquistas: +${got.length * 2}% de produção. Veja na aba Colecionáveis.`, 6000));
+  if (got.length && !achBoot) { SND.play('reliquia'); }
   achBoot = false;
 }
 function renderAchs() {
@@ -748,7 +746,6 @@ function grantRelic(boss) {
   let roll = Math.random() * 100, ri = 0; while (roll >= w[ri]) { roll -= w[ri]; ri++; }
   const r = RELICS[Math.floor(Math.random() * RELICS.length)]; const rar = RARITY[ri];
   S.relics[r.id] = relicLvl(r.id) + rar.pts; unseenRelic = true; renderRelics(); SND.play('reliquia');
-  toast(`Relíquia ${rar.name}: ${r.name} (+${rar.pts} nível${rar.pts > 1 ? 'is' : ''})`, 7000, [icoOf('RELICS', r), r.color]);
   return rar;
 }
 

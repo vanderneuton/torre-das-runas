@@ -2529,7 +2529,9 @@ function fmtTime(sec) { sec = Math.max(0, Math.floor(sec)); const h = Math.floor
 
 /* ================= UTILIDADES DE UI ================= */
 const $ = id => document.getElementById(id);
-function gain(x) { if (!Number.isFinite(x)) return; S.mana += x; S.lifeMana += x; S.allTimeMana += x; }
+// v256 (pedido do Vander): na abertura (jogo novo e depois de cada Despertar) não entra mana até a animação terminar; force = mana inicial do Despertar
+const introBusy = () => INTRO.on || (!S.intro && THREEOK && !!towerG);
+function gain(x, force) { if (!Number.isFinite(x) || (!force && introBusy())) return; S.mana += x; S.lifeMana += x; S.allTimeMana += x; }
 function floatText(txt, x, y, color) {
   const el = document.createElement('div'); el.className = 'floater f2' + (txt.length <= 3 ? ' big' : ''); el.textContent = txt; el.style.setProperty('--dx', (Math.random() * 36 - 18).toFixed(0) + 'px'); el.style.setProperty('--rot', (Math.random() * 16 - 8).toFixed(0) + 'deg');
   x = Math.min(W - 44, Math.max(44, x)); // v232: número não sai pela borda da tela
@@ -3295,14 +3297,15 @@ const sky = $('sky');
 let W = 0, H = 0, pulse = 0;
 let renderer, scene, camera, THREEOK = typeof THREE !== 'undefined';
 let towerG = null, crystal, crystalLight, halo, sunLight, hemi, stars, moonSpr, sunSpr, builtFloors = -1;
-let TH = 0, TOWER_GY = 1, ENTR = null; const CRY_Y = 6.4; const FH = 3.6, R0 = 4, TS = 1.5, RT = R0 * TS, MAIN_MAX = 6, STAGE = 5; // v238: a torre é 1,5× maior que o mago (TS) e estica um pouco a cada círculo (TOWER_GY) // o visual muda a cada 5 andares
+let TH = 0, TOWER_GY = 1, ENTR = null; const CRY_Y = 6.4; const FH = 3.6, R0 = 4, TS = 1.5, RT = R0 * TS, MAIN_MAX = 9, STAGE = 5; // v238: a torre é 1,5× maior que o mago (TS) e estica um pouco a cada círculo (TOWER_GY) // o visual muda a cada 5 andares
 const famG = {}; // id -> array de modelos
 let camYaw = 0.35, camPitch = 0.26, dragState = null, lastDrag = 0;
+const ZOOM_MAX = 2.2; // v256: dá para afastar bem mais (antes 1.3)
 let warCam = 0, camZoom = 0.62, camZoomT = 0.62, shelter = 0, shieldHit = 0, shieldMesh = null;
 const SR = 31; let SH = 12; const WALL_H = 3.6; // raio do escudo-muralha e altura
 const FOREST_R = 60, FOREST_OUT = 108, FOREST_A = 0, FOREST_SPAN = Math.PI * 2; // anel de floresta em volta da torre, de onde saem os inimigos
-try { const z = parseFloat(localStorage.getItem('torre-zoom')); if (z > 0.4 && z < 2) camZoom = camZoomT = Math.min(1.3, z); } catch (e) {}
-function setZoom(z) { camZoomT = Math.min(1.3, Math.max(0.45, z)); try { localStorage.setItem('torre-zoom', camZoomT); } catch (e) {} }
+try { const z = parseFloat(localStorage.getItem('torre-zoom')); if (z > 0.4 && z < 3) camZoom = camZoomT = Math.min(ZOOM_MAX, z); } catch (e) {}
+function setZoom(z) { camZoomT = Math.min(ZOOM_MAX, Math.max(0.45, z)); try { localStorage.setItem('torre-zoom', camZoomT); } catch (e) {} }
 const foeLayer = THREEOK ? new THREE.Group() : null;
 const boltLayer = THREEOK ? new THREE.Group() : null;
 const fxLayer = THREEOK ? new THREE.Group() : null;
@@ -3899,6 +3902,9 @@ function disposeTree(o) {
 }
 const stageOf = andar => Math.floor(andar / STAGE);
 const towerFloors = stage => Math.min(MAIN_MAX, 2 + stage);
+// v256 (pedido do Vander): a torre sobe mais a cada círculo. Cada círculo soma 0,2 andar de altura (os andares esticam) e a cada 5 entra
+// um andar novo, sem a torre encolher na troca; com os 9 andares ela ainda estica 0,1 por círculo, até 12 andares de altura.
+function towerGrow(c) { const fl = towerFloors(stageOf(c)); const u = fl < MAIN_MAX ? fl + 0.19 * (c % STAGE) : Math.min(12, fl + 0.1 * (c - STAGE * (MAIN_MAX - 2))); return u / fl; }
 /* ---------- Interiores (v102, pedido do Vander): a torre e as casas têm vãos de verdade nas paredes e salas mobiliadas por dentro ---------- */
 // Tudo que fica dentro é juntado em 3 malhas por construção (cor guardada nos vértices): móveis com contorno, superfícies chatas sem contorno
 // (paredes de dentro, chão, tapetes) e o que brilha sozinho (velas, poções, cristais). Assim a torre inteira ganha só uns 6 draw calls.
@@ -4594,7 +4600,9 @@ function updateSkyFx(dt, t, n, war) {
   if (!war) { let j = 0; const [wx, wz] = WIND;
     for (const c of clouds.userData.list) {
       c.u += c.sp * dt; if (c.u > CLOUD_SPAN) c.u -= CLOUD_SPAN * 2; // passou do fim: volta pelo outro lado, atrás da barreira
-      const x = c.u * wx - c.v * wz, z = c.u * wz + c.v * wx, r = Math.hypot(x, z), y = Math.max(c.y, landH(r) + 12), fade = Math.max(0, Math.min(1, (BARRIER_R - r) / 25));
+      let x = c.u * wx - c.v * wz, z = c.u * wz + c.v * wx, r = Math.hypot(x, z); const y = Math.max(c.y, landH(r) + 12);
+      { const rc = RT * 1.25 + c.sc * 3.6 + 1.5; if (r < rc && y - c.sc < TH + CRY_Y + 3) { const k = rc / Math.max(r, 0.001); if (r < 0.001) { x = -wz * rc; z = wx * rc; } else { x *= k; z *= k; } r = rc; } } // v256: a nuvem contorna a torre em vez de atravessar
+      const fade = Math.max(0, Math.min(1, (BARRIER_R - r) / 25));
       if (CSH.mesh) { const i = j / c.puffs.length, k = r < 98 ? fade * Math.min(1, (98 - r) / 12) : 0; _sd.position.set(x, 0.12 + Math.max(0, landH(r)), z); _sd.rotation.set(0, Math.atan2(wx, wz), 0); _sd.scale.set(3.2 * c.sc * k + 0.0001, 1, 6.2 * c.sc * k + 0.0001); _sd.updateMatrix(); CSH.mesh.setMatrixAt(i, _sd.matrix); }
       for (const [px, py, pz, ps] of c.puffs) { _sd.position.set(x + px * wx - pz * wz, y + py, z + px * wz + pz * wx); _sd.rotation.set(0, 0, 0); _sd.scale.set(ps * fade, ps * 0.8 * fade, ps * fade); _sd.updateMatrix(); clouds.setMatrixAt(j++, _sd.matrix); }
     }
@@ -7430,7 +7438,7 @@ function skyDome(n, dusk, war) { // chamado depois do clima, que já acinzentou 
 }
 function updateWorld(dt, t) {
   const stg = stageOf(fi() + 1); if (stg !== builtFloors) { if (builtFloors >= 0 && stg > builtFloors) { if (towerFloors(stg) > towerFloors(builtFloors)) toast('A torre principal ganhou um andar!', 3500); } buildTower(stg); }
-  { const gy = 1 + 0.035 * ((fi() + 1) % STAGE); TOWER_GY += (gy - TOWER_GY) * Math.min(1, dt * 1.5); if (towerG && !INTRO.on) { towerG.scale.set(TS, TS * TOWER_GY, TS); TH = towerG.userData.fl * FH * TS * TOWER_GY; } }
+  { const gy = towerGrow(fi() + 1); TOWER_GY += (gy - TOWER_GY) * Math.min(1, dt * 1.5); if (towerG && !INTRO.on) { towerG.scale.set(TS, TS * TOWER_GY, TS); TH = towerG.userData.fl * FH * TS * TOWER_GY; } }
   // noite: 0 dia, 1 noite
   const target = CYC.phase === 'night' ? 1 : (CYC.phase === 'day' && CYC.left < 6 ? 0.5 * (1 - CYC.left / 6) : 0);
   CYC.night += (target - CYC.night) * Math.min(1, dt * 1.2);
@@ -7477,8 +7485,9 @@ function updateWorld(dt, t) {
   if (camLook) { if (dragState || performance.now() > camLook.until) camLook = null; else camYaw += (camLook.yaw - camYaw) * Math.min(1, dt * 3); }
   if (!dragState && Date.now() - lastDrag > 6000) camYaw += dt * 0.02; // gira bem devagar quando ninguém mexe
   const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
-  const far = Math.max(0, Math.min(1, (camZoom - 0.72) / 0.55)); // afastando a câmera ela também levanta o olhar e mostra os reinos no horizonte
-  _camA.set(Math.sin(camYaw) * dist * cp, h * 0.45 + dist * sp, Math.cos(camYaw) * dist * cp); _lookA.set(0, h * (0.5 + far * 0.45), 0);
+  // v256 (pedido do Vander): a câmera gira e se aproxima/afasta sempre em volta do mago no terraço, mesmo quando a torre cresce
+  const my = TH + 0.4 * TS + 1.6;
+  _camA.set(Math.sin(camYaw) * dist * cp, my + dist * sp, Math.cos(camYaw) * dist * cp); _lookA.set(0, my, 0);
   // batalha: câmera sobe e olha de cima da torre, mostrando todo o campo até a floresta
   warCam += ((H_.active ? 1 : 0) - warCam) * Math.min(1, dt * 1.6);
   if (warCam > 0.001) {
@@ -8465,7 +8474,7 @@ $('awakeBtn').addEventListener('click', () => {
   const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: 50 * enchLvl('fragini'), bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: {}, pacts: {}, spells: {}, /* v238: o Despertar zera Fragmentos, Melhorias da Torre, feitiços, Dificuldade e a horda; só as relíquias ficam */ merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets, ench: S.ench, runeSpent: S.runeSpent || 0, ach: S.ach, gift: S.gift, well: S.well, fish: S.fish, garden: S.garden, best: S.best, auto: S.auto, rainbows: S.rainbows || 0, snowmen: S.snowmen || 0, wheel: S.wheel, res: S.res, forja: S.forja || 0, rifts: S.rifts || 0, wisps: S.wisps || 0, leys: S.leys || 0, leyMax: S.leyMax || 0, meteors: S.meteors || 0, runcs: S.runcs || 0, runcDrops: S.runcDrops || 0, runcBest: S.runcBest || 0, craters: S.craters || 0, duels: S.duels || 0, duelLv: S.duelLv || 0, duelLoss: S.duelLoss || 0, alq: Object.assign({ cur: null, end: 0, t: 0, inv: {}, act: {}, brews: 0, drinks: 0 }, S.alq), ecos: S.ecos || 0, ecoBest: S.ecoBest || 0, contr: Object.assign({}, S.contr, { cur: null, offer: -1 }), cofre: Object.assign({ n: 0, gain: 0, best: 0 }, S.cofre, { amt: 0, t0: 0 }), fus: S.fus, balloons: S.balloons || 0, chests: S.chests || { n: 0, gold: 0 }, xmas: S.xmas || null, xmasTotal: S.xmasTotal || 0, bolts: S.bolts || 0, flies: S.flies || 0, jars: S.jars || 0, bloods: S.bloods || 0, bloodWins: S.bloodWins || 0, bloodPity: S.bloodPity || 0, consts: S.consts, constTotal: S.constTotal || 0, pet: S.pet, skins: S.skins, trolls: S.trolls || 0, gosmas: S.gosmas || 0, discharges: S.discharges || 0, sinfonias: S.sinfonias || 0, cargas: S.cargas || 0, compassos: S.compassos || 0, ritmoBest: S.ritmoBest || 0, trn: {}, trnUp: {}, cps: {}, truce: !!S.truce, mem: { until: 0, mult: 1, next: 0, best: (S.mem && S.mem.best) || 0, n: (S.mem && S.mem.n) || 0 }, rajadas: S.rajadas || 0, serie: S.serie || 0, afinidade: S.afinidade || 0, transbordos: S.transbordos || 0, centelhas: S.centelhas || 0, focoMax: S.focoMax || 0, erupcoes: S.erupcoes || 0, lichs: S.lichs || 0, bestCombo: S.bestCombo || 0, waves: S.waves || 0, path: S.path || null };
   if (H_.active) endHorde(false);
   { const m0 = marco(); keep.marcoSeen = S.marcoSeen || 0; keep.autoTree = !!S.autoTree; keep.marco = m0 < MARCO_MAX && keep.runes >= MARCO_NEED[m0 + 1] ? m0 + 1 : m0; if (keep.marco > m0) setTimeout(() => toast(`Marco ${keep.marco} aberto na Árvore Rúnica! Novas melhorias liberadas.`, 6000, ['crown', '#ffd36a']), 1800); }
-  S = fresh(keep); if (enchSeed()) gain(enchSeed()); { const ml = enchLvl('memoria'); if (ml) { S.gens.faisca += 5 * ml; S.gens.vela += 3 * ml; } } /* Memória dos Familiares */ disarm(); toDay(); save(); knownUnlocks.clear(); layoutFamiliars(); renderShop(true);
+  S = fresh(keep); if (enchSeed()) gain(enchSeed(), true); { const ml = enchLvl('memoria'); if (ml) { S.gens.faisca += 5 * ml; S.gens.vela += 3 * ml; } } /* Memória dos Familiares */ disarm(); toDay(); save(); knownUnlocks.clear(); layoutFamiliars(); renderShop(true);
   toast(`A torre despertou. Você tem ${fmt(S.runes)} Runas Ancestrais (+${fmt(S.runes*runePct())}% produção).`, 5000);
   });
 });
@@ -9601,7 +9610,7 @@ function renderPet() {
 function frame(now) {
   if (GFX.fps30 && now - last < 30) { requestAnimationFrame(frame); return; } // v231: limite de 30 quadros por segundo
   const dt = Math.min(0.1, (now - last) / 1000); last = now; const t = now / 1000;
-  if (!H_.active) gain(mps() * dt);
+  if (!H_.active && !introBusy()) gain(mps() * dt);
   if (COMBO.k) comboTick();
   if (S.buff && S.buff.until <= Date.now()) S.buff = null;
   if (!comet && !H_.active && Date.now() > nextComet) spawnComet();
@@ -9656,7 +9665,7 @@ window.__torre = { INTRO, introEnd, toast, marco, MARCO_NEED, enchRing, TRN_UP, 
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol) || /claude|anthropic/.test(location.hostname)) return; // só no app
-  var VER = 'v255-arrumacao', NAME = 'v255', shown = false;
+  var VER = 'v256-zoom-torre', NAME = 'v256', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

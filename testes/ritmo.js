@@ -23,6 +23,7 @@ function robo({ cps, days }) {
     for (let k = 0; k < 400; k++) { let best = null, bv = 0; GENS.forEach((g, gi) => { if (!unlockedGen(gi)) return; const c = costOf(g, 1); if (c > S.mana) return; const v = genRate(g) / c; if (v > bv) { bv = v; best = g; } }); if (!best) break; S.mana -= costOf(best, 1); S.gens[best.id]++; }
   };
   const buyTree = () => { for (let k = 0; k < 500; k++) { const L = ENCH.filter(e => enchLvl(e.id) < e.max && enchOpen(e) && enchCost(e) <= enchFree()).sort((a, b) => enchCost(a) - enchCost(b)); if (!L.length) break; buyEnch(L[0], true); } };
+  S.intro = 1; if (INTRO.on) introEnd(); // o robô pula a abertura (ela segura a mana)
   while (t < END) {
     gain(mps() * dt + mpc() * cps * dt); S.totalClicks += cps * dt; t += dt; runT += dt;
     if (t % 60 === 0) buyStuff();
@@ -32,7 +33,7 @@ function robo({ cps, days }) {
       const m0 = marco(), keepR = S.runes + g;
       const keep = { runes: keepR, allTimeMana: S.allTimeMana, awakenings: (S.awakenings || 0) + 1, ench: S.ench, runeSpent: S.runeSpent || 0, path: S.path || (enchLvl('raiz') ? 'luz' : null), auto: S.auto, best: S.best, relics: S.relics };
       keep.marco = m0 < MARCO_MAX && keepR >= MARCO_NEED[m0 + 1] ? m0 + 1 : m0;
-      nAw++; S = fresh(keep); _mc.n = -1; if (enchSeed()) gain(enchSeed());
+      nAw++; S = fresh(keep); S.intro = 1; _mc.n = -1; // o robô pula a abertura (na v256 ela segura a mana) if (enchSeed()) gain(enchSeed());
       const ml = enchLvl('memoria'); if (ml) { S.gens.faisca += 5 * ml; S.gens.vela += 3 * ml; }
       buyTree(); runT = 0; if (!S.path && enchLvl('raiz')) S.path = 'luz';
       for (let m = 1; m <= keep.marco; m++) if (marcoAt[m] == null) marcoAt[m] = +(t / 3600).toFixed(1);
@@ -67,6 +68,7 @@ function robo({ cps, days }) {
     else if ((h == null && lento != null) || h > max) { st = 'LENTO DEMAIS'; falhou = true; }
     console.log(`${String(m).padStart(5)}  ${String(ref).padStart(7)}  ${String(h ?? '-').padStart(8)}  ${dif.padStart(9)}  ${st}`);
   }
+  if (!r.despertares || r.marcoAt[2] == null) { console.log('O robô não conseguiu jogar (nenhum Despertar ou Marco 2): algo quebrou no jogo ou no teste.'); falhou = true; }
   if (erros.length) { console.log('Erros no jogo:', erros.slice(0, 3)); falhou = true; }
   if (soMedir) { console.log(JSON.stringify(r.marcoAt)); process.exit(0); }
   console.log(falhou ? 'FALHOU: o ritmo saiu das metas. A versão não deve sair.' : 'PASSOU: ritmo dentro das metas.');

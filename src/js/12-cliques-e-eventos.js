@@ -33,7 +33,7 @@ function cargaRelease(x, y) {
   const v = (mps() + mpc()) * s * cK(); if (!(v > 0) || !Number.isFinite(v)) return 0;
   gain(v); S.cargas = (S.cargas || 0) + 1;
   floatText((s >= cCap() ? 'Cajado Transbordando +' : 'Cajado Carregado +') + fmt(v), x || W / 2, (y || H / 3) - 70, '#ffe08a');
-  if (!CARGA.told && (S.cargas || 0) <= 3) { CARGA.told = true; toast('O cajado juntou mana enquanto você descansava. Quanto mais tempo parado (até 5 min), maior a carga.'); }
+  if (!CARGA.told && (S.cargas || 0) <= 3) { CARGA.told = true; }
   if (THREEOK) { manaShot(crystal.position, { size: 2.2, dur: 0.45, arc: 2.5, trail: 0.9, color: '#ffd36a', tc: '#ffe7a0', hit: () => burst3(crystal.position, 30, '#ffd36a') }); pulse = 1.5; }
   return v;
 }
@@ -44,8 +44,8 @@ const RAJ_C = { base: null, pink: null };
 const HEAT = { h: 0, add: 0.05, dec: 0.2, hot: 0.7, hint: false }, heatDec = () => has('brasa') ? HEAT.dec / 2 : HEAT.dec, eruptS = () => has('vulcao') ? 40 : 20;
 function heatTap(v, x, y) {
   if (!(v > 0)) return 0; HEAT.h = Math.min(1, HEAT.h + HEAT.add); let g = 0;
-  if (HEAT.h >= HEAT.hot) { g += v; gain(v); if (!HEAT.hint && !(S.erupcoes > 0)) { HEAT.hint = true; toast('Fervor do Cajado! Tocando rápido o cajado esquenta: acima de 70% cada toque vale ×2, e em 100% ele entra em erupção.', 4500); } }
-  if (HEAT.h >= 1) { const e = (mps() + mpc()) * eruptS(); if (e > 0 && Number.isFinite(e)) { gain(e); g += e; S.erupcoes = (S.erupcoes || 0) + 1; floatText('Erupção! +' + fmt(e), (x || W / 2) + 20, (y || H / 3) - 85, '#ff8a5a'); if (THREEOK) burst3(crystal.position, 30, '#ff6a3a'); if (S.erupcoes === 1) toast(`Erupção do Cajado! +${fmt(e)} mana. O cajado esfriou; esquente de novo tocando rápido.`, 4000); } HEAT.h = 0; }
+  if (HEAT.h >= HEAT.hot) { g += v; gain(v); if (!HEAT.hint && !(S.erupcoes > 0)) { HEAT.hint = true; } }
+  if (HEAT.h >= 1) { const e = (mps() + mpc()) * eruptS(); if (e > 0 && Number.isFinite(e)) { gain(e); g += e; S.erupcoes = (S.erupcoes || 0) + 1; floatText('Erupção! +' + fmt(e), (x || W / 2) + 20, (y || H / 3) - 85, '#ff8a5a'); if (THREEOK) burst3(crystal.position, 30, '#ff6a3a'); } HEAT.h = 0; }
   return g;
 }
 // Centelha Rara: cada toque tem 3% de chance de sair do cajado como centelha (vale ×10)
@@ -54,7 +54,6 @@ function centelha(v, x, y) {
   if (!(v > 0) || CENT.rnd() >= centP()) return 0;
   const cx = centX(), extra = v * (cx - 1); gain(extra); S.centelhas = (S.centelhas || 0) + 1; CENT.fx = 1;
   floatText('Centelha Rara! ×' + cx, (x || W / 2) - 20, (y || H / 3) - 70, '#fff38a');
-  if (S.centelhas === 1) toast('Centelha Rara! De vez em quando um toque sai do cajado como centelha e vale ×10.', 4000);
   if (THREEOK) burst3(crystal.position, 18, '#fff38a'); return extra;
 }
 // Transbordo do Cajado: de 3 a 6 minutos a gema transborda (laranja); 25 toques em 8 s liberam 60 s de produção + toque
@@ -62,11 +61,10 @@ const TRANS = { next: 0, on: false, end: 0, n: 0, need: 25, dur: 8000, or: null 
 function transAgenda() { TRANS.next = Date.now() + 180000 + Math.random() * 180000; }
 function transTick() {
   const now = Date.now();
-  if (TRANS.on) { if (H_.active) { TRANS.on = false; transAgenda(); } else if (now > TRANS.end) { TRANS.on = false; transAgenda(); toast('O transbordo se acalmou. Fica para a próxima!', 2500); } return; }
+  if (TRANS.on) { if (H_.active) { TRANS.on = false; transAgenda(); } else if (now > TRANS.end) { TRANS.on = false; transAgenda(); } return; }
   if (!TRANS.next) { transAgenda(); return; }
   if (H_.active || (S.afinidade || 0) < 200 || now < TRANS.next) return;
   TRANS.on = true; TRANS.n = 0; TRANS.dur = has('comporta') ? 12000 : 8000; TRANS.end = now + TRANS.dur;
-  toast(`O cajado está transbordando! Toque ${TRANS.need} vezes em ${TRANS.dur / 1000} segundos para liberar a mana.`, 4000);
 }
 function transTap(x, y) {
   if (!TRANS.on) return 0; TRANS.n++;
@@ -74,7 +72,6 @@ function transTap(x, y) {
   TRANS.on = false; transAgenda(); const v = (mps() + mpc()) * (has('enxurrada') ? 120 : 60); if (!(v > 0) || !Number.isFinite(v)) return 0;
   gain(v); S.transbordos = (S.transbordos || 0) + 1;
   floatText('Transbordo! +' + fmt(v), x || W / 2, (y || H / 3) - 60, '#ff9f5a');
-  toast(S.transbordos === 1 ? `Transbordo liberado! +${fmt(v)} mana. De tempos em tempos o cajado transborda de novo: fique de olho na gema laranja.` : `Transbordo liberado! +${fmt(v)} mana.`, 3500);
   if (THREEOK) burst3(crystal.position, 36, '#ff9f5a'); return v;
 }
 const rajN = () => has('cadencia') ? 75 : 100;
@@ -85,7 +82,6 @@ function rajada(x, y) {
   const v = (mps() + mpc()) * (has('ressoar') ? 60 : 30); if (!(v > 0) || !Number.isFinite(v)) return 0;
   gain(v); S.rajadas = (S.rajadas || 0) + 1;
   floatText('Rajada Rúnica +' + fmt(v), x || W / 2, (y || H / 3) - 55, '#ff9ad5');
-  if (S.rajadas === 1) toast('Rajada Rúnica! A cada 100 toques no cristal o cajado solta 30 segundos de produção.');
   if (THREEOK) { manaShot(crystal.position, { size: 2.4, dur: 0.4, arc: 3, trail: 0.9, color: '#ff9ad5', tc: '#ffc6e8', hit: () => burst3(crystal.position, 34, '#ff9ad5') }); pulse = 1.5; }
   return v;
 }
@@ -107,11 +103,11 @@ function tapRing(x, y, col) {
 function channel(x, y) {
   if (H_.active) { floatText('Sem mana durante a horda', x == null ? W / 2 : x, (y == null ? H / 3 : y) - 10, '#ff8f87'); return; }
   cargaRelease(x, y); duelTap();
-  const cn = comboStep(), fm = folegoMult(), v = mpc() * comboMult() * fm; gain(v); S.totalClicks++; { const l0 = afinLv(); S.afinidade = (S.afinidade || 0) + (has('empunhadura') ? 2 : 1); const l1 = afinLv(); if (l1 > l0) { AFV.pulse = 1; floatText('Afinidade ' + l1 + '!', (x || W / 2), (y || H / 3) - 54, '#ffe08a'); toast(l1 === 1 ? 'Afinidade do Cajado nível 1! Cada toque conta para sempre: o cajado fica mais forte e o bônus não some no Despertar (+3% de mana por toque por nível).' : `Afinidade do Cajado nível ${l1}: toques valem +${afinPer() * l1}% de mana.`, 4500); } } dailyAdd('tap'); SND.play('toque');
+  const cn = comboStep(), fm = folegoMult(), v = mpc() * comboMult() * fm; gain(v); S.totalClicks++; { const l0 = afinLv(); S.afinidade = (S.afinidade || 0) + (has('empunhadura') ? 2 : 1); const l1 = afinLv(); if (l1 > l0) { AFV.pulse = 1; floatText('Afinidade ' + l1 + '!', (x || W / 2), (y || H / 3) - 54, '#ffe08a'); } } dailyAdd('tap'); SND.play('toque');
   if (x == null && THREEOK) { const sc = toScreen(crystal.position); x = sc.x; y = sc.y; }
   floatText('+' + fmt(v), (x || W / 2) + (Math.random() * 20 - 10), (y || H / 3) - 10, cn >= 50 ? '#ffd36a' : cn >= 25 ? '#ffe7a0' : fm > 1 ? '#c9b3ff' : undefined); tapRing(x || W / 2, y || H / 3, cn >= 50 ? '#ffd36a' : cn >= 25 ? '#ffe7a0' : '#7fe3d4');
   rajada(x, y); transTap(x, y); centelha(v, x, y); heatTap(v, x, y); petTap(); fusTap(x, y);
-  if (ritmoDist() <= ritmoWin()) { const b = ritmoBeat(); if (b !== RITMO.last) { RITMO.stk = b === RITMO.last + 1 ? RITMO.stk + 1 : 1; RITMO.last = b; RITMO.bump = 1; if (RITMO.stk > (S.ritmoBest || 0)) S.ritmoBest = RITMO.stk; } const rx = (has('batuta') ? 5 : 3) * (1 + ritmoBonus()); gain(v * (rx - 1)); S.compassos = (S.compassos || 0) + 1; RITMO.ring = 1; floatText('No compasso! ×' + rx.toLocaleString('pt-BR', { maximumFractionDigits: 1 }), (x || W / 2), (y || H / 3) - 28, '#9ff3e6'); if (S.compassos === 1) toast('Toque no Compasso! Toque quando a barra do mago acender. Cada acerto seguido aumenta o bônus; errar zera. No máximo você ganha o Grande Compasso!', 6000); if (THREEOK && mage) burst3(staffTip(), 6, '#9ff3e6'); if (RITMO.stk >= ritmoMax()) cpsPrize(x, y); }
+  if (ritmoDist() <= ritmoWin()) { const b = ritmoBeat(); if (b !== RITMO.last) { RITMO.stk = b === RITMO.last + 1 ? RITMO.stk + 1 : 1; RITMO.last = b; RITMO.bump = 1; if (RITMO.stk > (S.ritmoBest || 0)) S.ritmoBest = RITMO.stk; } const rx = (has('batuta') ? 5 : 3) * (1 + ritmoBonus()); gain(v * (rx - 1)); S.compassos = (S.compassos || 0) + 1; RITMO.ring = 1; floatText('No compasso! ×' + rx.toLocaleString('pt-BR', { maximumFractionDigits: 1 }), (x || W / 2), (y || H / 3) - 28, '#9ff3e6'); if (THREEOK && mage) burst3(staffTip(), 6, '#9ff3e6'); if (RITMO.stk >= ritmoMax()) cpsPrize(x, y); }
   else if (RITMO.stk > 0) ritmoLose(x, y);
   { const ol = enchLvl('onda'); if (ol && COMBO.k > 0 && COMBO.k % waveEvery() === 0) { const w = mps() * 5 * ol * (1 + relicVal('wave')) * waveMult(); gain(w); S.waves = (S.waves || 0) + 1; { const ml = enchLvl('mare'); if (ml) S.shards = (S.shards || 0) + ml; } /* Maré Arcana */ floatText('Onda do Cajado +' + fmt(w), (x || W / 2), (y || H / 3) - 70, '#7fe3d4'); if (THREEOK) burst3(crystal.position, 30, '#7fe3d4'); } }
   if (cn >= 5 && cn % 5 === 0) floatText(`Combo ×${comboMult().toLocaleString('pt-BR', { maximumFractionDigits: 1 })}`, (x || W / 2), (y || H / 3) - 40, cn >= 100 ? '#ff9ad5' : cn >= 50 ? '#ffd36a' : '#b59cff');
@@ -204,7 +200,7 @@ function moveComet(dt) {
 function catchComet() {
   if (!comet) return; const { x, y } = comet; comet.el.remove(); comet = null; S.cometsCaught++; dailyAdd('comet'); scheduleComet(); SND.play('cometa');
   if (Math.random() < 0.5) { const v = Math.max(mps() * 90, mpc() * 40, 25); gain(v); floatText('+' + fmt(v), x, y, '#f2b45a'); flyGems(x, y, 'mana', 9); toast(`Cometa capturado! +${fmt(v)} mana.`); }
-  else { const mu = has('cauda2') ? 10 : 7, sec = Math.round((has('cauda') ? 40 : 25) * (1 + Math.min(relicVal('fury'), 1)) * (1 + 0.2 * enchLvl('rastro'))); S.buff = { mult: mu, until: Date.now() + sec * 1000 }; toast(`Fúria Arcana! Toda a produção ×${mu} por ${sec} segundos.`); }
+  else { const mu = has('cauda2') ? 10 : 7, sec = Math.round((has('cauda') ? 40 : 25) * (1 + Math.min(relicVal('fury'), 1)) * (1 + 0.2 * enchLvl('rastro'))); S.buff = { mult: mu, until: Date.now() + sec * 1000 }; }
 }
 
 /* ================= CHUVA DE MANA ================= */
@@ -223,7 +219,7 @@ function startRain() {
     }
     RAIN.pts.visible = true;
   }
-  toast(`Chuva de Mana! Por 20 segundos cada toque na torre vale ×${RAIN.mult}.`, 4000); SND.play('cometa');
+  SND.play('cometa');
 }
 function updateRain(dt) {
   const on = RAIN.until > Date.now();
@@ -251,7 +247,7 @@ function merOffers() {
     { id: 'ampulheta', name: 'Ampulheta Adiantada', txt: 'Ganhe agora 30 minutos de produção', mana: Math.max(m * 600, 1000), ok: () => true,
       buy: () => { const v = m * 1800; gain(v); toast(`A ampulheta virou: +${fmt(v)} de mana.`); } },
     { id: 'pergaminho', name: 'Pergaminho de Invocação', txt: `+1 ${merTopGen() ? merTopGen().name : 'familiar'} pela metade do preço`, mana: merTopGen() ? Math.max(1, costOf(merTopGen(), 1) * 0.5) : 1e300, ok: () => !!merTopGen(),
-      buy: () => { const g = merTopGen(); S.gens[g.id]++; dailyAdd('buy'); renderShop(true); layoutFamiliars(); toast(`O pergaminho invocou: ${g.name}!`); } },
+      buy: () => { const g = merTopGen(); S.gens[g.id]++; dailyAdd('buy'); renderShop(true); layoutFamiliars(); } },
     { id: 'garrafa', rare: true, name: 'Nuvem Engarrafada', txt: 'Começa uma Chuva de Mana agora', shards: 40 + 8 * war, ok: () => !(RAIN.until > Date.now()), buy: () => startRain() },
     { id: 'mapa', rare: true, name: 'Mapa do Tesouro', txt: 'Uma relíquia rara, épica ou lendária', shards: 150 + 25 * war, ok: () => true, buy: () => grantRelic(true) },
   ];

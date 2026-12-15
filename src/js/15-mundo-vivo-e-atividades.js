@@ -637,7 +637,7 @@ const skinOwned = (kind, sk) => !sk.req || !!(S.skins.own && S.skins.own[kind + 
 function skinCheck() { // libera de vez o que já cumpriu a meta
   const o = S.skins.own || (S.skins.own = {}); let nw = null;
   for (const kind of ['mage', 'pet', 'hat']) for (const sk of SKINS[kind]) if (sk.req && !o[kind + ':' + sk.id] && sk.req(S)) { o[kind + ':' + sk.id] = 1; nw = sk; }
-  if (nw && booted) { toast(`Novo visual: ${nw.name}! Veja na aba Cosméticos.`, 5000); $('cosDot').dataset.sk = '1'; }
+  if (nw && booted) { $('cosDot').dataset.sk = '1'; }
 }
 const skinSig = () => S.skins.mage + '|' + S.skins.pet + '|' + (S.skins.hat || '') + '|' + Object.keys(S.skins.own || {}).length;
 function skinPetPal(st) { if (!st) return null; const sk = SKINS.pet.find(k => k.id === S.skins.pet); return sk && sk.c ? sk.c : null; }

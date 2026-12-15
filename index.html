@@ -5345,8 +5345,8 @@ function memDots() { const n = MEM.seq.length, d = $('memDots'); if (d.children.
 function memStat() { $('memRnd').textContent = MEM.ok + 1; $('memPrz').textContent = MEM.ok ? `+${memPct(MEM.ok)}% · ${Math.round(memMin(MEM.ok))} min` : '—'; }
 function memOpen() {
   if (MEM.st || TRNG.cur) return false;
-  if (H_.active) { toast('Termine a horda antes de treinar.'); return false; }
-  if (!memReady()) { toast(`O mago está descansando: faltam ${fmtTime((S.mem.next - Date.now()) / 1000)}.`); return false; }
+  if (H_.active) { return false; }
+  if (!memReady()) { return false; }
   if (TRNG.cur) return false; MEM.seq = []; MEM.ok = 0; MEM.life = has('lembranca') ? 1 : 0; MEM.d = trnD('mem'); MEM.wait = 6 - 2 * MEM.d; for (let k = 0, n = 3 + Math.floor((trnS('mem').lv - 1) / 3); k < n; k++) MEM.seq.push(Math.floor(MEM.rnd() * 6));
   $('memView').hidden = false; memStat(); SND.play('invocacao'); memShow(900); return true;
 }
@@ -5377,11 +5377,10 @@ function memMiss(r) {
 function memEnd() {
   memClear(); const ok = MEM.ok, M = S.mem, now = Date.now(); MEM.st = ''; $('memView').hidden = true; for (let k = 0; k < 6; k++) memLight(k, false);
   M.next = now + trnRest() * 1000; MEMV.sig = ''; const lm = trnLvMul('mem'), xp = trnXp('mem', Math.min(1, ok / 6));
-  if (ok < 1) { toast(`Nenhuma rodada completa. +${xp} XP de treino. Tente de novo daqui a pouco!`); return 0; }
+  if (ok < 1) { return 0; }
   M.n = (M.n || 0) + 1; M.best = Math.max(M.best || 0, ok);
   const pc = Math.round(memPct(ok) * lm), mult = 1 + pc / 100, dur = memMin(ok) * 60000, cur = memMult();
-  if (mult >= cur) { M.mult = mult; M.until = Math.max(mult === cur ? M.until : 0, now + dur); toast(`Treino concluído: +${pc}% de mana por ${fmtTime(dur / 1000)}! +${xp} XP de treino.`, 4200); }
-  else toast(`Treino concluído (${ok} rodada${ok > 1 ? 's' : ''}). Seu bônus ativo de +${Math.round((cur - 1) * 100)}% é maior e continua.`, 4600);
+  if (mult >= cur) { M.mult = mult; M.until = Math.max(mult === cur ? M.until : 0, now + dur); }
   SND.play('reliquia'); if (THREEOK) burst3(staffTip(), 36, '#9ff3e6');
   const r = $('memRing').getBoundingClientRect(); flyGems(innerWidth / 2, r.top + r.height / 2, 'mana', 8);
   checkAchs(); return ok;
@@ -5417,7 +5416,7 @@ const trnUpLv = k => (S.trnUp && S.trnUp[k]) || 0;
 const trnUpCost = u => u.cur === 'mana' ? Math.max(1e4, Math.ceil(Math.max(mps(), 1) * u.sec * Math.pow(u.grow, trnUpLv(u.id)) / 100) * 100) : Math.ceil(u.base * Math.pow(u.grow, trnUpLv(u.id)));
 const trnRest = () => TRN_REST - 180 * trnUpLv('descanso');
 function trnUpBuy(k) { const u = TRN_UP.find(x => x.id === k), l = trnUpLv(k); if (!u || l >= u.max) return; const c = trnUpCost(u), have = u.cur === 'mana' ? S.mana : S.shards; if (have < c) return;
-  if (u.cur === 'mana') S.mana -= c; else S.shards -= c; if (!S.trnUp) S.trnUp = {}; S.trnUp[k] = l + 1; TRNUPV.sig = ''; TRNV.sig = {}; MEMV.sig = ''; SND.play('melhoria'); toast(`${u.name} subiu para o nível ${l + 1}.`, 3400, ['target', '#ffd36a']); renderTrnUp(); }
+  if (u.cur === 'mana') S.mana -= c; else S.shards -= c; if (!S.trnUp) S.trnUp = {}; S.trnUp[k] = l + 1; TRNUPV.sig = ''; TRNV.sig = {}; MEMV.sig = ''; SND.play('melhoria'); renderTrnUp(); }
 const TRNUPV = { sig: '' };
 function renderTrnUp() {
   if (curTab !== 'tre' || CV.tre !== 'up') return; const box = $('trnUpBox'); if (!box) return;
@@ -5436,10 +5435,9 @@ const trnMul = id => 1 + trnOn(id) / 100;
 const trnReady = id => Date.now() >= (trnS(id).next || 0);
 function trnXp(id, q) {
   const s = trnS(id); if (s.lv >= TRN_MAX) return 0;
-  const g = Math.round((1 + Math.round(2 * Math.max(0, Math.min(1, q))) + trnUpLv('foco')) * (1 + 0.25 * enchLvl('mestretrn'))); s.xp += g; let up = false;
-  while (s.lv < TRN_MAX && s.xp >= trnNeed(s.lv)) { s.xp -= trnNeed(s.lv); s.lv++; up = true; }
+  const g = Math.round((1 + Math.round(2 * Math.max(0, Math.min(1, q))) + trnUpLv('foco')) * (1 + 0.25 * enchLvl('mestretrn'))); s.xp += g;
+  while (s.lv < TRN_MAX && s.xp >= trnNeed(s.lv)) { s.xp -= trnNeed(s.lv); s.lv++; }
   if (s.lv >= TRN_MAX) s.xp = 0;
-  if (up) { const nm = id === 'mem' ? 'Runas de Memória' : TRN[id].name; setTimeout(() => toast(`${nm} subiu para o nível ${s.lv}${s.lv >= TRN_MAX ? ' (máximo)' : ''}! O treino ficou mais difícil e o prêmio cresceu.`, 5200), 2800); }
   return g;
 }
 function trnXpHtml(id) {
@@ -5587,8 +5585,8 @@ function trnNote(i) { if (!SND.on) return; try { const E = SND.eng.efeitos; E.v.
 function trnFx(ok) { if (!ok) memNote(0, true); else { SND.play('melhoria'); if (THREEOK && mage) burst3(staffTip(), 10, '#ffd36a'); } }
 function trnOpen(id) {
   if (TRNG.cur || MEM.st) return false; const D = TRN[id]; if (!D) return false;
-  if (H_.active) { toast('Termine a horda antes de treinar.'); return false; }
-  if (!trnReady(id)) { toast(`O mago está descansando deste treino: faltam ${fmtTime((trnS(id).next - Date.now()) / 1000)}.`); return false; }
+  if (H_.active) { return false; }
+  if (!trnReady(id)) { return false; }
   const cv = $('trnCv'), dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== 360 * dpr) { cv.width = cv.height = 360 * dpr; } TRNG.cx = cv.getContext('2d'); TRNG.cx.setTransform(dpr, 0, 0, dpr, 0, 0); TRNG.cv = cv;
   const G = { id, msg: '' }; D.start(G, trnD(id)); G.ready = 1.3; TRNG.cur = id; TRNG.G = G;
   $('trnT').textContent = D.name; $('trnLv').innerHTML = trnXpHtml(id); $('trnView').hidden = false; SND.play('invocacao'); trnTick(0); return true;
@@ -5612,11 +5610,11 @@ function trnFinish() {
   TRNG.cur = null; TRNG.G = null; $('trnView').hidden = true;
   s.next = now + trnRest() * 1000; s.n = (s.n || 0) + 1; s.best = Math.max(s.best || 0, Math.round(q * 100)); TRNV.sig[id] = '';
   const xp = trnXp(id, q);
-  if (q < 0.05) { toast(`${D.name}: não deu desta vez. +${xp} XP de treino (nível ${lv}).`, 4200); return q; }
-  if (D.rw === 'mana') { const n = G.got || 0, v = (mps() * D.secs(q) + mpc()) * n * lm; gain(v); toast(`${D.name}: ${n} esferas = +${fmt(v)} de mana! +${xp} XP de treino.`, 4600); flyGems(innerWidth / 2, innerHeight / 2, 'mana', 10); }
+  if (q < 0.05) { return q; }
+  if (D.rw === 'mana') { const n = G.got || 0, v = (mps() * D.secs(q) + mpc()) * n * lm; gain(v); flyGems(innerWidth / 2, innerHeight / 2, 'mana', 10); }
   else { const pct = Math.round(D.pct(q) * lm), dur = (10 + 10 * q) * 60000, cur = trnOn(id);
-    if (pct >= cur) { s.pct = pct; s.until = Math.max(pct === cur ? s.until : 0, now + dur); toast(`${D.name}: +${pct}% ${D.what} por ${fmtTime(dur / 1000)}! +${xp} XP de treino.`, 4800); }
-    else toast(`${D.name} concluído (+${xp} XP). O bônus de +${cur}% que já está ativo é maior e continua valendo.`, 4800); }
+    if (pct >= cur) { s.pct = pct; s.until = Math.max(pct === cur ? s.until : 0, now + dur); }
+  }
   SND.play('reliquia'); if (THREEOK && mage) burst3(staffTip(), 36, '#ffd36a'); checkAchs(); return q;
 }
 function trnRwTxt(id, lv) { const D = TRN[id], lm = trnLvMul(id, lv);
@@ -5649,12 +5647,11 @@ const cpsSecs = () => 6 * ritmoMax() * (1 + 0.75 * cpsLv('prize')); // segundos 
 const cpsShards = () => hordesOpen() ? Math.ceil((5 + 3 * cpsLv('prize')) * (1 + (S.bestWave || 0) * 0.05)) : 0;
 const cpsCost = u => Math.ceil(u.base * Math.pow(u.grow, cpsLv(u.id)));
 const CPSV = { sig: '' };
-function cpsBuy(k) { const u = CPS_UP.find(x => x.id === k), l = cpsLv(k); if (!u || l >= u.max) return; const c = cpsCost(u); if (S.mana < c) return; S.mana -= c; if (!S.cps) S.cps = {}; S.cps[k] = l + 1; CPSV.sig = ''; SND.play('melhoria'); toast(`${u.name} subiu para o nível ${l + 1}.`); renderCps(); }
+function cpsBuy(k) { const u = CPS_UP.find(x => x.id === k), l = cpsLv(k); if (!u || l >= u.max) return; const c = cpsCost(u); if (S.mana < c) return; S.mana -= c; if (!S.cps) S.cps = {}; S.cps[k] = l + 1; CPSV.sig = ''; SND.play('melhoria'); renderCps(); }
 function cpsPrize(x, y) {
   const v = mps() * cpsSecs() + mpc() * 60, sh = cpsShards(); gain(v); if (sh) S.shards += sh; if (!S.cps) S.cps = {}; S.cps.n = (S.cps.n || 0) + 1; CPSV.sig = '';
   const mx = RITMO.stk; RITMO.stk = 0; RITMO.last = -9; RITMO.big = 1;
   floatText('GRANDE COMPASSO! +' + fmt(v), (x || W / 2), (y || H / 3) - 96, '#ffe08a');
-  toast(`Grande Compasso! ${mx} batidas seguidas: +${fmt(v)} de mana${sh ? ` e +${sh} Fragmentos` : ''}. A sequência recomeça.`, 5200);
   SND.play('reliquia'); flyGems(x || W / 2, y || H / 3, 'mana', 12); if (sh) flyGems(x || W / 2, y || H / 3, 'shard', 6);
   if (THREEOK && mage) { const p = staffTip(); burst3(p, 60, '#ffe08a'); burst3(p, 30, '#9ff3e6'); ringFx(new THREE.Vector3(0, 0.3, 0), R0 + 5, '#9ff3e6'); }
 }

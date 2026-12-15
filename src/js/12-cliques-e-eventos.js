@@ -11,7 +11,7 @@ function comboTick() {
   if (COMBO.k < discMin() || performance.now() - COMBO.t <= comboWin()) return 0;
   const k = COMBO.k, lv = enchLvl('descarga'); COMBO.k = 0; COMBO.n = 0; if (!lv || H_.active) return 0;
   const v = mps() * 0.2 * k * lv * discMult() * (1 + relicVal('disc')); gain(v); S.discharges = (S.discharges || 0) + 1;
-  { const fl = enchLvl('folego'); if (fl) FOLEGO.until = performance.now() + 8000 * (1 + Math.min(relicVal('folego'), 1)); } // Fôlego Arcano
+  { const fl = enchLvl('folego'); if (fl) FOLEGO.until = performance.now() + (8000 + 4000 * enchLvl('sopro')) * (1 + Math.min(relicVal('folego'), 1)); } // Fôlego Arcano
   const sc = THREEOK ? toScreen(crystal.position) : { x: W / 2, y: H / 3 };
   floatText('Descarga do Cajado +' + fmt(v), sc.x, sc.y - 90, '#c9b3ff');
   if (THREEOK) { burst3(crystal.position, 36, '#b9a3ff'); pulse = 1.4; }
@@ -109,7 +109,7 @@ function channel(x, y) {
   rajada(x, y); transTap(x, y); centelha(v, x, y); heatTap(v, x, y); petTap(); fusTap(x, y);
   if (ritmoDist() <= ritmoWin()) { const b = ritmoBeat(); if (b !== RITMO.last) { RITMO.stk = b === RITMO.last + 1 ? RITMO.stk + 1 : 1; RITMO.last = b; RITMO.bump = 1; if (RITMO.stk > (S.ritmoBest || 0)) S.ritmoBest = RITMO.stk; } const rx = (has('batuta') ? 5 : 3) * (1 + ritmoBonus()); gain(v * (rx - 1)); S.compassos = (S.compassos || 0) + 1; RITMO.ring = 1; floatText('No compasso! ×' + rx.toLocaleString('pt-BR', { maximumFractionDigits: 1 }), (x || W / 2), (y || H / 3) - 28, '#9ff3e6'); if (THREEOK && mage) burst3(staffTip(), 6, '#9ff3e6'); if (RITMO.stk >= ritmoMax()) cpsPrize(x, y); }
   else if (RITMO.stk > 0) ritmoLose(x, y);
-  { const ol = enchLvl('onda'); if (ol && COMBO.k > 0 && COMBO.k % waveEvery() === 0) { const w = mps() * 5 * ol * (1 + relicVal('wave')) * waveMult(); gain(w); S.waves = (S.waves || 0) + 1; { const ml = enchLvl('mare'); if (ml) S.shards = (S.shards || 0) + ml; } /* Maré Arcana */ floatText('Onda do Cajado +' + fmt(w), (x || W / 2), (y || H / 3) - 70, '#7fe3d4'); if (THREEOK) burst3(crystal.position, 30, '#7fe3d4'); } }
+  { const ol = enchLvl('onda'); if (ol && COMBO.k > 0 && COMBO.k % waveEvery() === 0) { const w = mps() * 5 * ol * (1 + relicVal('wave')) * waveMult() * (1 + 0.5 * enchLvl('maremoto')); gain(w); S.waves = (S.waves || 0) + 1; { const ml = enchLvl('mare'); if (ml) S.shards = (S.shards || 0) + ml; } /* Maré Arcana */ floatText('Onda do Cajado +' + fmt(w), (x || W / 2), (y || H / 3) - 70, '#7fe3d4'); if (THREEOK) burst3(crystal.position, 30, '#7fe3d4'); } }
   if (cn >= 5 && cn % 5 === 0) floatText(`Combo ×${comboMult().toLocaleString('pt-BR', { maximumFractionDigits: 1 })}`, (x || W / 2), (y || H / 3) - 40, cn >= 100 ? '#ff9ad5' : cn >= 50 ? '#ffd36a' : '#b59cff');
   if (THREEOK && (cn === 25 || cn === 50 || cn === 75 || cn === 100)) burst3(crystal.position, cn >= 50 ? 40 : 24, cn === 100 ? '#ff9ad5' : cn >= 50 ? '#ffd36a' : '#b59cff');
   if (THREEOK) { if (SHOTS.length < 10) manaShot(crystal.position, { size: 0.9, dur: 0.22, arc: 0.5, trail: 0.7, hit: () => burst3(crystal.position, 8, '#7fe3d4') }); else burst3(crystal.position, 8, '#7fe3d4'); } pulse = 1;
@@ -199,7 +199,7 @@ function moveComet(dt) {
 }
 function catchComet() {
   if (!comet) return; const { x, y } = comet; comet.el.remove(); comet = null; S.cometsCaught++; dailyAdd('comet'); scheduleComet(); SND.play('cometa');
-  if (Math.random() < 0.5) { const v = Math.max(mps() * 90, mpc() * 40, 25); gain(v); floatText('+' + fmt(v), x, y, '#f2b45a'); flyGems(x, y, 'mana', 9); toast(`Cometa capturado! +${fmt(v)} mana.`); }
+  if (Math.random() < 0.5) { const v = Math.max(mps() * 90, mpc() * 40, 25) * (1 + 0.3 * enchLvl('cauda')); gain(v); floatText('+' + fmt(v), x, y, '#f2b45a'); flyGems(x, y, 'mana', 9); toast(`Cometa capturado! +${fmt(v)} mana.`); }
   else { const mu = has('cauda2') ? 10 : 7, sec = Math.round((has('cauda') ? 40 : 25) * (1 + Math.min(relicVal('fury'), 1)) * (1 + 0.2 * enchLvl('rastro'))); S.buff = { mult: mu, until: Date.now() + sec * 1000 }; }
 }
 
@@ -208,7 +208,7 @@ function catchComet() {
 const RAIN = { until: 0, next: Date.now() + 300000 + Math.random() * 240000, mult: 5, pts: null };
 const rainMult = () => RAIN.until > Date.now() ? RAIN.mult + 2 * enchLvl('chuva') : 1; // Chuva Farta
 function startRain() {
-  RAIN.mult = has('ceugen') ? 8 : 5; RAIN.until = Date.now() + 20000 + 4000 * enchLvl('astros'); S.rains = (S.rains || 0) + 1; dailyAdd('rain');
+  RAIN.mult = has('ceugen') ? 8 : 5; RAIN.until = Date.now() + 20000 + 4000 * enchLvl('astros') + 3000 * enchLvl('garoa'); S.rains = (S.rains || 0) + 1; dailyAdd('rain');
   if (THREEOK) {
     if (!RAIN.pts) {
       const N = 260, P = new Float32Array(N * 3);

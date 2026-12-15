@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1120">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Torre">
+<!doctype html>
+<meta charset="utf-8">
+<title>Torre das Runas</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700;800&family=Pirata+One&family=Alegreya+Sans:wght@400;500;700&family=Spline+Sans+Mono:wght@400;600&display=swap">
+<style>
+<!-- incluir css/01-base.css -->
+<!-- incluir css/02-tela-cheia.css -->
+<!-- incluir css/03-botoes-e-cards.css -->
+<!-- incluir css/04-animacoes-dos-icones.css -->
+<!-- incluir css/05-abas-treinos-arvore.css -->
+</style>
+<!-- incluir corpo.html -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<!-- incluir som-gerado.html -->
+<script>
+(() => {
+<!-- incluir js/01-dados.js -->
+<!-- incluir js/02-estado-e-salvamento.js -->
+<!-- incluir js/03-economia.js -->
+<!-- incluir js/04-telas-familiares-feiticos.js -->
+<!-- incluir js/05-cena-3d-torre.js -->
+<!-- incluir js/06-treinos.js -->
+<!-- incluir js/07-eventos-do-mundo.js -->
+<!-- incluir js/08-cena-3d-mundo.js -->
+<!-- incluir js/09-cena-3d-modelos.js -->
+<!-- incluir js/10-cena-3d-camera.js -->
+<!-- incluir js/11-hordas-e-batalha.js -->
+<!-- incluir js/12-cliques-e-eventos.js -->
+<!-- incluir js/13-som.js -->
+<!-- incluir js/14-abas-despertar-paineis.js -->
+<!-- incluir js/15-mundo-vivo-e-atividades.js -->
+<!-- incluir js/16-mascote.js -->
+<!-- incluir js/17-laco-e-inicio.js -->
+<!-- incluir js/18-ganchos-de-teste.js -->
+})();
+</script>
+
+
+<script>
+// versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
+(function () {
+  if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol) || /claude|anthropic/.test(location.hostname)) return; // só no app
+  var VER = 'v255-arrumacao', NAME = 'v255', shown = false;
+  function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
+  function offer() {
+    if (shown) return; shown = true;
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Versão nova do jogo! Toque para atualizar';
+    b.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);z-index:9999;padding:10px 16px;border-radius:12px;border:2px solid #05060c;background:#f2c45a;color:#1a1420;font:600 14px system-ui,sans-serif;box-shadow:0 3px 0 #05060c';
+    b.onclick = function () { try { if (typeof save === 'function') save(); } catch (e) {} location.reload(); };
+    document.body.appendChild(b);
+  }
+  function check() { fetch('index.html', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { var m = t.match(/var VER = '([^']+)'/); if (m && m[1] !== VER) offer(); }).catch(function () {}); }
+  window.addEventListener('load', function () { label(); setTimeout(check, 4000); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+  setInterval(check, 10 * 60 * 1000);
+})();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+</html>

@@ -1,0 +1,48 @@
+function frame(now) {
+  if (GFX.fps30 && now - last < 30) { requestAnimationFrame(frame); return; } // v231: limite de 30 quadros por segundo
+  const dt = Math.min(0.1, (now - last) / 1000); last = now; const t = now / 1000;
+  if (!H_.active) gain(mps() * dt);
+  if (COMBO.k) comboTick();
+  if (S.buff && S.buff.until <= Date.now()) S.buff = null;
+  if (!comet && !H_.active && Date.now() > nextComet) spawnComet();
+  if (comet) moveComet(dt);
+  transTick(); focoTick(); constTick(dt); autoTick(dt); if (HEAT.h > 0) HEAT.h = Math.max(0, HEAT.h - heatDec() * dt);
+  updateMerchant(dt, t); updateRain(dt);
+  updateCycle(dt);
+  updateHorde(dt, t);
+  if (TRNG.cur) trnTick(dt);
+  if (THREEOK) {
+    const sig = GENS.map(g => Math.min(S.gens[g.id], SHOW_MAX) + (has('look_' + g.id) ? 'f' : '')).join(','); if (sig !== famCount) { famCount = sig; layoutFamiliars(); }
+    updateWorld(dt, t); updateParts(dt); updateFx(dt); updateSummons(dt); renderer.render(scene, camera);
+  }
+  uiAcc += dt; saveAcc += dt;
+  if (uiAcc > 0.1) { uiAcc = 0; renderUI(); if ((cardAcc = (cardAcc || 0) + 1) % 4 === 0) renderCards(); if (curTab === 'pet') renderPet(); else if (curTab === 'lib') { if (CV.lib === 'gar') renderGarden(); else if (CV.lib === 'exp') renderExps(); } else if (curTab === 'tre') { renderTrn(); renderCps(); renderTrnUp(); } { const now_ = Date.now(), ld = curTab !== 'lib' && (dailyReady || !!COFREV.ripe || !!(S.contr && !S.contr.cur && S.contr.offer >= 0) || expDone() || gardenReadyN() > 0 || !!(S.alq && S.alq.cur && now_ >= S.alq.end) || !!(S.res && S.res.cur && now_ >= S.res.end)); if ($('libDot').hidden === ld) $('libDot').hidden = !ld; const pd = !PET.orb; if ($('petDot').hidden !== pd) $('petDot').hidden = pd; const cd = !$('cosDot').dataset.sk; if ($('cosDot').hidden !== cd) $('cosDot').hidden = cd; renderTruce(); } if ((skinAcc = (skinAcc || 0) + 1) % 20 === 0) { skinCheck(); giftCheck(); } }
+  if (saveAcc > 10) { saveAcc = 0; save(); }
+  requestAnimationFrame(frame);
+}
+function start() {
+  const had = load();
+  if (THREEOK) { try { initScene(); } catch (e) { THREEOK = false; console.error("3D falhou:", e); } }
+  gfxApply(false);
+  if (!THREEOK) { const n = document.createElement('div'); n.className = 'no3d'; n.textContent = 'Seu navegador não conseguiu abrir o 3D. O jogo funciona, mas sem a torre animada.'; $('view').appendChild(n); }
+  resize();
+  if (had) {
+    const rawAway = Math.max(0, (Date.now() - (S.lastSave || Date.now())) / 1000), away = Math.min(rawAway, (8 + 2 * enchLvl('sonho')) * 3600); S.buff = null;
+    let ow = null; try { if (rawAway > 60) ow = offlineWaves(rawAway); } catch (e) { console.warn('hordas fora', e); }
+    const earned = mps() * away * (0.5 + 0.1 * enchLvl('eco')) * (owns('luz5') ? 1.25 : 1) * petAwayMult();
+    if (away > 300 && earned > 0) { AWAYN.hold = true; AWAY.sum = awaySim(earned); setTimeout(() => { try { awayShow(away, earned, ow); } catch (e) { console.warn('resumo fora', e); AWAYN.hold = false; $('awayView').hidden = true; } }, 600); }
+    else if (away > 30 && earned > 0) { gain(earned); setTimeout(() => toast(`Enquanto você estava fora (${fmtTime(away)}), seus familiares juntaram ${fmt(earned)} de mana.${ow && ow.won ? ' ' + offWaveTxt(ow) : ''}`, 6000), 400); }
+  }
+  lastFloor = fi(); wall = wallMax();
+  UPGRADES.forEach(u => { if (u.req(S)) knownUnlocks.add(u.id); });
+  renderShop(true); renderRelics(); scheduleComet(); nextComet = Date.now() + 35000; toDay(); CYC.left = 60;
+  try { makeThumbnails(); renderShop(true); } catch (e) {}
+  skinCheck(); renderUI(); booted = true; window.__booted = true;
+  const gTry = () => { if (INTRO.on) { setTimeout(gTry, 3000); return; } if (giftReady() && $('awayView').hidden) giftOpen(true); }; if (giftCheck()) setTimeout(gTry, had ? 2500 : 60000);
+  requestAnimationFrame(t => { last = t; frame(t); });
+}
+window.addEventListener('beforeunload', save);
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+window.claude?.hot?.snapshot?.(() => (save(), {}));
+start();
+document.querySelectorAll('.wcard svg, .treeopen .to-ico svg, .chip svg.ic, .giftbtn svg, .circban svg, .pcard .pemb svg, .awake svg, .gseed svg').forEach(celify);

@@ -1,0 +1,19 @@
+{
+  "sobre": "Metas de ritmo da Torre das Runas. O robô joga 24 h por dia, 5 toques por segundo, compra o que rende mais e desperta na melhor hora. 'horas' = quando ele chega em cada Marco na versão de referência. Se uma versão nova fizer algum Marco chegar mais cedo do que horas × (1 − folga), o teste falha e a versão não sai.",
+  "referencia": "v254",
+  "toques_por_segundo": 5,
+  "dias": 12,
+  "folga_mais_rapido": 0.10,
+  "folga_mais_lento": null,
+  "horas": {
+    "marco_2": 4.6,
+    "marco_3": 5.3,
+    "marco_4": 6.9,
+    "marco_5": 11.3,
+    "marco_6": 22.3,
+    "marco_7": 49.6,
+    "marco_8": 95.9,
+    "marco_9": 176.9,
+    "marco_10": 260.3
+  }
+}

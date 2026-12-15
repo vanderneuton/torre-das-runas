@@ -1,0 +1,763 @@
+/* ================= UTILIDADES DE UI ================= */
+const $ = id => document.getElementById(id);
+function gain(x) { if (!Number.isFinite(x)) return; S.mana += x; S.lifeMana += x; S.allTimeMana += x; }
+function floatText(txt, x, y, color) {
+  const el = document.createElement('div'); el.className = 'floater f2' + (txt.length <= 3 ? ' big' : ''); el.textContent = txt; el.style.setProperty('--dx', (Math.random() * 36 - 18).toFixed(0) + 'px'); el.style.setProperty('--rot', (Math.random() * 16 - 8).toFixed(0) + 'deg');
+  x = Math.min(W - 44, Math.max(44, x)); // v232: número não sai pela borda da tela
+  el.style.left = x + 'px'; el.style.top = y + 'px'; if (color) el.style.color = color;
+  $('floaters').appendChild(el); setTimeout(() => el.remove(), 1000);
+}
+// v238: notificações empilhadas (até 3), com o ícone do que você ganhou e um × para fechar; toque e arraste para o lado também fecha
+const TOAST_ICO = [
+  [/Relíquia/, () => null],
+  [/[Cc]onquista/, ['crown', '#ffd36a']], [/Runa|runa|Despert/, ['gem', '#b59cff']], [/Fragmento/, ['gem', '#ff8ad0']],
+  [/[Hh]orda|[Ii]nimig|[Cc]hefe|[Ee]scudo/, ['shield', '#7fe3d4']], [/[Ee]xpedição|[Rr]aposa/, ['paw', '#ff9a3a']],
+  [/[Tt]reino/, ['target', '#ffd36a']], [/[Pp]oção|[Ee]lixir/, ['potion', '#c48cff']], [/[Cc]ometa|[Mm]eteoro/, ['comet', '#ffd36a']],
+  [/[Mm]ercador|[Mm]oeda/, ['coin', '#f2c445']], [/[Ff]orja|[Cc]ajado/, ['wand', '#e6d2ff']], [/[Cc]onstela/, ['star', '#fff1a8']],
+  [/[Pp]eix|[Pp]esca/, ['fish', '#9ad8ff']], [/[Jj]ardim|[Ss]emente|[Ff]lor/, ['sprout', '#8ad86a']], [/[Bb]aú|[Pp]resente|[Cc]ofre/, ['chest', '#c9a24a']],
+  [/[Cc]írculo|[Tt]orre/, ['crown', '#7fe3d4']], [/[Ff]amiliar|[Ii]nvoc/, ['star', '#b59cff']], [/subiu|[Nn]ível|[Mm]elhoria/, ['arrow', '#8ad86a']],
+  [/mana/, ['drop', '#7fe3d4']],
+];
+function toastIco(msg) {
+  const m = /Relíquia [^:]*: ([^(]+?) \(/.exec(msg); if (m) { const r = RELICS.find(r => r.name === m[1].trim()); if (r) return [icoOf('RELICS', r), r.color]; }
+  for (const [re, ic] of TOAST_ICO) if (re.test(msg) && Array.isArray(ic)) return ic;
+  return ['spark', '#ffd36a'];
+}
+function toastClose(el) { if (!el || el._gone) return; el._gone = true; clearTimeout(el._t); el.classList.add('out'); setTimeout(() => el.remove(), 230); }
+var AWAYN = { hold: false, notes: [] }; // v245: avisos que chegam junto com a volta vão para o resumo, não viram uma chuva de notificações
+var TOASTQ = []; // v239: avisos que chegam durante a abertura esperam ela acabar
+function toast(msg, ms = 3400, ico) {
+  try { if (INTRO.on) { if (!TOASTQ.some(q => q[0] === msg)) TOASTQ.push([msg, ms, ico]); return; } } catch (e) {}
+  if (AWAYN.hold) { if (!AWAYN.notes.some(q => q[0] === msg)) { AWAYN.notes.push([msg, ico]); try { awayNotes(); } catch (e) {} } return; }
+  const box = $('toast'); if (!box) return;
+  for (const el of box.children) if (el._msg === msg && !el._gone) { clearTimeout(el._t); el._t = setTimeout(() => toastClose(el), ms); return; } // a mesma mensagem só renova o tempo
+  const el = document.createElement('div'); el.className = 'tst'; el._msg = msg; el.setAttribute('role', 'status');
+  el.innerHTML = '<span class="ti"><canvas></canvas></span><span class="tt"></span><button class="tx" type="button" aria-label="Fechar aviso">×</button>';
+  el.querySelector('.tt').textContent = msg; const ic = ico || toastIco(msg);
+  try { drawIcon(el.querySelector('canvas'), ic[0], ic[1]); setTimeout(() => icoPlay(el.querySelector('canvas')), 120); } catch (e) { el.querySelector('.ti').remove(); }
+  el.querySelector('.tx').addEventListener('click', ev => { ev.stopPropagation(); toastClose(el); });
+  let x0 = null; el.addEventListener('pointerdown', e => { x0 = e.clientX; }); el.addEventListener('pointerup', e => { if (x0 !== null && Math.abs(e.clientX - x0) > 50) toastClose(el); x0 = null; });
+  box.appendChild(el); const live = [...box.children].filter(c => !c._gone); if (live.length > 3) toastClose(live[0]);
+  el._t = setTimeout(() => toastClose(el), Math.max(ms, Math.min(9000, 2200 + msg.length * 45)));
+}
+// v191: ícones novos no estilo desenho animado: contorno preto, duas cores, brilho branco; 40+ formas
+function icoShade(hex, k) { let r, g, b; if (hex[0] === '#') { const n = parseInt(hex.slice(1), 16); r = n >> 16; g = n >> 8 & 255; b = n & 255; } else { [r, g, b] = (hex.match(/[\d.]+/g) || [128, 128, 128]).map(Number); } if (k > 0) { r += (255 - r) * k; g += (255 - g) * k; b += (255 - b) * k; } else { r *= 1 + k; g *= 1 + k; b *= 1 + k; } return `rgb(${r | 0},${g | 0},${b | 0})`; }
+const ICO_INK = '#0b0d1a'; let ICO_K = 1;
+const ICONS = (() => {
+  const P = Math.PI;
+  // F: forma com gradiente e contorno; D: detalhe sem contorno; L: linha escura; H: brilho branco
+  const mk = c => ({
+    F(col, b, lw = 2.2) { c.beginPath(); b(); const g = c.createLinearGradient(-8, -14, 6, 14); g.addColorStop(0, icoShade(col, 0.3)); g.addColorStop(1, col); c.fillStyle = g; c.fill();
+      c.save(); c.clip(); const band = (dx, fill) => { c.save(); c.translate(dx, dx); c.beginPath(); b(); c.rect(-80, -80, 160, 160); c.restore(); c.fillStyle = fill; c.fill('evenodd'); };
+      band(-4.4 * ICO_K, icoShade(col, -0.28)); band(2.6 * ICO_K, icoShade(col, 0.45)); c.restore();
+      c.beginPath(); b(); c.lineWidth = lw; c.strokeStyle = ICO_INK; c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke(); },
+    D(col, b) { c.beginPath(); const A = c.arc, E = c.ellipse; c.arc = function (x, y, r, a0, a1) { c.moveTo(x + r * Math.cos(a0), y + r * Math.sin(a0)); A.apply(c, arguments); }; c.ellipse = function (x, y, rx, ry, rt, a0) { c.moveTo(x + rx * Math.cos(rt), y + rx * Math.sin(rt)); E.apply(c, arguments); }; try { b(); } finally { c.arc = A; c.ellipse = E; } c.fillStyle = col; c.fill(); },
+    L(b, w = 1.8, col = ICO_INK) { c.beginPath(); b(); c.lineWidth = col === ICO_INK ? w * 1.1 : w; c.strokeStyle = col; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(); },
+    H(x, y, rx, ry, a = -0.6) { c.beginPath(); c.ellipse(x, y, rx, ry, a, 0, P * 2); c.fillStyle = 'rgba(255,255,255,.9)'; c.fill(); },
+    star(cx, cy, n, r1, r2, rot = -P / 2) { for (let i = 0; i < n * 2; i++) { const a = rot + i * P / n, r = i % 2 ? r2 : r1; c.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } c.closePath(); },
+    rr(x, y, w, h, r) { c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); },
+  });
+  const S = {
+    spark(c, k, col) { k.F(col, () => k.star(0, 0, 4, 13, 3.6, -P / 2)); k.F(col, () => k.star(9, -9, 4, 4.5, 1.4, -P / 2), 1.4); k.F(col, () => k.star(-9, 9, 4, 3.6, 1.2, -P / 2), 1.2); k.H(-2, -4, 1.6, 3.2, 0); },
+    star(c, k, col) { k.F(col, () => k.star(0, 1, 5, 14, 6.2)); k.H(-3, -3, 2, 3.4); },
+    gem(c, k, col) { k.F(col, () => { c.moveTo(-12, -4); c.lineTo(-7, -11); c.lineTo(7, -11); c.lineTo(12, -4); c.lineTo(0, 13); c.closePath(); }); k.L(() => { c.moveTo(-12, -4); c.lineTo(12, -4); c.moveTo(-4, -11); c.lineTo(-5, -4); c.lineTo(0, 13); c.moveTo(4, -11); c.lineTo(5, -4); c.lineTo(0, 13); }, 1.2); k.H(-6, -7, 1.6, 2.6, -0.8); },
+    flame(c, k, col) { k.F(col, () => { c.moveTo(0, -14); c.bezierCurveTo(4, -6, 12, -3, 10, 5); c.bezierCurveTo(9, 11, 4, 13, 0, 13); c.bezierCurveTo(-5, 13, -10, 10, -10, 4); c.bezierCurveTo(-10, -2, -5, -3, -4, -9); c.bezierCurveTo(-2, -5, 0, -6, 0, -14); }); k.D('#fff4c2', () => { c.moveTo(0, -1); c.bezierCurveTo(3, 3, 6, 6, 4, 9); c.bezierCurveTo(2, 12, -3, 12, -4, 9); c.bezierCurveTo(-5, 5, -2, 3, 0, -1); }); },
+    owl(c, k, col) { k.F(col, () => { c.moveTo(-10, -11); c.lineTo(-5, -7); c.lineTo(5, -7); c.lineTo(10, -11); c.bezierCurveTo(12, -2, 12, 6, 9, 10); c.bezierCurveTo(5, 14, -5, 14, -9, 10); c.bezierCurveTo(-12, 6, -12, -2, -10, -11); }); k.D(icoShade(col, 0.55), () => c.ellipse(0, 7, 5, 4.5, 0, 0, P * 2)); k.F('#fff6dc', () => { c.arc(-4.5, -1.5, 4, 0, P * 2); }, 1.4); k.F('#fff6dc', () => { c.arc(4.5, -1.5, 4, 0, P * 2); }, 1.4); k.D(ICO_INK, () => { c.arc(-4, -1.2, 1.8, 0, P * 2); c.arc(5, -1.2, 1.8, 0, P * 2); }); k.F('#f2b45a', () => { c.moveTo(-1.8, 2); c.lineTo(1.8, 2); c.lineTo(0, 5); c.closePath(); }, 1); },
+    golem(c, k, col) { k.F(col, () => k.rr(-12, -7, 24, 18, 4)); k.F(col, () => k.rr(-7, -14, 14, 9, 3)); k.D('#7cf3ff', () => { c.rect(-4.5, -11, 3, 2.5); c.rect(1.5, -11, 3, 2.5); }); k.L(() => { c.moveTo(-6, -1); c.lineTo(-2, 3); c.lineTo(-4, 8); c.moveTo(5, 0); c.lineTo(8, 5); }, 1.2); k.H(-8, -3, 1.4, 2.4, 0); },
+    ghost(c, k, col) { k.F(col, () => { c.moveTo(-10, 12); c.lineTo(-10, -3); c.bezierCurveTo(-10, -16, 10, -16, 10, -3); c.lineTo(10, 12); c.lineTo(6.5, 9); c.lineTo(3.3, 12); c.lineTo(0, 9); c.lineTo(-3.3, 12); c.lineTo(-6.5, 9); c.closePath(); }); k.D(ICO_INK, () => { c.ellipse(-3.8, -3, 2, 2.8, 0, 0, P * 2); c.ellipse(3.8, -3, 2, 2.8, 0, 0, P * 2); }); k.D(ICO_INK, () => c.ellipse(0, 3, 2, 2.4, 0, 0, P * 2)); k.H(-6, -8, 1.5, 2.6); },
+    candle(c, k, col) { k.F('#f4ead2', () => k.rr(-5, -3, 10, 16, 2)); k.D('#d9c9a4', () => c.rect(-5, 8, 10, 2)); k.F('#ffd36a', () => { c.moveTo(0, -15); c.bezierCurveTo(5, -9, 4, -4, 0, -4); c.bezierCurveTo(-4, -4, -5, -9, 0, -15); }, 1.6); k.D('#fff', () => c.ellipse(0, -7, 1.2, 2.2, 0, 0, P * 2)); k.F(col, () => c.ellipse(0, 13, 9, 2.6, 0, 0, P * 2), 1.6); },
+    fish(c, k, col) { k.F(col, () => { c.moveTo(-12, 0); c.bezierCurveTo(-6, -10, 6, -9, 9, 0); c.bezierCurveTo(6, 9, -6, 10, -12, 0); }); k.F(col, () => { c.moveTo(7, 0); c.lineTo(15, -7); c.lineTo(14, 0); c.lineTo(15, 7); c.closePath(); }, 1.8); k.D('#fff', () => c.arc(-6, -2, 2.4, 0, P * 2)); k.D(ICO_INK, () => c.arc(-6.4, -2, 1.2, 0, P * 2)); k.L(() => { c.moveTo(-1, -5); c.quadraticCurveTo(2, 0, -1, 5); }, 1.3); },
+    jar(c, k, col) { k.F('#9fd8ff', () => { c.moveTo(-8, -7); c.lineTo(8, -7); c.bezierCurveTo(12, -2, 12, 9, 8, 13); c.lineTo(-8, 13); c.bezierCurveTo(-12, 9, -12, -2, -8, -7); }); k.F('#b07a46', () => k.rr(-8, -13, 16, 6, 2), 1.8); [[-3, 2], [4, 6], [2, -2], [-4, 8]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 3.2, 0, P * 2); c.fillStyle = 'rgba(216,255,122,.35)'; c.fill(); k.D(col, () => c.arc(x, y, 1.5, 0, P * 2)); }); k.H(-6, 1, 1.3, 4, 0); },
+    key(c, k, col) { k.F(col, () => { c.arc(-6, -6, 6.5, 0, P * 2); }); k.D(ICO_INK, () => c.arc(-6, -6, 2.4, 0, P * 2)); k.F(col, () => { c.moveTo(-2, -1); c.lineTo(11, 12); c.lineTo(8, 14); c.lineTo(5.5, 11.5); c.lineTo(3.5, 13); c.lineTo(1.5, 11); c.lineTo(3.2, 9.4); c.lineTo(-5, 1.5); c.closePath(); }, 1.8); k.H(-9, -9, 1.2, 2); },
+    chest(c, k, col) { k.F('#b5793f', () => k.rr(-13, -2, 26, 14, 2)); k.F('#c98b4b', () => { c.moveTo(-13, -2); c.lineTo(-13, -6); c.bezierCurveTo(-13, -13, 13, -13, 13, -6); c.lineTo(13, -2); c.closePath(); }); k.F(col, () => { c.rect(-3, -12, 6, 24); }, 1.4); k.F(col, () => k.rr(-3.5, -4, 7, 7, 1.5), 1.4); k.D(ICO_INK, () => c.rect(-0.8, -1.5, 1.6, 3)); },
+    bolt(c, k, col) { k.F(col, () => { c.moveTo(3, -15); c.lineTo(-9, 2); c.lineTo(-1, 2); c.lineTo(-4, 15); c.lineTo(9, -3); c.lineTo(1, -3); c.closePath(); }); k.H(0, -8, 1, 3, 0.6); },
+    sprout(c, k, col) { k.F('#8a5a32', () => { c.moveTo(-10, 9); c.bezierCurveTo(-8, 4, 8, 4, 10, 9); c.lineTo(10, 13); c.lineTo(-10, 13); c.closePath(); }); k.L(() => { c.moveTo(0, 7); c.quadraticCurveTo(-1, 0, 0, -4); }, 2.4, '#2f7a3a'); k.F(col, () => { c.moveTo(0, -3); c.bezierCurveTo(-3, -12, -12, -12, -13, -7); c.bezierCurveTo(-10, -2, -3, -1, 0, -3); }); k.F(col, () => { c.moveTo(0, -4); c.bezierCurveTo(3, -14, 12, -15, 13, -10); c.bezierCurveTo(10, -4, 3, -3, 0, -4); }); },
+    coin(c, k, col) { k.F(icoShade(col, -0.25), () => c.ellipse(1.5, 1.5, 12, 12, 0, 0, P * 2)); k.F(col, () => c.ellipse(0, 0, 12, 12, 0, 0, P * 2)); k.L(() => c.arc(0, 0, 8, 0, P * 2), 1.2, icoShade(col, -0.4)); k.L(() => { c.moveTo(0, -5); c.lineTo(0, 5); c.moveTo(-4, -2); c.lineTo(0, -5); c.lineTo(4, -2); }, 1.8, icoShade(col, -0.5)); k.H(-5, -5, 1.6, 3); },
+    tree(c, k, col) { k.F('#8a5a32', () => c.rect(-2.5, 8, 5, 6), 1.6); k.F(col, () => { c.moveTo(0, -12); c.lineTo(12, 10); c.lineTo(-12, 10); c.closePath(); }); k.L(() => { c.moveTo(-6, 0); c.quadraticCurveTo(0, 4, 7, 0); c.moveTo(-9, 6); c.quadraticCurveTo(0, 10, 9, 5); }, 1.4, '#ffd36a'); k.F('#ffd36a', () => k.star(0, -12, 5, 5, 2.2), 1.3); k.D('#ff5a6a', () => { c.arc(-4, 4, 1.6, 0, P * 2); c.arc(4, 7, 1.6, 0, P * 2); c.arc(2, -3, 1.4, 0, P * 2); }); },
+    paw(c, k, col) { k.F(col, () => { c.moveTo(0, 0); c.bezierCurveTo(8, 0, 11, 9, 6, 12); c.bezierCurveTo(3, 13, -3, 13, -6, 12); c.bezierCurveTo(-11, 9, -8, 0, 0, 0); }); [[-9, -4, 3.2], [-3.5, -10, 3.4], [3.5, -10, 3.4], [9, -4, 3.2]].forEach(([x, y, r]) => k.F(col, () => c.ellipse(x, y, r, r * 1.2, x / 30, 0, P * 2), 1.8)); k.H(-2, 4, 1.4, 2.4); },
+    map(c, k, col) { k.F('#f1dfae', () => { c.moveTo(-13, -9); c.lineTo(-5, -12); c.lineTo(4, -9); c.lineTo(13, -12); c.lineTo(13, 9); c.lineTo(4, 12); c.lineTo(-5, 9); c.lineTo(-13, 12); c.closePath(); }); k.L(() => { c.moveTo(-5, -12); c.lineTo(-5, 9); c.moveTo(4, -9); c.lineTo(4, 12); }, 1, '#b79d63'); k.L(() => { c.setLineDash([2, 2.5]); c.moveTo(-10, 6); c.quadraticCurveTo(-4, -6, 6, 0); }, 1.4, '#8a5a32'); c.setLineDash([]); k.L(() => { c.moveTo(6, -4); c.lineTo(11, 1); c.moveTo(11, -4); c.lineTo(6, 1); }, 2.2, col); },
+    telescope(c, k, col) { c.save(); c.rotate(-0.5); k.F(col, () => k.rr(-13, -4, 15, 8, 2)); k.F(icoShade(col, 0.25), () => k.rr(1, -5.5, 11, 11, 2)); k.F('#cfe8ff', () => c.ellipse(12, 0, 2, 5, 0, 0, P * 2), 1.4); c.restore(); k.L(() => { c.moveTo(-2, 4); c.lineTo(-8, 14); c.moveTo(-2, 4); c.lineTo(3, 14); }, 2); k.F('#ffd36a', () => k.star(9, -11, 4, 4, 1.3), 1.2); },
+    hand(c, k, col) { k.F(col, () => { c.moveTo(-8, 13); c.lineTo(-10, 0); c.bezierCurveTo(-11, -3, -7, -4, -6, -1); c.lineTo(-6, -10); c.bezierCurveTo(-6, -13, -2, -13, -2, -10); c.lineTo(-2, -12); c.bezierCurveTo(-2, -15, 2, -15, 2, -12); c.lineTo(2, -10); c.bezierCurveTo(2, -13, 6, -13, 6, -10); c.lineTo(6, -7); c.bezierCurveTo(6, -10, 10, -10, 10, -7); c.lineTo(10, 4); c.bezierCurveTo(10, 10, 7, 13, 5, 13); c.closePath(); }); k.L(() => { c.moveTo(-2, -10); c.lineTo(-2, -3); c.moveTo(2, -10); c.lineTo(2, -3); c.moveTo(6, -7); c.lineTo(6, -2); }, 1.1); k.F('#ffe68a', () => k.star(12, -13, 4, 4.5, 1.4), 1.2); },
+    wand(c, k, col) { k.L(() => { c.moveTo(-11, 12); c.lineTo(5, -4); }, 5.5); k.L(() => { c.moveTo(-11, 12); c.lineTo(5, -4); }, 3, '#8a5a32'); k.F(col, () => k.star(7, -6, 5, 8, 3.4)); k.D('#fff', () => { c.arc(-2, -11, 1.3, 0, P * 2); c.arc(12, 5, 1.1, 0, P * 2); c.arc(13, -13, 1, 0, P * 2); }); },
+    shield(c, k, col) { k.F(col, () => { c.moveTo(0, -14); c.bezierCurveTo(5, -11, 9, -11, 12, -11); c.bezierCurveTo(12, 2, 8, 10, 0, 14); c.bezierCurveTo(-8, 10, -12, 2, -12, -11); c.bezierCurveTo(-9, -11, -5, -11, 0, -14); }); k.F(icoShade(col, 0.45), () => { c.moveTo(0, -9); c.lineTo(0, 9); c.bezierCurveTo(-5, 6, -7, 1, -7, -7); c.bezierCurveTo(-4, -7, -2, -8, 0, -9); }, 1.2); k.H(-5, -6, 1.2, 2.4, 0); },
+    note(c, k, col) { k.L(() => { c.moveTo(-3, 8); c.lineTo(-3, -11); c.lineTo(10, -14); c.lineTo(10, 5); }, 4.5); k.L(() => { c.moveTo(-3, 8); c.lineTo(-3, -11); c.lineTo(10, -14); c.lineTo(10, 5); }, 2, icoShade(col, -0.2)); k.F(col, () => c.ellipse(-7, 9, 5.5, 4.2, -0.4, 0, P * 2)); k.F(col, () => c.ellipse(6, 6, 5.5, 4.2, -0.4, 0, P * 2)); k.H(-9, 7.5, 1.1, 1.8, 0.9); },
+    hourglass(c, k, col) { k.F('#cfe8ff', () => { c.moveTo(-8, -11); c.lineTo(8, -11); c.bezierCurveTo(8, -3, 2, -2, 2, 0); c.bezierCurveTo(2, 2, 8, 3, 8, 11); c.lineTo(-8, 11); c.bezierCurveTo(-8, 3, -2, 2, -2, 0); c.bezierCurveTo(-2, -2, -8, -3, -8, -11); }); k.D(col, () => { c.moveTo(-6, 10); c.lineTo(6, 10); c.bezierCurveTo(5, 5, 1, 4, 0, 3); c.bezierCurveTo(-1, 4, -5, 5, -6, 10); c.moveTo(-4, -6); c.lineTo(4, -6); c.lineTo(0, -2); c.closePath(); }); k.F('#b07a46', () => k.rr(-11, -15, 22, 4, 1.5), 1.6); k.F('#b07a46', () => k.rr(-11, 11, 22, 4, 1.5), 1.6); },
+    target(c, k, col) { k.F('#f4ead2', () => c.arc(0, 0, 13, 0, P * 2)); k.F(col, () => c.arc(0, 0, 9, 0, P * 2), 1.4); k.F('#f4ead2', () => c.arc(0, 0, 5, 0, P * 2), 1.2); k.F(col, () => c.arc(0, 0, 2, 0, P * 2), 1); k.L(() => { c.moveTo(2, -2); c.lineTo(14, -14); }, 2.6); k.L(() => { c.moveTo(10, -14); c.lineTo(14, -14); c.lineTo(14, -10); }, 2.2, '#ff7a9c'); },
+    banner(c, k, col) { k.L(() => { c.moveTo(-10, -14); c.lineTo(-10, 15); }, 4.4); k.L(() => { c.moveTo(-10, -14); c.lineTo(-10, 15); }, 2.2, '#c99a4b'); k.F(col, () => { c.moveTo(-9, -12); c.lineTo(12, -12); c.lineTo(12, 6); c.lineTo(1.5, 1); c.lineTo(-9, 6); c.closePath(); }); k.F('#ffd36a', () => k.star(1.5, -5, 5, 4.4, 1.9), 1.2); k.D('#ffd36a', () => c.arc(-10, -14.5, 2.2, 0, P * 2)); },
+    wave(c, k, col) { k.F(col, () => { c.moveTo(-14, 13); c.lineTo(-14, 2); c.bezierCurveTo(-12, -8, -2, -14, 6, -10); c.bezierCurveTo(12, -7, 10, 1, 4, 0); c.bezierCurveTo(0, -1, 1, -6, 4, -5); c.bezierCurveTo(-4, -6, -6, 4, 2, 7); c.bezierCurveTo(7, 9, 11, 6, 14, 5); c.lineTo(14, 13); c.closePath(); }); k.L(() => { c.moveTo(-10, 9); c.quadraticCurveTo(-6, 6, -2, 9); }, 1.4, '#fff'); k.H(-8, -3, 1.3, 3, 0.7); },
+    orb(c, k, col) { k.F('#b07a46', () => { c.moveTo(-8, 13); c.lineTo(-5, 7); c.lineTo(5, 7); c.lineTo(8, 13); c.closePath(); }, 1.8); k.F(col, () => c.arc(0, -2, 10, 0, P * 2)); k.D(icoShade(col, 0.6), () => { c.moveTo(-6, -2); c.bezierCurveTo(-3, -8, 3, 4, 6, -2); c.bezierCurveTo(3, 2, -3, -6, -6, -2); }); k.H(-4, -7, 2, 3.4); },
+    eye(c, k, col) { k.F('#fff6dc', () => { c.moveTo(-14, 0); c.bezierCurveTo(-7, -10, 7, -10, 14, 0); c.bezierCurveTo(7, 10, -7, 10, -14, 0); }); k.F(col, () => c.arc(0, 0, 6, 0, P * 2), 1.6); k.D(ICO_INK, () => c.arc(0, 0, 2.6, 0, P * 2)); k.D('#fff', () => c.arc(-2, -2, 1.3, 0, P * 2)); k.L(() => { c.moveTo(-8, -9); c.lineTo(-10, -13); c.moveTo(0, -10); c.lineTo(0, -14); c.moveTo(8, -9); c.lineTo(10, -13); }, 1.6); },
+    anvil(c, k, col) { k.F(col, () => { c.moveTo(-14, -6); c.lineTo(10, -6); c.bezierCurveTo(13, -6, 14, -3, 14, -2); c.lineTo(4, 0); c.lineTo(4, 5); c.lineTo(8, 10); c.lineTo(-8, 10); c.lineTo(-4, 5); c.lineTo(-4, 0); c.bezierCurveTo(-10, 0, -14, -2, -14, -6); }); k.F('#ffb24a', () => k.star(-3, -12, 4, 4, 1.2), 1); k.F('#ffd36a', () => k.star(5, -12, 4, 3, 1), 1); k.H(-6, -4, 1, 3, 1.57); },
+    scroll(c, k, col) { k.F('#f1dfae', () => k.rr(-10, -12, 20, 22, 2)); k.F('#e3c98a', () => c.ellipse(0, -12, 11, 3, 0, 0, P * 2), 1.6); k.F('#e3c98a', () => c.ellipse(0, 10, 11, 3, 0, 0, P * 2), 1.6); k.L(() => { c.moveTo(-6, -6); c.lineTo(6, -6); c.moveTo(-6, -2); c.lineTo(4, -2); c.moveTo(-6, 2); c.lineTo(1, 2); }, 1.2, '#8a6a3a'); k.F(col, () => c.arc(6, 6, 4.5, 0, P * 2), 1.6); k.D(icoShade(col, -0.35), () => c.arc(6, 6, 2, 0, P * 2)); },
+    book(c, k, col) { k.F('#f4ead2', () => { c.moveTo(-11, -9); c.lineTo(11, -9); c.lineTo(11, 11); c.lineTo(-11, 11); c.closePath(); }, 1.6); k.F(col, () => k.rr(-13, -13, 24, 23, 2.5)); k.F(icoShade(col, -0.3), () => c.rect(-13, -13, 4, 23), 1.6); k.F('#ffd36a', () => { c.moveTo(1, -9); c.lineTo(6, -2.5); c.lineTo(1, 4); c.lineTo(-4, -2.5); c.closePath(); }, 1.3); k.H(-4, -10, 1, 2.6, 1.57); },
+    comet(c, k, col) { k.D(icoShade(col, 0.2), () => { c.moveTo(4, -4); c.lineTo(-15, 10); c.lineTo(-11, 4); c.lineTo(-14, 2); c.lineTo(-2, -2); c.lineTo(-10, -6); c.lineTo(-4, -8); c.lineTo(-1, -9); c.closePath(); }); k.F(col, () => c.arc(6, -6, 7.5, 0, P * 2)); k.H(4, -9, 1.6, 2.6); },
+    bag(c, k, col) { k.F(col, () => { c.moveTo(-4, -8); c.bezierCurveTo(-14, -2, -14, 13, 0, 13); c.bezierCurveTo(14, 13, 14, -2, 4, -8); c.closePath(); }); k.F(icoShade(col, -0.15), () => { c.moveTo(-5, -8); c.lineTo(5, -8); c.lineTo(8, -14); c.lineTo(3, -12); c.lineTo(0, -15); c.lineTo(-3, -12); c.lineTo(-8, -14); c.closePath(); }, 1.6); k.L(() => { c.moveTo(-5, -8); c.lineTo(5, -8); }, 2.4, '#ffd36a'); k.F('#ffd36a', () => c.arc(0, 4, 4.5, 0, P * 2), 1.4); k.H(-6, 0, 1.4, 3, 0.3); },
+    cloud(c, k, col) { k.F('#eef3ff', () => { c.moveTo(-11, 2); c.bezierCurveTo(-16, 2, -15, -7, -9, -6); c.bezierCurveTo(-8, -13, 2, -14, 3, -8); c.bezierCurveTo(8, -12, 14, -7, 12, -2); c.bezierCurveTo(16, -1, 15, 4, 11, 4); c.lineTo(-11, 4); c.closePath(); }); [[-7, 8], [0, 10], [7, 8]].forEach(([x, y]) => k.F(col, () => { c.moveTo(x, y - 3.5); c.bezierCurveTo(x + 2.5, y, x + 2, y + 3, x, y + 3); c.bezierCurveTo(x - 2, y + 3, x - 2.5, y, x, y - 3.5); }, 1.2)); },
+    bell(c, k, col) { k.F(col, () => { c.moveTo(-11, 8); c.bezierCurveTo(-8, 5, -8, 2, -8, -3); c.bezierCurveTo(-8, -10, -4, -12, 0, -12); c.bezierCurveTo(4, -12, 8, -10, 8, -3); c.bezierCurveTo(8, 2, 8, 5, 11, 8); c.closePath(); }); k.F(icoShade(col, -0.2), () => c.arc(0, 11, 3, 0, P * 2), 1.4); k.L(() => { c.moveTo(-14, -6); c.quadraticCurveTo(-16, 0, -14, 5); c.moveTo(14, -6); c.quadraticCurveTo(16, 0, 14, 5); }, 1.6, col); k.H(-4, -5, 1.4, 3.4, 0.2); },
+    sword(c, k, col) { c.save(); c.rotate(P / 4); k.F('#dfe8f4', () => { c.moveTo(-2.5, 3); c.lineTo(-2.5, -13); c.lineTo(0, -17); c.lineTo(2.5, -13); c.lineTo(2.5, 3); c.closePath(); }, 1.8); k.F(col, () => k.rr(-7, 3, 14, 3.5, 1.5), 1.6); k.F('#8a5a32', () => c.rect(-1.8, 6.5, 3.6, 7), 1.4); k.F(col, () => c.arc(0, 15, 2.4, 0, P * 2), 1.4); k.L(() => { c.moveTo(0, -12); c.lineTo(0, 1); }, 1, '#9fb0c8'); c.restore(); },
+    skull(c, k, col) { k.F('#f1ead8', () => { c.moveTo(-6, 13); c.lineTo(-6, 8); c.bezierCurveTo(-13, 5, -13, -13, 0, -13); c.bezierCurveTo(13, -13, 13, 5, 6, 8); c.lineTo(6, 13); c.closePath(); }); k.D(col, () => { c.ellipse(-4.5, -2, 3, 3.6, 0, 0, P * 2); c.ellipse(4.5, -2, 3, 3.6, 0, 0, P * 2); }); k.D(ICO_INK, () => { c.moveTo(0, 3); c.lineTo(-1.8, 6); c.lineTo(1.8, 6); c.closePath(); }); k.L(() => { c.moveTo(-2, 10); c.lineTo(-2, 13); c.moveTo(2, 10); c.lineTo(2, 13); }, 1.2); },
+    potion(c, k, col) { k.F('#cfe8ff', () => { c.moveTo(-3, -9); c.lineTo(3, -9); c.lineTo(3, -4); c.bezierCurveTo(10, -2, 12, 4, 10, 8); c.bezierCurveTo(8, 13, -8, 13, -10, 8); c.bezierCurveTo(-12, 4, -10, -2, -3, -4); c.closePath(); }); k.D(col, () => { c.moveTo(-10.5, 4); c.bezierCurveTo(-4, 2, 4, 6, 10.5, 4); c.bezierCurveTo(11, 8, 8, 12.5, 0, 12.5); c.bezierCurveTo(-8, 12.5, -11, 8, -10.5, 4); }); k.F('#b07a46', () => k.rr(-4, -14, 8, 5, 1.5), 1.6); k.D('#fff', () => { c.arc(-3, 7, 1.4, 0, P * 2); c.arc(3, 9, 1, 0, P * 2); c.arc(1, -16, 1.2, 0, P * 2); }); k.H(-6, 1, 1.2, 3, 0.4); },
+    sun(c, k, col) { for (let i = 0; i < 8; i++) { const a = i * P / 4; k.F(col, () => { c.moveTo(Math.cos(a - 0.22) * 9, Math.sin(a - 0.22) * 9); c.lineTo(Math.cos(a) * 15, Math.sin(a) * 15); c.lineTo(Math.cos(a + 0.22) * 9, Math.sin(a + 0.22) * 9); c.closePath(); }, 1.4); } k.F(col, () => c.arc(0, 0, 8.5, 0, P * 2)); k.D(ICO_INK, () => { c.arc(-3, -1, 1.2, 0, P * 2); c.arc(3, -1, 1.2, 0, P * 2); }); k.L(() => c.arc(0, 1.5, 3, 0.3, P - 0.3), 1.2); },
+    moon(c, k, col) { k.F(col, () => { c.arc(0, 0, 13, P * 0.32, P * 1.68); c.bezierCurveTo(-4, -9, -4, 9, 6.9, 11); }); k.D(icoShade(col, -0.2), () => { c.arc(-5, 4, 2.2, 0, P * 2); c.arc(-3, -6, 1.5, 0, P * 2); }); k.F('#fff6dc', () => k.star(9, -2, 4, 4, 1.3), 1.1); k.H(-8, -4, 1.3, 3, 0.4); },
+    arrow(c, k, col) { c.save(); c.rotate(-P / 4); k.L(() => { c.moveTo(0, 14); c.lineTo(0, -8); }, 4.6); k.L(() => { c.moveTo(0, 14); c.lineTo(0, -8); }, 2.4, '#c99a4b'); k.F(col, () => { c.moveTo(0, -16); c.lineTo(5, -7); c.lineTo(-5, -7); c.closePath(); }, 1.6); k.F('#f4ead2', () => { c.moveTo(0, 8); c.lineTo(4, 14); c.lineTo(4, 17); c.lineTo(0, 12); c.lineTo(-4, 17); c.lineTo(-4, 14); c.closePath(); }, 1.3); c.restore(); },
+    crown(c, k, col) { k.F(col, () => { c.moveTo(-12, 9); c.lineTo(-13, -6); c.lineTo(-6, 0); c.lineTo(0, -11); c.lineTo(6, 0); c.lineTo(13, -6); c.lineTo(12, 9); c.closePath(); }); k.F(icoShade(col, -0.15), () => k.rr(-12, 7, 24, 5, 1.5), 1.6); k.D('#ff5a8a', () => c.arc(0, 0, 2, 0, P * 2)); k.D('#7cf3ff', () => { c.arc(-7, 4, 1.5, 0, P * 2); c.arc(7, 4, 1.5, 0, P * 2); }); k.H(-8, 1, 1, 2.4, 0.3); },
+    heart(c, k, col) { k.F(col, () => { c.moveTo(0, 12); c.bezierCurveTo(-16, 2, -12, -14, 0, -6); c.bezierCurveTo(12, -14, 16, 2, 0, 12); }); k.H(-6, -4, 1.6, 3, 0.6); },
+    snow(c, k, col) { for (let i = 0; i < 3; i++) { c.save(); c.rotate(i * P / 3); k.L(() => { c.moveTo(0, -13); c.lineTo(0, 13); c.moveTo(-4, -10); c.lineTo(0, -6); c.lineTo(4, -10); c.moveTo(-4, 10); c.lineTo(0, 6); c.lineTo(4, 10); }, 4.4); c.restore(); } for (let i = 0; i < 3; i++) { c.save(); c.rotate(i * P / 3); k.L(() => { c.moveTo(0, -13); c.lineTo(0, 13); c.moveTo(-4, -10); c.lineTo(0, -6); c.lineTo(4, -10); c.moveTo(-4, 10); c.lineTo(0, 6); c.lineTo(4, 10); }, 2, col); c.restore(); } },
+  };
+  return { S, mk };
+})();
+// ícone por tipo de melhoria (as melhorias antigas só tinham 9 formas)
+const KIND_ICO = { mem:'gem', fus:'gem', ley:'sprout', meteo:'comet', cofre:'coin', rift:'swirl', duel:'sword', alq:'potion', click:'hand', swarm:'spark', spellup:'wand', chain:'bolt', vigil:'shield', sinf:'note', carga:'hourglass', ritmo:'note', rajada:'arrow', serie:'banner', afin:'wand', trans:'wave', cent:'orb', foco:'eye', fervor:'flame', pet:'paw', exp:'map', cst:'telescope', gar:'sprout', fish:'fish', chest:'key', bal:'balloon', xmas:'tree', storm:'bolt', fly:'jar', well:'coin', forja:'anvil', contr:'scroll', eco:'bell', lib:'book', dailyx:'scroll', cometlen:'comet', cometpow:'comet', comet:'comet', merchant:'bag', loot:'bag', rain:'cloud', armorclick:'anvil', reso:'bell', dmg:'sword', bossdmg:'skull', combo:'target', wave:'wave', disc:'wave', gosma:'potion', pday:'sun', pchoir:'note', paegis:'shield', pnight:'moon', psouls:'skull', orbe:'orb', flecha:'arrow', global:'crown' };
+const KIND_COL = { mem:'#9ff3e6', fus:'#b59cff', ley:'#3fd6a8', meteo:'#ff9a4a', cofre:'#ffd36a', rift:'#b070ff', duel:'#4ad8ff', alq:'#ff7a5a', pet:'#ff9a4a', exp:'#e3b26a', gar:'#6fd36a', fish:'#4aa8ff', chest:'#ffd36a', xmas:'#3fae5a', storm:'#ffe14a', fly:'#d8ff7a', well:'#c9d4ff', forja:'#9fb0c8', contr:'#d94a5a', lib:'#6a5acd', bell:'#ffd36a', eco:'#ffd36a', reso:'#ffd36a', merchant:'#c9864a', loot:'#c9864a', rain:'#4aa8ff', armorclick:'#9fb0c8', gosma:'#7dff9a', pday:'#ffd36a', pnight:'#ff5a6a', chain:'#ffe14a', cst:'#8fa8ff', dailyx:'#d94a5a', global:'#ffd36a', wave:'#4ad8ff', disc:'#4ad8ff', trans:'#4ad8ff', cent:'#b59cff', afin:'#f2b45a', carga:'#ffd36a', comet:'#9ff3e6', cometlen:'#9ff3e6', cometpow:'#9ff3e6' };
+const upgIcon = u => KIND_ICO[u.kind] || u.icon || 'star';
+// v194: mais 16 ícones (relíquias, árvore, feitiços, expedições, arsenal e pactos)
+Object.assign(ICONS.S, {
+  amulet(c, k, col) { k.L(() => { c.moveTo(-9, -14); c.quadraticCurveTo(0, -2, 9, -14); }, 2.6, '#c99a4b'); k.F('#f2c45a', () => c.arc(0, 4, 9.5, 0, Math.PI * 2)); k.F(col, () => c.arc(0, 4, 6, 0, Math.PI * 2), 1.6); k.D('#fff', () => c.ellipse(-2, 2, 1.4, 2.2, -0.6, 0, Math.PI * 2)); k.F('#f2c45a', () => c.arc(0, -5.5, 2.2, 0, Math.PI * 2), 1.4); },
+  feather(c, k, col) { c.save(); c.rotate(0.6); k.F(col, () => { c.moveTo(0, -15); c.bezierCurveTo(8, -8, 7, 6, 0, 11); c.bezierCurveTo(-7, 6, -8, -8, 0, -15); }); k.L(() => { c.moveTo(0, -12); c.lineTo(0, 16); }, 1.6); k.L(() => { c.moveTo(0, -6); c.lineTo(5, -9); c.moveTo(0, -1); c.lineTo(6, -4); c.moveTo(0, 4); c.lineTo(-6, 1); c.moveTo(0, -3); c.lineTo(-5, -6); }, 1, icoShade(col, -0.45)); c.restore(); },
+  bow(c, k, col) { k.L(() => { c.moveTo(-6, -14); c.quadraticCurveTo(14, 0, -6, 14); }, 5); k.L(() => { c.moveTo(-6, -14); c.quadraticCurveTo(14, 0, -6, 14); }, 2.6, col); k.L(() => { c.moveTo(-6, -14); c.lineTo(-6, 14); }, 1, '#eef'); k.L(() => { c.moveTo(-13, 0); c.lineTo(9, 0); }, 1.8, '#8a5a32'); k.F('#dfe8f4', () => { c.moveTo(13, 0); c.lineTo(8, -3); c.lineTo(8, 3); c.closePath(); }, 1.2); },
+  gauntlet(c, k, col) { k.F(col, () => { c.moveTo(-8, 14); c.lineTo(-9, 2); c.lineTo(-11, -4); c.lineTo(-7, -6); c.lineTo(-6, -12); c.lineTo(-2, -13); c.lineTo(2, -13); c.lineTo(6, -12); c.lineTo(9, -6); c.lineTo(9, 3); c.lineTo(8, 14); c.closePath(); }); k.L(() => { c.moveTo(-6, -6); c.lineTo(9, -6); c.moveTo(-2, -13); c.lineTo(-2, -6); c.moveTo(2, -13); c.lineTo(2, -6); c.moveTo(-8, 6); c.lineTo(8, 6); }, 1.2); k.F('#ff7a9c', () => c.arc(0, 10, 2.2, 0, Math.PI * 2), 1.2); k.H(-5, -1, 1.2, 3, 0); },
+  fang(c, k, col) { k.F('#f4ecd8', () => { c.moveTo(-7, -12); c.bezierCurveTo(-8, 0, -4, 8, 1, 15); c.bezierCurveTo(3, 6, 7, 0, 7, -12); c.closePath(); }); k.D(col, () => { c.moveTo(1, 15); c.bezierCurveTo(2, 11, 3, 9, 4, 7); c.bezierCurveTo(5, 10, 3, 13, 1, 15); }); k.F(icoShade(col, -0.2), () => k.rr(-10, -15, 20, 6, 2), 1.6); k.H(-3, -3, 1, 4, 0.15); },
+  scale(c, k, col) { for (const [x, y] of [[-6, -10], [6, -10], [0, -2], [-12, -2], [12, -2], [-6, 6], [6, 6]]) k.F(col, () => { c.moveTo(x - 6.5, y); c.lineTo(x + 6.5, y); c.bezierCurveTo(x + 6.5, y + 6, x + 2, y + 8.5, x, y + 9); c.bezierCurveTo(x - 2, y + 8.5, x - 6.5, y + 6, x - 6.5, y); }, 1.5); k.H(-8, -7, 1, 2, 0.6); k.H(-2, 1, 1, 2, 0.6); },
+  pearl(c, k, col) { k.F('#c9a4e8', () => { c.moveTo(-14, 4); c.quadraticCurveTo(0, 16, 14, 4); c.lineTo(10, 2); c.quadraticCurveTo(0, 9, -10, 2); c.closePath(); }, 1.8); k.F(col, () => c.arc(0, -2, 8, 0, Math.PI * 2)); k.H(-3, -5, 2.2, 3); k.D('#fff', () => c.arc(4, 1, 1, 0, Math.PI * 2)); },
+  drop(c, k, col) { k.F(col, () => { c.moveTo(0, -15); c.bezierCurveTo(5, -6, 11, 0, 11, 5); c.bezierCurveTo(11, 11, 6, 14, 0, 14); c.bezierCurveTo(-6, 14, -11, 11, -11, 5); c.bezierCurveTo(-11, 0, -5, -6, 0, -15); }); k.H(-4, 4, 1.8, 3.6, 0.3); k.D('rgba(255,255,255,.5)', () => c.arc(5, 8, 1.4, 0, Math.PI * 2)); },
+  shell(c, k, col) { k.F(col, () => { c.moveTo(0, 12); c.lineTo(-13, -2); c.bezierCurveTo(-12, -12, 12, -12, 13, -2); c.closePath(); }); k.L(() => { for (const a of [-0.9, -0.45, 0, 0.45, 0.9]) { c.moveTo(0, 11); c.lineTo(Math.sin(a) * 12, -Math.cos(a) * 9 + 1); } }, 1.2, icoShade(col, -0.4)); k.F(icoShade(col, -0.15), () => k.rr(-4, 9, 8, 5, 1.5), 1.4); },
+  horn(c, k, col) { k.F('#efe2c4', () => { c.moveTo(-12, 12); c.bezierCurveTo(-14, -2, -4, -12, 12, -14); c.bezierCurveTo(2, -8, -3, 2, -3, 12); c.closePath(); }); k.L(() => { c.moveTo(-11, 4); c.lineTo(-4, 6); c.moveTo(-9, -3); c.lineTo(-2, 0); c.moveTo(-5, -8); c.lineTo(1, -5); }, 1.2, '#b79d63'); k.F(col, () => k.rr(-14, 8, 13, 6, 2), 1.6); },
+  chalice(c, k, col) { k.F(col, () => { c.moveTo(-11, -12); c.lineTo(11, -12); c.bezierCurveTo(11, -2, 6, 3, 2, 3); c.lineTo(2, 8); c.lineTo(7, 12); c.lineTo(-7, 12); c.lineTo(-2, 8); c.lineTo(-2, 3); c.bezierCurveTo(-6, 3, -11, -2, -11, -12); }); k.D('#7cf3ff', () => c.ellipse(0, -11, 9, 2.2, 0, 0, Math.PI * 2)); k.D('#7cf3ff', () => { c.moveTo(8, -11); c.quadraticCurveTo(12, -6, 10, -3); c.quadraticCurveTo(8, -6, 6, -10); }); k.F('#ff5a8a', () => c.arc(0, -4, 2, 0, Math.PI * 2), 1); k.H(-7, -6, 1, 3, 0.2); },
+  chain(c, k, col) { c.save(); c.rotate(-0.7); for (const [y, w] of [[-9, 1], [0, 0], [9, 1]]) { if (w) { k.L(() => k.rr(-4.5, y - 6, 9, 12, 4.5), 5); k.L(() => k.rr(-4.5, y - 6, 9, 12, 4.5), 2.6, col); } else { k.L(() => k.rr(-1.6, y - 6, 3.2, 12, 1.6), 5); k.L(() => k.rr(-1.6, y - 6, 3.2, 12, 1.6), 2.6, icoShade(col, 0.2)); } } c.restore(); },
+  swirl(c, k, col) { k.L(() => { c.moveTo(-14, -4); c.bezierCurveTo(-4, -4, 8, -4, 8, -10); c.bezierCurveTo(8, -14, 2, -14, 2, -10); }, 5); k.L(() => { c.moveTo(-14, -4); c.bezierCurveTo(-4, -4, 8, -4, 8, -10); c.bezierCurveTo(8, -14, 2, -14, 2, -10); }, 2.6, col); k.L(() => { c.moveTo(-14, 3); c.lineTo(10, 3); c.bezierCurveTo(16, 3, 16, 11, 10, 11); c.bezierCurveTo(6, 11, 6, 7, 9, 7); }, 5); k.L(() => { c.moveTo(-14, 3); c.lineTo(10, 3); c.bezierCurveTo(16, 3, 16, 11, 10, 11); c.bezierCurveTo(6, 11, 6, 7, 9, 7); }, 2.6, col); k.L(() => { c.moveTo(-10, 10); c.lineTo(0, 10); }, 4.4); k.L(() => { c.moveTo(-10, 10); c.lineTo(0, 10); }, 2, col); },
+  mushroom(c, k, col) { k.F('#f4ead2', () => { c.moveTo(-4, 1); c.lineTo(4, 1); c.bezierCurveTo(5, 8, 6, 12, 4, 13); c.lineTo(-4, 13); c.bezierCurveTo(-6, 12, -5, 8, -4, 1); }); k.F(col, () => { c.moveTo(-14, 3); c.bezierCurveTo(-14, -14, 14, -14, 14, 3); c.closePath(); }); k.D('#fff6dc', () => { c.arc(-6, -3, 2.4, 0, Math.PI * 2); c.arc(3, -7, 2, 0, Math.PI * 2); c.arc(8, -1, 1.6, 0, Math.PI * 2); }); },
+  mountain(c, k, col) { k.F(icoShade(col, -0.2), () => { c.moveTo(-15, 12); c.lineTo(-5, -6); c.lineTo(3, 12); c.closePath(); }); k.F(col, () => { c.moveTo(-6, 12); c.lineTo(5, -13); c.lineTo(16, 12); c.closePath(); }); k.D('#f4f8ff', () => { c.moveTo(5, -13); c.lineTo(9.5, -3); c.lineTo(7, -5); c.lineTo(5, -2); c.lineTo(3, -5); c.lineTo(0.6, -3); c.closePath(); }); k.D('#f4f8ff', () => { c.moveTo(-5, -6); c.lineTo(-2.3, -1); c.lineTo(-5, -2.5); c.lineTo(-7.6, -1.4); c.closePath(); }); },
+  ruins(c, k, col) { k.F(col, () => k.rr(-14, 9, 28, 5, 1)); k.F(col, () => c.rect(-11, -8, 6, 17)); k.F(col, () => { c.moveTo(5, 9); c.lineTo(5, -3); c.lineTo(8, -6); c.lineTo(11, -2); c.lineTo(11, 9); c.closePath(); }); k.F(icoShade(col, 0.15), () => k.rr(-13, -12, 10, 4, 1), 1.6); k.L(() => { c.moveTo(-9, -6); c.lineTo(-9, 7); c.moveTo(-7, -6); c.lineTo(-7, 7); }, 1, icoShade(col, -0.35)); k.D('#4f8a4a', () => { c.ellipse(-1, 8, 3, 1.6, 0, 0, Math.PI * 2); c.ellipse(12, 8, 2.4, 1.4, 0, 0, Math.PI * 2); }); },
+});
+ICONS.S.balloon = (c, k, col) => { k.L(() => { c.moveTo(-5, 4); c.lineTo(-3, 9); c.moveTo(5, 4); c.lineTo(3, 9); }, 1.4); k.F(col, () => { c.moveTo(0, 6); c.bezierCurveTo(-13, -2, -11, -15, 0, -15); c.bezierCurveTo(11, -15, 13, -2, 0, 6); }); k.D('#ffd34a', () => { c.moveTo(0, -15); c.bezierCurveTo(-4, -12, -4, 0, 0, 6); c.bezierCurveTo(4, 0, 4, -12, 0, -15); }); k.F('#a8743f', () => k.rr(-4, 9, 8, 5, 1.2), 1.6); k.H(-6, -8, 1.6, 3); };
+// v242: ícones redesenhados no estilo do catálogo do Vander (contorno grosso, sombra em faixa, cores próprias de cada material)
+(() => { const P = Math.PI, I = ICONS.S, GOLD = '#f2c14a';
+Object.assign(I, {
+  owl(c, k, col) { k.F(col, () => { c.moveTo(-12, -14); c.lineTo(-5, -9.5); c.quadraticCurveTo(0, -11, 5, -9.5); c.lineTo(12, -14); c.bezierCurveTo(15.5, -4, 14.5, 8, 8, 12); c.bezierCurveTo(4, 14.5, -4, 14.5, -8, 12); c.bezierCurveTo(-14.5, 8, -15.5, -4, -12, -14); });
+    k.D('#f3dfb8', () => c.ellipse(0, 3, 10.5, 9.5, 0, 0, P * 2)); k.D('#fff', () => { c.arc(-5, -0.5, 4.8, 0, P * 2); c.arc(5, -0.5, 4.8, 0, P * 2); }); k.L(() => { c.moveTo(-0.2, -0.5); c.arc(-5, -0.5, 4.8, 0, P * 2); c.moveTo(9.8, -0.5); c.arc(5, -0.5, 4.8, 0, P * 2); }, 1.5);
+    k.D(ICO_INK, () => { c.arc(-4.6, 0, 2.5, 0, P * 2); c.arc(4.6, 0, 2.5, 0, P * 2); }); k.D('#fff', () => { c.arc(-5.4, -0.9, 0.9, 0, P * 2); c.arc(3.8, -0.9, 0.9, 0, P * 2); });
+    k.F('#f2a531', () => { c.moveTo(-2.2, 4.5); c.lineTo(2.2, 4.5); c.lineTo(0, 8.5); c.closePath(); }, 1.2); k.L(() => { c.moveTo(-7, 10); c.lineTo(-5, 11); c.moveTo(7, 10); c.lineTo(5, 11); }, 1, icoShade(col, -0.4)); },
+  golem(c, k, col) { k.F(col, () => k.rr(-15, -3, 6, 13, 2.5), 1.8); k.F(col, () => k.rr(9, -3, 6, 13, 2.5), 1.8); k.F(col, () => k.rr(-11, -7, 22, 20, 5)); k.F('#8fc2ec', () => k.rr(-6.5, -15, 13, 9, 2.5), 1.8);
+    k.D('#2a3156', () => { c.rect(-6, 0, 4, 2.6); c.rect(2, 0, 4, 2.6); }); k.D('#7cf3ff', () => { c.rect(-5.4, 0.4, 2, 1.6); c.rect(2.6, 0.4, 2, 1.6); }); k.D('#2a3156', () => k.rr(-3, 5.5, 6, 1.8, 0.8));
+    k.L(() => { c.moveTo(-9, -4); c.lineTo(-6, -2); c.moveTo(8, 8); c.lineTo(5, 10); c.lineTo(6, 12); }, 1.1, icoShade(col, -0.45)); },
+  jar(c, k, col) { k.F('#d6efff', () => { c.moveTo(-6, -8); c.lineTo(6, -8); c.bezierCurveTo(15, -4, 15, 12, 0, 13.5); c.bezierCurveTo(-15, 12, -15, -4, -6, -8); });
+    k.D(col, () => { c.moveTo(-12.3, 2); c.quadraticCurveTo(-6, -1.5, 0, 1.5); c.quadraticCurveTo(6, 4.5, 12.3, 1); c.bezierCurveTo(12, 9, 7, 12.6, 0, 12.8); c.bezierCurveTo(-7, 12.6, -12, 9, -12.3, 2); });
+    k.D('rgba(255,255,255,.55)', () => { c.moveTo(-12.3, 2); c.quadraticCurveTo(-6, -1.5, 0, 1.5); c.quadraticCurveTo(6, 4.5, 12.3, 1); c.lineTo(12.3, 2.6); c.quadraticCurveTo(6, 6, 0, 3); c.quadraticCurveTo(-6, 0, -12.3, 3.6); });
+    k.L(() => { c.moveTo(-6, -8); c.lineTo(6, -8); c.bezierCurveTo(15, -4, 15, 12, 0, 13.5); c.bezierCurveTo(-15, 12, -15, -4, -6, -8); }, 2.2);
+    k.F('#d9a85a', () => k.rr(-8, -14, 16, 6, 2), 1.8); k.D('#f2cf8a', () => c.rect(-6.5, -12.8, 13, 1.4)); k.H(-8, -1, 1.5, 3.6, 0.25); },
+  key(c, k, col) { c.save(); c.rotate(-P / 4); k.F(GOLD, () => k.rr(-2.4, -3, 4.8, 18, 1.4), 1.8); k.F(GOLD, () => { c.rect(2, 8.5, 5, 2.8); c.moveTo(2, 12.8); c.rect(2, 12.8, 6, 2.8); }, 1.6);
+    k.F(GOLD, () => c.arc(0, -8.5, 7, 0, P * 2)); k.D(ICO_INK, () => c.arc(0, -8.5, 3, 0, P * 2)); c.restore(); k.H(-10, -6, 1.2, 2.4, 0.8); },
+  chest(c, k, col) { k.F('#9a5f2e', () => k.rr(-13.5, -3, 27, 15.5, 2.5)); k.F('#b97a3f', () => { c.moveTo(-13.5, -2); c.lineTo(-13.5, -7); c.bezierCurveTo(-13.5, -14, 13.5, -14, 13.5, -7); c.lineTo(13.5, -2); c.closePath(); });
+    k.L(() => { c.moveTo(-13, 4); c.lineTo(13, 4); }, 1, '#6d3f1c'); k.F(GOLD, () => { c.rect(-11, -11.2, 3.6, 23.5); c.moveTo(7.4, -11.2); c.rect(7.4, -11.2, 3.6, 23.5); }, 1.4);
+    k.F(GOLD, () => k.rr(-4, -6, 8, 9, 1.6), 1.6); k.D(ICO_INK, () => { c.arc(0, -2.8, 1.3, 0, P * 2); c.rect(-0.6, -2.8, 1.2, 3.4); }); k.H(-6, -9, 1, 2.4, 1.2); },
+  telescope(c, k, col) { k.L(() => { c.moveTo(-1, 4); c.lineTo(-6, 14); c.moveTo(-1, 4); c.lineTo(4, 14); }, 2.4); k.L(() => { c.moveTo(-1, 4); c.lineTo(-6, 14); c.moveTo(-1, 4); c.lineTo(4, 14); }, 1.2, '#8a5a32');
+    c.save(); c.rotate(-0.45); k.F('#a9b6d2', () => k.rr(-15, -3.8, 17, 7.6, 2)); k.F('#c3cde4', () => k.rr(1, -5.6, 12, 11.2, 2)); k.F(GOLD, () => { c.rect(-2.5, -4.6, 3, 9.2); c.moveTo(11, -6.6); c.rect(11, -6.6, 3, 13.2); }, 1.3);
+    k.F('#bfe6ff', () => c.ellipse(14.5, 0, 1.6, 5.6, 0, 0, P * 2), 1.2); c.restore(); k.F('#ffd36a', () => k.star(-9, -11, 4, 3.6, 1.2), 1.1); },
+  hourglass(c, k, col) { k.F('#d6efff', () => { c.moveTo(-8, -10); c.lineTo(8, -10); c.bezierCurveTo(8, -3, 2, -2, 2, 0); c.bezierCurveTo(2, 2, 8, 3, 8, 10); c.lineTo(-8, 10); c.bezierCurveTo(-8, 3, -2, 2, -2, 0); c.bezierCurveTo(-2, -2, -8, -3, -8, -10); });
+    k.D(col, () => { c.moveTo(-6.6, 9.6); c.lineTo(6.6, 9.6); c.bezierCurveTo(6, 5.5, 1.5, 4.5, 0, 3.5); c.bezierCurveTo(-1.5, 4.5, -6, 5.5, -6.6, 9.6); c.moveTo(-4.5, -5); c.lineTo(4.5, -5); c.bezierCurveTo(3, -2.5, 1, -1.8, 0, -0.5); c.bezierCurveTo(-1, -1.8, -3, -2.5, -4.5, -5); c.moveTo(-0.5, 0); c.rect(-0.5, -0.5, 1, 5); });
+    k.L(() => { c.moveTo(-10, -10); c.lineTo(-10, 10); c.moveTo(10, -10); c.lineTo(10, 10); }, 3.2); k.L(() => { c.moveTo(-10, -10); c.lineTo(-10, 10); c.moveTo(10, -10); c.lineTo(10, 10); }, 1.4, '#b07a3a');
+    k.F('#d9a85a', () => k.rr(-12.5, -14.5, 25, 4.8, 1.6), 1.7); k.F('#d9a85a', () => k.rr(-12.5, 9.7, 25, 4.8, 1.6), 1.7); k.H(-5, -7, 0.9, 2, 0.4); },
+  target(c, k, col) { k.F('#f4ead2', () => c.arc(-1, 1, 13, 0, P * 2)); k.F('#e8453c', () => c.arc(-1, 1, 9.6, 0, P * 2), 1.3); k.F('#f4ead2', () => c.arc(-1, 1, 6.2, 0, P * 2), 1.2); k.F('#e8453c', () => c.arc(-1, 1, 2.8, 0, P * 2), 1);
+    k.L(() => { c.moveTo(-1, 1); c.lineTo(12, -12); }, 3.4); k.L(() => { c.moveTo(-1, 1); c.lineTo(12, -12); }, 1.6, '#c99a4b'); k.F(col, () => { c.moveTo(14.5, -14.5); c.lineTo(13.5, -7.5); c.lineTo(7.5, -13.5); c.closePath(); }, 1.3); },
+  anvil(c, k, col) { k.F('#8794b4', () => { c.moveTo(-15, -7); c.lineTo(12, -7); c.bezierCurveTo(15, -7, 15.5, -4, 15, -3); c.lineTo(5, 0); c.lineTo(5, 5); c.lineTo(10, 11); c.lineTo(-10, 11); c.lineTo(-5, 5); c.lineTo(-5, 0); c.bezierCurveTo(-11, 0, -15, -2, -15, -7); });
+    k.F(col, () => k.star(-4, -12.5, 4, 3.8, 1.2), 1); k.F('#ffd36a', () => k.star(5, -12.5, 4, 3, 1), 1); k.H(-8, -5, 0.9, 3, 1.57); },
+  bag(c, k, col) { k.F('#b9844e', () => { c.moveTo(-4, -7); c.bezierCurveTo(-15, -1, -15, 13.5, 0, 13.5); c.bezierCurveTo(15, 13.5, 15, -1, 4, -7); c.closePath(); });
+    k.F('#a0703f', () => { c.moveTo(-5, -7); c.lineTo(5, -7); c.lineTo(8.5, -13.5); c.lineTo(3, -11.5); c.lineTo(0, -14.5); c.lineTo(-3, -11.5); c.lineTo(-8.5, -13.5); c.closePath(); }, 1.6);
+    k.L(() => { c.moveTo(-5.5, -7); c.lineTo(5.5, -7); }, 2.4, '#6d3f1c'); k.F(col, () => { c.moveTo(0, -1); c.lineTo(4.5, 4); c.lineTo(0, 9); c.lineTo(-4.5, 4); c.closePath(); }, 1.3); k.H(-7, 1, 1.3, 3, 0.3); },
+  sun(c, k, col) { for (let i = 0; i < 8; i++) { const a = i * P / 4; k.F('#ffb02e', () => { c.moveTo(Math.cos(a - 0.26) * 9, Math.sin(a - 0.26) * 9); c.lineTo(Math.cos(a) * 15.5, Math.sin(a) * 15.5); c.lineTo(Math.cos(a + 0.26) * 9, Math.sin(a + 0.26) * 9); c.closePath(); }, 1.3); }
+    k.F('#ffd84a', () => c.arc(0, 0, 9.5, 0, P * 2)); k.D(ICO_INK, () => { c.arc(-3.3, -1.5, 1.3, 0, P * 2); c.arc(3.3, -1.5, 1.3, 0, P * 2); }); k.L(() => c.arc(0, 1.5, 3.6, 0.3, P - 0.3), 1.4); k.D('#ff9a8a', () => { c.arc(-5.6, 2.4, 1.5, 0, P * 2); c.arc(5.6, 2.4, 1.5, 0, P * 2); }); },
+  chalice(c, k, col) { k.F(GOLD, () => { c.moveTo(-11, -12); c.lineTo(11, -12); c.bezierCurveTo(11, -2, 6, 3, 2, 3); c.lineTo(2, 8); c.lineTo(7.5, 12.5); c.lineTo(-7.5, 12.5); c.lineTo(-2, 8); c.lineTo(-2, 3); c.bezierCurveTo(-6, 3, -11, -2, -11, -12); });
+    k.F(col, () => c.arc(0, -4, 3.2, 0, P * 2), 1.3); k.D('#fff', () => c.arc(-1, -5, 1, 0, P * 2)); k.H(-7, -8, 1, 2.6, 0.2); },
+  hand(c, k, col) { const fg = [[-10.5, -9, 4.2], [-5.6, -13.5, 4.4], [-0.6, -12.5, 4.4], [4.2, -9, 4]]; c.save(); c.translate(1, 1); c.save(); c.translate(-9, 5); c.rotate(-0.85); k.F(col, () => k.rr(-2.4, -11, 4.8, 12, 2.4), 1.8); c.restore();
+    fg.forEach(([x, y, w]) => k.F(col, () => k.rr(x, y, w, 14, w / 2), 1.8)); k.F(col, () => { c.moveTo(-10.5, -1); c.lineTo(8.2, -1); c.lineTo(8.2, 6); c.bezierCurveTo(8.2, 12, 4, 14, -1, 14); c.bezierCurveTo(-7, 14, -10.5, 11, -10.5, 6); c.closePath(); });
+    k.L(() => { c.moveTo(-6, 5); c.quadraticCurveTo(-1, 7, 4, 5); }, 1, icoShade(col, -0.4)); k.H(-6, -9, 0.9, 2.4, 0); c.restore(); },
+  gauntlet(c, k, col) { const fg = [[-10, -8, 4.2], [-5.4, -12, 4.4], [-0.6, -11, 4.4], [4.2, -8, 4]]; fg.forEach(([x, y, w]) => k.F(col, () => k.rr(x, y, w, 12, 1.6), 1.8));
+    k.F(col, () => { c.moveTo(-10.5, -1); c.lineTo(8.6, -1); c.lineTo(9, 7); c.lineTo(-11, 7); c.closePath(); }); k.F(icoShade(col, 0.25), () => k.rr(-11, -2.5, 20, 4.5, 1.5), 1.5);
+    k.F(icoShade(col, -0.25), () => k.rr(-12, 6.5, 22, 8, 2)); k.D('#f2c14a', () => { c.arc(-7, 10.5, 1.4, 0, Math.PI * 2); c.arc(-1, 10.5, 1.4, 0, Math.PI * 2); c.arc(5, 10.5, 1.4, 0, Math.PI * 2); }); k.H(-7, -5, 0.8, 2, 0); },
+  pearl(c, k, col) { k.F('#b48ad8', () => { c.moveTo(-15, 2); c.bezierCurveTo(-13, 14, 13, 14, 15, 2); c.bezierCurveTo(8, 7, -8, 7, -15, 2); }, 1.8); k.F(col, () => c.arc(0, -3, 8.5, 0, Math.PI * 2)); k.H(-3, -6.5, 2.2, 3.2); k.D('#fff', () => c.arc(4, -0.5, 1.1, 0, Math.PI * 2));
+    k.F('#c9a4e8', () => { c.moveTo(-15, 2); c.bezierCurveTo(-8, 9, 8, 9, 15, 2); c.bezierCurveTo(13, 7, -13, 7, -15, 2); }, 1.4); },
+  ruins(c, k, col) { const st = '#a9bfb2'; k.F(st, () => k.rr(-15, 9, 30, 5, 1)); k.F(st, () => c.rect(-11, -8, 7, 17)); k.F(st, () => { c.moveTo(5, 9); c.lineTo(5, -2); c.lineTo(8, -5); c.lineTo(12, -1); c.lineTo(12, 9); c.closePath(); });
+    k.F('#c6d6cc', () => k.rr(-13.5, -13, 11, 5, 1), 1.6); k.L(() => { c.moveTo(-9, -6); c.lineTo(-9, 7); c.moveTo(-6.5, -6); c.lineTo(-6.5, 7); }, 1, '#6f8478'); k.D(col, () => { c.arc(-1, 11, 1.8, P, 0); c.arc(14, 11, 1.6, P, 0); }); },
+});
+const NAT = { owl:'#a8693a', golem:'#8f9bb3', key:GOLD, coin:'#f2c14a', bell:'#f2c14a', crown:'#f2c14a', chain:'#f2c14a', shield:'#f2c14a', tree:'#3fae5a', paw:'#ff9a3c', flame:'#ff6a2e', bolt:'#ffd23a', sprout:'#5ccf5a', heart:'#ff4a5a', snow:'#8fe0ff', candle:'#d9a85a' };
+ICONS.nat = s => NAT[s];
+})();
+const ICO_BY = {
+  RELICS: { amuleto:'amulet', pena:'feather', arco:'bow', manopla:'gauntlet', ampulheta:'hourglass', moeda:'coin', olho:'eye', presa:'fang', sino:'bell', grimorio:'book', escama:'scale', lasca:'comet', perola:'pearl', lagrima:'drop', concha:'shell', chifre:'horn', calice:'chalice', relogio:'hourglass', plumav:'feather', sentinela:'eye' },
+  ENCH: { tregua:'moon', sentinela:'hourglass', atalaia:'eye', eternavig:'hourglass', raiz:'heart', memoria:'owl', toque:'wand', semente:'sprout', lacos:'chain', astros:'cloud', escudo:'shield', eco:'bell', saque:'bag', lua:'moon', pulso:'wand', coroa:'crown', bolsa:'bag', sangueant:'drop', chuva:'cloud', grimorio:'book', sonho:'moon', diario2:'scroll', onda:'wave', mare:'wave', folego:'swirl', reservatorio:'potion', vigilia:'eye', descarga:'bolt', eterna:'crown', rastro:'comet', pedra:'golem', l_halo:'sun', l_cura:'heart', l_santo:'sun', d_sombra:'ghost', d_sangue:'drop', d_alma:'skull', d_trono:'crown' },
+  SPELLS: { fogo:'flame', raio:'bolt', gelo:'snow', cura:'heart', cadeia:'chain', vento:'swirl' },
+  EXPS: { bosque:'mushroom', ruinas:'ruins', picos:'mountain', lago:'pearl' },
+  ARSENAL: { dano:'arrow', cad:'orb', toque:'gauntlet', gelo:'snow', saque:'bag', muralha:'shield', altar:'chalice' },
+  PACTS: { carne:'fang', furia:'flame', multidao:'skull', coroa:'crown' },
+};
+const icoOf = (list, d) => (ICO_BY[list] && ICO_BY[list][d.id]) || d.shape || d.icon || 'star';
+
+const THUMB = {}; const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV'];
+// v191: melhoria de familiar mostra a miniatura 3D do próprio familiar (com selo do nível); de dupla mostra os dois
+function upgThumb(b, u) {
+  const ico = b.querySelector('.ico'); if (!ico) return;
+  if ((u.kind === 'gen' || u.kind === 'look') && THUMB[u.gen]) { ico.innerHTML = `<img class="th" alt="" src="${THUMB[u.gen]}">` + (u.kind === 'gen' ? `<i class="tier">${ROMAN[+u.id.split('_').pop()] || ''}</i>` : '<i class="tier new">✦</i>'); ico.classList.add('thumb'); }
+  else if (u.kind === 'pair' && u.gens && THUMB[u.gens[0]] && THUMB[u.gens[1]]) { ico.innerHTML = `<img class="th a" alt="" src="${THUMB[u.gens[0]]}"><img class="th b" alt="" src="${THUMB[u.gens[1]]}">`; ico.classList.add('thumb', 'pair'); }
+}
+// v242: sombreado em faixa nos ícones SVG (estilo do catálogo do Vander): cada forma com contorno ganha uma faixa escura embaixo à direita
+const CEL = { n: 0, cx: document.createElement('canvas').getContext('2d'), cache: new Map(), NS: 'http://www.w3.org/2000/svg' };
+function celCol(v) { const x = CEL.cx; x.fillStyle = '#000'; x.fillStyle = v; const h = x.fillStyle; if (h[0] !== '#') return null; const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; }
+function celify(svg) {
+  if (!svg || svg.dataset.cel) return svg; svg.dataset.cel = 1;
+  const vb = (svg.getAttribute('viewBox') || '0 0 64 64').split(/[\s,]+/).map(Number), d = Math.max(vb[2], vb[3]) * 0.065, e = d * 0.4;
+  svg.querySelectorAll('path,circle,ellipse,rect,polygon').forEach(E => {
+    if (E.closest('clipPath,mask,defs,pattern') || E.getAttribute('class') || E.hasAttribute('opacity') || E.hasAttribute('transform')) return;
+    const fa = E.getAttribute('fill'), st = E.getAttribute('stroke'); if (!fa || !st || st === 'none' || /url|none|currentColor/.test(fa)) return;
+    const rgb = celCol(fa); if (!rgb || rgb[0] + rgb[1] + rgb[2] < 70) return;
+    const id = 'cel' + (++CEL.n), sh = `rgb(${rgb.map(v => v * 0.6 | 0)})`, li = `rgb(${rgb.map(v => v + (255 - v) * 0.42 | 0)})`;
+    const mk = (t, a) => { const n = document.createElementNS(CEL.NS, t); for (const k in a) n.setAttribute(k, a[k]); return n; };
+    const cp = mk('clipPath', { id }); const c0 = E.cloneNode(); c0.removeAttribute('stroke'); cp.appendChild(c0);
+    const g = mk('g', { 'clip-path': `url(#${id})`, 'pointer-events': 'none' });
+    g.appendChild(mk('rect', { x: vb[0] - vb[2], y: vb[1] - vb[3], width: vb[2] * 3, height: vb[3] * 3, fill: li }));
+    const sg = mk('g', { transform: `translate(${e} ${e})` }); const c1 = E.cloneNode(); c1.setAttribute('stroke', 'none'); sg.appendChild(c1); g.appendChild(sg);
+    const sg2 = mk('g', { transform: `translate(${-d} ${-d})` }); const c2 = E.cloneNode(); c2.setAttribute('stroke', 'none'); c2.setAttribute('fill', sh); sg2.appendChild(c2);
+    // a faixa escura é o que sobra da forma quando ela anda para cima e para a esquerda
+    const m = mk('mask', { id: id + 'm' }); m.appendChild(mk('rect', { x: vb[0] - vb[2], y: vb[1] - vb[3], width: vb[2] * 3, height: vb[3] * 3, fill: '#fff' })); const c3 = E.cloneNode(); c3.setAttribute('stroke', 'none'); c3.setAttribute('fill', '#000'); const mg = mk('g', { transform: `translate(${-d} ${-d})` }); mg.appendChild(c3); m.appendChild(mg);
+    const shg = mk('g', { mask: `url(#${id}m)` }); const c4 = E.cloneNode(); c4.setAttribute('stroke', 'none'); c4.setAttribute('fill', sh); shg.appendChild(c4); g.appendChild(shg);
+    const o = E.cloneNode(); o.setAttribute('fill', 'none'); o.setAttribute('pointer-events', 'none');
+    let defs = svg.querySelector(':scope > defs'); if (!defs) { defs = mk('defs', {}); svg.insertBefore(defs, svg.firstChild); } defs.appendChild(cp); defs.appendChild(m);
+    E.after(g, o);
+  });
+  return svg;
+}
+function celStr(html) { let r = CEL.cache.get(html); if (r) return r; const t = document.createElement('template'); t.innerHTML = html.trim(); const sv = t.content.querySelector('svg'); if (sv) celify(sv); r = t.innerHTML; CEL.cache.set(html, r); return r; }
+function celInner(inner, vb) { const r = celStr(`<svg viewBox="${vb}">${inner}</svg>`); return r.slice(r.indexOf('>') + 1, r.lastIndexOf('</svg>')); }
+const ICO_OFF = document.createElement('canvas');
+const IANIM = { spark:'iTwinkle', star:'iTwinkle', comet:'iDash', gem:'iFlip', coin:'iFlip', pearl:'iFlip', flame:'iFlick', candle:'iFlick', bell:'iSwing', amulet:'iSwing', key:'iTurn', banner:'iWave', heart:'iBeat', orb:'iBeat', drop:'iDrip', potion:'iSlosh', jar:'iSlosh', chalice:'iSlosh',
+  paw:'iHop', mushroom:'iHop', golem:'iStomp', owl:'iTilt', bag:'iHop', chest:'iHop', ghost:'iFloat', balloon:'iFloat', cloud:'iFloat', feather:'iFloat', fish:'iSwim', wave:'iSwim', swirl:'iSpin', snow:'iSpin', sun:'iSpin', target:'iHit', telescope:'iTilt',
+  sword:'iSlash', anvil:'iStomp', hand:'iTap', gauntlet:'iTap', wand:'iCast', arrow:'iShoot', bow:'iDraw', fang:'iChomp', horn:'iTilt', hourglass:'iTurnOver', bolt:'iZap', sprout:'iGrow', tree:'iGrow', mountain:'iGrow', ruins:'iShake', shell:'iGrow', scale:'iShimmer',
+  book:'iRead', scroll:'iRead', map:'iRead', note:'iSing', moon:'iRock', crown:'iCrown', eye:'iBlink', skull:'iChatter', chain:'iShake', telescope2:'iTilt' };
+function drawIcon(cv, shape, color, scale = 1) {
+  cv.classList.add('ia'); cv.style.setProperty('--ia', IANIM[shape] || 'iBeat');
+  const d = Math.min(window.devicePixelRatio || 1, 2) * scale; cv.width = 34 * d; cv.height = 34 * d;
+  const c = cv.getContext('2d'); color = /^#[0-9a-f]{6}$/i.test(color) ? color : '#b59cff';
+  // brilho suave atrás do ícone
+  c.save(); c.scale(d, d); c.translate(17, 17); const hg = c.createRadialGradient(0, 0, 2, 0, 0, 17); hg.addColorStop(0, color + '50'); hg.addColorStop(1, color + '00'); c.fillStyle = hg; c.fillRect(-17, -17, 34, 34); c.restore();
+  const o = ICO_OFF; o.width = cv.width; o.height = cv.height; const k = o.getContext('2d'); k.scale(d, d); k.translate(17, 16.2); k.scale(0.92, 0.92);
+  const f = ICONS.S[shape] || ICONS.S.star; f(k, ICONS.mk(k), ICONS.nat(shape) || color);
+  c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 1.2 * d; c.shadowOffsetY = 1.6 * d; c.drawImage(o, 0, 0); c.restore();
+}
+
+function makeItem(shape, color, withOwn) {
+  const b = document.createElement('button'); b.className = 'item'; b.type = 'button';
+  b.innerHTML = `<span class="ico"><canvas></canvas></span><span><span class="nm"></span><br><span class="ds"></span></span><span class="rt">${withOwn ? '<span class="own"></span><br>' : ''}<span class="cost">${curSvg('mana')}<span class="cq"></span><span class="cv"></span></span></span>`;
+  drawIcon(b.querySelector('canvas'), shape, color); return b;
+}
+// v69: preço com o ícone da moeda (mana ou fragmentos), igual ao da barra de cima
+function curSvg(k) { const el = document.querySelector(k === 'mana' ? '.chip.mana svg' : k === 'rune' ? '.chip.rune svg' : '.chip.shard svg'); return el ? el.outerHTML.replace('class="ic"', 'class="cur"') : ''; }
+// v238: preço com ícone para botões montados em texto: "Ler" + ícone + valor
+const priceH = (k, v) => `<span class="pz">${curSvg(k)}<span>${fmt(v)}</span></span>`;
+function setCost(b, txt, q) { const c = b.querySelector('.cost'), v = c.querySelector('.cv'), cq = c.querySelector('.cq'); if (v.textContent !== txt) v.textContent = txt; if (cq && cq.textContent !== (q || '')) cq.textContent = q || ''; c.hidden = !txt; }
+function shardBtn(b, txt) { if (b.dataset.k === txt) return; b.dataset.k = txt; const i = txt.indexOf('◆ '); if (i < 0) { b.textContent = txt; return; } b.innerHTML = (i ? `<span>${txt.slice(0, i).trim()}</span>` : '') + curSvg('shard') + `<span>${txt.slice(i + 2)}</span>`; }
+
+/* ================= FAMILIARES ================= */
+let buyQty = 1;
+const famEls = {};
+GENS.forEach(g => { const b = makeItem(g.shape, g.color, true); b.querySelector('.ds').innerHTML = '<span class="dtx"></span><span class="drate"></span>'; b.addEventListener('click', () => buyGen(g)); $('famList').appendChild(b); famEls[g.id] = b; });
+// v165: animações de interface: cartão pula e brilha na compra, faíscas DOM, "+N" subindo, melhoria comprada voa e some, abas entram deslizando
+// v231 (pedido do Vander): opções de desempenho. q = qualidade (alta/media/leve), calm = menos animações na tela, fps30 = limita a 30 quadros por segundo
+const GFX = (() => { const d = { q: 'alta', calm: false, fps30: false }; try { Object.assign(d, JSON.parse(localStorage.getItem('torre-gfx') || '{}')); } catch (e) {} if (!['alta', 'media', 'leve'].includes(d.q)) d.q = 'alta'; return d; })();
+const FOREST_OUTL = [];
+const gfxPR = () => { const r = window.devicePixelRatio || 1; return GFX.q === 'alta' ? Math.min(r, 1.5) : GFX.q === 'media' ? Math.min(r, 1) : Math.min(r, 0.75); };
+function gfxApply(save) {
+  document.body.classList.toggle('calm', !!GFX.calm); FOREST_OUTL.forEach(o => o.visible = GFX.q !== 'leve');
+  if (typeof renderer !== 'undefined' && renderer) { renderer.setPixelRatio(gfxPR()); resize(); }
+  if (save) try { localStorage.setItem('torre-gfx', JSON.stringify(GFX)); } catch (e) {}
+  document.querySelectorAll('[data-gq]').forEach(b => b.setAttribute('aria-pressed', b.dataset.gq === GFX.q)); if ($('cfgCalm')) { $('cfgCalm').checked = !!GFX.calm; $('cfgFps').checked = !!GFX.fps30; }
+  if ($('gfxNote')) $('gfxNote').textContent = GFX.q === 'alta' ? 'Tudo ligado, imagem mais nítida.' : GFX.q === 'media' ? 'Imagem um pouco menos nítida e sem balões, dragão, moinhos e fumaça ao longe.' : 'O mais leve: imagem simples, sem enfeites ao longe, sem cachoeira e com árvores sem contorno. Ao abrir o jogo de novo ele também desliga a suavização das bordas.';
+}
+const reducedMo = () => GFX.calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
+function juice(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); clearTimeout(el._jt); el._jt = setTimeout(() => el.classList.remove(cls), 800); }
+function domBurst(el, color, n = 10) {
+  if (reducedMo() || document.hidden) return; const r = el.getBoundingClientRect(); if (!r.width) return; const L = $('flyLayer'), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  for (let i = 0; i < n; i++) { const s = document.createElement('i'); s.className = 'dspark'; s.style.background = color; L.appendChild(s); const a = Math.random() * Math.PI * 2, d = 40 + Math.random() * Math.max(60, r.width * 0.45);
+    s.animate([{ transform: `translate(${cx}px, ${cy}px) scale(1)`, opacity: 1 }, { transform: `translate(${cx + Math.cos(a) * d}px, ${cy + Math.sin(a) * d * 0.6}px) scale(.2)`, opacity: 0 }], { duration: 500 + Math.random() * 300, easing: 'cubic-bezier(.2,.8,.4,1)' }).onfinish = () => s.remove(); }
+}
+function domPop(el, txt, color) {
+  if (reducedMo()) return; const r = el.getBoundingClientRect(); if (!r.width) return; const s = document.createElement('b'); s.className = 'dpop'; s.textContent = txt; s.style.color = color; $('flyLayer').appendChild(s);
+  const x = r.right - 60, y = r.top + 10; s.animate([{ transform: `translate(${x}px, ${y}px) scale(.6)`, opacity: 0 }, { transform: `translate(${x}px, ${y - 18}px) scale(1.15)`, opacity: 1, offset: 0.25 }, { transform: `translate(${x}px, ${y - 46}px) scale(1)`, opacity: 0 }], { duration: 900, easing: 'ease-out' }).onfinish = () => s.remove();
+}
+function ghostFly(el) { // cópia do cartão da melhoria encolhe e sobe brilhando
+  if (reducedMo()) return; const r = el.getBoundingClientRect(); if (!r.width) return; const g = el.cloneNode(true); g.removeAttribute('id'); g.classList.add('ghostc'); g.style.width = r.width + 'px'; g.style.height = r.height + 'px'; $('flyLayer').appendChild(g);
+  g.animate([{ transform: `translate(${r.left}px, ${r.top}px) scale(1)`, opacity: 1, filter: 'brightness(1)' }, { transform: `translate(${r.left}px, ${r.top - 10}px) scale(1.04)`, opacity: 1, filter: 'brightness(1.8)', offset: 0.25 }, { transform: `translate(${r.left + r.width * 0.3}px, ${r.top - 60}px) scale(.4)`, opacity: 0, filter: 'brightness(2)' }], { duration: 650, easing: 'cubic-bezier(.4,0,.6,1)' }).onfinish = () => g.remove();
+}
+function buyGen(g) {
+  const n = buyQty === 'max' ? maxAfford(g) : buyQty; if (n <= 0) return;
+  const c = costOf(g, n); if (c > S.mana + 1e-9) return;
+  const first = S.gens[g.id] === 0;
+  S.mana -= c; S.gens[g.id] += n; dailyAdd('buy', n); renderShop(true); SND.play('invocacao', first); if (THREEOK) summon(g, first);
+  { const el = famEls[g.id]; if (el) { juice(el, 'buy'); domBurst(el, g.color, 8); domPop(el, `+${n}`, g.color); } }
+}
+$('buyAll').addEventListener('click', buyAll);
+$('giftBtn').addEventListener('click', () => giftOpen()); 
+$('awayTake').addEventListener('click', awayCollect); $('awayView').addEventListener('pointerdown', e => e.stopPropagation()); $('giftTake').addEventListener('click', giftTake);
+$('giftClose').addEventListener('click', () => { $('giftView').hidden = true; giftCheck(); });
+$('giftView').addEventListener('pointerdown', e => { e.stopPropagation(); if (e.target === $('giftView') && !giftReady()) { $('giftView').hidden = true; giftCheck(); } });
+// v147: Autocompra. Familiares: libera no Círculo Estelar 6 ou depois do 1º Despertar. Melhorias: Círculo Estelar 10 ou 2 Despertares
+const autoGenOk = () => enchLvl('autofam') > 0, autoUpgOk = () => enchLvl('autoupg') > 0; // v238: só pela Árvore Rúnica
+const AUTO = { t: 0, sum: 0, n: 0, shown: null };
+function autoTick(dt) {
+  AUTO.t += dt; if (AUTO.t < (enchLvl('pressa') ? 0.3 : 0.6)) return; AUTO.t = 0; if (booted && marcoReady() && !S.marcoTold) { S.marcoTold = 1; toast(`Você já tem runas para o Marco ${marco() + 1} da Árvore Rúnica! Desperte para abri-lo.`, 7000, ['crown', '#ffd36a']); }
+  const sig = (autoGenOk() ? 'g' : '') + (autoUpgOk() ? 'u' : '');
+  if (sig !== AUTO.shown) { const old = AUTO.shown; AUTO.shown = sig; $('autoGen').hidden = !autoGenOk(); $('autoUpg').hidden = !autoUpgOk(); if (booted && old !== null) { if (sig.includes('u') && !old.includes('u')) toast('Nova: Autocompra de melhorias! Ligue o botão Auto na aba Melhorias.', 5000); else if (sig.includes('g') && !old.includes('g')) toast('Nova: Autocompra de familiares! Ligue o botão Auto na aba Familiares.', 5000); } }
+  $('autoGen').setAttribute('aria-pressed', !!S.auto.gen); $('autoUpg').setAttribute('aria-pressed', !!S.auto.upg);
+  let bought = false;
+  if (S.auto.upg && autoUpgOk()) { const L = buyAllPlan(); if (L.length) { const u = L[0]; S.mana -= u.cost; S.upgrades[u.id] = true; if (u.kind === 'look' && typeof onLook === 'function') onLook(u.gen); bought = true; floatText('Auto: ' + u.name, W / 2, 70, '#ffd36a'); } }
+  if (S.auto.gen && autoGenOk()) {
+    let best = null, bv = 0;
+    GENS.forEach((g, gi) => { if (!unlockedGen(gi)) return; const c = costOf(g, 1); if (c > S.mana) return; const v = genRate(g) / c; if (v > bv) { bv = v; best = g; } });
+    if (best) { const n = Math.max(1, Math.min(10, maxAfford(best))), c = costOf(best, n), first = S.gens[best.id] === 0; S.mana -= c; S.gens[best.id] += n; dailyAdd('buy', n); bought = true;
+      if (THREEOK && (first || performance.now() - AUTO.sum > 2500)) { AUTO.sum = performance.now(); summon(best, first); SND.play('invocacao', first); } }
+  }
+  if (bought) renderShop(true);
+}
+$('autoGen').addEventListener('click', () => { S.auto.gen = !S.auto.gen; $('autoGen').setAttribute('aria-pressed', S.auto.gen); toast(S.auto.gen ? 'Autocompra de familiares ligada: compra o que rende mais pelo preço.' : 'Autocompra de familiares desligada.'); });
+$('autoUpg').addEventListener('click', () => { S.auto.upg = !S.auto.upg; $('autoUpg').setAttribute('aria-pressed', S.auto.upg); toast(S.auto.upg ? 'Autocompra de melhorias ligada: compra as mais baratas.' : 'Autocompra de melhorias desligada.'); });
+$('petFeed').addEventListener('click', () => { petFeed(); renderPet(); });
+function petSeg(md) { if (md === 'gar' || md === 'exp') cardOpen('lib', md); else if (md === true || md === 'wr') cardOpen('cos', 'mage'); }
+$('garAll').addEventListener('click', () => gardenHarvestAll());
+$('petPetBtn').addEventListener('click', () => { petPoke(); renderPet(); });
+$('petNameIn').addEventListener('input', e => { S.pet.name = e.target.value.replace(/[<>]/g, '').trim().slice(0, 16); _petSig = ''; renderPet(); });
+$('petNameIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') e.target.blur(); });
+document.querySelectorAll('.qty button[data-q]').forEach(b => b.addEventListener('click', () => {
+  buyQty = b.dataset.q === 'max' ? 'max' : +b.dataset.q;
+  document.querySelectorAll('.qty button[data-q]').forEach(x => x.setAttribute('aria-pressed', x === b)); renderShop();
+}));
+
+/* ================= FEITIÇOS ================= */
+function buyUpg(u) {
+  if (has(u.id) || S.mana < u.cost || !u.req(S)) return;
+  { const el = document.querySelector(`#upgList [data-id="${u.id}"], [data-id="${u.id}"]`); if (el) { domBurst(el, u.color || '#ffd36a', 14); ghostFly(el); } }
+  S.mana -= u.cost; S.upgrades[u.id] = true; renderShop(true); SND.play('melhoria'); upgFx(u); if (u.kind === 'look' && typeof onLook === 'function') onLook(u.gen); toast(`Melhoria comprada: ${u.name}`);
+}
+// v139: Comprar tudo — compra das mais baratas para as mais caras enquanto a mana der
+function buyAllPlan(av) { let m = S.mana; const out = []; for (const u of av || UPGRADES.filter(u => !has(u.id) && u.req(S)).sort((a, b) => a.cost - b.cost)) { if (u.cost > m) break; m -= u.cost; out.push(u); } return out; }
+function buyAll() {
+  const L = buyAllPlan(); if (!L.length) return;
+  for (const u of L) { S.mana -= u.cost; S.upgrades[u.id] = true; if (u.kind === 'look' && typeof onLook === 'function') onLook(u.gen); }
+  { const el = $('buyAll'); domBurst(el, '#ffd36a', 18); juice(el, 'buy'); }
+  renderShop(true); SND.play('melhoria'); upgFx(L[L.length - 1]); toast(L.length === 1 ? `Melhoria comprada: ${L[0].name}` : `${L.length} melhorias compradas!`);
+}
+const knownUnlocks = new Set();
+function upgVisibleLocked(u) {
+  if (u.pack) return enchLvl(u.pack) > 0 && (u.kind !== 'gen' || S.gens[u.gen] >= 10) && (u.kind !== 'pair' || u.gens.every(id => S.gens[id] > 0)) && (u.kind === 'gen' || u.kind === 'pair' || hordesOpen()); // v250: pacotes da árvore
+  if (u.path) return S.path === u.path;
+  if (u.kind === 'gen') { const gi = GENS.findIndex(g => g.id === u.gen); return unlockedGen(gi) && S.gens[u.gen] >= u.n_prev; }
+  if (u.kind === 'pair') return u.gens.every(id => unlockedGen(GENS.findIndex(g => g.id === id)));
+  if (u.kind === 'dmg' || u.kind === 'bossdmg') return hordesOpen();
+  if (u.kind === 'chain') return spellLvl('cadeia') > 0;
+  if (u.kind === 'spellup') return spellLvl(u.spell) > 0;
+  if (u.kind === 'look') return S.gens[u.gen] >= 5;
+  if (u.kind === 'armorclick') return (S.trolls || 0) > 0;
+  if (u.kind === 'sinf') return (S.sinfonias || 0) > 0;
+  if (u.kind === 'carga') return (S.cargas || 0) > 0;
+  if (u.kind === 'ritmo') return (S.compassos || 0) > 0;
+  if (u.kind === 'rajada') return (S.rajadas || 0) > 0;
+  if (u.kind === 'serie') return (S.serie || 0) > 0;
+  if (u.kind === 'afin') return (S.afinidade || 0) > 0;
+  if (u.kind === 'trans') return (S.transbordos || 0) > 0;
+  if (u.kind === 'cent') return (S.centelhas || 0) > 0;
+  if (u.kind === 'foco') return (S.focoMax || 0) > 0;
+  if (u.kind === 'fervor') return (S.erupcoes || 0) > 0;
+  if (u.kind === 'pet') return ((S.pet && S.pet.fed) || 0) > 0;
+  if (u.kind === 'exp') return ((S.pet && S.pet.trips) || 0) > 0;
+  if (u.kind === 'gar') return ((S.garden && S.garden.harv) || 0) > 0;
+  if (u.kind === 'fish') return Object.values(S.fish || {}).some(n => n > 0);
+  if (u.kind === 'fly') return (S.flies || 0) > 0;
+  if (u.kind === 'storm') return (S.bolts || 0) > 0;
+  if (u.kind === 'xmas') return (S.xmasTotal || 0) > 0;
+  if (u.kind === 'chest') return ((S.chests && S.chests.n) || 0) > 0;
+  if (u.kind === 'bal') return (S.balloons || 0) > 0;
+  if (u.kind === 'well') return ((S.well && S.well.n) || 0) > 0;
+  if (u.kind === 'forja') return (S.forja || 0) > 0;
+  if (u.kind === 'duel') return (S.duels || 0) > 0;
+  if (u.kind === 'fus') return ((S.fus && S.fus.n) || 0) > 0;
+  if (u.kind === 'ley') return (S.leys || 0) > 0;
+  if (u.kind === 'meteo') return (S.meteors || 0) + (S.craters || 0) > 0;
+  if (u.kind === 'cofre') return ((S.cofre && S.cofre.n) || 0) > 0;
+  if (u.kind === 'rift') return (S.rifts || 0) + (S.wisps || 0) > 0;
+  if (u.kind === 'alq') return ((S.alq && S.alq.brews) || 0) > 0;
+  if (u.kind === 'eco') return (S.ecos || 0) > 0;
+  if (u.kind === 'contr') return ((S.contr && S.contr.done) || 0) > 0;
+  if (u.kind === 'lib') return ((S.res && S.res.done) || 0) > 0;
+  if (u.kind === 'cst') return (S.constTotal || 0) > 0;
+  if (u.kind === 'vigil') return enchLvl('vigilia') > 0;
+  if (u.kind === 'combo') return (S.bestCombo || 0) >= 25;
+  if (u.kind === 'wave') return enchLvl('onda') > 0;
+  if (u.kind === 'disc') return enchLvl('descarga') > 0;
+  if (u.kind === 'gosma') return (S.gosmas || 0) > 0;
+  return true;
+}
+// para os níveis de familiar, só mostrar o próximo nível selado
+GENS.forEach(g => TIERS.forEach((t, ti) => { UPGRADES.find(u => u.id === `${g.id}_${ti}`).n_prev = ti === 0 ? 1 : TIERS[ti-1].n; }));
+UPGRADES.forEach(u => { if (u.path) UPATH[u.id] = u.path; });
+
+let _pathNoted = false;
+function renderShop(force) {
+  // familiares
+  GENS.forEach((g, gi) => {
+    const b = famEls[g.id]; const un = unlockedGen(gi);
+    b.hidden = !un && !(gi > 0 && unlockedGen(gi - 1));
+    b.classList.toggle('locked', !un);
+    const n = buyQty === 'max' ? Math.max(1, maxAfford(g)) : buyQty; const c = costOf(g, n);
+    b.querySelector('.nm').textContent = un ? g.name : '???';
+    b.querySelector('.dtx').textContent = un ? g.desc : 'Continue acumulando mana para descobrir.';
+    b.querySelector('.drate').textContent = un ? `${fmt(genRate(g))} mana/s cada` : '';
+    b.querySelector('.own').textContent = S.gens[g.id];
+    setCost(b, fmt(c), n > 1 ? `×${n}` : '');
+    b.disabled = !un || c > S.mana; b.classList.toggle('cant', c > S.mana);
+  });
+  // feitiços disponíveis
+  const avail = UPGRADES.filter(u => !has(u.id) && u.req(S)).sort((a, b) => a.cost - b.cost);
+  for (const u of avail) if (!knownUnlocks.has(u.id)) { knownUnlocks.add(u.id); if (!force && booted) toast(`Nova melhoria liberada: ${u.name}`); }
+  const locked = UPGRADES.filter(u => !has(u.id) && !u.req(S) && upgVisibleLocked(u)).sort((a, b) => a.cost - b.cost).slice(0, 6);
+  const sig = avail.map(u => u.id).join(',') + '|' + locked.map(u => u.id).join(',');
+  const list = $('upgList');
+  if (force || sig !== list.dataset.sig) {
+    list.dataset.sig = sig; list.innerHTML = '';
+    if (!avail.length) list.innerHTML = '<div class="empty">Nenhuma melhoria liberada agora. Veja abaixo o que falta para liberar as próximas.</div>';
+    avail.forEach(u => {
+      const b = makeItem(upgIcon(u), u.color || KIND_COL[u.kind] || (u.kind === 'click' || u.kind === 'swarm' ? '#f2b45a' : (u.kind === 'dmg' || u.kind === 'bossdmg') ? '#ff7a9c' : '#b59cff'), false); upgThumb(b, u);
+      b.dataset.id = u.id; b.querySelector('.nm').textContent = u.name; b.querySelector('.ds').textContent = u.desc; setCost(b, fmt(u.cost));
+      if (u.kind === 'look') { b.classList.add('special'); const tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = 'Novo visual'; b.querySelector('.nm').after(tg); }
+      if (u.pack) { b.classList.add('rpack'); const tg = document.createElement('span'); tg.className = 'tag rtag'; tg.textContent = 'Pacote rúnico'; b.querySelector('.nm').after(tg); }
+      b.addEventListener('click', () => buyUpg(u)); list.appendChild(b);
+    });
+    // selados
+    const ll = $('lockList'); ll.innerHTML = '';
+    if (!locked.length) ll.innerHTML = '<div class="empty">Nada bloqueado à vista por enquanto.</div>';
+    locked.forEach(u => {
+      const b = makeItem(upgIcon(u), '#7a84b0', false); upgThumb(b, u); b.querySelector('.ico').insertAdjacentHTML('beforeend', '<i class="lock"></i>'); b.classList.add('sealed'); b.disabled = true; b.classList.add('static');
+      b.querySelector('.nm').textContent = u.name + (u.kind === 'look' ? ' (novo visual)' : ''); b.querySelector('.ds').innerHTML = `<span class="req"></span>`; b.querySelector('.req').textContent = 'Para liberar: ' + u.reqText;
+      setCost(b, fmt(u.cost)); ll.appendChild(b);
+    });
+  }
+  let any = false;
+  list.querySelectorAll('.item').forEach(b => { const u = UPGRADES.find(x => x.id === b.dataset.id); const ok = S.mana >= u.cost; b.disabled = !ok; b.classList.toggle('cant', !ok); any = any || ok; });
+  { const n = any ? buyAllPlan(avail).length : 0, ba = $('buyAll'); ba.hidden = !avail.length; ba.disabled = !n; $('buyAllN').textContent = n > 1 ? `(${n})` : ''; }
+  $('upgDot').dataset.u = any ? '1' : ''; $('upgDot').hidden = !any;
+  { const pn = pathOpen() && !S.path; if (pn) { $('upgDot').hidden = false; } if (pn && !_pathNoted) { _pathNoted = true; if (booted) toast('Novo: escolha seu caminho (Aurora ou Eclipse) na aba Melhorias!', 5000); } renderPath(); }
+  renderArsenal();
+}
+
+/* ================= ARSENAL & RELÍQUIAS ================= */
+const armEls = {}, pactEls = {};
+function makeArm(def, isPact) {
+  const el = document.createElement('div'); el.className = 'arm' + (isPact ? ' pact' : '');
+  el.innerHTML = `<span class="ico"><canvas></canvas></span><div style="min-width:0"><div class="nm"></div><div class="ds"></div></div><div class="act"><span class="lv"></span>${isPact ? '<button type="button" class="minus" aria-label="Desfazer um nível">−</button>' : ''}<button type="button" class="buy"></button></div><div class="seg"></div>`;
+  drawIcon(el.querySelector('canvas'), icoOf(isPact ? 'PACTS' : 'ARSENAL', def), def.color);
+  el.querySelector('.nm').textContent = def.name; el.querySelector('.ds').textContent = def.txt;
+  const seg = el.querySelector('.seg'); seg.style.gridTemplateColumns = `repeat(${def.max}, 1fr)`;
+  for (let i = 0; i < def.max; i++) seg.appendChild(document.createElement('i'));
+  return el;
+}
+ARSENAL.forEach(a => { const el = makeArm(a, false); el.querySelector('.buy').addEventListener('click', () => buyArm(a)); $('armList').appendChild(el); armEls[a.id] = el; });
+PACTS.forEach(a => { const el = makeArm(a, true); el.querySelector('.buy').addEventListener('click', () => buyPact(a)); el.querySelector('.minus').addEventListener('click', () => dropPact(a)); $('pactList').appendChild(el); pactEls[a.id] = el; });
+const armCost = a => Math.ceil(a.base * Math.pow(a.grow, armLvl(a.id)));
+const pactLvl = id => (S.pacts && S.pacts[id]) || 0;
+const pactPaid = id => (S.pacts && S.pacts['_' + id]) || 0;
+const pactCost = a => Math.ceil(a.base * Math.pow(a.grow, pactPaid(a.id)));
+function buyArm(a) {
+  if (armLvl(a.id) >= a.max) return; const c = armCost(a); if (S.shards < c) return;
+  S.shards -= c; S.arsenal[a.id] = armLvl(a.id) + 1; renderArsenal(); SND.play('compra');
+}
+function pactsLocked() { return typeof H_ !== 'undefined' && H_.active; }
+function buyPact(a) {
+  if (pactsLocked() || pactLvl(a.id) >= a.max) return;
+  const free = pactPaid(a.id) > pactLvl(a.id); // nível já pago antes, refazer é grátis
+  const c = free ? 0 : pactCost(a); if (S.shards < c) return;
+  S.shards -= c; S.pacts[a.id] = pactLvl(a.id) + 1; if (!free) S.pacts['_' + a.id] = pactPaid(a.id) + 1; renderArsenal(); SND.play('compra');
+}
+function dropPact(a) { if (pactsLocked() || pactLvl(a.id) <= 0) return; S.pacts[a.id] = pactLvl(a.id) - 1; renderArsenal(); }
+function paintArm(el, lv, max, costTxt, canBuy) {
+  el.querySelector('.lv').textContent = `${lv}/${max}`;
+  const b = el.querySelector('.buy'); shardBtn(b, lv >= max ? 'máximo' : costTxt); b.disabled = !canBuy || lv >= max;
+  el.querySelectorAll('.seg i').forEach((c, i) => c.classList.toggle('on', i < lv));
+}
+function renderArsenal() {
+  const open = hordesOpen(); renderSpells();
+  ARSENAL.forEach(a => { const lv = armLvl(a.id), c = armCost(a); paintArm(armEls[a.id], lv, a.max, `◆ ${fmt(c)}`, open && S.shards >= c); });
+  PACTS.forEach(a => {
+    const lv = pactLvl(a.id), free = pactPaid(a.id) > lv, c = free ? 0 : pactCost(a);
+    const el = pactEls[a.id]; paintArm(el, lv, a.max, free ? 'refazer' : `◆ ${fmt(c)}`, open && !pactsLocked() && S.shards >= c);
+    el.querySelector('.minus').disabled = !open || pactsLocked() || lv <= 0;
+  });
+}
+const enchEls = {}; let enchSel = 'raiz'; const TREEV = { open: false, last: null, z: 0 }; // v102: árvore em tela cheia
+/* v237 (pedido do Vander): árvore em CÍRCULO. O Coração Rúnico fica no centro e seis ramos de coisas parecidas abrem para fora.
+   Cada nó fica no anel da sua profundidade; o ângulo vem das folhas do ramo (o pai fica no meio dos filhos). */
+const TREE_BR = [
+  { id: 'prod', name: 'Produção', root: 'lacos', bg: '#ffd36a' },
+  { id: 'caj', name: 'Cajado', root: 'toque', bg: '#9ff3e6' },
+  { id: 'bat', name: 'Batalha', root: 'furia', bg: '#ff9ab4' },
+  { id: 'trevas', name: 'Eclipse', root: 'd_sombra', bg: '#d9b8ff' },
+  { id: 'luz', name: 'Aurora', root: 'l_halo', bg: '#fff1b8' },
+  { id: 'run', name: 'Runas e Vigílias', root: 'runico', bg: '#cdb8ff' },
+  { id: 'auto', name: 'Automação', root: 'autofam', bg: '#9fd8ff' },
+];
+const TREE_SZ = 1500, TREE_R = d => d ? 150 + 55 * (d - 1) : 0; // raio de cada anel (v247: 10 anéis = 10 marcos; os de dentro mais largos)
+function treeLayout() {
+  const by = id => ENCH.find(e => e.id === id), kids = {}; ENCH.forEach(e => { const p = [].concat(e.req || [])[0]; if (p) (kids[p] = kids[p] || []).push(e.id); });
+  const depth = {}, leaves = {}; const dfs = (id, d) => { depth[id] = d; const k = kids[id] || []; let n = 0; k.forEach(c => n += dfs(c, d + 1)); return leaves[id] = Math.max(1, n); };
+  dfs('raiz', 0); const tot = TREE_BR.reduce((t, b) => t + leaves[b.root] + 0.6, 0), per = Math.PI * 2 / tot, pos = { raiz: { a: 0, d: 0 } }, sect = [];
+  let a0 = -Math.PI / 2 - (leaves[TREE_BR[0].root] + 0.6) * per / 2;
+  const place = (id, from) => { const k = kids[id] || []; if (!k.length) { pos[id] = { a: from + per / 2, d: depth[id] }; return; } let a = from; k.forEach(c => { place(c, a); a += leaves[c] * per; }); pos[id] = { a: k.reduce((t, c) => t + pos[c].a, 0) / k.length, d: depth[id] }; };
+  TREE_BR.forEach(b => { const w = (leaves[b.root] + 0.6) * per; place(b.root, a0 + 0.3 * per); sect.push({ b, a0, a1: a0 + w }); a0 += w; });
+  const xy = p => [TREE_SZ / 2 + Math.cos(p.a) * TREE_R(p.d), TREE_SZ / 2 + Math.sin(p.a) * TREE_R(p.d)];
+  return { pos, sect, xy, maxD: Math.max(...Object.values(depth)), by };
+}
+(function buildTree() {
+  const T = $('enchTree'), L = treeLayout(), P = v => (v / TREE_SZ * 100).toFixed(2); T.classList.add('rad');
+  let svg = '', lines = ''; const C = TREE_SZ / 2, RR = TREE_SZ / 2;
+  L.sect.forEach(({ b, a0, a1 }) => { const p = (a, r) => `${(C + Math.cos(a) * r).toFixed(1)} ${(C + Math.sin(a) * r).toFixed(1)}`; svg += `<path d="M${C} ${C}L${p(a0, RR)}A${RR} ${RR} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${p(a1, RR)}Z" fill="${b.bg}" fill-opacity=".07"/>`; });
+  let rings = ''; for (let d = 1; d <= L.maxD; d++) rings += `<circle class="tring" data-d="${d}" cx="${C}" cy="${C}" r="${TREE_R(d).toFixed(1)}"/>${d < 2 ? '' : `<text class="tmk" data-d="${d}" x="${(C + Math.cos(L.sect[0].a0) * TREE_R(d)).toFixed(1)}" y="${(C + Math.sin(L.sect[0].a0) * TREE_R(d) + 7).toFixed(1)}">Marco ${d}</text>`}`;
+  ENCH.forEach(e => [].concat(e.req || []).forEach(r => { const a = L.xy(L.pos[r]), b = L.xy(L.pos[e.id]), c = `x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"`; lines += `<line class="tb" ${c}/><line class="tp" pathLength="100" data-a="${r}" data-b="${e.id}" ${c}/>`; }));
+  T.innerHTML = `<svg class="tlines" viewBox="0 0 ${TREE_SZ} ${TREE_SZ}" aria-hidden="true"><g class="tsect">${svg}</g>${rings}${lines}</svg>`
+    + L.sect.map(({ b, a0, a1 }) => { const a = (a0 + a1) / 2, r = TREE_SZ / 2 - 16; return `<span class="tblab ${b.id}" style="left:${P(C + Math.cos(a) * r)}%;top:${P(C + Math.sin(a) * r)}%;background:${b.bg}">${b.name}</span>`; }).join('');
+  ENCH.forEach(e => {
+    const [x, y] = L.xy(L.pos[e.id]);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tnode' + (e.id === 'coroa' || e.id === 'raiz' || e.big ? ' big' : '') + (e.path ? ' p-' + e.path : '') + (e.pack ? ' pack' : ''); b.style.left = P(x) + '%'; b.style.top = P(y) + '%';
+    b.innerHTML = '<canvas></canvas><span class="tl"></span><span class="tnm"></span>'; b.querySelector('.tnm').textContent = e.name; drawIcon(b.querySelector('canvas'), icoOf('ENCH', e), e.color); b.style.setProperty('--nc', e.color);
+    b.addEventListener('click', () => { enchSel = e.id; TREEV.mk = 0; renderEnch(); });
+    T.appendChild(b); enchEls[e.id] = b;
+  });
+  // tamanho: cabe na tela por padrão; botões − e + mudam o zoom
+  const sz = $('treeSz'); TREEV.fit = () => { const box = sz.parentElement, w = box.clientWidth - 4, h = box.clientHeight - 4; return Math.max(0.55, Math.min(1.1, Math.min(w, h) / TREE_SZ)); };
+  TREEV.zoom = (z, keep) => { const box = sz.parentElement, cx = (box.scrollLeft + box.clientWidth / 2) / (TREEV.z || 1), cy = (box.scrollTop + box.clientHeight / 2) / (TREEV.z || 1); TREEV.z = Math.max(0.42, Math.min(1.6, z)); sz.style.width = sz.style.height = TREE_SZ * TREEV.z + 'px'; T.style.transform = `scale(${TREEV.z})`; T.style.setProperty('--nk', Math.max(1, 0.6 / TREEV.z).toFixed(3));
+    if (keep) { box.scrollLeft = cx * TREEV.z - box.clientWidth / 2; box.scrollTop = cy * TREEV.z - box.clientHeight / 2; } else { box.scrollLeft = (TREE_SZ * TREEV.z - box.clientWidth) / 2; box.scrollTop = (TREE_SZ * TREEV.z - box.clientHeight) / 2; } };
+})();
+function enchText(e) {
+  const l = enchLvl(e.id), nx = l < e.max ? l + 1 : 0;
+  switch (e.id) {
+    case 'memoria': return `Cada Despertar começa com ${5 * l} Faíscas Errantes e ${3 * l} Aprendizes de Vela` + (nx ? ` (próximo: ${5 * nx} e ${3 * nx})` : '');
+    case 'furia': return `Dano da torre nas hordas +${20 * l}%` + (nx ? ` (próximo: +${20 * nx}%)` : '');
+    case 'semente': return `Cada Despertar começa com ${fmt(enchSeed() || 0)} de mana` + (nx ? ` (próximo: ${fmt(5 * Math.pow(100, nx))})` : '');
+    case 'raiz': return `Toques e produção +${10 * l}%` + (nx ? ` (próximo: +${10 * nx}%)` : '');
+    case 'toque': return `Toques no cristal +${50 * l}%` + (nx ? ` (próximo: +${50 * nx}%)` : '');
+    case 'lacos': return `Familiares produzem +${15 * l}%` + (nx ? ` (próximo: +${15 * nx}%)` : '');
+    case 'escudo': return `Escudo da torre +${25 * l}%` + (nx ? ` (próximo: +${25 * nx}%)` : '');
+    case 'saque': return `Fragmentos dos inimigos +${15 * l}%` + (nx ? ` (próximo: +${15 * nx}%)` : '');
+    case 'runico': return `Cada Runa Ancestral dá +${5 + l}% de produção` + (nx ? ` (próximo: +${5 + nx}%)` : '');
+  }
+  return e.txt;
+}
+function buyEnch(e, quiet) {
+  const lv = enchLvl(e.id), c = enchCost(e); if (lv >= e.max || !enchOpen(e) || enchFree() < c) return;
+  if (!S.ench) S.ench = {}; S.ench[e.id] = lv + 1; if (e.id === 'tregua') S.truce = true; S.runeSpent = (S.runeSpent || 0) + c; _mc.n = -1; if (quiet) return;
+  renderEnch(); renderShop(true); SND.play('melhoria'); enchFx(e); treeBuyFx(e, lv + 1);
+  if (lv + 1 < e.max) { toast(`${e.name} subiu para o nível ${lv + 1}.`, 3400, [icoOf('ENCH', e), e.color]); return; }
+  const kids = ENCH.filter(k => [].concat(k.req || []).includes(e.id) && enchOpen(k)), shut = ENCH.filter(k => [].concat(k.req || []).includes(e.id) && !enchOpen(k) && (!k.path || S.path === k.path));
+  if (e.pack) { const n = UPGRADES.filter(u => u.pack === e.id).length; setTimeout(() => toast(`Pacote aberto: ${n} melhorias rúnicas novas em Melhorias › Poderes Arcanos.`, 5200, [icoOf('ENCH', e), e.color]), 900); }
+  toast(`${e.name} completo!` + (kids.length ? ` Abriu: ${kids.map(k => k.name).join(', ')}.` : shut.length ? ` O próximo nó abre no Marco ${enchRing(shut[0].id)}.` : ''), 5200, [icoOf('ENCH', e), '#ffd36a']);
+  if (enchEls[e.id]) { const b = enchEls[e.id]; b.classList.remove('done'); void b.offsetWidth; b.classList.add('done'); }
+  kids.forEach((k, i) => { const b = enchEls[k.id]; if (!b) return; b.classList.remove('unl'); b.style.animationDelay = (0.35 + i * 0.12) + 's'; void b.offsetWidth; b.classList.add('unl'); });
+}
+// v251: animações da árvore: o nó pula, sobe um +1, uma onda sai dele e, ao completar, faíscas correm pelas linhas até os nós que abriram
+const TREE_RM = matchMedia('(prefers-reduced-motion: reduce)');
+function treeBuyFx(e, lv) {
+  if (!TREEV.open) return; const b = enchEls[e.id]; if (!b) return; const T = $('enchTree'), full = lv >= e.max;
+  b.classList.remove('lvup'); void b.offsetWidth; b.classList.add('lvup'); setTimeout(() => b.classList.remove('lvup'), 600);
+  if (TREE_RM.matches) return;
+  const pl = document.createElement('span'); pl.className = 'tplus' + (full ? ' full' : ''); pl.textContent = full ? 'Completo!' : `+1`; pl.style.left = b.style.left; pl.style.top = b.style.top; pl.style.setProperty('--c', e.color); T.appendChild(pl); setTimeout(() => pl.remove(), 1300);
+  const w = document.createElement('span'); w.className = 'twave' + (full ? ' full' : ''); w.style.left = b.style.left; w.style.top = b.style.top; w.style.setProperty('--c', full ? '#ffd36a' : e.color); T.appendChild(w); setTimeout(() => w.remove(), 1000);
+  if (!full) return;
+  const svg = T.querySelector('svg.tlines'), L = treeLayout();
+  ENCH.filter(k => [].concat(k.req || []).includes(e.id) && (!k.path || S.path === k.path)).forEach((k, i) => {
+    const a = L.xy(L.pos[e.id]), z = L.xy(L.pos[k.id]);
+    for (let j = 0; j < 3; j++) { const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('r', j ? 4 : 7); c.setAttribute('class', 'tspark'); svg.appendChild(c);
+      c.animate([{ transform: `translate(${a[0]}px,${a[1]}px)`, opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: `translate(${z[0]}px,${z[1]}px)`, opacity: 1, offset: 0.9 }, { transform: `translate(${z[0]}px,${z[1]}px)`, opacity: 0 }],
+        { duration: 750, delay: 150 + i * 90 + j * 70, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'both' }).finished.then(() => c.remove()); }
+  });
+}
+// v81: ao subir um nó da Árvore Rúnica, o cajado grava a runa no chão: o círculo de runas gira forte e brilha na cor do nó
+const RUNE_FLASH = { t: 0, col: null };
+function enchFx(e) {
+  if (!THREEOK) return; const c = e.color || '#b59cff'; RUNE_FLASH.t = 1.6; RUNE_FLASH.col = new THREE.Color(c);
+  const at = new THREE.Vector3(0, 0.3, 0);
+  manaShot(at.clone().setZ(R0 + 2.5), { color: c, size: 1.5, dur: 0.4, arc: 2, trail: 0.8, tc: c, pulse: 1.2, hit: () => {
+    ringFx(at, R0 + 4, c); burst3(at.clone().setY(1).setZ(R0 + 2.5), 20, c); if (e.big) columnFx(at, c, 12); } });
+}
+// v249: trilha dos marcos (1 a 10). Toque num marco para ver o prêmio e quanto falta
+TREEV.mk = 0;
+(function buildTrail() {
+  const T = $('mTrail'); let h = '';
+  for (let i = 1; i <= MARCO_MAX; i++) h += (i > 1 ? '<i class="mtl"></i>' : '') + `<button type="button" class="mtm" data-m="${i}" aria-label="Marco ${i}"><span>${i}</span></button>`;
+  T.innerHTML = h; T.querySelectorAll('.mtm').forEach(b => b.addEventListener('click', () => { TREEV.mk = +b.dataset.m; enchKey = ''; renderEnch(); }));
+})();
+function marcoInfo(i) {
+  const m = marco(), need = MARCO_NEED[i], have = S.runes || 0, pz = MARCO_PRIZE[i];
+  const st = i <= m ? 'Aberto' : i === m + 1 ? (have >= need ? 'Pronto: desperte para abrir' : `${fmt(have)}/${fmt(need)} runas ganhas`) : `Abre depois do Marco ${i - 1}`;
+  const n = ENCH.filter(e => enchRing(e.id) === i && (!e.path || !S.path || e.path === S.path)).length;
+  return `<div class="tin"><b>Marco ${i}</b><span class="lvl">${st}</span></div><p>${i === 1 ? 'O começo da árvore: o Coração Rúnico e o primeiro anel.' : `Pede ${fmt(need)} runas ganhas no total (gastas ou não) e um Despertar.`} Abre o anel ${i} da árvore (${n} nó${n === 1 ? '' : 's'}).</p>`
+    + (pz ? `<p class="mprize"><span>Prêmio do marco</span> ${pz.t}</p>` : '')
+    + (i === m + 1 && have < need ? `<div class="mbar"><i style="width:${Math.min(100, have / need * 100).toFixed(1)}%"></i></div>` : '');
+}
+function renderTrail() {
+  const m = marco(), nx = m + 1, p = nx <= MARCO_MAX ? Math.min(1, (S.runes || 0) / MARCO_NEED[nx]) : 1;
+  $('mTrail').querySelectorAll('.mtm').forEach(b => { const i = +b.dataset.m; b.classList.toggle('on', i <= m); b.classList.toggle('nx', i === nx); b.classList.toggle('rdy', i === nx && p >= 1); b.classList.toggle('sel', i === TREEV.mk); b.style.setProperty('--mp', i === nx ? p.toFixed(3) : i <= m ? 1 : 0); });
+  $('mTrail').querySelectorAll('.mtl').forEach((l, j) => l.classList.toggle('on', j + 2 <= m));
+  $('enchTree').classList.toggle('gold', m >= 10); $('enchTree').querySelectorAll('.tmk').forEach(t => t.classList.toggle('nx', +t.dataset.d === nx));
+}
+// cerimônia: o anel do marco novo acende na primeira vez que a árvore abre depois do Despertar
+function marcoCeremony() {
+  const m = marco(); if ((S.marcoSeen || 0) >= m) return; const first = !S.marcoSeen; S.marcoSeen = m; if (first && m < 2) return;
+  const c = $('enchTree').querySelector(`.tring[data-d="${m}"]`), b = $('mTrail').querySelector(`.mtm[data-m="${m}"]`);
+  if (c) { c.classList.remove('rop'); void c.getBoundingClientRect(); c.classList.add('rop'); setTimeout(() => c.classList.remove('rop'), 3200); }
+  if (b) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+  ENCH.filter(e => enchRing(e.id) === m).forEach((e, i) => { const n = enchEls[e.id]; if (!n) return; n.classList.remove('unl'); n.style.animationDelay = (0.9 + i * 0.15) + 's'; void n.offsetWidth; n.classList.add('unl'); });
+  TREEV.mk = m; enchKey = ''; SND.play('melhoria');
+}
+// v252: Escriba Rúnico. Escolhe o nó aberto mais barato; termina o nó que já começou antes de abrir outro
+function escribaPick() {
+  const f = enchFree(); let best = null, bc = Infinity;
+  for (const e of ENCH) { const lv = enchLvl(e.id); if (lv >= e.max || !enchOpen(e)) continue; const c = enchCost(e) / (lv > 0 ? 1e9 : 1); if (c < bc && enchCost(e) <= f) { bc = c; best = e; } } // começado vem primeiro
+  return best;
+}
+let escT = 0;
+function escribaTick() {
+  if (!S.autoTree || !enchLvl('escriba') || (typeof AWK !== 'undefined' && AWK.busy)) return;
+  const now = Date.now(); if (now - escT < (enchLvl('pressa') ? 1200 : 2400)) return; escT = now;
+  const e = escribaPick(); if (!e) return; const lv = enchLvl(e.id);
+  buyEnch(e, true); _mc.n = -1; renderShop(true); renderEnch(); if (typeof treeBuyFx === 'function') treeBuyFx(e, lv + 1);
+  if (lv + 1 >= e.max) toast(`Escriba completou ${e.name}.`, 2600, [icoOf('ENCH', e), e.color]);
+}
+function renderEsc() { const b = $('escBtn'), on = !!S.autoTree, has = enchLvl('escriba') > 0; b.hidden = !has; if (!has) return; b.setAttribute('aria-pressed', on); b.classList.toggle('on', on); b.querySelector('span').textContent = on ? 'Escriba ligado' : 'Escriba desligado'; }
+$('escBtn').addEventListener('click', () => { S.autoTree = !S.autoTree; escT = 0; renderEsc(); save(); });
+drawIcon($('escBtn').querySelector('canvas'), 'feather', '#ffe9a8');
+setInterval(escribaTick, 400);
+let enchKey = '';
+function renderEnch() {
+  const f = enchFree();
+  { const t = $('treeOpenPts'), tx = `${fmt(f)}/${fmt(S.runes || 0)}`; if (t.textContent !== tx) t.textContent = tx; }
+  if (!TREEV.open) return;
+  const key = f + '|' + marco() + '|' + enchSel + '|' + TREEV.mk + '|' + (S.runes || 0) + '|' + S.path + '|' + ENCH.map(e => enchLvl(e.id)).join(); if (key === enchKey) return; enchKey = key;
+  renderTrail(); renderEsc();
+  $('enchPts').innerHTML = `<span class="rq" title="Runas para gastar / runas ganhas no total">${curSvg('rune')}${fmt(f)}<small>/${fmt(S.runes || 0)}</small></span>`;
+  $('enchTree').querySelectorAll('.tring').forEach(c => c.classList.toggle('lockr', +c.dataset.d > marco()));
+  ENCH.forEach(e => {
+    const b = enchEls[e.id], lv = enchLvl(e.id), open = enchOpen(e), can = open && lv < e.max && f >= enchCost(e);
+    b.classList.toggle('lock', !open); b.classList.toggle('alien', !!e.path && S.path !== e.path); b.classList.toggle('max', lv >= e.max); b.classList.toggle('can', can); b.classList.toggle('sel', e.id === enchSel); b.classList.toggle('has', lv > 0);
+    b.querySelector('.tl').textContent = `${lv}/${e.max}`; b.setAttribute('aria-label', `${e.name}, nível ${lv} de ${e.max}`); b.style.setProperty('--lp', (lv / e.max).toFixed(3));
+  });
+  $('enchTree').querySelectorAll('line.tp').forEach(l => { const a = ENCH.find(x => x.id === l.dataset.a), p = Math.min(1, enchOn(a.id) / a.max); l.style.strokeDasharray = `${(p * 100).toFixed(1)} 100`; l.classList.toggle('full', p >= 1); l.classList.toggle('on', p >= 1 && enchOn(l.dataset.b) > 0); });
+  $('enchTree').classList.toggle('luz', S.path === 'luz'); $('enchTree').classList.toggle('trevas', S.path === 'trevas');
+  if (TREEV.mk) { $('enchInfo').innerHTML = marcoInfo(TREEV.mk); return; }
+  const e = ENCH.find(x => x.id === enchSel), lv = enchLvl(e.id), open = enchOpen(e), c = enchCost(e), I = $('enchInfo');
+  const need = [].concat(e.req || []).filter(r => !enchFull(r)).map(r => { const x = ENCH.find(y => y.id === r); return `${x.name} (${enchLvl(r)}/${x.max})`; }).join(' e ');
+  I.innerHTML = '<div class="tin"><b></b><span class="lvl"></span></div><p></p><div class="tbtns"><button class="btn rune" type="button"></button></div>';
+  I.querySelector('b').textContent = e.name; I.querySelector('.lvl').textContent = `nível ${lv}/${e.max}`; I.querySelector('p').textContent = enchText(e);
+  const bt = I.querySelector('button');
+  const pn = e.path === 'luz' ? 'Aurora' : 'Eclipse'; let buyH = '';
+  bt.textContent = lv >= e.max ? 'Nível máximo' : e.path && S.path !== e.path ? `Só no caminho ${pn === 'Aurora' ? 'da Aurora' : 'do Eclipse'}` : enchRing(e.id) > marco() ? `Precisa do Marco ${enchRing(e.id)}` : !open ? `Complete ${need}` : (buyH = `Aprender ${priceH('rune', c)}`, 'Aprender');
+  if (buyH) bt.innerHTML = buyH;
+  if (e.path && S.path !== e.path && lv > 0) I.querySelector('p').textContent += ` (guardado: só vale no caminho ${pn === 'Aurora' ? 'da Aurora' : 'do Eclipse'})`;
+  bt.disabled = lv >= e.max || !open || f < c; bt.addEventListener('click', () => buyEnch(e));
+  // v245: Aprender tudo (sobe quantos níveis as runas pagarem, até completar o nó)
+  if (open && lv < e.max - 1) { let n = 0, t = 0; while (lv + n < e.max && t + enchCostAt(e, lv + n) <= f) { t += enchCostAt(e, lv + n); n++; }
+    if (n > 1) { const ba = document.createElement('button'); ba.type = 'button'; ba.className = 'btn rune tall'; ba.innerHTML = `${lv + n >= e.max ? 'Completar' : `+${n} níveis`} ${priceH('rune', t)}`; ba.addEventListener('click', () => { for (let i = 0; i < n; i++) buyEnch(e, i < n - 1); }); I.querySelector('.tbtns').appendChild(ba); } }
+}
+/* ================= CAMINHO DO ARQUIMAGO (v69) ================= */
+// Aurora (magia da luz) ou Eclipse (magia sombria): escolha a partir do Círculo Estelar 6 ou do 1º Despertar; continua depois do Despertar
+const PATHS = {
+  luz: { name: 'Aurora', full: 'Caminho da Aurora', txt: 'Magia da luz: produção constante, dia mais forte, escudo que se cura e bênçãos maiores.', btn: 'Seguir a Aurora',
+    gem: '#ffe08a', emi: '#d99a1a', beam: '#ffe9a0',
+    svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><g class="pe-rays"><path d="M32 2v10M32 52v10M2 32h10M52 32h10M10.8 10.8l7 7M46.2 46.2l7 7M53.2 10.8l-7 7M17.8 46.2l-7 7" stroke="#05060c" stroke-width="6" stroke-linecap="round"/><path d="M32 2v10M32 52v10M2 32h10M52 32h10M10.8 10.8l7 7M46.2 46.2l7 7M53.2 10.8l-7 7M17.8 46.2l-7 7" stroke="#ffd36a" stroke-width="3" stroke-linecap="round"/></g><circle cx="32" cy="32" r="15" fill="#ffe08a" stroke="#05060c" stroke-width="2.5"/><circle cx="32" cy="32" r="9" fill="#fff6c8"/><path d="M27 29a6 6 0 0 1 6-5" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>' },
+  trevas: { name: 'Eclipse', full: 'Caminho do Eclipse', txt: 'Magia sombria: toques fortes, noite mais forte, inimigos que rendem mana e combo dobrado.', btn: 'Seguir o Eclipse',
+    gem: '#d48cff', emi: '#8a1f6a', beam: '#e0a0ff',
+    svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle class="pe-corona" cx="32" cy="32" r="24" fill="none" stroke="#ff4f6d" stroke-width="3" stroke-dasharray="6 5" opacity=".9"/><circle cx="32" cy="32" r="17" fill="#c48cff" stroke="#05060c" stroke-width="2.5"/><circle cx="38" cy="27" r="15" fill="#1a1238" stroke="#05060c" stroke-width="2.5"/><path d="M22 40l2 2M18 30l3 0M27 47l1 3" stroke="#ff4f6d" stroke-width="2" stroke-linecap="round"/><circle cx="35" cy="24" r="1.6" fill="#ff4f6d"/><circle cx="42" cy="24" r="1.6" fill="#ff4f6d"/></svg>' },
+};
+const pathOpen = () => !!S.path || fi() >= 5 || (S.awakenings || 0) > 0;
+const pathSwapCost = () => Math.max(10, Math.ceil((S.runes || 0) * 0.1));
+let pathArm = null, pathKey = '';
+function choosePath(p) {
+  if (!PATHS[p] || S.path === p || !pathOpen() || (typeof H_ !== 'undefined' && H_.active)) return;
+  const swap = !!S.path, c = swap ? pathSwapCost() : 0;
+  if (swap && enchFree() < c) return;
+  if (pathArm !== p) { pathArm = p; pathKey = ''; renderPath(); return; } // pede confirmação
+  pathArm = null; if (swap) S.runeSpent = (S.runeSpent || 0) + c;
+  S.path = p; _mc.n = -1; enchKey = ''; pathKey = '';
+  const firstNode = p === 'luz' ? 'l_halo' : 'd_sombra'; enchSel = firstNode;
+  renderShop(true); renderEnch(); renderPath(); applyPathLook(); SND.play('melhoria'); save();
+  if (THREEOK && typeof columnFx === 'function' && typeof crystal !== 'undefined' && crystal) columnFx(crystal.position.clone().setY(0), PATHS[p].gem, 14);
+  toast(`Você seguiu o ${PATHS[p].full}! Novas melhorias e um ramo novo na Árvore Rúnica.`, 5000);
+}
+function renderPath() {
+  const box = $('pathBox'); if (!box) return;
+  { const sec = $('pathSec'), op = pathOpen(); sec.hidden = !op; const want = S.path ? 'end' : 'top';
+    if (sec.dataset.at !== want) { sec.dataset.at = want; if (want === 'top') $('upgHeadRow').before(sec); else $('lockList').after(sec); } }
+  const open = pathOpen(), key = [open, S.path, pathArm, enchFree() >= pathSwapCost(), pathSwapCost(), H_ && H_.active].join('|'); if (key === pathKey) return; pathKey = key;
+  if (!open) { box.className = 'pathbox lockd'; box.innerHTML = '<p>Chegue ao <b>Círculo Estelar 6</b> (ou desperte a torre uma vez) para escolher entre a magia da luz e a magia sombria.</p>'; return; }
+  const card = (p, cur) => { const P = PATHS[p], arm = pathArm === p, swap = !!S.path && !cur, c = pathSwapCost();
+    const lbl = cur ? 'Seu caminho' : arm ? (swap ? `Confirmar troca ${priceH('rune', c)}` : `Confirmar: ${P.btn}`) : swap ? `Trocar ${priceH('rune', c)}` : P.btn;
+    const dis = cur || (swap && enchFree() < c) || (H_ && H_.active);
+    return `<div class="pcard ${p}${cur ? ' cur' : ''}${S.path && !cur ? ' other' : ''}"><div class="pemb">${P.svg}</div><b>${P.name}</b><small>${P.txt}</small><button class="btn ${p === 'luz' ? '' : 'rune'} pbtn" type="button" data-path="${p}"${dis ? ' disabled' : ''}>${lbl}</button></div>`; };
+  box.className = 'pathbox' + (S.path ? ' chosen ' + S.path : '');
+  box.innerHTML = card('luz', S.path === 'luz') + card('trevas', S.path === 'trevas') + (pathArm ? '<button class="btn small pcancel" type="button">Cancelar</button>' : '');
+  box.querySelectorAll('[data-path]').forEach(b => b.addEventListener('click', () => choosePath(b.dataset.path)));
+  const cc = box.querySelector('.pcancel'); if (cc) cc.addEventListener('click', () => { pathArm = null; pathKey = ''; renderPath(); });
+}
+// a cor da mana do cajado mostra o caminho (gema, halo e raio)
+function applyPathLook() {
+  if (!THREEOK || !mage) return; const P = PATHS[S.path], u = mage.userData;
+  const gc = P ? P.gem : '#5fdcff', ge = P ? P.emi : '#1590c8', bc = P ? P.beam : '#9ff3e6';
+  u.gem.material.color.set(gc); u.gem.material.emissive.set(ge); u.halo.material.color.set(P ? P.beam : '#bff7ef'); u.halo.material.emissive.set(ge); if (beam) beam.material.color.set(bc);
+}
+// v102: a Árvore Rúnica abre em tela cheia por um botão no Despertar
+function openTree() { if (TREEV.open) return; TREEV.open = true; TREEV.last = document.activeElement; $('treeView').hidden = false; TREEV.zoom(TREEV.fit()); enchKey = ''; TREEV.mk = 0; marcoCeremony(); renderEnch(); $('treeClose').focus(); }
+function closeTree() { if (!TREEV.open) return; TREEV.open = false; $('treeView').hidden = true; if (TREEV.last && TREEV.last.focus) TREEV.last.focus(); }
+$('treeOpen').addEventListener('click', openTree); $('treeClose').addEventListener('click', closeTree);
+$('treeView').addEventListener('pointerdown', e => { e.stopPropagation(); if (e.target === $('treeView')) closeTree(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && TREEV.open) closeTree(); });
+const achEls = {};
+ACHS.forEach(([id, nm, tx]) => { const d = document.createElement('div'); d.className = 'ach'; d.innerHTML = `<b></b>`; d.querySelector('b').textContent = nm; d.append(tx); $('achList').appendChild(d); achEls[id] = d; });
+let achBoot = true;
+function checkAchs() {
+  if (!S.ach) S.ach = {}; const got = [];
+  for (const [id, nm, , ok] of ACHS) if (!S.ach[id]) { let r = false; try { r = ok(S); } catch (e) {} if (r) { S.ach[id] = 1; got.push(nm); } }
+  if (got.length || achBoot) renderAchs();
+  if (got.length && !achBoot) { toast(got.length === 1 ? `Conquista: ${got[0]}! (+2% de produção)` : `${got.length} conquistas novas! (+${got.length * 2}% de produção)`, 4500); SND.play('reliquia'); }
+  else if (got.length > 1 && achBoot) (AWAYN.hold ? f => f() : f => setTimeout(f, 7000))(() => toast(`Você já tinha ${got.length} conquistas: +${got.length * 2}% de produção. Veja na aba Colecionáveis.`, 6000));
+  achBoot = false;
+}
+function renderAchs() {
+  const n = achN(); $('achHead').firstChild.textContent = `Conquistas ${n}/${ACHS.length} (+${n * 2}% de produção)`;
+  ACHS.forEach(([id]) => achEls[id].classList.toggle('on', !!S.ach[id]));
+}
+const relEls = {};
+RELICS.forEach(r => { const b = makeItem(icoOf('RELICS', r), r.color, true); b.classList.add('static'); b.tabIndex = -1; $('relList').appendChild(b); relEls[r.id] = b; });
+function renderRelics() {
+  RELICS.forEach(r => {
+    const b = relEls[r.id]; const lv = relicLvl(r.id);
+    b.querySelector('.nm').textContent = lv ? r.name : '???';
+    b.querySelector('.ds').textContent = lv ? r.txt(r.per * lv) : 'Ainda não encontrada. Derrote inimigos das hordas.';
+    b.querySelector('.own').textContent = lv ? `nv ${lv}` : '';
+    setCost(b, '');
+    b.classList.toggle('locked', !lv);
+  });
+}
+let unseenRelic = false;
+function grantRelic(boss) {
+  const cr = (S.pacts && S.pacts.coroa) || 0; const w = boss ? [0, 60 - 8 * cr, 32 + 4 * cr, 8 + 4 * cr] : [70, 22, 7, 1];
+  let roll = Math.random() * 100, ri = 0; while (roll >= w[ri]) { roll -= w[ri]; ri++; }
+  const r = RELICS[Math.floor(Math.random() * RELICS.length)]; const rar = RARITY[ri];
+  S.relics[r.id] = relicLvl(r.id) + rar.pts; unseenRelic = true; renderRelics(); SND.play('reliquia');
+  toast(`Relíquia ${rar.name}: ${r.name} (+${rar.pts} nível${rar.pts > 1 ? 'is' : ''})`, 7000, [icoOf('RELICS', r), r.color]);
+  return rar;
+}
+
+/* ================= DIFICULDADE, DIA E NOITE ================= */
+const pactMul = { hp: () => 1 + 0.4 * pactLvl('carne'), dmg: () => 1 + 0.35 * pactLvl('furia'), loot: () => (1 + 0.35 * pactLvl('carne')) * (1 + 0.3 * pactLvl('furia')) };
+const hordeFi = () => Math.min(fi(), HORDE_FI_MAX); // v253: o Círculo Estelar só pesa nas hordas até o Círculo 6; depois a horda depende só do número dela
+const hordeLvl = () => S.wave + 2 * hordeFi(); // a horda cresce com a horda atual e com o andar da torre
+const dropChance = () => 0.03 + relicVal('drop') + 0.005 * pactLvl('multidao');
+const wallMax = () => (1 + 0.25 * enchLvl('escudo')) * (1 + 0.4 * enchLvl('muralha2')) * (enchLvl('bastiao') ? 3 : 1) * (1 + 0.3 * enchOn('l_cura')) * (owns('luz4') ? 2 : 1) * (120 + 60 * fi()) * (1 + armVal('muralha')) * (1 + relicVal('wall')) * trnMul('equ');
+const foeAtk = (f) => 2 * Math.pow(1.22, hordeLvl() - 1) * (f.atk || 1) * pactMul.dmg();
+const DAY_LEN = 90, QUIET_NIGHT = 25;
+const CYC = { phase: 'day', left: 60, night: 0 };
+let wall = 120;
+

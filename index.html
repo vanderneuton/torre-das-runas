@@ -1156,6 +1156,20 @@ body.calm *, body.calm *::before, body.calm *::after { animation-duration: .001s
 .trnxp .m { height: 10px; border-radius: 5px; border: 2px solid var(--ink); background: rgba(0,0,0,.35); overflow: hidden; } .trnxp .m i { display: block; height: 100%; background: linear-gradient(90deg, #ffd36a, #ff9a4a); }
 .trnv { background: radial-gradient(ellipse at center, rgba(13,17,32,.9), rgba(5,6,12,.96)); }
 .tree.rad .tnode { transform: scale(var(--nk, 1)); }
+/* v245: o nó de antes tem que ficar completo; aro de progresso em volta e linha que enche */
+.tree.rad .tnode::before { content: ''; position: absolute; inset: -7px; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(from -90deg, var(--rune) calc(var(--lp, 0) * 360deg), rgba(5,6,12,.55) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); }
+.tree.rad .tnode.max::before { background: conic-gradient(#ffe9a8, #ffb84a, #ffe9a8, #ffb84a, #ffe9a8); }
+.tree.rad .tnode.lock::before { opacity: .5; }
+.tlines line.tb { stroke: #05060c; stroke-width: 6; }
+.tlines line.tp { stroke: var(--rune); stroke-width: 3; stroke-dasharray: 0 100; stroke-linecap: round; transition: stroke-dasharray .6s ease-out; }
+.tlines line.tp.full { stroke: #ffd36a; }
+.tlines line.tp.on { stroke: #ffe9a8; stroke-width: 3.5; }
+.tnode.done { animation: tdone .9s ease-out; } @keyframes tdone { 0% { transform: scale(var(--nk,1)); } 30% { transform: scale(calc(var(--nk,1) * 1.35)); box-shadow: 0 0 0 6px rgba(255,211,106,.6), 0 0 26px 8px #ffd36a; } 100% { transform: scale(var(--nk,1)); } }
+.tnode.unl { animation: tunl .8s cubic-bezier(.3,1.6,.5,1) both; } @keyframes tunl { 0% { transform: scale(calc(var(--nk,1) * .4)); filter: brightness(2.2); } 60% { transform: scale(calc(var(--nk,1) * 1.2)); } 100% { transform: scale(var(--nk,1)); } }
+.tnode-info .tbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { .tnode.done, .tnode.unl { animation: none; } .tlines line.tp { transition: none; } }
 .trnv .membox { width: min(380px, 100%); gap: 6px; } .trnv #trnLv { width: min(300px, 90%); }
 .trncv { width: min(360px, 88vw, 52vh); aspect-ratio: 1; border-radius: 18px; border: 3px solid var(--ink); box-shadow: 0 0 0 3px var(--rune) inset, 0 10px 30px rgba(0,0,0,.5); touch-action: none; cursor: pointer; background: #12142a; }
 #truceBtn[aria-pressed="true"] { color: var(--gold-hi); border-color: var(--gold); }
@@ -1796,7 +1810,7 @@ const armLvl = id => S.arsenal[id] || 0;
 const armVal = id => ARSENAL.find(a => a.id === id).per * armLvl(id);
 const floorMult = () => 1 + 0.1 * fi();
 // Árvore Rúnica (v62): as runas ganhas no Despertar são gastas aqui; o bônus de produção das runas conta todas as runas já ganhas
-// col/row: posição no desenho da árvore; req: nó que precisa ter ao menos 1 nível; base/grow: custo em runas
+// col/row: posição no desenho da árvore; req: nó que precisa estar COMPLETO (v245); base/grow: custo em runas
 const ENCH = [
   { id:'raiz',   name:'Coração Rúnico',  txt:'Toques e produção +10% por nível', max:5, shape:'gem', color:'#b59cff', col:3, row:0, base:1, grow:2 },
   { id:'runico', name:'Runas Vivas',     txt:'Cada Runa Ancestral dá +1% a mais de produção', max:5, shape:'star',  color:'#f2c45a', col:1, row:1, req:'raiz', base:3, grow:2.5 },
@@ -1858,14 +1872,18 @@ const ENCH = [
   { id:'d_trono', name:'Trono do Eclipse', txt:'Toda a produção ×3', max:1, shape:'star', color:'#e0a0ff', col:5, row:8, req:['d_sangue', 'd_alma'], path:'trevas', base:800, grow:1, big:true },
 ];
 const enchLvl = id => (S.ench && S.ench[id]) || 0;
-const enchCost = e => Math.ceil(e.base * Math.pow(e.grow, enchLvl(e.id)));
+// v245 (pedido do Vander): para aprender um nó, o nó de antes tem que estar completo; por isso cada nível ficou um pouco mais barato
+const enchGrow = e => e.grow > 1 ? 1 + (e.grow - 1) * 0.55 : 1;
+const enchCostAt = (e, lv) => Math.ceil(e.base * Math.pow(enchGrow(e), lv));
+const enchCost = e => enchCostAt(e, enchLvl(e.id));
+const enchFull = id => { const e = ENCH.find(x => x.id === id); return !!e && enchLvl(id) >= e.max; };
 const enchFree = () => Math.max(0, (S.runes || 0) - (S.runeSpent || 0)); // runas que ainda dá para gastar
 // v238 (pedido do Vander): marcos. Cada anel da árvore é um marco; abrir o marco pede um total de runas ganhas (gastas ou não) e cada Despertar sobe no máximo 1 marco
 const MARCO_NEED = [0, 0, 15, 100, 600, 3000, 15000], MARCO_MAX = MARCO_NEED.length - 1;
 const marco = () => Math.max(1, Math.min(MARCO_MAX, (S && S.marco) || 1));
 const enchRing = (() => { const m = {}; const d = id => { if (id in m) return m[id]; const e = ENCH.find(x => x.id === id), p = e && [].concat(e.req || [])[0]; return m[id] = p ? d(p) + 1 : 0; }; return id => d(id); })();
 const marcoReady = () => marco() < MARCO_MAX && (S.runes || 0) + runesFor(S.lifeMana) >= MARCO_NEED[marco() + 1];
-const enchOpen = e => (!e.path || S.path === e.path) && enchRing(e.id) <= marco() && (!e.req || [].concat(e.req).every(r => enchLvl(r) > 0));
+const enchOpen = e => (!e.path || S.path === e.path) && enchRing(e.id) <= marco() && (!e.req || [].concat(e.req).every(enchFull));
 const enchOn = id => { const e = ENCH.find(x => x.id === id); return e && e.path && S.path !== e.path ? 0 : enchLvl(id); }; // nós de um caminho só valem nesse caminho
 const treeMult = () => (1 + 0.1 * enchLvl('raiz')) * (1 + 0.15 * enchLvl('lacos')) * (enchLvl('coroa') ? 2 : 1) * (enchLvl('eterna') ? 3 : 1) * (1 + 0.25 * enchLvl('raizes')) * (enchLvl('primordial') ? 4 : 1) * (enchLvl('pedramarco') ? 1 + 0.1 * marco() : 1);
 const runePct = () => 5 + enchLvl('runico');
@@ -2896,7 +2914,7 @@ function treeLayout() {
   let svg = '', lines = ''; const C = TREE_SZ / 2, RR = TREE_SZ / 2;
   L.sect.forEach(({ b, a0, a1 }) => { const p = (a, r) => `${(C + Math.cos(a) * r).toFixed(1)} ${(C + Math.sin(a) * r).toFixed(1)}`; svg += `<path d="M${C} ${C}L${p(a0, RR)}A${RR} ${RR} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${p(a1, RR)}Z" fill="${b.bg}" fill-opacity=".07"/>`; });
   let rings = ''; for (let d = 1; d <= L.maxD; d++) rings += `<circle class="tring" data-d="${d}" cx="${C}" cy="${C}" r="${TREE_R(d).toFixed(1)}"/>${d < 3 ? '' : `<text class="tmk" x="${(C + Math.cos(L.sect[0].a0) * TREE_R(d)).toFixed(1)}" y="${(C + Math.sin(L.sect[0].a0) * TREE_R(d) + 7).toFixed(1)}">Marco ${d}</text>`}`;
-  ENCH.forEach(e => [].concat(e.req || []).forEach(r => { const a = L.xy(L.pos[r]), b = L.xy(L.pos[e.id]); lines += `<line data-a="${r}" data-b="${e.id}" x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"/>`; }));
+  ENCH.forEach(e => [].concat(e.req || []).forEach(r => { const a = L.xy(L.pos[r]), b = L.xy(L.pos[e.id]), c = `x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"`; lines += `<line class="tb" ${c}/><line class="tp" pathLength="100" data-a="${r}" data-b="${e.id}" ${c}/>`; }));
   T.innerHTML = `<svg class="tlines" viewBox="0 0 ${TREE_SZ} ${TREE_SZ}" aria-hidden="true"><g class="tsect">${svg}</g>${rings}${lines}</svg>`
     + L.sect.map(({ b, a0, a1 }) => { const a = (a0 + a1) / 2, r = TREE_SZ / 2 - 16; return `<span class="tblab ${b.id}" style="left:${P(C + Math.cos(a) * r)}%;top:${P(C + Math.sin(a) * r)}%;background:${b.bg}">${b.name}</span>`; }).join('');
   ENCH.forEach(e => {
@@ -2926,10 +2944,15 @@ function enchText(e) {
   }
   return e.txt;
 }
-function buyEnch(e) {
+function buyEnch(e, quiet) {
   const lv = enchLvl(e.id), c = enchCost(e); if (lv >= e.max || !enchOpen(e) || enchFree() < c) return;
-  if (!S.ench) S.ench = {}; S.ench[e.id] = lv + 1; if (e.id === 'tregua') S.truce = true; S.runeSpent = (S.runeSpent || 0) + c; _mc.n = -1; renderEnch(); renderShop(true); SND.play('melhoria');
-  toast(`${e.name} subiu para o nível ${lv + 1}.`, 3400, [icoOf('ENCH', e), e.color]); enchFx(e);
+  if (!S.ench) S.ench = {}; S.ench[e.id] = lv + 1; if (e.id === 'tregua') S.truce = true; S.runeSpent = (S.runeSpent || 0) + c; _mc.n = -1; if (quiet) return;
+  renderEnch(); renderShop(true); SND.play('melhoria'); enchFx(e);
+  if (lv + 1 < e.max) { toast(`${e.name} subiu para o nível ${lv + 1}.`, 3400, [icoOf('ENCH', e), e.color]); return; }
+  const kids = ENCH.filter(k => [].concat(k.req || []).includes(e.id) && enchOpen(k)), shut = ENCH.filter(k => [].concat(k.req || []).includes(e.id) && !enchOpen(k) && (!k.path || S.path === k.path));
+  toast(`${e.name} completo!` + (kids.length ? ` Abriu: ${kids.map(k => k.name).join(', ')}.` : shut.length ? ` O próximo nó abre no Marco ${enchRing(shut[0].id)}.` : ''), 5200, [icoOf('ENCH', e), '#ffd36a']);
+  if (enchEls[e.id]) { const b = enchEls[e.id]; b.classList.remove('done'); void b.offsetWidth; b.classList.add('done'); }
+  kids.forEach((k, i) => { const b = enchEls[k.id]; if (!b) return; b.classList.remove('unl'); b.style.animationDelay = (0.35 + i * 0.12) + 's'; void b.offsetWidth; b.classList.add('unl'); });
 }
 // v81: ao subir um nó da Árvore Rúnica, o cajado grava a runa no chão: o círculo de runas gira forte e brilha na cor do nó
 const RUNE_FLASH = { t: 0, col: null };
@@ -2950,20 +2973,23 @@ function renderEnch() {
   ENCH.forEach(e => {
     const b = enchEls[e.id], lv = enchLvl(e.id), open = enchOpen(e), can = open && lv < e.max && f >= enchCost(e);
     b.classList.toggle('lock', !open); b.classList.toggle('alien', !!e.path && S.path !== e.path); b.classList.toggle('max', lv >= e.max); b.classList.toggle('can', can); b.classList.toggle('sel', e.id === enchSel); b.classList.toggle('has', lv > 0);
-    b.querySelector('.tl').textContent = `${lv}/${e.max}`; b.setAttribute('aria-label', `${e.name}, nível ${lv} de ${e.max}`);
+    b.querySelector('.tl').textContent = `${lv}/${e.max}`; b.setAttribute('aria-label', `${e.name}, nível ${lv} de ${e.max}`); b.style.setProperty('--lp', (lv / e.max).toFixed(3));
   });
-  $('enchTree').querySelectorAll('line').forEach(l => l.classList.toggle('on', enchOn(l.dataset.a) > 0 && enchOn(l.dataset.b) > 0));
+  $('enchTree').querySelectorAll('line.tp').forEach(l => { const a = ENCH.find(x => x.id === l.dataset.a), p = Math.min(1, enchOn(a.id) / a.max); l.style.strokeDasharray = `${(p * 100).toFixed(1)} 100`; l.classList.toggle('full', p >= 1); l.classList.toggle('on', p >= 1 && enchOn(l.dataset.b) > 0); });
   $('enchTree').classList.toggle('luz', S.path === 'luz'); $('enchTree').classList.toggle('trevas', S.path === 'trevas');
   const e = ENCH.find(x => x.id === enchSel), lv = enchLvl(e.id), open = enchOpen(e), c = enchCost(e), I = $('enchInfo');
-  const need = [].concat(e.req || []).map(r => ENCH.find(x => x.id === r).name).join(' e ');
-  I.innerHTML = '<div class="tin"><b></b><span class="lvl"></span></div><p></p><button class="btn rune" type="button"></button>';
+  const need = [].concat(e.req || []).filter(r => !enchFull(r)).map(r => { const x = ENCH.find(y => y.id === r); return `${x.name} (${enchLvl(r)}/${x.max})`; }).join(' e ');
+  I.innerHTML = '<div class="tin"><b></b><span class="lvl"></span></div><p></p><div class="tbtns"><button class="btn rune" type="button"></button></div>';
   I.querySelector('b').textContent = e.name; I.querySelector('.lvl').textContent = `nível ${lv}/${e.max}`; I.querySelector('p').textContent = enchText(e);
   const bt = I.querySelector('button');
   const pn = e.path === 'luz' ? 'Aurora' : 'Eclipse'; let buyH = '';
-  bt.textContent = lv >= e.max ? 'Nível máximo' : e.path && S.path !== e.path ? `Só no caminho ${pn === 'Aurora' ? 'da Aurora' : 'do Eclipse'}` : enchRing(e.id) > marco() ? `Precisa do Marco ${enchRing(e.id)}` : !open ? `Precisa de ${need}` : (buyH = `Aprender ${priceH('rune', c)}`, 'Aprender');
+  bt.textContent = lv >= e.max ? 'Nível máximo' : e.path && S.path !== e.path ? `Só no caminho ${pn === 'Aurora' ? 'da Aurora' : 'do Eclipse'}` : enchRing(e.id) > marco() ? `Precisa do Marco ${enchRing(e.id)}` : !open ? `Complete ${need}` : (buyH = `Aprender ${priceH('rune', c)}`, 'Aprender');
   if (buyH) bt.innerHTML = buyH;
   if (e.path && S.path !== e.path && lv > 0) I.querySelector('p').textContent += ` (guardado: só vale no caminho ${pn === 'Aurora' ? 'da Aurora' : 'do Eclipse'})`;
   bt.disabled = lv >= e.max || !open || f < c; bt.addEventListener('click', () => buyEnch(e));
+  // v245: Aprender tudo (sobe quantos níveis as runas pagarem, até completar o nó)
+  if (open && lv < e.max - 1) { let n = 0, t = 0; while (lv + n < e.max && t + enchCostAt(e, lv + n) <= f) { t += enchCostAt(e, lv + n); n++; }
+    if (n > 1) { const ba = document.createElement('button'); ba.type = 'button'; ba.className = 'btn rune tall'; ba.innerHTML = `${lv + n >= e.max ? 'Completar' : `+${n} níveis`} ${priceH('rune', t)}`; ba.addEventListener('click', () => { for (let i = 0; i < n; i++) buyEnch(e, i < n - 1); }); I.querySelector('.tbtns').appendChild(ba); } }
 }
 /* ================= CAMINHO DO ARQUIMAGO (v69) ================= */
 // Aurora (magia da luz) ou Eclipse (magia sombria): escolha a partir do Círculo Estelar 6 ou do 1º Despertar; continua depois do Despertar
@@ -8302,7 +8328,7 @@ const HELP = {
   trn: () => HL('Cada treino é um minijogo do mago.', 'Jogar dá <b>XP</b> (1 a 3, conforme você foi). Com XP o treino sobe de nível, até o <b>nível 6</b>.', 'Cada nível deixa o treino <b>mais difícil</b> e o prêmio <b>20% maior</b>.', 'Depois de jogar, o treino descansa 10 minutos. Os outros ficam livres.', 'Ao <b>despertar</b>, os treinos voltam ao nível 1. No card Melhorias dos Treinos dá para deixar tudo mais fácil.', 'Prêmios: Selo = toques mais fortes, Esferas = mana na hora, Equilíbrio = escudo maior, Alquimia = mais Fragmentos, Duelo = dano da torre.'),
   cps: () => HL('Toque no cristal quando a barra embaixo do mago acender. Cada batida seguida soma +10% ao bônus do toque.', `A sequência tem um <b>máximo</b> (agora ${ritmoMax()} batidas). Ao chegar nele você ganha o <b>Grande Compasso</b>: vários minutos de produção de uma vez e Fragmentos. Depois a sequência recomeça.`, 'O <b>Pêndulo Rúnico</b> aumenta o máximo e o <b>Coro do Compasso</b> aumenta o prêmio. Os dois zeram no Despertar.'),
   cos: () => HL('Cosméticos só mudam a aparência do mago e da raposa.', 'Cada visual é liberado por uma meta e fica seu para sempre, até depois do Despertar.', 'Toque num visual liberado para vestir.'),
-  ench: () => HL('Gaste <b>Runas Ancestrais</b> em melhorias que ficam para sempre.', 'Comece pelo Coração Rúnico, no centro. Cada nó libera os de fora.', '<b>Marcos:</b> cada anel é um marco. Para abrir o próximo, junte as runas pedidas (contando as gastas) e desperte. Cada despertar abre no máximo 1 marco.', 'A <b>autocompra</b> fica no ramo Automação.', 'Gastar runas não tira produção: o bônus conta todas as runas que você já ganhou.', 'No ramo Batalha fica a <b>Trégua da Lua</b>, que deixa você desligar as hordas que vêm sozinhas à noite.', 'No ramo das Runas ficam as Vigílias, que deixam a torre lutar sozinha por mais tempo com o jogo fechado.'),
+  ench: () => HL('Gaste <b>Runas Ancestrais</b> em melhorias que ficam para sempre.', 'Comece pelo Coração Rúnico, no centro. Para abrir um nó, <b>complete</b> o nó de antes (todos os níveis): o aro em volta mostra quanto falta e a linha enche até o próximo.', '<b>Marcos:</b> cada anel é um marco. Para abrir o próximo, junte as runas pedidas (contando as gastas) e desperte. Cada despertar abre no máximo 1 marco.', 'A <b>autocompra</b> fica no ramo Automação.', 'Gastar runas não tira produção: o bônus conta todas as runas que você já ganhou.', 'No ramo Batalha fica a <b>Trégua da Lua</b>, que deixa você desligar as hordas que vêm sozinhas à noite.', 'No ramo das Runas ficam as Vigílias, que deixam a torre lutar sozinha por mais tempo com o jogo fechado.'),
   bless: () => ({ html: '<div class="blesswk">' + [1, 2, 3, 4, 5, 6, 0].map(i => `<div class="bw${i === blessDay ? ' today' : ''}"><b>${DIAS[i]}:</b> ${BLESS[i].txt}</div>`).join('') + '</div>' }), // v231: uma linha por dia, hoje em destaque
   achs: () => HL('Cada conquista dá <b>+2% de produção</b> para sempre.', 'Continuam depois do Despertar.'),
   awake: () => HL('Recomece a torre do zero e ganhe <b>Runas Ancestrais</b>.', 'Cada runa dá <b>+5% de produção</b> para sempre, mesmo depois de gasta na árvore.', 'Zeram: mana, familiares, melhorias, Fragmentos, feitiços, Melhorias da Torre, Dificuldade, a horda e os treinos.', 'Ficam: runas, Árvore Rúnica, relíquias, conquistas, livros da Biblioteca e cosméticos.', 'Cada despertar pode abrir <b>1 marco</b> novo da Árvore Rúnica.'),
@@ -9349,7 +9375,7 @@ window.__torre = { INTRO, introEnd, toast, marco, MARCO_NEED, enchRing, TRN_UP, 
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
-  var VER = 'v244-17cfe9e1', NAME = 'v244', shown = false;
+  var VER = 'v245-arvore1', NAME = 'v245', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

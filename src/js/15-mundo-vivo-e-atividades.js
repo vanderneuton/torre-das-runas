@@ -174,7 +174,7 @@ function cardOpen(tab, v) {
   const view = !v ? '' : tab + ':' + v;
   P.querySelector('[data-cards]').hidden = !!v; P.querySelectorAll('.cview').forEach(e => e.hidden = e.dataset.view !== view); P.scrollTop = 0;
   if (!v) { playCards(tab); return; }
-  if (tab === 'upg') { FORGEV.sig = ''; FUSV.sig = ''; renderShop(true); }
+  if (tab === 'upg') { FORGEV.sig = ''; FUSV.sig = ''; CASTLEV.sig = ''; renderShop(true); }
   GARV.on = tab === 'lib' && v === 'gar';
   if (tab === 'lib') { RESV.sig = ''; CONTRV.sig = ''; COFREV.sig = ''; dailyKey = ''; renderLib(); renderAlq(); renderDaily(); renderContr(); renderCofre(); if (v === 'exp') { $('expList').dataset.sig = ''; renderExps(); } if (v === 'gar') { GARV.sig = ''; renderGarden(); } }
   if (tab === 'tre') { MEMV.sig = ''; TRNV.sig = {}; CPSV.sig = ''; TRNUPV.sig = ''; renderMem(); renderTrn(); renderCps(); renderTrnUp(); }
@@ -195,6 +195,7 @@ function renderCards() {
       const bn = $('buyAll').hidden ? '' : $('buyAllN').textContent; ccSet('ccUpg', bn ? `Dá para comprar ${bn.replace(/[()]/g, '')}` : 'Comprar melhorias', !!bn);
       const fl = S.forja || 0; ccSet('ccForja', `${FORGE[fl] ? FORGE[fl].name : ''} · ${fl}/${FORGE.length - 1}`, false);
       const g = (S.fus && S.fus.g) || []; ccSet('ccFus', `${g.filter(x => x > 0).length} pedras · +${fmtPct(fusSum())}`, false);
+      { const l = castleLv(); ccSet('ccCastle', l >= CASTLE_MAX ? 'Castelo completo' : `Expansão ${l}/${CASTLE_MAX}`, l < CASTLE_MAX && S.mana >= castleCost(l + 1) && castleNeedFor()); }
       const pc = document.querySelector('[data-cv="upg:path"]'), ph = $('pathSec').hidden; if (pc.hidden !== ph) pc.hidden = ph; if (!ph) ccSet('ccPath', S.path ? PATHS[S.path].full : 'Escolha seu caminho', !S.path);
     } else if (tab === 'rel') {
       const nr = RELICS.filter(r => relicLvl(r.id) > 0).length; ccSet('ccRelic', `${nr} de ${RELICS.length} encontradas`, false);
@@ -212,6 +213,7 @@ function renderCards() {
       const C = S.contr || {}; ccSet('ccContr', C.cur ? 'Contrato em andamento' : C.offer >= 0 ? 'Proposta nova!' : 'Aguardando o Conselho', !C.cur && C.offer >= 0);
       const K = S.cofre || {}; ccSet('ccCofre', K.amt > 0 ? `Rendendo +${Math.round(cofreBonus() * 100)}%` : 'Cofre vazio', !!COFREV.ripe);
       ccSet('ccExp', expDone() ? 'Voltou com uma bolsa!' : petAway() ? `Volta em ${fmtTime(Math.max(0, (S.pet.exp.end - Date.now()) / 1000))}` : 'Pronta para explorar', expDone());
+      { const gc = document.querySelector('[data-cv="lib:gar"]'); if (gc && gc.hidden === gardenOpen()) gc.hidden = !gardenOpen(); } // v259: o jardim só aparece com a Expansão 2
       const gr = gardenReadyN(); ccSet('ccGar', gr ? `${gr} planta${gr > 1 ? 's' : ''} para colher!` : 'Plantas crescendo', gr > 0);
       const R_ = S.res && S.res.cur; ccSet('ccLib', R_ ? (Date.now() >= S.res.end ? 'Livro pronto!' : 'Lendo um livro…') : 'Escolha um livro para ler', !!R_ && Date.now() >= S.res.end);
       const A = S.alq || {}; ccSet('ccAlq', A.cur ? (Date.now() >= A.end ? 'Elixir pronto!' : 'Preparando...') : 'Prepare um elixir', !!A.cur && Date.now() >= A.end);
@@ -272,8 +274,8 @@ function awaySim(earned) {
     gain(earned / N); if (!upOn && !genOn) continue;
     try { for (let k = 0; k < 6; k++) { let any = false;
       if (upOn) { const L = buyAllPlan(); for (const u of L) { S.mana -= u.cost; S.upgrades[u.id] = true; ups.push(u); if (u.kind === 'look' && typeof onLook === 'function') try { onLook(u.gen); } catch (e) {} } if (L.length) any = true; }
-      if (genOn) for (let j = 0; j < 60; j++) { let best = null, bv = 0;
-        GENS.forEach((g, gi) => { if (!unlockedGen(gi)) return; const c = costOf(g, 1); if (c > S.mana) return; const v = genRate(g) / c; if (v > bv) { bv = v; best = g; } });
+      if (genOn) for (let j = 0; j < 60; j++) { let best = null, bv = 0; if (castleAuto()) any = true;
+        GENS.forEach((g, gi) => { if (!genOpen(gi)) return; const c = costOf(g, 1); if (c > S.mana) return; const v = genRate(g) / c; if (v > bv) { bv = v; best = g; } });
         if (!best) break; const n = Math.max(1, maxAfford(best)), c = costOf(best, n); if (!(c <= S.mana)) break; S.mana -= c; S.gens[best.id] += n; dailyAdd('buy', n); gens[best.id] = (gens[best.id] || 0) + n; any = true; }
       if (!any) break; } } catch (e) { console.warn('autocompra fora', e); upOn = genOn = false; }
   }
@@ -481,7 +483,7 @@ function buildWell() {
 }
 function updateWell(dt, t, war) {
   if (!WELL.g) { if (!THREEOK) return; buildWell(); }
-  WELL.g.visible = !war; if (war) { WELL.coin.visible = false; return; }
+  WELL.g.visible = !war && wellOpen(); if (!WELL.g.visible) { WELL.coin.visible = false; return; }
   const rd = wellReady(), wm = WELL.water.material; wm.color.setRGB(0.25 + (rd ? 0.15 * Math.sin(t * 3) + 0.15 : 0), 0.62 + (rd ? 0.12 * Math.sin(t * 3) + 0.12 : 0), 0.85);
   WELL.spark.visible = rd; if (rd) { WELL.spark.position.y = 1.7 + 0.2 * Math.sin(t * 2.4); WELL.spark.scale.setScalar(1.1 + 0.35 * Math.sin(t * 5)); }
   if (WELL.ct >= 0) { WELL.ct += dt / 0.8; const k = Math.min(1, WELL.ct), C = WELL.coin, a = WELL.cx, b = WELL.top; C.visible = k < 1;
@@ -508,7 +510,7 @@ function wellPrize() {
 }
 function updateGarden(dt, t, war) {
   if (!GARV.g) { if (!THREEOK) return; buildGarden(); }
-  const G = GARV.g; G.visible = !war; if (war) return; const k = gardenSlots(), now = Date.now();
+  const G = GARV.g; G.visible = !war && gardenOpen(); if (!G.visible) return; const k = gardenSlots(), now = Date.now();
   for (let i = 0; i < 6; i++) { const p = i < k ? S.garden.plots[i] : null, id = p ? p.s : (i < k ? '' : 'x'), B = GARV.built[i] || (GARV.built[i] = { id: null, o: null, sp: null, seed: null });
     if (B.id !== id) { if (B.o) { G.remove(B.o); disposeTree(B.o); B.o = null; } if (B.seed) { G.remove(B.seed); B.seed.geometry.dispose(); B.seed = null; }
       if (p) { B.o = plantModel(p.s); B.o.position.set(GARV.local[i][0], 0.28, GARV.local[i][1]); G.add(B.o); const sd = mesh(new THREE.SphereGeometry(0.22, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2), plantMat('seed'), GARV.local[i][0], 0.28, GARV.local[i][1]); sd.scale.y = 0.6; B.seed = sd; G.add(sd); }

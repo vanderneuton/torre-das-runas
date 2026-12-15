@@ -437,7 +437,7 @@ function duelTick(dt, t, war) {
     if (!war && (S.totalClicks >= 300 || DUEL.force)) { DUEL.next -= dt; if (DUEL.next <= 0) duelStart(); } return; }
   const G = DUEL.g;
   if (DUEL.st === 'walk') { DUEL.t += dt; const W = 7, u = Math.min(1, DUEL.t / W), e = u < 0.85 ? u / 0.85 * 0.92 : 0.92 + (u - 0.85) / 0.15 * 0.08;
-    G.position.lerpVectors(DUEL.from, DUEL.to, e); const st = Math.sin(DUEL.t * 7.5); G.position.y = Math.max(0, terrY(G.position.x, G.position.z)) + Math.abs(st) * 0.16; { const k = Math.max(0, 1 - Math.abs(Math.hypot(G.position.x, G.position.z) - WALL_R) / 4.5); G.position.y += 7 * k * k * (3 - 2 * k); } // v259: salta por cima da muralha
+    G.position.lerpVectors(DUEL.from, DUEL.to, e); const st = Math.sin(DUEL.t * 7.5); G.position.y = Math.max(0, terrY(G.position.x, G.position.z)) + Math.abs(st) * 0.16; { const k = Math.max(0, 1 - Math.abs(Math.hypot(G.position.x, G.position.z) - (CASTLE.cur || WALL_R)) / 4.5); G.position.y += 7 * k * k * (3 - 2 * k); } // v259: salta por cima da muralha
     G.lookAt(DUEL._a.copy(DUEL.to).setY(G.position.y)); G.rotateZ(st * 0.07); G.rotateX(0.06); G.scale.setScalar(1.5);
     if (DUEL.bm) { DUEL.bm.forEach(m => m.visible = false); DUEL.clash.visible = false; }
     if (u >= 1) duelArrive(); return; }

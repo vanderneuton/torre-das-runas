@@ -906,6 +906,17 @@ body { font-synthesis: none; }
 @keyframes ciBlink { 0%, 44%, 52%, 100% { transform: scaleY(1); } 48% { transform: scaleY(.1); } }
 @media (prefers-reduced-motion: reduce) { .ccard .ci *, .ccard .cdot { animation: none !important; } }
 
+/* v259: Expansão do Castelo */
+.c-castle { background: linear-gradient(#3a3f66, #1d2140); }
+.c-castle .cs-rise { animation: csRise 3.2s ease-in-out infinite; } @keyframes csRise { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05, 1.04); } }
+.item.cwall .drate { color: #c9b8ff; } .item.cwall .ico { filter: grayscale(.6) brightness(.8); }
+.rescard.castle .btn { white-space: nowrap; }
+.cstlist { display: grid; gap: 6px; margin-top: 8px; }
+.cstl { display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: rgba(255,255,255,.03); }
+.cstl > i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-family: var(--f-num); font-size: 14px; background: #2a3050; border: 2px solid #05060c; color: var(--parchment); }
+.cstl b { display: block; font-family: var(--f-fantasy); font-weight: 400; font-size: 15px; } .cstl small { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.3; }
+.cstl em { font-style: normal; color: #7fe3d4; font-size: 16px; }
+.cstl.ok > i { background: #2f6a5a; } .cstl.next { border-color: #b59cff; background: rgba(181,156,255,.08); } .cstl.next > i { background: #5b4a90; } .cstl.lock { opacity: .55; }
 /* v243: animações próprias de cada ícone. Tocam ao passar o mouse, ao tocar/comprar e, de vez em quando, um ícone por vez sozinho */
 canvas.ia, img.th, .bpic img { transform-origin: 50% 55%; }
 canvas.ia.play { animation: var(--ia) .95s cubic-bezier(.3,1.3,.5,1) both; }
@@ -1358,10 +1369,11 @@ body.intro header.top, body.intro .grid > :not(.stage), body.intro .stage > :not
       </div>
 
       <div class="panel" id="panel-upg" role="tabpanel" hidden>
-        <div class="wcards c2" data-cards="upg"><button class="wcard ccard c-list" type="button" data-cv="upg:list"><svg class="ci" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 10h36a4 4 0 0 1 4 4v38a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4Z" fill="#4a3f8f" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><path d="M18 46h28M18 51h20" stroke="#8f84d8" stroke-width="2.4" stroke-linecap="round"/><g class="a-bob"><path d="M32 12 46 28h-8v12H26V28h-8Z" fill="#ffd36a" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 16 41 26" stroke="#fff1c8" stroke-width="2" stroke-linecap="round"/></g><g class="a-glow"><path d="M52 6v6M49 9h6M10 40v5M7.5 42.5h5" stroke="#fff1a8" stroke-width="2.2" stroke-linecap="round"/></g></svg><b>Poderes Arcanos</b><small id="ccUpg"></small><i class="cdot" id="ccUpgD" hidden></i></button><button class="wcard ccard c-forja" type="button" data-cv="upg:forja"><svg class="ci" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34h40c0 6-6 9-12 9v6h6v6H18v-6h6v-6c-8 0-14-5-14-15Z" fill="#6b7290" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><path d="M14 36h32" stroke="#9aa3c8" stroke-width="2" stroke-linecap="round"/><path class="fg-hot" d="M21 30h16a2 2 0 0 1 0 4H21a2 2 0 0 1 0-4Z" fill="#ff8a3d" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/><g class="fg-sp"><path d="M23 28l-6-6M29 26l-2-8M35 26l3-8M40 29l7-5" stroke="#ffb347" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="19" r="1.6" fill="#ffd36a"/><circle cx="48" cy="21" r="1.5" fill="#ffd36a"/><circle cx="32" cy="15" r="1.3" fill="#fff1a8"/></g><g class="fg-ham" style="transform-box:view-box;transform-origin:55px 23px;transform:rotate(38deg)"><path d="M36 21h21a2 2 0 0 1 0 4H36Z" fill="#8a5a3a" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/><path d="M24 17a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2Z" fill="#c9ccd8" stroke="#05060c" stroke-width="2.2" stroke-linejoin="round"/><path d="M27 18v10" stroke="#f2f4fa" stroke-width="2" stroke-linecap="round"/></g></svg><b>Forja do Cajado</b><small id="ccForja"></small><i class="cdot" id="ccForjaD" hidden></i></button><button class="wcard ccard c-fus" type="button" data-cv="upg:fus"><svg class="ci" viewBox="0 0 64 64" aria-hidden="true"><path d="M24 56h16" stroke="#05060c" stroke-width="3" stroke-linecap="round"/><g class="fu-mid"><path d="M32 14l11 18-11 18-11-18Z" fill="#b59cff" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 20l5 12-5-3Z" fill="#e6dcff"/></g><g class="fu-orb" style="transform-box:view-box;transform-origin:32px 33px"><g class="fu-r" style="transform-box:view-box;transform-origin:10px 33px"><path d="M10 24l6 9-6 9-6-9Z" fill="#7fe3d4" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/></g><g class="fu-r" style="transform-box:view-box;transform-origin:54px 33px"><path d="M54 24l6 9-6 9-6-9Z" fill="#ff8ad0" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/></g></g></svg><b>Fusão de Runas</b><small id="ccFus"></small><i class="cdot" id="ccFusD" hidden></i></button><button class="wcard ccard c-path" type="button" data-cv="upg:path"><svg class="ci" viewBox="0 0 64 64" aria-hidden="true"><g class="pa-all" style="transform-box:view-box;transform-origin:32px 32px"><circle cx="32" cy="32" r="24" fill="#5b3290" stroke="#05060c" stroke-width="2.4"/><circle cx="39" cy="44" r="3.2" fill="#4a2878"/><circle cx="46" cy="33" r="2" fill="#4a2878"/><circle cx="31" cy="51" r="1.6" fill="#4a2878"/><path class="pa-moon" d="M33.6 8.05A24 24 0 1 0 54.2 41.07A20 20 0 1 1 33.6 8.05Z" fill="#ffd36a" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><circle cx="15" cy="34" r="2.6" fill="#e8a93a"/><circle cx="21" cy="47" r="2" fill="#e8a93a"/><circle cx="14.5" cy="25.5" r="1.5" fill="#e8a93a"/><path d="M15.2 20.2A20.5 20.5 0 0 0 16.3 45.2" fill="none" stroke="#fff6cc" stroke-width="2" stroke-linecap="round"/></g><g class="pa-st" style="transform-box:view-box;transform-origin:55px 10px"><path d="M55 4l1.4 4.6 4.6 1.4-4.6 1.4L55 16l-1.4-4.6-4.6-1.4 4.6-1.4Z" fill="#fff1a8"/></g><g class="pa-st d2" style="transform-box:view-box;transform-origin:58px 54px"><path d="M58 50l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z" fill="#e0c8ff"/></g><circle class="pa-st d3" style="transform-box:view-box;transform-origin:8px 56px" cx="8" cy="56" r="1.8" fill="#e0c8ff"/></svg><b>Caminho do Arquimago</b><small id="ccPath"></small><i class="cdot" id="ccPathD" hidden></i></button></div>
+        <div class="wcards c2" data-cards="upg"><button class="wcard ccard c-list" type="button" data-cv="upg:list"><svg class="ci" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 10h36a4 4 0 0 1 4 4v38a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4Z" fill="#4a3f8f" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><path d="M18 46h28M18 51h20" stroke="#8f84d8" stroke-width="2.4" stroke-linecap="round"/><g class="a-bob"><path d="M32 12 46 28h-8v12H26V28h-8Z" fill="#ffd36a" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 16 41 26" stroke="#fff1c8" stroke-width="2" stroke-linecap="round"/></g><g class="a-glow"><path d="M52 6v6M49 9h6M10 40v5M7.5 42.5h5" stroke="#fff1a8" stroke-width="2.2" stroke-linecap="round"/></g></svg><b>Poderes Arcanos</b><small id="ccUpg"></small><i class="cdot" id="ccUpgD" hidden></i></button><button class="wcard ccard c-forja" type="button" data-cv="upg:forja"><svg class="ci" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34h40c0 6-6 9-12 9v6h6v6H18v-6h6v-6c-8 0-14-5-14-15Z" fill="#6b7290" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><path d="M14 36h32" stroke="#9aa3c8" stroke-width="2" stroke-linecap="round"/><path class="fg-hot" d="M21 30h16a2 2 0 0 1 0 4H21a2 2 0 0 1 0-4Z" fill="#ff8a3d" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/><g class="fg-sp"><path d="M23 28l-6-6M29 26l-2-8M35 26l3-8M40 29l7-5" stroke="#ffb347" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="19" r="1.6" fill="#ffd36a"/><circle cx="48" cy="21" r="1.5" fill="#ffd36a"/><circle cx="32" cy="15" r="1.3" fill="#fff1a8"/></g><g class="fg-ham" style="transform-box:view-box;transform-origin:55px 23px;transform:rotate(38deg)"><path d="M36 21h21a2 2 0 0 1 0 4H36Z" fill="#8a5a3a" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/><path d="M24 17a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2Z" fill="#c9ccd8" stroke="#05060c" stroke-width="2.2" stroke-linejoin="round"/><path d="M27 18v10" stroke="#f2f4fa" stroke-width="2" stroke-linecap="round"/></g></svg><b>Forja do Cajado</b><small id="ccForja"></small><i class="cdot" id="ccForjaD" hidden></i></button><button class="wcard ccard c-fus" type="button" data-cv="upg:fus"><svg class="ci" viewBox="0 0 64 64" aria-hidden="true"><path d="M24 56h16" stroke="#05060c" stroke-width="3" stroke-linecap="round"/><g class="fu-mid"><path d="M32 14l11 18-11 18-11-18Z" fill="#b59cff" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 20l5 12-5-3Z" fill="#e6dcff"/></g><g class="fu-orb" style="transform-box:view-box;transform-origin:32px 33px"><g class="fu-r" style="transform-box:view-box;transform-origin:10px 33px"><path d="M10 24l6 9-6 9-6-9Z" fill="#7fe3d4" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/></g><g class="fu-r" style="transform-box:view-box;transform-origin:54px 33px"><path d="M54 24l6 9-6 9-6-9Z" fill="#ff8ad0" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/></g></g></svg><b>Fusão de Runas</b><small id="ccFus"></small><i class="cdot" id="ccFusD" hidden></i></button><button class="wcard ccard c-castle" type="button" data-cv="upg:castelo"><svg class="ci" viewBox="0 0 64 64" aria-hidden="true"><g class="cs-rise" style="transform-box:view-box;transform-origin:32px 56px"><path d="M8 56V30h6v-5h5v5h5v-5h5v5h6v-5h5v5h5v-5h5v5h6v26Z" fill="#8d94b4" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><path d="M6 30V14l5-7 5 7v16Z" fill="#9aa0bd" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><path d="M48 30V14l5-7 5 7v16Z" fill="#9aa0bd" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><path d="M4.5 15l6.5-10 6.5 10Z" fill="#5b4a90" stroke="#05060c" stroke-width="2.2" stroke-linejoin="round"/><path d="M46.5 15l6.5-10 6.5 10Z" fill="#5b4a90" stroke="#05060c" stroke-width="2.2" stroke-linejoin="round"/><path d="M25 56V44a7 7 0 0 1 14 0v12Z" fill="#2a1f3a" stroke="#05060c" stroke-width="2.2"/><rect x="26" y="34" width="12" height="3" rx="1" fill="#ffd36a"/></g><g class="pa-st" style="transform-box:view-box;transform-origin:32px 14px"><path d="M32 8l1.4 4.6 4.6 1.4-4.6 1.4L32 20l-1.4-4.6-4.6-1.4 4.6-1.4Z" fill="#b59cff"/></g></svg><b>Expansão do Castelo</b><small id="ccCastle"></small><i class="cdot" id="ccCastleD" hidden></i></button><button class="wcard ccard c-path" type="button" data-cv="upg:path"><svg class="ci" viewBox="0 0 64 64" aria-hidden="true"><g class="pa-all" style="transform-box:view-box;transform-origin:32px 32px"><circle cx="32" cy="32" r="24" fill="#5b3290" stroke="#05060c" stroke-width="2.4"/><circle cx="39" cy="44" r="3.2" fill="#4a2878"/><circle cx="46" cy="33" r="2" fill="#4a2878"/><circle cx="31" cy="51" r="1.6" fill="#4a2878"/><path class="pa-moon" d="M33.6 8.05A24 24 0 1 0 54.2 41.07A20 20 0 1 1 33.6 8.05Z" fill="#ffd36a" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/><circle cx="15" cy="34" r="2.6" fill="#e8a93a"/><circle cx="21" cy="47" r="2" fill="#e8a93a"/><circle cx="14.5" cy="25.5" r="1.5" fill="#e8a93a"/><path d="M15.2 20.2A20.5 20.5 0 0 0 16.3 45.2" fill="none" stroke="#fff6cc" stroke-width="2" stroke-linecap="round"/></g><g class="pa-st" style="transform-box:view-box;transform-origin:55px 10px"><path d="M55 4l1.4 4.6 4.6 1.4-4.6 1.4L55 16l-1.4-4.6-4.6-1.4 4.6-1.4Z" fill="#fff1a8"/></g><g class="pa-st d2" style="transform-box:view-box;transform-origin:58px 54px"><path d="M58 50l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z" fill="#e0c8ff"/></g><circle class="pa-st d3" style="transform-box:view-box;transform-origin:8px 56px" cx="8" cy="56" r="1.8" fill="#e0c8ff"/></svg><b>Caminho do Arquimago</b><small id="ccPath"></small><i class="cdot" id="ccPathD" hidden></i></button></div>
         <div class="cview" data-view="upg:list" hidden><div class="wvhead"><button class="btn small back" type="button" data-cback>‹ Voltar</button><div class="sub hrow" id="upgHeadRow"><span id="upgHead">Poderes Arcanos</span><button type="button" class="autob" id="autoUpg" aria-pressed="false" hidden title="Compra sozinho as melhorias mais baratas">Auto</button><button class="btn small buyall" id="buyAll" type="button" hidden>Comprar tudo <span id="buyAllN"></span></button></div></div><div class="list" id="upgList"></div><div class="sub hrow">Ainda bloqueadas<button class="help" type="button" data-help="locked" aria-label="Como liberar melhorias">?</button></div><div class="list" id="lockList"></div></div>
         <div class="cview" data-view="upg:forja" hidden><div class="wvhead"><button class="btn small back" type="button" data-cback>‹ Voltar</button><div class="sub hrow">Forja do Cajado<button class="help" type="button" data-help="forja" aria-label="Como funciona a forja do cajado">?</button></div></div><div class="libgrid" id="forgeBox"></div></div>
         <div class="cview" data-view="upg:fus" hidden><div class="wvhead"><button class="btn small back" type="button" data-cback>‹ Voltar</button><div class="sub hrow">Fusão de Runas<button class="help" type="button" data-help="fus" aria-label="Como funciona a fusão de runas">?</button></div></div><div class="libgrid" id="fusBox"></div></div>
+        <div class="cview" data-view="upg:castelo" hidden><div class="wvhead"><button class="btn small back" type="button" data-cback>‹ Voltar</button><div class="sub hrow">Expansão do Castelo<button class="help" type="button" data-help="castelo" aria-label="Como funciona a expansão do castelo">?</button></div></div><div class="libgrid" id="castleBox"></div></div>
         <div class="cview" data-view="upg:path" hidden><div class="wvhead"><button class="btn small back" type="button" data-cback>‹ Voltar</button><div class="sub hrow">Caminho do Arquimago<button class="help" type="button" data-help="path" aria-label="Como funciona o Caminho do Arquimago">?</button></div></div><div class="pathsec" id="pathSec" hidden><div class="pathbox" id="pathBox"></div></div></div>
       </div>
 
@@ -1831,7 +1843,7 @@ function fresh(keep) {
   const gens = {}; GENS.forEach(g => gens[g.id] = 0);
   const k = keep || {};
   return {
-    v: 3, eco253: 1, diff: k.diff || 0, mana: 0, lifeMana: 0, allTimeMana: k.allTimeMana || 0, totalClicks: 0, gens, upgrades: {},
+    v: 3, eco253: 1, castle: 1, diff: k.diff || 0, mana: 0, lifeMana: 0, allTimeMana: k.allTimeMana || 0, totalClicks: 0, gens, upgrades: {},
     runes: k.runes || 0, marco: k.marco || 1, marcoSeen: k.marcoSeen || 0, autoTree: !!k.autoTree, intro: 0, awakenings: k.awakenings || 0, cometsCaught: k.cometsCaught || 0, buff: null,
     shards: k.shards || 0, wave: 1, bestWave: k.bestWave || 0, kills: k.kills || 0,
     relics: k.relics || {}, arsenal: k.arsenal || {}, pacts: k.pacts || {}, spells: k.spells || {},
@@ -1846,6 +1858,9 @@ function load() {
     const d = JSON.parse(raw); const b = fresh(), gens0 = b.gens;
     S = Object.assign(b, d); S.gens = Object.assign(gens0, d.gens || {}); // familiares novos começam em 0 em saves antigos
     GENS.forEach(g => { if (!Number.isFinite(S.gens[g.id])) S.gens[g.id] = 0; });
+    if (!d.castle) { // v259: saves de antes do castelo ganham a expansão que já usam (familiares, jardim, poço e pesca), para ninguém perder nada
+      let l = 1; GENS.forEach(g => { if (S.gens[g.id] > 0) l = Math.max(l, GEN_CASTLE[g.id] || 1); });
+      if (S.garden && S.garden.plots && S.garden.plots.some(Boolean)) l = Math.max(l, 2); if (S.well && S.well.n) l = Math.max(l, 3); if (S.fish && Object.keys(S.fish).length) l = Math.max(l, 4); S.castle = l; }
     // conserto: na v20 saves antigos ficavam sem a Fênix e a mana virava "nada"; recupera uma estimativa pelo que já foi gasto
     if (!Number.isFinite(S.lifeMana) || !Number.isFinite(S.mana) || !Number.isFinite(S.allTimeMana)) {
       let spent = 0; GENS.forEach(g => { const n = S.gens[g.id]; if (n > 0) spent += g.base * (Math.pow(GROW, n) - 1) / (GROW - 1); });
@@ -2394,6 +2409,38 @@ function renderForge() {
   $('forgeBox').innerHTML = `<div class="rescard forge${mx ? ' max' : ''}"><h4><i class="fdot" style="background:${f.c}"></i>${f.name}<small>forja ${l}/${FORGE_MAX}</small></h4>${mx ? '<button class="btn" disabled>Completo</button>' : `<button class="btn" id="forgeBtn" ${ok ? '' : 'disabled'}>Forjar ${priceH('mana', c)}</button>`}<div class="rd">Toques <b>×${forgeMult().toLocaleString('pt-BR', { maximumFractionDigits: 1 })}</b>${mx ? '' : ` · próximo: <i class="fdot" style="background:${nx.c}"></i>${nx.name}, ×${(1 + 0.3 * (l + 1)).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}`}</div></div>`;
   const b = $('forgeBtn'); if (b) b.addEventListener('click', forgeUp);
 }
+/* ---------- v259 (pedido do Vander): Expansão do Castelo ----------
+   O castelo começa pequeno (só o pátio e 3 casas). Cada expansão, feita com o cajado, afasta a muralha e o escudo e libera familiares e lugares
+   que ficam mais longe da torre. Zera no Despertar, junto com os familiares (escolha do Vander). O preço é 1,5× o preço base do 1º familiar que o nível libera. */
+const CASTLE_LV = [null,
+  { n: 'Pátio de Pedra', R: 28, gen: null, txt: 'A torre, o pátio de pedra e as casas do Aprendiz, da Coruja e do Golem' },
+  { n: 'Campo de Ervas', R: 33, gen: 'sala', txt: 'Salamandra da Forja, Bibliotecário Fantasma e o Jardim de Ervas' },
+  { n: 'Muro do Poço', R: 37, gen: 'wyrm', txt: 'Wyrm de Cristal, Estrela Cativa, Fênix Rúnica e o Poço dos Desejos' },
+  { n: 'Muro do Lago', R: 41, gen: 'grifo', txt: 'Grifo das Alturas, Ent Ancião e o Lago (pesca)' },
+  { n: 'Grande Muralha', R: 46, gen: 'tita', txt: 'Titã de Runas, Kraken do Poço e Dragão Ancestral' }];
+const CASTLE_MAX = CASTLE_LV.length - 1;
+const GEN_CASTLE = { faisca: 1, vela: 1, coruja: 1, golem: 1, sala: 2, fantasma: 2, wyrm: 3, estrela: 3, fenix: 3, grifo: 4, ent: 4, tita: 5, kraken: 5, dragao: 5 };
+const castleLv = () => Math.max(1, Math.min(CASTLE_MAX, S.castle || 1));
+const castleOk = id => castleLv() >= (GEN_CASTLE[id] || 1);
+const genOpen = gi => unlockedGen(gi) && castleOk(GENS[gi].id); // pode comprar: descoberto e cabe no castelo
+const gardenOpen = () => castleLv() >= 2, wellOpen = () => castleLv() >= 3, pondOpen = () => castleLv() >= 4;
+const castleCost = l => 1.5 * G[CASTLE_LV[l].gen].base;
+const castleNeedFor = () => { const l = castleLv(); return l < CASTLE_MAX && GENS.some((g, gi) => unlockedGen(gi) && !castleOk(g.id)); }; // algum familiar já descoberto espera a muralha
+const CASTLEV = { sig: '' };
+function castleUp() {
+  const l = castleLv(); if (l >= CASTLE_MAX) return false; const c = castleCost(l + 1); if (!(S.mana >= c)) return false;
+  S.mana -= c; S.castle = l + 1; CASTLEV.sig = ''; if (typeof SND !== 'undefined' && booted) SND.play('reliquia'); return true;
+}
+// autocompra de familiares: quando um familiar já descoberto não cabe no castelo, ela também paga a expansão
+const castleAuto = () => castleNeedFor() && castleUp();
+function renderCastle() {
+  if (curTab !== 'upg' || !$('castleBox')) return; const l = castleLv(), mx = l >= CASTLE_MAX, c = mx ? 0 : castleCost(l + 1), ok = !mx && S.mana >= c, sig = l + '|' + ok + '|' + c;
+  if (sig === CASTLEV.sig) return; CASTLEV.sig = sig;
+  const rows = CASTLE_LV.slice(1).map((L, i) => { const k = i + 1, st = k <= l ? 'ok' : k === l + 1 ? 'next' : 'lock';
+    return `<div class="cstl ${st}"><i>${k}</i><div><b>${L.n}</b><small>${L.txt}</small></div>${k <= l ? '<em>✓</em>' : ''}</div>`; }).join('');
+  $('castleBox').innerHTML = `<div class="rescard castle${mx ? ' max' : ''}"><h4>${CASTLE_LV[l].n}<small>expansão ${l}/${CASTLE_MAX}</small></h4>${mx ? '<button class="btn" disabled>Completo</button>' : `<button class="btn" id="castleBtn" ${ok ? '' : 'disabled'}>Expandir ${priceH('mana', c)}</button>`}<div class="rd">${mx ? 'O castelo está completo.' : `Próxima: <b>${CASTLE_LV[l + 1].n}</b>. O mago afasta a muralha com o cajado e o escudo cresce junto.`}</div></div><div class="cstlist">${rows}</div>`;
+  const b = $('castleBtn'); if (b) b.addEventListener('click', () => { if (castleUp()) { renderShop(true); renderCastle(); } });
+}
 // v174: Biblioteca Arcana: estudos em tempo real (um por vez), pagos com mana; os níveis ficam até depois do Despertar
 const RES = [
   { id: 'tratado', name: 'Tratado da Mana', d: 'Toda a mana que você produz aumenta.', txt: l => `+${5 * l}% de produção`, base: 2e3, t: 300 },
@@ -2812,7 +2859,7 @@ function ghostFly(el) { // cópia do cartão da melhoria encolhe e sobe brilhand
   g.animate([{ transform: `translate(${r.left}px, ${r.top}px) scale(1)`, opacity: 1, filter: 'brightness(1)' }, { transform: `translate(${r.left}px, ${r.top - 10}px) scale(1.04)`, opacity: 1, filter: 'brightness(1.8)', offset: 0.25 }, { transform: `translate(${r.left + r.width * 0.3}px, ${r.top - 60}px) scale(.4)`, opacity: 0, filter: 'brightness(2)' }], { duration: 650, easing: 'cubic-bezier(.4,0,.6,1)' }).onfinish = () => g.remove();
 }
 function buyGen(g) {
-  const n = buyQty === 'max' ? maxAfford(g) : buyQty; if (n <= 0) return;
+  if (!castleOk(g.id)) return; const n = buyQty === 'max' ? maxAfford(g) : buyQty; if (n <= 0) return;
   const c = costOf(g, n); if (c > S.mana + 1e-9) return;
   const first = S.gens[g.id] === 0;
   S.mana -= c; S.gens[g.id] += n; dailyAdd('buy', n); renderShop(true); SND.play('invocacao', first); if (THREEOK) summon(g, first);
@@ -2835,7 +2882,8 @@ function autoTick(dt) {
   if (S.auto.upg && autoUpgOk()) { const L = buyAllPlan(); if (L.length) { const u = L[0]; S.mana -= u.cost; S.upgrades[u.id] = true; if (u.kind === 'look' && typeof onLook === 'function') onLook(u.gen); bought = true; floatText('Auto: ' + u.name, W / 2, 70, '#ffd36a'); } }
   if (S.auto.gen && autoGenOk()) {
     let best = null, bv = 0;
-    GENS.forEach((g, gi) => { if (!unlockedGen(gi)) return; const c = costOf(g, 1); if (c > S.mana) return; const v = genRate(g) / c; if (v > bv) { bv = v; best = g; } });
+    if (castleAuto()) bought = true;
+    GENS.forEach((g, gi) => { if (!genOpen(gi)) return; const c = costOf(g, 1); if (c > S.mana) return; const v = genRate(g) / c; if (v > bv) { bv = v; best = g; } });
     if (best) { const n = Math.max(1, Math.min(10, maxAfford(best))), c = costOf(best, n), first = S.gens[best.id] === 0; S.mana -= c; S.gens[best.id] += n; dailyAdd('buy', n); bought = true;
       if (THREEOK && (first || performance.now() - AUTO.sum > 2500)) { AUTO.sum = performance.now(); summon(best, first); SND.play('invocacao', first); } }
   }
@@ -2934,8 +2982,10 @@ function renderShop(force) {
     b.querySelector('.dtx').textContent = un ? g.desc : 'Continue acumulando mana para descobrir.';
     b.querySelector('.drate').textContent = un ? `${fmt(genRate(g))} mana/s cada` : '';
     b.querySelector('.own').textContent = S.gens[g.id];
+    const cw = un && !castleOk(g.id); b.classList.toggle('cwall', cw); // v259: descoberto, mas a casa dele fica fora da muralha
+    if (cw) { const t = `Precisa da Expansão ${GEN_CASTLE[g.id]}`; if (b.querySelector('.drate').textContent !== t) b.querySelector('.drate').textContent = t; }
     setCost(b, fmt(c), n > 1 ? `×${n}` : '');
-    b.disabled = !un || c > S.mana; b.classList.toggle('cant', c > S.mana);
+    b.disabled = !un || cw || c > S.mana; b.classList.toggle('cant', cw || c > S.mana);
   });
   // feitiços disponíveis
   const avail = UPGRADES.filter(u => !has(u.id) && u.req(S)).sort((a, b) => a.cost - b.cost);
@@ -3293,8 +3343,11 @@ const famG = {}; // id -> array de modelos
 let camYaw = 0.35, camPitch = 0.26, dragState = null, lastDrag = 0;
 const ZOOM_MAX = 2.2; // v256: dá para afastar bem mais (antes 1.3)
 let warCam = 0, camZoom = 0.62, camZoomT = 0.62, shelter = 0, shieldHit = 0, shieldMesh = null;
-const SR = 31; let SH = 12; const WALL_H = 3.6; // raio do escudo-muralha e altura
-const FOREST_R = 60, FOREST_OUT = 108, FOREST_A = 0, FOREST_SPAN = Math.PI * 2; // anel de floresta em volta da torre, de onde saem os inimigos
+// v259 (pedido do Vander): castelo de verdade. A torre fica no meio de uma muralha de pedra (WALL_R), com pátio de pedra (PATIO_R),
+// casas, lago, jardim e poço dentro dos muros; o escudo (SR) fica do lado de fora e a floresta foi para mais longe, deixando campo para as hordas
+const WALL_R = 46, PATIO_R = 12.5;
+let SR = 52; let SH = 12; const WALL_H = 6; // raio do escudo e altura
+const FOREST_R = 82, FOREST_OUT = 116, FOREST_A = 0, FOREST_SPAN = Math.PI * 2; // anel de floresta em volta da torre, de onde saem os inimigos
 try { const z = parseFloat(localStorage.getItem('torre-zoom')); if (z > 0.4 && z < 3) camZoom = camZoomT = Math.min(ZOOM_MAX, z); } catch (e) {}
 function setZoom(z) { camZoomT = Math.min(ZOOM_MAX, Math.max(0.45, z)); try { localStorage.setItem('torre-zoom', camZoomT); } catch (e) {} }
 const foeLayer = THREEOK ? new THREE.Group() : null;
@@ -3692,8 +3745,8 @@ void groundPaint(inout vec3 c, vec2 p) {
   c *= 0.9 + 0.12 * n + 0.05 * n2;
   c = mix(c, c * vec3(1.12, 1.1, 0.8), smoothstep(0.45, 0.9, n2) * 0.5);
   float w = sin(p.x * 0.8 + p.y * 0.3) * 0.22 + sin(p.y * 1.1 - p.x * 0.4) * 0.18;
-  float d = min(gSeg(p, ${_gpos(-2.2, 6.5)}, ${_gpos(-2.33, 38.5)}), gSeg(p, ${_gpos(3.25, 6.5)}, ${_gpos(3.25, 34.2)}));
-  d = min(d, gSeg(p, ${_gpos(-2.27, 22.0)}, ${_gpos(-2.12, 28.6)}));
+  float d = min(gSeg(p, ${_gpos(-2.35, PATIO_R)}, ${_gpos(-2.35, 25)}) + (1.0 - gTr.z) * 99.0, gSeg(p, ${_gpos(-0.9, PATIO_R)}, ${_gpos(-0.9, 27.2)}) + (1.0 - gTr.y) * 99.0);
+  d = min(d, gSeg(p, ${_gpos(0.9, PATIO_R)}, ${_gpos(0.9, 23.5)}) + (1.0 - gTr.x) * 99.0); // gTr: jardim, poço e lago liberados pela Expansão do Castelo // v259: trilhas do pátio até o lago, o poço e o jardim
   d += w; float m = smoothstep(1.35, 0.85, d), e = smoothstep(1.9, 1.35, d) - m;
   float lum = dot(c, vec3(0.333));
   vec3 dirt = vec3(0.62, 0.47, 0.31) * (0.75 + 0.5 * lum) * (0.92 + 0.1 * n2);
@@ -3702,14 +3755,15 @@ void groundPaint(inout vec3 c, vec2 p) {
   c = mix(c, c * 0.78, e * 0.7);
   c = mix(c, dirt, m * 0.92 * smoothstep(5.5, 7.5, r));
 }`;
+const GTR = { value: THREEOK ? new THREE.Vector3(1, 1, 1) : null }; // v259: quais trilhas de terra aparecem
 function grassMat(hex, span) {
   const t = _tex(grassCanvas(), span / 12, span / 12); t.anisotropy = 2; const col = new THREE.Color(hex);
   col.setRGB(Math.min(1, col.r * 255 / GRASS_AVG[0] / 0.86), Math.min(1, col.g * 255 / GRASS_AVG[1] / 0.86), Math.min(1, col.b * 255 / GRASS_AVG[2] / 0.86));
   const m = std(col, { map: t, flatShading: false });
-  m.onBeforeCompile = sh => { sh.uniforms.snK = SNOW.k;
+  m.onBeforeCompile = sh => { sh.uniforms.snK = SNOW.k; sh.uniforms.gTr = GTR;
     // v169: chão com manchas grandes (quebra a repetição), trevos mais claros e trilhas de terra batida da torre até o lago, o jardim e o poço
     sh.vertexShader = 'varying vec2 vGw;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vGw = (modelMatrix * vec4(transformed, 1.0)).xz;');
-    sh.fragmentShader = 'uniform float snK; varying vec2 vGw;\n' + GROUND_GLSL + '\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+    sh.fragmentShader = 'uniform float snK; uniform vec3 gTr; varying vec2 vGw;\n' + GROUND_GLSL + '\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
     groundPaint(diffuseColor.rgb, vGw);
     if (snK > 0.001) { float snL = dot(diffuseColor.rgb, vec3(0.333)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8, 0.86, 0.96) * (0.82 + 0.9 * snL), snK * 0.85); }`); };
   m.customProgramCacheKey = () => 'grasssnow2'; return m;
@@ -3755,7 +3809,7 @@ function initScene() {
   const path = new THREE.Mesh(new THREE.RingGeometry(RT * 1.18 + 0.3, RT * 1.18 + 1.8, 48), std('#6f7288', { map: _tex(cobbleCanvas(), 3.2, 3.2) })); path.rotation.x = -Math.PI / 2; path.position.y = 0.14; layerFix(path.material, 3); path.receiveShadow = true; scene.add(path);
   // árvores e pedras
   buildForest();
-  buildEntrance();
+  buildEntrance(); buildCastle(CASTLE_LV[castleLv()].R); CASTLE.gtr = GTR;
   // pedras: uma InstancedMesh só (antes eram 30 peças, ~60 draw calls com contorno)
   { const rockG = new THREE.DodecahedronGeometry(0.6, 0), rockM = mossy(std('#4a4f63')), rocks = new THREE.InstancedMesh(rockG, rockM, 30), d = new THREE.Object3D();
     for (let i = 0; i < 30; i++) { let a = Math.random() * 6.28; const r = SR + 2 + Math.random() * (FOREST_R - SR - 6); if (Math.hypot(Math.cos(a) * r - POND.x, Math.sin(a) * r - POND.z) < POND.r + 1.5) a += 0.6; d.position.set(Math.cos(a) * r, 0.2, Math.sin(a) * r); d.scale.set(0.5 + Math.random(), 0.4 + Math.random() * 0.6, 0.5 + Math.random()); d.rotation.set(0, Math.random() * 6, 0); d.updateMatrix(); rocks.setMatrixAt(i, d.matrix); }
@@ -3877,9 +3931,9 @@ function mergeByMat(g, noOutline) {
   for (const [mat, list] of by) {
     if (list.length === 1) { const m = list[0]; out.add(m); continue; }
     const parts = list.map(m => { const q = (m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()); q.applyMatrix4(m.matrixWorld); return q; });
-    const n = parts.reduce((t, q) => t + q.attributes.position.count, 0), P = new Float32Array(n * 3), N = new Float32Array(n * 3), U = mat.map ? new Float32Array(n * 2) : null; let o = 0; // UV só quando o material tem textura (casas)
-    for (const q of parts) { P.set(q.attributes.position.array, o * 3); N.set(q.attributes.normal.array, o * 3); if (U && q.attributes.uv) U.set(q.attributes.uv.array, o * 2); o += q.attributes.position.count; q.dispose(); }
-    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); if (U) geo.setAttribute('uv', new THREE.BufferAttribute(U, 2));
+    const n = parts.reduce((t, q) => t + q.attributes.position.count, 0), P = new Float32Array(n * 3), N = new Float32Array(n * 3), U = mat.map ? new Float32Array(n * 2) : null, K = mat.vertexColors ? new Float32Array(n * 3) : null; let o = 0; // UV só quando o material tem textura (casas); cor por vértice quando o material usa (v259: castelo)
+    for (const q of parts) { P.set(q.attributes.position.array, o * 3); N.set(q.attributes.normal.array, o * 3); if (U && q.attributes.uv) U.set(q.attributes.uv.array, o * 2); if (K && q.attributes.color) K.set(q.attributes.color.array, o * 3); o += q.attributes.position.count; q.dispose(); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); if (U) geo.setAttribute('uv', new THREE.BufferAttribute(U, 2)); if (K) geo.setAttribute('color', new THREE.BufferAttribute(K, 3));
     list.forEach(m => m.geometry.dispose()); out.add(new THREE.Mesh(geo, mat));
   }
   return noOutline ? out : outline(out);
@@ -4143,9 +4197,11 @@ const HOMES = {
   kraken:   { kind: 11, name: 'Poço do Kraken' },
   dragao:   { kind: 12, name: 'Covil do Dragão' },
 };
-const HOME_R = 21, HS = 1.5; // HS: escala das casas (na medida do mago)
-// as casas ficam em volta da torre, deixando livre a frente da entrada (+z)
-Object.keys(HOMES).forEach((id, i, all) => { const a = 0.5 + i / (all.length - 1) * (Math.PI * 2 - 1.0); HOMES[id].a = a; HOMES[id].x = Math.sin(a) * HOME_R; HOMES[id].z = Math.cos(a) * HOME_R; });
+const HS = 1.5; // HS: escala das casas (na medida do mago)
+// v259: dentro da muralha. 8 casas num anel perto do pátio (deixando livre a frente da entrada, +z) e 5 mais para fora, entre o lago, o jardim e o poço
+const HOME_SPOT = { sala: [0.6, 20.5], vela: [1.34, 20.5], estrela: [2.08, 20.5], fantasma: [2.82, 20.5], fenix: [3.46, 20.5], coruja: [4.2, 20.5], golem: [4.94, 20.5], wyrm: [5.68, 20.5],
+  kraken: [1.42, 37], grifo: [2.1, 35.5], tita: [2.85, 37.5], dragao: [3.4, 37.5], ent: [4.55, 35.5] }; // as mais pesadas de desenhar ficam fora do fundo da vista inicial
+Object.keys(HOMES).forEach(id => { const [a, r] = HOME_SPOT[id]; HOMES[id].a = a; HOMES[id].r = r; HOMES[id].x = Math.sin(a) * r; HOMES[id].z = Math.cos(a) * r; });
 let houseG = null, houseKey = '';
 /* ---------- Nuvens de desenho e fumaça das chaminés (rodada 37) ---------- */
 const CSH = { mesh: null };
@@ -4254,7 +4310,7 @@ function weatherTick(dt, t, n, war) {
 }
 const WX_GREY = THREEOK ? new THREE.Color('#8a96a8') : null;
 // v153: neve (Points), chão e pinheiros embranquecem (SNOW.k nos shaders), lago congela e um boneco de neve aparece na clareira
-const SNOWMAN_POS = { a: 2.95, r: 29 };
+const SNOWMAN_POS = { a: 2.45, r: 15.2 };
 function buildSnowman() {
   const g = new THREE.Group(), wh = std('#f4f8ff'), coal = std('#1c1d26'), car = std('#ff8a2a'), wood = std('#6a4a30'), red = std('#e0404a'), hat = std('#262838'), band = std('#7fe3d4');
   g.add(mesh(new THREE.SphereGeometry(1.15, 14, 10), wh, 0, 0.95, 0)); g.add(mesh(new THREE.SphereGeometry(0.82, 14, 10), wh, 0, 2.5, 0)); g.add(mesh(new THREE.SphereGeometry(0.58, 14, 10), wh, 0, 3.65, 0));
@@ -4355,7 +4411,7 @@ function fireflyHit(x, y) {
   return true;
 }
 // v170: Natal na clareira (dezembro até 6 de janeiro): pinheiro enfeitado com pisca-pisca; a cada 2–3 min uma bola de Natal brilhante aparece flutuando: tocar pendura na árvore (+30 s de produção, +1% de produção na temporada, até 30). Com 30, a estrela do topo acende.
-const XMAS_POS = { a: 3.1, r: 45 }, XMAS_MAX = 30;
+const XMAS_POS = { a: -0.32, r: 23.3 }, XMAS_MAX = 30;
 const XMAS = { g: null, orn: null, lights: null, star: null, drop: null, next: 20, dropT: 0, shake: 0, pop: -1, popT: 0, slots: [], force: false, shown: -1 };
 function isFestive() { if (XMAS.force) return true; const d = new Date(), m = d.getMonth(); return m === 11 || (m === 0 && d.getDate() <= 6); }
 function xmasSeason() { const d = new Date(); return d.getMonth() === 11 ? d.getFullYear() : d.getFullYear() - 1; }
@@ -4460,7 +4516,7 @@ function buildChest(K) {
 }
 function chestSpot() {
   const bk = document.querySelector('.book'), br = bk ? bk.getBoundingClientRect() : null, vr = $('view').getBoundingClientRect();
-  for (let i = 0; i < 16; i++) { const a = camYaw + (Math.random() < 0.5 ? -1 : 1) * (1.7 + Math.random() * 0.9), r = 9 + Math.random() * 9; const p = new THREE.Vector3(Math.sin(a) * r, 0, Math.cos(a) * r);
+  for (let i = 0; i < 16; i++) { const a = camYaw + (Math.random() < 0.5 ? -1 : 1) * (1.7 + Math.random() * 0.9), r = 9 + Math.random() * 3; const p = new THREE.Vector3(Math.sin(a) * r, 0, Math.cos(a) * r);
     if (Math.hypot(p.x - POND.x, p.z - POND.z) < POND.r + 3) continue; const s = toScreen(p), sx = s.x + vr.left, sy = s.y + vr.top;
     if (s.x < 60 || s.y < H * 0.35 || s.x > W - 60 || s.y > H - 90) continue; if (br && br.width > 0 && sx > br.left - 60 && sx < br.right + 60 && sy > br.top - 60 && sy < br.bottom + 60) continue;
     p.y = Math.max(0, landH(r)); return p; }
@@ -5741,7 +5797,7 @@ function duelStart() {
   const p = chestSpot(); if (!p) { DUEL.next = 30; return false; }
   if (!DUEL.g) { DUEL.g = duelBuild(); DUEL._a = new THREE.Vector3(); DUEL._b = new THREE.Vector3(); DUEL._c = new THREE.Vector3(); }
   // v238: o rival sai da floresta andando até a clareira; o aviso só aparece quando ele começa a atacar a torre
-  const r = Math.hypot(p.x, p.z) || 1; DUEL.to = p.clone(); DUEL.from = new THREE.Vector3(p.x / r * 46, 0, p.z / r * 46);
+  const r = Math.hypot(p.x, p.z) || 1; DUEL.to = p.clone(); DUEL.from = new THREE.Vector3(p.x / r * (SR + 6), 0, p.z / r * (SR + 6));
   DUEL.g.position.copy(DUEL.from); DUEL.g.visible = true; DUEL.st = 'walk'; DUEL.t = 0; DUEL.pos = 0.5; DUEL.k = 0; return true;
 }
 function duelArrive() {
@@ -5765,7 +5821,7 @@ function duelTick(dt, t, war) {
     if (!war && (S.totalClicks >= 300 || DUEL.force)) { DUEL.next -= dt; if (DUEL.next <= 0) duelStart(); } return; }
   const G = DUEL.g;
   if (DUEL.st === 'walk') { DUEL.t += dt; const W = 7, u = Math.min(1, DUEL.t / W), e = u < 0.85 ? u / 0.85 * 0.92 : 0.92 + (u - 0.85) / 0.15 * 0.08;
-    G.position.lerpVectors(DUEL.from, DUEL.to, e); const st = Math.sin(DUEL.t * 7.5); G.position.y = Math.max(0, terrY(G.position.x, G.position.z)) + Math.abs(st) * 0.16;
+    G.position.lerpVectors(DUEL.from, DUEL.to, e); const st = Math.sin(DUEL.t * 7.5); G.position.y = Math.max(0, terrY(G.position.x, G.position.z)) + Math.abs(st) * 0.16; { const k = Math.max(0, 1 - Math.abs(Math.hypot(G.position.x, G.position.z) - (CASTLE.cur || WALL_R)) / 4.5); G.position.y += 7 * k * k * (3 - 2 * k); } // v259: salta por cima da muralha
     G.lookAt(DUEL._a.copy(DUEL.to).setY(G.position.y)); G.rotateZ(st * 0.07); G.rotateX(0.06); G.scale.setScalar(1.5);
     if (DUEL.bm) { DUEL.bm.forEach(m => m.visible = false); DUEL.clash.visible = false; }
     if (u >= 1) duelArrive(); return; }
@@ -6168,23 +6224,24 @@ function updateMage(dt, t) {
 const FLIES = { pts: null, seed: [] };
 function buildMeadow() {
   const free = (x, z) => { // fora da torre, do caminho da entrada, das casas e da muralha
-    const r = Math.hypot(x, z); if (r < RT * 1.18 + 2.6 || (r > SR - 1.2 && r < SR + 1.5) || r > FOREST_R - 2) return false;
+    const r = Math.hypot(x, z); if (r < PATIO_R + 0.6 || (r > SR - 1.2 && r < SR + 1.5) || (r > WALL_R - 2.2 && r < WALL_R + 1.6) || r > FOREST_R - 2) return false;
+    if (Math.hypot(x - GARDEN_X, z - GARDEN_Z) < 6.5 || Math.hypot(x - WELL_X, z - WELL_Z) < 3.2) return false;
     if (z > 0 && Math.abs(x) < 2.6 && r < SR + 2) return false;
     if (Math.hypot(x - POND.x, z - POND.z) < POND.r + 1.2) return false;
     for (const id in HOMES) { const h = HOMES[id]; if (Math.hypot(x - h.x, z - h.z) < 5.2) return false; }
     return true;
   };
-  const pick = (n, inner) => { const out = []; let guard = 0; while (out.length < n && guard++ < n * 20) { const a = Math.random() * 6.28, r = inner ? RT * 1.18 + 2.6 + Math.random() * (SR - RT * 1.18 - 3.8) : SR + 1.5 + Math.random() * (FOREST_R - SR - 3.5); const x = Math.sin(a) * r, z = Math.cos(a) * r; if (free(x, z)) out.push([x, z]); } return out; };
+  const pick = (n, inner) => { const out = []; let guard = 0; while (out.length < n && guard++ < n * 20) { const a = Math.random() * 6.28, r = inner ? PATIO_R + 0.6 + Math.random() * (WALL_R - PATIO_R - 2.8) : SR + 1.5 + Math.random() * (FOREST_R - SR - 3.5); const x = Math.sin(a) * r, z = Math.cos(a) * r; if (free(x, z)) out.push([x, z]); } return out; };
   const d = new THREE.Object3D(), col = new THREE.Color();
   // tufos: 3 folhinhas por tufo
-  const spots = pick(90, true).concat(pick(140, false)), NB = spots.length * 3;
+  const spots = pick(230, true).concat(pick(110, false)), NB = spots.length * 3;
   const blade = new THREE.ConeGeometry(0.13, 0.75, 4).translate(0, 0.375, 0), grass = new THREE.InstancedMesh(blade, swaying(std('#4f8a4a'), 0.9, 0), NB);
   spots.forEach(([x, z], i) => { for (let k = 0; k < 3; k++) {
     const a = k / 3 * 6.28 + Math.random(); d.position.set(x + Math.cos(a) * 0.14, 0.1, z + Math.sin(a) * 0.14); d.rotation.set(Math.sin(a) * 0.35, Math.random() * 6, Math.cos(a) * 0.35); d.scale.setScalar(0.7 + Math.random() * 0.6); d.updateMatrix(); grass.setMatrixAt(i * 3 + k, d.matrix);
     grass.setColorAt(i * 3 + k, col.set(['#447f45', '#4f8c4b', '#386c3d'][(i + k) % 3])); } });
   grass.instanceMatrix.needsUpdate = true; grass.instanceColor.needsUpdate = true; scene.add(grass);
   // flores em grupinhos, cores de desenho animado
-  const FL = ['#fff4d6', '#ffd447', '#ff4f97', '#8f5cff', '#ff6a3d'], fspots = pick(26, true).concat(pick(44, false)), per = 4;
+  const FL = ['#fff4d6', '#ffd447', '#ff4f97', '#8f5cff', '#ff6a3d'], fspots = pick(60, true).concat(pick(30, false)), per = 4;
   const fg = new THREE.IcosahedronGeometry(0.17, 0), fm = swaying(std('#ffffff', { emissive: '#3a3020', emissiveIntensity: 0.4 }), 0.4, 0.3), flowers = new THREE.InstancedMesh(fg, fm, fspots.length * per);
   fspots.forEach(([x, z], i) => { const c = FL[i % FL.length]; for (let k = 0; k < per; k++) {
     d.position.set(x + (Math.random() - 0.5) * 1.1, 0.28 + Math.random() * 0.12, z + (Math.random() - 0.5) * 1.1); d.rotation.set(0, Math.random() * 6, 0); d.scale.set(1, 0.6, 1).multiplyScalar(0.8 + Math.random() * 0.5); d.updateMatrix();
@@ -6223,7 +6280,7 @@ function updateShoot(dt, n, war) {
 }
 // v150: Lago dos Peixes Rúnicos: água em desenho animado (faixas de onda que correm, espuma na margem, brilhos), pedras na margem,
 // vitórias-régias com flores e um peixe que pula de vez em quando (anel na água)
-const POND = { x: Math.sin(-2.35) * 45, z: Math.cos(-2.35) * 45, r: 6.2, mat: null, fish: null, jump: 0, next: 6, splash: [] };
+const POND = { x: Math.sin(-2.35) * 31, z: Math.cos(-2.35) * 31, objs: [], on: null, r: 6.2, mat: null, fish: null, jump: 0, next: 6, splash: [] };
 function buildPond() {
   const sh = new THREE.Shape(), N = 28; for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, r = POND.r * (1 + 0.12 * Math.sin(a * 3 + 1) + 0.07 * Math.sin(a * 5)); const x = Math.cos(a) * r, y = Math.sin(a) * r; i ? sh.lineTo(x, y) : sh.moveTo(x, y); }
   const geo = new THREE.ShapeGeometry(sh, 6); geo.rotateX(-Math.PI / 2);
@@ -6246,16 +6303,16 @@ function buildPond() {
         gl_FragColor = vec4(c, 1.0);
         #include <fog_fragment>
       }` });
-  layerFix(POND.mat, 3); const water = new THREE.Mesh(geo, POND.mat); water.position.set(POND.x, 0.22, POND.z); scene.add(water);
+  layerFix(POND.mat, 3); const water = new THREE.Mesh(geo, POND.mat); water.position.set(POND.x, 0.22, POND.z); scene.add(water); POND.objs.push(water);
   // pedras da margem (uma InstancedMesh com contorno)
   const st = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.5, 0), mossy(std('#6a7088')), 22), d = new THREE.Object3D(), cc = new THREE.Color();
   for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2 + Math.random() * 0.15, r = POND.r * (1 + 0.12 * Math.sin(a * 3 + 1) + 0.07 * Math.sin(a * 5)) + 0.15; d.position.set(POND.x + Math.cos(a) * r, 0.15, POND.z + Math.sin(a) * r); d.rotation.set(Math.random(), Math.random() * 6, 0); d.scale.set(0.7 + Math.random() * 0.8, 0.5 + Math.random() * 0.5, 0.7 + Math.random() * 0.8); d.updateMatrix(); st.setMatrixAt(i, d.matrix); st.setColorAt(i, cc.setScalar(0.85 + Math.random() * 0.3)); }
-  st.instanceMatrix.needsUpdate = true; st.instanceColor.needsUpdate = true; outline(st); scene.add(st);
+  st.instanceMatrix.needsUpdate = true; st.instanceColor.needsUpdate = true; outline(st); scene.add(st); POND.objs.push(st);
   // vitórias-régias (folha redonda com cortezinho) e flores
   const lg = new THREE.CylinderGeometry(0.65, 0.65, 0.06, 12, 1, false, 0.3, Math.PI * 2 - 0.3), pads = new THREE.InstancedMesh(lg, std('#4f9a4a'), 7), fl = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.2, 0), std('#ff9ccf', { emissive: '#ff9ccf', emissiveIntensity: 0.2 }), 4);
   POND.pads = [];
   for (let i = 0; i < 7; i++) { const a = Math.random() * 6.28, r = Math.random() * POND.r * 0.7; POND.pads.push({ x: POND.x + Math.cos(a) * r, z: POND.z + Math.sin(a) * r, s: 0.6 + Math.random() * 0.6, ry: Math.random() * 6, ph: Math.random() * 6 }); }
-  outline(pads); scene.add(pads, fl); POND.padM = pads; POND.flM = fl;
+  outline(pads); scene.add(pads, fl); POND.objs.push(pads, fl); POND.padM = pads; POND.flM = fl;
   // peixe: corpo laranja + cauda, pula num arco
   const fg = new THREE.Group(), fo = std('#ff8a3a'); POND.fishM = fo; { const b = mesh(new THREE.SphereGeometry(0.32, 10, 8), fo); b.scale.set(0.6, 0.7, 1.4); fg.add(b); } { const tl = mesh(new THREE.ConeGeometry(0.25, 0.4, 4), fo, 0, 0, -0.55); tl.rotation.x = -Math.PI / 2; tl.scale.set(1, 0.3, 1); fg.add(tl); }
   fg.add(mesh(new THREE.SphereGeometry(0.05, 6, 5), std('#05060c'), 0.15, 0.08, 0.3), mesh(new THREE.SphereGeometry(0.05, 6, 5), std('#05060c'), -0.15, 0.08, 0.3));
@@ -6263,7 +6320,8 @@ function buildPond() {
   POND.ring = new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 24), new THREE.MeshBasicMaterial({ color: '#e8f6ff', transparent: true, opacity: 0, depthWrite: false })); POND.ring.rotation.x = -Math.PI / 2; POND.ring.visible = false; scene.add(POND.ring);
 }
 function updatePond(dt, t, n, war) {
-  if (!POND.mat) return; POND.mat.uniforms.t.value = t; POND.mat.uniforms.n.value = n; POND.mat.uniforms.ic = SNOW.k;
+  if (!POND.mat) return; { const on = pondOpen(); if (POND.on !== on) { POND.on = on; POND.objs.forEach(o => o.visible = on); } if (!on) { POND.fish.visible = POND.ring.visible = false; POND.jump = 0; return; } } // v259: o lago só existe com a Expansão 4
+  POND.mat.uniforms.t.value = t; POND.mat.uniforms.n.value = n; POND.mat.uniforms.ic = SNOW.k;
   const d = _pd || new THREE.Object3D();
   POND.pads.forEach((p, i) => { d.position.set(p.x + Math.sin(t * 0.3 + p.ph) * 0.15, 0.38 + Math.sin(t * 1.1 + p.ph) * 0.02, p.z + Math.cos(t * 0.25 + p.ph) * 0.15); d.rotation.set(0, p.ry + Math.sin(t * 0.2 + p.ph) * 0.2, 0); d.scale.set(p.s, 1, p.s); d.updateMatrix(); POND.padM.setMatrixAt(i, d.matrix);
     if (i < 4) { d.position.y += 0.18; d.scale.setScalar(p.s); d.rotation.set(0, t * 0.2, 0); d.updateMatrix(); POND.flM.setMatrixAt(i, d.matrix); } });
@@ -6325,7 +6383,7 @@ function buildForest() {
     }
   });
   // chão escuro sob a mata e clareira de terra até a muralha
-  const under = new THREE.Mesh(new THREE.RingGeometry(FOREST_R - 1, 91, 64), grassMat('#18281f', 182)); under.rotation.x = -Math.PI / 2; under.position.y = 0.05; layerFix(under.material, 1); scene.add(under);
+  const under = new THREE.Mesh(new THREE.RingGeometry(FOREST_R - 1, 93, 64), grassMat('#18281f', 182)); under.rotation.x = -Math.PI / 2; under.position.y = 0.05; layerFix(under.material, 1); scene.add(under);
   const clear = new THREE.Mesh(new THREE.RingGeometry(SR + 0.3, FOREST_R - 1, 64), grassMat('#2b3a2c', (FOREST_R - 1) * 2)); clear.rotation.x = -Math.PI / 2; clear.position.y = 0.09; layerFix(clear.material, 2); clear.receiveShadow = true; scene.add(clear);
 }
 /* ---------- Mapa aberto (v62): reinos, castelos e vilas além da floresta, fechados por uma barreira de nuvens ---------- */
@@ -6633,7 +6691,7 @@ function buildShield() {
   });
   shieldMesh = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 96, 1, true).translate(0, 0.5, 0), mat);
   shieldMesh.scale.set(SR, WALL_H, SR); shieldMesh.renderOrder = 5; scene.add(shieldMesh);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(SR, 0.08, 6, 64), glow('#7fe3d4', 1.5)); ring.rotation.x = Math.PI / 2; ring.position.y = 0.05; scene.add(ring); shieldMesh.userData.ring = ring;
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.08 / 46, 6, 96), glow('#7fe3d4', 1.5)); ring.rotation.x = Math.PI / 2; ring.position.y = 0.05; scene.add(ring); shieldMesh.userData.ring = ring;
 }
 const SHV = { k: -1, toast: false };
 function updateShield(dt, t, n) {
@@ -6642,7 +6700,7 @@ function updateShield(dt, t, n) {
     if (want && SHV.k < 1 && !SHV.toast && booted) { SHV.toast = true; toast('O escudo da torre despertou! As hordas da névoa vão chegar à noite.', 5000, ['shield', '#7fe3d4']); ringFx(new THREE.Vector3(0, 0.3, 0), SR, '#7fe3d4'); }
     if (!want) SHV.toast = false; SHV.k += ((want) - SHV.k) * Math.min(1, dt * 1.4); if (Math.abs(SHV.k - want) < 0.002) SHV.k = want;
     const k = SHV.k, vis = k > 0.01; shieldMesh.visible = shieldMesh.userData.ring.visible = vis; if (!vis) return;
-    shieldMesh.scale.set(SR * (0.6 + 0.4 * k), WALL_H * k, SR * (0.6 + 0.4 * k)); shieldMesh.userData.ring.scale.setScalar(0.6 + 0.4 * k); }
+    shieldMesh.scale.set(SR * (0.6 + 0.4 * k), WALL_H * k, SR * (0.6 + 0.4 * k)); shieldMesh.userData.ring.scale.set(SR * (0.6 + 0.4 * k), SR * (0.6 + 0.4 * k), 1); }
   shieldHit = Math.max(0, shieldHit - dt * 3);
   const u = shieldMesh.material.uniforms; u.uTime.value = t; u.uHit.value = shieldHit;
   const target = H_.active ? 1.0 : 0.35 + n * 0.25;
@@ -6652,6 +6710,84 @@ function updateShield(dt, t, n) {
   shieldMesh.userData.ring.material.emissive.copy(u.uColor.value);
 }
 
+/* ---------- v259: o castelo. Muralha de pedra em volta da torre, com ameias, torres redondas, portão na frente (+z) e pátio de pedra ----------
+   Tudo junto por material (poucos desenhos): muralha + torres + portão ~8 desenhos com contorno, ameias numa InstancedMesh só. */
+const CASTLE = { g: null, R: 0 };
+const WALL_T = 1.7, WALL_WH = 4.4, GATE_W = 7; // espessura, altura da muralha e largura da abertura do portão
+function castleMats() {
+  if (CASTLE.m) return CASTLE.m;
+  const st = MAT.stone.map.clone(); st.needsUpdate = true; st.repeat.set(1, 1); st.userData.keep = true;
+  const m = { wall: std('#ffffff', { map: st }), top: std('#7d84a3'), cren: std('#8d94b4'), roof: MAT.roof, trim: MAT.trimPlain, wood: std('#6b4a32'), iron: std('#2a2838'), win: MAT.win, flag: std('#7fe3d4', { side: THREE.DoubleSide }), patio: std('#767c98', { map: _tex(cobbleCanvas(), PATIO_R / 1.3, PATIO_R / 1.3) }), curb: std('#5d6482'), curbF: std('#3e4360') };
+  m.col = toonMat({ color: '#ffffff', vertexColors: true }); ['top', 'cren', 'roof', 'trim', 'wood', 'iron', 'curb'].forEach(k => { m[k] = std(m[k].color.getStyle()); m[k].userData.flat = true; }); // só servem de cor: viram m.col
+  Object.values(m).forEach(x => { x.userData.keep = true; }); m.patio.map.userData.keep = true; layerFix(m.patio, 3);
+  return CASTLE.m = m;
+}
+function buildCastle(R = WALL_R) {
+  if (!THREEOK) return; if (CASTLE.g) { scene.remove(CASTLE.g); CASTLE.g.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); }
+  const M = castleMats(), g = new THREE.Group(), half = GATE_W / 2 / R, a0 = half, len = Math.PI * 2 - 2 * half;
+  // muralha: face de fora (um pouco inclinada), face de dentro (virada para dentro) e o caminho de ronda em cima
+  const reps = Math.round(Math.PI * 2 * R / 10);
+  const outer = new THREE.CylinderGeometry(R, R + 0.35, WALL_WH, 160, 1, true, a0, len); outer.translate(0, WALL_WH / 2, 0);
+  { const uv = outer.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * reps); }
+  const inner = new THREE.CylinderGeometry(R - WALL_T, R - WALL_T, WALL_WH, 160, 1, true, a0, len); inner.translate(0, WALL_WH / 2, 0); inner.scale(-1, 1, 1); // espelhar: as faces passam a olhar para dentro
+  { const nn = inner.attributes.normal, uv = inner.attributes.uv; for (let i = 0; i < nn.count; i++) { nn.setXYZ(i, -nn.getX(i), 0, -nn.getZ(i)); uv.setX(i, uv.getX(i) * reps); } }
+  const top = new THREE.RingGeometry(R - WALL_T, R, 160, 1, a0 - Math.PI / 2, len); top.rotateX(-Math.PI / 2); top.translate(0, WALL_WH, 0);
+  // ameias na beira de fora (uma InstancedMesh só, com contorno)
+  const step = 2.3, n = Math.floor(len * R / step), crenG = new THREE.BoxGeometry(1.15, 0.95, 0.55);
+  const parts = new THREE.Group(); parts.add(mesh(outer, M.wall), mesh(inner, M.wall), mesh(top, M.top));
+  for (let i = 0; i < n; i++) { const a = a0 + (i + 0.5) / n * len, r = R - 0.3, c = mesh(crenG, M.cren, Math.sin(a) * r, WALL_WH + 0.47, Math.cos(a) * r); c.rotation.y = a; parts.add(c); }
+  // torres redondas: duas no portão e o resto espalhado pela volta
+  const tcyl = new THREE.CylinderGeometry(1, 1.08, 1, 18), tcone = new THREE.ConeGeometry(1, 1, 18), tbox = new THREE.BoxGeometry(1, 1, 1), win = new THREE.BoxGeometry(0.5, 1.1, 0.3);
+  const tower = (a, big) => {
+    const r = R - WALL_T / 2, x = Math.sin(a) * r, z = Math.cos(a) * r, tr = big ? 2.7 : 2.3, th = big ? 8.2 : 7;
+    const body = mesh(tcyl, M.wall, x, th / 2, z); body.scale.set(tr, th, tr); parts.add(body);
+    const crown = mesh(tcyl, M.top, x, th + 0.35, z); crown.scale.set(tr * 1.16, 0.7, tr * 1.16); parts.add(crown);
+    for (let k = 0; k < 8; k++) { const b = (k + 0.5) / 8 * Math.PI * 2, c = mesh(tbox, M.cren, x + Math.sin(b) * tr * 1.05, th + 1.05, z + Math.cos(b) * tr * 1.05); c.scale.set(0.75, 0.75, 0.45); c.rotation.y = b; parts.add(c); }
+    const roof = mesh(tcone, M.roof, x, th + 0.7 + tr * 1.1, z); roof.scale.set(tr * 1.22, tr * 2.2, tr * 1.22); parts.add(roof);
+    const pole = mesh(tbox, M.iron, x, th + 0.7 + tr * 2.2 + 0.7, z); pole.scale.set(0.12, 1.6, 0.12); parts.add(pole);
+    const fl = mesh(new THREE.PlaneGeometry(1.3, 0.75), M.flag, x + Math.cos(a) * 0.68, th + 0.7 + tr * 2.2 + 1.1, z - Math.sin(a) * 0.68); fl.rotation.y = a + Math.PI / 2; parts.add(fl); // bandeirinha virada de lado
+    // janelinhas acesas (magia lá dentro), viradas para dentro e para fora
+    for (const s of [1, -1]) { const w = mesh(win, M.win, x + Math.sin(a) * tr * s * 0.98, th * 0.62, z + Math.cos(a) * tr * s * 0.98); w.rotation.y = a; parts.add(w); }
+  };
+  tower(half + 2.6 / R, true); tower(-half - 2.6 / R, true);
+  const NT = Math.max(4, Math.round(len * R / 34)); for (let i = 1; i < NT; i++) tower(a0 + i / NT * len, false);
+  // portão: arco de pedra sobre a abertura, portas de madeira abertas e uma faixa de runas acesas
+  { const z = R - WALL_T / 2, gw = GATE_W + 0.2, gh = WALL_WH + 2.2;
+    const fr = archShape(gw + 1.6, gh); fr.holes.push(archShape(gw - 1.2, gh - 1.4));
+    const arch = mesh(new THREE.ExtrudeGeometry(fr, { depth: WALL_T + 0.4, bevelEnabled: false, curveSegments: 12 }), M.trim, 0, 0, z - WALL_T / 2 - 0.2); parts.add(arch);
+    const lw = (gw - 1.2) / 2;
+    for (const s of [-1, 1]) { const leaf = mesh(tbox, M.wood, s * (lw + 0.15), (gh - 1.6) / 2 - 0.3, z - WALL_T / 2 - 0.9 - lw / 2 * 0); leaf.scale.set(0.25, gh - 2.6, lw); leaf.position.set(s * (lw - 0.1), (gh - 2.6) / 2, z - WALL_T / 2 - lw / 2 - 0.2); parts.add(leaf);
+      for (const yy of [0.25, 0.7]) { const band = mesh(tbox, M.iron, s * (lw - 0.1), (gh - 2.6) * yy, z - WALL_T / 2 - lw / 2 - 0.2); band.scale.set(0.3, 0.22, lw * 0.96); parts.add(band); } }
+    const rune = mesh(tbox, M.win, 0, gh - 0.55, z + WALL_T / 2 + 0.25); rune.scale.set(gw * 0.55, 0.35, 0.12); parts.add(rune);
+    const rune2 = rune.clone(); rune2.position.z = z - WALL_T / 2 - 0.25; parts.add(rune2);
+  }
+  // as peças de cor lisa viram uma malha só com cor por vértice (1 desenho + contorno em vez de 1 por cor)
+  parts.updateMatrixWorld(true);
+  parts.children.forEach(m => { const mt = m.material; if (!mt.userData.flat) return; let q = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); const k = q.attributes.position.count, A = new Float32Array(k * 3);
+    for (let i = 0; i < k; i++) { A[i * 3] = mt.color.r; A[i * 3 + 1] = mt.color.g; A[i * 3 + 2] = mt.color.b; } q.setAttribute('color', new THREE.BufferAttribute(A, 3)); m.geometry = q; m.material = M.col; });
+  g.add(mergeByMat(parts)); [tcyl, tcone, tbox, win, crenG].forEach(x => x.dispose());
+  CASTLE.g = g; CASTLE.R = R; scene.add(g);
+  if (!CASTLE.patio) { // pátio de pedra em volta da torre, com meio-fio (fica fixo; só a muralha se mexe)
+    const patio = new THREE.Mesh(new THREE.RingGeometry(RT * 1.18 + 1.6, PATIO_R, 64, 1), M.patio); patio.rotation.x = -Math.PI / 2; patio.position.y = 0.1; scene.add(patio);
+    const curb = new THREE.Mesh(new THREE.RingGeometry(PATIO_R - 0.05, PATIO_R + 0.45, 64, 1), M.curbF); curb.rotation.x = -Math.PI / 2; curb.position.y = 0.12; layerFix(M.curbF, 4); scene.add(curb); CASTLE.patio = patio; }
+}
+// a muralha segue o nível da Expansão do Castelo: quando muda (compra ou Despertar) ela desliza até o raio novo, com magia saindo do cajado
+const _cv = THREEOK ? new THREE.Vector3() : null;
+function updateCastle(dt, t) {
+  if (!CASTLE.g) return; const want = CASTLE_LV[castleLv()].R;
+  if (CASTLE.to !== want) { const from = CASTLE.cur || want; CASTLE.from = from; CASTLE.to = want; CASTLE.k = CASTLE.cur && booted ? 0 : 1; if (CASTLE.R !== want) buildCastle(want);
+    if (CASTLE.k < 1) castleFx(from, want); }
+  if (CASTLE.k < 1) { CASTLE.k = Math.min(1, CASTLE.k + dt / 2.6); const R = CASTLE.cur;
+    if (Math.random() < dt * 30) { const a = Math.random() * 6.28; burst3(_cv.set(Math.sin(a) * R, WALL_WH + 0.6, Math.cos(a) * R), 4, ['#b59cff', '#7fe3d4', '#ffd36a'][Math.floor(Math.random() * 3)]); } }
+  const k = CASTLE.k, e = k * k * (3 - 2 * k), R = CASTLE.from + (CASTLE.to - CASTLE.from) * e; CASTLE.cur = R;
+  const sc = R / CASTLE.to; if (CASTLE.g.scale.x !== sc) CASTLE.g.scale.set(sc, 1, sc);
+  SR = R + 6; if (CASTLE.gtr) CASTLE.gtr.value.set(gardenOpen() ? 1 : 0, wellOpen() ? 1 : 0, pondOpen() ? 1 : 0);
+}
+function castleFx(from, to) { // o mago gira o cajado; um anel de luz corre do muro velho até o novo
+  if (mage && !MIDLE.kind) { MIDLE.kind = 'twirl'; MIDLE.k = 0; MIDLE.dur = 1.6; MIDLE.fired = false; }
+  const c = new THREE.Vector3(0, 0.3, 0); ringFx(c, to, '#b59cff'); setTimeout(() => ringFx(c, to + 2, '#7fe3d4'), 350); setTimeout(() => ringFx(c, to + 4, '#ffd36a'), 700);
+  if (mage) burst3(staffTip(new THREE.Vector3()), 30, '#b59cff');
+}
 /* ---------- Modelos dos familiares (fancy = melhoria especial de visual) ---------- */
 const MODELS = {
   faisca(fancy) {
@@ -7436,7 +7572,7 @@ function updateWorld(dt, t) {
   if (cloudWall) cloudWall.material.color.setRGB(1 - n * 0.6, 1 - n * 0.58, 1 - n * 0.45);
   stars.material.opacity = Math.max(0, n * 1.2 - 0.2);
   MAT.stone.emissiveIntensity = 0.55 + 0.35 * Math.sin(t * 1.4) + n * 0.4; // runas da torre pulsam (mais fortes à noite)
-  updateFlies(t, n, war); updateShoot(dt, n, war); updateAurora(t, n, war); updatePond(dt, t, n, war); updateGarden(dt, t, war); updateWell(dt, t, war);
+  updateFlies(t, n, war); updateShoot(dt, n, war); updateAurora(t, n, war); updatePond(dt, t, n, war); updateGarden(dt, t, war); updateWell(dt, t, war); updateCastle(dt, t);
   // sol e lua em arco
   const pDay = CYC.phase === 'day' ? 1 - CYC.left / DAY_LEN : 1;
   const sa = lerp(0.25, 2.9, pDay); const sunPos = new THREE.Vector3(Math.cos(sa) * 330, Math.sin(sa) * 400 * (1 - n) + 60, -330);
@@ -7478,7 +7614,7 @@ function updateWorld(dt, t) {
   // batalha: câmera sobe e olha de cima da torre, mostrando todo o campo até a floresta
   warCam += ((H_.active ? 1 : 0) - warCam) * Math.min(1, dt * 1.6);
   if (warCam > 0.001) {
-    const view = FOREST_R + 4; let td = view / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.02; if (aspect < 1) td /= Math.max(0.55, aspect);
+    const view = FOREST_R - 6; /* v259: mundo maior, a câmera da batalha enquadra até a beira da mata */ let td = view / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.02; if (aspect < 1) td /= Math.max(0.55, aspect);
     td *= Math.min(1.15, Math.max(0.7, camZoom / 0.62));
     const tp = 1.5; // quase na vertical (um fiozinho de inclinação mantém o norte estável)
     _camB.set(Math.sin(camYaw) * td * Math.cos(tp), td * Math.sin(tp), Math.cos(camYaw) * td * Math.cos(tp)); _lookB.set(0, 0, 0);
@@ -8508,6 +8644,7 @@ const HELP = {
   fus: () => HL(`A cada <b>${FUS.every} toques</b> no cristal cai uma Pedra Rúnica na mesa.`, 'Toque numa pedra e depois em outra <b>igual</b> para juntar as duas numa pedra mais forte.', 'Cada pedra aumenta a produção para sempre: nível I = +0,5%, IV = +8%, VIII = +32%.', '<b>Fundir tudo</b> junta todos os pares de uma vez.', 'As pedras continuam depois do Despertar.'),
   cofre: () => HL(`Guarda metade da sua mana (até ${COFRE.hrs || 1} hora${(COFRE.hrs || 1) > 1 ? 's' : ''} de produção).`, `Ela rende <b>${fmtPct(COFRE.rate)} por minuto</b>, até +${Math.round(COFRE.max * 100)}%, mesmo com o jogo fechado.`, 'Retire quando quiser: volta tudo mais o rendimento.', 'Retire antes de Despertar, porque o Despertar esvazia o cofre.'),
   contr: () => HL('De tempos em tempos o Conselho dos Magos propõe um <b>desafio com prazo</b>.', 'Aceite e cumpra a tempo para ganhar <b>vários minutos de produção</b> de uma vez.', 'Se recusar ou não der tempo, outro chega mais tarde.'),
+  castelo: () => HL('O castelo começa pequeno: só o pátio de pedra e as casas do Aprendiz, da Coruja e do Golem.', 'Cada <b>expansão</b> afasta a muralha e o escudo e libera familiares e lugares mais longe da torre: jardim, poço, lago e as casas dos familiares grandes.', 'Um familiar que precisa de mais espaço mostra <b>Precisa da Expansão N</b>.', 'A autocompra de familiares também expande o castelo quando precisa.', 'O <b>Despertar</b> volta o castelo para o pátio, junto com os familiares.'),
   forja: () => HL('Gaste mana para forjar o cajado em materiais mais raros.', 'Cada forja deixa os <b>toques 30% mais fortes</b>, inclusive o dano na horda.', 'O cajado muda de cor e fica assim para sempre.'),
   mem: () => HL('Treino do mago: o cristal acende runas em sequência. Toque nelas <b>na mesma ordem</b>.', 'Cada rodada acerta = sequência uma runa maior e prêmio maior: de <b>+25% por 14 min</b> até <b>+100% de mana por 30 min</b> (rodada 6).', 'O bônus vale para a produção e para os toques. Errar termina o treino e você fica com o que já ganhou.', 'Depois do treino o mago descansa 10 minutos. Não dá para treinar durante a horda.'),
   alq: () => HL('Prepare um elixir por vez: custa <b>1 runa</b> e leva <b>3 minutos</b>.', 'Ele fica pronto mesmo com o jogo fechado e vai para a prateleira (até 3 de cada).', 'Beba quando quiser: o efeito dura alguns minutos e soma se beber de novo.'),
@@ -8668,7 +8805,7 @@ function renderUI() {
   $('waitBtn').hidden = CYC.phase !== 'day' || CYC.left <= 3;
   $('wallBox').hidden = !H_.active; $('wallTxt').textContent = `Escudo mágico ${fmt(Math.max(0, wall))} / ${fmt(wallMax())}`; $('wallFill').style.width = (Math.max(0, wall) / wallMax() * 100).toFixed(1) + '%';
   $('relDot').hidden = !unseenRelic;
-  renderShop(); if (H_.active || document.body.classList.contains('inwar')) { document.body.classList.toggle('inwar', H_.active); renderSpellBar(); } resTick(); renderLib(); alqTick(); renderAlq(); renderMem(); renderForge(); contrTick(); renderContr(); renderFus(); if (curTab === 'awk' || !$('sndPanel').hidden) renderStats(); else if (TREEV.open) renderEnch(); if (uiTick % 10 === 0) { checkAchs(); const d = blessForce ?? new Date().getDay(); if (d !== blessDay || !$('blessChip').textContent) { blessDay = d; _mc.n = -1; renderBless(); } } if (curTab === 'war' || uiTick % 5 === 0) renderWar(); uiTick++;
+  renderShop(); if (H_.active || document.body.classList.contains('inwar')) { document.body.classList.toggle('inwar', H_.active); renderSpellBar(); } resTick(); renderLib(); alqTick(); renderAlq(); renderMem(); renderForge(); renderCastle(); contrTick(); renderContr(); renderFus(); if (curTab === 'awk' || !$('sndPanel').hidden) renderStats(); else if (TREEV.open) renderEnch(); if (uiTick % 10 === 0) { checkAchs(); const d = blessForce ?? new Date().getDay(); if (d !== blessDay || !$('blessChip').textContent) { blessDay = d; _mc.n = -1; renderBless(); } } if (curTab === 'war' || uiTick % 5 === 0) renderWar(); uiTick++;
 }
 
 /* ================= LAÇO ================= */
@@ -8849,7 +8986,7 @@ function cardOpen(tab, v) {
   const view = !v ? '' : tab + ':' + v;
   P.querySelector('[data-cards]').hidden = !!v; P.querySelectorAll('.cview').forEach(e => e.hidden = e.dataset.view !== view); P.scrollTop = 0;
   if (!v) { playCards(tab); return; }
-  if (tab === 'upg') { FORGEV.sig = ''; FUSV.sig = ''; renderShop(true); }
+  if (tab === 'upg') { FORGEV.sig = ''; FUSV.sig = ''; CASTLEV.sig = ''; renderShop(true); }
   GARV.on = tab === 'lib' && v === 'gar';
   if (tab === 'lib') { RESV.sig = ''; CONTRV.sig = ''; COFREV.sig = ''; dailyKey = ''; renderLib(); renderAlq(); renderDaily(); renderContr(); renderCofre(); if (v === 'exp') { $('expList').dataset.sig = ''; renderExps(); } if (v === 'gar') { GARV.sig = ''; renderGarden(); } }
   if (tab === 'tre') { MEMV.sig = ''; TRNV.sig = {}; CPSV.sig = ''; TRNUPV.sig = ''; renderMem(); renderTrn(); renderCps(); renderTrnUp(); }
@@ -8870,6 +9007,7 @@ function renderCards() {
       const bn = $('buyAll').hidden ? '' : $('buyAllN').textContent; ccSet('ccUpg', bn ? `Dá para comprar ${bn.replace(/[()]/g, '')}` : 'Comprar melhorias', !!bn);
       const fl = S.forja || 0; ccSet('ccForja', `${FORGE[fl] ? FORGE[fl].name : ''} · ${fl}/${FORGE.length - 1}`, false);
       const g = (S.fus && S.fus.g) || []; ccSet('ccFus', `${g.filter(x => x > 0).length} pedras · +${fmtPct(fusSum())}`, false);
+      { const l = castleLv(); ccSet('ccCastle', l >= CASTLE_MAX ? 'Castelo completo' : `Expansão ${l}/${CASTLE_MAX}`, l < CASTLE_MAX && S.mana >= castleCost(l + 1) && castleNeedFor()); }
       const pc = document.querySelector('[data-cv="upg:path"]'), ph = $('pathSec').hidden; if (pc.hidden !== ph) pc.hidden = ph; if (!ph) ccSet('ccPath', S.path ? PATHS[S.path].full : 'Escolha seu caminho', !S.path);
     } else if (tab === 'rel') {
       const nr = RELICS.filter(r => relicLvl(r.id) > 0).length; ccSet('ccRelic', `${nr} de ${RELICS.length} encontradas`, false);
@@ -8887,6 +9025,7 @@ function renderCards() {
       const C = S.contr || {}; ccSet('ccContr', C.cur ? 'Contrato em andamento' : C.offer >= 0 ? 'Proposta nova!' : 'Aguardando o Conselho', !C.cur && C.offer >= 0);
       const K = S.cofre || {}; ccSet('ccCofre', K.amt > 0 ? `Rendendo +${Math.round(cofreBonus() * 100)}%` : 'Cofre vazio', !!COFREV.ripe);
       ccSet('ccExp', expDone() ? 'Voltou com uma bolsa!' : petAway() ? `Volta em ${fmtTime(Math.max(0, (S.pet.exp.end - Date.now()) / 1000))}` : 'Pronta para explorar', expDone());
+      { const gc = document.querySelector('[data-cv="lib:gar"]'); if (gc && gc.hidden === gardenOpen()) gc.hidden = !gardenOpen(); } // v259: o jardim só aparece com a Expansão 2
       const gr = gardenReadyN(); ccSet('ccGar', gr ? `${gr} planta${gr > 1 ? 's' : ''} para colher!` : 'Plantas crescendo', gr > 0);
       const R_ = S.res && S.res.cur; ccSet('ccLib', R_ ? (Date.now() >= S.res.end ? 'Livro pronto!' : 'Lendo um livro…') : 'Escolha um livro para ler', !!R_ && Date.now() >= S.res.end);
       const A = S.alq || {}; ccSet('ccAlq', A.cur ? (Date.now() >= A.end ? 'Elixir pronto!' : 'Preparando...') : 'Prepare um elixir', !!A.cur && Date.now() >= A.end);
@@ -8947,8 +9086,8 @@ function awaySim(earned) {
     gain(earned / N); if (!upOn && !genOn) continue;
     try { for (let k = 0; k < 6; k++) { let any = false;
       if (upOn) { const L = buyAllPlan(); for (const u of L) { S.mana -= u.cost; S.upgrades[u.id] = true; ups.push(u); if (u.kind === 'look' && typeof onLook === 'function') try { onLook(u.gen); } catch (e) {} } if (L.length) any = true; }
-      if (genOn) for (let j = 0; j < 60; j++) { let best = null, bv = 0;
-        GENS.forEach((g, gi) => { if (!unlockedGen(gi)) return; const c = costOf(g, 1); if (c > S.mana) return; const v = genRate(g) / c; if (v > bv) { bv = v; best = g; } });
+      if (genOn) for (let j = 0; j < 60; j++) { let best = null, bv = 0; if (castleAuto()) any = true;
+        GENS.forEach((g, gi) => { if (!genOpen(gi)) return; const c = costOf(g, 1); if (c > S.mana) return; const v = genRate(g) / c; if (v > bv) { bv = v; best = g; } });
         if (!best) break; const n = Math.max(1, maxAfford(best)), c = costOf(best, n); if (!(c <= S.mana)) break; S.mana -= c; S.gens[best.id] += n; dailyAdd('buy', n); gens[best.id] = (gens[best.id] || 0) + n; any = true; }
       if (!any) break; } } catch (e) { console.warn('autocompra fora', e); upOn = genOn = false; }
   }
@@ -9045,7 +9184,7 @@ const SEED_ICO = {
   lirio: '<svg viewBox="0 0 40 40"><path d="M20 38V24" stroke="#2f8a4a" stroke-width="3"/><path d="M20 26c-9-2-13-10-12-18 5 3 9 8 12 18Zm0 0c9-2 13-10 12-18-5 3-9 8-12 18Zm0 0c-3-8-3-16 0-22 3 6 3 14 0 22Z" fill="#dfe8ff" stroke="#05060c" stroke-width="2.2" stroke-linejoin="round"/><circle cx="20" cy="20" r="2" fill="#9fd8ff"/></svg>',
 };
 const GARV = { on: false, sig: '', g: null, plots: [], built: [] , spark: null };
-const GARDEN_POS = { a: -2.1, r: 32 };
+const GARDEN_POS = { a: 0.9, r: 26 }, GARDEN_X = Math.sin(0.9) * 26, GARDEN_Z = Math.cos(0.9) * 26; // v259: dentro da muralha
 const gardenMult = () => S.garden && S.garden.buff > Date.now() ? 1.5 : 1;
 const gardenSlots = () => 3 + (fi() >= 7 ? 1 : 0) + (fi() >= 14 ? 1 : 0) + (S.awakenings >= 1 ? 1 : 0);
 function gardenPlot(i) { const P = S.garden.plots; while (P.length <= i) P.push(null); return P[i]; }
@@ -9134,7 +9273,8 @@ function plantModel(id) {
 }
 /* ================= POÇO DOS DESEJOS (v160) ================= */
 // um poço na clareira: tocar nele joga uma moeda de mana (1 min de produção); a cada 10 min ele enche de novo; o prêmio é sorteado
-const WELL = { a: 3.25, r: 37, g: null, water: null, spark: null, coin: null, ct: -1, cx: null, pend: null, wish: 0 };
+const WELL_X = Math.sin(-0.9) * 29, WELL_Z = Math.cos(-0.9) * 29; // v259: dentro da muralha
+const WELL = { a: -0.9, r: 29, g: null, water: null, spark: null, coin: null, ct: -1, cx: null, pend: null, wish: 0 };
 const wellMult = () => S.well && S.well.wishUntil > Date.now() ? 2 : 1;
 const wellReady = () => Date.now() >= ((S.well && S.well.next) || 0);
 function buildWell() {
@@ -9155,7 +9295,7 @@ function buildWell() {
 }
 function updateWell(dt, t, war) {
   if (!WELL.g) { if (!THREEOK) return; buildWell(); }
-  WELL.g.visible = !war; if (war) { WELL.coin.visible = false; return; }
+  WELL.g.visible = !war && wellOpen(); if (!WELL.g.visible) { WELL.coin.visible = false; return; }
   const rd = wellReady(), wm = WELL.water.material; wm.color.setRGB(0.25 + (rd ? 0.15 * Math.sin(t * 3) + 0.15 : 0), 0.62 + (rd ? 0.12 * Math.sin(t * 3) + 0.12 : 0), 0.85);
   WELL.spark.visible = rd; if (rd) { WELL.spark.position.y = 1.7 + 0.2 * Math.sin(t * 2.4); WELL.spark.scale.setScalar(1.1 + 0.35 * Math.sin(t * 5)); }
   if (WELL.ct >= 0) { WELL.ct += dt / 0.8; const k = Math.min(1, WELL.ct), C = WELL.coin, a = WELL.cx, b = WELL.top; C.visible = k < 1;
@@ -9182,7 +9322,7 @@ function wellPrize() {
 }
 function updateGarden(dt, t, war) {
   if (!GARV.g) { if (!THREEOK) return; buildGarden(); }
-  const G = GARV.g; G.visible = !war; if (war) return; const k = gardenSlots(), now = Date.now();
+  const G = GARV.g; G.visible = !war && gardenOpen(); if (!G.visible) return; const k = gardenSlots(), now = Date.now();
   for (let i = 0; i < 6; i++) { const p = i < k ? S.garden.plots[i] : null, id = p ? p.s : (i < k ? '' : 'x'), B = GARV.built[i] || (GARV.built[i] = { id: null, o: null, sp: null, seed: null });
     if (B.id !== id) { if (B.o) { G.remove(B.o); disposeTree(B.o); B.o = null; } if (B.seed) { G.remove(B.seed); B.seed.geometry.dispose(); B.seed = null; }
       if (p) { B.o = plantModel(p.s); B.o.position.set(GARV.local[i][0], 0.28, GARV.local[i][1]); G.add(B.o); const sd = mesh(new THREE.SphereGeometry(0.22, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2), plantMat('seed'), GARV.local[i][0], 0.28, GARV.local[i][1]); sd.scale.y = 0.6; B.seed = sd; G.add(sd); }

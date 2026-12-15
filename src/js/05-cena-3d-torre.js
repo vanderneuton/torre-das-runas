@@ -410,8 +410,8 @@ void groundPaint(inout vec3 c, vec2 p) {
   c *= 0.9 + 0.12 * n + 0.05 * n2;
   c = mix(c, c * vec3(1.12, 1.1, 0.8), smoothstep(0.45, 0.9, n2) * 0.5);
   float w = sin(p.x * 0.8 + p.y * 0.3) * 0.22 + sin(p.y * 1.1 - p.x * 0.4) * 0.18;
-  float d = min(gSeg(p, ${_gpos(-2.35, PATIO_R)}, ${_gpos(-2.35, 27.5)}), gSeg(p, ${_gpos(-0.9, PATIO_R)}, ${_gpos(-0.9, 27.2)}));
-  d = min(d, gSeg(p, ${_gpos(0.9, PATIO_R)}, ${_gpos(0.9, 23.5)})); // v259: trilhas do pátio até o lago, o poço e o jardim
+  float d = min(gSeg(p, ${_gpos(-2.35, PATIO_R)}, ${_gpos(-2.35, 25)}) + (1.0 - gTr.z) * 99.0, gSeg(p, ${_gpos(-0.9, PATIO_R)}, ${_gpos(-0.9, 27.2)}) + (1.0 - gTr.y) * 99.0);
+  d = min(d, gSeg(p, ${_gpos(0.9, PATIO_R)}, ${_gpos(0.9, 23.5)}) + (1.0 - gTr.x) * 99.0); // gTr: jardim, poço e lago liberados pela Expansão do Castelo // v259: trilhas do pátio até o lago, o poço e o jardim
   d += w; float m = smoothstep(1.35, 0.85, d), e = smoothstep(1.9, 1.35, d) - m;
   float lum = dot(c, vec3(0.333));
   vec3 dirt = vec3(0.62, 0.47, 0.31) * (0.75 + 0.5 * lum) * (0.92 + 0.1 * n2);
@@ -420,14 +420,15 @@ void groundPaint(inout vec3 c, vec2 p) {
   c = mix(c, c * 0.78, e * 0.7);
   c = mix(c, dirt, m * 0.92 * smoothstep(5.5, 7.5, r));
 }`;
+const GTR = { value: THREEOK ? new THREE.Vector3(1, 1, 1) : null }; // v259: quais trilhas de terra aparecem
 function grassMat(hex, span) {
   const t = _tex(grassCanvas(), span / 12, span / 12); t.anisotropy = 2; const col = new THREE.Color(hex);
   col.setRGB(Math.min(1, col.r * 255 / GRASS_AVG[0] / 0.86), Math.min(1, col.g * 255 / GRASS_AVG[1] / 0.86), Math.min(1, col.b * 255 / GRASS_AVG[2] / 0.86));
   const m = std(col, { map: t, flatShading: false });
-  m.onBeforeCompile = sh => { sh.uniforms.snK = SNOW.k;
+  m.onBeforeCompile = sh => { sh.uniforms.snK = SNOW.k; sh.uniforms.gTr = GTR;
     // v169: chão com manchas grandes (quebra a repetição), trevos mais claros e trilhas de terra batida da torre até o lago, o jardim e o poço
     sh.vertexShader = 'varying vec2 vGw;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vGw = (modelMatrix * vec4(transformed, 1.0)).xz;');
-    sh.fragmentShader = 'uniform float snK; varying vec2 vGw;\n' + GROUND_GLSL + '\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+    sh.fragmentShader = 'uniform float snK; uniform vec3 gTr; varying vec2 vGw;\n' + GROUND_GLSL + '\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
     groundPaint(diffuseColor.rgb, vGw);
     if (snK > 0.001) { float snL = dot(diffuseColor.rgb, vec3(0.333)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8, 0.86, 0.96) * (0.82 + 0.9 * snL), snK * 0.85); }`); };
   m.customProgramCacheKey = () => 'grasssnow2'; return m;
@@ -473,7 +474,7 @@ function initScene() {
   const path = new THREE.Mesh(new THREE.RingGeometry(RT * 1.18 + 0.3, RT * 1.18 + 1.8, 48), std('#6f7288', { map: _tex(cobbleCanvas(), 3.2, 3.2) })); path.rotation.x = -Math.PI / 2; path.position.y = 0.14; layerFix(path.material, 3); path.receiveShadow = true; scene.add(path);
   // árvores e pedras
   buildForest();
-  buildEntrance(); buildCastle();
+  buildEntrance(); buildCastle(CASTLE_LV[castleLv()].R); CASTLE.gtr = GTR;
   // pedras: uma InstancedMesh só (antes eram 30 peças, ~60 draw calls com contorno)
   { const rockG = new THREE.DodecahedronGeometry(0.6, 0), rockM = mossy(std('#4a4f63')), rocks = new THREE.InstancedMesh(rockG, rockM, 30), d = new THREE.Object3D();
     for (let i = 0; i < 30; i++) { let a = Math.random() * 6.28; const r = SR + 2 + Math.random() * (FOREST_R - SR - 6); if (Math.hypot(Math.cos(a) * r - POND.x, Math.sin(a) * r - POND.z) < POND.r + 1.5) a += 0.6; d.position.set(Math.cos(a) * r, 0.2, Math.sin(a) * r); d.scale.set(0.5 + Math.random(), 0.4 + Math.random() * 0.6, 0.5 + Math.random()); d.rotation.set(0, Math.random() * 6, 0); d.updateMatrix(); rocks.setMatrixAt(i, d.matrix); }
@@ -864,7 +865,7 @@ const HOMES = {
 const HS = 1.5; // HS: escala das casas (na medida do mago)
 // v259: dentro da muralha. 8 casas num anel perto do pátio (deixando livre a frente da entrada, +z) e 5 mais para fora, entre o lago, o jardim e o poço
 const HOME_SPOT = { sala: [0.6, 20.5], vela: [1.34, 20.5], estrela: [2.08, 20.5], fantasma: [2.82, 20.5], fenix: [3.46, 20.5], coruja: [4.2, 20.5], golem: [4.94, 20.5], wyrm: [5.68, 20.5],
-  kraken: [1.42, 37], grifo: [2.1, 35.5], tita: [2.85, 37.5], dragao: [3.4, 37.5], ent: [4.55, 36] }; // as mais pesadas de desenhar ficam fora do fundo da vista inicial
+  kraken: [1.42, 37], grifo: [2.1, 35.5], tita: [2.85, 37.5], dragao: [3.4, 37.5], ent: [4.55, 35.5] }; // as mais pesadas de desenhar ficam fora do fundo da vista inicial
 Object.keys(HOMES).forEach(id => { const [a, r] = HOME_SPOT[id]; HOMES[id].a = a; HOMES[id].r = r; HOMES[id].x = Math.sin(a) * r; HOMES[id].z = Math.cos(a) * r; });
 let houseG = null, houseKey = '';
 /* ---------- Nuvens de desenho e fumaça das chaminés (rodada 37) ---------- */
@@ -974,7 +975,7 @@ function weatherTick(dt, t, n, war) {
 }
 const WX_GREY = THREEOK ? new THREE.Color('#8a96a8') : null;
 // v153: neve (Points), chão e pinheiros embranquecem (SNOW.k nos shaders), lago congela e um boneco de neve aparece na clareira
-const SNOWMAN_POS = { a: 2.45, r: 27 };
+const SNOWMAN_POS = { a: 2.45, r: 15.2 };
 function buildSnowman() {
   const g = new THREE.Group(), wh = std('#f4f8ff'), coal = std('#1c1d26'), car = std('#ff8a2a'), wood = std('#6a4a30'), red = std('#e0404a'), hat = std('#262838'), band = std('#7fe3d4');
   g.add(mesh(new THREE.SphereGeometry(1.15, 14, 10), wh, 0, 0.95, 0)); g.add(mesh(new THREE.SphereGeometry(0.82, 14, 10), wh, 0, 2.5, 0)); g.add(mesh(new THREE.SphereGeometry(0.58, 14, 10), wh, 0, 3.65, 0));
@@ -1075,7 +1076,7 @@ function fireflyHit(x, y) {
   return true;
 }
 // v170: Natal na clareira (dezembro até 6 de janeiro): pinheiro enfeitado com pisca-pisca; a cada 2–3 min uma bola de Natal brilhante aparece flutuando: tocar pendura na árvore (+30 s de produção, +1% de produção na temporada, até 30). Com 30, a estrela do topo acende.
-const XMAS_POS = { a: -0.42, r: 31 }, XMAS_MAX = 30;
+const XMAS_POS = { a: -0.32, r: 23.3 }, XMAS_MAX = 30;
 const XMAS = { g: null, orn: null, lights: null, star: null, drop: null, next: 20, dropT: 0, shake: 0, pop: -1, popT: 0, slots: [], force: false, shown: -1 };
 function isFestive() { if (XMAS.force) return true; const d = new Date(), m = d.getMonth(); return m === 11 || (m === 0 && d.getDate() <= 6); }
 function xmasSeason() { const d = new Date(); return d.getMonth() === 11 ? d.getFullYear() : d.getFullYear() - 1; }

@@ -58,7 +58,7 @@ function updateShoot(dt, n, war) {
 }
 // v150: Lago dos Peixes Rúnicos: água em desenho animado (faixas de onda que correm, espuma na margem, brilhos), pedras na margem,
 // vitórias-régias com flores e um peixe que pula de vez em quando (anel na água)
-const POND = { x: Math.sin(-2.35) * 33.5, z: Math.cos(-2.35) * 33.5, r: 6.2, mat: null, fish: null, jump: 0, next: 6, splash: [] };
+const POND = { x: Math.sin(-2.35) * 31, z: Math.cos(-2.35) * 31, objs: [], on: null, r: 6.2, mat: null, fish: null, jump: 0, next: 6, splash: [] };
 function buildPond() {
   const sh = new THREE.Shape(), N = 28; for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, r = POND.r * (1 + 0.12 * Math.sin(a * 3 + 1) + 0.07 * Math.sin(a * 5)); const x = Math.cos(a) * r, y = Math.sin(a) * r; i ? sh.lineTo(x, y) : sh.moveTo(x, y); }
   const geo = new THREE.ShapeGeometry(sh, 6); geo.rotateX(-Math.PI / 2);
@@ -81,16 +81,16 @@ function buildPond() {
         gl_FragColor = vec4(c, 1.0);
         #include <fog_fragment>
       }` });
-  layerFix(POND.mat, 3); const water = new THREE.Mesh(geo, POND.mat); water.position.set(POND.x, 0.22, POND.z); scene.add(water);
+  layerFix(POND.mat, 3); const water = new THREE.Mesh(geo, POND.mat); water.position.set(POND.x, 0.22, POND.z); scene.add(water); POND.objs.push(water);
   // pedras da margem (uma InstancedMesh com contorno)
   const st = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.5, 0), mossy(std('#6a7088')), 22), d = new THREE.Object3D(), cc = new THREE.Color();
   for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2 + Math.random() * 0.15, r = POND.r * (1 + 0.12 * Math.sin(a * 3 + 1) + 0.07 * Math.sin(a * 5)) + 0.15; d.position.set(POND.x + Math.cos(a) * r, 0.15, POND.z + Math.sin(a) * r); d.rotation.set(Math.random(), Math.random() * 6, 0); d.scale.set(0.7 + Math.random() * 0.8, 0.5 + Math.random() * 0.5, 0.7 + Math.random() * 0.8); d.updateMatrix(); st.setMatrixAt(i, d.matrix); st.setColorAt(i, cc.setScalar(0.85 + Math.random() * 0.3)); }
-  st.instanceMatrix.needsUpdate = true; st.instanceColor.needsUpdate = true; outline(st); scene.add(st);
+  st.instanceMatrix.needsUpdate = true; st.instanceColor.needsUpdate = true; outline(st); scene.add(st); POND.objs.push(st);
   // vitórias-régias (folha redonda com cortezinho) e flores
   const lg = new THREE.CylinderGeometry(0.65, 0.65, 0.06, 12, 1, false, 0.3, Math.PI * 2 - 0.3), pads = new THREE.InstancedMesh(lg, std('#4f9a4a'), 7), fl = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.2, 0), std('#ff9ccf', { emissive: '#ff9ccf', emissiveIntensity: 0.2 }), 4);
   POND.pads = [];
   for (let i = 0; i < 7; i++) { const a = Math.random() * 6.28, r = Math.random() * POND.r * 0.7; POND.pads.push({ x: POND.x + Math.cos(a) * r, z: POND.z + Math.sin(a) * r, s: 0.6 + Math.random() * 0.6, ry: Math.random() * 6, ph: Math.random() * 6 }); }
-  outline(pads); scene.add(pads, fl); POND.padM = pads; POND.flM = fl;
+  outline(pads); scene.add(pads, fl); POND.objs.push(pads, fl); POND.padM = pads; POND.flM = fl;
   // peixe: corpo laranja + cauda, pula num arco
   const fg = new THREE.Group(), fo = std('#ff8a3a'); POND.fishM = fo; { const b = mesh(new THREE.SphereGeometry(0.32, 10, 8), fo); b.scale.set(0.6, 0.7, 1.4); fg.add(b); } { const tl = mesh(new THREE.ConeGeometry(0.25, 0.4, 4), fo, 0, 0, -0.55); tl.rotation.x = -Math.PI / 2; tl.scale.set(1, 0.3, 1); fg.add(tl); }
   fg.add(mesh(new THREE.SphereGeometry(0.05, 6, 5), std('#05060c'), 0.15, 0.08, 0.3), mesh(new THREE.SphereGeometry(0.05, 6, 5), std('#05060c'), -0.15, 0.08, 0.3));
@@ -98,7 +98,8 @@ function buildPond() {
   POND.ring = new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 24), new THREE.MeshBasicMaterial({ color: '#e8f6ff', transparent: true, opacity: 0, depthWrite: false })); POND.ring.rotation.x = -Math.PI / 2; POND.ring.visible = false; scene.add(POND.ring);
 }
 function updatePond(dt, t, n, war) {
-  if (!POND.mat) return; POND.mat.uniforms.t.value = t; POND.mat.uniforms.n.value = n; POND.mat.uniforms.ic = SNOW.k;
+  if (!POND.mat) return; { const on = pondOpen(); if (POND.on !== on) { POND.on = on; POND.objs.forEach(o => o.visible = on); } if (!on) { POND.fish.visible = POND.ring.visible = false; POND.jump = 0; return; } } // v259: o lago só existe com a Expansão 4
+  POND.mat.uniforms.t.value = t; POND.mat.uniforms.n.value = n; POND.mat.uniforms.ic = SNOW.k;
   const d = _pd || new THREE.Object3D();
   POND.pads.forEach((p, i) => { d.position.set(p.x + Math.sin(t * 0.3 + p.ph) * 0.15, 0.38 + Math.sin(t * 1.1 + p.ph) * 0.02, p.z + Math.cos(t * 0.25 + p.ph) * 0.15); d.rotation.set(0, p.ry + Math.sin(t * 0.2 + p.ph) * 0.2, 0); d.scale.set(p.s, 1, p.s); d.updateMatrix(); POND.padM.setMatrixAt(i, d.matrix);
     if (i < 4) { d.position.y += 0.18; d.scale.setScalar(p.s); d.rotation.set(0, t * 0.2, 0); d.updateMatrix(); POND.flM.setMatrixAt(i, d.matrix); } });
@@ -468,7 +469,7 @@ function buildShield() {
   });
   shieldMesh = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 96, 1, true).translate(0, 0.5, 0), mat);
   shieldMesh.scale.set(SR, WALL_H, SR); shieldMesh.renderOrder = 5; scene.add(shieldMesh);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(SR, 0.08, 6, 64), glow('#7fe3d4', 1.5)); ring.rotation.x = Math.PI / 2; ring.position.y = 0.05; scene.add(ring); shieldMesh.userData.ring = ring;
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.08 / 46, 6, 96), glow('#7fe3d4', 1.5)); ring.rotation.x = Math.PI / 2; ring.position.y = 0.05; scene.add(ring); shieldMesh.userData.ring = ring;
 }
 const SHV = { k: -1, toast: false };
 function updateShield(dt, t, n) {
@@ -477,7 +478,7 @@ function updateShield(dt, t, n) {
     if (want && SHV.k < 1 && !SHV.toast && booted) { SHV.toast = true; toast('O escudo da torre despertou! As hordas da névoa vão chegar à noite.', 5000, ['shield', '#7fe3d4']); ringFx(new THREE.Vector3(0, 0.3, 0), SR, '#7fe3d4'); }
     if (!want) SHV.toast = false; SHV.k += ((want) - SHV.k) * Math.min(1, dt * 1.4); if (Math.abs(SHV.k - want) < 0.002) SHV.k = want;
     const k = SHV.k, vis = k > 0.01; shieldMesh.visible = shieldMesh.userData.ring.visible = vis; if (!vis) return;
-    shieldMesh.scale.set(SR * (0.6 + 0.4 * k), WALL_H * k, SR * (0.6 + 0.4 * k)); shieldMesh.userData.ring.scale.setScalar(0.6 + 0.4 * k); }
+    shieldMesh.scale.set(SR * (0.6 + 0.4 * k), WALL_H * k, SR * (0.6 + 0.4 * k)); shieldMesh.userData.ring.scale.set(SR * (0.6 + 0.4 * k), SR * (0.6 + 0.4 * k), 1); }
   shieldHit = Math.max(0, shieldHit - dt * 3);
   const u = shieldMesh.material.uniforms; u.uTime.value = t; u.uHit.value = shieldHit;
   const target = H_.active ? 1.0 : 0.35 + n * 0.25;
@@ -494,7 +495,7 @@ const WALL_T = 1.7, WALL_WH = 4.4, GATE_W = 7; // espessura, altura da muralha e
 function castleMats() {
   if (CASTLE.m) return CASTLE.m;
   const st = MAT.stone.map.clone(); st.needsUpdate = true; st.repeat.set(1, 1); st.userData.keep = true;
-  const m = { wall: std('#ffffff', { map: st }), top: std('#7d84a3'), cren: std('#8d94b4'), roof: MAT.roof, trim: MAT.trimPlain, wood: std('#6b4a32'), iron: std('#2a2838'), win: MAT.win, flag: std('#7fe3d4', { side: THREE.DoubleSide }), patio: std('#767c98', { map: _tex(cobbleCanvas(), PATIO_R / 1.3, PATIO_R / 1.3) }), curb: std('#5d6482') };
+  const m = { wall: std('#ffffff', { map: st }), top: std('#7d84a3'), cren: std('#8d94b4'), roof: MAT.roof, trim: MAT.trimPlain, wood: std('#6b4a32'), iron: std('#2a2838'), win: MAT.win, flag: std('#7fe3d4', { side: THREE.DoubleSide }), patio: std('#767c98', { map: _tex(cobbleCanvas(), PATIO_R / 1.3, PATIO_R / 1.3) }), curb: std('#5d6482'), curbF: std('#3e4360') };
   m.col = toonMat({ color: '#ffffff', vertexColors: true }); ['top', 'cren', 'roof', 'trim', 'wood', 'iron', 'curb'].forEach(k => { m[k] = std(m[k].color.getStyle()); m[k].userData.flat = true; }); // só servem de cor: viram m.col
   Object.values(m).forEach(x => { x.userData.keep = true; }); m.patio.map.userData.keep = true; layerFix(m.patio, 3);
   return CASTLE.m = m;
@@ -538,13 +539,30 @@ function buildCastle(R = WALL_R) {
     const rune = mesh(tbox, M.win, 0, gh - 0.55, z + WALL_T / 2 + 0.25); rune.scale.set(gw * 0.55, 0.35, 0.12); parts.add(rune);
     const rune2 = rune.clone(); rune2.position.z = z - WALL_T / 2 - 0.25; parts.add(rune2);
   }
-  // pátio de pedra em volta da torre, com meio-fio
-  const patio = new THREE.Mesh(new THREE.RingGeometry(RT * 1.18 + 1.6, PATIO_R, 64, 1), M.patio); patio.rotation.x = -Math.PI / 2; patio.position.y = 0.1; g.add(patio);
-  const curb = mesh(new THREE.TorusGeometry(PATIO_R, 0.22, 4, 64), M.curb, 0, 0.12, 0); curb.rotation.x = Math.PI / 2; parts.add(curb);
   // as peças de cor lisa viram uma malha só com cor por vértice (1 desenho + contorno em vez de 1 por cor)
   parts.updateMatrixWorld(true);
   parts.children.forEach(m => { const mt = m.material; if (!mt.userData.flat) return; let q = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); const k = q.attributes.position.count, A = new Float32Array(k * 3);
     for (let i = 0; i < k; i++) { A[i * 3] = mt.color.r; A[i * 3 + 1] = mt.color.g; A[i * 3 + 2] = mt.color.b; } q.setAttribute('color', new THREE.BufferAttribute(A, 3)); m.geometry = q; m.material = M.col; });
   g.add(mergeByMat(parts)); [tcyl, tcone, tbox, win, crenG].forEach(x => x.dispose());
   CASTLE.g = g; CASTLE.R = R; scene.add(g);
+  if (!CASTLE.patio) { // pátio de pedra em volta da torre, com meio-fio (fica fixo; só a muralha se mexe)
+    const patio = new THREE.Mesh(new THREE.RingGeometry(RT * 1.18 + 1.6, PATIO_R, 64, 1), M.patio); patio.rotation.x = -Math.PI / 2; patio.position.y = 0.1; scene.add(patio);
+    const curb = new THREE.Mesh(new THREE.RingGeometry(PATIO_R - 0.05, PATIO_R + 0.45, 64, 1), M.curbF); curb.rotation.x = -Math.PI / 2; curb.position.y = 0.12; layerFix(M.curbF, 4); scene.add(curb); CASTLE.patio = patio; }
+}
+// a muralha segue o nível da Expansão do Castelo: quando muda (compra ou Despertar) ela desliza até o raio novo, com magia saindo do cajado
+const _cv = THREEOK ? new THREE.Vector3() : null;
+function updateCastle(dt, t) {
+  if (!CASTLE.g) return; const want = CASTLE_LV[castleLv()].R;
+  if (CASTLE.to !== want) { const from = CASTLE.cur || want; CASTLE.from = from; CASTLE.to = want; CASTLE.k = CASTLE.cur && booted ? 0 : 1; if (CASTLE.R !== want) buildCastle(want);
+    if (CASTLE.k < 1) castleFx(from, want); }
+  if (CASTLE.k < 1) { CASTLE.k = Math.min(1, CASTLE.k + dt / 2.6); const R = CASTLE.cur;
+    if (Math.random() < dt * 30) { const a = Math.random() * 6.28; burst3(_cv.set(Math.sin(a) * R, WALL_WH + 0.6, Math.cos(a) * R), 4, ['#b59cff', '#7fe3d4', '#ffd36a'][Math.floor(Math.random() * 3)]); } }
+  const k = CASTLE.k, e = k * k * (3 - 2 * k), R = CASTLE.from + (CASTLE.to - CASTLE.from) * e; CASTLE.cur = R;
+  const sc = R / CASTLE.to; if (CASTLE.g.scale.x !== sc) CASTLE.g.scale.set(sc, 1, sc);
+  SR = R + 6; if (CASTLE.gtr) CASTLE.gtr.value.set(gardenOpen() ? 1 : 0, wellOpen() ? 1 : 0, pondOpen() ? 1 : 0);
+}
+function castleFx(from, to) { // o mago gira o cajado; um anel de luz corre do muro velho até o novo
+  if (mage && !MIDLE.kind) { MIDLE.kind = 'twirl'; MIDLE.k = 0; MIDLE.dur = 1.6; MIDLE.fired = false; }
+  const c = new THREE.Vector3(0, 0.3, 0); ringFx(c, to, '#b59cff'); setTimeout(() => ringFx(c, to + 2, '#7fe3d4'), 350); setTimeout(() => ringFx(c, to + 4, '#ffd36a'), 700);
+  if (mage) burst3(staffTip(new THREE.Vector3()), 30, '#b59cff');
 }

@@ -1181,6 +1181,11 @@ body.calm *, body.calm *::before, body.calm *::after { animation-duration: .001s
 .tnode.done { animation: tdone .9s ease-out; } @keyframes tdone { 0% { transform: scale(var(--nk,1)); } 30% { transform: scale(calc(var(--nk,1) * 1.35)); box-shadow: 0 0 0 6px rgba(255,211,106,.6), 0 0 26px 8px #ffd36a; } 100% { transform: scale(var(--nk,1)); } }
 .tnode.unl { animation: tunl .8s cubic-bezier(.3,1.6,.5,1) both; } @keyframes tunl { 0% { transform: scale(calc(var(--nk,1) * .4)); filter: brightness(2.2); } 60% { transform: scale(calc(var(--nk,1) * 1.2)); } 100% { transform: scale(var(--nk,1)); } }
 .tnode-info .tbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+/* v250: nó-pacote (libera melhorias novas): canto com uma caixinha */
+.tree.rad .tnode.pack { border-radius: 14px; }
+.item.rpack { box-shadow: inset 0 0 0 2px rgba(181,156,255,.55), 0 3px 0 var(--ink); } .tag.rtag { background: var(--rune); color: #1c0c36; }
+.tree.rad .tnode.pack::after { content: ''; position: absolute; right: -6px; top: -6px; width: 16px; height: 16px; border-radius: 4px; border: 2px solid var(--ink); background: linear-gradient(#ffe9a8, #e0a23a); box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); }
+.tree.rad .tnode.pack.max::after { background: linear-gradient(#bff7c9, #4fbf6a); }
 /* v249: trilha dos marcos */
 .tvhead { flex-wrap: wrap; }
 .mtrail { display: flex; align-items: center; margin: 0 auto 0 12px; order: 0; }
@@ -1714,6 +1719,20 @@ const discMult = () => { let m = 1; for (const u of UPGRADES) if (u.kind === 'di
 const discMin = () => owns('cachoeira') ? 6 : 10;
 const waveMult = () => { let m = 1; for (const u of UPGRADES) if (u.kind === 'wave' && owns(u.id)) m *= u.mult; return m; };
 const waveEvery = () => owns('maremoto') ? 20 : 25;
+// v250: poderes rúnicos dos pacotes da Árvore Rúnica (só aparecem com o nó do pacote)
+const RU = (id, pack, name, desc, cost, req, reqText, fx) => U(id, name, desc, cost, s => enchLvl(pack) > 0 && req(s), reqText, Object.assign({ pack }, fx));
+[['faisca', 'vela', 'coruja', 'golem', 'sala', 'fantasma', 'wyrm'], ['estrela', 'fenix', 'grifo', 'ent', 'tita', 'kraken', 'dragao']].forEach((L, i) => L.forEach(id => { const g = GENS.find(x => x.id === id); if (!g) return;
+  RU('rg_' + id, i ? 'pk_fam2' : 'pk_fam1', `Runa Gravada: ${g.name}`, `${g.name} produz ×3.`, g.base * 3000, s => s.gens[id] >= 30, `Tenha 30 ${g.name}`, { kind:'gen', gen:id, mult:3, n_prev:10, icon:g.shape, color:'#ffd36a' }); }));
+[['faisca', 'dragao'], ['vela', 'kraken'], ['coruja', 'tita'], ['golem', 'ent'], ['sala', 'grifo'], ['fantasma', 'fenix'], ['wyrm', 'estrela']].forEach(([a, b]) => { const A = GENS.find(x => x.id === a), B = GENS.find(x => x.id === b); if (!A || !B) return;
+  RU(`elo_${a}_${b}`, 'pk_fam3', `Elo Rúnico: ${A.name} e ${B.name}`, `${A.name} e ${B.name} produzem ×2.`, Math.max(A.base, B.base) * 2e5, s => s.gens[a] >= 60 && s.gens[b] >= 60, `Tenha 60 de cada um`, { kind:'pair', gens:[a, b], mult:2, icon:'chain', color:'#9ff3e6' }); });
+RU('ra_corte', 'pk_bat1', 'Runa Cortante', 'A torre causa o dobro de dano nas hordas.', 1e8, s => s.bestWave >= 8, 'Vença a horda 8', { kind:'dmg', mult:2, icon:'sword', color:'#ff9ab4' });
+RU('ra_punho', 'pk_bat1', 'Punho Rúnico', 'Toques valem o dobro.', 5e9, s => s.bestWave >= 12, 'Vença a horda 12', { kind:'click', mult:2, icon:'gauntlet', color:'#ff9ab4' });
+RU('ra_perfura', 'pk_bat1', 'Runa Perfurante', 'A torre causa o dobro de dano nas hordas.', 1e10, s => s.bestWave >= 15, 'Vença a horda 15', { kind:'dmg', mult:2, icon:'bow', color:'#ff9ab4' });
+RU('ra_explode', 'pk_bat1', 'Runa Explosiva', 'A torre causa o triplo de dano nas hordas.', 1e13, s => s.bestWave >= 25, 'Vença a horda 25', { kind:'dmg', mult:3, icon:'flame', color:'#ff9ab4' });
+RU('ra_tita', 'pk_bat2', 'Runa do Titã', 'A torre causa o triplo de dano nas hordas.', 1e16, s => s.bestWave >= 35, 'Vença a horda 35', { kind:'dmg', mult:3, icon:'anvil', color:'#ff7a9c' });
+RU('ra_martelo', 'pk_bat2', 'Martelo Rúnico', 'Toques valem o triplo.', 1e18, s => s.bestWave >= 40, 'Vença a horda 40', { kind:'click', mult:3, icon:'gauntlet', color:'#ff7a9c' });
+RU('ra_tempest', 'pk_bat2', 'Runa da Tempestade', 'A torre causa 4 vezes mais dano nas hordas.', 1e20, s => s.bestWave >= 50, 'Vença a horda 50', { kind:'dmg', mult:4, icon:'bolt', color:'#ff7a9c' });
+RU('ra_ruina', 'pk_bat2', 'Runa da Ruína', 'A torre causa 5 vezes mais dano nas hordas.', 1e24, s => s.bestWave >= 70, 'Vença a horda 70', { kind:'dmg', mult:5, icon:'skull', color:'#ff7a9c' });
 // v69: Caminho do Arquimago — melhorias que só aparecem para quem seguiu a Aurora (luz) ou o Eclipse (trevas)
 const PU = (id, path, name, desc, cost, circ, fx) => U(id, name, desc, cost, s => s.path === path && fi(s) >= circ - 1, circ > 1 ? `Chegue ao Círculo Estelar ${circ}` : 'Escolha este caminho', Object.assign({ path, color: path === 'luz' ? '#ffd36a' : '#c48cff' }, fx));
 PU('luz1', 'luz', 'Juramento da Aurora', 'Toda a produção ×1,5.', 1e6, 1, { kind:'global', mult:1.5, icon:'star' });
@@ -1918,6 +1937,12 @@ const ENCH = [
   { id:'l_aurora', name:'Coroa da Aurora',   txt:'Toda a produção ×4', max:1, shape:'crown', color:'#fff6c8', req:'l_sol', path:'luz', base:40000, grow:1, big:true },
   { id:'d_lua',    name:'Lua de Sangue',     txt:'Toques +100% por nível', max:5, shape:'moon', color:'#ff4f6d', req:'d_trono', path:'trevas', base:4000, grow:2.5 },
   { id:'d_coroa',  name:'Coroa do Eclipse',  txt:'Toda a produção ×4', max:1, shape:'crown', color:'#e0a0ff', req:'d_lua', path:'trevas', base:40000, grow:1, big:true },
+  // v250 (pedido do Vander): pacotes de poderes rúnicos. Cada nó libera melhorias novas na aba Melhorias (elas zeram no Despertar, o pacote fica)
+  { id:'pk_fam1', name:'Pacto dos Familiares', txt:'Pacote: libera 7 Runas Gravadas na aba Melhorias. Faísca, Vela, Coruja, Golem, Salamandra, Bibliotecário e Wyrm produzem ×3 cada (com 30 de cada).', max:1, shape:'book', color:'#f2b45a', req:'lacos', base:40, grow:1, pack:true },
+  { id:'pk_fam2', name:'Pacto dos Antigos', txt:'Pacote: libera 7 Runas Gravadas para os familiares grandes (Estrela até Dragão): ×3 cada, com 30 de cada.', max:1, shape:'scroll', color:'#ffd36a', req:'pk_fam1', base:400, grow:1, pack:true },
+  { id:'pk_fam3', name:'Elo Rúnico', txt:'Pacote: libera 7 Elos Rúnicos que ligam familiares em dupla: os dois produzem ×2 (com 60 de cada).', max:1, shape:'chain', color:'#9ff3e6', req:'pk_fam2', base:3000, grow:1, pack:true },
+  { id:'pk_bat1', name:'Arsenal Rúnico', txt:'Pacote: libera 4 poderes de batalha na aba Melhorias: dano da torre ×2, ×2 e ×3 e toques ×2 (ao vencer as hordas 8, 12, 15 e 25).', max:1, shape:'sword', color:'#ff9ab4', req:'furia', base:40, grow:1, pack:true },
+  { id:'pk_bat2', name:'Arsenal dos Titãs', txt:'Pacote: libera 4 poderes de batalha: dano da torre ×3, ×4 e ×5 e toques ×3 (ao vencer as hordas 35, 40, 50 e 70).', max:1, shape:'anvil', color:'#ff7a9c', req:'pk_bat1', base:400, grow:1, pack:true },
   // Caminho da Aurora (só para quem escolheu a Aurora)
   { id:'l_halo',  name:'Halo Dourado',     txt:'Toda a produção +25% por nível', max:5, shape:'star', color:'#ffd36a', col:1, row:6, req:'raiz', path:'luz', base:20, grow:2.5 },
   { id:'l_cura',  name:'Mãos Curadoras',   txt:'Escudo +30% por nível e, na horda, recupera 0,5% por segundo por nível', max:4, shape:'gem', color:'#fff1a8', col:0, row:7, req:'l_halo', path:'luz', base:60, grow:3 },
@@ -2814,6 +2839,7 @@ function buyAll() {
 }
 const knownUnlocks = new Set();
 function upgVisibleLocked(u) {
+  if (u.pack) return enchLvl(u.pack) > 0 && (u.kind !== 'gen' || S.gens[u.gen] >= 10) && (u.kind !== 'pair' || u.gens.every(id => S.gens[id] > 0)) && (u.kind === 'gen' || u.kind === 'pair' || hordesOpen()); // v250: pacotes da árvore
   if (u.path) return S.path === u.path;
   if (u.kind === 'gen') { const gi = GENS.findIndex(g => g.id === u.gen); return unlockedGen(gi) && S.gens[u.gen] >= u.n_prev; }
   if (u.kind === 'pair') return u.gens.every(id => unlockedGen(GENS.findIndex(g => g.id === id)));
@@ -2893,6 +2919,7 @@ function renderShop(force) {
       const b = makeItem(upgIcon(u), u.color || KIND_COL[u.kind] || (u.kind === 'click' || u.kind === 'swarm' ? '#f2b45a' : (u.kind === 'dmg' || u.kind === 'bossdmg') ? '#ff7a9c' : '#b59cff'), false); upgThumb(b, u);
       b.dataset.id = u.id; b.querySelector('.nm').textContent = u.name; b.querySelector('.ds').textContent = u.desc; setCost(b, fmt(u.cost));
       if (u.kind === 'look') { b.classList.add('special'); const tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = 'Novo visual'; b.querySelector('.nm').after(tg); }
+      if (u.pack) { b.classList.add('rpack'); const tg = document.createElement('span'); tg.className = 'tag rtag'; tg.textContent = 'Pacote rúnico'; b.querySelector('.nm').after(tg); }
       b.addEventListener('click', () => buyUpg(u)); list.appendChild(b);
     });
     // selados
@@ -2988,7 +3015,7 @@ function treeLayout() {
     + L.sect.map(({ b, a0, a1 }) => { const a = (a0 + a1) / 2, r = TREE_SZ / 2 - 16; return `<span class="tblab ${b.id}" style="left:${P(C + Math.cos(a) * r)}%;top:${P(C + Math.sin(a) * r)}%;background:${b.bg}">${b.name}</span>`; }).join('');
   ENCH.forEach(e => {
     const [x, y] = L.xy(L.pos[e.id]);
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'tnode' + (e.id === 'coroa' || e.id === 'raiz' || e.big ? ' big' : '') + (e.path ? ' p-' + e.path : ''); b.style.left = P(x) + '%'; b.style.top = P(y) + '%';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tnode' + (e.id === 'coroa' || e.id === 'raiz' || e.big ? ' big' : '') + (e.path ? ' p-' + e.path : '') + (e.pack ? ' pack' : ''); b.style.left = P(x) + '%'; b.style.top = P(y) + '%';
     b.innerHTML = '<canvas></canvas><span class="tl"></span>'; drawIcon(b.querySelector('canvas'), icoOf('ENCH', e), e.color); b.style.setProperty('--nc', e.color);
     b.addEventListener('click', () => { enchSel = e.id; TREEV.mk = 0; renderEnch(); });
     T.appendChild(b); enchEls[e.id] = b;
@@ -3019,6 +3046,7 @@ function buyEnch(e, quiet) {
   renderEnch(); renderShop(true); SND.play('melhoria'); enchFx(e);
   if (lv + 1 < e.max) { toast(`${e.name} subiu para o nível ${lv + 1}.`, 3400, [icoOf('ENCH', e), e.color]); return; }
   const kids = ENCH.filter(k => [].concat(k.req || []).includes(e.id) && enchOpen(k)), shut = ENCH.filter(k => [].concat(k.req || []).includes(e.id) && !enchOpen(k) && (!k.path || S.path === k.path));
+  if (e.pack) { const n = UPGRADES.filter(u => u.pack === e.id).length; setTimeout(() => toast(`Pacote aberto: ${n} melhorias rúnicas novas em Melhorias › Poderes Arcanos.`, 5200, [icoOf('ENCH', e), e.color]), 900); }
   toast(`${e.name} completo!` + (kids.length ? ` Abriu: ${kids.map(k => k.name).join(', ')}.` : shut.length ? ` O próximo nó abre no Marco ${enchRing(shut[0].id)}.` : ''), 5200, [icoOf('ENCH', e), '#ffd36a']);
   if (enchEls[e.id]) { const b = enchEls[e.id]; b.classList.remove('done'); void b.offsetWidth; b.classList.add('done'); }
   kids.forEach((k, i) => { const b = enchEls[k.id]; if (!b) return; b.classList.remove('unl'); b.style.animationDelay = (0.35 + i * 0.12) + 's'; void b.offsetWidth; b.classList.add('unl'); });
@@ -8429,7 +8457,7 @@ const HELP = {
   trn: () => HL('Cada treino é um minijogo do mago.', 'Jogar dá <b>XP</b> (1 a 3, conforme você foi). Com XP o treino sobe de nível, até o <b>nível 6</b>.', 'Cada nível deixa o treino <b>mais difícil</b> e o prêmio <b>20% maior</b>.', 'Depois de jogar, o treino descansa 10 minutos. Os outros ficam livres.', 'Ao <b>despertar</b>, os treinos voltam ao nível 1. No card Melhorias dos Treinos dá para deixar tudo mais fácil.', 'Prêmios: Selo = toques mais fortes, Esferas = mana na hora, Equilíbrio = escudo maior, Alquimia = mais Fragmentos, Duelo = dano da torre.'),
   cps: () => HL('Toque no cristal quando a barra embaixo do mago acender. Cada batida seguida soma +10% ao bônus do toque.', `A sequência tem um <b>máximo</b> (agora ${ritmoMax()} batidas). Ao chegar nele você ganha o <b>Grande Compasso</b>: vários minutos de produção de uma vez e Fragmentos. Depois a sequência recomeça.`, 'O <b>Pêndulo Rúnico</b> aumenta o máximo e o <b>Coro do Compasso</b> aumenta o prêmio. Os dois zeram no Despertar.'),
   cos: () => HL('Cosméticos só mudam a aparência do mago e da raposa.', 'Cada visual é liberado por uma meta e fica seu para sempre, até depois do Despertar.', 'Toque num visual liberado para vestir.'),
-  ench: () => HL('Gaste <b>Runas Ancestrais</b> em melhorias que ficam para sempre.', 'Comece pelo Coração Rúnico, no centro. Para abrir um nó, <b>complete</b> o nó de antes (todos os níveis): o aro em volta mostra quanto falta e a linha enche até o próximo.', '<b>Marcos:</b> cada anel é um marco. Para abrir o próximo, junte as runas pedidas (contando as gastas) e desperte. Cada despertar abre no máximo 1 marco. Os <b>Marcos 7 a 10</b> são do fim do jogo e guardam as coroas mais fortes. Cada marco aberto também dá um <b>prêmio</b> para sempre: toque nos números no alto da árvore para ver.', 'A <b>autocompra</b> fica no ramo Automação.', 'Gastar runas não tira produção: o bônus conta todas as runas que você já ganhou.', 'No ramo Batalha fica a <b>Trégua da Lua</b>, que deixa você desligar as hordas que vêm sozinhas à noite.', 'No ramo das Runas ficam as Vigílias, que deixam a torre lutar sozinha por mais tempo com o jogo fechado.'),
+  ench: () => HL('Gaste <b>Runas Ancestrais</b> em melhorias que ficam para sempre.', 'Comece pelo Coração Rúnico, no centro. Para abrir um nó, <b>complete</b> o nó de antes (todos os níveis): o aro em volta mostra quanto falta e a linha enche até o próximo.', '<b>Marcos:</b> cada anel é um marco. Para abrir o próximo, junte as runas pedidas (contando as gastas) e desperte. Cada despertar abre no máximo 1 marco. Os nós quadrados com uma caixinha são <b>pacotes</b>: liberam melhorias rúnicas novas para os familiares ou para a batalha na aba Melhorias. Os <b>Marcos 7 a 10</b> são do fim do jogo e guardam as coroas mais fortes. Cada marco aberto também dá um <b>prêmio</b> para sempre: toque nos números no alto da árvore para ver.', 'A <b>autocompra</b> fica no ramo Automação.', 'Gastar runas não tira produção: o bônus conta todas as runas que você já ganhou.', 'No ramo Batalha fica a <b>Trégua da Lua</b>, que deixa você desligar as hordas que vêm sozinhas à noite.', 'No ramo das Runas ficam as Vigílias, que deixam a torre lutar sozinha por mais tempo com o jogo fechado.'),
   bless: () => ({ html: '<div class="blesswk">' + [1, 2, 3, 4, 5, 6, 0].map(i => `<div class="bw${i === blessDay ? ' today' : ''}"><b>${DIAS[i]}:</b> ${BLESS[i].txt}</div>`).join('') + '</div>' }), // v231: uma linha por dia, hoje em destaque
   achs: () => HL('Cada conquista dá <b>+2% de produção</b> para sempre.', 'Continuam depois do Despertar.'),
   awake: () => HL('Recomece a torre do zero e ganhe <b>Runas Ancestrais</b>.', 'Cada runa dá <b>+5% de produção</b> para sempre, mesmo depois de gasta na árvore.', 'Zeram: mana, familiares, melhorias, Fragmentos, feitiços, Melhorias da Torre, Dificuldade, a horda e os treinos.', 'Ficam: runas, Árvore Rúnica, relíquias, conquistas, livros da Biblioteca e cosméticos.', 'Cada despertar pode abrir <b>1 marco</b> novo da Árvore Rúnica.'),
@@ -9513,7 +9541,7 @@ window.__torre = { INTRO, introEnd, toast, marco, MARCO_NEED, enchRing, TRN_UP, 
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol) || /claude|anthropic/.test(location.hostname)) return; // só no app
-  var VER = 'v249-arvore', NAME = 'v249', shown = false;
+  var VER = 'v250-arvore', NAME = 'v250', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

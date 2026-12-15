@@ -690,8 +690,8 @@ function choosePath(p) {
 }
 function renderPath() {
   const box = $('pathBox'); if (!box) return;
-  { const sec = $('pathSec'), op = pathOpen(); sec.hidden = !op; const want = S.path ? 'end' : 'top';
-    if (sec.dataset.at !== want) { sec.dataset.at = want; if (want === 'top') $('upgHeadRow').before(sec); else $('lockList').after(sec); } }
+  // v258: o caminho fica só no próprio card (Poderes > Caminho do Arquimago), não dentro da lista de Poderes Arcanos
+  { const sec = $('pathSec'); sec.hidden = !pathOpen(); }
   const open = pathOpen(), key = [open, S.path, pathArm, enchFree() >= pathSwapCost(), pathSwapCost(), H_ && H_.active].join('|'); if (key === pathKey) return; pathKey = key;
   if (!open) { box.className = 'pathbox lockd'; box.innerHTML = '<p>Chegue ao <b>Círculo Estelar 6</b> (ou desperte a torre uma vez) para escolher entre a magia da luz e a magia sombria.</p>'; return; }
   const card = (p, cur) => { const P = PATHS[p], arm = pathArm === p, swap = !!S.path && !cur, c = pathSwapCost();

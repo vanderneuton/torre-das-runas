@@ -3,14 +3,15 @@ const sky = $('sky');
 let W = 0, H = 0, pulse = 0;
 let renderer, scene, camera, THREEOK = typeof THREE !== 'undefined';
 let towerG = null, crystal, crystalLight, halo, sunLight, hemi, stars, moonSpr, sunSpr, builtFloors = -1;
-let TH = 0, TOWER_GY = 1, ENTR = null; const CRY_Y = 6.4; const FH = 3.6, R0 = 4, TS = 1.5, RT = R0 * TS, MAIN_MAX = 6, STAGE = 5; // v238: a torre é 1,5× maior que o mago (TS) e estica um pouco a cada círculo (TOWER_GY) // o visual muda a cada 5 andares
+let TH = 0, TOWER_GY = 1, ENTR = null; const CRY_Y = 6.4; const FH = 3.6, R0 = 4, TS = 1.5, RT = R0 * TS, MAIN_MAX = 9, STAGE = 5; // v238: a torre é 1,5× maior que o mago (TS) e estica um pouco a cada círculo (TOWER_GY) // o visual muda a cada 5 andares
 const famG = {}; // id -> array de modelos
 let camYaw = 0.35, camPitch = 0.26, dragState = null, lastDrag = 0;
+const ZOOM_MAX = 2.2; // v256: dá para afastar bem mais (antes 1.3)
 let warCam = 0, camZoom = 0.62, camZoomT = 0.62, shelter = 0, shieldHit = 0, shieldMesh = null;
 const SR = 31; let SH = 12; const WALL_H = 3.6; // raio do escudo-muralha e altura
 const FOREST_R = 60, FOREST_OUT = 108, FOREST_A = 0, FOREST_SPAN = Math.PI * 2; // anel de floresta em volta da torre, de onde saem os inimigos
-try { const z = parseFloat(localStorage.getItem('torre-zoom')); if (z > 0.4 && z < 2) camZoom = camZoomT = Math.min(1.3, z); } catch (e) {}
-function setZoom(z) { camZoomT = Math.min(1.3, Math.max(0.45, z)); try { localStorage.setItem('torre-zoom', camZoomT); } catch (e) {} }
+try { const z = parseFloat(localStorage.getItem('torre-zoom')); if (z > 0.4 && z < 3) camZoom = camZoomT = Math.min(ZOOM_MAX, z); } catch (e) {}
+function setZoom(z) { camZoomT = Math.min(ZOOM_MAX, Math.max(0.45, z)); try { localStorage.setItem('torre-zoom', camZoomT); } catch (e) {} }
 const foeLayer = THREEOK ? new THREE.Group() : null;
 const boltLayer = THREEOK ? new THREE.Group() : null;
 const fxLayer = THREEOK ? new THREE.Group() : null;
@@ -607,6 +608,9 @@ function disposeTree(o) {
 }
 const stageOf = andar => Math.floor(andar / STAGE);
 const towerFloors = stage => Math.min(MAIN_MAX, 2 + stage);
+// v256 (pedido do Vander): a torre sobe mais a cada círculo. Cada círculo soma 0,2 andar de altura (os andares esticam) e a cada 5 entra
+// um andar novo, sem a torre encolher na troca; com os 9 andares ela ainda estica 0,1 por círculo, até 12 andares de altura.
+function towerGrow(c) { const fl = towerFloors(stageOf(c)); const u = fl < MAIN_MAX ? fl + 0.19 * (c % STAGE) : Math.min(12, fl + 0.1 * (c - STAGE * (MAIN_MAX - 2))); return u / fl; }
 /* ---------- Interiores (v102, pedido do Vander): a torre e as casas têm vãos de verdade nas paredes e salas mobiliadas por dentro ---------- */
 // Tudo que fica dentro é juntado em 3 malhas por construção (cor guardada nos vértices): móveis com contorno, superfícies chatas sem contorno
 // (paredes de dentro, chão, tapetes) e o que brilha sozinho (velas, poções, cristais). Assim a torre inteira ganha só uns 6 draw calls.
@@ -1302,7 +1306,9 @@ function updateSkyFx(dt, t, n, war) {
   if (!war) { let j = 0; const [wx, wz] = WIND;
     for (const c of clouds.userData.list) {
       c.u += c.sp * dt; if (c.u > CLOUD_SPAN) c.u -= CLOUD_SPAN * 2; // passou do fim: volta pelo outro lado, atrás da barreira
-      const x = c.u * wx - c.v * wz, z = c.u * wz + c.v * wx, r = Math.hypot(x, z), y = Math.max(c.y, landH(r) + 12), fade = Math.max(0, Math.min(1, (BARRIER_R - r) / 25));
+      let x = c.u * wx - c.v * wz, z = c.u * wz + c.v * wx, r = Math.hypot(x, z); const y = Math.max(c.y, landH(r) + 12);
+      { const rc = RT * 1.25 + c.sc * 3.6 + 1.5; if (r < rc && y - c.sc < TH + CRY_Y + 3) { const k = rc / Math.max(r, 0.001); if (r < 0.001) { x = -wz * rc; z = wx * rc; } else { x *= k; z *= k; } r = rc; } } // v256: a nuvem contorna a torre em vez de atravessar
+      const fade = Math.max(0, Math.min(1, (BARRIER_R - r) / 25));
       if (CSH.mesh) { const i = j / c.puffs.length, k = r < 98 ? fade * Math.min(1, (98 - r) / 12) : 0; _sd.position.set(x, 0.12 + Math.max(0, landH(r)), z); _sd.rotation.set(0, Math.atan2(wx, wz), 0); _sd.scale.set(3.2 * c.sc * k + 0.0001, 1, 6.2 * c.sc * k + 0.0001); _sd.updateMatrix(); CSH.mesh.setMatrixAt(i, _sd.matrix); }
       for (const [px, py, pz, ps] of c.puffs) { _sd.position.set(x + px * wx - pz * wz, y + py, z + px * wz + pz * wx); _sd.rotation.set(0, 0, 0); _sd.scale.set(ps * fade, ps * 0.8 * fade, ps * fade); _sd.updateMatrix(); clouds.setMatrixAt(j++, _sd.matrix); }
     }

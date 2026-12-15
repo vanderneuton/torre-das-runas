@@ -13,7 +13,7 @@ function skyDome(n, dusk, war) { // chamado depois do clima, que já acinzentou 
 }
 function updateWorld(dt, t) {
   const stg = stageOf(fi() + 1); if (stg !== builtFloors) { if (builtFloors >= 0 && stg > builtFloors) { if (towerFloors(stg) > towerFloors(builtFloors)) toast('A torre principal ganhou um andar!', 3500); } buildTower(stg); }
-  { const gy = 1 + 0.035 * ((fi() + 1) % STAGE); TOWER_GY += (gy - TOWER_GY) * Math.min(1, dt * 1.5); if (towerG && !INTRO.on) { towerG.scale.set(TS, TS * TOWER_GY, TS); TH = towerG.userData.fl * FH * TS * TOWER_GY; } }
+  { const gy = towerGrow(fi() + 1); TOWER_GY += (gy - TOWER_GY) * Math.min(1, dt * 1.5); if (towerG && !INTRO.on) { towerG.scale.set(TS, TS * TOWER_GY, TS); TH = towerG.userData.fl * FH * TS * TOWER_GY; } }
   // noite: 0 dia, 1 noite
   const target = CYC.phase === 'night' ? 1 : (CYC.phase === 'day' && CYC.left < 6 ? 0.5 * (1 - CYC.left / 6) : 0);
   CYC.night += (target - CYC.night) * Math.min(1, dt * 1.2);
@@ -60,8 +60,9 @@ function updateWorld(dt, t) {
   if (camLook) { if (dragState || performance.now() > camLook.until) camLook = null; else camYaw += (camLook.yaw - camYaw) * Math.min(1, dt * 3); }
   if (!dragState && Date.now() - lastDrag > 6000) camYaw += dt * 0.02; // gira bem devagar quando ninguém mexe
   const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
-  const far = Math.max(0, Math.min(1, (camZoom - 0.72) / 0.55)); // afastando a câmera ela também levanta o olhar e mostra os reinos no horizonte
-  _camA.set(Math.sin(camYaw) * dist * cp, h * 0.45 + dist * sp, Math.cos(camYaw) * dist * cp); _lookA.set(0, h * (0.5 + far * 0.45), 0);
+  // v256 (pedido do Vander): a câmera gira e se aproxima/afasta sempre em volta do mago no terraço, mesmo quando a torre cresce
+  const my = TH + 0.4 * TS + 1.6;
+  _camA.set(Math.sin(camYaw) * dist * cp, my + dist * sp, Math.cos(camYaw) * dist * cp); _lookA.set(0, my, 0);
   // batalha: câmera sobe e olha de cima da torre, mostrando todo o campo até a floresta
   warCam += ((H_.active ? 1 : 0) - warCam) * Math.min(1, dt * 1.6);
   if (warCam > 0.001) {

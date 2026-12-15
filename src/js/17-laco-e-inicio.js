@@ -1,7 +1,7 @@
 function frame(now) {
   if (GFX.fps30 && now - last < 30) { requestAnimationFrame(frame); return; } // v231: limite de 30 quadros por segundo
   const dt = Math.min(0.1, (now - last) / 1000); last = now; const t = now / 1000;
-  if (!H_.active) gain(mps() * dt);
+  if (!H_.active && !introBusy()) gain(mps() * dt);
   if (COMBO.k) comboTick();
   if (S.buff && S.buff.until <= Date.now()) S.buff = null;
   if (!comet && !H_.active && Date.now() > nextComet) spawnComet();

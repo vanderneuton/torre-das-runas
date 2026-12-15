@@ -1,0 +1,17 @@
+{
+  "sobre": "Limites de desempenho da Torre das Runas, conferidos por testes/desempenho.js antes de cada versão. 'desenhos' = chamadas de desenho por quadro (draw calls). A mediana mostra o peso normal da cena; o pico pega momentos com efeitos (invocações, partículas, mercador). Referência: v255 (PC mediana ~676, pico ~1089; celular mediana ~372, pico ~770), com uns 10% de folga.",
+  "referencia": "v255",
+  "limites": {
+    "pc": { "desenhos_mediana": 750, "desenhos_pico": 1200, "triangulos_pico": 1000000, "geometrias": 900, "texturas": 64 },
+    "celular": { "desenhos_mediana": 410, "desenhos_pico": 850, "triangulos_pico": 900000, "geometrias": 900, "texturas": 64 }
+  },
+  "memoria": {
+    "sobre": "Checagem de memória: 3 voltas por tudo. Crescimento médio por volta, da 1ª para a última (caches de tipos novos de monstro crescem um pouco a cada horda vencida). 'sobra' = geometrias e texturas na memória de vídeo que não estão em nenhum objeto da cena nem marcadas para guardar (userData.keep).",
+    "voltas": 3,
+    "crescer_geometrias_por_volta": 10,
+    "crescer_texturas_por_volta": 2,
+    "crescer_objetos_por_volta": 15,
+    "sobra_geometrias": 5,
+    "sobra_texturas": 3
+  }
+}

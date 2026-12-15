@@ -1183,6 +1183,16 @@ body.calm *, body.calm *::before, body.calm *::after { animation-duration: .001s
 .tnode-info .tbtns { display: flex; flex-wrap: wrap; gap: 8px; }
 /* v250: nó-pacote (libera melhorias novas): canto com uma caixinha */
 .tree.rad .tnode.pack { border-radius: 14px; }
+/* v251: animações da árvore */
+.tnode .tnm { position: absolute; top: calc(100% + 12px); left: 50%; transform: translateX(-50%); white-space: nowrap; font: 400 15px/1 var(--f-fantasy); color: #ffe9a8; background: rgba(12,14,30,.92); border: 2px solid var(--ink); border-radius: 999px; padding: 3px 9px; pointer-events: none; opacity: 0; transition: opacity .15s; z-index: 2; }
+.tnode.sel .tnm, .tnode:hover .tnm { opacity: 1; } .tnode.sel { z-index: 3; }
+.tree.rad .tnode.lvup { animation: tlv .55s cubic-bezier(.3,1.8,.5,1); } @keyframes tlv { 0% { transform: scale(var(--nk,1)); } 35% { transform: scale(calc(var(--nk,1) * 1.28)); filter: brightness(1.6); } 100% { transform: scale(var(--nk,1)); } }
+.tree.rad .tplus { position: absolute; transform: translate(-50%, -50%); font: 400 26px/1 var(--f-fantasy); color: var(--c); paint-order: stroke; -webkit-text-stroke: 4px #05060c; pointer-events: none; z-index: 4; animation: tplus 1.25s ease-out forwards; white-space: nowrap; }
+.tree.rad .tplus.full { color: #ffd36a; font-size: 30px; }
+@keyframes tplus { 0% { transform: translate(-50%, -20%) scale(.6); opacity: 0; } 20% { transform: translate(-50%, -110%) scale(1.15); opacity: 1; } 100% { transform: translate(-50%, -190%) scale(1); opacity: 0; } }
+.tree.rad .twave { position: absolute; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; border: 4px solid var(--c); pointer-events: none; animation: twave .9s ease-out forwards; }
+.tree.rad .twave.full { border-width: 6px; animation-duration: 1s; } @keyframes twave { 0% { transform: scale(.6); opacity: .95; } 100% { transform: scale(2.8); opacity: 0; } }
+.tlines .tspark { fill: #fff3c4; stroke: #ffb84a; stroke-width: 3; filter: drop-shadow(0 0 6px #ffd36a); }
 .item.rpack { box-shadow: inset 0 0 0 2px rgba(181,156,255,.55), 0 3px 0 var(--ink); } .tag.rtag { background: var(--rune); color: #1c0c36; }
 .tree.rad .tnode.pack::after { content: ''; position: absolute; right: -6px; top: -6px; width: 16px; height: 16px; border-radius: 4px; border: 2px solid var(--ink); background: linear-gradient(#ffe9a8, #e0a23a); box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); }
 .tree.rad .tnode.pack.max::after { background: linear-gradient(#bff7c9, #4fbf6a); }
@@ -3016,7 +3026,7 @@ function treeLayout() {
   ENCH.forEach(e => {
     const [x, y] = L.xy(L.pos[e.id]);
     const b = document.createElement('button'); b.type = 'button'; b.className = 'tnode' + (e.id === 'coroa' || e.id === 'raiz' || e.big ? ' big' : '') + (e.path ? ' p-' + e.path : '') + (e.pack ? ' pack' : ''); b.style.left = P(x) + '%'; b.style.top = P(y) + '%';
-    b.innerHTML = '<canvas></canvas><span class="tl"></span>'; drawIcon(b.querySelector('canvas'), icoOf('ENCH', e), e.color); b.style.setProperty('--nc', e.color);
+    b.innerHTML = '<canvas></canvas><span class="tl"></span><span class="tnm"></span>'; b.querySelector('.tnm').textContent = e.name; drawIcon(b.querySelector('canvas'), icoOf('ENCH', e), e.color); b.style.setProperty('--nc', e.color);
     b.addEventListener('click', () => { enchSel = e.id; TREEV.mk = 0; renderEnch(); });
     T.appendChild(b); enchEls[e.id] = b;
   });
@@ -3043,13 +3053,30 @@ function enchText(e) {
 function buyEnch(e, quiet) {
   const lv = enchLvl(e.id), c = enchCost(e); if (lv >= e.max || !enchOpen(e) || enchFree() < c) return;
   if (!S.ench) S.ench = {}; S.ench[e.id] = lv + 1; if (e.id === 'tregua') S.truce = true; S.runeSpent = (S.runeSpent || 0) + c; _mc.n = -1; if (quiet) return;
-  renderEnch(); renderShop(true); SND.play('melhoria'); enchFx(e);
+  renderEnch(); renderShop(true); SND.play('melhoria'); enchFx(e); treeBuyFx(e, lv + 1);
   if (lv + 1 < e.max) { toast(`${e.name} subiu para o nível ${lv + 1}.`, 3400, [icoOf('ENCH', e), e.color]); return; }
   const kids = ENCH.filter(k => [].concat(k.req || []).includes(e.id) && enchOpen(k)), shut = ENCH.filter(k => [].concat(k.req || []).includes(e.id) && !enchOpen(k) && (!k.path || S.path === k.path));
   if (e.pack) { const n = UPGRADES.filter(u => u.pack === e.id).length; setTimeout(() => toast(`Pacote aberto: ${n} melhorias rúnicas novas em Melhorias › Poderes Arcanos.`, 5200, [icoOf('ENCH', e), e.color]), 900); }
   toast(`${e.name} completo!` + (kids.length ? ` Abriu: ${kids.map(k => k.name).join(', ')}.` : shut.length ? ` O próximo nó abre no Marco ${enchRing(shut[0].id)}.` : ''), 5200, [icoOf('ENCH', e), '#ffd36a']);
   if (enchEls[e.id]) { const b = enchEls[e.id]; b.classList.remove('done'); void b.offsetWidth; b.classList.add('done'); }
   kids.forEach((k, i) => { const b = enchEls[k.id]; if (!b) return; b.classList.remove('unl'); b.style.animationDelay = (0.35 + i * 0.12) + 's'; void b.offsetWidth; b.classList.add('unl'); });
+}
+// v251: animações da árvore: o nó pula, sobe um +1, uma onda sai dele e, ao completar, faíscas correm pelas linhas até os nós que abriram
+const TREE_RM = matchMedia('(prefers-reduced-motion: reduce)');
+function treeBuyFx(e, lv) {
+  if (!TREEV.open) return; const b = enchEls[e.id]; if (!b) return; const T = $('enchTree'), full = lv >= e.max;
+  b.classList.remove('lvup'); void b.offsetWidth; b.classList.add('lvup'); setTimeout(() => b.classList.remove('lvup'), 600);
+  if (TREE_RM.matches) return;
+  const pl = document.createElement('span'); pl.className = 'tplus' + (full ? ' full' : ''); pl.textContent = full ? 'Completo!' : `+1`; pl.style.left = b.style.left; pl.style.top = b.style.top; pl.style.setProperty('--c', e.color); T.appendChild(pl); setTimeout(() => pl.remove(), 1300);
+  const w = document.createElement('span'); w.className = 'twave' + (full ? ' full' : ''); w.style.left = b.style.left; w.style.top = b.style.top; w.style.setProperty('--c', full ? '#ffd36a' : e.color); T.appendChild(w); setTimeout(() => w.remove(), 1000);
+  if (!full) return;
+  const svg = T.querySelector('svg.tlines'), L = treeLayout();
+  ENCH.filter(k => [].concat(k.req || []).includes(e.id) && (!k.path || S.path === k.path)).forEach((k, i) => {
+    const a = L.xy(L.pos[e.id]), z = L.xy(L.pos[k.id]);
+    for (let j = 0; j < 3; j++) { const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('r', j ? 4 : 7); c.setAttribute('class', 'tspark'); svg.appendChild(c);
+      c.animate([{ transform: `translate(${a[0]}px,${a[1]}px)`, opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: `translate(${z[0]}px,${z[1]}px)`, opacity: 1, offset: 0.9 }, { transform: `translate(${z[0]}px,${z[1]}px)`, opacity: 0 }],
+        { duration: 750, delay: 150 + i * 90 + j * 70, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'both' }).finished.then(() => c.remove()); }
+  });
 }
 // v81: ao subir um nó da Árvore Rúnica, o cajado grava a runa no chão: o círculo de runas gira forte e brilha na cor do nó
 const RUNE_FLASH = { t: 0, col: null };
@@ -9541,7 +9568,7 @@ window.__torre = { INTRO, introEnd, toast, marco, MARCO_NEED, enchRing, TRN_UP, 
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol) || /claude|anthropic/.test(location.hostname)) return; // só no app
-  var VER = 'v250-arvore', NAME = 'v250', shown = false;
+  var VER = 'v251-arvore', NAME = 'v251', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

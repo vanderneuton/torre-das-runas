@@ -2502,7 +2502,14 @@ function renderLib() {
   if (S.res.cur) { const k = Math.min(1, 1 - (S.res.end - now) / S.res.t), bar = $('libList').querySelector(`[data-rp="${S.res.cur}"]`), bt = $('libList').querySelector(`[data-rt="${S.res.cur}"]`);
     if (bar) bar.style.width = (k * 100).toFixed(1) + '%'; if (bt) bt.textContent = 'Pronto em ' + fmtTime((S.res.end - now) / 1000); }
 }
-const manaMult = () => fusMult() * leyMult() * pathMult() * treeMult() * moonMult() * floorMult() * runeMult() * achMult() * blessMul('prod') * buffMult() * serieMult() * focoMult() * globalMult() * (1 + relicVal('mana')) * (1 + armVal('altar')) * petProdMult() * constMult() * weatherMult() * resMult() * (has('tempera') ? 1 + 0.05 * forgeLv() : 1) * gardenMult() * fishMult() * wellMult() * xmasMult() * (alqOn('fartura') ? 1.5 : 1) * memMult();
+const manaMult = () => fusMult() * leyMult() * pathMult() * treeMult() * moonMult() * floorMult() * runeMult() * achMult() * blessMul('prod') * buffMult() * serieMult() * focoMult() * globalMult() * (1 + relicVal('mana')) * (1 + armVal('altar')) * villageMult() * charmMult() * memMult();
+// v254 (pedido do Vander): bônus pequenos juntos em dois grupos. Bônus da Vila (permanentes) e Encantos do dia (que passam)
+const VILLAGE_PARTS = () => [['Pesca', fishMult()], ['Constelações', constMult()], ['Natal', xmasMult()], ['Mascote', petProdMult()], ['Biblioteca', resMult()], ['Têmpera da Forja', has('tempera') ? 1 + 0.05 * forgeLv() : 1]];
+const CHARM_PARTS = () => [['Jardim', gardenMult()], ['Poço', wellMult()], ['Fartura', alqOn('fartura') ? 1.5 : 1], ['Clima', weatherMult()]];
+const partsMul = L => L.reduce((m, p) => m * p[1], 1);
+const villageMult = () => partsMul(VILLAGE_PARTS());
+const charmMult = () => partsMul(CHARM_PARTS());
+const partsTxt = L => L.filter(p => Math.abs(p[1] - 1) > 1e-6).map(p => `${p[0]} ${p[1] < 2 ? '+' + Math.round((p[1] - 1) * 100) + '%' : '×' + fmt2(p[1])}`).join(', ');
 function genRate(g) { return g.rate * genMult(g.id) * manaMult(); }
 function mps() { let t = 0; for (const g of GENS) t += (S.gens[g.id] || 0) * genRate(g); return t; }
 function mpc() {
@@ -9009,16 +9016,8 @@ function manaSources() {
   if (typeof focoMult === 'function') add('Foco', f(focoMult), 'target', '#ffd36a');
   add('Relíquias', f(() => 1 + relicVal('mana')), 'amulet', '#7fe3d4');
   add('Altar de Fragmentos', f(() => 1 + armVal('altar')), 'flame', '#f2b45a');
-  add('Mascote', f(petProdMult), 'paw', '#ff9a3a');
-  add('Constelações', f(constMult), 'telescope', '#fff1a8');
-  add('Clima', f(weatherMult), 'cloud', '#9ad8ff');
-  add('Biblioteca', f(resMult), 'book', '#c9b38a');
-  add('Forja (Têmpera)', f(() => has('tempera') ? 1 + 0.05 * forgeLv() : 1), 'anvil', '#ff9a6b');
-  add('Jardim', f(gardenMult), 'sprout', '#8ad86a');
-  add('Pesca', f(fishMult), 'fish', '#9ad8ff');
-  add('Poço dos Desejos', f(wellMult), 'drop', '#7fb8ff');
-  add('Enfeites de Natal', f(xmasMult), 'star', '#ff8a8a');
-  add('Elixir da Fartura', f(() => alqOn('fartura') ? 1.5 : 1), 'potion', '#c48cff');
+  add('Bônus da Vila', f(villageMult), 'banner', '#ffd36a', f(() => partsTxt(VILLAGE_PARTS())) || 'pesca, constelações, Natal, mascote, biblioteca, forja');
+  add('Encantos do dia', f(charmMult), 'swirl', '#8ff0cf', f(() => partsTxt(CHARM_PARTS())) || 'jardim, poço, Fartura, clima');
   add('Poções e Fúria dos cometas', f(buffMult), 'comet', '#ffd36a');
   add('Runas de Memória (treino)', f(memMult), 'book', '#cdb8ff');
   return L.sort((a, b) => b.v - a.v);
@@ -9688,7 +9687,7 @@ window.__torre = { INTRO, introEnd, toast, marco, MARCO_NEED, enchRing, TRN_UP, 
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol) || /claude|anthropic/.test(location.hostname)) return; // só no app
-  var VER = 'v253-economia', NAME = 'v253', shown = false;
+  var VER = 'v254-bonus', NAME = 'v254', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

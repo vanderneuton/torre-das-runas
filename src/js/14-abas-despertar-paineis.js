@@ -287,7 +287,7 @@ function renderUI() {
   $('waitBtn').hidden = CYC.phase !== 'day' || CYC.left <= 3;
   $('wallBox').hidden = !H_.active; $('wallTxt').textContent = `Escudo mágico ${fmt(Math.max(0, wall))} / ${fmt(wallMax())}`; $('wallFill').style.width = (Math.max(0, wall) / wallMax() * 100).toFixed(1) + '%';
   $('relDot').hidden = !unseenRelic;
-  renderShop(); if (H_.active || document.body.classList.contains('inwar')) { document.body.classList.toggle('inwar', H_.active); renderSpellBar(); } resTick(); renderLib(); alqTick(); renderAlq(); renderMem(); renderForge(); renderCastle(); contrTick(); renderContr(); renderFus(); if (curTab === 'awk' || !$('sndPanel').hidden) renderStats(); else if (TREEV.open) renderEnch(); if (uiTick % 10 === 0) { checkAchs(); const d = blessForce ?? new Date().getDay(); if (d !== blessDay || !$('blessChip').textContent) { blessDay = d; _mc.n = -1; renderBless(); } } if (curTab === 'war' || uiTick % 5 === 0) renderWar(); uiTick++;
+  renderShop(); if (H_.active || document.body.classList.contains('inwar')) { document.body.classList.toggle('inwar', H_.active); renderSpellBar(); } resTick(); renderLib(); alqTick(); renderAlq(); renderMem(); renderForge(); renderCastle(); contrTick(); renderContr(); renderFus(); if (curTab === 'awk' || !$('sndPanel').hidden) renderStats(); else if (TREEV.open) renderEnch(); if (uiTick % 10 === 0) { checkAchs(); const d = blessForce ?? new Date().getDay(); if (d !== blessDay || !$('blessChip').textContent) { blessDay = d; _mc.v = -1; renderBless(); } } if (curTab === 'war' || uiTick % 5 === 0) renderWar(); uiTick++;
 }
 
 /* ================= LAÇO ================= */

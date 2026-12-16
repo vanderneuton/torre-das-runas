@@ -283,8 +283,8 @@ function trnFinish() {
   s.next = now + trnRest() * 1000; s.n = (s.n || 0) + 1; s.best = Math.max(s.best || 0, Math.round(q * 100)); TRNV.sig[id] = '';
   const xp = trnXp(id, q);
   if (q < 0.05) { return q; }
-  if (D.rw === 'mana') { const n = G.got || 0, v = (mps() * D.secs(q) + mpc()) * n * lm; gain(v); flyGems(innerWidth / 2, innerHeight / 2, 'mana', 10); }
-  else { const pct = Math.round(D.pct(q) * lm), dur = (10 + 10 * q) * 60000, cur = trnOn(id);
+  if (D.rw === 'mana') { const n = G.got || 0, v = (mps() * D.secs(q) + mpc()) * n * lm * upMul('trnesf'); gain(v); flyGems(innerWidth / 2, innerHeight / 2, 'mana', 10); }
+  else { const pct = Math.round(D.pct(q) * lm), dur = (10 + 10 * q) * 60000 * (owns('tr_' + id + '6') ? 1.5 : 1), cur = trnOn(id);
     if (pct >= cur) { s.pct = pct; s.until = Math.max(pct === cur ? s.until : 0, now + dur); }
   }
   SND.play('reliquia'); if (THREEOK && mage) burst3(staffTip(), 36, '#ffd36a'); checkAchs(); return q;

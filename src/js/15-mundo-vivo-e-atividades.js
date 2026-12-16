@@ -274,7 +274,7 @@ function awaySim(earned) {
   for (let i = 0; i < N; i++) {
     gain(earned / N); if (!upOn && !genOn) continue;
     try { for (let k = 0; k < 6; k++) { let any = false;
-      if (upOn) { const L = buyAllPlan(); for (const u of L) { S.mana -= u.cost; S.upgrades[u.id] = true; ups.push(u); if (u.kind === 'look' && typeof onLook === 'function') try { onLook(u.gen); } catch (e) {} } if (L.length) any = true; }
+      if (upOn) { const L = buyAllPlan(); for (const u of L) { S.mana -= u.cost; upgSet(u.id); ups.push(u); if (u.kind === 'look' && typeof onLook === 'function') try { onLook(u.gen); } catch (e) {} } if (L.length) any = true; }
       if (genOn) for (let j = 0; j < 60; j++) { let best = null, bv = 0; if (castleAuto()) any = true;
         GENS.forEach((g, gi) => { if (!genOpen(gi)) return; const c = costOf(g, 1); if (c > S.mana) return; const v = genRate(g) / c; if (v > bv) { bv = v; best = g; } });
         if (!best) break; const n = Math.max(1, maxAfford(best)), c = costOf(best, n); if (!(c <= S.mana)) break; S.mana -= c; S.gens[best.id] += n; dailyAdd('buy', n); gens[best.id] = (gens[best.id] || 0) + n; any = true; }

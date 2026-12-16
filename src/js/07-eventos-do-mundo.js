@@ -102,7 +102,7 @@ function leyTick(dt, t, war) {
     else if (n.st === 'on') { on++; u.rune.position.y = 2.3 + 0.15 * Math.sin(t * 3 + n.ph); u.rune.material.rotation += dt * 1.5; u.ring.material.opacity = 0.9; u.ring.rotation.z += dt * 0.8; if (n.t <= 0) { n.st = 'fade'; toast('Um Nó de Ley se desfez.', 2500); } }
     else if (n.st === 'fade') { if (G.userData.bm) G.userData.bm.forEach(m => m.visible = false); G.scale.setScalar(Math.max(0, G.scale.x - dt * 2)); if (G.scale.x <= 0.01) { n.st = ''; G.visible = false; } }
     G.visible = !!n.st && !war; leyFx(n, t, war); }
-  if (on !== LEY.on) { LEY.on = on; if (typeof _mc === 'object' && _mc) _mc.n = -1; if (on > (S.leyMax || 0)) { S.leyMax = on; if (typeof checkAchs === 'function') checkAchs(); } }
+  if (on !== LEY.on) { LEY.on = on; if (typeof _mc === 'object' && _mc) _mc.v = -1; if (on > (S.leyMax || 0)) { S.leyMax = on; if (typeof checkAchs === 'function') checkAchs(); } }
 }
 function leyHit(x, y) {
   if (!THREEOK) return false; let best = null, bd = 60;

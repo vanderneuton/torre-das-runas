@@ -1774,6 +1774,62 @@ const TIERS = [ {n:10, mult:2, costX:12, label:'Treino'}, {n:25, mult:2, costX:1
 const LOOKS = { faisca:'Coroa de Fogo-Fátuo', vela:'Manto do Arquimago', coruja:'Elmo de Penas Rúnicas', golem:'Geodo Vivo', sala:'Chama Azul', fantasma:'Lanterna Espectral', wyrm:'Asas de Aurora', estrela:'Coroa Solar', fenix:'Chama Renascida', grifo:'Armadura Celeste', ent:'Copa de Cerejeira', tita:'Runas Douradas', kraken:'Abismo Estelar', dragao:'Escamas de Ônix' };
 GENS.forEach(g => U(`look_${g.id}`, LOOKS[g.id], `${g.name} ganha uma nova aparência e produz ×1,5.`, g.base * 300, s => s.gens[g.id] >= 15, `Tenha 15 ${g.name}`, { kind:'look', gen:g.id, mult:1.5, icon:g.shape, color:'#f2b45a' }));
 GENS.forEach(g => TIERS.forEach((t, ti) => U(`${g.id}_${ti}`, `${g.name}: ${t.label}`, `${g.name} produz ×${t.mult}.`, g.base * t.costX, s => s.gens[g.id] >= t.n, `Tenha ${t.n} ${g.name}`, { kind:'gen', gen:g.id, mult:t.mult, icon:g.shape, color:g.color })));
+// v263: melhorias que acompanham o jogo — uma por Círculo, a cada 5 conquistas, por nível de treino e por evolução da raposa
+const CIRC_UP = [
+  [2, 'Faísca no Cajado', 'Toques +25%.', { kind:'click', mult:1.25, icon:'hand' }],
+  [4, 'Vela Eterna', 'Faíscas Errantes e Aprendizes de Vela produzem ×1,25.', { kind:'pair', gens:['faisca','vela'], mult:1.25, icon:'spark' }],
+  [7, 'Jardim Suspenso', 'Toda a produção ×1,25.', 'A'],
+  [9, 'Câmara dos Cristais', 'Cometas aparecem com mais frequência.', { kind:'comet', icon:'comet' }],
+  [11, 'Sala do Tempo', 'Enquanto você está fora, os familiares juntam +10%.', { kind:'awayloot', add:0.1, mult:1, icon:'hourglass', color:'#c9b3ff' }],
+  [13, 'Estrela de Prata', '', 'A'], [14, 'Mão de Nebulosa', '', 'B'], [15, 'Selo do Círculo 15', '', 'E'], [16, 'Runa de Cometa', '', 'C'],
+  [17, 'Estrela de Ouro', '', 'A'], [18, 'Mão de Aurora', '', 'B'], [19, 'Runa de Trovão', '', 'C'], [20, 'Selo do Círculo 20', '', 'E'],
+  [21, 'Estrela de Cristal', '', 'A'], [22, 'Mão de Eclipse', '', 'B'], [23, 'Runa de Brasa', '', 'C'], [24, 'Vela da Madrugada', '', 'D'],
+  [25, 'Selo do Círculo 25', '', 'E'], [26, 'Mão de Cometa', '', 'B'], [27, 'Runa de Gelo Eterno', '', 'C'], [28, 'Vela do Crepúsculo', '', 'D'],
+  [29, 'Estrela Rubi', '', 'A'], [30, 'Selo do Círculo 30', '', 'E'], [31, 'Runa da Tempestade', '', 'C'], [32, 'Vela das Marés', '', 'D'],
+  [33, 'Estrela Safira', '', 'A'], [34, 'Mão de Galáxia', '', 'B'], [35, 'Selo do Círculo 35', '', 'E'], [36, 'Vela do Infinito', '', 'D'],
+  [37, 'Estrela Esmeralda', '', 'A'], [38, 'Mão do Cosmos', '', 'B'], [39, 'Runa do Fim das Eras', '', 'C'], [40, 'Selo do Círculo 40', '', 'E'],
+];
+const CIRC_FX = {
+  A: ['Escudo da torre +25%.', { kind:'wallx', mult:1.25, icon:'shield' }],
+  B: ['Toques valem ×1,25.', { kind:'click', mult:1.25, icon:'hand' }],
+  C: ['A torre causa o dobro de dano nas hordas.', { kind:'dmg', mult:2, icon:'sword' }],
+  D: ['Enquanto você está fora, os familiares juntam +10%, e os inimigos dão +20% de Fragmentos.', { kind:'awayloot', add:0.1, mult:1.2, icon:'hourglass', color:'#c9b3ff' }],
+  E: ['Toda a produção ×1,2.', { kind:'global', mult:1.2, icon:'crown' }],
+};
+CIRC_UP.forEach(([c, name, desc, fx]) => { const f = typeof fx === 'string' ? CIRC_FX[fx] : [desc, fx];
+  U(`cir${c}`, name, desc || f[0], 0.3 * floorReq(c - 1), s => fi(s) >= c - 1, `Chegue ao Círculo Estelar ${c}`, Object.assign({ circ: c, vis: s => fi(s) >= c - 2 }, f[1])); });
+// Selos das Conquistas: um a cada 5 conquistas (decisão do Vander, 2026-12-16)
+const achCount = s => { let n = 0; for (const k in (s.ach || {})) if (s.ach[k]) n++; return n; };
+const romano = n => { const R = [[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]; let o = ''; for (const [v, t] of R) while (n >= v) { o += t; n -= v; } return o; };
+for (let k = 1; k <= 30; k++) { const need = 5 * k, odd = k % 2 === 1;
+  U(`selo${k}`, `Selo das Conquistas ${romano(k)}`, odd ? 'Cada conquista vale +0,1% a mais de produção.' : 'Toques +10%.', 1e4 * Math.pow(3, k), s => achCount(s) >= need, `Ganhe ${need} conquistas`,
+    Object.assign({ vis: s => achCount(s) >= need - 5, color:'#ffd36a' }, odd ? { kind:'achx', add:0.001, icon:'medal' } : { kind:'click', mult:1.1, icon:'medal' })); }
+// Uma melhoria por nível de cada treino (zeram no Despertar, junto com os treinos)
+const TRN_UPS = {
+  selo: ['Desenhar o Selo', ['Pena de Grafite', 'Tinta Rúnica', 'Compasso de Prata', 'Selo Gravado', 'Mestre dos Selos'], 'Toques +25%.', { kind:'click', mult:1.25, icon:'hand' }],
+  esf: ['Esferas de Mana', ['Rede de Mana', 'Esfera Dupla', 'Mãos Rápidas', 'Chuva de Esferas', 'Mestre das Esferas'], 'O prêmio das Esferas de Mana fica 25% maior.', { kind:'trnesf', mult:1.25, icon:'orb' }],
+  equ: ['Equilíbrio do Cajado', ['Pés Firmes', 'Cajado Leve', 'Postura do Monge', 'Equilíbrio Perfeito', 'Mestre do Equilíbrio'], 'Escudo da torre +15%.', { kind:'wallx', mult:1.15, icon:'shield' }],
+  alqr: ['Alquimia Rápida', ['Pilão de Prata', 'Frascos Extras', 'Receita Secreta', 'Destilação Rápida', 'Mestre Alquimista'], 'Fragmentos dos inimigos +15%.', { kind:'lootx', mult:1.15, icon:'potion' }],
+  esp: ['Duelo de Espelho', ['Reflexo Rápido', 'Espelho Polido', 'Guarda Alta', 'Contra-ataque', 'Mestre do Espelho'], 'A torre causa +25% de dano nas hordas.', { kind:'dmg', mult:1.25, icon:'sword' }],
+};
+const trnLvOf = (s, id) => (s.trn && s.trn[id] && s.trn[id].lv) || 1;
+Object.entries(TRN_UPS).forEach(([id, [tn, names, desc, fx]]) => names.forEach((nm, i) => { const L = i + 2;
+  U(`tr_${id}${L}`, nm, L === 6 ? `O bônus do treino ${tn} dura 50% mais.` : desc, 5e4 * Math.pow(10, L), s => trnLvOf(s, id) >= L, `Leve o treino ${tn} ao nível ${L}`,
+    Object.assign({ vis: s => trnLvOf(s, id) >= L - 1, color:'#9ff3e6' }, L === 6 ? { kind:'trndur', trn:id, icon:'hourglass' } : fx)); }));
+// Uma melhoria por evolução da raposa
+[[3, 'pet_faro', 'Faro Aguçado', 'As bolhas de mana que a raposa acha valem o dobro.', { kind:'porb', mult:2, icon:'orb' }],
+ [10, 'pet_patas', 'Patas Ligeiras', 'Os cometas que a raposa pega valem o dobro.', { kind:'pcomet', mult:2, icon:'comet' }],
+ [25, 'pet_fogo', 'Fogo-raposa Azul', 'O fogo-raposa causa o triplo de dano.', { kind:'pfire', mult:3, icon:'flame' }],
+ [50, 'pet_vigilia', 'Vigília da Anciã', 'A raposa guarda melhor a torre: fora do jogo, +25% a mais (total +50%).', { kind:'paway', add:0.25, icon:'paw' }],
+ [80, 'pet_caudas', 'Nove Caudas', 'Toda a produção ×1,5.', { kind:'global', mult:1.5, icon:'paw' }],
+].forEach(([lv, id, nm, desc, fx]) => U(id, nm, desc, 1e3 * Math.pow(100, Math.log10(lv) * 2), s => petLvOf(s) >= lv, `Leve a raposa ao nível ${lv}`, Object.assign({ vis: s => petLvOf(s) >= lv * 0.6, color:'#ff9a4a' }, fx)));
+// v263: preço que acompanha o Círculo (decisão do Vander, 2026-12-16): melhorias que podem aparecer em qualquer Círculo
+// custam o maior entre o preço de sempre e uma parte da mana do Círculo atual (grandes 30%, as outras PRICE_K)
+const PRICE_K = 0.05, PRICE_KG = 0.3, _fc = { S: null, l: -1, v: 0 };
+const fiNow = () => { if (_fc.S !== S || _fc.l !== S.lifeMana) { _fc.S = S; _fc.l = S.lifeMana; _fc.v = fi(S); } return _fc.v; };
+UPGRADES.forEach(u => { if (u.kind === 'gen' || u.kind === 'look' || u.circ || u.pack || u.path || /^and\d/.test(u.id)) return;
+  const b = u.cost, k = u.kind === 'global' ? PRICE_KG : PRICE_K; u.base = b;
+  Object.defineProperty(u, 'cost', { get() { return Math.max(b, k * floorReq(fiNow())); }, enumerable: true }); });
 
 /* Inimigos, relíquias, arsenal */
 const FOES = [
@@ -2110,7 +2166,7 @@ const SNOW = { k: { value: 0 }, fall: 0, pts: null, man: null, mk: 0, gift: fals
 const weatherMult = () => (WX.st === 'chuva' ? 1.1 : WX.st === 'arcoiris' ? 1.25 : WX.st === 'neve' ? 1.15 : 1);
 const petMax = () => 5 + (has('ninho') ? 2 : 0), expSpeed = () => has('mochila') ? 0.75 : 1, cstGap = () => has('luneta') ? 0.5 : 1;
 const petAway = () => !!(S.pet && S.pet.exp);
-const petAwayMult = () => petStage() >= 4 ? 1.25 : 1;
+const petAwayMult = () => petStage() >= 4 ? 1.25 + upAdd('paway') : 1;
 // v141: Guarda-roupa — mantos do arquimago e pelagens da raposa (só visual); liberados por metas e ficam para sempre
 const SKINS = {
   mage: [
@@ -2302,7 +2358,7 @@ const ACHS = [
 ];
 const achN = () => { let n = 0; for (const k in S.ach) if (S.ach[k]) n++; return n; };
 const _ac = { S: null, n: -1, m: 1 };
-function achMult() { const n = S.ach ? Object.keys(S.ach).length : 0; if (_ac.S !== S || _ac.n !== n) { _ac.S = S; _ac.n = n; _ac.m = 1 + 0.02 * achN(); } return _ac.m; }
+function achMult() { const n = (S.ach ? Object.keys(S.ach).length : 0) + 1000 * _mc.n; if (_ac.S !== S || _ac.n !== n) { _ac.S = S; _ac.n = n; _ac.m = 1 + (0.02 + upAdd('achx')) * achN(); } return _ac.m; } // v263: Selos das Conquistas
 const enchSeed = () => { const l = enchLvl('semente'); return l ? 5 * Math.pow(100, l) : 0; };
 // v115: Série de Vitórias — cada horda vencida seguida dá +5% de produção (até +50%); perder zera
 // Afinidade do Cajado: cada toque conta para sempre (fica no Despertar); nível = raiz(toques/100), máx. 50; +3% de mana por toque por nível
@@ -2321,17 +2377,20 @@ const UPATH = {}; // id da melhoria → caminho (preenchido depois de criar UPGR
 const owns = id => !!S.upgrades[id] && (!UPATH[id] || UPATH[id] === S.path); // melhoria de outro caminho fica guardada, mas sem efeito
 // multiplicadores das melhorias guardados em cache: só recalcula quando muda o save (S) ou a quantidade de melhorias compradas
 const _mc = { S: null, n: -1, g: 1, gen: {} };
+let UPV = 0; const upgSet = id => { S.upgrades[id] = true; UPV++; }; // v263: toda compra de melhoria passa aqui (o cache não precisa contar as chaves a cada conta)
 function multCache() {
-  const n = Object.keys(S.upgrades).length; if (_mc.S === S && _mc.n === n && _mc.p === S.path) return _mc;
-  _mc.S = S; _mc.n = n; _mc.p = S.path; _mc.g = 1; _mc.gen = {}; GENS.forEach(g => _mc.gen[g.id] = 1);
+  if (_mc.S === S && _mc.u === S.upgrades && _mc.v === UPV && _mc.p === S.path) return _mc;
+  const n = Object.keys(S.upgrades).length; _mc.S = S; _mc.u = S.upgrades; _mc.v = UPV; _mc.n = n; _mc.p = S.path; _mc.g = 1; _mc.gen = {}; _mc.mul = {}; _mc.add = {}; GENS.forEach(g => _mc.gen[g.id] = 1);
   for (const u of UPGRADES) if (owns(u.id)) {
     if (u.kind === 'global') _mc.g *= u.mult;
+    if (u.mult) _mc.mul[u.kind] = (_mc.mul[u.kind] || 1) * u.mult; if (u.add) _mc.add[u.kind] = (_mc.add[u.kind] || 0) + u.add;
     if ((u.kind === 'gen' || u.kind === 'look') && _mc.gen[u.gen] !== undefined) _mc.gen[u.gen] *= u.mult;
     if (u.kind === 'pair') u.gens.forEach(id => { if (_mc.gen[id] !== undefined) _mc.gen[id] *= u.mult; });
   }
   return _mc;
 }
 function globalMult() { return multCache().g; }
+const upMul = k => multCache().mul[k] || 1, upAdd = k => multCache().add[k] || 0; // v263
 function genMult(id) { const v = multCache().gen[id]; return v === undefined ? 1 : v; }
 const moonMult = () => CYC.phase === 'night' ? (1 + 0.2 * enchLvl('lua')) * (1 + relicVal('night')) : 1; // Lua Cheia (Árvore Rúnica)
 // v69: bônus do caminho escolhido (melhorias e nós da árvore)
@@ -2583,7 +2642,7 @@ function towerDps() {
 const fireRate = () => 1.2 * (1 + armVal('cad')) * (1 + relicVal('rate'));
 const clickDmg = () => (5 + towerDps() * 0.4) * forgeMult() * (1 + armVal('toque')) * (1 + relicVal('cdmg')) * (owns('tre4') ? 2 : 1);
 const slowMult = () => Math.max(0.35, 1 - armVal('gelo') - Math.min(relicVal('slow'), 0.5));
-const lootMult = () => marcoMul('loot') * bestMult() * (1 + 0.15 * enchLvl('saque')) * (1 + 0.2 * enchLvl('pilhagem')) * (enchLvl('tesouro') ? 1 + 0.1 * marco() : 1) * (1 + 0.2 * enchOn('d_alma')) * blessMul('loot') * (1 + armVal('saque')) * (1 + relicVal('loot')) * trnMul('alqr');
+const lootMult = () => upMul('awayloot') * upMul('lootx') * marcoMul('loot') * bestMult() * (1 + 0.15 * enchLvl('saque')) * (1 + 0.2 * enchLvl('pilhagem')) * (enchLvl('tesouro') ? 1 + 0.1 * marco() : 1) * (1 + 0.2 * enchOn('d_alma')) * blessMul('loot') * (1 + armVal('saque')) * (1 + relicVal('loot')) * trnMul('alqr');
 const waveHp = n => 15 * Math.pow(1.28, n - 1);
 const waveCount = n => Math.min(6 + Math.floor(n * 0.8), 30);
 const shardPer = n => Math.ceil(1 + n * 0.5);
@@ -2712,8 +2771,8 @@ const ICONS = (() => {
   return { S, mk };
 })();
 // ícone por tipo de melhoria (as melhorias antigas só tinham 9 formas)
-const KIND_ICO = { mem:'gem', fus:'gem', ley:'sprout', meteo:'comet', cofre:'coin', rift:'swirl', duel:'sword', alq:'potion', click:'hand', swarm:'spark', spellup:'wand', chain:'bolt', vigil:'shield', sinf:'note', carga:'hourglass', ritmo:'note', rajada:'arrow', serie:'banner', afin:'wand', trans:'wave', cent:'orb', foco:'eye', fervor:'flame', pet:'paw', exp:'map', cst:'telescope', gar:'sprout', fish:'fish', chest:'key', bal:'balloon', xmas:'tree', storm:'bolt', fly:'jar', well:'coin', forja:'anvil', contr:'scroll', eco:'bell', lib:'book', dailyx:'scroll', cometlen:'comet', cometpow:'comet', comet:'comet', merchant:'bag', loot:'bag', rain:'cloud', armorclick:'anvil', reso:'bell', dmg:'sword', bossdmg:'skull', combo:'target', wave:'wave', disc:'wave', gosma:'potion', pday:'sun', pchoir:'note', paegis:'shield', pnight:'moon', psouls:'skull', orbe:'orb', flecha:'arrow', global:'crown' };
-const KIND_COL = { mem:'#9ff3e6', fus:'#b59cff', ley:'#3fd6a8', meteo:'#ff9a4a', cofre:'#ffd36a', rift:'#b070ff', duel:'#4ad8ff', alq:'#ff7a5a', pet:'#ff9a4a', exp:'#e3b26a', gar:'#6fd36a', fish:'#4aa8ff', chest:'#ffd36a', xmas:'#3fae5a', storm:'#ffe14a', fly:'#d8ff7a', well:'#c9d4ff', forja:'#9fb0c8', contr:'#d94a5a', lib:'#6a5acd', bell:'#ffd36a', eco:'#ffd36a', reso:'#ffd36a', merchant:'#c9864a', loot:'#c9864a', rain:'#4aa8ff', armorclick:'#9fb0c8', gosma:'#7dff9a', pday:'#ffd36a', pnight:'#ff5a6a', chain:'#ffe14a', cst:'#8fa8ff', dailyx:'#d94a5a', global:'#ffd36a', wave:'#4ad8ff', disc:'#4ad8ff', trans:'#4ad8ff', cent:'#b59cff', afin:'#f2b45a', carga:'#ffd36a', comet:'#9ff3e6', cometlen:'#9ff3e6', cometpow:'#9ff3e6' };
+const KIND_ICO = { mem:'gem', fus:'gem', ley:'sprout', meteo:'comet', cofre:'coin', rift:'swirl', duel:'sword', alq:'potion', click:'hand', swarm:'spark', spellup:'wand', chain:'bolt', vigil:'shield', sinf:'note', carga:'hourglass', ritmo:'note', rajada:'arrow', serie:'banner', afin:'wand', trans:'wave', cent:'orb', foco:'eye', fervor:'flame', pet:'paw', exp:'map', cst:'telescope', gar:'sprout', fish:'fish', chest:'key', bal:'balloon', xmas:'tree', storm:'bolt', fly:'jar', well:'coin', forja:'anvil', contr:'scroll', eco:'bell', lib:'book', dailyx:'scroll', cometlen:'comet', cometpow:'comet', comet:'comet', merchant:'bag', loot:'bag', rain:'cloud', armorclick:'anvil', reso:'bell', dmg:'sword', bossdmg:'skull', combo:'target', wave:'wave', disc:'wave', gosma:'potion', pday:'sun', pchoir:'note', paegis:'shield', pnight:'moon', psouls:'skull', orbe:'orb', flecha:'arrow', global:'crown', awayloot:'hourglass', achx:'banner', trnesf:'orb', wallx:'shield', lootx:'potion', trndur:'hourglass', porb:'orb', pcomet:'comet', pfire:'flame', paway:'paw' };
+const KIND_COL = { mem:'#9ff3e6', fus:'#b59cff', ley:'#3fd6a8', meteo:'#ff9a4a', cofre:'#ffd36a', rift:'#b070ff', duel:'#4ad8ff', alq:'#ff7a5a', pet:'#ff9a4a', exp:'#e3b26a', gar:'#6fd36a', fish:'#4aa8ff', chest:'#ffd36a', xmas:'#3fae5a', storm:'#ffe14a', fly:'#d8ff7a', well:'#c9d4ff', forja:'#9fb0c8', contr:'#d94a5a', lib:'#6a5acd', bell:'#ffd36a', eco:'#ffd36a', reso:'#ffd36a', merchant:'#c9864a', loot:'#c9864a', rain:'#4aa8ff', armorclick:'#9fb0c8', gosma:'#7dff9a', pday:'#ffd36a', pnight:'#ff5a6a', chain:'#ffe14a', cst:'#8fa8ff', dailyx:'#d94a5a', global:'#ffd36a', wave:'#4ad8ff', disc:'#4ad8ff', trans:'#4ad8ff', cent:'#b59cff', afin:'#f2b45a', carga:'#ffd36a', comet:'#9ff3e6', cometlen:'#9ff3e6', cometpow:'#9ff3e6', awayloot:'#c9b3ff', achx:'#ffd36a', trnesf:'#9ff3e6', wallx:'#7fe3d4', lootx:'#c9864a', trndur:'#9ff3e6', porb:'#ff9a4a', pcomet:'#ff9a4a', pfire:'#ff9a4a', paway:'#ff9a4a' };
 const upgIcon = u => KIND_ICO[u.kind] || u.icon || 'star';
 // v194: mais 16 ícones (relíquias, árvore, feitiços, expedições, arsenal e pactos)
 Object.assign(ICONS.S, {
@@ -2915,7 +2974,7 @@ function autoTick(dt) {
   if (enchLvl('jardineiro') && S.garden && gardenReadyN() > 0) { for (let i = 0; i < gardenSlots(); i++) gardenHarvest(i, true); GARV.sig = ''; }
   if (enchLvl('balde') && S.well && WELL.g && WELL.g.visible && WELL.ct < 0 && wellReady()) wellThrow(true);
   let bought = false;
-  if (S.auto.upg && autoUpgOk()) { const L = buyAllPlan(); if (L.length) { const u = L[0]; S.mana -= u.cost; S.upgrades[u.id] = true; if (u.kind === 'look' && typeof onLook === 'function') onLook(u.gen); bought = true; floatText('Auto: ' + u.name, W / 2, 70, '#ffd36a'); } }
+  if (S.auto.upg && autoUpgOk()) { const L = buyAllPlan(); if (L.length) { const u = L[0]; S.mana -= u.cost; upgSet(u.id); if (u.kind === 'look' && typeof onLook === 'function') onLook(u.gen); bought = true; floatText('Auto: ' + u.name, W / 2, 70, '#ffd36a'); } }
   if (S.auto.gen && autoGenOk()) {
     let best = null, bv = 0;
     if (castleAuto()) bought = true;
@@ -2942,18 +3001,19 @@ document.querySelectorAll('.qty button[data-q]').forEach(b => b.addEventListener
 function buyUpg(u) {
   if (has(u.id) || S.mana < u.cost || !u.req(S)) return;
   { const el = document.querySelector(`#upgList [data-id="${u.id}"], [data-id="${u.id}"]`); if (el) { domBurst(el, u.color || '#ffd36a', 14); ghostFly(el); } }
-  S.mana -= u.cost; S.upgrades[u.id] = true; renderShop(true); SND.play('melhoria'); upgFx(u); if (u.kind === 'look' && typeof onLook === 'function') onLook(u.gen); 
+  S.mana -= u.cost; upgSet(u.id); renderShop(true); SND.play('melhoria'); upgFx(u); if (u.kind === 'look' && typeof onLook === 'function') onLook(u.gen); 
 }
 // v139: Comprar tudo — compra das mais baratas para as mais caras enquanto a mana der
 function buyAllPlan(av) { let m = S.mana; const out = []; for (const u of av || UPGRADES.filter(u => !has(u.id) && u.req(S)).sort((a, b) => a.cost - b.cost)) { if (u.cost > m) break; m -= u.cost; out.push(u); } return out; }
 function buyAll() {
   const L = buyAllPlan(); if (!L.length) return;
-  for (const u of L) { S.mana -= u.cost; S.upgrades[u.id] = true; if (u.kind === 'look' && typeof onLook === 'function') onLook(u.gen); }
+  for (const u of L) { S.mana -= u.cost; upgSet(u.id); if (u.kind === 'look' && typeof onLook === 'function') onLook(u.gen); }
   { const el = $('buyAll'); domBurst(el, '#ffd36a', 18); juice(el, 'buy'); }
   renderShop(true); SND.play('melhoria'); upgFx(L[L.length - 1]); 
 }
 const knownUnlocks = new Set();
 function upgVisibleLocked(u) {
+  if (u.vis) return u.vis(S); // v263: melhorias de Círculo, conquistas, treinos e raposa
   if (u.pack) return enchLvl(u.pack) > 0 && (u.kind !== 'gen' || S.gens[u.gen] >= 10) && (u.kind !== 'pair' || u.gens.every(id => S.gens[id] > 0)) && (u.kind === 'gen' || u.kind === 'pair' || hordesOpen()); // v250: pacotes da árvore
   if (u.path) return S.path === u.path;
   if (u.kind === 'gen') { const gi = GENS.findIndex(g => g.id === u.gen); return unlockedGen(gi) && S.gens[u.gen] >= u.n_prev; }
@@ -3027,7 +3087,7 @@ function renderShop(force) {
   const avail = UPGRADES.filter(u => !has(u.id) && u.req(S)).sort((a, b) => a.cost - b.cost);
   for (const u of avail) if (!knownUnlocks.has(u.id)) { knownUnlocks.add(u.id); }
   const locked = UPGRADES.filter(u => !has(u.id) && !u.req(S) && upgVisibleLocked(u)).sort((a, b) => a.cost - b.cost).slice(0, 6);
-  const sig = avail.map(u => u.id).join(',') + '|' + locked.map(u => u.id).join(',');
+  const sig = avail.map(u => u.id).join(',') + '|' + locked.map(u => u.id).join(',') + '|' + fi(); // v263: o preço muda a cada Círculo
   const list = $('upgList');
   if (force || sig !== list.dataset.sig) {
     list.dataset.sig = sig; list.innerHTML = '';
@@ -3049,7 +3109,7 @@ function renderShop(force) {
     });
   }
   let any = false;
-  list.querySelectorAll('.item').forEach(b => { const u = UPGRADES.find(x => x.id === b.dataset.id); const ok = S.mana >= u.cost; b.disabled = !ok; b.classList.toggle('cant', !ok); any = any || ok; });
+  list.querySelectorAll('.item').forEach(b => { const u = UPGRADES.find(x => x.id === b.dataset.id); const c = u.cost, ok = S.mana >= c; setCost(b, fmt(c)); b.disabled = !ok; b.classList.toggle('cant', !ok); any = any || ok; });
   { const n = any ? buyAllPlan(avail).length : 0, ba = $('buyAll'); ba.hidden = !avail.length; ba.disabled = !n; $('buyAllN').textContent = n > 1 ? `(${n})` : ''; }
   $('upgDot').dataset.u = any ? '1' : ''; $('upgDot').hidden = !any;
   { const pn = pathOpen() && !S.path; if (pn) { $('upgDot').hidden = false; } if (pn && !_pathNoted) { _pathNoted = true; } renderPath(); }
@@ -3159,7 +3219,7 @@ function enchText(e) {
 }
 function buyEnch(e, quiet) {
   const lv = enchLvl(e.id), c = enchCost(e); if (lv >= e.max || !enchOpen(e) || enchFree() < c) return;
-  if (!S.ench) S.ench = {}; S.ench[e.id] = lv + 1; if (e.id === 'tregua') S.truce = true; S.runeSpent = (S.runeSpent || 0) + c; _mc.n = -1; if (quiet) return;
+  if (!S.ench) S.ench = {}; S.ench[e.id] = lv + 1; if (e.id === 'tregua') S.truce = true; S.runeSpent = (S.runeSpent || 0) + c; _mc.v = -1; if (quiet) return;
   renderEnch(); renderShop(true); SND.play('melhoria'); enchFx(e); treeBuyFx(e, lv + 1);
   if (lv + 1 < e.max) { toast(`${e.name} subiu para o nível ${lv + 1}.`, 3400, [icoOf('ENCH', e), e.color]); return; }
   const kids = ENCH.filter(k => [].concat(k.req || []).includes(e.id) && enchOpen(k)), shut = ENCH.filter(k => [].concat(k.req || []).includes(e.id) && !enchOpen(k) && (!k.path || S.path === k.path));
@@ -3234,7 +3294,7 @@ function escribaTick() {
   if (!S.autoTree || !enchLvl('escriba') || (typeof AWK !== 'undefined' && AWK.busy)) return;
   const now = Date.now(); if (now - escT < (enchLvl('pressa') ? 1200 : 2400) / (enchLvl('escriba2') ? 2 : 1)) return; escT = now;
   const e = escribaPick(); if (!e) return; const lv = enchLvl(e.id);
-  buyEnch(e, true); _mc.n = -1; renderShop(true); renderEnch(); if (typeof treeBuyFx === 'function') treeBuyFx(e, lv + 1);
+  buyEnch(e, true); _mc.v = -1; renderShop(true); renderEnch(); if (typeof treeBuyFx === 'function') treeBuyFx(e, lv + 1);
   if (lv + 1 >= e.max) toast(`Escriba completou ${e.name}.`, 2600, [icoOf('ENCH', e), e.color]);
 }
 function renderEsc() { const b = $('escBtn'), on = !!S.autoTree, has = enchLvl('escriba') > 0; b.hidden = !has; if (!has) return; b.setAttribute('aria-pressed', on); b.classList.toggle('on', on); b.querySelector('span').textContent = on ? 'Escriba ligado' : 'Escriba desligado'; }
@@ -3291,7 +3351,7 @@ function choosePath(p) {
   if (swap && enchFree() < c) return;
   if (pathArm !== p) { pathArm = p; pathKey = ''; renderPath(); return; } // pede confirmação
   pathArm = null; if (swap) S.runeSpent = (S.runeSpent || 0) + c;
-  S.path = p; _mc.n = -1; enchKey = ''; pathKey = '';
+  S.path = p; _mc.v = -1; enchKey = ''; pathKey = '';
   const firstNode = p === 'luz' ? 'l_halo' : 'd_sombra'; enchSel = firstNode;
   renderShop(true); renderEnch(); renderPath(); applyPathLook(); SND.play('melhoria'); save();
   if (THREEOK && typeof columnFx === 'function' && typeof crystal !== 'undefined' && crystal) columnFx(crystal.position.clone().setY(0), PATHS[p].gem, 14);
@@ -3363,7 +3423,7 @@ const pactMul = { hp: () => 1 + 0.4 * pactLvl('carne'), dmg: () => 1 + 0.35 * pa
 const hordeFi = () => Math.min(fi(), HORDE_FI_MAX); // v253: o Círculo Estelar só pesa nas hordas até o Círculo 6; depois a horda depende só do número dela
 const hordeLvl = () => S.wave + 2 * hordeFi(); // a horda cresce com a horda atual e com o andar da torre
 const dropChance = () => 0.03 + relicVal('drop') + 0.005 * pactLvl('multidao');
-const wallMax = () => (1 + 0.25 * enchLvl('escudo')) * (1 + 0.4 * enchLvl('muralha2')) * (enchLvl('bastiao') ? 3 : 1) * (1 + 0.3 * enchOn('l_cura')) * (owns('luz4') ? 2 : 1) * (120 + 60 * fi()) * (1 + armVal('muralha')) * (1 + relicVal('wall')) * trnMul('equ');
+const wallMax = () => upMul('wallx') * (1 + 0.25 * enchLvl('escudo')) * (1 + 0.4 * enchLvl('muralha2')) * (enchLvl('bastiao') ? 3 : 1) * (1 + 0.3 * enchOn('l_cura')) * (owns('luz4') ? 2 : 1) * (120 + 60 * fi()) * (1 + armVal('muralha')) * (1 + relicVal('wall')) * trnMul('equ');
 const foeAtk = (f) => 2 * Math.pow(1.22, hordeLvl() - 1) * (f.atk || 1) * pactMul.dmg();
 const DAY_LEN = 90, QUIET_NIGHT = 25;
 const CYC = { phase: 'day', left: 60, night: 0 };
@@ -5705,8 +5765,8 @@ function trnFinish() {
   s.next = now + trnRest() * 1000; s.n = (s.n || 0) + 1; s.best = Math.max(s.best || 0, Math.round(q * 100)); TRNV.sig[id] = '';
   const xp = trnXp(id, q);
   if (q < 0.05) { return q; }
-  if (D.rw === 'mana') { const n = G.got || 0, v = (mps() * D.secs(q) + mpc()) * n * lm; gain(v); flyGems(innerWidth / 2, innerHeight / 2, 'mana', 10); }
-  else { const pct = Math.round(D.pct(q) * lm), dur = (10 + 10 * q) * 60000, cur = trnOn(id);
+  if (D.rw === 'mana') { const n = G.got || 0, v = (mps() * D.secs(q) + mpc()) * n * lm * upMul('trnesf'); gain(v); flyGems(innerWidth / 2, innerHeight / 2, 'mana', 10); }
+  else { const pct = Math.round(D.pct(q) * lm), dur = (10 + 10 * q) * 60000 * (owns('tr_' + id + '6') ? 1.5 : 1), cur = trnOn(id);
     if (pct >= cur) { s.pct = pct; s.until = Math.max(pct === cur ? s.until : 0, now + dur); }
   }
   SND.play('reliquia'); if (THREEOK && mage) burst3(staffTip(), 36, '#ffd36a'); checkAchs(); return q;
@@ -6082,7 +6142,7 @@ function leyTick(dt, t, war) {
     else if (n.st === 'on') { on++; u.rune.position.y = 2.3 + 0.15 * Math.sin(t * 3 + n.ph); u.rune.material.rotation += dt * 1.5; u.ring.material.opacity = 0.9; u.ring.rotation.z += dt * 0.8; if (n.t <= 0) { n.st = 'fade'; toast('Um Nó de Ley se desfez.', 2500); } }
     else if (n.st === 'fade') { if (G.userData.bm) G.userData.bm.forEach(m => m.visible = false); G.scale.setScalar(Math.max(0, G.scale.x - dt * 2)); if (G.scale.x <= 0.01) { n.st = ''; G.visible = false; } }
     G.visible = !!n.st && !war; leyFx(n, t, war); }
-  if (on !== LEY.on) { LEY.on = on; if (typeof _mc === 'object' && _mc) _mc.n = -1; if (on > (S.leyMax || 0)) { S.leyMax = on; if (typeof checkAchs === 'function') checkAchs(); } }
+  if (on !== LEY.on) { LEY.on = on; if (typeof _mc === 'object' && _mc) _mc.v = -1; if (on > (S.leyMax || 0)) { S.leyMax = on; if (typeof checkAchs === 'function') checkAchs(); } }
 }
 function leyHit(x, y) {
   if (!THREEOK) return false; let best = null, bd = 60;
@@ -8390,7 +8450,7 @@ sky.addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Ent
 
 /* ================= COMETAS ================= */
 let nextComet = 0, comet = null;
-function scheduleComet() { let f = 1; if (has('cometa1')) f *= 0.7; if (has('and8')) f *= 0.7; f *= 1 - 0.08 * enchLvl('astros'); f /= blessMul('comet'); nextComet = Date.now() + (55000 + Math.random() * 80000) * f; }
+function scheduleComet() { let f = 1; if (has('cometa1')) f *= 0.7; if (has('and8')) f *= 0.7; if (has('cir9')) f *= 0.7; f *= 1 - 0.08 * enchLvl('astros'); f /= blessMul('comet'); nextComet = Date.now() + (55000 + Math.random() * 80000) * f; }
 function spawnComet() {
   const el = document.createElement('button'); el.className = 'comet'; el.type = 'button'; el.setAttribute('aria-label', 'Cometa de mana: clique para pegar');
   el.innerHTML = '<span class="tail"></span><span class="head"></span>';
@@ -8898,7 +8958,7 @@ function renderUI() {
   $('waitBtn').hidden = CYC.phase !== 'day' || CYC.left <= 3;
   $('wallBox').hidden = !H_.active; $('wallTxt').textContent = `Escudo mágico ${fmt(Math.max(0, wall))} / ${fmt(wallMax())}`; $('wallFill').style.width = (Math.max(0, wall) / wallMax() * 100).toFixed(1) + '%';
   $('relDot').hidden = !unseenRelic;
-  renderShop(); if (H_.active || document.body.classList.contains('inwar')) { document.body.classList.toggle('inwar', H_.active); renderSpellBar(); } resTick(); renderLib(); alqTick(); renderAlq(); renderMem(); renderForge(); renderCastle(); contrTick(); renderContr(); renderFus(); if (curTab === 'awk' || !$('sndPanel').hidden) renderStats(); else if (TREEV.open) renderEnch(); if (uiTick % 10 === 0) { checkAchs(); const d = blessForce ?? new Date().getDay(); if (d !== blessDay || !$('blessChip').textContent) { blessDay = d; _mc.n = -1; renderBless(); } } if (curTab === 'war' || uiTick % 5 === 0) renderWar(); uiTick++;
+  renderShop(); if (H_.active || document.body.classList.contains('inwar')) { document.body.classList.toggle('inwar', H_.active); renderSpellBar(); } resTick(); renderLib(); alqTick(); renderAlq(); renderMem(); renderForge(); renderCastle(); contrTick(); renderContr(); renderFus(); if (curTab === 'awk' || !$('sndPanel').hidden) renderStats(); else if (TREEV.open) renderEnch(); if (uiTick % 10 === 0) { checkAchs(); const d = blessForce ?? new Date().getDay(); if (d !== blessDay || !$('blessChip').textContent) { blessDay = d; _mc.v = -1; renderBless(); } } if (curTab === 'war' || uiTick % 5 === 0) renderWar(); uiTick++;
 }
 
 /* ================= LAÇO ================= */
@@ -9179,7 +9239,7 @@ function awaySim(earned) {
   for (let i = 0; i < N; i++) {
     gain(earned / N); if (!upOn && !genOn) continue;
     try { for (let k = 0; k < 6; k++) { let any = false;
-      if (upOn) { const L = buyAllPlan(); for (const u of L) { S.mana -= u.cost; S.upgrades[u.id] = true; ups.push(u); if (u.kind === 'look' && typeof onLook === 'function') try { onLook(u.gen); } catch (e) {} } if (L.length) any = true; }
+      if (upOn) { const L = buyAllPlan(); for (const u of L) { S.mana -= u.cost; upgSet(u.id); ups.push(u); if (u.kind === 'look' && typeof onLook === 'function') try { onLook(u.gen); } catch (e) {} } if (L.length) any = true; }
       if (genOn) for (let j = 0; j < 60; j++) { let best = null, bv = 0; if (castleAuto()) any = true;
         GENS.forEach((g, gi) => { if (!genOpen(gi)) return; const c = costOf(g, 1); if (c > S.mana) return; const v = genRate(g) / c; if (v > bv) { bv = v; best = g; } });
         if (!best) break; const n = Math.max(1, maxAfford(best)), c = costOf(best, n); if (!(c <= S.mana)) break; S.mana -= c; S.gens[best.id] += n; dailyAdd('buy', n); gens[best.id] = (gens[best.id] || 0) + n; any = true; }
@@ -9747,7 +9807,7 @@ function updatePet(dt, t, war) {
 function petFire() {
   const live = H_.enemies.filter(e => e.hp > 0); if (!live.length || !petG) return;
   const en = live.reduce((a, b) => (a.d < b.d ? a : b)), from = petG.position.clone().setY(petG.position.y + 1 * PET_ST[PET.shown].sc);
-  manaShot(foePos(en).setY(1), { from, color: '#ff9a3a', size: 1.4, dur: 0.55, arc: 2.5, trail: 0.8, tc: '#ffc07a', pulse: 0.2, hit: () => { if (en.hp > 0) damage(en, towerDps() * 3 * (1 + petLv() / 40)); burst3(foePos(en).setY(1), 12, '#ff9a3a'); } });
+  manaShot(foePos(en).setY(1), { from, color: '#ff9a3a', size: 1.4, dur: 0.55, arc: 2.5, trail: 0.8, tc: '#ffc07a', pulse: 0.2, hit: () => { if (en.hp > 0) damage(en, towerDps() * 3 * (1 + petLv() / 40) * upMul('pfire')); burst3(foePos(en).setY(1), 12, '#ff9a3a'); } });
   PET.hop = 0.3;
 }
 function petXp(n) {
@@ -9777,7 +9837,7 @@ function petPoke() {
   const P = S.pet, now = Date.now();
   if (expDone()) { expClaim(); return; }
   if (PET.orb) { PET.orb = false; PET.next = now + (120 + Math.random() * 120) * 1000; P.finds = (P.finds || 0) + 1;
-    const v = (mps() + mpc()) * 30 * (1 + petLv() / 25); gain(v); SND.play('cometa');
+    const v = (mps() + mpc()) * 30 * (1 + petLv() / 25) * upMul('porb'); gain(v); SND.play('cometa');
     if (THREEOK) { const p = PET.fx.orb.position.clone(); burst3(p, 26, '#9ff3e6'); const s = toScreen(p); floatText('+' + fmt(v), s.x, s.y - 10, '#9ff3e6'); }
     return; }
   if (petStage() === 0) { PET.wob = 0.6; if (now - (P.lastPet || 0) > 3000) { P.lastPet = now; petXp(2); } return; }
@@ -9794,7 +9854,7 @@ function petHit(x, y) {
 }
 function petTap() { petXp(1); if (petStage() === 0) PET.wob = Math.max(PET.wob || 0, 0.25); else if (PET.hop <= 0 && PET.happy <= 0 && Math.random() < 0.12) PET.hop = 0.45; }
 function petCatchComet(c) {
-  const v = Math.max(mps() * 45, mpc() * 20, 12); gain(v); S.cometsCaught++; dailyAdd('comet'); SND.play('cometa');
+  const v = Math.max(mps() * 45, mpc() * 20, 12) * upMul('pcomet'); gain(v); S.cometsCaught++; dailyAdd('comet'); SND.play('cometa');
   floatText('+' + fmt(v), Math.min(W - 40, Math.max(40, c.x || W / 2)), Math.max(40, c.y || 60), '#f2b45a'); /* v262: sem aviso rápido */ PET.hop = 0.45;
 }
 // painel
@@ -9858,7 +9918,7 @@ function start() {
   if (had) {
     const rawAway = Math.max(0, (Date.now() - (S.lastSave || Date.now())) / 1000), away = Math.min(rawAway, (8 + 2 * enchLvl('sonho')) * 3600); S.buff = null;
     let ow = null; try { if (rawAway > 60) ow = offlineWaves(rawAway); } catch (e) { console.warn('hordas fora', e); }
-    const earned = mps() * away * (0.5 + 0.1 * enchLvl('eco') + 0.1 * enchLvl('eco2')) * (owns('luz5') ? 1.25 : 1) * petAwayMult();
+    const earned = mps() * away * (0.5 + 0.1 * enchLvl('eco') + 0.1 * enchLvl('eco2')) * (owns('luz5') ? 1.25 : 1) * petAwayMult() * (1 + upAdd('awayloot'));
     if (away > 300 && earned > 0) { AWAYN.hold = true; AWAY.sum = awaySim(earned); setTimeout(() => { try { awayShow(away, earned, ow); } catch (e) { console.warn('resumo fora', e); AWAYN.hold = false; $('awayView').hidden = true; } }, 600); }
     else if (away > 30 && earned > 0) { gain(earned); setTimeout(() => toast(`Enquanto você estava fora (${fmtTime(away)}), seus familiares juntaram ${fmt(earned)} de mana.${ow && ow.won ? ' ' + offWaveTxt(ow) : ''}`, 6000), 400); }
   }
@@ -9876,7 +9936,7 @@ window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 document.querySelectorAll('.wcard svg, .treeopen .to-ico svg, .chip svg.ic, .giftbtn svg, .circban svg, .pcard .pemb svg, .awake svg, .gseed svg').forEach(celify);
 window.__t3 = { clouds: () => clouds, CSH, camera: () => camera, mage: () => mage, toScreen: v => toScreen(v), houseTex, MODELS, FOE_MODELS, outline, merModel, buildMage, renderer: () => renderer, houseG: () => houseG, famG: () => famG, scene: () => scene, HOMES };
-window.__torre = { INTRO, introEnd, toast, marco, MARCO_NEED, enchRing, TRN_UP, trnUpBuy, renderTrnUp, get S2() { return S; }, TRN, TRNG, trnOpen, trnFinish, trnTick, trnS, trnXp, trnMul, cpsPrize, ritmoMax, cpsBuy, truceOn, truceSet, TREEV, MEM, MEMV, memOpen, memShow, memTap, memEnd, memMult, memPct, memMin, memReady, memFx, renderMem, RUNC, runcStart, runcEnd, runcTick, runcHit, fusFit, FUSFX, fusFx, FUS, FUSV, fusVal, fusSum, fusMult, fusDrop, fusTap, fusMerge, fusPick, fusAll, renderFus, LEY, leyMult, leySpawn, leyTick, leyHit, meteoT, meteoX, meteoNx, METEO, meteoStart, meteoTick, meteoHit, meteoBreak, COFX, cofreFx, COFRE, COFREV, cofreCap, cofreVal, cofreBonus, cofrePut, cofreTake, cofreTick, renderCofre, riftSpd, riftX, riftEnd, riftFx, RIFT, riftTick, riftHit, riftStart, duelPush, DUEL, duelTick, duelTap, duelStart, duelEnd, duelRate, alqCap, alqBrewS, alqDur, ALQFX, alqFx, WL, FALL, BAL, PIDLE, MANI, channelAt: (x, y) => channel(x, y), ALQ, ALQV, alqOn, alqCost, alqBrew, alqDrink, alqTick, renderAlq, ecoWin, ecoPrize, ecoBeam, ecoEnd, ECO, ecoTick, ecoHit, ecoStart, ecoLen, contrMin, contrRw, contrWait, SCRV, contrScroll, CONTR, CONTRV, contrTick, contrAccept, contrDecline, renderContr, FORGE, FORGEV, forgeUp, forgeLv, forgeMult, forgeCost, forgeLook, BOOKV, studyBook, RES, RESV, resStart, resTick, resLv, resMult, resCost, resTime, renderLib, CHEST, chestHit, chestSpot, XMAS, xmasHit, xmasTick, STORM, stormTick, VAG, fireflyHit, UMB, WIND, BLOOD, bloodRoll, WELL, wellHit, wellPrize, wellReady, circleUpFx, AWK, awakenFx, FISH, fishHit, fishPick, fishMult, renderFishLog, GARV, SEEDS, gardenPlant, gardenHarvest, gardenHit, gardenSlots, renderGarden, petSeg, CYC, SKYD, flyGems, awayShow, awayCollect, AWAY, SNOW, snowHit, isWinter, bestMult, bestStars, bestAdd, renderBestiary, BESTV, GIFTS, giftOpen, giftTake, giftReady, dayStr, POND, DYING, victoryFx, AUTO, autoTick, WX, weatherMult, CST, CONSTS, constSpawn, constTap, cstHit, cstSafe, toScr: v => toScreen(v), constFound, constMult, EXPS, expStart, expClaim, expDone, expReward, GUST, MIDLE, SWAY, SKINS, wearSkin, skinCheck, applyMageSkin, renderWardrobe, PET, PET_ST, petLv, petStage, petXp, petFeed, petPoke, petHit, petMealCost, petProdMult, petClickMult, renderPet, petG: () => petG, buyAll, HEAT, heatTap, heatDec, eruptS, focoCap, focoPer, FOCO, focoMin, focoMult, focoTick, centP, centX, CENT, centelha, TRANS, transTick, transTap, AFV, afinLv, afinMult, afinNext, serieMult, rajadaProx, rajada, RITMO, ritmoDist, ritmoBonus, ritmoHud, channel, CARGA, cargaFrac, cargaRelease, sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v => { wall = v; }, vigiliaFx, SHOTS: () => SHOTS, RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.n = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
+window.__torre = { INTRO, introEnd, toast, marco, MARCO_NEED, enchRing, TRN_UP, trnUpBuy, renderTrnUp, get S2() { return S; }, TRN, TRNG, trnOpen, trnFinish, trnTick, trnS, trnXp, trnMul, cpsPrize, ritmoMax, cpsBuy, truceOn, truceSet, TREEV, MEM, MEMV, memOpen, memShow, memTap, memEnd, memMult, memPct, memMin, memReady, memFx, renderMem, RUNC, runcStart, runcEnd, runcTick, runcHit, fusFit, FUSFX, fusFx, FUS, FUSV, fusVal, fusSum, fusMult, fusDrop, fusTap, fusMerge, fusPick, fusAll, renderFus, LEY, leyMult, leySpawn, leyTick, leyHit, meteoT, meteoX, meteoNx, METEO, meteoStart, meteoTick, meteoHit, meteoBreak, COFX, cofreFx, COFRE, COFREV, cofreCap, cofreVal, cofreBonus, cofrePut, cofreTake, cofreTick, renderCofre, riftSpd, riftX, riftEnd, riftFx, RIFT, riftTick, riftHit, riftStart, duelPush, DUEL, duelTick, duelTap, duelStart, duelEnd, duelRate, alqCap, alqBrewS, alqDur, ALQFX, alqFx, WL, FALL, BAL, PIDLE, MANI, channelAt: (x, y) => channel(x, y), ALQ, ALQV, alqOn, alqCost, alqBrew, alqDrink, alqTick, renderAlq, ecoWin, ecoPrize, ecoBeam, ecoEnd, ECO, ecoTick, ecoHit, ecoStart, ecoLen, contrMin, contrRw, contrWait, SCRV, contrScroll, CONTR, CONTRV, contrTick, contrAccept, contrDecline, renderContr, FORGE, FORGEV, forgeUp, forgeLv, forgeMult, forgeCost, forgeLook, BOOKV, studyBook, RES, RESV, resStart, resTick, resLv, resMult, resCost, resTime, renderLib, CHEST, chestHit, chestSpot, XMAS, xmasHit, xmasTick, STORM, stormTick, VAG, fireflyHit, UMB, WIND, BLOOD, bloodRoll, WELL, wellHit, wellPrize, wellReady, circleUpFx, AWK, awakenFx, FISH, fishHit, fishPick, fishMult, renderFishLog, GARV, SEEDS, gardenPlant, gardenHarvest, gardenHit, gardenSlots, renderGarden, petSeg, CYC, SKYD, flyGems, awayShow, awayCollect, AWAY, SNOW, snowHit, isWinter, bestMult, bestStars, bestAdd, renderBestiary, BESTV, GIFTS, giftOpen, giftTake, giftReady, dayStr, POND, DYING, victoryFx, AUTO, autoTick, WX, weatherMult, CST, CONSTS, constSpawn, constTap, cstHit, cstSafe, toScr: v => toScreen(v), constFound, constMult, EXPS, expStart, expClaim, expDone, expReward, GUST, MIDLE, SWAY, SKINS, wearSkin, skinCheck, applyMageSkin, renderWardrobe, PET, PET_ST, petLv, petStage, petXp, petFeed, petPoke, petHit, petMealCost, petProdMult, petClickMult, renderPet, petG: () => petG, buyAll, HEAT, heatTap, heatDec, eruptS, focoCap, focoPer, FOCO, focoMin, focoMult, focoTick, centP, centX, CENT, centelha, TRANS, transTick, transTap, AFV, afinLv, afinMult, afinNext, serieMult, rajadaProx, rajada, RITMO, ritmoDist, ritmoBonus, ritmoHud, channel, CARGA, cargaFrac, cargaRelease, sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v => { wall = v; }, vigiliaFx, SHOTS: () => SHOTS, RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.v = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
 })();
 </script>
 
@@ -9885,7 +9945,7 @@ window.__torre = { INTRO, introEnd, toast, marco, MARCO_NEED, enchRing, TRN_UP, 
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol) || /claude|anthropic/.test(location.hostname)) return; // só no app
-  var VER = 'v262-nevoa-fusao', NAME = 'v262', shown = false;
+  var VER = 'v263-melhorias-circulo', NAME = 'v263', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

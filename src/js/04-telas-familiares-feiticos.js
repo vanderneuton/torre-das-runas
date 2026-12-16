@@ -253,7 +253,7 @@ function makeItem(shape, color, withOwn) {
 // v69: preço com o ícone da moeda (mana ou fragmentos), igual ao da barra de cima
 function curSvg(k) { const el = document.querySelector(k === 'mana' ? '.chip.mana svg' : k === 'rune' ? '.chip.rune svg' : '.chip.shard svg'); return el ? el.outerHTML.replace('class="ic"', 'class="cur"') : ''; }
 // v238: preço com ícone para botões montados em texto: "Ler" + ícone + valor
-const priceH = (k, v) => `<span class="pz">${curSvg(k)}<span>${fmt(v)}</span></span>`;
+const priceH = (k, v) => `<span class="pz pz-${k}">${curSvg(k)}<span>${fmt(v)}</span></span>`;
 function setCost(b, txt, q) { const c = b.querySelector('.cost'), v = c.querySelector('.cv'), cq = c.querySelector('.cq'); if (v.textContent !== txt) v.textContent = txt; if (cq && cq.textContent !== (q || '')) cq.textContent = q || ''; c.hidden = !txt; }
 function shardBtn(b, txt) { if (b.dataset.k === txt) return; b.dataset.k = txt; const i = txt.indexOf('◆ '); if (i < 0) { b.textContent = txt; return; } b.innerHTML = (i ? `<span>${txt.slice(0, i).trim()}</span>` : '') + curSvg('shard') + `<span>${txt.slice(i + 2)}</span>`; }
 
@@ -485,15 +485,15 @@ function buyPact(a) {
 function dropPact(a) { if (pactsLocked() || pactLvl(a.id) <= 0) return; S.pacts[a.id] = pactLvl(a.id) - 1; renderArsenal(); }
 function paintArm(el, lv, max, costTxt, canBuy) {
   el.querySelector('.lv').textContent = `${lv}/${max}`;
-  const b = el.querySelector('.buy'); shardBtn(b, lv >= max ? 'máximo' : costTxt); b.disabled = !canBuy || lv >= max;
+  const b = el.querySelector('.buy'); shardBtn(b, lv >= max ? 'Máximo' : costTxt); b.disabled = !canBuy || lv >= max; b.classList.toggle('selo', lv >= max);
   el.querySelectorAll('.seg i').forEach((c, i) => c.classList.toggle('on', i < lv));
 }
 function renderArsenal() {
   const open = hordesOpen(); renderSpells();
-  ARSENAL.forEach(a => { const lv = armLvl(a.id), c = armCost(a); paintArm(armEls[a.id], lv, a.max, `◆ ${fmt(c)}`, open && S.shards >= c); });
+  ARSENAL.forEach(a => { const lv = armLvl(a.id), c = armCost(a); paintArm(armEls[a.id], lv, a.max, `Melhorar ◆ ${fmt(c)}`, open && S.shards >= c); });
   PACTS.forEach(a => {
     const lv = pactLvl(a.id), free = pactPaid(a.id) > lv, c = free ? 0 : pactCost(a);
-    const el = pactEls[a.id]; paintArm(el, lv, a.max, free ? 'refazer' : `◆ ${fmt(c)}`, open && !pactsLocked() && S.shards >= c);
+    const el = pactEls[a.id]; paintArm(el, lv, a.max, free ? 'Refazer (grátis)' : `${lv ? 'Aumentar' : 'Aceitar'} ◆ ${fmt(c)}`, open && !pactsLocked() && S.shards >= c);
     el.querySelector('.minus').disabled = !open || pactsLocked() || lv <= 0;
   });
 }
@@ -665,7 +665,7 @@ function renderEnch() {
   bt.textContent = lv >= e.max ? 'Nível máximo' : e.path && S.path !== e.path ? `Só no caminho ${pn === 'Aurora' ? 'da Aurora' : 'do Eclipse'}` : enchRing(e.id) > marco() ? `Precisa do Marco ${enchRing(e.id)}` : !open ? `Complete ${need}` : (buyH = `Aprender ${priceH('rune', c)}`, 'Aprender');
   if (buyH) bt.innerHTML = buyH;
   if (e.path && S.path !== e.path && lv > 0) I.querySelector('p').textContent += ` (guardado: só vale no caminho ${pn === 'Aurora' ? 'da Aurora' : 'do Eclipse'})`;
-  bt.disabled = lv >= e.max || !open || f < c; bt.addEventListener('click', () => buyEnch(e));
+  bt.disabled = lv >= e.max || !open || f < c; bt.classList.toggle('selo', lv >= e.max); bt.addEventListener('click', () => buyEnch(e));
   // v245: Aprender tudo (sobe quantos níveis as runas pagarem, até completar o nó)
   if (open && lv < e.max - 1) { let n = 0, t = 0; while (lv + n < e.max && t + enchCostAt(e, lv + n) <= f) { t += enchCostAt(e, lv + n); n++; }
     if (n > 1) { const ba = document.createElement('button'); ba.type = 'button'; ba.className = 'btn rune tall'; ba.innerHTML = `${lv + n >= e.max ? 'Completar' : `+${n} níveis`} ${priceH('rune', t)}`; ba.addEventListener('click', () => { for (let i = 0; i < n; i++) buyEnch(e, i < n - 1); }); I.querySelector('.tbtns').appendChild(ba); } }

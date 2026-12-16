@@ -644,7 +644,7 @@ function renderCastle() {
   if (sig === CASTLEV.sig) return; CASTLEV.sig = sig;
   const rows = CASTLE_LV.slice(1).map((L, i) => { const k = i + 1, st = k <= l ? 'ok' : k === l + 1 ? 'next' : 'lock';
     return `<div class="cstl ${st}"><i>${k}</i><div><b>${L.n}</b><small>${L.txt}</small></div>${k <= l ? '<em>✓</em>' : ''}</div>`; }).join('');
-  $('castleBox').innerHTML = `<div class="rescard castle${mx ? ' max' : ''}"><h4>${CASTLE_LV[l].n}<small>expansão ${l}/${CASTLE_MAX}</small></h4>${mx ? '<button class="btn" disabled>Completo</button>' : `<button class="btn" id="castleBtn" ${ok ? '' : 'disabled'}>Expandir ${priceH('mana', c)}</button>`}<div class="rd">${mx ? 'O castelo está completo.' : `Próxima: <b>${CASTLE_LV[l + 1].n}</b>. O mago afasta a muralha com o cajado e o escudo cresce junto.`}</div></div><div class="cstlist">${rows}</div>`;
+  $('castleBox').innerHTML = `<div class="rescard castle${mx ? ' max' : ''}"><h4>${CASTLE_LV[l].n}<small>expansão ${l}/${CASTLE_MAX}</small></h4>${mx ? '<span class="selo">Completo</span>' : `<button class="btn" id="castleBtn" ${ok ? '' : 'disabled'}>Expandir ${priceH('mana', c)}</button>`}<div class="rd">${mx ? 'O castelo está completo.' : `Próxima: <b>${CASTLE_LV[l + 1].n}</b>. O mago afasta a muralha com o cajado e o escudo cresce junto.`}</div></div><div class="cstlist">${rows}</div>`;
   const b = $('castleBtn'); if (b) b.addEventListener('click', () => { if (castleUp()) { renderShop(true); renderCastle(); } });
 }
 // v174: Biblioteca Arcana: estudos em tempo real (um por vez), pagos com mana; os níveis ficam até depois do Despertar
@@ -711,7 +711,7 @@ function renderLib() {
   if (sig !== RESV.sig) {
     RESV.sig = sig;
     $('libList').innerHTML = RES.map(r => { const l = resLv(r.id), mx = l >= RES_MAX, on = S.res.cur === r.id;
-      const btn = mx ? '<button class="btn" disabled>Completo</button>' : on ? `<button class="btn" disabled data-rt="${r.id}">Lendo…</button>` : S.res.cur ? '<button class="btn" disabled>Outro livro aberto</button>' : `<button class="btn" data-res="${r.id}" ${S.mana >= resCost(r, l) ? '' : 'disabled'}>Ler ${priceH('mana', resCost(r, l))}</button>`;
+      const btn = mx ? '<span class="selo">Completo</span>' : on ? `<button class="btn" disabled data-rt="${r.id}">Lendo…</button>` : S.res.cur ? '<button class="btn" disabled>Outro livro aberto</button>' : `<button class="btn" data-res="${r.id}" ${S.mana >= resCost(r, l) ? '' : 'disabled'}>Ler ${priceH('mana', resCost(r, l))}</button>`;
       return `<div class="rescard${on ? ' on' : ''}${mx ? ' max' : ''}"><h4>${r.name}<small>nível ${l}/${RES_MAX}</small></h4>${btn}<div class="rq">${r.d}</div><div class="rd">${l ? `Você tem: <b>${r.txt(l)}</b>` : 'Ainda não lido'}${mx ? '' : `<br>Próximo nível: <b>${r.txt(l + 1)}</b> · leva ${fmtTime(resTime(r, l))}`}</div><div class="rp"><i data-rp="${r.id}" style="width:${mx ? 100 : 0}%"></i></div></div>`; }).join('');
     $('libList').querySelectorAll('[data-res]').forEach(b => b.addEventListener('click', () => resStart(b.dataset.res)));
   }

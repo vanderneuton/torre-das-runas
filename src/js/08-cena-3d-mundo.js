@@ -107,8 +107,8 @@ function updatePond(dt, t, n, war) {
   // peixe pula
   POND.next -= dt;
   if (POND.next <= 0 && POND.jump <= 0 && !war && SNOW.k.value > 0.4) POND.next = 5;
-  if (POND.next <= 0 && POND.jump <= 0 && !war) { POND.jump = 1; const a = Math.random() * 6.28, r = Math.random() * POND.r * 0.5; POND.jx = POND.x + Math.cos(a) * r; POND.jz = POND.z + Math.sin(a) * r; POND.ja = Math.random() * 6.28; POND.next = (5 + Math.random() * 9) * (has('vara') ? 0.6 : 1); fishPick(); POND.rt = 0; POND.rx = POND.jx - Math.cos(POND.ja) * 1.2; POND.rz = POND.jz - Math.sin(POND.ja) * 1.2; }
-  if (POND.jump > 0) { POND.jump = Math.max(0, POND.jump - dt / 1.25); const k = 1 - POND.jump, F = POND.fish; F.visible = POND.jump > 0;
+  if (POND.next <= 0 && POND.jump <= 0 && !war) { POND.jump = 1; const a = Math.random() * 6.28, r = Math.random() * POND.r * 0.5; POND.jx = POND.x + Math.cos(a) * r; POND.jz = POND.z + Math.sin(a) * r; POND.ja = Math.random() * 6.28; POND.next = (5 + Math.random() * 9) * fishGap(); fishPick(); POND.rt = 0; POND.rx = POND.jx - Math.cos(POND.ja) * 1.2; POND.rz = POND.jz - Math.sin(POND.ja) * 1.2; }
+  if (POND.jump > 0) { POND.jump = Math.max(0, POND.jump - dt / fishAir()); const k = 1 - POND.jump, F = POND.fish; F.visible = POND.jump > 0;
     F.position.set(POND.jx + Math.cos(POND.ja) * (k - 0.5) * 2.4, 0.1 + Math.sin(k * Math.PI) * 1.6, POND.jz + Math.sin(POND.ja) * (k - 0.5) * 2.4); F.rotation.set(-(k - 0.5) * 2.4, Math.PI / 2 - POND.ja, 0);
     if (POND.jump === 0) { POND.rt = 0; POND.rx = F.position.x; POND.rz = F.position.z; } }
   { const R = POND.ring; if (POND.rt != null && POND.rt < 1.1) { POND.rt += dt; const k = Math.min(1, POND.rt / 1.1); R.visible = true; R.position.set(POND.rx, 0.3, POND.rz); R.scale.setScalar(0.3 + k * 2); R.material.opacity = 0.8 * (1 - k); } else R.visible = false; }

@@ -1971,6 +1971,7 @@ const FORGE_GLOW = [0, 0, 0.1, 0.2, 0.35, 0.3, 0.45];
 function forgeFx(dt, t, war) {
   const arm = mage.userData.arm, sh = arm && arm.userData.shaft; if (!sh) return; const l = forgeLv();
   FORGEV.fx = Math.max(0, FORGEV.fx - dt * 0.6); const fx = FORGEV.fx;
+  { const lg = arm.userData.lglow; if (lg && lg.visible) { lg.scale.setScalar(lg.userData.s * (1 + 0.08 * Math.sin(t * 2.6) + fx * 0.8)); lg.material.opacity = Math.min(1, 0.8 + 0.12 * Math.sin(t * 2.6) + fx * 0.4); } } // v265: luz da forja
   sh.material.emissiveIntensity = FORGE_GLOW[l] * (l >= 4 ? 0.8 + 0.2 * Math.sin(t * 2.2) : 1) + fx * 1.6;
   const motes = war ? 0 : l >= 4 ? 3 : 0, n = fx > 0.01 ? 10 : motes; let G = arm.userData.fsp;
   if (!G) { if (!n) return;

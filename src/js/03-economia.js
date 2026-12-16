@@ -535,23 +535,85 @@ function renderCofre() {
   else { const v = Math.min(S.mana * 0.5, cofreCap()); inf.innerHTML = `Guarda <b>${fmt(v)}</b> (metade da mana, até ${COFRE.hrs} h de produção)`; const b = $('cofrePut'); if (b) b.disabled = !(v >= 100); }
 }
 // v178: Forja do Cajado: a mana forja o cajado em materiais mais raros (para sempre); cada forja = toques ×1,3 e muda a cor
+// v265 (pedido do Vander): a forja ganhou 3 trilhas, cada uma com um efeito diferente: Material (toques), Luz (dano na horda) e Runas (produção)
 const FORGE = [
   { name: 'Madeira Velha', c: '#6b4a32', e: '#000000' }, { name: 'Carvalho Rúnico', c: '#9a5f2a', e: '#3a1a00' }, { name: 'Prata Lunar', c: '#d4dde8', e: '#334455' },
   { name: 'Ouro Solar', c: '#f2c445', e: '#5a3a00' }, { name: 'Cristal Vivo', c: '#8fe8ff', e: '#1f6a80' }, { name: 'Obsidiana Estelar', c: '#3b2c55', e: '#2a1050' }, { name: 'Luz Astral', c: '#e6d2ff', e: '#7a4ad0' },
 ], FORGE_MAX = FORGE.length - 1, FORGEV = { sig: '', fx: 0 };
+const FLUZ = [ // a luz que nasce na ponta do cajado
+  { name: 'Faísca Apagada', c: '#7fe3d4' }, { name: 'Brasa Viva', c: '#ff8a3d' }, { name: 'Luar Prateado', c: '#c9d4ff' }, { name: 'Aurora Verde', c: '#7dff9a' },
+  { name: 'Sol do Meio-Dia', c: '#ffd36a' }, { name: 'Estrela Rosa', c: '#ff8ad0' }, { name: 'Supernova', c: '#fff6d8' },
+];
+const FRUN = [ // runas gravadas na haste, uma por nível
+  { name: 'Haste Lisa' }, { name: 'Runa do Fluxo' }, { name: 'Runa da Fonte' }, { name: 'Runa do Eco' }, { name: 'Runa da Maré' }, { name: 'Runa do Astro' }, { name: 'Runa Primordial' },
+];
+const FLUZ_K = 0.25, FRUN_K = 0.08; // Luz: +25% de dano na horda por nível; Runas: +8% de produção por nível
 const forgeLv = () => Math.min(FORGE_MAX, (S && S.forja) || 0), forgeMult = () => 1 + 0.3 * forgeLv(), forgeCost = l => 5e4 * Math.pow(100, l) * (has('bigorna') ? 0.5 : 1);
-function forgeLook() { if (!THREEOK || !mage) return; const sh = mage.userData.arm && mage.userData.arm.userData.shaft; if (!sh) return; const f = FORGE[forgeLv()]; sh.material.color.set(f.c); sh.material.emissive && sh.material.emissive.set(f.e); }
-function forgeUp() {
-  const l = forgeLv(); if (l >= FORGE_MAX) return false; const c = forgeCost(l); if (S.mana < c) return false;
-  S.mana -= c; S.forja = l + 1; forgeLook(); FORGEV.sig = ''; FORGEV.fx = 1; SND.play('reliquia');
-  if (THREEOK && mage) { const p = staffTip(); burst3(p, 36, FORGE[l + 1].c); ringFx(p, 1.2, FORGE[l + 1].c); }
+const fluzLv = () => Math.min(FLUZ.length - 1, (S && S.fLuz) || 0), fluzMult = () => 1 + FLUZ_K * fluzLv();
+const frunLv = () => Math.min(FRUN.length - 1, (S && S.fRun) || 0), frunMult = () => 1 + FRUN_K * frunLv();
+const fpct = v => '+' + Math.round((v - 1) * 100) + '%', xv = v => '×' + v.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+const FTRACK = {
+  mat: { t: 'Material', lv: forgeLv, max: FORGE_MAX, list: FORGE, key: 'forja', base: 5e4, verb: 'Forjar', eff: 'Toques', val: l => xv(1 + 0.3 * l), c: l => FORGE[l].c,
+    tip: 'Toques mais fortes, também na horda' },
+  luz: { t: 'Luz', lv: fluzLv, max: FLUZ.length - 1, list: FLUZ, key: 'fLuz', base: 2e5, verb: 'Acender', eff: 'Dano na horda', val: l => xv(1 + FLUZ_K * l), c: l => FLUZ[l].c,
+    tip: 'A luz queima os monstros: torre e cajado batem mais forte' },
+  run: { t: 'Runas', lv: frunLv, max: FRUN.length - 1, list: FRUN, key: 'fRun', base: 1e6, verb: 'Gravar', eff: 'Produção', val: l => fpct(1 + FRUN_K * l), c: () => '#b59cff',
+    tip: 'As runas puxam mana do ar para todos os familiares' },
+};
+const ftCost = (k, l) => FTRACK[k].base * Math.pow(100, l) * (has('bigorna') ? 0.5 : 1);
+const forgeTotal = () => forgeLv() + fluzLv() + frunLv(), FORGE_ALL = FORGE_MAX + FLUZ.length - 1 + FRUN.length - 1;
+function forgeLook() {
+  if (!THREEOK || !mage) return; const A = mage.userData.arm, sh = A && A.userData.shaft; if (!sh) return; const f = FORGE[forgeLv()]; sh.material.color.set(f.c); sh.material.emissive && sh.material.emissive.set(f.e);
+  // Luz: brilho em volta da gema (um sprite) e o anel da gema na cor da luz; nível 0 = cor do caminho (applyPathLook)
+  const ll = fluzLv(), u = mage.userData; let G = A.userData.lglow;
+  if (ll && !G) { G = A.userData.lglow = new THREE.Sprite(new THREE.SpriteMaterial({ map: spriteTex('rgba(255,255,255,.95)', 'rgba(255,255,255,.45)'), depthWrite: false, transparent: true })); G.position.copy(u.gem.position); G.renderOrder = 3; A.add(G); }
+  if (G) { G.visible = ll > 0; if (ll) { G.material.color.set(FLUZ[ll].c); G.userData.s = 1.4 + 0.2 * ll; u.halo.material.color.set(FLUZ[ll].c); u.halo.material.emissive.set(FLUZ[ll].c); } }
+  // Runas: anéis brilhantes na haste, um por runa (uma malha só)
+  const rl = frunLv(); if (A.userData.rlv !== rl) { A.userData.rlv = rl; const old = A.userData.rings; if (old) { A.remove(old); old.traverse(o => { if (o.geometry) o.geometry.dispose(); }); A.userData.rings = null; }
+    if (rl) { const R = new THREE.Group(), m = FORGEV.rm || (FORGEV.rm = new THREE.MeshBasicMaterial({ color: '#c9b3ff' })), YS = [-0.9, -0.55, -0.18, 0.22, 0.62, 1.0], x = sh.position.x, z = sh.position.z;
+      for (let i = 0; i < rl; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.024, 4, 14), m); r.rotation.x = Math.PI / 2; r.position.set(x, sh.position.y + YS[i], z); R.add(r); }
+      const M = mergeByMat(R, true); A.add(M); A.userData.rings = M; } }
+}
+function forgeUp(k) {
+  k = FTRACK[k] ? k : 'mat'; const T = FTRACK[k], l = T.lv(); if (l >= T.max) return false; const c = ftCost(k, l); if (S.mana < c) return false;
+  S.mana -= c; S[T.key] = l + 1; forgeLook(); FORGEV.sig = ''; FORGEV.fx = 1; FORGEV.hit = k; SND.play('reliquia'); _mc.v = -1;
+  if (THREEOK && mage) { const p = staffTip(), cc = T.c(l + 1); burst3(p, 36, cc); ringFx(p, 1.2, cc); }
   checkAchs(); renderForge(); return true;
 }
+// desenho do cajado (SVG, estilo desenho animado: cores chapadas e contorno preto), muda com material, luz e runas
+const RUNE_G = ['M-5 -6 0 6 5 -6', 'M-5 6V-6l10 6-10 6', 'M0 -7V7M-5 -2 0 -7 5 -2', 'M-5 -6 5 6M5 -6-5 6', 'M-5 0h10M0 -7l5 7-5 7-5-7Z', 'M-5 -7v14M5 -7v14M-5 0h10'];
+function staffSvg() {
+  const f = FORGE[forgeLv()], ll = fluzLv(), L = FLUZ[ll], rl = frunLv(), dk = shade(f.c, -0.35), hi = shade(f.c, 0.35), RY = [256, 236, 216, 144, 122, 100], mt = forgeLv() === 3 ? '#d4dde8' : '#e0b84a';
+  let s = `<svg class="fstaff" viewBox="0 0 120 300" aria-label="Cajado de ${f.name}, luz ${L.name}, ${rl} runa${rl === 1 ? '' : 's'}">`;
+  s += `<g class="fs-aura" style="--lc:${L.c}"><circle cx="60" cy="56" r="${30 + ll * 6}" fill="${L.c}" opacity="${(0.1 + ll * 0.05).toFixed(2)}"/><circle cx="60" cy="56" r="${22 + ll * 3}" fill="${L.c}" opacity="${(0.12 + ll * 0.05).toFixed(2)}"/></g>`;
+  if (ll >= 2) { s += '<g class="fs-rays">'; const n = 4 + ll * 2; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, r1 = 27, r2 = 32 + ll * 3 + (i % 2) * 6; s += `<path d="M${(60 + Math.cos(a) * r1).toFixed(1)} ${(56 + Math.sin(a) * r1).toFixed(1)}L${(60 + Math.cos(a) * r2).toFixed(1)} ${(56 + Math.sin(a) * r2).toFixed(1)}" stroke="${L.c}" stroke-width="3" stroke-linecap="round"/>`; } s += '</g>'; }
+  // haste
+  s += `<path d="M50 78h20l-3 202a7 7 0 0 1-14 0Z" fill="${f.c}" stroke="#05060c" stroke-width="3" stroke-linejoin="round"/><path d="M63 80h5.5l-2.8 198a5 5 0 0 1-3.5 5Z" fill="${dk}"/><path d="M54.5 84v188" stroke="${hi}" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>`;
+  s += `<path d="M50 270h20l-3.5 15a6.5 6.5 0 0 1-13 0Z" fill="${mt}" stroke="#05060c" stroke-width="2.6" stroke-linejoin="round"/>`; // ponteira
+  for (const y of [196, 70]) s += `<rect x="47" y="${y}" width="26" height="9" rx="3" fill="${mt}" stroke="#05060c" stroke-width="2.6"/><path d="M50 ${y + 3}h10" stroke="#fff1c8" stroke-width="2" stroke-linecap="round"/>`;
+  s += `<path d="M49 166h22M49 172h22M49 178h22" stroke="${dk}" stroke-width="3"/><path d="M48 162h24v20H48Z" fill="none" stroke="#05060c" stroke-width="2.6"/>`; // empunhadura
+  // runas: as gravadas brilham, as que faltam ficam marcadas de leve
+  RY.forEach((y, i) => { const g = RUNE_G[i], on = i < rl; s += `<g transform="translate(60 ${y})" class="${on ? 'fs-run' : 'fs-off'}" style="--d:${(i * 0.35).toFixed(2)}s">${on ? `<path d="${g}" stroke="#05060c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="${g}" stroke="#c9b3ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>` : `<path d="${g}" stroke="${dk}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".7"/>`}</g>`; });
+  // garras e gema
+  s += `<path d="M44 74c-8-10-8-24 0-34M76 74c8-10 8-24 0-34" stroke="#05060c" stroke-width="8.6" fill="none" stroke-linecap="round"/><path d="M44 74c-8-10-8-24 0-34M76 74c8-10 8-24 0-34" stroke="${mt}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  s += `<path d="M46 76h28l-4 6H50Z" fill="${mt}" stroke="#05060c" stroke-width="2.6" stroke-linejoin="round"/>`;
+  s += `<g class="fs-gem"><path d="M60 30l13 26-13 26-13-26Z" fill="${L.c}" stroke="#05060c" stroke-width="3" stroke-linejoin="round"/><path d="M60 30l6 26-6 26Z" fill="${shade(L.c, -0.25)}"/><path d="M55 44l4-8" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/></g>`;
+  if (ll >= 4) s += `<g class="fs-tw"><path d="M88 22l1.6 5 5 1.6-5 1.6-1.6 5-1.6-5-5-1.6 5-1.6Z" fill="#fff6d8"/><path d="M30 92l1.2 3.6 3.6 1.2-3.6 1.2-1.2 3.6-1.2-3.6-3.6-1.2 3.6-1.2Z" fill="${L.c}"/></g>`;
+  return s + '</svg>';
+}
+function shade(hex, k) { const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k)); return '#' + c.map(v => v.toString(16).padStart(2, '0')).join(''); }
 function renderForge() {
-  if (curTab !== 'upg') return; const l = forgeLv(), mx = l >= FORGE_MAX, c = mx ? 0 : forgeCost(l), ok = !mx && S.mana >= c, sig = l + '|' + ok + '|' + c;
-  if (sig === FORGEV.sig) return; FORGEV.sig = sig; const f = FORGE[l], nx = FORGE[l + 1];
-  $('forgeBox').innerHTML = `<div class="rescard forge${mx ? ' max' : ''}"><h4><i class="fdot" style="background:${f.c}"></i>${f.name}<small>forja ${l}/${FORGE_MAX}</small></h4>${mx ? '<button class="btn" disabled>Completo</button>' : `<button class="btn" id="forgeBtn" ${ok ? '' : 'disabled'}>Forjar ${priceH('mana', c)}</button>`}<div class="rd">Toques <b>×${forgeMult().toLocaleString('pt-BR', { maximumFractionDigits: 1 })}</b>${mx ? '' : ` · próximo: <i class="fdot" style="background:${nx.c}"></i>${nx.name}, ×${(1 + 0.3 * (l + 1)).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}`}</div></div>`;
-  const b = $('forgeBtn'); if (b) b.addEventListener('click', forgeUp);
+  if (curTab !== 'upg') return; const box = $('forgeBox'); if (!box) return;
+  const st = Object.keys(FTRACK).map(k => { const T = FTRACK[k], l = T.lv(), mx = l >= T.max, c = mx ? 0 : ftCost(k, l); return { k, T, l, mx, c, ok: !mx && S.mana >= c }; });
+  const sig = st.map(x => x.l + ':' + x.ok + ':' + x.c).join('|'); if (sig === FORGEV.sig) return; FORGEV.sig = sig; const hit = FORGEV.hit; FORGEV.hit = '';
+  const f = FORGE[forgeLv()];
+  const card = x => { const { k, T, l, mx, c, ok } = x, cur = T.list[l], nx = T.list[l + 1], pips = Array.from({ length: T.max }, (_, i) => `<i${i < l ? ' class="on"' : ''}></i>`).join('');
+    return `<div class="ftrack ft-${k}${mx ? ' max' : ''}${hit === k ? ' hit' : ''}" style="--tc:${T.c(Math.max(l, 1))}"><div class="fth"><b>${T.t}</b><span class="fpips" aria-label="nível ${l} de ${T.max}">${pips}</span></div>`
+      + `<div class="ftn"><i class="fdot" style="background:${T.c(l)}"></i>${cur.name}</div><div class="fte">${T.eff} <b>${T.val(l)}</b>${mx ? '' : ` <span class="fnx">→ ${T.val(l + 1)}</span>`}</div>`
+      + (mx ? '<span class="selo">Completo</span>' : `<button class="btn" type="button" data-ft="${k}"${ok ? '' : ' disabled'} title="${T.tip}">${T.verb} ${priceH('mana', c)}</button>`)
+      + (mx ? '' : `<div class="ftx">Próximo: ${nx.name}</div>`) + '</div>'; };
+  if (!box.dataset.on) { box.dataset.on = 1; box.addEventListener('click', e => { const b = e.target.closest('[data-ft]'); if (b && !b.disabled) forgeUp(b.dataset.ft); }); }
+  box.innerHTML = `<div class="forgewrap"><div class="fart${hit ? ' hit' : ''}">${staffSvg()}<b>Cajado de ${f.name}</b><small>${forgeTotal()}/${FORGE_ALL} melhorias</small></div><div class="ftracks">${st.map(card).join('')}</div></div>`;
 }
 /* ---------- v259 (pedido do Vander): Expansão do Castelo ----------
    O castelo começa pequeno (só o pátio e 3 casas). Cada expansão, feita com o cajado, afasta a muralha e o escudo e libera familiares e lugares
@@ -658,7 +720,7 @@ function renderLib() {
 }
 const manaMult = () => fusMult() * leyMult() * pathMult() * treeMult() * moonMult() * floorMult() * runeMult() * achMult() * blessMul('prod') * buffMult() * serieMult() * focoMult() * globalMult() * (1 + relicVal('mana')) * (1 + armVal('altar')) * villageMult() * charmMult() * memMult();
 // v254 (pedido do Vander): bônus pequenos juntos em dois grupos. Bônus da Vila (permanentes) e Encantos do dia (que passam)
-const VILLAGE_PARTS = () => [['Pesca', fishMult()], ['Constelações', constMult()], ['Natal', xmasMult()], ['Mascote', petProdMult()], ['Biblioteca', resMult()], ['Têmpera da Forja', has('tempera') ? 1 + 0.05 * forgeLv() : 1]];
+const VILLAGE_PARTS = () => [['Pesca', fishMult()], ['Constelações', constMult()], ['Natal', xmasMult()], ['Mascote', petProdMult()], ['Biblioteca', resMult()], ['Têmpera da Forja', has('tempera') ? 1 + 0.05 * forgeLv() : 1], ['Runas do Cajado', frunMult()]];
 const CHARM_PARTS = () => [['Jardim', gardenMult()], ['Poço', wellMult()], ['Fartura', alqOn('fartura') ? 1.5 : 1], ['Clima', weatherMult()]];
 const partsMul = L => L.reduce((m, p) => m * p[1], 1);
 const villageMult = () => partsMul(VILLAGE_PARTS());
@@ -690,7 +752,7 @@ const unlockedGen = gi => gi === 0 || S.gens[GENS[gi-1].id] > 0 || S.lifeMana >=
 function towerDps() {
   let d = 3; for (const g of GENS) d += S.gens[g.id] * g.atk;
   let m = 1; for (const u of UPGRADES) if (u.kind === 'dmg' && owns(u.id)) m *= u.mult;
-  return d * m * (1 + 0.1 * resLv('cerco')) * bestMult() * (1 + 0.3 * enchOn('d_sangue')) * blessMul('dmg') * (1 + armVal('dano')) * (1 + relicVal('dmg')) * (1 + 0.2 * enchLvl('furia')) * (1 + 0.3 * enchLvl('furiaant')) * trnMul('esp') * (enchLvl('colosso') ? 2 : 1) * (1 + enchLvl('avatar')) * (1 + 0.25 * enchLvl('canhao')) * (enchLvl('titas') ? 3 : 1) * marcoMul('dmg') * runeDmg();
+  return d * m * (1 + 0.1 * resLv('cerco')) * bestMult() * (1 + 0.3 * enchOn('d_sangue')) * blessMul('dmg') * (1 + armVal('dano')) * (1 + relicVal('dmg')) * (1 + 0.2 * enchLvl('furia')) * (1 + 0.3 * enchLvl('furiaant')) * trnMul('esp') * (enchLvl('colosso') ? 2 : 1) * (1 + enchLvl('avatar')) * (1 + 0.25 * enchLvl('canhao')) * (enchLvl('titas') ? 3 : 1) * marcoMul('dmg') * runeDmg() * fluzMult();
 }
 const fireRate = () => 1.2 * (1 + armVal('cad')) * (1 + relicVal('rate'));
 const clickDmg = () => (5 + towerDps() * 0.4) * forgeMult() * (1 + armVal('toque')) * (1 + relicVal('cdmg')) * (owns('tre4') ? 2 : 1);

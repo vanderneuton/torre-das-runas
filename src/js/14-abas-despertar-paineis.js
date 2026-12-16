@@ -1,5 +1,5 @@
 /* ================= ABAS, DESPERTAR, TESTE ================= */
-let curTab = 'fam', cardAcc = 0;
+let curTab = 'fam', cardAcc = 0, _shopAcc = 0;
 /* gaveta recolhível no celular: botão, arrastar para baixo/cima, tocar na aba aberta */
 const SHEET = (() => {
   const root = document.documentElement, grip = $('sheetGrip'), mob = () => window.innerWidth <= 860;
@@ -288,7 +288,8 @@ function renderUI() {
   $('waitBtn').hidden = CYC.phase !== 'day' || CYC.left <= 3 || curTab === 'war'; // v265: na aba Batalha o botão já está no painel (não aparece duas vezes)
   $('wallBox').hidden = !H_.active; $('wallTxt').textContent = `Escudo mágico ${fmt(Math.max(0, wall))} / ${fmt(wallMax())}`; $('wallFill').style.width = (Math.max(0, wall) / wallMax() * 100).toFixed(1) + '%';
   $('relDot').hidden = !unseenRelic;
-  renderShop(); if (H_.active || document.body.classList.contains('inwar')) { document.body.classList.toggle('inwar', H_.active); renderSpellBar(); } resTick(); renderLib(); alqTick(); renderAlq(); renderMem(); renderForge(); renderCastle(); contrTick(); renderContr(); renderFus(); if (curTab === 'awk' || !$('sndPanel').hidden) renderStats(); else if (TREEV.open) renderEnch(); if (uiTick % 10 === 0) { checkAchs(); const d = blessForce ?? new Date().getDay(); if (d !== blessDay || !$('blessChip').textContent) { blessDay = d; _mc.v = -1; renderBless(); } } if (curTab === 'war' || uiTick % 5 === 0) renderWar(); uiTick++;
+  // desempenho (v268): as listas de Familiares, Melhorias e Batalha só são refeitas 10x/s com a aba aberta; fechadas, 1x/s (só para o ponto de aviso da aba)
+  if (curTab === 'fam' || curTab === 'upg' || curTab === 'war' || (_shopAcc = (_shopAcc + 1) % 10) === 0) renderShop(); if (H_.active || document.body.classList.contains('inwar')) { document.body.classList.toggle('inwar', H_.active); renderSpellBar(); } resTick(); renderLib(); alqTick(); renderAlq(); renderMem(); renderForge(); renderCastle(); contrTick(); renderContr(); renderFus(); if (curTab === 'awk' || !$('sndPanel').hidden) renderStats(); else if (TREEV.open) renderEnch(); if (uiTick % 10 === 0) { checkAchs(); const d = blessForce ?? new Date().getDay(); if (d !== blessDay || !$('blessChip').textContent) { blessDay = d; _mc.v = -1; renderBless(); } } if (curTab === 'war' || uiTick % 5 === 0) renderWar(); uiTick++;
 }
 
 /* ================= LAÇO ================= */

@@ -1,3 +1,5 @@
+let coverAcc = 0, _covers = null;
+const coverOpen = () => { if (!_covers) _covers = ['treeView', 'trnView', 'giftView', 'awayView', 'mbView'].map(id => $(id)).filter(Boolean); for (const e of _covers) if (!e.hidden) return true; return false; };
 function frame(now) {
   if (GFX.fps30 && now - last < 30) { requestAnimationFrame(frame); return; } // v231: limite de 30 quadros por segundo
   const dt = Math.min(0.1, (now - last) / 1000); last = now; const t = now / 1000;
@@ -13,7 +15,9 @@ function frame(now) {
   if (TRNG.cur) trnTick(dt);
   if (THREEOK) {
     const sig = GENS.map(g => Math.min(S.gens[g.id], SHOW_MAX) + (has('look_' + g.id) ? 'f' : '')).join(','); if (sig !== famCount) { famCount = sig; layoutFamiliars(); }
-    updateWorld(dt, t); updateParts(dt); updateFx(dt); updateSummons(dt); renderer.render(scene, camera);
+    updateWorld(dt, t); updateParts(dt); updateFx(dt); updateSummons(dt);
+    // desempenho (v268): com uma tela cheia aberta por cima (Árvore Rúnica, treino, presente, resumo, fontes de mana), a torre quase não aparece: desenha 12 vezes por segundo em vez de 60
+    if (!coverOpen() || (coverAcc += dt) >= 0.083) { coverAcc = 0; renderer.render(scene, camera); }
   }
   uiAcc += dt; saveAcc += dt;
   if (uiAcc > 0.1) { uiAcc = 0; renderUI(); if ((cardAcc = (cardAcc || 0) + 1) % 4 === 0) renderCards(); if (curTab === 'pet') renderPet(); else if (curTab === 'lib') { if (CV.lib === 'gar') renderGarden(); else if (CV.lib === 'exp') renderExps(); } else if (curTab === 'tre') { renderTrn(); renderCps(); renderTrnUp(); } { const now_ = Date.now(), ld = curTab !== 'lib' && (dailyReady || !!COFREV.ripe || !!(S.contr && !S.contr.cur && S.contr.offer >= 0) || expDone() || gardenReadyN() > 0 || !!(S.alq && S.alq.cur && now_ >= S.alq.end) || !!(S.res && S.res.cur && now_ >= S.res.end)); if ($('libDot').hidden === ld) $('libDot').hidden = !ld; const pd = !PET.orb; if ($('petDot').hidden !== pd) $('petDot').hidden = pd; const cd = !$('cosDot').dataset.sk; if ($('cosDot').hidden !== cd) $('cosDot').hidden = cd; renderTruce(); } if ((skinAcc = (skinAcc || 0) + 1) % 20 === 0) { skinCheck(); giftCheck(); } }

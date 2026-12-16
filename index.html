@@ -1694,6 +1694,8 @@ var TorreSom=(()=>{var me=Object.defineProperty;var Kt=Object.getOwnPropertyDesc
 <script>
 (() => {
 'use strict';
+// desempenho (v268): formatadores de número guardados (toLocaleString com opções cria um formatador novo a cada chamada, e é chamado centenas de vezes por segundo)
+const _NF = {}; const nfmt = (n, d) => (_NF[d] || (_NF[d] = new Intl.NumberFormat('pt-BR', d === undefined ? undefined : { maximumFractionDigits: d }))).format(n);
 const SAVE_KEY = 'torre-das-runas-v1';
 
 /* ================= DADOS ================= */
@@ -2105,7 +2107,7 @@ function save() { S.lastSave = Date.now(); try { localStorage.setItem(SAVE_KEY, 
 
 /* ================= CÁLCULOS ================= */
 function fi(s) { s = s || S; let n = 0; while (s.lifeMana >= floorReq(n + 1)) n++; return n; }
-const pct = v => (v * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
+const pct = v => nfmt(v * 100, 1) + '%';
 const relicLvl = id => S.relics[id] || 0;
 const relicVal = stat => { let t = 0; for (const r of RELICS) if (r.stat === stat) t += r.per * relicLvl(r.id); return t; };
 const armLvl = id => S.arsenal[id] || 0;
@@ -2656,7 +2658,7 @@ const FLUZ_K = 0.25, FRUN_K = 0.08; // Luz: +25% de dano na horda por nível; Ru
 const forgeLv = () => Math.min(FORGE_MAX, (S && S.forja) || 0), forgeMult = () => 1 + 0.3 * forgeLv(), forgeCost = l => 5e4 * Math.pow(100, l) * (has('bigorna') ? 0.5 : 1);
 const fluzLv = () => Math.min(FLUZ.length - 1, (S && S.fLuz) || 0), fluzMult = () => 1 + FLUZ_K * fluzLv();
 const frunLv = () => Math.min(FRUN.length - 1, (S && S.fRun) || 0), frunMult = () => 1 + FRUN_K * frunLv();
-const fpct = v => '+' + Math.round((v - 1) * 100) + '%', xv = v => '×' + v.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+const fpct = v => '+' + Math.round((v - 1) * 100) + '%', xv = v => '×' + nfmt(v, 1);
 const FTRACK = {
   mat: { t: 'Material', lv: forgeLv, max: FORGE_MAX, list: FORGE, key: 'forja', base: 5e4, verb: 'Forjar', eff: 'Toques', val: l => xv(1 + 0.3 * l), c: l => FORGE[l].c,
     tip: 'Toques mais fortes, também na horda' },
@@ -2872,12 +2874,12 @@ const hordesOpen = () => fi() >= HORDE_FLOOR || (S.wave || 1) > 1; // v238: depo
 const SUF = ['', ' mil', ' mi', ' bi', ' tri', ' quatri', ' quinti', ' sexti', ' septi', ' octi', ' noni', ' deci', ' undeci', ' duodeci', ' tredeci', ' quatuordeci', ' quindeci', ' sexdeci', ' septendeci', ' octodeci', ' novendeci', ' viginti', ' unviginti', ' duoviginti', ' treviginti', ' quatuorviginti', ' quinviginti', ' sexviginti', ' septenviginti', ' octoviginti'];
 function fmt(n) {
   if (!isFinite(n)) return '∞';
-  if (n < 1000) return n < 10 && n % 1 ? n.toLocaleString('pt-BR', {maximumFractionDigits:1}) : Math.floor(n).toLocaleString('pt-BR');
+  if (n < 1000) return n < 10 && n % 1 ? nfmt(n, 1) : nfmt(Math.floor(n));
   const i = Math.floor(Math.log10(n) / 3); if (i >= SUF.length) return n.toExponential(2).replace('.', ',');
   const v = n / Math.pow(1000, i);
-  return v.toLocaleString('pt-BR', { maximumFractionDigits: v < 100 ? 2 : 1 }) + SUF[i];
+  return nfmt(v, v < 100 ? 2 : 1) + SUF[i];
 }
-const fmt2 = n => n < 1000 ? n.toLocaleString('pt-BR', { maximumFractionDigits: n < 10 ? 2 : 1 }) : fmt(n);
+const fmt2 = n => n < 1000 ? nfmt(n, n < 10 ? 2 : 1) : fmt(n);
 function fmtTime(sec) { sec = Math.max(0, Math.floor(sec)); const h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s = sec%60; return h ? `${h}h ${m}min` : m ? `${m}min ${s}s` : `${s}s`; }
 
 /* ================= UTILIDADES DE UI ================= */
@@ -3287,6 +3289,7 @@ GENS.forEach(g => TIERS.forEach((t, ti) => { UPGRADES.find(u => u.id === `${g.id
 UPGRADES.forEach(u => { if (u.path) UPATH[u.id] = u.path; });
 
 let _pathNoted = false;
+let _upgById = null; // desempenho (v268): busca de melhoria por id sem percorrer a lista toda
 function renderShop(force) {
   // familiares
   GENS.forEach((g, gi) => {
@@ -3329,7 +3332,8 @@ function renderShop(force) {
     });
   }
   let any = false;
-  list.querySelectorAll('.item').forEach(b => { const u = UPGRADES.find(x => x.id === b.dataset.id); const c = u.cost, ok = S.mana >= c; setCost(b, fmt(c)); b.disabled = !ok; b.classList.toggle('cant', !ok); any = any || ok; });
+  if (!_upgById) _upgById = new Map(UPGRADES.map(x => [x.id, x]));
+  list.querySelectorAll('.item').forEach(b => { const u = _upgById.get(b.dataset.id); const c = u.cost, ok = S.mana >= c; setCost(b, fmt(c)); b.disabled = !ok; b.classList.toggle('cant', !ok); any = any || ok; });
   { const n = any ? buyAllPlan(avail).length : 0, ba = $('buyAll'); ba.hidden = !avail.length; ba.disabled = !n; $('buyAllN').textContent = n > 1 ? `(${n})` : ''; }
   $('upgDot').dataset.u = any ? '1' : ''; $('upgDot').hidden = !any;
   { const pn = pathOpen() && !S.path; if (pn) { $('upgDot').hidden = false; } if (pn && !_pathNoted) { _pathNoted = true; } renderPath(); }
@@ -6780,7 +6784,7 @@ function buildKingdoms() {
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); geo.setAttribute('color', new THREE.BufferAttribute(Cc, 3)); return geo;
   };
   { // encosta do vale: anel que sobe da borda da floresta até a barreira de nuvens
-    const GC2 = new THREE.Color(), rg = new THREE.RingGeometry(86, WORLD_R, 300, 72); rg.rotateX(-Math.PI / 2); const P = rg.attributes.position;
+    const GC2 = new THREE.Color(), rg = new THREE.RingGeometry(86, WORLD_R, 200, 48); /* v268: 200×48 (era 300×72, 43 mil triângulos, o objeto mais pesado do mundo) */ rg.rotateX(-Math.PI / 2); const P = rg.attributes.position;
     for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), r = Math.hypot(x, z), r2 = 86 + (WORLD_R - 86) * Math.pow((r - 86) / (WORLD_R - 86), 1.6); P.setX(i, x * r2 / r); P.setZ(i, z * r2 / r); } /* malha mais fina perto dos reinos, para o chão bater com estradas e campos */
     const Cc = new Float32Array(P.count * 3), c = new THREE.Color();
     for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), r = Math.hypot(x, z), w = Math.sin(x * 0.05) * Math.cos(z * 0.045); P.setY(i, terrY(x, z) - 0.05); if (r < FOREST_OUT + 3) c.set('#1d3024'); else { c.set('#376239'); c.lerp(GC2.set(w > 0 ? '#3f6e40' : '#2f5636'), Math.min(1, Math.abs(w) * 1.6)); } /* chão escuro sob a mata funda */ Cc[i * 3] = c.r; Cc[i * 3 + 1] = c.g; Cc[i * 3 + 2] = c.b; }
@@ -7615,24 +7619,47 @@ function animateFamiliars(t) {
 
 /* ---------- Miniaturas 3D para a loja ---------- */
 let thumbR = null, thumbS = null, thumbCam = null;
+// desempenho (v268): as fotos dos familiares ficam guardadas no aparelho (torre-fotos). Só são tiradas de novo quando o
+// desenho do familiar muda no código (a chave leva uma soma do código do modelo) ou o visual novo é comprado.
+// O 3D extra das fotos é desligado logo depois, para não ficar ocupando memória de vídeo.
+const THUMB_KEY = 'torre-fotos';
+const thumbSig = (g, look) => { const t = MODELS[g.id].toString(); let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0; return g.id + (look ? 'f' : '') + ':' + (h >>> 0).toString(36); };
+function thumbShow(g, url) {
+  THUMB[g.id] = url;
+  const ico = famEls[g.id].querySelector('.ico'); ico.innerHTML = ''; const img = new Image(); img.src = url; img.alt = ''; img.width = 44; img.height = 44; ico.appendChild(img);
+}
+let _thumbT = 0;
+function thumbInit() { // 3D pequeno só para tirar fotos (familiares e bestiário); desligado 3 s depois do último uso
+  clearTimeout(_thumbT);
+  if (!thumbR) {
+    try { thumbR = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); } catch (e) { return false; }
+    thumbR.setSize(96, 96); thumbR.setPixelRatio(1);
+    if (!thumbS) { thumbS = new THREE.Scene(); thumbS.add(new THREE.HemisphereLight('#d8e4ff', '#303040', 0.9)); const dl = new THREE.DirectionalLight('#fff', 1.1); dl.position.set(2, 3, 4); thumbS.add(dl); }
+    if (!thumbCam) thumbCam = new THREE.PerspectiveCamera(35, 1, 0.1, 50);
+  }
+  return true;
+}
+function thumbFree() { clearTimeout(_thumbT); _thumbT = setTimeout(() => { if (thumbR) { thumbR.dispose(); thumbR.forceContextLoss(); thumbR = null; } }, 3000); }
 function makeThumbnails(only) {
   if (!THREEOK) return;
-  if (!thumbR) {
-    try { thumbR = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); } catch (e) { return; }
-    thumbR.setSize(96, 96); thumbR.setPixelRatio(1);
-    thumbS = new THREE.Scene(); thumbS.add(new THREE.HemisphereLight('#d8e4ff', '#303040', 0.9)); const dl = new THREE.DirectionalLight('#fff', 1.1); dl.position.set(2, 3, 4); thumbS.add(dl);
-    thumbCam = new THREE.PerspectiveCamera(35, 1, 0.1, 50);
+  let cache = {}; try { cache = JSON.parse(localStorage.getItem(THUMB_KEY) || '{}') || {}; } catch (e) { cache = {}; }
+  const keep = {}, todo = [];
+  GENS.forEach(g => { const k = thumbSig(g, has('look_' + g.id)); if (cache[k] && (!only || g.id !== only)) { keep[k] = cache[k]; thumbShow(g, cache[k]); } else if (!only || g.id === only || !cache[k]) todo.push([g, k]); });
+  if (todo.length) {
+    if (!thumbInit()) return;
+    todo.forEach(([g, key]) => {
+      const m = outline(MODELS[g.id](has('look_' + g.id))); if (m.userData.anim) m.userData.anim(1.3, 0);
+      m.rotation.y = g.id === 'wyrm' ? 0.9 : g.id === 'sala' ? 1.1 : 0.45; thumbS.add(m); m.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(m); const c = box.getCenter(new THREE.Vector3()); const sz = box.getSize(new THREE.Vector3()).length();
+      thumbCam.position.set(c.x, c.y + sz * 0.2, c.z + sz * 1.35); thumbCam.lookAt(c);
+      thumbR.render(thumbS, thumbCam);
+      const url = thumbR.domElement.toDataURL(); keep[key] = url; thumbShow(g, url);
+      thumbS.remove(m); disposeTree(m);
+    });
+    thumbFree(); // libera o 3D das fotos logo depois
   }
-  GENS.filter(g => !only || g.id === only).forEach(g => {
-    const m = outline(MODELS[g.id](has('look_' + g.id))); if (m.userData.anim) m.userData.anim(1.3, 0);
-    m.rotation.y = g.id === 'wyrm' ? 0.9 : g.id === 'sala' ? 1.1 : 0.45; thumbS.add(m); m.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(m); const c = box.getCenter(new THREE.Vector3()); const sz = box.getSize(new THREE.Vector3()).length();
-    thumbCam.position.set(c.x, c.y + sz * 0.2, c.z + sz * 1.35); thumbCam.lookAt(c);
-    thumbR.render(thumbS, thumbCam);
-    const url = thumbR.domElement.toDataURL(); THUMB[g.id] = url;
-    const ico = famEls[g.id].querySelector('.ico'); ico.innerHTML = ''; const img = new Image(); img.src = url; img.alt = ''; img.width = 44; img.height = 44; ico.appendChild(img);
-    thumbS.remove(m); disposeTree(m);
-  });
+  // guarda só as fotos atuais (as velhas saem); sem espaço no aparelho, segue sem guardar
+  try { localStorage.setItem(THUMB_KEY, JSON.stringify(keep)); } catch (e) {}
 }
 function onLook(gen) { try { makeThumbnails(gen); } catch (e) {} layoutFamiliars(); try { renderShop(true); } catch (e) {} }
 
@@ -7825,29 +7852,51 @@ function hpBar() {
 }
 
 /* ---------- Partículas ---------- */
-const parts = [];
+// desempenho (v268): todas as faíscas moram numa InstancedMesh só, reaproveitada (1 desenho para todas).
+// Antes cada explosão criava material e malha novos: ao invocar familiares eram ~400 por segundo e o pico de desenhos dobrava.
+// As faíscas vivas ficam juntas no começo da lista (a que morre troca de lugar com a última), e a malha desenha só essas.
+const PART_MAX = 1200;
 const partGeo = THREEOK ? new THREE.SphereGeometry(0.07, 5, 4) : null;
-// desempenho (v70): cada explosão de faíscas é uma InstancedMesh só (1 desenho), em vez de uma malha por faísca
-const _pm = THREEOK ? new THREE.Matrix4() : null, _pq = THREEOK ? new THREE.Quaternion() : null, _ps = THREEOK ? new THREE.Vector3() : null, _pp = THREEOK ? new THREE.Vector3() : null;
+const _pm = THREEOK ? new THREE.Matrix4() : null, _pq = THREEOK ? new THREE.Quaternion() : null, _ps = THREEOK ? new THREE.Vector3() : null, _pp = THREEOK ? new THREE.Vector3() : null, _pc = THREEOK ? new THREE.Color() : null;
+const PART = { n: 0, mesh: null, P: new Float32Array(PART_MAX * 3), V: new Float32Array(PART_MAX * 3), T: new Float32Array(PART_MAX), L: new Float32Array(PART_MAX), C: new Float32Array(PART_MAX * 3), A: null };
+function partMesh() {
+  if (PART.mesh) return PART.mesh;
+  const mat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, depthWrite: false }); mat.userData.burst = true; mat.userData.keep = true;
+  mat.onBeforeCompile = sh => { // transparência de cada faísca (some aos poucos, como antes)
+    sh.vertexShader = 'attribute float aA;\nvarying float vA;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vA = aA;');
+    sh.fragmentShader = 'varying float vA;\n' + sh.fragmentShader.replace('#include <output_fragment>', '#include <output_fragment>\n  gl_FragColor.a *= vA;'); };
+  const m = new THREE.InstancedMesh(partGeo, mat, PART_MAX); m.frustumCulled = false; m.count = 0; m.visible = false;
+  m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  for (let i = 0; i < PART_MAX; i++) m.setColorAt(i, _pc.set('#ffffff')); m.instanceColor.setUsage(THREE.DynamicDrawUsage);
+  PART.A = new THREE.InstancedBufferAttribute(new Float32Array(PART_MAX), 1); PART.A.setUsage(THREE.DynamicDrawUsage); partGeo.setAttribute('aA', PART.A);
+  partGeo.userData.keep = true; fxLayer.add(m); return (PART.mesh = m);
+}
 function burst3(pos, n, color) {
   if (!THREEOK) return;
-  const mat = new THREE.MeshBasicMaterial({ color, transparent: true, depthWrite: false }); mat.userData.burst = true;
-  const m = new THREE.InstancedMesh(partGeo, mat, n); m.position.copy(pos); m.frustumCulled = false; fxLayer.add(m);
-  const ps = []; for (let i = 0; i < n; i++) { const v = new THREE.Vector3(Math.random() - 0.5, Math.random() * 0.9 + 0.2, Math.random() - 0.5).multiplyScalar(6); ps.push({ p: new THREE.Vector3(), v, t: 0, life: 0.6 + Math.random() * 0.5, dead: false }); _pm.identity(); m.setMatrixAt(i, _pm); }
-  parts.push({ m, ps, alive: n });
+  partMesh(); _pc.set(color);
+  for (let k = 0; k < n; k++) {
+    let i = PART.n; if (i >= PART_MAX) i = Math.floor(Math.random() * PART_MAX); else PART.n++; // cheio: troca uma faísca qualquer
+    PART.P[i * 3] = pos.x; PART.P[i * 3 + 1] = pos.y; PART.P[i * 3 + 2] = pos.z;
+    PART.V[i * 3] = (Math.random() - 0.5) * 6; PART.V[i * 3 + 1] = (Math.random() * 0.9 + 0.2) * 6; PART.V[i * 3 + 2] = (Math.random() - 0.5) * 6;
+    PART.T[i] = 0; PART.L[i] = 0.6 + Math.random() * 0.5; PART.C[i * 3] = _pc.r; PART.C[i * 3 + 1] = _pc.g; PART.C[i * 3 + 2] = _pc.b;
+  }
 }
 function updateParts(dt) {
-  for (let i = parts.length - 1; i >= 0; i--) {
-    const b = parts[i]; let op = null;
-    for (let j = b.ps.length - 1; j >= 0; j--) {
-      const p = b.ps[j]; if (p.dead) continue;
-      p.t += dt; if (p.t > p.life) { p.dead = true; b.alive--; _pm.makeScale(0, 0, 0); b.m.setMatrixAt(j, _pm); continue; }
-      p.v.y -= 9 * dt; p.p.addScaledVector(p.v, dt); op = 1 - p.t / p.life; const s = 1 - p.t / p.life * 0.5;
-      _pm.compose(p.p, _pq, _ps.set(s, s, s)); b.m.setMatrixAt(j, _pm);
-    }
-    if (!b.alive) { fxLayer.remove(b.m); b.m.material.dispose(); b.m.dispose(); parts.splice(i, 1); continue; }
-    b.m.material.opacity = op; b.m.instanceMatrix.needsUpdate = true;
+  const m = PART.mesh; if (!m) return;
+  const P = PART.P, V = PART.V, T = PART.T, L = PART.L, C = PART.C;
+  for (let i = PART.n - 1; i >= 0; i--) {
+    T[i] += dt;
+    if (T[i] > L[i]) { const j = --PART.n; if (i !== j) { P[i * 3] = P[j * 3]; P[i * 3 + 1] = P[j * 3 + 1]; P[i * 3 + 2] = P[j * 3 + 2]; V[i * 3] = V[j * 3]; V[i * 3 + 1] = V[j * 3 + 1]; V[i * 3 + 2] = V[j * 3 + 2]; T[i] = T[j]; L[i] = L[j]; C[i * 3] = C[j * 3]; C[i * 3 + 1] = C[j * 3 + 1]; C[i * 3 + 2] = C[j * 3 + 2]; } continue; }
+    V[i * 3 + 1] -= 9 * dt; P[i * 3] += V[i * 3] * dt; P[i * 3 + 1] += V[i * 3 + 1] * dt; P[i * 3 + 2] += V[i * 3 + 2] * dt;
   }
+  const n = PART.n, A = PART.A.array, IC = m.instanceColor.array;
+  for (let i = 0; i < n; i++) {
+    const k = T[i] / L[i], s = 1 - k * 0.5;
+    _pm.compose(_pp.set(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]), _pq, _ps.set(s, s, s)); m.setMatrixAt(i, _pm);
+    A[i] = 1 - k; IC[i * 3] = C[i * 3]; IC[i * 3 + 1] = C[i * 3 + 1]; IC[i * 3 + 2] = C[i * 3 + 2];
+  }
+  m.count = n; m.visible = n > 0;
+  if (n) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; PART.A.needsUpdate = true; }
 }
 const _v = THREEOK ? new THREE.Vector3() : null;
 function toScreen(pos) { _v.copy(pos).project(camera); return { x: (_v.x + 1) / 2 * W, y: (1 - _v.y) / 2 * H }; }
@@ -8895,7 +8944,7 @@ const SND = (() => {
 window.__som = SND; // para os testes
 
 /* ================= ABAS, DESPERTAR, TESTE ================= */
-let curTab = 'fam', cardAcc = 0;
+let curTab = 'fam', cardAcc = 0, _shopAcc = 0;
 /* gaveta recolhível no celular: botão, arrastar para baixo/cima, tocar na aba aberta */
 const SHEET = (() => {
   const root = document.documentElement, grip = $('sheetGrip'), mob = () => window.innerWidth <= 860;
@@ -9184,7 +9233,8 @@ function renderUI() {
   $('waitBtn').hidden = CYC.phase !== 'day' || CYC.left <= 3 || curTab === 'war'; // v265: na aba Batalha o botão já está no painel (não aparece duas vezes)
   $('wallBox').hidden = !H_.active; $('wallTxt').textContent = `Escudo mágico ${fmt(Math.max(0, wall))} / ${fmt(wallMax())}`; $('wallFill').style.width = (Math.max(0, wall) / wallMax() * 100).toFixed(1) + '%';
   $('relDot').hidden = !unseenRelic;
-  renderShop(); if (H_.active || document.body.classList.contains('inwar')) { document.body.classList.toggle('inwar', H_.active); renderSpellBar(); } resTick(); renderLib(); alqTick(); renderAlq(); renderMem(); renderForge(); renderCastle(); contrTick(); renderContr(); renderFus(); if (curTab === 'awk' || !$('sndPanel').hidden) renderStats(); else if (TREEV.open) renderEnch(); if (uiTick % 10 === 0) { checkAchs(); const d = blessForce ?? new Date().getDay(); if (d !== blessDay || !$('blessChip').textContent) { blessDay = d; _mc.v = -1; renderBless(); } } if (curTab === 'war' || uiTick % 5 === 0) renderWar(); uiTick++;
+  // desempenho (v268): as listas de Familiares, Melhorias e Batalha só são refeitas 10x/s com a aba aberta; fechadas, 1x/s (só para o ponto de aviso da aba)
+  if (curTab === 'fam' || curTab === 'upg' || curTab === 'war' || (_shopAcc = (_shopAcc + 1) % 10) === 0) renderShop(); if (H_.active || document.body.classList.contains('inwar')) { document.body.classList.toggle('inwar', H_.active); renderSpellBar(); } resTick(); renderLib(); alqTick(); renderAlq(); renderMem(); renderForge(); renderCastle(); contrTick(); renderContr(); renderFus(); if (curTab === 'awk' || !$('sndPanel').hidden) renderStats(); else if (TREEV.open) renderEnch(); if (uiTick % 10 === 0) { checkAchs(); const d = blessForce ?? new Date().getDay(); if (d !== blessDay || !$('blessChip').textContent) { blessDay = d; _mc.v = -1; renderBless(); } } if (curTab === 'war' || uiTick % 5 === 0) renderWar(); uiTick++;
 }
 
 /* ================= LAÇO ================= */
@@ -9319,7 +9369,7 @@ function bestAdd(f, sc) {
 const BESTV = { pics: {}, dirty: true, pop: '' };
 function foeThumb(f) {
   if (BESTV.pics[f.id] !== undefined || !THREEOK) return BESTV.pics[f.id] || '';
-  try { makeThumbnails('__none__'); if (!thumbR) return (BESTV.pics[f.id] = '');
+  try { if (!thumbInit()) return (BESTV.pics[f.id] = ''); thumbFree();
     const m = outline(FOE_MODELS[f.id]()); m.rotation.y = 0.55; thumbS.add(m); m.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(m), c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3()).length();
     thumbCam.position.set(c.x, c.y + sz * 0.18, c.z + sz * 1.25); thumbCam.lookAt(c); thumbR.render(thumbS, thumbCam);
@@ -9412,7 +9462,7 @@ function renderCards() {
     }
   } catch (e) {}
 }
-const fmtPct = v => (v * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
+const fmtPct = v => nfmt(v * 100, 1) + '%';
 /* ================= HORDAS COM O JOGO FECHADO (v231, pedido do Vander) ================= */
 // Com o jogo fechado a torre continua lutando sozinha (sem toques nem feitiços), uma horda por noite, até a primeira que ela não vence:
 // ali ela para e espera você. As Vigílias da Árvore Rúnica aumentam o tempo (Vigília Eterna: sem limite).
@@ -10144,6 +10194,8 @@ function renderPet() {
   const cd = Math.max(0, PET.PET_CD - (Date.now() - (P.lastPet || 0))); $('petPetBtn').disabled = (cd > 0 && !PET.orb) || (petAway() && !expDone()); $('petPetBtn').textContent = petAway() ? (expDone() ? 'Receber a expedição' : 'Em expedição') : PET.orb ? 'Pegar a bolha de mana' : st === 0 ? 'Aquecer o ovo' : cd > 0 ? `Carinho (${Math.ceil(cd / 1000)} s)` : 'Fazer carinho';
 }
 
+let coverAcc = 0, _covers = null;
+const coverOpen = () => { if (!_covers) _covers = ['treeView', 'trnView', 'giftView', 'awayView', 'mbView'].map(id => $(id)).filter(Boolean); for (const e of _covers) if (!e.hidden) return true; return false; };
 function frame(now) {
   if (GFX.fps30 && now - last < 30) { requestAnimationFrame(frame); return; } // v231: limite de 30 quadros por segundo
   const dt = Math.min(0.1, (now - last) / 1000); last = now; const t = now / 1000;
@@ -10159,7 +10211,9 @@ function frame(now) {
   if (TRNG.cur) trnTick(dt);
   if (THREEOK) {
     const sig = GENS.map(g => Math.min(S.gens[g.id], SHOW_MAX) + (has('look_' + g.id) ? 'f' : '')).join(','); if (sig !== famCount) { famCount = sig; layoutFamiliars(); }
-    updateWorld(dt, t); updateParts(dt); updateFx(dt); updateSummons(dt); renderer.render(scene, camera);
+    updateWorld(dt, t); updateParts(dt); updateFx(dt); updateSummons(dt);
+    // desempenho (v268): com uma tela cheia aberta por cima (Árvore Rúnica, treino, presente, resumo, fontes de mana), a torre quase não aparece: desenha 12 vezes por segundo em vez de 60
+    if (!coverOpen() || (coverAcc += dt) >= 0.083) { coverAcc = 0; renderer.render(scene, camera); }
   }
   uiAcc += dt; saveAcc += dt;
   if (uiAcc > 0.1) { uiAcc = 0; renderUI(); if ((cardAcc = (cardAcc || 0) + 1) % 4 === 0) renderCards(); if (curTab === 'pet') renderPet(); else if (curTab === 'lib') { if (CV.lib === 'gar') renderGarden(); else if (CV.lib === 'exp') renderExps(); } else if (curTab === 'tre') { renderTrn(); renderCps(); renderTrnUp(); } { const now_ = Date.now(), ld = curTab !== 'lib' && (dailyReady || !!COFREV.ripe || !!(S.contr && !S.contr.cur && S.contr.offer >= 0) || expDone() || gardenReadyN() > 0 || !!(S.alq && S.alq.cur && now_ >= S.alq.end) || !!(S.res && S.res.cur && now_ >= S.res.end)); if ($('libDot').hidden === ld) $('libDot').hidden = !ld; const pd = !PET.orb; if ($('petDot').hidden !== pd) $('petDot').hidden = pd; const cd = !$('cosDot').dataset.sk; if ($('cosDot').hidden !== cd) $('cosDot').hidden = cd; renderTruce(); } if ((skinAcc = (skinAcc || 0) + 1) % 20 === 0) { skinCheck(); giftCheck(); } }
@@ -10202,7 +10256,7 @@ window.__torre = { INTRO, introEnd, toast, marco, MARCO_NEED, enchRing, TRN_UP, 
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol) || /claude|anthropic/.test(location.hostname)) return; // só no app
-  var VER = 'v267-letras-botoes', NAME = 'v267', shown = false;
+  var VER = 'v268-desempenho', NAME = 'v268', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

@@ -239,7 +239,7 @@ function buildKingdoms() {
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); geo.setAttribute('color', new THREE.BufferAttribute(Cc, 3)); return geo;
   };
   { // encosta do vale: anel que sobe da borda da floresta até a barreira de nuvens
-    const GC2 = new THREE.Color(), rg = new THREE.RingGeometry(86, WORLD_R, 300, 72); rg.rotateX(-Math.PI / 2); const P = rg.attributes.position;
+    const GC2 = new THREE.Color(), rg = new THREE.RingGeometry(86, WORLD_R, 200, 48); /* v268: 200×48 (era 300×72, 43 mil triângulos, o objeto mais pesado do mundo) */ rg.rotateX(-Math.PI / 2); const P = rg.attributes.position;
     for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), r = Math.hypot(x, z), r2 = 86 + (WORLD_R - 86) * Math.pow((r - 86) / (WORLD_R - 86), 1.6); P.setX(i, x * r2 / r); P.setZ(i, z * r2 / r); } /* malha mais fina perto dos reinos, para o chão bater com estradas e campos */
     const Cc = new Float32Array(P.count * 3), c = new THREE.Color();
     for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), r = Math.hypot(x, z), w = Math.sin(x * 0.05) * Math.cos(z * 0.045); P.setY(i, terrY(x, z) - 0.05); if (r < FOREST_OUT + 3) c.set('#1d3024'); else { c.set('#376239'); c.lerp(GC2.set(w > 0 ? '#3f6e40' : '#2f5636'), Math.min(1, Math.abs(w) * 1.6)); } /* chão escuro sob a mata funda */ Cc[i * 3] = c.r; Cc[i * 3 + 1] = c.g; Cc[i * 3 + 2] = c.b; }

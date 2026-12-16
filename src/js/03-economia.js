@@ -1,6 +1,6 @@
 /* ================= CÁLCULOS ================= */
 function fi(s) { s = s || S; let n = 0; while (s.lifeMana >= floorReq(n + 1)) n++; return n; }
-const pct = v => (v * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
+const pct = v => nfmt(v * 100, 1) + '%';
 const relicLvl = id => S.relics[id] || 0;
 const relicVal = stat => { let t = 0; for (const r of RELICS) if (r.stat === stat) t += r.per * relicLvl(r.id); return t; };
 const armLvl = id => S.arsenal[id] || 0;
@@ -551,7 +551,7 @@ const FLUZ_K = 0.25, FRUN_K = 0.08; // Luz: +25% de dano na horda por nível; Ru
 const forgeLv = () => Math.min(FORGE_MAX, (S && S.forja) || 0), forgeMult = () => 1 + 0.3 * forgeLv(), forgeCost = l => 5e4 * Math.pow(100, l) * (has('bigorna') ? 0.5 : 1);
 const fluzLv = () => Math.min(FLUZ.length - 1, (S && S.fLuz) || 0), fluzMult = () => 1 + FLUZ_K * fluzLv();
 const frunLv = () => Math.min(FRUN.length - 1, (S && S.fRun) || 0), frunMult = () => 1 + FRUN_K * frunLv();
-const fpct = v => '+' + Math.round((v - 1) * 100) + '%', xv = v => '×' + v.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+const fpct = v => '+' + Math.round((v - 1) * 100) + '%', xv = v => '×' + nfmt(v, 1);
 const FTRACK = {
   mat: { t: 'Material', lv: forgeLv, max: FORGE_MAX, list: FORGE, key: 'forja', base: 5e4, verb: 'Forjar', eff: 'Toques', val: l => xv(1 + 0.3 * l), c: l => FORGE[l].c,
     tip: 'Toques mais fortes, também na horda' },
@@ -767,11 +767,11 @@ const hordesOpen = () => fi() >= HORDE_FLOOR || (S.wave || 1) > 1; // v238: depo
 const SUF = ['', ' mil', ' mi', ' bi', ' tri', ' quatri', ' quinti', ' sexti', ' septi', ' octi', ' noni', ' deci', ' undeci', ' duodeci', ' tredeci', ' quatuordeci', ' quindeci', ' sexdeci', ' septendeci', ' octodeci', ' novendeci', ' viginti', ' unviginti', ' duoviginti', ' treviginti', ' quatuorviginti', ' quinviginti', ' sexviginti', ' septenviginti', ' octoviginti'];
 function fmt(n) {
   if (!isFinite(n)) return '∞';
-  if (n < 1000) return n < 10 && n % 1 ? n.toLocaleString('pt-BR', {maximumFractionDigits:1}) : Math.floor(n).toLocaleString('pt-BR');
+  if (n < 1000) return n < 10 && n % 1 ? nfmt(n, 1) : nfmt(Math.floor(n));
   const i = Math.floor(Math.log10(n) / 3); if (i >= SUF.length) return n.toExponential(2).replace('.', ',');
   const v = n / Math.pow(1000, i);
-  return v.toLocaleString('pt-BR', { maximumFractionDigits: v < 100 ? 2 : 1 }) + SUF[i];
+  return nfmt(v, v < 100 ? 2 : 1) + SUF[i];
 }
-const fmt2 = n => n < 1000 ? n.toLocaleString('pt-BR', { maximumFractionDigits: n < 10 ? 2 : 1 }) : fmt(n);
+const fmt2 = n => n < 1000 ? nfmt(n, n < 10 ? 2 : 1) : fmt(n);
 function fmtTime(sec) { sec = Math.max(0, Math.floor(sec)); const h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s = sec%60; return h ? `${h}h ${m}min` : m ? `${m}min ${s}s` : `${s}s`; }
 

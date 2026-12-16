@@ -7648,6 +7648,7 @@ if (window.ResizeObserver) new ResizeObserver(() => resize()).observe(document.q
 const lerp = (a, b, k) => a + (b - a) * k;
 const SKY_DAY = THREEOK ? C('#7fb3dd') : null, SKY_NIGHT = THREEOK ? C('#0b0f22') : null, SKY_WAR = THREEOK ? C('#1e0f24') : null, SKY_DUSK = THREEOK ? C('#d98a6a') : null;
 const tmpC = THREEOK ? new THREE.Color() : null;
+const WARN = THREEOK ? { hc: C('#d6dcff'), gc: C('#4a5266'), sc: C('#e4e8ff') } : null; // v264: luar da horda à noite
 const SKYD = { mesh: null, deep: THREEOK ? C('#2f6fc6') : null, deepN: THREEOK ? C('#03050f') : null, white: THREEOK ? C('#e8f4ff') : null, warm: THREEOK ? C('#ffb070') : null, sun: THREEOK ? C('#fff0c8') : null };
 function skyDome(n, dusk, war) { // chamado depois do clima, que já acinzentou scene.background
   const M = SKYD.mesh; if (!M) return; const u = M.material.uniforms, bg = scene.background;
@@ -7711,18 +7712,21 @@ function updateWorld(dt, t) {
   _camA.set(Math.sin(camYaw) * dist * cp, my + dist * sp, Math.cos(camYaw) * dist * cp); _lookA.set(0, my, 0);
   // batalha: câmera sobe e olha de cima da torre, mostrando todo o campo até a floresta
   warCam += ((H_.active ? 1 : 0) - warCam) * Math.min(1, dt * 1.6);
+  let warD = 0; // distância da câmera da batalha até o chão (para a névoa não cobrir o campo)
   if (warCam > 0.001) {
     const view = FOREST_R - 6; /* v259: mundo maior, a câmera da batalha enquadra até a beira da mata */ let td = view / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.02; if (aspect < 1) td /= Math.max(0.55, aspect);
     td *= Math.min(1.15, Math.max(0.7, camZoom / 0.62));
     const tp = 1.5; // quase na vertical (um fiozinho de inclinação mantém o norte estável)
     _camB.set(Math.sin(camYaw) * td * Math.cos(tp), td * Math.sin(tp), Math.cos(camYaw) * td * Math.cos(tp)); _lookB.set(0, 0, 0);
     const k = warCam * warCam * (3 - 2 * warCam); _camA.lerp(_camB, k); _lookA.lerp(_lookB, k);
+    warD = td * k;
   }
   if (INTRO.on && INTRO.cam) { _camA.copy(INTRO.cam); _lookA.copy(INTRO.look); }
   camera.position.copy(_camA); { const sh = Math.max(AWK.shake, FXK.shake); if (sh > 0) { const k = sh * 0.35; camera.position.x += (Math.random() - 0.5) * k; camera.position.y += (Math.random() - 0.5) * k; } } camera.lookAt(_lookA);
   // v262 (pedido do Vander): ao afastar o zoom a névoa recua junto com a câmera, então a vila não some no branco
-  if (scene.fog) { const fa = dist / camZoom * Math.max(0, camZoom - 0.62) * (1 - warCam); scene.fog.near = 150 + fa; scene.fog.far = 430 + fa * 1.3; }
-  hemi.intensity += warCam * 0.45; sunLight.intensity += warCam * 0.5; // mais luz na batalha para ver os inimigos
+  if (scene.fog) { const fa = dist / camZoom * Math.max(0, camZoom - 0.62) * (1 - warCam); scene.fog.near = 150 + fa + warD; scene.fog.far = 430 + fa * 1.3 + warD; } // v264: na horda a névoa começa depois do chão (no celular a câmera fica a ~370 e a noite escurecia tudo)
+  hemi.intensity += warCam * (0.45 + 0.3 * n); sunLight.intensity += warCam * (0.5 + 0.35 * n); // mais luz na batalha para ver os inimigos (v264: mais ainda à noite)
+  if (warCam > 0.01 && n > 0.01) { const wk = warCam * n; hemi.color.lerp(WARN.hc, 0.5 * wk); hemi.groundColor.lerp(WARN.gc, 0.6 * wk); sunLight.color.lerp(WARN.sc, 0.5 * wk); } // luar mais claro e menos azul no campo da horda
   sunLight.shadow.camera.top = TH + 10; sunLight.shadow.camera.updateProjectionMatrix();
   shelter += ((H_.active ? 1 : 0) - shelter) * Math.min(1, dt * 1.5);
   updateShield(dt, t, n);
@@ -9945,7 +9949,7 @@ window.__torre = { INTRO, introEnd, toast, marco, MARCO_NEED, enchRing, TRN_UP, 
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol) || /claude|anthropic/.test(location.hostname)) return; // só no app
-  var VER = 'v263-melhorias-circulo', NAME = 'v263', shown = false;
+  var VER = 'v264-horda-clara', NAME = 'v264', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

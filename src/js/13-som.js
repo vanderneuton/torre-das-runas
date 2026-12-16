@@ -33,7 +33,7 @@ const SND = (() => {
   $('sndSfx').addEventListener('change', () => play('toque')); // amostra ao soltar o controle
   $('cfgClose').addEventListener('click', () => { open(false); btn.focus(); });
   document.querySelectorAll('[data-gq]').forEach(b => b.addEventListener('click', () => { GFX.q = b.dataset.gq; gfxApply(true); }));
-  $('cfgCalm').addEventListener('change', () => { GFX.calm = $('cfgCalm').checked; gfxApply(true); }); $('cfgFps').addEventListener('change', () => { GFX.fps30 = $('cfgFps').checked; gfxApply(true); });
+  $('cfgCalm').addEventListener('change', () => { GFX.calm = $('cfgCalm').checked; gfxApply(true); }); $('cfgFps').addEventListener('change', () => { GFX.fps30 = $('cfgFps').checked; gfxApply(true); }); if ($('cfgAuto')) $('cfgAuto').addEventListener('change', () => { GFX.auto = $('cfgAuto').checked; gfxApply(true); });
   { let dbg = true; try { dbg = localStorage.getItem('torre-dbg') !== '0'; } catch (e) {} const d = document.querySelector('.debug'), cb = $('cfgDbg');
     const setDbg = v => { d.hidden = !v; cb.checked = v; try { localStorage.setItem('torre-dbg', v ? '1' : '0'); } catch (e) {} }; setDbg(dbg); cb.addEventListener('change', () => setDbg(cb.checked)); }
   window.addEventListener('keydown', e => { if ((e.key === 'm' || e.key === 'M') && !(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) setOn(!cfg.on); });

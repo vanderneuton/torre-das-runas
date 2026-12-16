@@ -8,6 +8,8 @@ const SHEET = (() => {
     min = !!v; root.classList.toggle('sheet-min', min);
     grip.setAttribute('aria-expanded', String(!min)); grip.setAttribute('aria-label', min ? 'Abrir o grimório' : 'Recolher o grimório');
     try { localStorage.setItem('torre-gaveta', min ? 'min' : 'open'); } catch (e) {}
+    // v269: reenquadra a torre quando a gaveta abre ou fecha (antes isso dependia do desfoque do painel mudar o tamanho dele)
+    setTimeout(() => { try { resize(); } catch (e) {} }, 0); setTimeout(() => { try { resize(); } catch (e) {} }, 400);
   }
   set(min);
   let y0 = null, moved = false;

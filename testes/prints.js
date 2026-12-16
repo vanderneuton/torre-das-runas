@@ -52,7 +52,7 @@ async function fotografar(browser, arquivo, pasta, THREE, save) {
       const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = cb => raf(() => cb(performance.now()));
       let a = 20261215; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
       const s = JSON.parse(save); s.lastSave = hora; s.lastGift = hora; s.started = hora; localStorage.setItem('torre-das-runas-v1', JSON.stringify(s));
-      localStorage.setItem('torre-som', '0');
+      localStorage.setItem('torre-som', '0'); localStorage.setItem('torre-gfx', JSON.stringify({ auto: false })); // o robô não tem placa de vídeo: sem a nitidez automática, que baixaria a imagem
       // transições e animações de CSS correm no relógio de verdade: aqui elas pulam direto para o fim
       document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '*,*::before,*::after{transition-duration:0s!important;transition-delay:0s!important;animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important}'; document.head.appendChild(st); });
       window.abrirAba = t => { const b = document.querySelector(`.tabs button[data-tab="${t}"]`); const p = document.getElementById('panel-' + t); b.click(); if (p.hidden || document.querySelector('.book.min, body.sheetmin')) b.click(); };

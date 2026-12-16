@@ -405,6 +405,7 @@ GENS.forEach(g => TIERS.forEach((t, ti) => { UPGRADES.find(u => u.id === `${g.id
 UPGRADES.forEach(u => { if (u.path) UPATH[u.id] = u.path; });
 
 let _pathNoted = false;
+let _upgById = null; // desempenho (v268): busca de melhoria por id sem percorrer a lista toda
 function renderShop(force) {
   // familiares
   GENS.forEach((g, gi) => {
@@ -447,7 +448,8 @@ function renderShop(force) {
     });
   }
   let any = false;
-  list.querySelectorAll('.item').forEach(b => { const u = UPGRADES.find(x => x.id === b.dataset.id); const c = u.cost, ok = S.mana >= c; setCost(b, fmt(c)); b.disabled = !ok; b.classList.toggle('cant', !ok); any = any || ok; });
+  if (!_upgById) _upgById = new Map(UPGRADES.map(x => [x.id, x]));
+  list.querySelectorAll('.item').forEach(b => { const u = _upgById.get(b.dataset.id); const c = u.cost, ok = S.mana >= c; setCost(b, fmt(c)); b.disabled = !ok; b.classList.toggle('cant', !ok); any = any || ok; });
   { const n = any ? buyAllPlan(avail).length : 0, ba = $('buyAll'); ba.hidden = !avail.length; ba.disabled = !n; $('buyAllN').textContent = n > 1 ? `(${n})` : ''; }
   $('upgDot').dataset.u = any ? '1' : ''; $('upgDot').hidden = !any;
   { const pn = pathOpen() && !S.path; if (pn) { $('upgDot').hidden = false; } if (pn && !_pathNoted) { _pathNoted = true; } renderPath(); }

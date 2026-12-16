@@ -1,4 +1,6 @@
 'use strict';
+// desempenho (v268): formatadores de número guardados (toLocaleString com opções cria um formatador novo a cada chamada, e é chamado centenas de vezes por segundo)
+const _NF = {}; const nfmt = (n, d) => (_NF[d] || (_NF[d] = new Intl.NumberFormat('pt-BR', d === undefined ? undefined : { maximumFractionDigits: d }))).format(n);
 const SAVE_KEY = 'torre-das-runas-v1';
 
 /* ================= DADOS ================= */

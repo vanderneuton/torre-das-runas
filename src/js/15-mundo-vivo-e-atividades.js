@@ -128,7 +128,7 @@ function bestAdd(f, sc) {
 const BESTV = { pics: {}, dirty: true, pop: '' };
 function foeThumb(f) {
   if (BESTV.pics[f.id] !== undefined || !THREEOK) return BESTV.pics[f.id] || '';
-  try { makeThumbnails('__none__'); if (!thumbR) return (BESTV.pics[f.id] = '');
+  try { if (!thumbInit()) return (BESTV.pics[f.id] = ''); thumbFree();
     const m = outline(FOE_MODELS[f.id]()); m.rotation.y = 0.55; thumbS.add(m); m.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(m), c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3()).length();
     thumbCam.position.set(c.x, c.y + sz * 0.18, c.z + sz * 1.25); thumbCam.lookAt(c); thumbR.render(thumbS, thumbCam);
@@ -221,7 +221,7 @@ function renderCards() {
     }
   } catch (e) {}
 }
-const fmtPct = v => (v * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
+const fmtPct = v => nfmt(v * 100, 1) + '%';
 /* ================= HORDAS COM O JOGO FECHADO (v231, pedido do Vander) ================= */
 // Com o jogo fechado a torre continua lutando sozinha (sem toques nem feitiços), uma horda por noite, até a primeira que ela não vence:
 // ali ela para e espera você. As Vigílias da Árvore Rúnica aumentam o tempo (Vigília Eterna: sem limite).

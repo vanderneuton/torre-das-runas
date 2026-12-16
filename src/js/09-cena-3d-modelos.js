@@ -506,24 +506,47 @@ function animateFamiliars(t) {
 
 /* ---------- Miniaturas 3D para a loja ---------- */
 let thumbR = null, thumbS = null, thumbCam = null;
+// desempenho (v268): as fotos dos familiares ficam guardadas no aparelho (torre-fotos). Só são tiradas de novo quando o
+// desenho do familiar muda no código (a chave leva uma soma do código do modelo) ou o visual novo é comprado.
+// O 3D extra das fotos é desligado logo depois, para não ficar ocupando memória de vídeo.
+const THUMB_KEY = 'torre-fotos';
+const thumbSig = (g, look) => { const t = MODELS[g.id].toString(); let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0; return g.id + (look ? 'f' : '') + ':' + (h >>> 0).toString(36); };
+function thumbShow(g, url) {
+  THUMB[g.id] = url;
+  const ico = famEls[g.id].querySelector('.ico'); ico.innerHTML = ''; const img = new Image(); img.src = url; img.alt = ''; img.width = 44; img.height = 44; ico.appendChild(img);
+}
+let _thumbT = 0;
+function thumbInit() { // 3D pequeno só para tirar fotos (familiares e bestiário); desligado 3 s depois do último uso
+  clearTimeout(_thumbT);
+  if (!thumbR) {
+    try { thumbR = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); } catch (e) { return false; }
+    thumbR.setSize(96, 96); thumbR.setPixelRatio(1);
+    if (!thumbS) { thumbS = new THREE.Scene(); thumbS.add(new THREE.HemisphereLight('#d8e4ff', '#303040', 0.9)); const dl = new THREE.DirectionalLight('#fff', 1.1); dl.position.set(2, 3, 4); thumbS.add(dl); }
+    if (!thumbCam) thumbCam = new THREE.PerspectiveCamera(35, 1, 0.1, 50);
+  }
+  return true;
+}
+function thumbFree() { clearTimeout(_thumbT); _thumbT = setTimeout(() => { if (thumbR) { thumbR.dispose(); thumbR.forceContextLoss(); thumbR = null; } }, 3000); }
 function makeThumbnails(only) {
   if (!THREEOK) return;
-  if (!thumbR) {
-    try { thumbR = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); } catch (e) { return; }
-    thumbR.setSize(96, 96); thumbR.setPixelRatio(1);
-    thumbS = new THREE.Scene(); thumbS.add(new THREE.HemisphereLight('#d8e4ff', '#303040', 0.9)); const dl = new THREE.DirectionalLight('#fff', 1.1); dl.position.set(2, 3, 4); thumbS.add(dl);
-    thumbCam = new THREE.PerspectiveCamera(35, 1, 0.1, 50);
+  let cache = {}; try { cache = JSON.parse(localStorage.getItem(THUMB_KEY) || '{}') || {}; } catch (e) { cache = {}; }
+  const keep = {}, todo = [];
+  GENS.forEach(g => { const k = thumbSig(g, has('look_' + g.id)); if (cache[k] && (!only || g.id !== only)) { keep[k] = cache[k]; thumbShow(g, cache[k]); } else if (!only || g.id === only || !cache[k]) todo.push([g, k]); });
+  if (todo.length) {
+    if (!thumbInit()) return;
+    todo.forEach(([g, key]) => {
+      const m = outline(MODELS[g.id](has('look_' + g.id))); if (m.userData.anim) m.userData.anim(1.3, 0);
+      m.rotation.y = g.id === 'wyrm' ? 0.9 : g.id === 'sala' ? 1.1 : 0.45; thumbS.add(m); m.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(m); const c = box.getCenter(new THREE.Vector3()); const sz = box.getSize(new THREE.Vector3()).length();
+      thumbCam.position.set(c.x, c.y + sz * 0.2, c.z + sz * 1.35); thumbCam.lookAt(c);
+      thumbR.render(thumbS, thumbCam);
+      const url = thumbR.domElement.toDataURL(); keep[key] = url; thumbShow(g, url);
+      thumbS.remove(m); disposeTree(m);
+    });
+    thumbFree(); // libera o 3D das fotos logo depois
   }
-  GENS.filter(g => !only || g.id === only).forEach(g => {
-    const m = outline(MODELS[g.id](has('look_' + g.id))); if (m.userData.anim) m.userData.anim(1.3, 0);
-    m.rotation.y = g.id === 'wyrm' ? 0.9 : g.id === 'sala' ? 1.1 : 0.45; thumbS.add(m); m.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(m); const c = box.getCenter(new THREE.Vector3()); const sz = box.getSize(new THREE.Vector3()).length();
-    thumbCam.position.set(c.x, c.y + sz * 0.2, c.z + sz * 1.35); thumbCam.lookAt(c);
-    thumbR.render(thumbS, thumbCam);
-    const url = thumbR.domElement.toDataURL(); THUMB[g.id] = url;
-    const ico = famEls[g.id].querySelector('.ico'); ico.innerHTML = ''; const img = new Image(); img.src = url; img.alt = ''; img.width = 44; img.height = 44; ico.appendChild(img);
-    thumbS.remove(m); disposeTree(m);
-  });
+  // guarda só as fotos atuais (as velhas saem); sem espaço no aparelho, segue sem guardar
+  try { localStorage.setItem(THUMB_KEY, JSON.stringify(keep)); } catch (e) {}
 }
 function onLook(gen) { try { makeThumbnails(gen); } catch (e) {} layoutFamiliars(); try { renderShop(true); } catch (e) {} }
 
@@ -716,29 +739,51 @@ function hpBar() {
 }
 
 /* ---------- Partículas ---------- */
-const parts = [];
+// desempenho (v268): todas as faíscas moram numa InstancedMesh só, reaproveitada (1 desenho para todas).
+// Antes cada explosão criava material e malha novos: ao invocar familiares eram ~400 por segundo e o pico de desenhos dobrava.
+// As faíscas vivas ficam juntas no começo da lista (a que morre troca de lugar com a última), e a malha desenha só essas.
+const PART_MAX = 1200;
 const partGeo = THREEOK ? new THREE.SphereGeometry(0.07, 5, 4) : null;
-// desempenho (v70): cada explosão de faíscas é uma InstancedMesh só (1 desenho), em vez de uma malha por faísca
-const _pm = THREEOK ? new THREE.Matrix4() : null, _pq = THREEOK ? new THREE.Quaternion() : null, _ps = THREEOK ? new THREE.Vector3() : null, _pp = THREEOK ? new THREE.Vector3() : null;
+const _pm = THREEOK ? new THREE.Matrix4() : null, _pq = THREEOK ? new THREE.Quaternion() : null, _ps = THREEOK ? new THREE.Vector3() : null, _pp = THREEOK ? new THREE.Vector3() : null, _pc = THREEOK ? new THREE.Color() : null;
+const PART = { n: 0, mesh: null, P: new Float32Array(PART_MAX * 3), V: new Float32Array(PART_MAX * 3), T: new Float32Array(PART_MAX), L: new Float32Array(PART_MAX), C: new Float32Array(PART_MAX * 3), A: null };
+function partMesh() {
+  if (PART.mesh) return PART.mesh;
+  const mat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, depthWrite: false }); mat.userData.burst = true; mat.userData.keep = true;
+  mat.onBeforeCompile = sh => { // transparência de cada faísca (some aos poucos, como antes)
+    sh.vertexShader = 'attribute float aA;\nvarying float vA;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vA = aA;');
+    sh.fragmentShader = 'varying float vA;\n' + sh.fragmentShader.replace('#include <output_fragment>', '#include <output_fragment>\n  gl_FragColor.a *= vA;'); };
+  const m = new THREE.InstancedMesh(partGeo, mat, PART_MAX); m.frustumCulled = false; m.count = 0; m.visible = false;
+  m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  for (let i = 0; i < PART_MAX; i++) m.setColorAt(i, _pc.set('#ffffff')); m.instanceColor.setUsage(THREE.DynamicDrawUsage);
+  PART.A = new THREE.InstancedBufferAttribute(new Float32Array(PART_MAX), 1); PART.A.setUsage(THREE.DynamicDrawUsage); partGeo.setAttribute('aA', PART.A);
+  partGeo.userData.keep = true; fxLayer.add(m); return (PART.mesh = m);
+}
 function burst3(pos, n, color) {
   if (!THREEOK) return;
-  const mat = new THREE.MeshBasicMaterial({ color, transparent: true, depthWrite: false }); mat.userData.burst = true;
-  const m = new THREE.InstancedMesh(partGeo, mat, n); m.position.copy(pos); m.frustumCulled = false; fxLayer.add(m);
-  const ps = []; for (let i = 0; i < n; i++) { const v = new THREE.Vector3(Math.random() - 0.5, Math.random() * 0.9 + 0.2, Math.random() - 0.5).multiplyScalar(6); ps.push({ p: new THREE.Vector3(), v, t: 0, life: 0.6 + Math.random() * 0.5, dead: false }); _pm.identity(); m.setMatrixAt(i, _pm); }
-  parts.push({ m, ps, alive: n });
+  partMesh(); _pc.set(color);
+  for (let k = 0; k < n; k++) {
+    let i = PART.n; if (i >= PART_MAX) i = Math.floor(Math.random() * PART_MAX); else PART.n++; // cheio: troca uma faísca qualquer
+    PART.P[i * 3] = pos.x; PART.P[i * 3 + 1] = pos.y; PART.P[i * 3 + 2] = pos.z;
+    PART.V[i * 3] = (Math.random() - 0.5) * 6; PART.V[i * 3 + 1] = (Math.random() * 0.9 + 0.2) * 6; PART.V[i * 3 + 2] = (Math.random() - 0.5) * 6;
+    PART.T[i] = 0; PART.L[i] = 0.6 + Math.random() * 0.5; PART.C[i * 3] = _pc.r; PART.C[i * 3 + 1] = _pc.g; PART.C[i * 3 + 2] = _pc.b;
+  }
 }
 function updateParts(dt) {
-  for (let i = parts.length - 1; i >= 0; i--) {
-    const b = parts[i]; let op = null;
-    for (let j = b.ps.length - 1; j >= 0; j--) {
-      const p = b.ps[j]; if (p.dead) continue;
-      p.t += dt; if (p.t > p.life) { p.dead = true; b.alive--; _pm.makeScale(0, 0, 0); b.m.setMatrixAt(j, _pm); continue; }
-      p.v.y -= 9 * dt; p.p.addScaledVector(p.v, dt); op = 1 - p.t / p.life; const s = 1 - p.t / p.life * 0.5;
-      _pm.compose(p.p, _pq, _ps.set(s, s, s)); b.m.setMatrixAt(j, _pm);
-    }
-    if (!b.alive) { fxLayer.remove(b.m); b.m.material.dispose(); b.m.dispose(); parts.splice(i, 1); continue; }
-    b.m.material.opacity = op; b.m.instanceMatrix.needsUpdate = true;
+  const m = PART.mesh; if (!m) return;
+  const P = PART.P, V = PART.V, T = PART.T, L = PART.L, C = PART.C;
+  for (let i = PART.n - 1; i >= 0; i--) {
+    T[i] += dt;
+    if (T[i] > L[i]) { const j = --PART.n; if (i !== j) { P[i * 3] = P[j * 3]; P[i * 3 + 1] = P[j * 3 + 1]; P[i * 3 + 2] = P[j * 3 + 2]; V[i * 3] = V[j * 3]; V[i * 3 + 1] = V[j * 3 + 1]; V[i * 3 + 2] = V[j * 3 + 2]; T[i] = T[j]; L[i] = L[j]; C[i * 3] = C[j * 3]; C[i * 3 + 1] = C[j * 3 + 1]; C[i * 3 + 2] = C[j * 3 + 2]; } continue; }
+    V[i * 3 + 1] -= 9 * dt; P[i * 3] += V[i * 3] * dt; P[i * 3 + 1] += V[i * 3 + 1] * dt; P[i * 3 + 2] += V[i * 3 + 2] * dt;
   }
+  const n = PART.n, A = PART.A.array, IC = m.instanceColor.array;
+  for (let i = 0; i < n; i++) {
+    const k = T[i] / L[i], s = 1 - k * 0.5;
+    _pm.compose(_pp.set(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]), _pq, _ps.set(s, s, s)); m.setMatrixAt(i, _pm);
+    A[i] = 1 - k; IC[i * 3] = C[i * 3]; IC[i * 3 + 1] = C[i * 3 + 1]; IC[i * 3 + 2] = C[i * 3 + 2];
+  }
+  m.count = n; m.visible = n > 0;
+  if (n) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; PART.A.needsUpdate = true; }
 }
 const _v = THREEOK ? new THREE.Vector3() : null;
 function toScreen(pos) { _v.copy(pos).project(camera); return { x: (_v.x + 1) / 2 * W, y: (1 - _v.y) / 2 * H }; }

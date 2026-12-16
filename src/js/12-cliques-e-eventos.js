@@ -180,7 +180,7 @@ sky.addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Ent
 
 /* ================= COMETAS ================= */
 let nextComet = 0, comet = null;
-function scheduleComet() { let f = 1; if (has('cometa1')) f *= 0.7; if (has('and8')) f *= 0.7; f *= 1 - 0.08 * enchLvl('astros'); f /= blessMul('comet'); nextComet = Date.now() + (55000 + Math.random() * 80000) * f; }
+function scheduleComet() { let f = 1; if (has('cometa1')) f *= 0.7; if (has('and8')) f *= 0.7; if (has('cir9')) f *= 0.7; f *= 1 - 0.08 * enchLvl('astros'); f /= blessMul('comet'); nextComet = Date.now() + (55000 + Math.random() * 80000) * f; }
 function spawnComet() {
   const el = document.createElement('button'); el.className = 'comet'; el.type = 'button'; el.setAttribute('aria-label', 'Cometa de mana: clique para pegar');
   el.innerHTML = '<span class="tail"></span><span class="head"></span>';

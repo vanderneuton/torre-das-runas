@@ -219,7 +219,7 @@ const SNOW = { k: { value: 0 }, fall: 0, pts: null, man: null, mk: 0, gift: fals
 const weatherMult = () => (WX.st === 'chuva' ? 1.1 : WX.st === 'arcoiris' ? 1.25 : WX.st === 'neve' ? 1.15 : 1);
 const petMax = () => 5 + (has('ninho') ? 2 : 0), expSpeed = () => has('mochila') ? 0.75 : 1, cstGap = () => has('luneta') ? 0.5 : 1;
 const petAway = () => !!(S.pet && S.pet.exp);
-const petAwayMult = () => petStage() >= 4 ? 1.25 : 1;
+const petAwayMult = () => petStage() >= 4 ? 1.25 + upAdd('paway') : 1;
 // v141: Guarda-roupa — mantos do arquimago e pelagens da raposa (só visual); liberados por metas e ficam para sempre
 const SKINS = {
   mage: [
@@ -411,7 +411,7 @@ const ACHS = [
 ];
 const achN = () => { let n = 0; for (const k in S.ach) if (S.ach[k]) n++; return n; };
 const _ac = { S: null, n: -1, m: 1 };
-function achMult() { const n = S.ach ? Object.keys(S.ach).length : 0; if (_ac.S !== S || _ac.n !== n) { _ac.S = S; _ac.n = n; _ac.m = 1 + 0.02 * achN(); } return _ac.m; }
+function achMult() { const n = (S.ach ? Object.keys(S.ach).length : 0) + 1000 * _mc.n; if (_ac.S !== S || _ac.n !== n) { _ac.S = S; _ac.n = n; _ac.m = 1 + (0.02 + upAdd('achx')) * achN(); } return _ac.m; } // v263: Selos das Conquistas
 const enchSeed = () => { const l = enchLvl('semente'); return l ? 5 * Math.pow(100, l) : 0; };
 // v115: Série de Vitórias — cada horda vencida seguida dá +5% de produção (até +50%); perder zera
 // Afinidade do Cajado: cada toque conta para sempre (fica no Despertar); nível = raiz(toques/100), máx. 50; +3% de mana por toque por nível
@@ -430,17 +430,20 @@ const UPATH = {}; // id da melhoria → caminho (preenchido depois de criar UPGR
 const owns = id => !!S.upgrades[id] && (!UPATH[id] || UPATH[id] === S.path); // melhoria de outro caminho fica guardada, mas sem efeito
 // multiplicadores das melhorias guardados em cache: só recalcula quando muda o save (S) ou a quantidade de melhorias compradas
 const _mc = { S: null, n: -1, g: 1, gen: {} };
+let UPV = 0; const upgSet = id => { S.upgrades[id] = true; UPV++; }; // v263: toda compra de melhoria passa aqui (o cache não precisa contar as chaves a cada conta)
 function multCache() {
-  const n = Object.keys(S.upgrades).length; if (_mc.S === S && _mc.n === n && _mc.p === S.path) return _mc;
-  _mc.S = S; _mc.n = n; _mc.p = S.path; _mc.g = 1; _mc.gen = {}; GENS.forEach(g => _mc.gen[g.id] = 1);
+  if (_mc.S === S && _mc.u === S.upgrades && _mc.v === UPV && _mc.p === S.path) return _mc;
+  const n = Object.keys(S.upgrades).length; _mc.S = S; _mc.u = S.upgrades; _mc.v = UPV; _mc.n = n; _mc.p = S.path; _mc.g = 1; _mc.gen = {}; _mc.mul = {}; _mc.add = {}; GENS.forEach(g => _mc.gen[g.id] = 1);
   for (const u of UPGRADES) if (owns(u.id)) {
     if (u.kind === 'global') _mc.g *= u.mult;
+    if (u.mult) _mc.mul[u.kind] = (_mc.mul[u.kind] || 1) * u.mult; if (u.add) _mc.add[u.kind] = (_mc.add[u.kind] || 0) + u.add;
     if ((u.kind === 'gen' || u.kind === 'look') && _mc.gen[u.gen] !== undefined) _mc.gen[u.gen] *= u.mult;
     if (u.kind === 'pair') u.gens.forEach(id => { if (_mc.gen[id] !== undefined) _mc.gen[id] *= u.mult; });
   }
   return _mc;
 }
 function globalMult() { return multCache().g; }
+const upMul = k => multCache().mul[k] || 1, upAdd = k => multCache().add[k] || 0; // v263
 function genMult(id) { const v = multCache().gen[id]; return v === undefined ? 1 : v; }
 const moonMult = () => CYC.phase === 'night' ? (1 + 0.2 * enchLvl('lua')) * (1 + relicVal('night')) : 1; // Lua Cheia (Árvore Rúnica)
 // v69: bônus do caminho escolhido (melhorias e nós da árvore)
@@ -692,7 +695,7 @@ function towerDps() {
 const fireRate = () => 1.2 * (1 + armVal('cad')) * (1 + relicVal('rate'));
 const clickDmg = () => (5 + towerDps() * 0.4) * forgeMult() * (1 + armVal('toque')) * (1 + relicVal('cdmg')) * (owns('tre4') ? 2 : 1);
 const slowMult = () => Math.max(0.35, 1 - armVal('gelo') - Math.min(relicVal('slow'), 0.5));
-const lootMult = () => marcoMul('loot') * bestMult() * (1 + 0.15 * enchLvl('saque')) * (1 + 0.2 * enchLvl('pilhagem')) * (enchLvl('tesouro') ? 1 + 0.1 * marco() : 1) * (1 + 0.2 * enchOn('d_alma')) * blessMul('loot') * (1 + armVal('saque')) * (1 + relicVal('loot')) * trnMul('alqr');
+const lootMult = () => upMul('awayloot') * upMul('lootx') * marcoMul('loot') * bestMult() * (1 + 0.15 * enchLvl('saque')) * (1 + 0.2 * enchLvl('pilhagem')) * (enchLvl('tesouro') ? 1 + 0.1 * marco() : 1) * (1 + 0.2 * enchOn('d_alma')) * blessMul('loot') * (1 + armVal('saque')) * (1 + relicVal('loot')) * trnMul('alqr');
 const waveHp = n => 15 * Math.pow(1.28, n - 1);
 const waveCount = n => Math.min(6 + Math.floor(n * 0.8), 30);
 const shardPer = n => Math.ceil(1 + n * 0.5);

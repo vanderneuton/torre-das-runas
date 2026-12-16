@@ -109,8 +109,8 @@ const ICONS = (() => {
   return { S, mk };
 })();
 // ícone por tipo de melhoria (as melhorias antigas só tinham 9 formas)
-const KIND_ICO = { mem:'gem', fus:'gem', ley:'sprout', meteo:'comet', cofre:'coin', rift:'swirl', duel:'sword', alq:'potion', click:'hand', swarm:'spark', spellup:'wand', chain:'bolt', vigil:'shield', sinf:'note', carga:'hourglass', ritmo:'note', rajada:'arrow', serie:'banner', afin:'wand', trans:'wave', cent:'orb', foco:'eye', fervor:'flame', pet:'paw', exp:'map', cst:'telescope', gar:'sprout', fish:'fish', chest:'key', bal:'balloon', xmas:'tree', storm:'bolt', fly:'jar', well:'coin', forja:'anvil', contr:'scroll', eco:'bell', lib:'book', dailyx:'scroll', cometlen:'comet', cometpow:'comet', comet:'comet', merchant:'bag', loot:'bag', rain:'cloud', armorclick:'anvil', reso:'bell', dmg:'sword', bossdmg:'skull', combo:'target', wave:'wave', disc:'wave', gosma:'potion', pday:'sun', pchoir:'note', paegis:'shield', pnight:'moon', psouls:'skull', orbe:'orb', flecha:'arrow', global:'crown' };
-const KIND_COL = { mem:'#9ff3e6', fus:'#b59cff', ley:'#3fd6a8', meteo:'#ff9a4a', cofre:'#ffd36a', rift:'#b070ff', duel:'#4ad8ff', alq:'#ff7a5a', pet:'#ff9a4a', exp:'#e3b26a', gar:'#6fd36a', fish:'#4aa8ff', chest:'#ffd36a', xmas:'#3fae5a', storm:'#ffe14a', fly:'#d8ff7a', well:'#c9d4ff', forja:'#9fb0c8', contr:'#d94a5a', lib:'#6a5acd', bell:'#ffd36a', eco:'#ffd36a', reso:'#ffd36a', merchant:'#c9864a', loot:'#c9864a', rain:'#4aa8ff', armorclick:'#9fb0c8', gosma:'#7dff9a', pday:'#ffd36a', pnight:'#ff5a6a', chain:'#ffe14a', cst:'#8fa8ff', dailyx:'#d94a5a', global:'#ffd36a', wave:'#4ad8ff', disc:'#4ad8ff', trans:'#4ad8ff', cent:'#b59cff', afin:'#f2b45a', carga:'#ffd36a', comet:'#9ff3e6', cometlen:'#9ff3e6', cometpow:'#9ff3e6' };
+const KIND_ICO = { mem:'gem', fus:'gem', ley:'sprout', meteo:'comet', cofre:'coin', rift:'swirl', duel:'sword', alq:'potion', click:'hand', swarm:'spark', spellup:'wand', chain:'bolt', vigil:'shield', sinf:'note', carga:'hourglass', ritmo:'note', rajada:'arrow', serie:'banner', afin:'wand', trans:'wave', cent:'orb', foco:'eye', fervor:'flame', pet:'paw', exp:'map', cst:'telescope', gar:'sprout', fish:'fish', chest:'key', bal:'balloon', xmas:'tree', storm:'bolt', fly:'jar', well:'coin', forja:'anvil', contr:'scroll', eco:'bell', lib:'book', dailyx:'scroll', cometlen:'comet', cometpow:'comet', comet:'comet', merchant:'bag', loot:'bag', rain:'cloud', armorclick:'anvil', reso:'bell', dmg:'sword', bossdmg:'skull', combo:'target', wave:'wave', disc:'wave', gosma:'potion', pday:'sun', pchoir:'note', paegis:'shield', pnight:'moon', psouls:'skull', orbe:'orb', flecha:'arrow', global:'crown', awayloot:'hourglass', achx:'banner', trnesf:'orb', wallx:'shield', lootx:'potion', trndur:'hourglass', porb:'orb', pcomet:'comet', pfire:'flame', paway:'paw' };
+const KIND_COL = { mem:'#9ff3e6', fus:'#b59cff', ley:'#3fd6a8', meteo:'#ff9a4a', cofre:'#ffd36a', rift:'#b070ff', duel:'#4ad8ff', alq:'#ff7a5a', pet:'#ff9a4a', exp:'#e3b26a', gar:'#6fd36a', fish:'#4aa8ff', chest:'#ffd36a', xmas:'#3fae5a', storm:'#ffe14a', fly:'#d8ff7a', well:'#c9d4ff', forja:'#9fb0c8', contr:'#d94a5a', lib:'#6a5acd', bell:'#ffd36a', eco:'#ffd36a', reso:'#ffd36a', merchant:'#c9864a', loot:'#c9864a', rain:'#4aa8ff', armorclick:'#9fb0c8', gosma:'#7dff9a', pday:'#ffd36a', pnight:'#ff5a6a', chain:'#ffe14a', cst:'#8fa8ff', dailyx:'#d94a5a', global:'#ffd36a', wave:'#4ad8ff', disc:'#4ad8ff', trans:'#4ad8ff', cent:'#b59cff', afin:'#f2b45a', carga:'#ffd36a', comet:'#9ff3e6', cometlen:'#9ff3e6', cometpow:'#9ff3e6', awayloot:'#c9b3ff', achx:'#ffd36a', trnesf:'#9ff3e6', wallx:'#7fe3d4', lootx:'#c9864a', trndur:'#9ff3e6', porb:'#ff9a4a', pcomet:'#ff9a4a', pfire:'#ff9a4a', paway:'#ff9a4a' };
 const upgIcon = u => KIND_ICO[u.kind] || u.icon || 'star';
 // v194: mais 16 ícones (relíquias, árvore, feitiços, expedições, arsenal e pactos)
 Object.assign(ICONS.S, {
@@ -312,7 +312,7 @@ function autoTick(dt) {
   if (enchLvl('jardineiro') && S.garden && gardenReadyN() > 0) { for (let i = 0; i < gardenSlots(); i++) gardenHarvest(i, true); GARV.sig = ''; }
   if (enchLvl('balde') && S.well && WELL.g && WELL.g.visible && WELL.ct < 0 && wellReady()) wellThrow(true);
   let bought = false;
-  if (S.auto.upg && autoUpgOk()) { const L = buyAllPlan(); if (L.length) { const u = L[0]; S.mana -= u.cost; S.upgrades[u.id] = true; if (u.kind === 'look' && typeof onLook === 'function') onLook(u.gen); bought = true; floatText('Auto: ' + u.name, W / 2, 70, '#ffd36a'); } }
+  if (S.auto.upg && autoUpgOk()) { const L = buyAllPlan(); if (L.length) { const u = L[0]; S.mana -= u.cost; upgSet(u.id); if (u.kind === 'look' && typeof onLook === 'function') onLook(u.gen); bought = true; floatText('Auto: ' + u.name, W / 2, 70, '#ffd36a'); } }
   if (S.auto.gen && autoGenOk()) {
     let best = null, bv = 0;
     if (castleAuto()) bought = true;
@@ -339,18 +339,19 @@ document.querySelectorAll('.qty button[data-q]').forEach(b => b.addEventListener
 function buyUpg(u) {
   if (has(u.id) || S.mana < u.cost || !u.req(S)) return;
   { const el = document.querySelector(`#upgList [data-id="${u.id}"], [data-id="${u.id}"]`); if (el) { domBurst(el, u.color || '#ffd36a', 14); ghostFly(el); } }
-  S.mana -= u.cost; S.upgrades[u.id] = true; renderShop(true); SND.play('melhoria'); upgFx(u); if (u.kind === 'look' && typeof onLook === 'function') onLook(u.gen); 
+  S.mana -= u.cost; upgSet(u.id); renderShop(true); SND.play('melhoria'); upgFx(u); if (u.kind === 'look' && typeof onLook === 'function') onLook(u.gen); 
 }
 // v139: Comprar tudo — compra das mais baratas para as mais caras enquanto a mana der
 function buyAllPlan(av) { let m = S.mana; const out = []; for (const u of av || UPGRADES.filter(u => !has(u.id) && u.req(S)).sort((a, b) => a.cost - b.cost)) { if (u.cost > m) break; m -= u.cost; out.push(u); } return out; }
 function buyAll() {
   const L = buyAllPlan(); if (!L.length) return;
-  for (const u of L) { S.mana -= u.cost; S.upgrades[u.id] = true; if (u.kind === 'look' && typeof onLook === 'function') onLook(u.gen); }
+  for (const u of L) { S.mana -= u.cost; upgSet(u.id); if (u.kind === 'look' && typeof onLook === 'function') onLook(u.gen); }
   { const el = $('buyAll'); domBurst(el, '#ffd36a', 18); juice(el, 'buy'); }
   renderShop(true); SND.play('melhoria'); upgFx(L[L.length - 1]); 
 }
 const knownUnlocks = new Set();
 function upgVisibleLocked(u) {
+  if (u.vis) return u.vis(S); // v263: melhorias de Círculo, conquistas, treinos e raposa
   if (u.pack) return enchLvl(u.pack) > 0 && (u.kind !== 'gen' || S.gens[u.gen] >= 10) && (u.kind !== 'pair' || u.gens.every(id => S.gens[id] > 0)) && (u.kind === 'gen' || u.kind === 'pair' || hordesOpen()); // v250: pacotes da árvore
   if (u.path) return S.path === u.path;
   if (u.kind === 'gen') { const gi = GENS.findIndex(g => g.id === u.gen); return unlockedGen(gi) && S.gens[u.gen] >= u.n_prev; }
@@ -424,7 +425,7 @@ function renderShop(force) {
   const avail = UPGRADES.filter(u => !has(u.id) && u.req(S)).sort((a, b) => a.cost - b.cost);
   for (const u of avail) if (!knownUnlocks.has(u.id)) { knownUnlocks.add(u.id); }
   const locked = UPGRADES.filter(u => !has(u.id) && !u.req(S) && upgVisibleLocked(u)).sort((a, b) => a.cost - b.cost).slice(0, 6);
-  const sig = avail.map(u => u.id).join(',') + '|' + locked.map(u => u.id).join(',');
+  const sig = avail.map(u => u.id).join(',') + '|' + locked.map(u => u.id).join(',') + '|' + fi(); // v263: o preço muda a cada Círculo
   const list = $('upgList');
   if (force || sig !== list.dataset.sig) {
     list.dataset.sig = sig; list.innerHTML = '';
@@ -446,7 +447,7 @@ function renderShop(force) {
     });
   }
   let any = false;
-  list.querySelectorAll('.item').forEach(b => { const u = UPGRADES.find(x => x.id === b.dataset.id); const ok = S.mana >= u.cost; b.disabled = !ok; b.classList.toggle('cant', !ok); any = any || ok; });
+  list.querySelectorAll('.item').forEach(b => { const u = UPGRADES.find(x => x.id === b.dataset.id); const c = u.cost, ok = S.mana >= c; setCost(b, fmt(c)); b.disabled = !ok; b.classList.toggle('cant', !ok); any = any || ok; });
   { const n = any ? buyAllPlan(avail).length : 0, ba = $('buyAll'); ba.hidden = !avail.length; ba.disabled = !n; $('buyAllN').textContent = n > 1 ? `(${n})` : ''; }
   $('upgDot').dataset.u = any ? '1' : ''; $('upgDot').hidden = !any;
   { const pn = pathOpen() && !S.path; if (pn) { $('upgDot').hidden = false; } if (pn && !_pathNoted) { _pathNoted = true; } renderPath(); }
@@ -556,7 +557,7 @@ function enchText(e) {
 }
 function buyEnch(e, quiet) {
   const lv = enchLvl(e.id), c = enchCost(e); if (lv >= e.max || !enchOpen(e) || enchFree() < c) return;
-  if (!S.ench) S.ench = {}; S.ench[e.id] = lv + 1; if (e.id === 'tregua') S.truce = true; S.runeSpent = (S.runeSpent || 0) + c; _mc.n = -1; if (quiet) return;
+  if (!S.ench) S.ench = {}; S.ench[e.id] = lv + 1; if (e.id === 'tregua') S.truce = true; S.runeSpent = (S.runeSpent || 0) + c; _mc.v = -1; if (quiet) return;
   renderEnch(); renderShop(true); SND.play('melhoria'); enchFx(e); treeBuyFx(e, lv + 1);
   if (lv + 1 < e.max) { toast(`${e.name} subiu para o nível ${lv + 1}.`, 3400, [icoOf('ENCH', e), e.color]); return; }
   const kids = ENCH.filter(k => [].concat(k.req || []).includes(e.id) && enchOpen(k)), shut = ENCH.filter(k => [].concat(k.req || []).includes(e.id) && !enchOpen(k) && (!k.path || S.path === k.path));
@@ -631,7 +632,7 @@ function escribaTick() {
   if (!S.autoTree || !enchLvl('escriba') || (typeof AWK !== 'undefined' && AWK.busy)) return;
   const now = Date.now(); if (now - escT < (enchLvl('pressa') ? 1200 : 2400) / (enchLvl('escriba2') ? 2 : 1)) return; escT = now;
   const e = escribaPick(); if (!e) return; const lv = enchLvl(e.id);
-  buyEnch(e, true); _mc.n = -1; renderShop(true); renderEnch(); if (typeof treeBuyFx === 'function') treeBuyFx(e, lv + 1);
+  buyEnch(e, true); _mc.v = -1; renderShop(true); renderEnch(); if (typeof treeBuyFx === 'function') treeBuyFx(e, lv + 1);
   if (lv + 1 >= e.max) toast(`Escriba completou ${e.name}.`, 2600, [icoOf('ENCH', e), e.color]);
 }
 function renderEsc() { const b = $('escBtn'), on = !!S.autoTree, has = enchLvl('escriba') > 0; b.hidden = !has; if (!has) return; b.setAttribute('aria-pressed', on); b.classList.toggle('on', on); b.querySelector('span').textContent = on ? 'Escriba ligado' : 'Escriba desligado'; }
@@ -688,7 +689,7 @@ function choosePath(p) {
   if (swap && enchFree() < c) return;
   if (pathArm !== p) { pathArm = p; pathKey = ''; renderPath(); return; } // pede confirmação
   pathArm = null; if (swap) S.runeSpent = (S.runeSpent || 0) + c;
-  S.path = p; _mc.n = -1; enchKey = ''; pathKey = '';
+  S.path = p; _mc.v = -1; enchKey = ''; pathKey = '';
   const firstNode = p === 'luz' ? 'l_halo' : 'd_sombra'; enchSel = firstNode;
   renderShop(true); renderEnch(); renderPath(); applyPathLook(); SND.play('melhoria'); save();
   if (THREEOK && typeof columnFx === 'function' && typeof crystal !== 'undefined' && crystal) columnFx(crystal.position.clone().setY(0), PATHS[p].gem, 14);
@@ -760,7 +761,7 @@ const pactMul = { hp: () => 1 + 0.4 * pactLvl('carne'), dmg: () => 1 + 0.35 * pa
 const hordeFi = () => Math.min(fi(), HORDE_FI_MAX); // v253: o Círculo Estelar só pesa nas hordas até o Círculo 6; depois a horda depende só do número dela
 const hordeLvl = () => S.wave + 2 * hordeFi(); // a horda cresce com a horda atual e com o andar da torre
 const dropChance = () => 0.03 + relicVal('drop') + 0.005 * pactLvl('multidao');
-const wallMax = () => (1 + 0.25 * enchLvl('escudo')) * (1 + 0.4 * enchLvl('muralha2')) * (enchLvl('bastiao') ? 3 : 1) * (1 + 0.3 * enchOn('l_cura')) * (owns('luz4') ? 2 : 1) * (120 + 60 * fi()) * (1 + armVal('muralha')) * (1 + relicVal('wall')) * trnMul('equ');
+const wallMax = () => upMul('wallx') * (1 + 0.25 * enchLvl('escudo')) * (1 + 0.4 * enchLvl('muralha2')) * (enchLvl('bastiao') ? 3 : 1) * (1 + 0.3 * enchOn('l_cura')) * (owns('luz4') ? 2 : 1) * (120 + 60 * fi()) * (1 + armVal('muralha')) * (1 + relicVal('wall')) * trnMul('equ');
 const foeAtk = (f) => 2 * Math.pow(1.22, hordeLvl() - 1) * (f.atk || 1) * pactMul.dmg();
 const DAY_LEN = 90, QUIET_NIGHT = 25;
 const CYC = { phase: 'day', left: 60, night: 0 };

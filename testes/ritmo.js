@@ -19,7 +19,7 @@ function robo({ cps, days }) {
   let t = 0, runT = 0, RB = 0, nAw = 0; const END = days * 86400, dt = 10, marcoAt = {}; let arvoreAt = null;
   const luz = ENCH.filter(e => !e.path || e.path === 'luz');
   const buyStuff = () => {
-    for (let k = 0; k < 50; k++) { const L = buyAllPlan(); if (!L.length) break; for (const u of L) { S.mana -= u.cost; S.upgrades[u.id] = true; } }
+    for (let k = 0; k < 50; k++) { const L = buyAllPlan(); if (!L.length) break; for (const u of L) { S.mana -= u.cost; upgSet(u.id); } }
     const temCastelo = typeof castleAuto === 'function'; // v259: paga a Expansão do Castelo quando um familiar descoberto ainda não cabe
     for (let k = 0; k < 400; k++) { if (temCastelo) castleAuto(); let best = null, bv = 0; GENS.forEach((g, gi) => { if (!(temCastelo ? genOpen(gi) : unlockedGen(gi))) return; const c = costOf(g, 1); if (c > S.mana) return; const v = genRate(g) / c; if (v > bv) { bv = v; best = g; } }); if (!best) break; S.mana -= costOf(best, 1); S.gens[best.id]++; }
   };
@@ -34,7 +34,7 @@ function robo({ cps, days }) {
       const m0 = marco(), keepR = S.runes + g;
       const keep = { runes: keepR, allTimeMana: S.allTimeMana, awakenings: (S.awakenings || 0) + 1, ench: S.ench, runeSpent: S.runeSpent || 0, path: S.path || (enchLvl('raiz') ? 'luz' : null), auto: S.auto, best: S.best, relics: S.relics };
       keep.marco = m0 < MARCO_MAX && keepR >= MARCO_NEED[m0 + 1] ? m0 + 1 : m0;
-      nAw++; S = fresh(keep); S.intro = 1; _mc.n = -1; // o robô pula a abertura (na v256 ela segura a mana) if (enchSeed()) gain(enchSeed());
+      nAw++; S = fresh(keep); S.intro = 1; _mc.v = -1; // o robô pula a abertura (na v256 ela segura a mana) if (enchSeed()) gain(enchSeed());
       const ml = enchLvl('memoria'); if (ml) { S.gens.faisca += 5 * ml; S.gens.vela += 3 * ml; } S.gens.coruja += 2 * enchLvl('memoria2');
       buyTree(); runT = 0; if (!S.path && enchLvl('raiz')) S.path = 'luz';
       for (let m = 1; m <= keep.marco; m++) if (marcoAt[m] == null) marcoAt[m] = +(t / 3600).toFixed(1);

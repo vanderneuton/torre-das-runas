@@ -167,7 +167,7 @@ function updatePet(dt, t, war) {
 function petFire() {
   const live = H_.enemies.filter(e => e.hp > 0); if (!live.length || !petG) return;
   const en = live.reduce((a, b) => (a.d < b.d ? a : b)), from = petG.position.clone().setY(petG.position.y + 1 * PET_ST[PET.shown].sc);
-  manaShot(foePos(en).setY(1), { from, color: '#ff9a3a', size: 1.4, dur: 0.55, arc: 2.5, trail: 0.8, tc: '#ffc07a', pulse: 0.2, hit: () => { if (en.hp > 0) damage(en, towerDps() * 3 * (1 + petLv() / 40)); burst3(foePos(en).setY(1), 12, '#ff9a3a'); } });
+  manaShot(foePos(en).setY(1), { from, color: '#ff9a3a', size: 1.4, dur: 0.55, arc: 2.5, trail: 0.8, tc: '#ffc07a', pulse: 0.2, hit: () => { if (en.hp > 0) damage(en, towerDps() * 3 * (1 + petLv() / 40) * upMul('pfire')); burst3(foePos(en).setY(1), 12, '#ff9a3a'); } });
   PET.hop = 0.3;
 }
 function petXp(n) {
@@ -197,7 +197,7 @@ function petPoke() {
   const P = S.pet, now = Date.now();
   if (expDone()) { expClaim(); return; }
   if (PET.orb) { PET.orb = false; PET.next = now + (120 + Math.random() * 120) * 1000; P.finds = (P.finds || 0) + 1;
-    const v = (mps() + mpc()) * 30 * (1 + petLv() / 25); gain(v); SND.play('cometa');
+    const v = (mps() + mpc()) * 30 * (1 + petLv() / 25) * upMul('porb'); gain(v); SND.play('cometa');
     if (THREEOK) { const p = PET.fx.orb.position.clone(); burst3(p, 26, '#9ff3e6'); const s = toScreen(p); floatText('+' + fmt(v), s.x, s.y - 10, '#9ff3e6'); }
     return; }
   if (petStage() === 0) { PET.wob = 0.6; if (now - (P.lastPet || 0) > 3000) { P.lastPet = now; petXp(2); } return; }
@@ -214,7 +214,7 @@ function petHit(x, y) {
 }
 function petTap() { petXp(1); if (petStage() === 0) PET.wob = Math.max(PET.wob || 0, 0.25); else if (PET.hop <= 0 && PET.happy <= 0 && Math.random() < 0.12) PET.hop = 0.45; }
 function petCatchComet(c) {
-  const v = Math.max(mps() * 45, mpc() * 20, 12); gain(v); S.cometsCaught++; dailyAdd('comet'); SND.play('cometa');
+  const v = Math.max(mps() * 45, mpc() * 20, 12) * upMul('pcomet'); gain(v); S.cometsCaught++; dailyAdd('comet'); SND.play('cometa');
   floatText('+' + fmt(v), Math.min(W - 40, Math.max(40, c.x || W / 2)), Math.max(40, c.y || 60), '#f2b45a'); /* v262: sem aviso rápido */ PET.hop = 0.45;
 }
 // painel

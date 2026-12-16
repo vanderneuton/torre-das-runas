@@ -205,6 +205,62 @@ const TIERS = [ {n:10, mult:2, costX:12, label:'Treino'}, {n:25, mult:2, costX:1
 const LOOKS = { faisca:'Coroa de Fogo-Fátuo', vela:'Manto do Arquimago', coruja:'Elmo de Penas Rúnicas', golem:'Geodo Vivo', sala:'Chama Azul', fantasma:'Lanterna Espectral', wyrm:'Asas de Aurora', estrela:'Coroa Solar', fenix:'Chama Renascida', grifo:'Armadura Celeste', ent:'Copa de Cerejeira', tita:'Runas Douradas', kraken:'Abismo Estelar', dragao:'Escamas de Ônix' };
 GENS.forEach(g => U(`look_${g.id}`, LOOKS[g.id], `${g.name} ganha uma nova aparência e produz ×1,5.`, g.base * 300, s => s.gens[g.id] >= 15, `Tenha 15 ${g.name}`, { kind:'look', gen:g.id, mult:1.5, icon:g.shape, color:'#f2b45a' }));
 GENS.forEach(g => TIERS.forEach((t, ti) => U(`${g.id}_${ti}`, `${g.name}: ${t.label}`, `${g.name} produz ×${t.mult}.`, g.base * t.costX, s => s.gens[g.id] >= t.n, `Tenha ${t.n} ${g.name}`, { kind:'gen', gen:g.id, mult:t.mult, icon:g.shape, color:g.color })));
+// v263: melhorias que acompanham o jogo — uma por Círculo, a cada 5 conquistas, por nível de treino e por evolução da raposa
+const CIRC_UP = [
+  [2, 'Faísca no Cajado', 'Toques +25%.', { kind:'click', mult:1.25, icon:'hand' }],
+  [4, 'Vela Eterna', 'Faíscas Errantes e Aprendizes de Vela produzem ×1,25.', { kind:'pair', gens:['faisca','vela'], mult:1.25, icon:'spark' }],
+  [7, 'Jardim Suspenso', 'Toda a produção ×1,25.', 'A'],
+  [9, 'Câmara dos Cristais', 'Cometas aparecem com mais frequência.', { kind:'comet', icon:'comet' }],
+  [11, 'Sala do Tempo', 'Enquanto você está fora, os familiares juntam +10%.', { kind:'awayloot', add:0.1, mult:1, icon:'hourglass', color:'#c9b3ff' }],
+  [13, 'Estrela de Prata', '', 'A'], [14, 'Mão de Nebulosa', '', 'B'], [15, 'Selo do Círculo 15', '', 'E'], [16, 'Runa de Cometa', '', 'C'],
+  [17, 'Estrela de Ouro', '', 'A'], [18, 'Mão de Aurora', '', 'B'], [19, 'Runa de Trovão', '', 'C'], [20, 'Selo do Círculo 20', '', 'E'],
+  [21, 'Estrela de Cristal', '', 'A'], [22, 'Mão de Eclipse', '', 'B'], [23, 'Runa de Brasa', '', 'C'], [24, 'Vela da Madrugada', '', 'D'],
+  [25, 'Selo do Círculo 25', '', 'E'], [26, 'Mão de Cometa', '', 'B'], [27, 'Runa de Gelo Eterno', '', 'C'], [28, 'Vela do Crepúsculo', '', 'D'],
+  [29, 'Estrela Rubi', '', 'A'], [30, 'Selo do Círculo 30', '', 'E'], [31, 'Runa da Tempestade', '', 'C'], [32, 'Vela das Marés', '', 'D'],
+  [33, 'Estrela Safira', '', 'A'], [34, 'Mão de Galáxia', '', 'B'], [35, 'Selo do Círculo 35', '', 'E'], [36, 'Vela do Infinito', '', 'D'],
+  [37, 'Estrela Esmeralda', '', 'A'], [38, 'Mão do Cosmos', '', 'B'], [39, 'Runa do Fim das Eras', '', 'C'], [40, 'Selo do Círculo 40', '', 'E'],
+];
+const CIRC_FX = {
+  A: ['Escudo da torre +25%.', { kind:'wallx', mult:1.25, icon:'shield' }],
+  B: ['Toques valem ×1,25.', { kind:'click', mult:1.25, icon:'hand' }],
+  C: ['A torre causa o dobro de dano nas hordas.', { kind:'dmg', mult:2, icon:'sword' }],
+  D: ['Enquanto você está fora, os familiares juntam +10%, e os inimigos dão +20% de Fragmentos.', { kind:'awayloot', add:0.1, mult:1.2, icon:'hourglass', color:'#c9b3ff' }],
+  E: ['Toda a produção ×1,2.', { kind:'global', mult:1.2, icon:'crown' }],
+};
+CIRC_UP.forEach(([c, name, desc, fx]) => { const f = typeof fx === 'string' ? CIRC_FX[fx] : [desc, fx];
+  U(`cir${c}`, name, desc || f[0], 0.3 * floorReq(c - 1), s => fi(s) >= c - 1, `Chegue ao Círculo Estelar ${c}`, Object.assign({ circ: c, vis: s => fi(s) >= c - 2 }, f[1])); });
+// Selos das Conquistas: um a cada 5 conquistas (decisão do Vander, 2026-12-16)
+const achCount = s => { let n = 0; for (const k in (s.ach || {})) if (s.ach[k]) n++; return n; };
+const romano = n => { const R = [[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]; let o = ''; for (const [v, t] of R) while (n >= v) { o += t; n -= v; } return o; };
+for (let k = 1; k <= 30; k++) { const need = 5 * k, odd = k % 2 === 1;
+  U(`selo${k}`, `Selo das Conquistas ${romano(k)}`, odd ? 'Cada conquista vale +0,1% a mais de produção.' : 'Toques +10%.', 1e4 * Math.pow(3, k), s => achCount(s) >= need, `Ganhe ${need} conquistas`,
+    Object.assign({ vis: s => achCount(s) >= need - 5, color:'#ffd36a' }, odd ? { kind:'achx', add:0.001, icon:'medal' } : { kind:'click', mult:1.1, icon:'medal' })); }
+// Uma melhoria por nível de cada treino (zeram no Despertar, junto com os treinos)
+const TRN_UPS = {
+  selo: ['Desenhar o Selo', ['Pena de Grafite', 'Tinta Rúnica', 'Compasso de Prata', 'Selo Gravado', 'Mestre dos Selos'], 'Toques +25%.', { kind:'click', mult:1.25, icon:'hand' }],
+  esf: ['Esferas de Mana', ['Rede de Mana', 'Esfera Dupla', 'Mãos Rápidas', 'Chuva de Esferas', 'Mestre das Esferas'], 'O prêmio das Esferas de Mana fica 25% maior.', { kind:'trnesf', mult:1.25, icon:'orb' }],
+  equ: ['Equilíbrio do Cajado', ['Pés Firmes', 'Cajado Leve', 'Postura do Monge', 'Equilíbrio Perfeito', 'Mestre do Equilíbrio'], 'Escudo da torre +15%.', { kind:'wallx', mult:1.15, icon:'shield' }],
+  alqr: ['Alquimia Rápida', ['Pilão de Prata', 'Frascos Extras', 'Receita Secreta', 'Destilação Rápida', 'Mestre Alquimista'], 'Fragmentos dos inimigos +15%.', { kind:'lootx', mult:1.15, icon:'potion' }],
+  esp: ['Duelo de Espelho', ['Reflexo Rápido', 'Espelho Polido', 'Guarda Alta', 'Contra-ataque', 'Mestre do Espelho'], 'A torre causa +25% de dano nas hordas.', { kind:'dmg', mult:1.25, icon:'sword' }],
+};
+const trnLvOf = (s, id) => (s.trn && s.trn[id] && s.trn[id].lv) || 1;
+Object.entries(TRN_UPS).forEach(([id, [tn, names, desc, fx]]) => names.forEach((nm, i) => { const L = i + 2;
+  U(`tr_${id}${L}`, nm, L === 6 ? `O bônus do treino ${tn} dura 50% mais.` : desc, 5e4 * Math.pow(10, L), s => trnLvOf(s, id) >= L, `Leve o treino ${tn} ao nível ${L}`,
+    Object.assign({ vis: s => trnLvOf(s, id) >= L - 1, color:'#9ff3e6' }, L === 6 ? { kind:'trndur', trn:id, icon:'hourglass' } : fx)); }));
+// Uma melhoria por evolução da raposa
+[[3, 'pet_faro', 'Faro Aguçado', 'As bolhas de mana que a raposa acha valem o dobro.', { kind:'porb', mult:2, icon:'orb' }],
+ [10, 'pet_patas', 'Patas Ligeiras', 'Os cometas que a raposa pega valem o dobro.', { kind:'pcomet', mult:2, icon:'comet' }],
+ [25, 'pet_fogo', 'Fogo-raposa Azul', 'O fogo-raposa causa o triplo de dano.', { kind:'pfire', mult:3, icon:'flame' }],
+ [50, 'pet_vigilia', 'Vigília da Anciã', 'A raposa guarda melhor a torre: fora do jogo, +25% a mais (total +50%).', { kind:'paway', add:0.25, icon:'paw' }],
+ [80, 'pet_caudas', 'Nove Caudas', 'Toda a produção ×1,5.', { kind:'global', mult:1.5, icon:'paw' }],
+].forEach(([lv, id, nm, desc, fx]) => U(id, nm, desc, 1e3 * Math.pow(100, Math.log10(lv) * 2), s => petLvOf(s) >= lv, `Leve a raposa ao nível ${lv}`, Object.assign({ vis: s => petLvOf(s) >= lv * 0.6, color:'#ff9a4a' }, fx)));
+// v263: preço que acompanha o Círculo (decisão do Vander, 2026-12-16): melhorias que podem aparecer em qualquer Círculo
+// custam o maior entre o preço de sempre e uma parte da mana do Círculo atual (grandes 30%, as outras PRICE_K)
+const PRICE_K = 0.05, PRICE_KG = 0.3, _fc = { S: null, l: -1, v: 0 };
+const fiNow = () => { if (_fc.S !== S || _fc.l !== S.lifeMana) { _fc.S = S; _fc.l = S.lifeMana; _fc.v = fi(S); } return _fc.v; };
+UPGRADES.forEach(u => { if (u.kind === 'gen' || u.kind === 'look' || u.circ || u.pack || u.path || /^and\d/.test(u.id)) return;
+  const b = u.cost, k = u.kind === 'global' ? PRICE_KG : PRICE_K; u.base = b;
+  Object.defineProperty(u, 'cost', { get() { return Math.max(b, k * floorReq(fiNow())); }, enumerable: true }); });
 
 /* Inimigos, relíquias, arsenal */
 const FOES = [

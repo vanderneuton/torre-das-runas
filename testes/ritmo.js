@@ -20,7 +20,8 @@ function robo({ cps, days }) {
   const luz = ENCH.filter(e => !e.path || e.path === 'luz');
   const buyStuff = () => {
     for (let k = 0; k < 50; k++) { const L = buyAllPlan(); if (!L.length) break; for (const u of L) { S.mana -= u.cost; S.upgrades[u.id] = true; } }
-    for (let k = 0; k < 400; k++) { let best = null, bv = 0; GENS.forEach((g, gi) => { if (!unlockedGen(gi)) return; const c = costOf(g, 1); if (c > S.mana) return; const v = genRate(g) / c; if (v > bv) { bv = v; best = g; } }); if (!best) break; S.mana -= costOf(best, 1); S.gens[best.id]++; }
+    const temCastelo = typeof castleAuto === 'function'; // v259: paga a Expansão do Castelo quando um familiar descoberto ainda não cabe
+    for (let k = 0; k < 400; k++) { if (temCastelo) castleAuto(); let best = null, bv = 0; GENS.forEach((g, gi) => { if (!(temCastelo ? genOpen(gi) : unlockedGen(gi))) return; const c = costOf(g, 1); if (c > S.mana) return; const v = genRate(g) / c; if (v > bv) { bv = v; best = g; } }); if (!best) break; S.mana -= costOf(best, 1); S.gens[best.id]++; }
   };
   const buyTree = () => { for (let k = 0; k < 500; k++) { const L = ENCH.filter(e => enchLvl(e.id) < e.max && enchOpen(e) && enchCost(e) <= enchFree()).sort((a, b) => enchCost(a) - enchCost(b)); if (!L.length) break; buyEnch(L[0], true); } };
   S.intro = 1; if (INTRO.on) introEnd(); // o robô pula a abertura (ela segura a mana)

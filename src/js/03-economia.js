@@ -550,6 +550,38 @@ function renderForge() {
   $('forgeBox').innerHTML = `<div class="rescard forge${mx ? ' max' : ''}"><h4><i class="fdot" style="background:${f.c}"></i>${f.name}<small>forja ${l}/${FORGE_MAX}</small></h4>${mx ? '<button class="btn" disabled>Completo</button>' : `<button class="btn" id="forgeBtn" ${ok ? '' : 'disabled'}>Forjar ${priceH('mana', c)}</button>`}<div class="rd">Toques <b>×${forgeMult().toLocaleString('pt-BR', { maximumFractionDigits: 1 })}</b>${mx ? '' : ` · próximo: <i class="fdot" style="background:${nx.c}"></i>${nx.name}, ×${(1 + 0.3 * (l + 1)).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}`}</div></div>`;
   const b = $('forgeBtn'); if (b) b.addEventListener('click', forgeUp);
 }
+/* ---------- v259 (pedido do Vander): Expansão do Castelo ----------
+   O castelo começa pequeno (só o pátio e 3 casas). Cada expansão, feita com o cajado, afasta a muralha e o escudo e libera familiares e lugares
+   que ficam mais longe da torre. Zera no Despertar, junto com os familiares (escolha do Vander). O preço é 1,5× o preço base do 1º familiar que o nível libera. */
+const CASTLE_LV = [null,
+  { n: 'Pátio de Pedra', R: 28, gen: null, txt: 'A torre, o pátio de pedra e as casas do Aprendiz, da Coruja e do Golem' },
+  { n: 'Campo de Ervas', R: 33, gen: 'sala', txt: 'Salamandra da Forja, Bibliotecário Fantasma e o Jardim de Ervas' },
+  { n: 'Muro do Poço', R: 37, gen: 'wyrm', txt: 'Wyrm de Cristal, Estrela Cativa, Fênix Rúnica e o Poço dos Desejos' },
+  { n: 'Muro do Lago', R: 41, gen: 'grifo', txt: 'Grifo das Alturas, Ent Ancião e o Lago (pesca)' },
+  { n: 'Grande Muralha', R: 46, gen: 'tita', txt: 'Titã de Runas, Kraken do Poço e Dragão Ancestral' }];
+const CASTLE_MAX = CASTLE_LV.length - 1;
+const GEN_CASTLE = { faisca: 1, vela: 1, coruja: 1, golem: 1, sala: 2, fantasma: 2, wyrm: 3, estrela: 3, fenix: 3, grifo: 4, ent: 4, tita: 5, kraken: 5, dragao: 5 };
+const castleLv = () => Math.max(1, Math.min(CASTLE_MAX, S.castle || 1));
+const castleOk = id => castleLv() >= (GEN_CASTLE[id] || 1);
+const genOpen = gi => unlockedGen(gi) && castleOk(GENS[gi].id); // pode comprar: descoberto e cabe no castelo
+const gardenOpen = () => castleLv() >= 2, wellOpen = () => castleLv() >= 3, pondOpen = () => castleLv() >= 4;
+const castleCost = l => 1.5 * G[CASTLE_LV[l].gen].base;
+const castleNeedFor = () => { const l = castleLv(); return l < CASTLE_MAX && GENS.some((g, gi) => unlockedGen(gi) && !castleOk(g.id)); }; // algum familiar já descoberto espera a muralha
+const CASTLEV = { sig: '' };
+function castleUp() {
+  const l = castleLv(); if (l >= CASTLE_MAX) return false; const c = castleCost(l + 1); if (!(S.mana >= c)) return false;
+  S.mana -= c; S.castle = l + 1; CASTLEV.sig = ''; if (typeof SND !== 'undefined' && booted) SND.play('reliquia'); return true;
+}
+// autocompra de familiares: quando um familiar já descoberto não cabe no castelo, ela também paga a expansão
+const castleAuto = () => castleNeedFor() && castleUp();
+function renderCastle() {
+  if (curTab !== 'upg' || !$('castleBox')) return; const l = castleLv(), mx = l >= CASTLE_MAX, c = mx ? 0 : castleCost(l + 1), ok = !mx && S.mana >= c, sig = l + '|' + ok + '|' + c;
+  if (sig === CASTLEV.sig) return; CASTLEV.sig = sig;
+  const rows = CASTLE_LV.slice(1).map((L, i) => { const k = i + 1, st = k <= l ? 'ok' : k === l + 1 ? 'next' : 'lock';
+    return `<div class="cstl ${st}"><i>${k}</i><div><b>${L.n}</b><small>${L.txt}</small></div>${k <= l ? '<em>✓</em>' : ''}</div>`; }).join('');
+  $('castleBox').innerHTML = `<div class="rescard castle${mx ? ' max' : ''}"><h4>${CASTLE_LV[l].n}<small>expansão ${l}/${CASTLE_MAX}</small></h4>${mx ? '<button class="btn" disabled>Completo</button>' : `<button class="btn" id="castleBtn" ${ok ? '' : 'disabled'}>Expandir ${priceH('mana', c)}</button>`}<div class="rd">${mx ? 'O castelo está completo.' : `Próxima: <b>${CASTLE_LV[l + 1].n}</b>. O mago afasta a muralha com o cajado e o escudo cresce junto.`}</div></div><div class="cstlist">${rows}</div>`;
+  const b = $('castleBtn'); if (b) b.addEventListener('click', () => { if (castleUp()) { renderShop(true); renderCastle(); } });
+}
 // v174: Biblioteca Arcana: estudos em tempo real (um por vez), pagos com mana; os níveis ficam até depois do Despertar
 const RES = [
   { id: 'tratado', name: 'Tratado da Mana', d: 'Toda a mana que você produz aumenta.', txt: l => `+${5 * l}% de produção`, base: 2e3, t: 300 },

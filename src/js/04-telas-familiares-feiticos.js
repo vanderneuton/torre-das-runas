@@ -289,7 +289,7 @@ function ghostFly(el) { // cópia do cartão da melhoria encolhe e sobe brilhand
   g.animate([{ transform: `translate(${r.left}px, ${r.top}px) scale(1)`, opacity: 1, filter: 'brightness(1)' }, { transform: `translate(${r.left}px, ${r.top - 10}px) scale(1.04)`, opacity: 1, filter: 'brightness(1.8)', offset: 0.25 }, { transform: `translate(${r.left + r.width * 0.3}px, ${r.top - 60}px) scale(.4)`, opacity: 0, filter: 'brightness(2)' }], { duration: 650, easing: 'cubic-bezier(.4,0,.6,1)' }).onfinish = () => g.remove();
 }
 function buyGen(g) {
-  const n = buyQty === 'max' ? maxAfford(g) : buyQty; if (n <= 0) return;
+  if (!castleOk(g.id)) return; const n = buyQty === 'max' ? maxAfford(g) : buyQty; if (n <= 0) return;
   const c = costOf(g, n); if (c > S.mana + 1e-9) return;
   const first = S.gens[g.id] === 0;
   S.mana -= c; S.gens[g.id] += n; dailyAdd('buy', n); renderShop(true); SND.play('invocacao', first); if (THREEOK) summon(g, first);
@@ -315,7 +315,8 @@ function autoTick(dt) {
   if (S.auto.upg && autoUpgOk()) { const L = buyAllPlan(); if (L.length) { const u = L[0]; S.mana -= u.cost; S.upgrades[u.id] = true; if (u.kind === 'look' && typeof onLook === 'function') onLook(u.gen); bought = true; floatText('Auto: ' + u.name, W / 2, 70, '#ffd36a'); } }
   if (S.auto.gen && autoGenOk()) {
     let best = null, bv = 0;
-    GENS.forEach((g, gi) => { if (!unlockedGen(gi)) return; const c = costOf(g, 1); if (c > S.mana) return; const v = genRate(g) / c; if (v > bv) { bv = v; best = g; } });
+    if (castleAuto()) bought = true;
+    GENS.forEach((g, gi) => { if (!genOpen(gi)) return; const c = costOf(g, 1); if (c > S.mana) return; const v = genRate(g) / c; if (v > bv) { bv = v; best = g; } });
     if (best) { const n = Math.max(1, Math.min(10, maxAfford(best))), c = costOf(best, n), first = S.gens[best.id] === 0; S.mana -= c; S.gens[best.id] += n; dailyAdd('buy', n); bought = true;
       if (THREEOK && (first || performance.now() - AUTO.sum > 2500)) { AUTO.sum = performance.now(); summon(best, first); SND.play('invocacao', first); } }
   }
@@ -414,8 +415,10 @@ function renderShop(force) {
     b.querySelector('.dtx').textContent = un ? g.desc : 'Continue acumulando mana para descobrir.';
     b.querySelector('.drate').textContent = un ? `${fmt(genRate(g))} mana/s cada` : '';
     b.querySelector('.own').textContent = S.gens[g.id];
+    const cw = un && !castleOk(g.id); b.classList.toggle('cwall', cw); // v259: descoberto, mas a casa dele fica fora da muralha
+    if (cw) { const t = `Precisa da Expansão ${GEN_CASTLE[g.id]}`; if (b.querySelector('.drate').textContent !== t) b.querySelector('.drate').textContent = t; }
     setCost(b, fmt(c), n > 1 ? `×${n}` : '');
-    b.disabled = !un || c > S.mana; b.classList.toggle('cant', c > S.mana);
+    b.disabled = !un || cw || c > S.mana; b.classList.toggle('cant', cw || c > S.mana);
   });
   // feitiços disponíveis
   const avail = UPGRADES.filter(u => !has(u.id) && u.req(S)).sort((a, b) => a.cost - b.cost);

@@ -2,23 +2,24 @@
 const FLIES = { pts: null, seed: [] };
 function buildMeadow() {
   const free = (x, z) => { // fora da torre, do caminho da entrada, das casas e da muralha
-    const r = Math.hypot(x, z); if (r < RT * 1.18 + 2.6 || (r > SR - 1.2 && r < SR + 1.5) || r > FOREST_R - 2) return false;
+    const r = Math.hypot(x, z); if (r < PATIO_R + 0.6 || (r > SR - 1.2 && r < SR + 1.5) || (r > WALL_R - 2.2 && r < WALL_R + 1.6) || r > FOREST_R - 2) return false;
+    if (Math.hypot(x - GARDEN_X, z - GARDEN_Z) < 6.5 || Math.hypot(x - WELL_X, z - WELL_Z) < 3.2) return false;
     if (z > 0 && Math.abs(x) < 2.6 && r < SR + 2) return false;
     if (Math.hypot(x - POND.x, z - POND.z) < POND.r + 1.2) return false;
     for (const id in HOMES) { const h = HOMES[id]; if (Math.hypot(x - h.x, z - h.z) < 5.2) return false; }
     return true;
   };
-  const pick = (n, inner) => { const out = []; let guard = 0; while (out.length < n && guard++ < n * 20) { const a = Math.random() * 6.28, r = inner ? RT * 1.18 + 2.6 + Math.random() * (SR - RT * 1.18 - 3.8) : SR + 1.5 + Math.random() * (FOREST_R - SR - 3.5); const x = Math.sin(a) * r, z = Math.cos(a) * r; if (free(x, z)) out.push([x, z]); } return out; };
+  const pick = (n, inner) => { const out = []; let guard = 0; while (out.length < n && guard++ < n * 20) { const a = Math.random() * 6.28, r = inner ? PATIO_R + 0.6 + Math.random() * (WALL_R - PATIO_R - 2.8) : SR + 1.5 + Math.random() * (FOREST_R - SR - 3.5); const x = Math.sin(a) * r, z = Math.cos(a) * r; if (free(x, z)) out.push([x, z]); } return out; };
   const d = new THREE.Object3D(), col = new THREE.Color();
   // tufos: 3 folhinhas por tufo
-  const spots = pick(90, true).concat(pick(140, false)), NB = spots.length * 3;
+  const spots = pick(230, true).concat(pick(110, false)), NB = spots.length * 3;
   const blade = new THREE.ConeGeometry(0.13, 0.75, 4).translate(0, 0.375, 0), grass = new THREE.InstancedMesh(blade, swaying(std('#4f8a4a'), 0.9, 0), NB);
   spots.forEach(([x, z], i) => { for (let k = 0; k < 3; k++) {
     const a = k / 3 * 6.28 + Math.random(); d.position.set(x + Math.cos(a) * 0.14, 0.1, z + Math.sin(a) * 0.14); d.rotation.set(Math.sin(a) * 0.35, Math.random() * 6, Math.cos(a) * 0.35); d.scale.setScalar(0.7 + Math.random() * 0.6); d.updateMatrix(); grass.setMatrixAt(i * 3 + k, d.matrix);
     grass.setColorAt(i * 3 + k, col.set(['#447f45', '#4f8c4b', '#386c3d'][(i + k) % 3])); } });
   grass.instanceMatrix.needsUpdate = true; grass.instanceColor.needsUpdate = true; scene.add(grass);
   // flores em grupinhos, cores de desenho animado
-  const FL = ['#fff4d6', '#ffd447', '#ff4f97', '#8f5cff', '#ff6a3d'], fspots = pick(26, true).concat(pick(44, false)), per = 4;
+  const FL = ['#fff4d6', '#ffd447', '#ff4f97', '#8f5cff', '#ff6a3d'], fspots = pick(60, true).concat(pick(30, false)), per = 4;
   const fg = new THREE.IcosahedronGeometry(0.17, 0), fm = swaying(std('#ffffff', { emissive: '#3a3020', emissiveIntensity: 0.4 }), 0.4, 0.3), flowers = new THREE.InstancedMesh(fg, fm, fspots.length * per);
   fspots.forEach(([x, z], i) => { const c = FL[i % FL.length]; for (let k = 0; k < per; k++) {
     d.position.set(x + (Math.random() - 0.5) * 1.1, 0.28 + Math.random() * 0.12, z + (Math.random() - 0.5) * 1.1); d.rotation.set(0, Math.random() * 6, 0); d.scale.set(1, 0.6, 1).multiplyScalar(0.8 + Math.random() * 0.5); d.updateMatrix();
@@ -57,7 +58,7 @@ function updateShoot(dt, n, war) {
 }
 // v150: Lago dos Peixes Rúnicos: água em desenho animado (faixas de onda que correm, espuma na margem, brilhos), pedras na margem,
 // vitórias-régias com flores e um peixe que pula de vez em quando (anel na água)
-const POND = { x: Math.sin(-2.35) * 45, z: Math.cos(-2.35) * 45, r: 6.2, mat: null, fish: null, jump: 0, next: 6, splash: [] };
+const POND = { x: Math.sin(-2.35) * 31, z: Math.cos(-2.35) * 31, objs: [], on: null, r: 6.2, mat: null, fish: null, jump: 0, next: 6, splash: [] };
 function buildPond() {
   const sh = new THREE.Shape(), N = 28; for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, r = POND.r * (1 + 0.12 * Math.sin(a * 3 + 1) + 0.07 * Math.sin(a * 5)); const x = Math.cos(a) * r, y = Math.sin(a) * r; i ? sh.lineTo(x, y) : sh.moveTo(x, y); }
   const geo = new THREE.ShapeGeometry(sh, 6); geo.rotateX(-Math.PI / 2);
@@ -80,16 +81,16 @@ function buildPond() {
         gl_FragColor = vec4(c, 1.0);
         #include <fog_fragment>
       }` });
-  layerFix(POND.mat, 3); const water = new THREE.Mesh(geo, POND.mat); water.position.set(POND.x, 0.22, POND.z); scene.add(water);
+  layerFix(POND.mat, 3); const water = new THREE.Mesh(geo, POND.mat); water.position.set(POND.x, 0.22, POND.z); scene.add(water); POND.objs.push(water);
   // pedras da margem (uma InstancedMesh com contorno)
   const st = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.5, 0), mossy(std('#6a7088')), 22), d = new THREE.Object3D(), cc = new THREE.Color();
   for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2 + Math.random() * 0.15, r = POND.r * (1 + 0.12 * Math.sin(a * 3 + 1) + 0.07 * Math.sin(a * 5)) + 0.15; d.position.set(POND.x + Math.cos(a) * r, 0.15, POND.z + Math.sin(a) * r); d.rotation.set(Math.random(), Math.random() * 6, 0); d.scale.set(0.7 + Math.random() * 0.8, 0.5 + Math.random() * 0.5, 0.7 + Math.random() * 0.8); d.updateMatrix(); st.setMatrixAt(i, d.matrix); st.setColorAt(i, cc.setScalar(0.85 + Math.random() * 0.3)); }
-  st.instanceMatrix.needsUpdate = true; st.instanceColor.needsUpdate = true; outline(st); scene.add(st);
+  st.instanceMatrix.needsUpdate = true; st.instanceColor.needsUpdate = true; outline(st); scene.add(st); POND.objs.push(st);
   // vitórias-régias (folha redonda com cortezinho) e flores
   const lg = new THREE.CylinderGeometry(0.65, 0.65, 0.06, 12, 1, false, 0.3, Math.PI * 2 - 0.3), pads = new THREE.InstancedMesh(lg, std('#4f9a4a'), 7), fl = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.2, 0), std('#ff9ccf', { emissive: '#ff9ccf', emissiveIntensity: 0.2 }), 4);
   POND.pads = [];
   for (let i = 0; i < 7; i++) { const a = Math.random() * 6.28, r = Math.random() * POND.r * 0.7; POND.pads.push({ x: POND.x + Math.cos(a) * r, z: POND.z + Math.sin(a) * r, s: 0.6 + Math.random() * 0.6, ry: Math.random() * 6, ph: Math.random() * 6 }); }
-  outline(pads); scene.add(pads, fl); POND.padM = pads; POND.flM = fl;
+  outline(pads); scene.add(pads, fl); POND.objs.push(pads, fl); POND.padM = pads; POND.flM = fl;
   // peixe: corpo laranja + cauda, pula num arco
   const fg = new THREE.Group(), fo = std('#ff8a3a'); POND.fishM = fo; { const b = mesh(new THREE.SphereGeometry(0.32, 10, 8), fo); b.scale.set(0.6, 0.7, 1.4); fg.add(b); } { const tl = mesh(new THREE.ConeGeometry(0.25, 0.4, 4), fo, 0, 0, -0.55); tl.rotation.x = -Math.PI / 2; tl.scale.set(1, 0.3, 1); fg.add(tl); }
   fg.add(mesh(new THREE.SphereGeometry(0.05, 6, 5), std('#05060c'), 0.15, 0.08, 0.3), mesh(new THREE.SphereGeometry(0.05, 6, 5), std('#05060c'), -0.15, 0.08, 0.3));
@@ -97,7 +98,8 @@ function buildPond() {
   POND.ring = new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 24), new THREE.MeshBasicMaterial({ color: '#e8f6ff', transparent: true, opacity: 0, depthWrite: false })); POND.ring.rotation.x = -Math.PI / 2; POND.ring.visible = false; scene.add(POND.ring);
 }
 function updatePond(dt, t, n, war) {
-  if (!POND.mat) return; POND.mat.uniforms.t.value = t; POND.mat.uniforms.n.value = n; POND.mat.uniforms.ic = SNOW.k;
+  if (!POND.mat) return; { const on = pondOpen(); if (POND.on !== on) { POND.on = on; POND.objs.forEach(o => o.visible = on); } if (!on) { POND.fish.visible = POND.ring.visible = false; POND.jump = 0; return; } } // v259: o lago só existe com a Expansão 4
+  POND.mat.uniforms.t.value = t; POND.mat.uniforms.n.value = n; POND.mat.uniforms.ic = SNOW.k;
   const d = _pd || new THREE.Object3D();
   POND.pads.forEach((p, i) => { d.position.set(p.x + Math.sin(t * 0.3 + p.ph) * 0.15, 0.38 + Math.sin(t * 1.1 + p.ph) * 0.02, p.z + Math.cos(t * 0.25 + p.ph) * 0.15); d.rotation.set(0, p.ry + Math.sin(t * 0.2 + p.ph) * 0.2, 0); d.scale.set(p.s, 1, p.s); d.updateMatrix(); POND.padM.setMatrixAt(i, d.matrix);
     if (i < 4) { d.position.y += 0.18; d.scale.setScalar(p.s); d.rotation.set(0, t * 0.2, 0); d.updateMatrix(); POND.flM.setMatrixAt(i, d.matrix); } });
@@ -159,7 +161,7 @@ function buildForest() {
     }
   });
   // chão escuro sob a mata e clareira de terra até a muralha
-  const under = new THREE.Mesh(new THREE.RingGeometry(FOREST_R - 1, 91, 64), grassMat('#18281f', 182)); under.rotation.x = -Math.PI / 2; under.position.y = 0.05; layerFix(under.material, 1); scene.add(under);
+  const under = new THREE.Mesh(new THREE.RingGeometry(FOREST_R - 1, 93, 64), grassMat('#18281f', 182)); under.rotation.x = -Math.PI / 2; under.position.y = 0.05; layerFix(under.material, 1); scene.add(under);
   const clear = new THREE.Mesh(new THREE.RingGeometry(SR + 0.3, FOREST_R - 1, 64), grassMat('#2b3a2c', (FOREST_R - 1) * 2)); clear.rotation.x = -Math.PI / 2; clear.position.y = 0.09; layerFix(clear.material, 2); clear.receiveShadow = true; scene.add(clear);
 }
 /* ---------- Mapa aberto (v62): reinos, castelos e vilas além da floresta, fechados por uma barreira de nuvens ---------- */
@@ -467,7 +469,7 @@ function buildShield() {
   });
   shieldMesh = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 96, 1, true).translate(0, 0.5, 0), mat);
   shieldMesh.scale.set(SR, WALL_H, SR); shieldMesh.renderOrder = 5; scene.add(shieldMesh);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(SR, 0.08, 6, 64), glow('#7fe3d4', 1.5)); ring.rotation.x = Math.PI / 2; ring.position.y = 0.05; scene.add(ring); shieldMesh.userData.ring = ring;
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.08 / 46, 6, 96), glow('#7fe3d4', 1.5)); ring.rotation.x = Math.PI / 2; ring.position.y = 0.05; scene.add(ring); shieldMesh.userData.ring = ring;
 }
 const SHV = { k: -1, toast: false };
 function updateShield(dt, t, n) {
@@ -476,7 +478,7 @@ function updateShield(dt, t, n) {
     if (want && SHV.k < 1 && !SHV.toast && booted) { SHV.toast = true; toast('O escudo da torre despertou! As hordas da névoa vão chegar à noite.', 5000, ['shield', '#7fe3d4']); ringFx(new THREE.Vector3(0, 0.3, 0), SR, '#7fe3d4'); }
     if (!want) SHV.toast = false; SHV.k += ((want) - SHV.k) * Math.min(1, dt * 1.4); if (Math.abs(SHV.k - want) < 0.002) SHV.k = want;
     const k = SHV.k, vis = k > 0.01; shieldMesh.visible = shieldMesh.userData.ring.visible = vis; if (!vis) return;
-    shieldMesh.scale.set(SR * (0.6 + 0.4 * k), WALL_H * k, SR * (0.6 + 0.4 * k)); shieldMesh.userData.ring.scale.setScalar(0.6 + 0.4 * k); }
+    shieldMesh.scale.set(SR * (0.6 + 0.4 * k), WALL_H * k, SR * (0.6 + 0.4 * k)); shieldMesh.userData.ring.scale.set(SR * (0.6 + 0.4 * k), SR * (0.6 + 0.4 * k), 1); }
   shieldHit = Math.max(0, shieldHit - dt * 3);
   const u = shieldMesh.material.uniforms; u.uTime.value = t; u.uHit.value = shieldHit;
   const target = H_.active ? 1.0 : 0.35 + n * 0.25;
@@ -486,3 +488,81 @@ function updateShield(dt, t, n) {
   shieldMesh.userData.ring.material.emissive.copy(u.uColor.value);
 }
 
+/* ---------- v259: o castelo. Muralha de pedra em volta da torre, com ameias, torres redondas, portão na frente (+z) e pátio de pedra ----------
+   Tudo junto por material (poucos desenhos): muralha + torres + portão ~8 desenhos com contorno, ameias numa InstancedMesh só. */
+const CASTLE = { g: null, R: 0 };
+const WALL_T = 1.7, WALL_WH = 4.4, GATE_W = 7; // espessura, altura da muralha e largura da abertura do portão
+function castleMats() {
+  if (CASTLE.m) return CASTLE.m;
+  const st = MAT.stone.map.clone(); st.needsUpdate = true; st.repeat.set(1, 1); st.userData.keep = true;
+  const m = { wall: std('#ffffff', { map: st }), top: std('#7d84a3'), cren: std('#8d94b4'), roof: MAT.roof, trim: MAT.trimPlain, wood: std('#6b4a32'), iron: std('#2a2838'), win: MAT.win, flag: std('#7fe3d4', { side: THREE.DoubleSide }), patio: std('#767c98', { map: _tex(cobbleCanvas(), PATIO_R / 1.3, PATIO_R / 1.3) }), curb: std('#5d6482'), curbF: std('#3e4360') };
+  m.col = toonMat({ color: '#ffffff', vertexColors: true }); ['top', 'cren', 'roof', 'trim', 'wood', 'iron', 'curb'].forEach(k => { m[k] = std(m[k].color.getStyle()); m[k].userData.flat = true; }); // só servem de cor: viram m.col
+  Object.values(m).forEach(x => { x.userData.keep = true; }); m.patio.map.userData.keep = true; layerFix(m.patio, 3);
+  return CASTLE.m = m;
+}
+function buildCastle(R = WALL_R) {
+  if (!THREEOK) return; if (CASTLE.g) { scene.remove(CASTLE.g); CASTLE.g.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); }
+  const M = castleMats(), g = new THREE.Group(), half = GATE_W / 2 / R, a0 = half, len = Math.PI * 2 - 2 * half;
+  // muralha: face de fora (um pouco inclinada), face de dentro (virada para dentro) e o caminho de ronda em cima
+  const reps = Math.round(Math.PI * 2 * R / 10);
+  const outer = new THREE.CylinderGeometry(R, R + 0.35, WALL_WH, 160, 1, true, a0, len); outer.translate(0, WALL_WH / 2, 0);
+  { const uv = outer.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * reps); }
+  const inner = new THREE.CylinderGeometry(R - WALL_T, R - WALL_T, WALL_WH, 160, 1, true, a0, len); inner.translate(0, WALL_WH / 2, 0); inner.scale(-1, 1, 1); // espelhar: as faces passam a olhar para dentro
+  { const nn = inner.attributes.normal, uv = inner.attributes.uv; for (let i = 0; i < nn.count; i++) { nn.setXYZ(i, -nn.getX(i), 0, -nn.getZ(i)); uv.setX(i, uv.getX(i) * reps); } }
+  const top = new THREE.RingGeometry(R - WALL_T, R, 160, 1, a0 - Math.PI / 2, len); top.rotateX(-Math.PI / 2); top.translate(0, WALL_WH, 0);
+  // ameias na beira de fora (uma InstancedMesh só, com contorno)
+  const step = 2.3, n = Math.floor(len * R / step), crenG = new THREE.BoxGeometry(1.15, 0.95, 0.55);
+  const parts = new THREE.Group(); parts.add(mesh(outer, M.wall), mesh(inner, M.wall), mesh(top, M.top));
+  for (let i = 0; i < n; i++) { const a = a0 + (i + 0.5) / n * len, r = R - 0.3, c = mesh(crenG, M.cren, Math.sin(a) * r, WALL_WH + 0.47, Math.cos(a) * r); c.rotation.y = a; parts.add(c); }
+  // torres redondas: duas no portão e o resto espalhado pela volta
+  const tcyl = new THREE.CylinderGeometry(1, 1.08, 1, 18), tcone = new THREE.ConeGeometry(1, 1, 18), tbox = new THREE.BoxGeometry(1, 1, 1), win = new THREE.BoxGeometry(0.5, 1.1, 0.3);
+  const tower = (a, big) => {
+    const r = R - WALL_T / 2, x = Math.sin(a) * r, z = Math.cos(a) * r, tr = big ? 2.7 : 2.3, th = big ? 8.2 : 7;
+    const body = mesh(tcyl, M.wall, x, th / 2, z); body.scale.set(tr, th, tr); parts.add(body);
+    const crown = mesh(tcyl, M.top, x, th + 0.35, z); crown.scale.set(tr * 1.16, 0.7, tr * 1.16); parts.add(crown);
+    for (let k = 0; k < 8; k++) { const b = (k + 0.5) / 8 * Math.PI * 2, c = mesh(tbox, M.cren, x + Math.sin(b) * tr * 1.05, th + 1.05, z + Math.cos(b) * tr * 1.05); c.scale.set(0.75, 0.75, 0.45); c.rotation.y = b; parts.add(c); }
+    const roof = mesh(tcone, M.roof, x, th + 0.7 + tr * 1.1, z); roof.scale.set(tr * 1.22, tr * 2.2, tr * 1.22); parts.add(roof);
+    const pole = mesh(tbox, M.iron, x, th + 0.7 + tr * 2.2 + 0.7, z); pole.scale.set(0.12, 1.6, 0.12); parts.add(pole);
+    const fl = mesh(new THREE.PlaneGeometry(1.3, 0.75), M.flag, x + Math.cos(a) * 0.68, th + 0.7 + tr * 2.2 + 1.1, z - Math.sin(a) * 0.68); fl.rotation.y = a + Math.PI / 2; parts.add(fl); // bandeirinha virada de lado
+    // janelinhas acesas (magia lá dentro), viradas para dentro e para fora
+    for (const s of [1, -1]) { const w = mesh(win, M.win, x + Math.sin(a) * tr * s * 0.98, th * 0.62, z + Math.cos(a) * tr * s * 0.98); w.rotation.y = a; parts.add(w); }
+  };
+  tower(half + 2.6 / R, true); tower(-half - 2.6 / R, true);
+  const NT = Math.max(4, Math.round(len * R / 34)); for (let i = 1; i < NT; i++) tower(a0 + i / NT * len, false);
+  // portão: arco de pedra sobre a abertura, portas de madeira abertas e uma faixa de runas acesas
+  { const z = R - WALL_T / 2, gw = GATE_W + 0.2, gh = WALL_WH + 2.2;
+    const fr = archShape(gw + 1.6, gh); fr.holes.push(archShape(gw - 1.2, gh - 1.4));
+    const arch = mesh(new THREE.ExtrudeGeometry(fr, { depth: WALL_T + 0.4, bevelEnabled: false, curveSegments: 12 }), M.trim, 0, 0, z - WALL_T / 2 - 0.2); parts.add(arch);
+    const lw = (gw - 1.2) / 2;
+    for (const s of [-1, 1]) { const leaf = mesh(tbox, M.wood, s * (lw + 0.15), (gh - 1.6) / 2 - 0.3, z - WALL_T / 2 - 0.9 - lw / 2 * 0); leaf.scale.set(0.25, gh - 2.6, lw); leaf.position.set(s * (lw - 0.1), (gh - 2.6) / 2, z - WALL_T / 2 - lw / 2 - 0.2); parts.add(leaf);
+      for (const yy of [0.25, 0.7]) { const band = mesh(tbox, M.iron, s * (lw - 0.1), (gh - 2.6) * yy, z - WALL_T / 2 - lw / 2 - 0.2); band.scale.set(0.3, 0.22, lw * 0.96); parts.add(band); } }
+    const rune = mesh(tbox, M.win, 0, gh - 0.55, z + WALL_T / 2 + 0.25); rune.scale.set(gw * 0.55, 0.35, 0.12); parts.add(rune);
+    const rune2 = rune.clone(); rune2.position.z = z - WALL_T / 2 - 0.25; parts.add(rune2);
+  }
+  // as peças de cor lisa viram uma malha só com cor por vértice (1 desenho + contorno em vez de 1 por cor)
+  parts.updateMatrixWorld(true);
+  parts.children.forEach(m => { const mt = m.material; if (!mt.userData.flat) return; let q = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); const k = q.attributes.position.count, A = new Float32Array(k * 3);
+    for (let i = 0; i < k; i++) { A[i * 3] = mt.color.r; A[i * 3 + 1] = mt.color.g; A[i * 3 + 2] = mt.color.b; } q.setAttribute('color', new THREE.BufferAttribute(A, 3)); m.geometry = q; m.material = M.col; });
+  g.add(mergeByMat(parts)); [tcyl, tcone, tbox, win, crenG].forEach(x => x.dispose());
+  CASTLE.g = g; CASTLE.R = R; scene.add(g);
+  if (!CASTLE.patio) { // pátio de pedra em volta da torre, com meio-fio (fica fixo; só a muralha se mexe)
+    const patio = new THREE.Mesh(new THREE.RingGeometry(RT * 1.18 + 1.6, PATIO_R, 64, 1), M.patio); patio.rotation.x = -Math.PI / 2; patio.position.y = 0.1; scene.add(patio);
+    const curb = new THREE.Mesh(new THREE.RingGeometry(PATIO_R - 0.05, PATIO_R + 0.45, 64, 1), M.curbF); curb.rotation.x = -Math.PI / 2; curb.position.y = 0.12; layerFix(M.curbF, 4); scene.add(curb); CASTLE.patio = patio; }
+}
+// a muralha segue o nível da Expansão do Castelo: quando muda (compra ou Despertar) ela desliza até o raio novo, com magia saindo do cajado
+const _cv = THREEOK ? new THREE.Vector3() : null;
+function updateCastle(dt, t) {
+  if (!CASTLE.g) return; const want = CASTLE_LV[castleLv()].R;
+  if (CASTLE.to !== want) { const from = CASTLE.cur || want; CASTLE.from = from; CASTLE.to = want; CASTLE.k = CASTLE.cur && booted ? 0 : 1; if (CASTLE.R !== want) buildCastle(want);
+    if (CASTLE.k < 1) castleFx(from, want); }
+  if (CASTLE.k < 1) { CASTLE.k = Math.min(1, CASTLE.k + dt / 2.6); const R = CASTLE.cur;
+    if (Math.random() < dt * 30) { const a = Math.random() * 6.28; burst3(_cv.set(Math.sin(a) * R, WALL_WH + 0.6, Math.cos(a) * R), 4, ['#b59cff', '#7fe3d4', '#ffd36a'][Math.floor(Math.random() * 3)]); } }
+  const k = CASTLE.k, e = k * k * (3 - 2 * k), R = CASTLE.from + (CASTLE.to - CASTLE.from) * e; CASTLE.cur = R;
+  const sc = R / CASTLE.to; if (CASTLE.g.scale.x !== sc) CASTLE.g.scale.set(sc, 1, sc);
+  SR = R + 6; if (CASTLE.gtr) CASTLE.gtr.value.set(gardenOpen() ? 1 : 0, wellOpen() ? 1 : 0, pondOpen() ? 1 : 0);
+}
+function castleFx(from, to) { // o mago gira o cajado; um anel de luz corre do muro velho até o novo
+  if (mage && !MIDLE.kind) { MIDLE.kind = 'twirl'; MIDLE.k = 0; MIDLE.dur = 1.6; MIDLE.fired = false; }
+  const c = new THREE.Vector3(0, 0.3, 0); ringFx(c, to, '#b59cff'); setTimeout(() => ringFx(c, to + 2, '#7fe3d4'), 350); setTimeout(() => ringFx(c, to + 4, '#ffd36a'), 700);
+  if (mage) burst3(staffTip(new THREE.Vector3()), 30, '#b59cff');
+}

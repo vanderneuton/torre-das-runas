@@ -3,7 +3,7 @@ function fresh(keep) {
   const gens = {}; GENS.forEach(g => gens[g.id] = 0);
   const k = keep || {};
   return {
-    v: 3, eco253: 1, diff: k.diff || 0, mana: 0, lifeMana: 0, allTimeMana: k.allTimeMana || 0, totalClicks: 0, gens, upgrades: {},
+    v: 3, eco253: 1, castle: 1, diff: k.diff || 0, mana: 0, lifeMana: 0, allTimeMana: k.allTimeMana || 0, totalClicks: 0, gens, upgrades: {},
     runes: k.runes || 0, marco: k.marco || 1, marcoSeen: k.marcoSeen || 0, autoTree: !!k.autoTree, intro: 0, awakenings: k.awakenings || 0, cometsCaught: k.cometsCaught || 0, buff: null,
     shards: k.shards || 0, wave: 1, bestWave: k.bestWave || 0, kills: k.kills || 0,
     relics: k.relics || {}, arsenal: k.arsenal || {}, pacts: k.pacts || {}, spells: k.spells || {},
@@ -18,6 +18,9 @@ function load() {
     const d = JSON.parse(raw); const b = fresh(), gens0 = b.gens;
     S = Object.assign(b, d); S.gens = Object.assign(gens0, d.gens || {}); // familiares novos começam em 0 em saves antigos
     GENS.forEach(g => { if (!Number.isFinite(S.gens[g.id])) S.gens[g.id] = 0; });
+    if (!d.castle) { // v259: saves de antes do castelo ganham a expansão que já usam (familiares, jardim, poço e pesca), para ninguém perder nada
+      let l = 1; GENS.forEach(g => { if (S.gens[g.id] > 0) l = Math.max(l, GEN_CASTLE[g.id] || 1); });
+      if (S.garden && S.garden.plots && S.garden.plots.some(Boolean)) l = Math.max(l, 2); if (S.well && S.well.n) l = Math.max(l, 3); if (S.fish && Object.keys(S.fish).length) l = Math.max(l, 4); S.castle = l; }
     // conserto: na v20 saves antigos ficavam sem a Fênix e a mana virava "nada"; recupera uma estimativa pelo que já foi gasto
     if (!Number.isFinite(S.lifeMana) || !Number.isFinite(S.mana) || !Number.isFinite(S.allTimeMana)) {
       let spent = 0; GENS.forEach(g => { const n = S.gens[g.id]; if (n > 0) spent += g.base * (Math.pow(GROW, n) - 1) / (GROW - 1); });

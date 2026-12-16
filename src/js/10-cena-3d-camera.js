@@ -24,7 +24,7 @@ function updateWorld(dt, t) {
   if (cloudWall) cloudWall.material.color.setRGB(1 - n * 0.6, 1 - n * 0.58, 1 - n * 0.45);
   stars.material.opacity = Math.max(0, n * 1.2 - 0.2);
   MAT.stone.emissiveIntensity = 0.55 + 0.35 * Math.sin(t * 1.4) + n * 0.4; // runas da torre pulsam (mais fortes à noite)
-  updateFlies(t, n, war); updateShoot(dt, n, war); updateAurora(t, n, war); updatePond(dt, t, n, war); updateGarden(dt, t, war); updateWell(dt, t, war);
+  updateFlies(t, n, war); updateShoot(dt, n, war); updateAurora(t, n, war); updatePond(dt, t, n, war); updateGarden(dt, t, war); updateWell(dt, t, war); updateCastle(dt, t);
   // sol e lua em arco
   const pDay = CYC.phase === 'day' ? 1 - CYC.left / DAY_LEN : 1;
   const sa = lerp(0.25, 2.9, pDay); const sunPos = new THREE.Vector3(Math.cos(sa) * 330, Math.sin(sa) * 400 * (1 - n) + 60, -330);
@@ -66,7 +66,7 @@ function updateWorld(dt, t) {
   // batalha: câmera sobe e olha de cima da torre, mostrando todo o campo até a floresta
   warCam += ((H_.active ? 1 : 0) - warCam) * Math.min(1, dt * 1.6);
   if (warCam > 0.001) {
-    const view = FOREST_R + 4; let td = view / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.02; if (aspect < 1) td /= Math.max(0.55, aspect);
+    const view = FOREST_R - 6; /* v259: mundo maior, a câmera da batalha enquadra até a beira da mata */ let td = view / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.02; if (aspect < 1) td /= Math.max(0.55, aspect);
     td *= Math.min(1.15, Math.max(0.7, camZoom / 0.62));
     const tp = 1.5; // quase na vertical (um fiozinho de inclinação mantém o norte estável)
     _camB.set(Math.sin(camYaw) * td * Math.cos(tp), td * Math.sin(tp), Math.cos(camYaw) * td * Math.cos(tp)); _lookB.set(0, 0, 0);

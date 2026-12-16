@@ -325,3 +325,14 @@ body { font-synthesis: none; }
 @keyframes ciBlink { 0%, 44%, 52%, 100% { transform: scaleY(1); } 48% { transform: scaleY(.1); } }
 @media (prefers-reduced-motion: reduce) { .ccard .ci *, .ccard .cdot { animation: none !important; } }
 
+/* v259: Expansão do Castelo */
+.c-castle { background: linear-gradient(#3a3f66, #1d2140); }
+.c-castle .cs-rise { animation: csRise 3.2s ease-in-out infinite; } @keyframes csRise { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05, 1.04); } }
+.item.cwall .drate { color: #c9b8ff; } .item.cwall .ico { filter: grayscale(.6) brightness(.8); }
+.rescard.castle .btn { white-space: nowrap; }
+.cstlist { display: grid; gap: 6px; margin-top: 8px; }
+.cstl { display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: rgba(255,255,255,.03); }
+.cstl > i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-family: var(--f-num); font-size: 14px; background: #2a3050; border: 2px solid #05060c; color: var(--parchment); }
+.cstl b { display: block; font-family: var(--f-fantasy); font-weight: 400; font-size: 15px; } .cstl small { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.3; }
+.cstl em { font-style: normal; color: #7fe3d4; font-size: 16px; }
+.cstl.ok > i { background: #2f6a5a; } .cstl.next { border-color: #b59cff; background: rgba(181,156,255,.08); } .cstl.next > i { background: #5b4a90; } .cstl.lock { opacity: .55; }

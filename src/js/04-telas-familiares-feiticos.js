@@ -713,7 +713,7 @@ function renderPath() {
 function applyPathLook() {
   if (!THREEOK || !mage) return; const P = PATHS[S.path], u = mage.userData;
   const gc = P ? P.gem : '#5fdcff', ge = P ? P.emi : '#1590c8', bc = P ? P.beam : '#9ff3e6';
-  u.gem.material.color.set(gc); u.gem.material.emissive.set(ge); u.halo.material.color.set(P ? P.beam : '#bff7ef'); u.halo.material.emissive.set(ge); if (beam) beam.material.color.set(bc);
+  u.gem.material.color.set(gc); u.gem.material.emissive.set(ge); u.halo.material.color.set(P ? P.beam : '#bff7ef'); u.halo.material.emissive.set(ge); if (beam) beam.material.color.set(bc); forgeLook();
 }
 // v102: a Árvore Rúnica abre em tela cheia por um botão no Despertar
 function openTree() { if (TREEV.open) return; TREEV.open = true; TREEV.last = document.activeElement; $('treeView').hidden = false; TREEV.zoom(TREEV.fit()); enchKey = ''; TREEV.mk = 0; marcoCeremony(); renderEnch(); $('treeClose').focus(); }

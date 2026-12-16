@@ -336,3 +336,33 @@ body { font-synthesis: none; }
 .cstl b { display: block; font-family: var(--f-fantasy); font-weight: 400; font-size: 15px; } .cstl small { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.3; }
 .cstl em { font-style: normal; color: #7fe3d4; font-size: 16px; }
 .cstl.ok > i { background: #2f6a5a; } .cstl.next { border-color: #b59cff; background: rgba(181,156,255,.08); } .cstl.next > i { background: #5b4a90; } .cstl.lock { opacity: .55; }
+/* v265 (pedido do Vander): Forja do Cajado com o desenho do cajado à esquerda e as trilhas Material, Luz e Runas à direita */
+.forgewrap { display: grid; grid-template-columns: 128px 1fr; gap: 10px; align-items: start; }
+.fart { position: sticky; top: 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px 10px; border: 2px solid #05060c; border-radius: 12px; background: radial-gradient(circle at 50% 20%, #3a2c5e, #171a30 72%); box-shadow: 0 0 0 1px rgba(255,255,255,.06) inset; }
+.fart .fstaff { width: 112px; height: 280px; overflow: visible; }
+.fart b { font-family: var(--f-fantasy); font-weight: 400; font-size: 15px; line-height: 1.15; text-align: center; color: var(--parchment); }
+.fart small { font-family: var(--f-num); font-size: 12px; color: var(--muted); }
+.ftracks { display: grid; gap: 8px; min-width: 0; }
+.ftrack { display: grid; gap: 4px; padding: 8px 10px; border: 1px solid var(--line); border-left: 4px solid var(--tc); border-radius: 8px; background: var(--slate); min-width: 0; }
+.fth { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.fth b { font-family: var(--f-fantasy); font-weight: 400; font-size: 17px; }
+.fpips { display: flex; gap: 3px; } .fpips i { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #05060c; background: rgba(255,255,255,.14); } .fpips i.on { background: var(--tc); }
+.ftn { display: flex; align-items: center; font-size: 14px; color: var(--parchment); } .ftn .fdot { flex: none; }
+.fte { font-size: 13px; color: var(--muted); } .fte b { color: var(--parchment); font-weight: 600; } .fnx { color: #8ff0cf; white-space: nowrap; }
+.ftrack .btn { width: 100%; white-space: nowrap; margin-top: 2px; }
+.ftx { font-size: 12px; color: var(--muted); }
+.ftrack.max { opacity: .75; }
+.fs-aura { transform-box: fill-box; transform-origin: center; animation: fsAura 2.6s ease-in-out infinite; }
+.fs-rays { transform-box: view-box; transform-origin: 60px 56px; animation: fsSpin 14s linear infinite; }
+.fs-run { animation: fsRun 2.2s ease-in-out infinite; animation-delay: var(--d); }
+.fs-tw { animation: fsTw 1.8s ease-in-out infinite; }
+.fart.hit .fstaff { animation: fsHit .7s ease-out; } .ftrack.hit { animation: ftHit .8s ease-out; }
+@keyframes fsAura { 50% { transform: scale(1.08); opacity: .8; } }
+@keyframes fsSpin { to { transform: rotate(360deg); } }
+@keyframes fsRun { 50% { opacity: .55; } }
+@keyframes fsTw { 50% { opacity: .25; } }
+@keyframes fsHit { 0% { filter: brightness(2.2); transform: scale(1.06); } 100% { filter: none; transform: none; } }
+@keyframes ftHit { 0% { box-shadow: 0 0 0 3px var(--tc); } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (max-width: 420px) { .forgewrap { grid-template-columns: 108px 1fr; gap: 8px; } .fart .fstaff { width: 96px; height: 240px; } .fart b { font-size: 14px; } .ftrack { padding: 7px 8px; } }
+@media (prefers-reduced-motion: reduce) { .fs-aura, .fs-rays, .fs-run, .fs-tw, .fart.hit .fstaff, .ftrack.hit { animation: none; } }
+.ftrack .selo { justify-self: start; }

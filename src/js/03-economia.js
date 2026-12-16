@@ -483,7 +483,7 @@ function renderContr() {
 // R139 (v214): Cofre Rúnico: guarde metade da mana (até 1 h de produção) num cristal selado; ela rende 1% por minuto (até +60%, também com o jogo fechado); retire quando quiser
 const COFRE = { get rate() { return has('juros') ? 0.015 : 0.01; }, get max() { return has('tesouraria') ? 1 : 0.6; }, get hrs() { return has('tesouraria') ? 2 : 1; } }, COFREV = { sig: '', ripe: false };
 /* ===== FUSÃO DE RUNAS (R151): a cada FUS.every toques cai uma pedra rúnica; duas iguais fundem na seguinte ===== */
-const FUS = { get slots() { return has('bancada') ? 12 : 8; }, get every() { return has('cinzel') ? 80 : 120; }, max: 8, sel: -1, pop: -1, COR: ['', '#a9b4c4', '#7fe3d4', '#7fb6ff', '#b59cff', '#ff9ad5', '#ffb86b', '#ffd36a', '#fff6d8'], ROM: ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'] }, FUSV = { sig: '', bound: false };
+const FUS = { get slots() { return has('bancada') ? 16 : 12; } /* v262: +1 fileira de 4 (pedido do Vander) */, get every() { return has('cinzel') ? 80 : 120; }, max: 8, sel: -1, pop: -1, COR: ['', '#a9b4c4', '#7fe3d4', '#7fb6ff', '#b59cff', '#ff9ad5', '#ffb86b', '#ffd36a', '#fff6d8'], ROM: ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'] }, FUSV = { sig: '', bound: false };
 const fusVal = lv => lv > 0 ? 0.005 * lv * lv : 0;
 const fusSum = () => { const g = S.fus && S.fus.g; if (!g) return 0; let t = 0; for (const lv of g) t += fusVal(lv); return t; };
 const fusMult = () => 1 + fusSum();

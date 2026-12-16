@@ -186,7 +186,7 @@ function endHorde(lost) {
     S.serie = (S.serie || 0) + 1; { const sr = S.serie; setTimeout(() => toast(`Série de vitórias: ${sr} seguida${sr > 1 ? 's' : ''}! Produção +${Math.min(10, sr) * (has('estandarte') ? 8 : 5)}%${sr >= 10 ? ' (máximo)' : ''}.`, 3500), 4200); }
     toast(`Horda ${n} vencida! +${fmt(bonus)} fragmentos de bônus. Logo amanhece.`, 4000);
     { const rl = enchLvl('reservatorio'), v = rl ? mps() * (H_.dur || 0) * 0.2 * rl : 0; // v87: Reservatório Noturno
-      if (v > 0) { gain(v); setTimeout(() => toast(`Reservatório Noturno: o cristal soltou +${fmt(v)} de mana guardada na noite.`, 4000), 1800); if (THREEOK) { burst3(crystal.position, 40, '#7fb8ff'); ringFx(new THREE.Vector3(), R0 + 5, '#7fb8ff'); } } }
+      if (v > 0) { gain(v); /* v262: sem aviso rápido do Reservatório Noturno */ if (THREEOK) { burst3(crystal.position, 40, '#7fb8ff'); ringFx(new THREE.Vector3(), R0 + 5, '#7fb8ff'); } } }
   } else {
     const steal = S.mana * 0.1; S.mana -= steal; S.wave = Math.max(1, n - 1); const lostSerie = S.serie || 0; S.serie = has('baluarte') ? Math.floor(lostSerie / 2) : 0;
     toast(`O escudo caiu! Os inimigos levaram ${fmt(steal)} de mana. Voltando para a horda ${S.wave}.${lostSerie > 1 ? (S.serie ? ` A série caiu de ${lostSerie} para ${S.serie}.` : ` A série de ${lostSerie} vitórias acabou.`) : ''}`, 5000);

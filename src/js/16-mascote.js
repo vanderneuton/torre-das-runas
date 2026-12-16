@@ -215,7 +215,7 @@ function petHit(x, y) {
 function petTap() { petXp(1); if (petStage() === 0) PET.wob = Math.max(PET.wob || 0, 0.25); else if (PET.hop <= 0 && PET.happy <= 0 && Math.random() < 0.12) PET.hop = 0.45; }
 function petCatchComet(c) {
   const v = Math.max(mps() * 45, mpc() * 20, 12); gain(v); S.cometsCaught++; dailyAdd('comet'); SND.play('cometa');
-  floatText('+' + fmt(v), Math.min(W - 40, Math.max(40, c.x || W / 2)), Math.max(40, c.y || 60), '#f2b45a'); toast(`${S.pet.name || 'Sua raposa'} pegou o cometa que escapou: +${fmt(v)} de mana.`); PET.hop = 0.45;
+  floatText('+' + fmt(v), Math.min(W - 40, Math.max(40, c.x || W / 2)), Math.max(40, c.y || 60), '#f2b45a'); /* v262: sem aviso rápido */ PET.hop = 0.45;
 }
 // painel
 let _petSig = '', skinAcc = 0;

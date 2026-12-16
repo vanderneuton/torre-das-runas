@@ -283,7 +283,7 @@ SPELLS.forEach(sp => {
 function buySpell(sp) { if (spellLvl(sp.id) >= sp.max || !hordesOpen()) return; const c = spellCost(sp); if (S.shards < c) return; S.shards -= c; S.spells[sp.id] = spellLvl(sp.id) + 1; renderSpells(); renderSpellBar(); SND.play('compra'); }
 function renderSpells() {
   const open = hordesOpen();
-  SPELLS.forEach(sp => { const lv = spellLvl(sp.id), c = spellCost(sp); paintArm(spellEls[sp.id], lv, sp.max, lv ? `◆ ${fmt(c)}` : `aprender ◆ ${fmt(c)}`, open && S.shards >= c); });
+  SPELLS.forEach(sp => { const lv = spellLvl(sp.id), c = spellCost(sp); paintArm(spellEls[sp.id], lv, sp.max, lv ? `Melhorar ◆ ${fmt(c)}` : `Aprender ◆ ${fmt(c)}`, open && S.shards >= c); });
 }
 function spellLeft(sp) { return Math.max(0, ((spellReady[sp.id] || 0) - performance.now()) / 1000); }
 function renderSpellBar() {

@@ -1,0 +1,68 @@
+/* ================= v265 (pedido do Vander): revisão de letras e botões =================
+   1) Números legíveis: na Pirata One o 0 parecia 8 e o 1 parecia l. Os algarismos agora vêm da Alegreya Sans
+      (fonte "Algarismos", só os dígitos 0–9, embutida aqui para funcionar sem internet) em TODO texto de fantasia,
+      e os valores (preços, contadores, quadros de números) ficam inteiros em Alegreya Sans negrito.
+   2) Botão de compra num modelo só: verbo + ícone da moeda + preço. Cor = moeda (mana verde-água, fragmentos rosa,
+      runas roxo). Cinza só quando não dá para comprar. "Completo"/"Máximo" viram selo, não botão.
+   3) Nomes não quebram à toa (o nome usa a largura toda do card), nada cortado com "…", letra mínima de 12px. */
+@font-face { font-family: "Algarismos"; font-weight: 100 900; font-display: block; unicode-range: U+0030-0039;
+  src: url(data:font/woff2;base64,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) format("woff2"); }
+:root { --f-fantasy: "Algarismos", "Pirata One", "Alegreya SC", "Palatino Linotype", Georgia, serif; --f-val: "Alegreya Sans", "Segoe UI", system-ui, sans-serif; }
+body { font-variant-numeric: lining-nums; }
+
+/* ---------- 1) valores em Alegreya Sans negrito ---------- */
+.chip .v, .chip .r, #mps, .item .rt .own, .item .rt .cost .cv, .item .rt .cost .cq, .item .ds .drate, .stats span:last-child, .arm .lv,
+.daily .dn, .petlv b, .petlv span, .pz > span, .floorbar .row .bonus, .atlb, #buyAllN, .tnode .tl, #enchPts .rq, #enchPts .rq small, #runeGain, .to-tx small,
+.fslot b, .sp .k, .sp .cdn, .mbtot b, .mbv, .awayamt, .awst b, .awit b, .awkn, .dpop, .giftres, .floater, .gseed em, .rescard h4 small, .cstl i {
+  font-family: var(--f-val) !important; font-weight: 800 !important; font-variant-numeric: lining-nums tabular-nums; letter-spacing: 0 !important; }
+.chip .v { font-size: 25px; } .chip .r, #mps { font-weight: 700 !important; }
+.item .ds .drate { font-size: 14px; white-space: normal; overflow: visible; text-overflow: clip; }
+.rescard h4 small, .petlv span { font-weight: 700 !important; }
+.stats span:last-child { font-size: 15px; white-space: nowrap; }
+#petFeed .pz span { font-size: 12px; }
+.tnode .tl { font-size: 15px !important; padding: 1px 6px; bottom: -11px; }
+
+/* ---------- 3) nome com a largura toda do card (sem quebrar "Câmara dos / Cristais") ---------- */
+.item { grid-template-columns: 44px minmax(0,1fr) auto; grid-template-areas: "ico nm own" "ico ds cost"; column-gap: 12px; row-gap: 2px; }
+.item > span:nth-child(2), .item .rt { display: contents; }
+.item br { display: none; }
+.item .ico { grid-area: ico; align-self: center; } .item .nm { grid-area: nm; align-self: end; } .item .ds { grid-area: ds; align-self: start; }
+.item .rt .own { grid-area: own; align-self: end; width: auto; text-align: right; height: auto; line-height: 1.1; }
+.item .rt .cost { grid-area: cost; align-self: center; justify-self: end; }
+.item:not(:has(.own)) .nm { grid-column: 2 / -1; }
+.item .rt .cost[hidden] { display: none; }
+.arm { grid-template-columns: 44px minmax(0,1fr) auto; grid-template-areas: "ico nm nm" "ico ds act" "seg seg seg"; row-gap: 4px; }
+.arm > div:nth-child(2) { display: contents; }
+.arm .ico { grid-area: ico; } .arm .nm { grid-area: nm; } .arm .ds { grid-area: ds; align-self: start; } .arm .act { grid-area: act; } .arm .seg { grid-area: seg; }
+.arm .lv { min-width: 40px; }
+
+/* ---------- 2) botões de compra: cor pela moeda ---------- */
+.btn:has(.pz-mana), .btn.c-mana { background: linear-gradient(#c9fff4, #5fe0c8 55%, #2a9e8c); color: #062a26; }
+.btn:has(.pz-shard), .btn.c-shard, .arm .act button.buy, .arm.pact .act button.buy { background: linear-gradient(#ffd0dc, #ff7a9c 55%, #c94a6c); color: #2a0612; }
+.btn:has(.pz-rune), .btn.c-rune { background: linear-gradient(#ece4ff, #a88bff 55%, #6f4fd0); color: #170c36; }
+.pz { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; } .pz .cur { width: 18px; height: 18px; flex: none; }
+.arm.pact .seg i.on { background: linear-gradient(180deg, #ffb0c4, var(--shard)); border-color: var(--shard); }
+/* verbo dentro do preço dos cards de familiares e poderes */
+#famList .item .rt .cost .cv::before { content: "Invocar"; } #upgList .item .rt .cost .cv::before { content: "Comprar"; }
+:is(#famList, #upgList) .item .rt .cost .cv::before { font-family: var(--f-fantasy); font-weight: 400; font-size: 14px; margin-right: 5px; letter-spacing: .02em; }
+.item .rt .cost { width: auto !important; min-width: 150px; padding-right: 10px; }
+.item .rt .cost .cv { overflow: visible; text-overflow: clip; white-space: nowrap; }
+/* selo: algo que já acabou não parece botão */
+.selo { display: inline-flex; align-items: center; gap: 5px; justify-self: end; padding: 4px 12px; border-radius: 999px; border: 2px dashed color-mix(in srgb, var(--ember) 70%, transparent);
+  color: var(--ember); background: rgba(12,14,30,.35); font: 400 15px/1.1 var(--f-fantasy); letter-spacing: .03em; box-shadow: none !important; filter: none !important; cursor: default !important; transform: none !important; }
+.selo::before { content: "✔"; font-family: var(--f-val); font-size: 12px; }
+.btn.selo, .btn.rune.selo, .arm .act button.buy.selo { background: rgba(12,14,30,.35) !important; color: var(--ember) !important; text-shadow: none; }
+.arm .act button.buy.selo { min-width: 0; background: rgba(12,14,30,.35); color: var(--ember); }
+/* cosméticos: "Vestir" vira botão */
+.wr:not(.on):not(.lock) small { display: inline-block; margin-top: 2px; padding: 3px 12px; border-radius: 999px; border: 2px solid var(--ink); font: 400 14px/1.1 var(--f-fantasy);
+  background: linear-gradient(var(--gold-hi), var(--gold) 55%, var(--gold-lo)); color: #2a1606; box-shadow: inset 0 2px 0 rgba(255,255,255,.28), 0 2px 0 var(--ink); }
+.wr.on small { font: 400 14px/1.1 var(--f-fantasy); }
+
+/* ---------- letra mínima de 12px ---------- */
+.wr small, .atl small, .gplot small, .gseed span, .gseed em, #petFeedC, .floorbar .next, .rstk small { font-size: 12px !important; }
+@media (max-width: 860px) { .chip .r, #mps { font-size: 12px !important; } .item .rt .cost { min-width: 132px; } }
+
+/* ---------- aviso da horda: acima das notificações, no alto da tela ---------- */
+body.inwar .hint { top: 96px; bottom: auto !important; }
+#petFeed, #petPetBtn { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; }
+@media (max-width: 860px) { body.inwar .hint { top: 136px; } }

@@ -95,7 +95,7 @@ function renderTrnUp() {
   const sig = TRN_UP.map(u => trnUpLv(u.id) + ':' + fmt(trnUpCost(u)) + ((u.cur === 'mana' ? S.mana : S.shards) >= trnUpCost(u) ? 1 : 0)).join('|'); if (sig === TRNUPV.sig) return; TRNUPV.sig = sig;
   box.innerHTML = `<div class="rescard memgo"><h4>Melhorias dos Treinos</h4><div class="rd">Deixam os treinos mais fáceis e o prêmio maior. Valem para todos os treinos e <b>zeram ao despertar</b>, junto com os níveis dos treinos.</div></div>`
     + TRN_UP.map(u => { const l = trnUpLv(u.id), mx = l >= u.max, c = trnUpCost(u), ok = (u.cur === 'mana' ? S.mana : S.shards) >= c;
-      return `<div class="rescard"><h4>${u.name}<small>nível ${l}/${u.max}</small></h4><button class="btn" type="button" data-tup="${u.id}" ${mx || !ok ? 'disabled' : ''}>${mx ? 'Máximo' : 'Comprar ' + priceH(u.cur, c)}</button><div class="rq">${u.txt(Math.max(1, mx ? l : l + 1))}</div><div class="rd">${l ? `Agora: ${u.txt(l)}` : 'Ainda não comprada'}</div></div>`; }).join('');
+      return `<div class="rescard"><h4>${u.name}<small>nível ${l}/${u.max}</small></h4><button class="btn" type="button" data-tup="${u.id}" ${mx || !ok ? 'disabled' : ''}${mx ? ' style="display:none"' : ''}>${mx ? '' : 'Comprar ' + priceH(u.cur, c)}</button>${mx ? '<span class="selo">Máximo</span>' : ''}<div class="rq">${u.txt(Math.max(1, mx ? l : l + 1))}</div><div class="rd">${l ? `Agora: ${u.txt(l)}` : 'Ainda não comprada'}</div></div>`; }).join('');
   box.querySelectorAll('[data-tup]').forEach(b => b.addEventListener('click', () => trnUpBuy(b.dataset.tup)));
 }
 const trnS = id => { const T = S.trn || (S.trn = {}); return T[id] || (T[id] = { xp: 0, lv: 1, until: 0, pct: 0, next: 0, best: 0, n: 0 }); };
@@ -120,7 +120,7 @@ const TRNV = { sig: {} };
 const TCOL = { ink: '#05060c', gold: '#ffd36a', mana: '#7fe3d4', rune: '#b59cff', pink: '#ff8ad0', sky: '#9fd8ff', red: '#ff5a6a', green: '#8ff07a' };
 // desenho em estilo desenho animado: preenchimento chapado + contorno preto
 function tDot(c, x, y, r, fill, lw) { c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fillStyle = fill; c.fill(); c.lineWidth = lw || 3; c.strokeStyle = TCOL.ink; c.stroke(); }
-function tTxt(c, t, x, y, sz, col) { c.font = `${sz}px "Pirata One", serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 4; c.strokeStyle = TCOL.ink; c.strokeText(t, x, y); c.fillStyle = col || '#fff'; c.fillText(t, x, y); }
+function tTxt(c, t, x, y, sz, col) { c.font = `${sz}px "Algarismos", "Pirata One", serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 4; c.strokeStyle = TCOL.ink; c.strokeText(t, x, y); c.fillStyle = col || '#fff'; c.fillText(t, x, y); }
 function tBg(c, top, bot) { const g = c.createRadialGradient(180, 150, 20, 180, 180, 260); g.addColorStop(0, top); g.addColorStop(1, bot); c.fillStyle = g; c.fillRect(0, 0, 360, 360); }
 const TRN = {
   // 1. DESENHAR O SELO: ligue os pontos do selo em ordem sem soltar o dedo
@@ -334,7 +334,7 @@ function renderCps() {
   box.innerHTML = `<div class="rescard memgo"><h4>Toque no Compasso</h4><div class="rd">Toque no cristal quando a barra embaixo do mago acender. Cada batida seguida soma <b>+10%</b> ao bônus do toque. Errar ou pular uma batida zera a sequência.</div>`
     + `<div class="rd">Sequência máxima: <b>${ritmoMax()} batidas</b> (bônus de até +${ritmoMax() * 10}%). Ao chegar nela você ganha o <b>Grande Compasso</b>: <b>${fmtTime(cpsSecs())} de produção</b> (+${fmt(mps() * cpsSecs())} de mana agora)${hordesOpen() ? ` e <b>+${cpsShards()} Fragmentos</b>` : ''}, e a sequência recomeça.</div>`
     + `<div class="rd">Recorde: <b>${S.ritmoBest || 0} batidas</b> · Grandes Compassos: <b>${(S.cps && S.cps.n) || 0}</b></div></div>`
-    + CPS_UP.map(u => { const l = cpsLv(u.id), mx = l >= u.max, c = cpsCost(u); return `<div class="rescard"><h4>${u.name}<small>${l}/${u.max}</small></h4><div class="rd">${u.txt(l)}</div><button class="btn" type="button" data-cps="${u.id}" ${mx || S.mana < c ? 'disabled' : ''}>${mx ? 'Máximo' : 'Melhorar ' + priceH('mana', c)}</button></div>`; }).join('');
+    + CPS_UP.map(u => { const l = cpsLv(u.id), mx = l >= u.max, c = cpsCost(u); return `<div class="rescard"><h4>${u.name}<small>${l}/${u.max}</small></h4><div class="rd">${u.txt(l)}</div><button class="btn" type="button" data-cps="${u.id}" ${mx || S.mana < c ? 'disabled' : ''}${mx ? ' style="display:none"' : ''}>${mx ? '' : 'Melhorar ' + priceH('mana', c)}</button>${mx ? '<span class="selo">Máximo</span>' : ''}</div>`; }).join('');
   box.querySelectorAll('[data-cps]').forEach(b => b.addEventListener('click', () => cpsBuy(b.dataset.cps)));
 }
 /* ================= v237: TRÉGUA DA LUA (Árvore Rúnica) =================

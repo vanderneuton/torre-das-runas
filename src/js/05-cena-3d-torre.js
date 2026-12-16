@@ -6,7 +6,7 @@ let towerG = null, crystal, crystalLight, halo, sunLight, hemi, stars, moonSpr, 
 let TH = 0, TOWER_GY = 1, ENTR = null; const CRY_Y = 6.4; const FH = 3.6, R0 = 4, TS = 1.5, RT = R0 * TS, MAIN_MAX = 9, STAGE = 5; // v238: a torre é 1,5× maior que o mago (TS) e estica um pouco a cada círculo (TOWER_GY) // o visual muda a cada 5 andares
 const famG = {}; // id -> array de modelos
 let camYaw = 0.35, camPitch = 0.26, dragState = null, lastDrag = 0;
-const ZOOM_MAX = 1.7; // v259: o Vander achou 2.2 longe demais (v256); antes da v256 era 1.3
+const ZOOM_MAX = 1.45; // v262: o Vander pediu um pouco menos (era 1,7 na v259, 2,2 na v256, 1,3 antes)
 let warCam = 0, camZoom = 0.62, camZoomT = 0.62, shelter = 0, shieldHit = 0, shieldMesh = null;
 // v259 (pedido do Vander): castelo de verdade. A torre fica no meio de uma muralha de pedra (WALL_R), com pátio de pedra (PATIO_R),
 // casas, lago, jardim e poço dentro dos muros; o escudo (SR) fica do lado de fora e a floresta foi para mais longe, deixando campo para as hordas
@@ -2028,16 +2028,16 @@ function cofreFx(dt, t, war) {
     m.position.set(Math.cos(a) * 0.48, 0.25 * Math.sin(t * 2 + i), Math.sin(a) * 0.48); m.scale.setScalar(0.12 + 0.05 * Math.sin(t * 5 + i)); });
 }
 /* R153: pedras da Fusão de Runas giram num halo sobre o chapéu do mago (1 InstancedMesh); a pedra fundida pisca e cresce */
-const FUSFX = { m: null, k: 0, fx: 0, fi: -1, burst: false, sig: '', sc: new Float32Array(12), d: null, c: null, w: null };
+const FUSFX = { m: null, k: 0, fx: 0, fi: -1, burst: false, sig: '', sc: new Float32Array(16), d: null, c: null, w: null };
 function fusFx(dt, t, war) {
   const F = S.fus; if (!F || !F.g || !mage) return; const on = !war && F.g.some(v => v > 0);
   FUSFX.k = Math.max(0, Math.min(1, FUSFX.k + (on ? 2 : -3) * dt)); let M = FUSFX.m;
-  if (!M) { if (!on) return; M = FUSFX.m = new THREE.InstancedMesh(new THREE.OctahedronGeometry(1, 0), std('#ffffff', { emissive: '#000000' }), 12); M.count = 0;
+  if (!M) { if (!on) return; M = FUSFX.m = new THREE.InstancedMesh(new THREE.OctahedronGeometry(1, 0), std('#ffffff', { emissive: '#000000' }), 16); M.count = 0;
     M.instanceMatrix.setUsage(THREE.DynamicDrawUsage); M.frustumCulled = false; FUSFX.d = new THREE.Object3D(); FUSFX.c = new THREE.Color(); FUSFX.w = new THREE.Vector3();
-    for (let i = 0; i < 12; i++) M.setColorAt(i, FUSFX.c.set('#ffffff')); mage.add(M); }
+    for (let i = 0; i < 16; i++) M.setColorAt(i, FUSFX.c.set('#ffffff')); mage.add(M); }
   M.visible = FUSFX.k > 0.01; if (!M.visible) return;
   const fx0 = FUSFX.fx; FUSFX.fx = Math.max(0, FUSFX.fx - dt * 1.6); const sig = F.g.join(',');
-  const n = Math.min(12, F.g.length); M.count = n;
+  const n = Math.min(16, F.g.length); M.count = n;
   if (sig !== FUSFX.sig || fx0 > 0) { FUSFX.sig = sig; for (let i = 0; i < n; i++) { FUSFX.c.set(FUS_C3[F.g[i]] || '#ffffff'); if (i === FUSFX.fi && FUSFX.fx > 0) FUSFX.c.lerp(_fusW, FUSFX.fx * 0.8); M.setColorAt(i, FUSFX.c); } M.instanceColor.needsUpdate = true; }
   const d = FUSFX.d, e = FUSFX.k * FUSFX.k * (3 - 2 * FUSFX.k);
   for (let i = 0; i < n; i++) { const lv = F.g[i], tg = lv ? 0.075 + 0.02 * lv : 0; FUSFX.sc[i] += (tg - FUSFX.sc[i]) * Math.min(1, dt * 6);

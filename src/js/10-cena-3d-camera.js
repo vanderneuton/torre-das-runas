@@ -74,6 +74,8 @@ function updateWorld(dt, t) {
   }
   if (INTRO.on && INTRO.cam) { _camA.copy(INTRO.cam); _lookA.copy(INTRO.look); }
   camera.position.copy(_camA); { const sh = Math.max(AWK.shake, FXK.shake); if (sh > 0) { const k = sh * 0.35; camera.position.x += (Math.random() - 0.5) * k; camera.position.y += (Math.random() - 0.5) * k; } } camera.lookAt(_lookA);
+  // v262 (pedido do Vander): ao afastar o zoom a névoa recua junto com a câmera, então a vila não some no branco
+  if (scene.fog) { const fa = dist / camZoom * Math.max(0, camZoom - 0.62) * (1 - warCam); scene.fog.near = 150 + fa; scene.fog.far = 430 + fa * 1.3; }
   hemi.intensity += warCam * 0.45; sunLight.intensity += warCam * 0.5; // mais luz na batalha para ver os inimigos
   sunLight.shadow.camera.top = TH + 10; sunLight.shadow.camera.updateProjectionMatrix();
   shelter += ((H_.active ? 1 : 0) - shelter) * Math.min(1, dt * 1.5);

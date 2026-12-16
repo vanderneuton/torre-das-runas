@@ -579,6 +579,34 @@ body.blood .view::after { opacity: var(--bk, 1); animation: bloodp 3s ease-in-ou
 .buyall:disabled { opacity: .45; cursor: default; }
 @media (max-width: 860px) { .topbar { top: calc(58px + env(safe-area-inset-top, 0px)) !important; } .wall { top: calc(104px + env(safe-area-inset-top, 0px)) !important; } }
 @media (min-width: 861px) { .debug { top: calc(64px + env(safe-area-inset-top, 0px)); } .wall { top: calc(60px + env(safe-area-inset-top, 0px)); } }
+/* v265: Diário de Pesca em linhas por raridade, barra com metas 10/25/50/100 e melhorias de cada peixe */
+.atlas.fishlog { display: flex; flex-direction: column; gap: 8px; }
+.frow { --fc: #9ad8ff; padding: 8px 10px 10px; border-radius: 10px; background: var(--night-2); border: 1.5px solid var(--line); }
+.frow.on { border-color: color-mix(in srgb, var(--fc) 55%, var(--line)); } .frow.done { box-shadow: 0 0 0 2px #7fe3d4 inset; }
+.frow .fhead { display: grid; grid-template-columns: 60px minmax(0,1fr) auto; align-items: center; gap: 10px; }
+.frow .fhead svg { width: 60px; height: 44px; } .frow.on .fhead svg { animation: fswim 2.4s ease-in-out infinite; } .frow:nth-child(2n) .fhead svg { animation-delay: -1.1s; }
+.frow .ftx { display: grid; gap: 1px; min-width: 0; } .frow .fnm { font-family: var(--f-display); font-weight: 400; font-size: 16px; color: var(--parchment); }
+.frow .frar { font-size: 11px; color: var(--fc); letter-spacing: .06em; } .frow .frar span { margin-left: 6px; color: var(--muted); letter-spacing: 0; }
+.frow .finfo { font-size: 11px; color: var(--muted); line-height: 1.3; }
+.frow .fcount { font-family: var(--f-num); font-weight: 700; font-size: 20px; color: var(--parchment); min-width: 40px; text-align: right; }
+.frow .fmeta { position: relative; height: 8px; margin: 10px 4px 16px; border-radius: 5px; background: #0b0e1c; box-shadow: 0 0 0 1.5px var(--ink); }
+.frow .fmfill { height: 100%; border-radius: 5px; background: var(--fc); transition: width .4s ease-out; }
+.frow .fmeta i { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #2a3050; box-shadow: 0 0 0 2px var(--ink); }
+.frow .fmeta i.ok { background: var(--fc); } .frow .fmeta i:last-child { margin-left: -12px; }
+.frow .fmeta i span { position: absolute; top: 13px; left: 50%; transform: translateX(-50%); font-size: 10px; font-family: var(--f-num); color: var(--muted); }
+.frow .fmeta i.ok span { color: var(--parchment); }
+.frow .fups { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; }
+.fup { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; column-gap: 6px; padding: 5px 8px; border-radius: 7px; background: #141a30; border: 1px solid var(--line); font: inherit; color: var(--parchment); text-align: left; min-height: 38px; }
+.fup > b { font-family: var(--f-num); font-size: 11px; color: var(--night); background: var(--fc); border-radius: 9px; padding: 1px 6px; box-shadow: 0 0 0 1.5px var(--ink); }
+.fup.lock > b { background: #2a3050; color: var(--muted); } .fup .fn { font-family: var(--f-display); font-size: 13px; line-height: 1.15; overflow-wrap: anywhere; }
+.fup .fd { font-size: 11px; color: var(--muted); white-space: nowrap; } .fup.own .fd { color: #7fe3d4; font-weight: 700; font-size: 14px; }
+.fup .fdesc { grid-column: 1 / -1; font-size: 11px; color: var(--muted); line-height: 1.25; margin-top: 2px; }
+.fup.lock { opacity: .7; } .fup.own { border-color: #3d7f78; }
+.fup.buy { cursor: pointer; border-color: var(--gold-hi, #ffd36a); background: #1e2440; box-shadow: 0 2px 0 var(--ink); }
+.fup.buy:hover { filter: brightness(1.12); } .fup.buy:active { transform: translateY(1px); box-shadow: none; }
+.fup.buy .pz { font-family: var(--f-num); font-weight: 700; font-size: 12px; color: #9ff3e6; }
+.fup.buy[aria-disabled="true"] { border-color: var(--line); cursor: not-allowed; } .fup.buy[aria-disabled="true"] .pz { color: var(--muted); filter: grayscale(.6); }
+.fup.nope { animation: fnope .3s; } @keyframes fnope { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 /* ===== v62: fonte de fantasia, botões no mesmo estilo, cards da batalha, árvore rúnica, configurações, mercador em tela cheia ===== */
 :root { --ink: #05060c; --gold-hi: #ffe7a8; --gold: #eaa94a; --gold-lo: #b9741f; }
 body { font-synthesis: none; }
@@ -1823,6 +1851,38 @@ Object.entries(TRN_UPS).forEach(([id, [tn, names, desc, fx]]) => names.forEach((
  [50, 'pet_vigilia', 'Vigília da Anciã', 'A raposa guarda melhor a torre: fora do jogo, +25% a mais (total +50%).', { kind:'paway', add:0.25, icon:'paw' }],
  [80, 'pet_caudas', 'Nove Caudas', 'Toda a produção ×1,5.', { kind:'global', mult:1.5, icon:'paw' }],
 ].forEach(([lv, id, nm, desc, fx]) => U(id, nm, desc, 1e3 * Math.pow(100, Math.log10(lv) * 2), s => petLvOf(s) >= lv, `Leve a raposa ao nível ${lv}`, Object.assign({ vis: s => petLvOf(s) >= lv * 0.6, color:'#ff9a4a' }, fx)));
+// v265: Diário de Pesca — metas 10/25/50/100 de cada peixe liberam uma melhoria (pedido do Vander, 2026-12-16)
+// o mais comum deixa os raros mais fáceis; o mais raro dá produção; os do meio, velocidade, toques e batalha
+const FISH_UPS = [];
+[['lume', 'Peixinho-lume', '#ff8a3a', [
+   ['Anzol de Cobre', 'Peixes mais raros que o Peixinho-lume aparecem 25% mais.', { kind:'fishrare', fr:[1,1.25,1.25,1.25,1.25] }],
+   ['Linha de Seda Lunar', 'Carpa-runa, Peixe-dourado e Peixe-estrela aparecem 50% mais.', { kind:'fishrare', fr:[1,1,1.5,1.5,1.5] }],
+   ['Boia de Luar', 'Peixe-dourado e Peixe-estrela aparecem o dobro.', { kind:'fishrare', fr:[1,1,1,2,2] }],
+   ['Rede Estelar', 'O Peixe-estrela aparece o triplo.', { kind:'fishrare', fr:[1,1,1,1,3] }]]],
+ ['azul', 'Truta-azul', '#4aa8ff', [
+   ['Escamas Ligeiras', 'Os peixes pulam 25% mais vezes.', { kind:'fishfreq', mult:0.8 }],
+   ['Salto Lento', 'O peixe fica 50% mais tempo no ar e fica mais fácil de tocar.', { kind:'fishair', mult:1.5 }],
+   ['Maré Farta', 'Cada pesca rende o dobro de mana.', { kind:'fishmana', mult:2 }],
+   ['Cardume', 'Uma pesca em cada 4 traz dois peixes de uma vez (contam 2 no diário).', { kind:'fishduo' }]]],
+ ['runa', 'Carpa-runa', '#b06aff', [
+   ['Escama Rúnica', 'A Carpa-runa dá o triplo de xp para a raposa.', { kind:'fishxp', mult:3 }],
+   ['Runa da Correnteza', 'Toques +15%.', { kind:'click', mult:1.15 }],
+   ['Carpa Anciã', 'Toques +25%.', { kind:'click', mult:1.25 }],
+   ['Senhora do Lago', 'Toques ×1,5.', { kind:'click', mult:1.5 }]]],
+ ['ouro', 'Peixe-dourado', '#ffd23a', [
+   ['Escama de Ouro', 'O Peixe-dourado dá o dobro de Fragmentos.', { kind:'fishsh', mult:2 }],
+   ['Barbatana Dourada', 'Escudo da torre +20%.', { kind:'wallx', mult:1.2 }],
+   ['Coroa do Lago', 'A torre causa +50% de dano nas hordas.', { kind:'dmg', mult:1.5 }],
+   ['Tesouro Submerso', 'Fragmentos dos inimigos +25%.', { kind:'lootx', mult:1.25 }]]],
+ ['estrela', 'Peixe-estrela', '#7fffe8', [
+   ['Brilho de Estrela', 'Toda a produção ×1,1.', { kind:'global', mult:1.1 }],
+   ['Poeira Estelar', 'Toda a produção ×1,15.', { kind:'global', mult:1.15 }],
+   ['Constelação do Lago', 'Toda a produção ×1,2.', { kind:'global', mult:1.2 }],
+   ['Coração do Peixe-estrela', 'Toda a produção ×1,3.', { kind:'global', mult:1.3 }]]],
+].forEach(([fid, fname, col, list], i) => list.forEach(([nm, desc, fx], k) => { const mark = [10, 25, 50, 100][k], prev = [5, 10, 25, 50][k];
+  U(`pf_${fid}${k}`, nm, desc, 2e6 * Math.pow(10, i) * Math.pow(40, k), s => ((s.fish || {})[fid] || 0) >= mark, `Pesque ${mark} ${fname}`,
+    Object.assign({ fish: fid, mark, vis: s => ((s.fish || {})[fid] || 0) >= prev, icon: 'fish', color: col }, fx));
+  FISH_UPS.push(UPGRADES[UPGRADES.length - 1]); }));
 // v263: preço que acompanha o Círculo (decisão do Vander, 2026-12-16): melhorias que podem aparecer em qualquer Círculo
 // custam o maior entre o preço de sempre e uma parte da mana do Círculo atual (grandes 30%, as outras PRICE_K)
 const PRICE_K = 0.05, PRICE_KG = 0.3, _fc = { S: null, l: -1, v: 0 };
@@ -6427,8 +6487,8 @@ function updatePond(dt, t, n, war) {
   // peixe pula
   POND.next -= dt;
   if (POND.next <= 0 && POND.jump <= 0 && !war && SNOW.k.value > 0.4) POND.next = 5;
-  if (POND.next <= 0 && POND.jump <= 0 && !war) { POND.jump = 1; const a = Math.random() * 6.28, r = Math.random() * POND.r * 0.5; POND.jx = POND.x + Math.cos(a) * r; POND.jz = POND.z + Math.sin(a) * r; POND.ja = Math.random() * 6.28; POND.next = (5 + Math.random() * 9) * (has('vara') ? 0.6 : 1); fishPick(); POND.rt = 0; POND.rx = POND.jx - Math.cos(POND.ja) * 1.2; POND.rz = POND.jz - Math.sin(POND.ja) * 1.2; }
-  if (POND.jump > 0) { POND.jump = Math.max(0, POND.jump - dt / 1.25); const k = 1 - POND.jump, F = POND.fish; F.visible = POND.jump > 0;
+  if (POND.next <= 0 && POND.jump <= 0 && !war) { POND.jump = 1; const a = Math.random() * 6.28, r = Math.random() * POND.r * 0.5; POND.jx = POND.x + Math.cos(a) * r; POND.jz = POND.z + Math.sin(a) * r; POND.ja = Math.random() * 6.28; POND.next = (5 + Math.random() * 9) * fishGap(); fishPick(); POND.rt = 0; POND.rx = POND.jx - Math.cos(POND.ja) * 1.2; POND.rz = POND.jz - Math.sin(POND.ja) * 1.2; }
+  if (POND.jump > 0) { POND.jump = Math.max(0, POND.jump - dt / fishAir()); const k = 1 - POND.jump, F = POND.fish; F.visible = POND.jump > 0;
     F.position.set(POND.jx + Math.cos(POND.ja) * (k - 0.5) * 2.4, 0.1 + Math.sin(k * Math.PI) * 1.6, POND.jz + Math.sin(POND.ja) * (k - 0.5) * 2.4); F.rotation.set(-(k - 0.5) * 2.4, Math.PI / 2 - POND.ja, 0);
     if (POND.jump === 0) { POND.rt = 0; POND.rx = F.position.x; POND.rz = F.position.z; } }
   { const R = POND.ring; if (POND.rt != null && POND.rt < 1.1) { POND.rt += dt; const k = Math.min(1, POND.rt / 1.1); R.visible = true; R.position.set(POND.rx, 0.3, POND.rz); R.scale.setScalar(0.3 + k * 2); R.material.opacity = 0.8 * (1 - k); } else R.visible = false; }
@@ -8807,7 +8867,7 @@ const HELP = {
   alq: () => HL('Prepare um elixir por vez: custa <b>1 runa</b> e leva <b>3 minutos</b>.', 'Ele fica pronto mesmo com o jogo fechado e vai para a prateleira (até 3 de cada).', 'Beba quando quiser: o efeito dura alguns minutos e soma se beber de novo.'),
   lib: () => HL('Escolha um livro e pague com mana. O mago lê <b>um livro por vez</b>.', 'A leitura leva um tempo real e continua com o jogo fechado.', 'Cada nível lido fica <b>para sempre</b>, mesmo depois de despertar.', 'Cada livro tem 10 níveis. Quanto maior o nível, mais caro e mais demorado.'),
   garden: () => HL('Plante sementes nos canteiros perto do lago. Cada uma custa um pouco de mana.', 'Elas crescem em tempo real, mesmo com o jogo fechado.', 'Quando a planta brilhar, <b>colha</b> aqui ou tocando nela no jardim.', 'Erva-luz: rápida. Cogumelo-runa: dá Fragmentos. Flor-estrela: produção ×1,5 por 20 min. Lírio-lunar: demora, mas rende muito.'),
-  fish: () => HL('Os peixes do lago pulam de vez em quando.', '<b>Toque no peixe no ar</b> para pescar.', 'Cada espécie dá um prêmio diferente.', 'Pescando 10 de uma espécie você ganha <b>+1% de produção</b> para sempre.'),
+  fish: () => HL('Os peixes do lago pulam de vez em quando.', '<b>Toque no peixe no ar</b> para pescar.', 'Os peixes estão em ordem de raridade: os mais raros rendem mais mana e mais produção.', 'Cada espécie tem 4 metas: <b>10, 25, 50 e 100</b> pescados. Cada meta dá <b>produção para sempre</b> e libera uma <b>melhoria</b> (compre aqui ou na aba Melhorias).', 'As melhorias do Peixinho-lume deixam os peixes raros mais fáceis; as do Peixe-estrela dão produção.'),
   atlas: () => HL('Às vezes aparecem estrelas no céu (fora da horda).', 'Toque nelas <b>na ordem</b>, começando pela que pisca mais forte.', 'Cada desenho completo dá produção, e cada constelação nova dá <b>+2% de produção</b> para sempre.'),
   exp: () => HL('Mande a raposa explorar: ela volta depois do tempo marcado, mesmo com o jogo fechado.', 'Ela traz mana, experiência e, nos lugares longe, Fragmentos e Runas.', 'Os bônus dela continuam valendo enquanto está fora.', 'Lugares novos abrem nos níveis 10, 25 e 50.'),
   pet: () => HL('A Raposa Rúnica ganha experiência com seus toques, com carinho e comendo.', 'Cada refeição custa 90 segundos de produção. Você tem até 5, e volta 1 a cada 30 minutos.', 'Cada nível dá <b>+1% de produção</b> e <b>+2% de mana por toque</b>.', 'Cada evolução libera um poder novo. Ela continua depois do Despertar.'),
@@ -9495,36 +9555,67 @@ function updateGarden(dt, t, war) {
     if (ready) { if (!B.sp) { B.sp = new THREE.Sprite(GARV.sparkM); G.add(B.sp); } B.sp.visible = true; B.sp.position.set(GARV.local[i][0], 1.9 + 0.15 * Math.sin(t * 2.5 + i), GARV.local[i][1]); B.sp.scale.setScalar(0.9 + 0.3 * Math.sin(t * 4 + i)); }
     else if (B.sp) B.sp.visible = false; }
 }
-/* ================= PESCARIA (v156) ================= */
-// o peixe que pula no lago agora tem espécie; tocar nele no ar pesca
+/* ================= PESCARIA (v156; v265: raridade, metas 10/25/50/100 e melhorias de cada peixe) ================= */
+// o peixe que pula no lago tem espécie; tocar nele no ar pesca. Ordem = do mais comum ao mais raro.
+// pm = produção que cada meta alcançada dá (os mais raros valem mais); min = minutos de produção que cada pesca rende
 const FISH = [
-  { id: 'lume', name: 'Peixinho-lume', col: '#ff8a3a', p: 0.6, min: 1, sc: 1 },
-  { id: 'azul', name: 'Truta-azul', col: '#4aa8ff', p: 0.22, min: 3, sc: 1.1 },
-  { id: 'runa', name: 'Carpa-runa', col: '#b06aff', p: 0.12, min: 6, sc: 1.25, xp: 40 },
-  { id: 'ouro', name: 'Peixe-dourado', col: '#ffd23a', p: 0.05, min: 15, sc: 1.3, sh: 10, em: 0.35 },
-  { id: 'estrela', name: 'Peixe-estrela', col: '#7fffe8', p: 0.01, min: 45, sc: 1.5, xp: 300, em: 0.6 },
+  { id: 'lume', name: 'Peixinho-lume', rar: 'Comum', st: 1, col: '#ff8a3a', p: 0.55, min: 1, sc: 1, pm: 0.01 },
+  { id: 'azul', name: 'Truta-azul', rar: 'Incomum', st: 2, col: '#4aa8ff', p: 0.24, min: 3, sc: 1.1, pm: 0.015 },
+  { id: 'runa', name: 'Carpa-runa', rar: 'Raro', st: 3, col: '#b06aff', p: 0.13, min: 6, sc: 1.25, xp: 40, pm: 0.02 },
+  { id: 'ouro', name: 'Peixe-dourado', rar: 'Muito raro', st: 4, col: '#ffd23a', p: 0.06, min: 15, sc: 1.3, sh: 10, em: 0.35, pm: 0.03 },
+  { id: 'estrela', name: 'Peixe-estrela', rar: 'Lendário', st: 5, col: '#7fffe8', p: 0.02, min: 45, sc: 1.5, xp: 300, em: 0.6, pm: 0.05 },
 ];
-const fishMult = () => 1 + 0.01 * FISH.filter(f => (S.fish[f.id] || 0) >= 10).length;
-function fishPick() { const w = FISH.map(F => F.p * (has('isca') && F.min >= 6 ? 2 : 1)), tot = w.reduce((a, b) => a + b, 0); let r = Math.random() * tot, f = FISH[0]; for (let i = 0; i < FISH.length; i++) { if (r < w[i]) { f = FISH[i]; break; } r -= w[i]; } POND.sp = f; POND.caught = false;
+const FISH_MARKS = [10, 25, 50, 100];
+const fishMarks = id => { const n = (S.fish && S.fish[id]) || 0; let k = 0; for (const m of FISH_MARKS) if (n >= m) k++; return k; };
+const fishMult = () => 1 + FISH.reduce((a, f) => a + f.pm * fishMarks(f.id), 0);
+// chance de cada espécie: Isca Rúnica e as melhorias do Peixinho-lume (fr = multiplicador por espécie)
+function fishWeights() { return FISH.map((F, i) => { let w = F.p * (has('isca') && F.min >= 6 ? 2 : 1); for (const u of FISH_UPS) if (u.fr && has(u.id)) w *= u.fr[i]; return w; }); }
+const fishGap = () => (has('vara') ? 0.6 : 1) * upMul('fishfreq'), fishAir = () => 1.25 * upMul('fishair');
+function fishPick() { const w = fishWeights(), tot = w.reduce((a, b) => a + b, 0); let r = Math.random() * tot, f = FISH[0]; for (let i = 0; i < FISH.length; i++) { if (r < w[i]) { f = FISH[i]; break; } r -= w[i]; } POND.sp = f; POND.caught = false;
   if (POND.fishM) { POND.fishM.color.set(f.col); POND.fishM.emissive.set(f.em ? f.col : '#000000'); POND.fishM.emissiveIntensity = f.em || 0; } if (POND.fish) POND.fish.scale.setScalar(f.sc * 1.7); }
 function fishHit(x, y) {
   if (!THREEOK || !POND.fish || !POND.fish.visible || POND.jump <= 0 || POND.caught) return false;
-  const s = toScreen(POND.fish.position); if (Math.hypot(s.x - x, s.y - y) > 48) return false;
-  const f = POND.sp || FISH[0], P = (mps() + mpc()) * (has('vara') ? 2 : 1), v = Math.max(20, P * 60 * f.min); POND.caught = true; POND.jump = Math.min(POND.jump, 0.02);
-  gain(v); S.fish[f.id] = (S.fish[f.id] || 0) + 1; const n = S.fish[f.id]; const parts = [`+${fmt(v)} de mana`];
-  if (f.xp) { petXp(f.xp); parts.push(`+${f.xp} xp para a raposa`); } if (f.sh) { const sh = Math.ceil((hordesOpen() ? shardPer(hordeLvl()) : 2) * f.sh); S.shards += sh; parts.push(`+${fmt(sh)} Fragmentos`); }
-  floatText(`${f.name}!`, x, y - 30, f.col); flyGems(x, y, 'mana', f.min >= 15 ? 12 : 6); burst3(POND.fish.position.clone(), f.min >= 15 ? 30 : 14, f.col); SND.play(f.min >= 15 ? 'reliquia' : 'cometa');
+  const s = toScreen(POND.fish.position); if (Math.hypot(s.x - x, s.y - y) > 48 * (has('pf_azul1') ? 1.35 : 1)) return false;
+  const f = POND.sp || FISH[0], two = has('pf_azul3') && Math.random() < 0.25, q = two ? 2 : 1;
+  const P = (mps() + mpc()) * (has('vara') ? 2 : 1) * upMul('fishmana'), v = Math.max(20, P * 60 * f.min) * q; POND.caught = true; POND.jump = Math.min(POND.jump, 0.02);
+  const m0 = fishMarks(f.id); gain(v); S.fish[f.id] = (S.fish[f.id] || 0) + q; const n = S.fish[f.id], m1 = fishMarks(f.id); const parts = [`+${fmt(v)} de mana`];
+  if (f.xp) { const xp = f.xp * q * (f.id === 'runa' ? upMul('fishxp') : 1); petXp(xp); parts.push(`+${fmt(xp)} xp para a raposa`); }
+  if (f.sh) { const sh = Math.ceil((hordesOpen() ? shardPer(hordeLvl()) : 2) * f.sh * q * upMul('fishsh')); S.shards += sh; parts.push(`+${fmt(sh)} Fragmentos`); }
+  floatText(two ? `2× ${f.name}!` : `${f.name}!`, x, y - 30, f.col); flyGems(x, y, 'mana', f.min >= 15 ? 12 : 6); burst3(POND.fish.position.clone(), f.min >= 15 ? 30 : 14, f.col); SND.play(f.min >= 15 || m1 > m0 ? 'reliquia' : 'cometa');
   if (typeof PET !== 'undefined' && PET.hop <= 0) PET.hop = 0.45;
-  toast(n === 1 ? `Nova espécie no Diário de Pesca: ${f.name}! ${parts.join(', ')}.` : n === 10 ? `${f.name}: 10 pescados! +1% de produção para sempre.` : `Pescou ${f.name}: ${parts.join(', ')}.`, n === 1 || n === 10 ? 4500 : 2500);
+  if (m1 > m0) { const u = FISH_UPS.find(u => u.fish === f.id && u.mark === FISH_MARKS[m1 - 1]); toast(`${f.name}: ${FISH_MARKS[m1 - 1]} pescados! +${pct(f.pm)} de produção e nova melhoria: ${u ? u.name : ''}.`, 5000); }
+  else toast(n === q ? `Nova espécie no Diário de Pesca: ${f.name}! ${parts.join(', ')}.` : `Pescou ${f.name}: ${parts.join(', ')}.`, n === q ? 4500 : 2500);
+  renderFishLog(true); // v265: o diário aberto acompanha na hora (antes ficava parado no número velho, como "9/10")
   POND.rt = 0; POND.rx = POND.fish.position.x; POND.rz = POND.fish.position.z; return true;
 }
 function fishSvg(col, on) { return `<svg viewBox="0 0 60 44"><path d="M8 22c8-12 26-14 36-4l10-8v24l-10-8C34 36 16 34 8 22Z" fill="${on ? col : '#2a3050'}" stroke="${on ? '#05060c' : '#4a5278'}" stroke-width="2.5" stroke-linejoin="round"/>${on ? '<circle cx="17" cy="20" r="2.6" fill="#05060c"/><path d="M26 14q4 8 0 16" fill="none" stroke="#05060c" stroke-width="1.6" opacity=".5"/>' : ''}</svg>`; }
-function renderFishLog() {
-  const L = $('fishList'); if (!L) return; L.innerHTML = '';
-  FISH.forEach(f => { const n = S.fish[f.id] || 0, d = document.createElement('div'); d.className = 'atl' + (n ? ' on' : '') + (n >= 10 ? ' done' : '');
-    d.innerHTML = `${n ? celStr(fishSvg(f.col, n)) : fishSvg(f.col, n)}<b></b><small></small>`; d.querySelector('b').textContent = n ? f.name : '???'; d.querySelector('small').textContent = n ? `${n} pescado${n > 1 ? 's' : ''}${n >= 10 ? ' · +1%' : ` · ${n}/10`}` : 'Ainda não pescado'; L.appendChild(d); });
-  $('fishBonus').textContent = `+${Math.round((fishMult() - 1) * 100)}% de produção`;
+const fishOpen = () => { const L = $('fishList'); const v = L && L.closest('.cview'); return !!(v && !v.hidden && !document.hidden); };
+const FLOG = { sig: '' };
+function renderFishLog(live) {
+  const L = $('fishList'); if (!L) return; if (live && !fishOpen()) return;
+  // só remonta quando algo muda (contagem, compra ou se a mana dá para comprar)
+  const sig = FISH.map(f => (S.fish[f.id] || 0) + FISH_UPS.filter(u => u.fish === f.id).map(u => has(u.id) ? 'b' : u.req(S) ? (S.mana >= u.cost ? 'y' : 'n') : '-').join('')).join('|');
+  $('fishBonus').textContent = `+${pct(fishMult() - 1)} de produção`;
+  if (sig === FLOG.sig && L.children.length) { L.querySelectorAll('[data-fup]').forEach(b => { const u = FISH_UPS.find(x => x.id === b.dataset.fup); if (u) { const t = b.querySelector('.pz span'); if (t) t.textContent = fmt(u.cost); } }); return; }
+  FLOG.sig = sig; L.innerHTML = '';
+  FISH.forEach((f, i) => { const n = S.fish[f.id] || 0, mk = fishMarks(f.id), nx = FISH_MARKS[mk], prev = mk ? FISH_MARKS[mk - 1] : 0;
+    const d = document.createElement('div'); d.className = 'frow' + (n ? ' on' : '') + (mk >= 4 ? ' done' : ''); d.style.setProperty('--fc', f.col);
+    const bar = FISH_MARKS.map((m, j) => `<i class="${n >= m ? 'ok' : ''}" style="left:${25 * (j + 1)}%"><span>${m}</span></i>`).join(''), fw = mk >= 4 ? 100 : 25 * (mk + (n - prev) / (nx - prev)); // metas com o mesmo espaço entre si
+    const ups = FISH_UPS.filter(u => u.fish === f.id).map(u => { const own = has(u.id), ok = u.req(S);
+      if (own) return `<div class="fup own"><b>${u.mark}</b><span class="fn"></span><span class="fd">✓</span></div>`;
+      if (ok) return `<button class="fup buy" type="button" data-fup="${u.id}"${S.mana < u.cost ? ' aria-disabled="true"' : ''}><b>${u.mark}</b><span class="fn"></span>${priceH('mana', u.cost)}</button>`;
+      return `<div class="fup lock"><b>${u.mark}</b><span class="fn"></span><span class="fd">Pesque ${u.mark}</span></div>`; }).join('');
+    d.innerHTML = `<div class="fhead">${n ? celStr(fishSvg(f.col, n)) : fishSvg(f.col, n)}<div class="ftx"><b class="fnm"></b><small class="frar">${'★'.repeat(f.st)}<span>${f.rar}</span></small><small class="finfo"></small></div><div class="fcount">${fmt(n)}</div></div>
+      <div class="fmeta"><div class="fmfill" style="width:${fw}%"></div>${bar}</div><div class="fups">${ups}</div>`;
+    d.querySelector('.fnm').textContent = n ? f.name : '???';
+    d.querySelector('.finfo').textContent = n ? `Cada pesca: ${f.min} min de produção · cada meta: +${pct(f.pm)}${mk ? ` (agora +${pct(f.pm * mk)})` : ''}` : `Ainda não pescado · cada meta: +${pct(f.pm)} de produção`;
+    d.querySelectorAll('.fup').forEach((el, k) => { const u = FISH_UPS.filter(u => u.fish === f.id)[k]; el.querySelector('.fn').textContent = n >= u.mark || has(u.id) ? u.name : '???'; el.title = n >= u.mark || has(u.id) ? `${u.name}: ${u.desc}` : `Pesque ${u.mark} ${f.name} para liberar`;
+      if (n >= u.mark) { const s = document.createElement('small'); s.className = 'fdesc'; s.textContent = u.desc; el.appendChild(s); } });
+    L.appendChild(d); });
 }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fup]'); if (!b) return; const u = FISH_UPS.find(x => x.id === b.dataset.fup); if (!u) return;
+  if (S.mana < u.cost) { b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); return; } buyUpg(u); FLOG.sig = ''; renderFishLog(); });
+setInterval(() => renderFishLog(true), 1000);
 /* ================= PRESENTE DO DIA (v151) ================= */
 // um presente por dia; abrir em dias seguidos sobe a sequência (7 presentes que se repetem, mais fortes a cada semana completa)
 const GIFTS = [
@@ -9949,7 +10040,7 @@ window.__torre = { INTRO, introEnd, toast, marco, MARCO_NEED, enchRing, TRN_UP, 
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol) || /claude|anthropic/.test(location.hostname)) return; // só no app
-  var VER = 'v264-horda-clara', NAME = 'v264', shown = false;
+  var VER = 'v265-diario-pesca', NAME = 'v265', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

@@ -254,6 +254,38 @@ Object.entries(TRN_UPS).forEach(([id, [tn, names, desc, fx]]) => names.forEach((
  [50, 'pet_vigilia', 'Vigília da Anciã', 'A raposa guarda melhor a torre: fora do jogo, +25% a mais (total +50%).', { kind:'paway', add:0.25, icon:'paw' }],
  [80, 'pet_caudas', 'Nove Caudas', 'Toda a produção ×1,5.', { kind:'global', mult:1.5, icon:'paw' }],
 ].forEach(([lv, id, nm, desc, fx]) => U(id, nm, desc, 1e3 * Math.pow(100, Math.log10(lv) * 2), s => petLvOf(s) >= lv, `Leve a raposa ao nível ${lv}`, Object.assign({ vis: s => petLvOf(s) >= lv * 0.6, color:'#ff9a4a' }, fx)));
+// v265: Diário de Pesca — metas 10/25/50/100 de cada peixe liberam uma melhoria (pedido do Vander, 2026-12-16)
+// o mais comum deixa os raros mais fáceis; o mais raro dá produção; os do meio, velocidade, toques e batalha
+const FISH_UPS = [];
+[['lume', 'Peixinho-lume', '#ff8a3a', [
+   ['Anzol de Cobre', 'Peixes mais raros que o Peixinho-lume aparecem 25% mais.', { kind:'fishrare', fr:[1,1.25,1.25,1.25,1.25] }],
+   ['Linha de Seda Lunar', 'Carpa-runa, Peixe-dourado e Peixe-estrela aparecem 50% mais.', { kind:'fishrare', fr:[1,1,1.5,1.5,1.5] }],
+   ['Boia de Luar', 'Peixe-dourado e Peixe-estrela aparecem o dobro.', { kind:'fishrare', fr:[1,1,1,2,2] }],
+   ['Rede Estelar', 'O Peixe-estrela aparece o triplo.', { kind:'fishrare', fr:[1,1,1,1,3] }]]],
+ ['azul', 'Truta-azul', '#4aa8ff', [
+   ['Escamas Ligeiras', 'Os peixes pulam 25% mais vezes.', { kind:'fishfreq', mult:0.8 }],
+   ['Salto Lento', 'O peixe fica 50% mais tempo no ar e fica mais fácil de tocar.', { kind:'fishair', mult:1.5 }],
+   ['Maré Farta', 'Cada pesca rende o dobro de mana.', { kind:'fishmana', mult:2 }],
+   ['Cardume', 'Uma pesca em cada 4 traz dois peixes de uma vez (contam 2 no diário).', { kind:'fishduo' }]]],
+ ['runa', 'Carpa-runa', '#b06aff', [
+   ['Escama Rúnica', 'A Carpa-runa dá o triplo de xp para a raposa.', { kind:'fishxp', mult:3 }],
+   ['Runa da Correnteza', 'Toques +15%.', { kind:'click', mult:1.15 }],
+   ['Carpa Anciã', 'Toques +25%.', { kind:'click', mult:1.25 }],
+   ['Senhora do Lago', 'Toques ×1,5.', { kind:'click', mult:1.5 }]]],
+ ['ouro', 'Peixe-dourado', '#ffd23a', [
+   ['Escama de Ouro', 'O Peixe-dourado dá o dobro de Fragmentos.', { kind:'fishsh', mult:2 }],
+   ['Barbatana Dourada', 'Escudo da torre +20%.', { kind:'wallx', mult:1.2 }],
+   ['Coroa do Lago', 'A torre causa +50% de dano nas hordas.', { kind:'dmg', mult:1.5 }],
+   ['Tesouro Submerso', 'Fragmentos dos inimigos +25%.', { kind:'lootx', mult:1.25 }]]],
+ ['estrela', 'Peixe-estrela', '#7fffe8', [
+   ['Brilho de Estrela', 'Toda a produção ×1,1.', { kind:'global', mult:1.1 }],
+   ['Poeira Estelar', 'Toda a produção ×1,15.', { kind:'global', mult:1.15 }],
+   ['Constelação do Lago', 'Toda a produção ×1,2.', { kind:'global', mult:1.2 }],
+   ['Coração do Peixe-estrela', 'Toda a produção ×1,3.', { kind:'global', mult:1.3 }]]],
+].forEach(([fid, fname, col, list], i) => list.forEach(([nm, desc, fx], k) => { const mark = [10, 25, 50, 100][k], prev = [5, 10, 25, 50][k];
+  U(`pf_${fid}${k}`, nm, desc, 2e6 * Math.pow(10, i) * Math.pow(40, k), s => ((s.fish || {})[fid] || 0) >= mark, `Pesque ${mark} ${fname}`,
+    Object.assign({ fish: fid, mark, vis: s => ((s.fish || {})[fid] || 0) >= prev, icon: 'fish', color: col }, fx));
+  FISH_UPS.push(UPGRADES[UPGRADES.length - 1]); }));
 // v263: preço que acompanha o Círculo (decisão do Vander, 2026-12-16): melhorias que podem aparecer em qualquer Círculo
 // custam o maior entre o preço de sempre e uma parte da mana do Círculo atual (grandes 30%, as outras PRICE_K)
 const PRICE_K = 0.05, PRICE_KG = 0.3, _fc = { S: null, l: -1, v: 0 };

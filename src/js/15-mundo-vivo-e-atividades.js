@@ -194,7 +194,7 @@ function renderCards() {
   try {
     if (tab === 'upg') {
       const bn = $('buyAll').hidden ? '' : $('buyAllN').textContent; ccSet('ccUpg', bn ? `Dá para comprar ${bn.replace(/[()]/g, '')}` : 'Comprar melhorias', !!bn);
-      const fl = S.forja || 0; ccSet('ccForja', `${FORGE[fl] ? FORGE[fl].name : ''} · ${fl}/${FORGE.length - 1}`, false);
+      ccSet('ccForja', `${FORGE[forgeLv()].name} · ${forgeTotal()}/${FORGE_ALL}`, false);
       const g = (S.fus && S.fus.g) || []; ccSet('ccFus', `${g.filter(x => x > 0).length} pedras · +${fmtPct(fusSum())}`, false);
       { const l = castleLv(); ccSet('ccCastle', l >= CASTLE_MAX ? 'Castelo completo' : `Expansão ${l}/${CASTLE_MAX}`, l < CASTLE_MAX && S.mana >= castleCost(l + 1) && castleNeedFor()); }
       const pc = document.querySelector('[data-cv="upg:path"]'), ph = $('pathSec').hidden; if (pc.hidden !== ph) pc.hidden = ph; if (!ph) ccSet('ccPath', S.path ? PATHS[S.path].full : 'Escolha seu caminho', !S.path);

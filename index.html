@@ -17,7 +17,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700;800&family=Pirata+One&family=Alegreya+Sans:wght@400;500;700&family=Spline+Sans+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700;800&family=Pirata+One&family=Alegreya+Sans:wght@400;500;700;800&family=Spline+Sans+Mono:wght@400;600&display=swap">
 <style>
 /* Layout: torre noturna em canvas à esquerda (área de clique e de batalha), grimório de compras à direita; empilha no celular. Visual único (noite), escolhido de propósito. */
 :root {
@@ -1283,6 +1283,74 @@ body.intro header.top, body.intro .grid > :not(.stage), body.intro .stage > :not
 .awkflash.out { clip-path: none; animation: awkFlashOut 1.2s ease-out forwards; }
 @keyframes awkFlashIn { 0% { opacity: .9; clip-path: circle(0% at var(--fx, 50%) var(--fy, 40%)); } 100% { opacity: 1; clip-path: circle(150% at var(--fx, 50%) var(--fy, 40%)); } }
 @keyframes awkFlashOut { 0% { opacity: 1; } 100% { opacity: 0; } }
+/* ================= v265 (pedido do Vander): revisão de letras e botões =================
+   1) Números legíveis: na Pirata One o 0 parecia 8 e o 1 parecia l. Os algarismos agora vêm da Alegreya Sans
+      (fonte "Algarismos", só os dígitos 0–9, embutida aqui para funcionar sem internet) em TODO texto de fantasia,
+      e os valores (preços, contadores, quadros de números) ficam inteiros em Alegreya Sans negrito.
+   2) Botão de compra num modelo só: verbo + ícone da moeda + preço. Cor = moeda (mana verde-água, fragmentos rosa,
+      runas roxo). Cinza só quando não dá para comprar. "Completo"/"Máximo" viram selo, não botão.
+   3) Nomes não quebram à toa (o nome usa a largura toda do card), nada cortado com "…", letra mínima de 12px. */
+@font-face { font-family: "Algarismos"; font-weight: 100 900; font-display: block; unicode-range: U+0030-0039;
+  src: url(data:font/woff2;base64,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) format("woff2"); }
+:root { --f-fantasy: "Algarismos", "Pirata One", "Alegreya SC", "Palatino Linotype", Georgia, serif; --f-val: "Alegreya Sans", "Segoe UI", system-ui, sans-serif; }
+body { font-variant-numeric: lining-nums; }
+
+/* ---------- 1) valores em Alegreya Sans negrito ---------- */
+.chip .v, .chip .r, #mps, .item .rt .own, .item .rt .cost .cv, .item .rt .cost .cq, .item .ds .drate, .stats span:last-child, .arm .lv,
+.daily .dn, .petlv b, .petlv span, .pz > span, .floorbar .row .bonus, .atlb, #buyAllN, .tnode .tl, #enchPts .rq, #enchPts .rq small, #runeGain, .to-tx small,
+.fslot b, .sp .k, .sp .cdn, .mbtot b, .mbv, .awayamt, .awst b, .awit b, .awkn, .dpop, .giftres, .floater, .gseed em, .rescard h4 small, .cstl i {
+  font-family: var(--f-val) !important; font-weight: 800 !important; font-variant-numeric: lining-nums tabular-nums; letter-spacing: 0 !important; }
+.chip .v { font-size: 25px; } .chip .r, #mps { font-weight: 700 !important; }
+.item .ds .drate { font-size: 14px; white-space: normal; overflow: visible; text-overflow: clip; }
+.rescard h4 small, .petlv span { font-weight: 700 !important; }
+.stats span:last-child { font-size: 15px; white-space: nowrap; }
+#petFeed .pz span { font-size: 12px; }
+.tnode .tl { font-size: 15px !important; padding: 1px 6px; bottom: -11px; }
+
+/* ---------- 3) nome com a largura toda do card (sem quebrar "Câmara dos / Cristais") ---------- */
+.item { grid-template-columns: 44px minmax(0,1fr) auto; grid-template-areas: "ico nm own" "ico ds cost"; column-gap: 12px; row-gap: 2px; }
+.item > span:nth-child(2), .item .rt { display: contents; }
+.item br { display: none; }
+.item .ico { grid-area: ico; align-self: center; } .item .nm { grid-area: nm; align-self: end; } .item .ds { grid-area: ds; align-self: start; }
+.item .rt .own { grid-area: own; align-self: end; width: auto; text-align: right; height: auto; line-height: 1.1; }
+.item .rt .cost { grid-area: cost; align-self: center; justify-self: end; }
+.item:not(:has(.own)) .nm { grid-column: 2 / -1; }
+.item .rt .cost[hidden] { display: none; }
+.arm { grid-template-columns: 44px minmax(0,1fr) auto; grid-template-areas: "ico nm nm" "ico ds act" "seg seg seg"; row-gap: 4px; }
+.arm > div:nth-child(2) { display: contents; }
+.arm .ico { grid-area: ico; } .arm .nm { grid-area: nm; } .arm .ds { grid-area: ds; align-self: start; } .arm .act { grid-area: act; } .arm .seg { grid-area: seg; }
+.arm .lv { min-width: 40px; }
+
+/* ---------- 2) botões de compra: cor pela moeda ---------- */
+.btn:has(.pz-mana), .btn.c-mana { background: linear-gradient(#c9fff4, #5fe0c8 55%, #2a9e8c); color: #062a26; }
+.btn:has(.pz-shard), .btn.c-shard, .arm .act button.buy, .arm.pact .act button.buy { background: linear-gradient(#ffd0dc, #ff7a9c 55%, #c94a6c); color: #2a0612; }
+.btn:has(.pz-rune), .btn.c-rune { background: linear-gradient(#ece4ff, #a88bff 55%, #6f4fd0); color: #170c36; }
+.pz { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; } .pz .cur { width: 18px; height: 18px; flex: none; }
+.arm.pact .seg i.on { background: linear-gradient(180deg, #ffb0c4, var(--shard)); border-color: var(--shard); }
+/* verbo dentro do preço dos cards de familiares e poderes */
+#famList .item .rt .cost .cv::before { content: "Invocar"; } #upgList .item .rt .cost .cv::before { content: "Comprar"; }
+:is(#famList, #upgList) .item .rt .cost .cv::before { font-family: var(--f-fantasy); font-weight: 400; font-size: 14px; margin-right: 5px; letter-spacing: .02em; }
+.item .rt .cost { width: auto !important; min-width: 150px; padding-right: 10px; }
+.item .rt .cost .cv { overflow: visible; text-overflow: clip; white-space: nowrap; }
+/* selo: algo que já acabou não parece botão */
+.selo { display: inline-flex; align-items: center; gap: 5px; justify-self: end; padding: 4px 12px; border-radius: 999px; border: 2px dashed color-mix(in srgb, var(--ember) 70%, transparent);
+  color: var(--ember); background: rgba(12,14,30,.35); font: 400 15px/1.1 var(--f-fantasy); letter-spacing: .03em; box-shadow: none !important; filter: none !important; cursor: default !important; transform: none !important; }
+.selo::before { content: "✔"; font-family: var(--f-val); font-size: 12px; }
+.btn.selo, .btn.rune.selo, .arm .act button.buy.selo { background: rgba(12,14,30,.35) !important; color: var(--ember) !important; text-shadow: none; }
+.arm .act button.buy.selo { min-width: 0; background: rgba(12,14,30,.35); color: var(--ember); }
+/* cosméticos: "Vestir" vira botão */
+.wr:not(.on):not(.lock) small { display: inline-block; margin-top: 2px; padding: 3px 12px; border-radius: 999px; border: 2px solid var(--ink); font: 400 14px/1.1 var(--f-fantasy);
+  background: linear-gradient(var(--gold-hi), var(--gold) 55%, var(--gold-lo)); color: #2a1606; box-shadow: inset 0 2px 0 rgba(255,255,255,.28), 0 2px 0 var(--ink); }
+.wr.on small { font: 400 14px/1.1 var(--f-fantasy); }
+
+/* ---------- letra mínima de 12px ---------- */
+.wr small, .atl small, .gplot small, .gseed span, .gseed em, #petFeedC, .floorbar .next, .rstk small { font-size: 12px !important; }
+@media (max-width: 860px) { .chip .r, #mps { font-size: 12px !important; } .item .rt .cost { min-width: 132px; } }
+
+/* ---------- aviso da horda: acima das notificações, no alto da tela ---------- */
+body.inwar .hint { top: 96px; bottom: auto !important; }
+#petFeed, #petPetBtn { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; }
+@media (max-width: 860px) { body.inwar .hint { top: 136px; } }
 </style>
 
 <div class="wrap">
@@ -1917,7 +1985,7 @@ const RELICS = [
   { id:'amuleto',  name:'Amuleto do Luar',      per:0.03,  stat:'mana', txt:v=>`+${pct(v)} de mana por segundo`, shape:'gem',   color:'#7fe3d4' },
   { id:'pena',     name:'Pena de Fênix',        per:0.05,  stat:'click',txt:v=>`+${pct(v)} de mana por toque`,   shape:'flame', color:'#ff8a5b' },
   { id:'arco',     name:'Arco de Osso Antigo',  per:0.06,  stat:'dmg',  txt:v=>`+${pct(v)} de dano da torre`,    shape:'spark', color:'#d9d2bf' },
-  { id:'manopla',  name:'Manopla do Caçador',   per:0.08,  stat:'cdmg', txt:v=>`+${pct(v)} de dano do seu clique nos inimigos`, shape:'golem', color:'#c9b38a' },
+  { id:'manopla',  name:'Manopla do Caçador',   per:0.08,  stat:'cdmg', txt:v=>`+${pct(v)} de dano do seu toque nos inimigos`, shape:'golem', color:'#c9b38a' },
   { id:'ampulheta',name:'Ampulheta Rachada',    per:0.03,  stat:'rate', txt:v=>`+${pct(v)} de cadência de disparo`, shape:'candle', color:'#f2b45a' },
   { id:'moeda',    name:'Moeda do Barqueiro',   per:0.05,  stat:'loot', txt:v=>`+${pct(v)} de Fragmentos`,      shape:'star',  color:'#fff1a8' },
   { id:'olho',     name:'Olho de Corvo',        per:0.004, stat:'drop', txt:v=>`+${pct(v)} de chance de relíquia`, shape:'owl', color:'#b59cff' },
@@ -1947,7 +2015,7 @@ const RARITY = [ { name:'comum', pts:1, color:'#c9c3b0' }, { name:'rara', pts:2,
 const ARSENAL = [
   { id:'dano',  name:'Pontas de Runa',      txt:'+25% de dano da torre',            base:10, grow:1.45, per:0.25, max:25, shape:'spark', color:'#ff7a9c' },
   { id:'cad',   name:'Cristal Veloz',       txt:'+10% de cadência de disparo',      base:25, grow:1.6,  per:0.10, max:20, shape:'gem', color:'#7fe3d4' },
-  { id:'toque', name:'Punho Arcano',        txt:'+30% de dano do seu clique nos inimigos', base:15, grow:1.45, per:0.30, max:25, shape:'golem', color:'#c9b38a' },
+  { id:'toque', name:'Punho Arcano',        txt:'+30% de dano do seu toque nos inimigos', base:15, grow:1.45, per:0.30, max:25, shape:'golem', color:'#c9b38a' },
   { id:'gelo',  name:'Fosso de Geada',      txt:'Inimigos 4% mais lentos',          base:40, grow:1.7,  per:0.04, max:10, shape:'ghost', color:'#5fd0ff' },
   { id:'saque', name:'Bolsa Sem Fundo',     txt:'+15% de Fragmentos por inimigo',   base:30, grow:1.55, per:0.15, max:20, shape:'star', color:'#fff1a8' },
   { id:'muralha', name:'Runas do Escudo', txt:'+30% de vida do escudo mágico', base:20, grow:1.5, per:0.30, max:20, shape:'gem', color:'#7fe3d4' },
@@ -2589,7 +2657,7 @@ function renderCastle() {
   if (sig === CASTLEV.sig) return; CASTLEV.sig = sig;
   const rows = CASTLE_LV.slice(1).map((L, i) => { const k = i + 1, st = k <= l ? 'ok' : k === l + 1 ? 'next' : 'lock';
     return `<div class="cstl ${st}"><i>${k}</i><div><b>${L.n}</b><small>${L.txt}</small></div>${k <= l ? '<em>✓</em>' : ''}</div>`; }).join('');
-  $('castleBox').innerHTML = `<div class="rescard castle${mx ? ' max' : ''}"><h4>${CASTLE_LV[l].n}<small>expansão ${l}/${CASTLE_MAX}</small></h4>${mx ? '<button class="btn" disabled>Completo</button>' : `<button class="btn" id="castleBtn" ${ok ? '' : 'disabled'}>Expandir ${priceH('mana', c)}</button>`}<div class="rd">${mx ? 'O castelo está completo.' : `Próxima: <b>${CASTLE_LV[l + 1].n}</b>. O mago afasta a muralha com o cajado e o escudo cresce junto.`}</div></div><div class="cstlist">${rows}</div>`;
+  $('castleBox').innerHTML = `<div class="rescard castle${mx ? ' max' : ''}"><h4>${CASTLE_LV[l].n}<small>expansão ${l}/${CASTLE_MAX}</small></h4>${mx ? '<span class="selo">Completo</span>' : `<button class="btn" id="castleBtn" ${ok ? '' : 'disabled'}>Expandir ${priceH('mana', c)}</button>`}<div class="rd">${mx ? 'O castelo está completo.' : `Próxima: <b>${CASTLE_LV[l + 1].n}</b>. O mago afasta a muralha com o cajado e o escudo cresce junto.`}</div></div><div class="cstlist">${rows}</div>`;
   const b = $('castleBtn'); if (b) b.addEventListener('click', () => { if (castleUp()) { renderShop(true); renderCastle(); } });
 }
 // v174: Biblioteca Arcana: estudos em tempo real (um por vez), pagos com mana; os níveis ficam até depois do Despertar
@@ -2656,7 +2724,7 @@ function renderLib() {
   if (sig !== RESV.sig) {
     RESV.sig = sig;
     $('libList').innerHTML = RES.map(r => { const l = resLv(r.id), mx = l >= RES_MAX, on = S.res.cur === r.id;
-      const btn = mx ? '<button class="btn" disabled>Completo</button>' : on ? `<button class="btn" disabled data-rt="${r.id}">Lendo…</button>` : S.res.cur ? '<button class="btn" disabled>Outro livro aberto</button>' : `<button class="btn" data-res="${r.id}" ${S.mana >= resCost(r, l) ? '' : 'disabled'}>Ler ${priceH('mana', resCost(r, l))}</button>`;
+      const btn = mx ? '<span class="selo">Completo</span>' : on ? `<button class="btn" disabled data-rt="${r.id}">Lendo…</button>` : S.res.cur ? '<button class="btn" disabled>Outro livro aberto</button>' : `<button class="btn" data-res="${r.id}" ${S.mana >= resCost(r, l) ? '' : 'disabled'}>Ler ${priceH('mana', resCost(r, l))}</button>`;
       return `<div class="rescard${on ? ' on' : ''}${mx ? ' max' : ''}"><h4>${r.name}<small>nível ${l}/${RES_MAX}</small></h4>${btn}<div class="rq">${r.d}</div><div class="rd">${l ? `Você tem: <b>${r.txt(l)}</b>` : 'Ainda não lido'}${mx ? '' : `<br>Próximo nível: <b>${r.txt(l + 1)}</b> · leva ${fmtTime(resTime(r, l))}`}</div><div class="rp"><i data-rp="${r.id}" style="width:${mx ? 100 : 0}%"></i></div></div>`; }).join('');
     $('libList').querySelectorAll('[data-res]').forEach(b => b.addEventListener('click', () => resStart(b.dataset.res)));
   }
@@ -2975,7 +3043,7 @@ function makeItem(shape, color, withOwn) {
 // v69: preço com o ícone da moeda (mana ou fragmentos), igual ao da barra de cima
 function curSvg(k) { const el = document.querySelector(k === 'mana' ? '.chip.mana svg' : k === 'rune' ? '.chip.rune svg' : '.chip.shard svg'); return el ? el.outerHTML.replace('class="ic"', 'class="cur"') : ''; }
 // v238: preço com ícone para botões montados em texto: "Ler" + ícone + valor
-const priceH = (k, v) => `<span class="pz">${curSvg(k)}<span>${fmt(v)}</span></span>`;
+const priceH = (k, v) => `<span class="pz pz-${k}">${curSvg(k)}<span>${fmt(v)}</span></span>`;
 function setCost(b, txt, q) { const c = b.querySelector('.cost'), v = c.querySelector('.cv'), cq = c.querySelector('.cq'); if (v.textContent !== txt) v.textContent = txt; if (cq && cq.textContent !== (q || '')) cq.textContent = q || ''; c.hidden = !txt; }
 function shardBtn(b, txt) { if (b.dataset.k === txt) return; b.dataset.k = txt; const i = txt.indexOf('◆ '); if (i < 0) { b.textContent = txt; return; } b.innerHTML = (i ? `<span>${txt.slice(0, i).trim()}</span>` : '') + curSvg('shard') + `<span>${txt.slice(i + 2)}</span>`; }
 
@@ -3207,15 +3275,15 @@ function buyPact(a) {
 function dropPact(a) { if (pactsLocked() || pactLvl(a.id) <= 0) return; S.pacts[a.id] = pactLvl(a.id) - 1; renderArsenal(); }
 function paintArm(el, lv, max, costTxt, canBuy) {
   el.querySelector('.lv').textContent = `${lv}/${max}`;
-  const b = el.querySelector('.buy'); shardBtn(b, lv >= max ? 'máximo' : costTxt); b.disabled = !canBuy || lv >= max;
+  const b = el.querySelector('.buy'); shardBtn(b, lv >= max ? 'Máximo' : costTxt); b.disabled = !canBuy || lv >= max; b.classList.toggle('selo', lv >= max);
   el.querySelectorAll('.seg i').forEach((c, i) => c.classList.toggle('on', i < lv));
 }
 function renderArsenal() {
   const open = hordesOpen(); renderSpells();
-  ARSENAL.forEach(a => { const lv = armLvl(a.id), c = armCost(a); paintArm(armEls[a.id], lv, a.max, `◆ ${fmt(c)}`, open && S.shards >= c); });
+  ARSENAL.forEach(a => { const lv = armLvl(a.id), c = armCost(a); paintArm(armEls[a.id], lv, a.max, `Melhorar ◆ ${fmt(c)}`, open && S.shards >= c); });
   PACTS.forEach(a => {
     const lv = pactLvl(a.id), free = pactPaid(a.id) > lv, c = free ? 0 : pactCost(a);
-    const el = pactEls[a.id]; paintArm(el, lv, a.max, free ? 'refazer' : `◆ ${fmt(c)}`, open && !pactsLocked() && S.shards >= c);
+    const el = pactEls[a.id]; paintArm(el, lv, a.max, free ? 'Refazer (grátis)' : `${lv ? 'Aumentar' : 'Aceitar'} ◆ ${fmt(c)}`, open && !pactsLocked() && S.shards >= c);
     el.querySelector('.minus').disabled = !open || pactsLocked() || lv <= 0;
   });
 }
@@ -3387,7 +3455,7 @@ function renderEnch() {
   bt.textContent = lv >= e.max ? 'Nível máximo' : e.path && S.path !== e.path ? `Só no caminho ${pn === 'Aurora' ? 'da Aurora' : 'do Eclipse'}` : enchRing(e.id) > marco() ? `Precisa do Marco ${enchRing(e.id)}` : !open ? `Complete ${need}` : (buyH = `Aprender ${priceH('rune', c)}`, 'Aprender');
   if (buyH) bt.innerHTML = buyH;
   if (e.path && S.path !== e.path && lv > 0) I.querySelector('p').textContent += ` (guardado: só vale no caminho ${pn === 'Aurora' ? 'da Aurora' : 'do Eclipse'})`;
-  bt.disabled = lv >= e.max || !open || f < c; bt.addEventListener('click', () => buyEnch(e));
+  bt.disabled = lv >= e.max || !open || f < c; bt.classList.toggle('selo', lv >= e.max); bt.addEventListener('click', () => buyEnch(e));
   // v245: Aprender tudo (sobe quantos níveis as runas pagarem, até completar o nó)
   if (open && lv < e.max - 1) { let n = 0, t = 0; while (lv + n < e.max && t + enchCostAt(e, lv + n) <= f) { t += enchCostAt(e, lv + n); n++; }
     if (n > 1) { const ba = document.createElement('button'); ba.type = 'button'; ba.className = 'btn rune tall'; ba.innerHTML = `${lv + n >= e.max ? 'Completar' : `+${n} níveis`} ${priceH('rune', t)}`; ba.addEventListener('click', () => { for (let i = 0; i < n; i++) buyEnch(e, i < n - 1); }); I.querySelector('.tbtns').appendChild(ba); } }
@@ -5637,7 +5705,7 @@ function renderTrnUp() {
   const sig = TRN_UP.map(u => trnUpLv(u.id) + ':' + fmt(trnUpCost(u)) + ((u.cur === 'mana' ? S.mana : S.shards) >= trnUpCost(u) ? 1 : 0)).join('|'); if (sig === TRNUPV.sig) return; TRNUPV.sig = sig;
   box.innerHTML = `<div class="rescard memgo"><h4>Melhorias dos Treinos</h4><div class="rd">Deixam os treinos mais fáceis e o prêmio maior. Valem para todos os treinos e <b>zeram ao despertar</b>, junto com os níveis dos treinos.</div></div>`
     + TRN_UP.map(u => { const l = trnUpLv(u.id), mx = l >= u.max, c = trnUpCost(u), ok = (u.cur === 'mana' ? S.mana : S.shards) >= c;
-      return `<div class="rescard"><h4>${u.name}<small>nível ${l}/${u.max}</small></h4><button class="btn" type="button" data-tup="${u.id}" ${mx || !ok ? 'disabled' : ''}>${mx ? 'Máximo' : 'Comprar ' + priceH(u.cur, c)}</button><div class="rq">${u.txt(Math.max(1, mx ? l : l + 1))}</div><div class="rd">${l ? `Agora: ${u.txt(l)}` : 'Ainda não comprada'}</div></div>`; }).join('');
+      return `<div class="rescard"><h4>${u.name}<small>nível ${l}/${u.max}</small></h4><button class="btn" type="button" data-tup="${u.id}" ${mx || !ok ? 'disabled' : ''}${mx ? ' style="display:none"' : ''}>${mx ? '' : 'Comprar ' + priceH(u.cur, c)}</button>${mx ? '<span class="selo">Máximo</span>' : ''}<div class="rq">${u.txt(Math.max(1, mx ? l : l + 1))}</div><div class="rd">${l ? `Agora: ${u.txt(l)}` : 'Ainda não comprada'}</div></div>`; }).join('');
   box.querySelectorAll('[data-tup]').forEach(b => b.addEventListener('click', () => trnUpBuy(b.dataset.tup)));
 }
 const trnS = id => { const T = S.trn || (S.trn = {}); return T[id] || (T[id] = { xp: 0, lv: 1, until: 0, pct: 0, next: 0, best: 0, n: 0 }); };
@@ -5662,7 +5730,7 @@ const TRNV = { sig: {} };
 const TCOL = { ink: '#05060c', gold: '#ffd36a', mana: '#7fe3d4', rune: '#b59cff', pink: '#ff8ad0', sky: '#9fd8ff', red: '#ff5a6a', green: '#8ff07a' };
 // desenho em estilo desenho animado: preenchimento chapado + contorno preto
 function tDot(c, x, y, r, fill, lw) { c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fillStyle = fill; c.fill(); c.lineWidth = lw || 3; c.strokeStyle = TCOL.ink; c.stroke(); }
-function tTxt(c, t, x, y, sz, col) { c.font = `${sz}px "Pirata One", serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 4; c.strokeStyle = TCOL.ink; c.strokeText(t, x, y); c.fillStyle = col || '#fff'; c.fillText(t, x, y); }
+function tTxt(c, t, x, y, sz, col) { c.font = `${sz}px "Algarismos", "Pirata One", serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 4; c.strokeStyle = TCOL.ink; c.strokeText(t, x, y); c.fillStyle = col || '#fff'; c.fillText(t, x, y); }
 function tBg(c, top, bot) { const g = c.createRadialGradient(180, 150, 20, 180, 180, 260); g.addColorStop(0, top); g.addColorStop(1, bot); c.fillStyle = g; c.fillRect(0, 0, 360, 360); }
 const TRN = {
   // 1. DESENHAR O SELO: ligue os pontos do selo em ordem sem soltar o dedo
@@ -5876,7 +5944,7 @@ function renderCps() {
   box.innerHTML = `<div class="rescard memgo"><h4>Toque no Compasso</h4><div class="rd">Toque no cristal quando a barra embaixo do mago acender. Cada batida seguida soma <b>+10%</b> ao bônus do toque. Errar ou pular uma batida zera a sequência.</div>`
     + `<div class="rd">Sequência máxima: <b>${ritmoMax()} batidas</b> (bônus de até +${ritmoMax() * 10}%). Ao chegar nela você ganha o <b>Grande Compasso</b>: <b>${fmtTime(cpsSecs())} de produção</b> (+${fmt(mps() * cpsSecs())} de mana agora)${hordesOpen() ? ` e <b>+${cpsShards()} Fragmentos</b>` : ''}, e a sequência recomeça.</div>`
     + `<div class="rd">Recorde: <b>${S.ritmoBest || 0} batidas</b> · Grandes Compassos: <b>${(S.cps && S.cps.n) || 0}</b></div></div>`
-    + CPS_UP.map(u => { const l = cpsLv(u.id), mx = l >= u.max, c = cpsCost(u); return `<div class="rescard"><h4>${u.name}<small>${l}/${u.max}</small></h4><div class="rd">${u.txt(l)}</div><button class="btn" type="button" data-cps="${u.id}" ${mx || S.mana < c ? 'disabled' : ''}>${mx ? 'Máximo' : 'Melhorar ' + priceH('mana', c)}</button></div>`; }).join('');
+    + CPS_UP.map(u => { const l = cpsLv(u.id), mx = l >= u.max, c = cpsCost(u); return `<div class="rescard"><h4>${u.name}<small>${l}/${u.max}</small></h4><div class="rd">${u.txt(l)}</div><button class="btn" type="button" data-cps="${u.id}" ${mx || S.mana < c ? 'disabled' : ''}${mx ? ' style="display:none"' : ''}>${mx ? '' : 'Melhorar ' + priceH('mana', c)}</button>${mx ? '<span class="selo">Máximo</span>' : ''}</div>`; }).join('');
   box.querySelectorAll('[data-cps]').forEach(b => b.addEventListener('click', () => cpsBuy(b.dataset.cps)));
 }
 /* ================= v237: TRÉGUA DA LUA (Árvore Rúnica) =================
@@ -8078,7 +8146,7 @@ SPELLS.forEach(sp => {
 function buySpell(sp) { if (spellLvl(sp.id) >= sp.max || !hordesOpen()) return; const c = spellCost(sp); if (S.shards < c) return; S.shards -= c; S.spells[sp.id] = spellLvl(sp.id) + 1; renderSpells(); renderSpellBar(); SND.play('compra'); }
 function renderSpells() {
   const open = hordesOpen();
-  SPELLS.forEach(sp => { const lv = spellLvl(sp.id), c = spellCost(sp); paintArm(spellEls[sp.id], lv, sp.max, lv ? `◆ ${fmt(c)}` : `aprender ◆ ${fmt(c)}`, open && S.shards >= c); });
+  SPELLS.forEach(sp => { const lv = spellLvl(sp.id), c = spellCost(sp); paintArm(spellEls[sp.id], lv, sp.max, lv ? `Melhorar ◆ ${fmt(c)}` : `Aprender ◆ ${fmt(c)}`, open && S.shards >= c); });
 }
 function spellLeft(sp) { return Math.max(0, ((spellReady[sp.id] || 0) - performance.now()) / 1000); }
 function renderSpellBar() {
@@ -8797,6 +8865,7 @@ function cardsEnter(panel) { if (!panel || document.body.classList.contains('cal
 // sem mouse (celular), os ícones da batalha tocam a animação uma vez ao abrir a aba
 let _wcT = 0;
 function playWarCards() { if (matchMedia('(hover: hover) and (pointer: fine)').matches) return; const cs = document.querySelectorAll('#warCards .wcard'); cs.forEach(c => c.classList.add('play')); clearTimeout(_wcT); _wcT = setTimeout(() => cs.forEach(c => animSettle(c, 'play')), 2200); }
+const TOQUE_TXT = matchMedia('(pointer: coarse)').matches ? 'Toque' : 'Clique'; // v265: no celular o aviso da horda diz "Toque"
 function waitNight() { if (CYC.phase === 'day') { if (truceOn()) CYC.call = true; CYC.left = Math.min(CYC.left, 3); } }
 function warView(v) { $('warCards').hidden = !!v; $('warInfo').hidden = !!v; $('panel-war').classList.toggle('inview', !!v); ['spells', 'arm', 'pact'].forEach(k => $('wv-' + k).hidden = k !== v); $('panel-war').scrollTop = 0; }
 document.querySelectorAll('[data-wv]').forEach(b => b.addEventListener('click', () => warView(b.dataset.wv)));
@@ -9014,12 +9083,12 @@ function renderUI() {
   const m = mps(); const left = b - S.lifeMana;
   $('floorNext').textContent = `Próximo círculo em ${fmt(left)} de mana` + (m > 0 ? ` (cerca de ${fmtTime(left / m)})` : '');
   $('buffline').textContent = [buffMult() > 1 ? `${S.buff.name || 'Fúria Arcana'} ×${S.buff.mult} · ${Math.ceil((S.buff.until - Date.now())/1000)}s` : '', rainMult() > 1 ? `Chuva de Mana: toques ×${RAIN.mult} · ${Math.ceil((RAIN.until - Date.now())/1000)}s` : ''].filter(Boolean).join('  ·  ');
-  const hintTxt = H_.active ? `<span class="war">Horda ${S.wave}!</span> <b>Clique nos inimigos</b> para atacar` : S.totalClicks < 8 ? '<b>Toque na torre</b> para canalizar mana' : '';
+  const hintTxt = H_.active ? `<span class="war">Horda ${S.wave}!</span> <b>${TOQUE_TXT} nos inimigos</b> para atacar` : S.totalClicks < 8 ? '<b>Toque na torre</b> para canalizar mana' : '';
   if ($('hintLine').innerHTML !== hintTxt) $('hintLine').innerHTML = hintTxt;
   $('hint').classList.toggle('off', !hintTxt && !$('buffline').textContent);
   $('clock').textContent = CYC.phase === 'day' ? (WX_NAME[WX.st] ? `${WX.storm && WX.st === 'chuva' ? 'Tempestade' : WX_NAME[WX.st]} · ${WX.st === 'arcoiris' ? '' : 'noite em '}${fmtTime(CYC.left)}` : `Dia · anoitece em ${fmtTime(CYC.left)}`) : H_.active ? (BLOOD.on ? `Lua de Sangue · horda ${S.wave}` : `Noite · horda ${S.wave}`) : 'Noite calma';
   $('clock').classList.toggle('night', CYC.phase === 'night');
-  $('waitBtn').hidden = CYC.phase !== 'day' || CYC.left <= 3;
+  $('waitBtn').hidden = CYC.phase !== 'day' || CYC.left <= 3 || curTab === 'war'; // v265: na aba Batalha o botão já está no painel (não aparece duas vezes)
   $('wallBox').hidden = !H_.active; $('wallTxt').textContent = `Escudo mágico ${fmt(Math.max(0, wall))} / ${fmt(wallMax())}`; $('wallFill').style.width = (Math.max(0, wall) / wallMax() * 100).toFixed(1) + '%';
   $('relDot').hidden = !unseenRelic;
   renderShop(); if (H_.active || document.body.classList.contains('inwar')) { document.body.classList.toggle('inwar', H_.active); renderSpellBar(); } resTick(); renderLib(); alqTick(); renderAlq(); renderMem(); renderForge(); renderCastle(); contrTick(); renderContr(); renderFus(); if (curTab === 'awk' || !$('sndPanel').hidden) renderStats(); else if (TREEV.open) renderEnch(); if (uiTick % 10 === 0) { checkAchs(); const d = blessForce ?? new Date().getDay(); if (d !== blessDay || !$('blessChip').textContent) { blessDay = d; _mc.v = -1; renderBless(); } } if (curTab === 'war' || uiTick % 5 === 0) renderWar(); uiTick++;
@@ -10040,7 +10109,7 @@ window.__torre = { INTRO, introEnd, toast, marco, MARCO_NEED, enchRing, TRN_UP, 
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol) || /claude|anthropic/.test(location.hostname)) return; // só no app
-  var VER = 'v265-diario-pesca', NAME = 'v265', shown = false;
+  var VER = 'v267-letras-botoes', NAME = 'v267', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

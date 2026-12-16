@@ -526,36 +526,67 @@ function updateGarden(dt, t, war) {
     if (ready) { if (!B.sp) { B.sp = new THREE.Sprite(GARV.sparkM); G.add(B.sp); } B.sp.visible = true; B.sp.position.set(GARV.local[i][0], 1.9 + 0.15 * Math.sin(t * 2.5 + i), GARV.local[i][1]); B.sp.scale.setScalar(0.9 + 0.3 * Math.sin(t * 4 + i)); }
     else if (B.sp) B.sp.visible = false; }
 }
-/* ================= PESCARIA (v156) ================= */
-// o peixe que pula no lago agora tem espécie; tocar nele no ar pesca
+/* ================= PESCARIA (v156; v265: raridade, metas 10/25/50/100 e melhorias de cada peixe) ================= */
+// o peixe que pula no lago tem espécie; tocar nele no ar pesca. Ordem = do mais comum ao mais raro.
+// pm = produção que cada meta alcançada dá (os mais raros valem mais); min = minutos de produção que cada pesca rende
 const FISH = [
-  { id: 'lume', name: 'Peixinho-lume', col: '#ff8a3a', p: 0.6, min: 1, sc: 1 },
-  { id: 'azul', name: 'Truta-azul', col: '#4aa8ff', p: 0.22, min: 3, sc: 1.1 },
-  { id: 'runa', name: 'Carpa-runa', col: '#b06aff', p: 0.12, min: 6, sc: 1.25, xp: 40 },
-  { id: 'ouro', name: 'Peixe-dourado', col: '#ffd23a', p: 0.05, min: 15, sc: 1.3, sh: 10, em: 0.35 },
-  { id: 'estrela', name: 'Peixe-estrela', col: '#7fffe8', p: 0.01, min: 45, sc: 1.5, xp: 300, em: 0.6 },
+  { id: 'lume', name: 'Peixinho-lume', rar: 'Comum', st: 1, col: '#ff8a3a', p: 0.55, min: 1, sc: 1, pm: 0.01 },
+  { id: 'azul', name: 'Truta-azul', rar: 'Incomum', st: 2, col: '#4aa8ff', p: 0.24, min: 3, sc: 1.1, pm: 0.015 },
+  { id: 'runa', name: 'Carpa-runa', rar: 'Raro', st: 3, col: '#b06aff', p: 0.13, min: 6, sc: 1.25, xp: 40, pm: 0.02 },
+  { id: 'ouro', name: 'Peixe-dourado', rar: 'Muito raro', st: 4, col: '#ffd23a', p: 0.06, min: 15, sc: 1.3, sh: 10, em: 0.35, pm: 0.03 },
+  { id: 'estrela', name: 'Peixe-estrela', rar: 'Lendário', st: 5, col: '#7fffe8', p: 0.02, min: 45, sc: 1.5, xp: 300, em: 0.6, pm: 0.05 },
 ];
-const fishMult = () => 1 + 0.01 * FISH.filter(f => (S.fish[f.id] || 0) >= 10).length;
-function fishPick() { const w = FISH.map(F => F.p * (has('isca') && F.min >= 6 ? 2 : 1)), tot = w.reduce((a, b) => a + b, 0); let r = Math.random() * tot, f = FISH[0]; for (let i = 0; i < FISH.length; i++) { if (r < w[i]) { f = FISH[i]; break; } r -= w[i]; } POND.sp = f; POND.caught = false;
+const FISH_MARKS = [10, 25, 50, 100];
+const fishMarks = id => { const n = (S.fish && S.fish[id]) || 0; let k = 0; for (const m of FISH_MARKS) if (n >= m) k++; return k; };
+const fishMult = () => 1 + FISH.reduce((a, f) => a + f.pm * fishMarks(f.id), 0);
+// chance de cada espécie: Isca Rúnica e as melhorias do Peixinho-lume (fr = multiplicador por espécie)
+function fishWeights() { return FISH.map((F, i) => { let w = F.p * (has('isca') && F.min >= 6 ? 2 : 1); for (const u of FISH_UPS) if (u.fr && has(u.id)) w *= u.fr[i]; return w; }); }
+const fishGap = () => (has('vara') ? 0.6 : 1) * upMul('fishfreq'), fishAir = () => 1.25 * upMul('fishair');
+function fishPick() { const w = fishWeights(), tot = w.reduce((a, b) => a + b, 0); let r = Math.random() * tot, f = FISH[0]; for (let i = 0; i < FISH.length; i++) { if (r < w[i]) { f = FISH[i]; break; } r -= w[i]; } POND.sp = f; POND.caught = false;
   if (POND.fishM) { POND.fishM.color.set(f.col); POND.fishM.emissive.set(f.em ? f.col : '#000000'); POND.fishM.emissiveIntensity = f.em || 0; } if (POND.fish) POND.fish.scale.setScalar(f.sc * 1.7); }
 function fishHit(x, y) {
   if (!THREEOK || !POND.fish || !POND.fish.visible || POND.jump <= 0 || POND.caught) return false;
-  const s = toScreen(POND.fish.position); if (Math.hypot(s.x - x, s.y - y) > 48) return false;
-  const f = POND.sp || FISH[0], P = (mps() + mpc()) * (has('vara') ? 2 : 1), v = Math.max(20, P * 60 * f.min); POND.caught = true; POND.jump = Math.min(POND.jump, 0.02);
-  gain(v); S.fish[f.id] = (S.fish[f.id] || 0) + 1; const n = S.fish[f.id]; const parts = [`+${fmt(v)} de mana`];
-  if (f.xp) { petXp(f.xp); parts.push(`+${f.xp} xp para a raposa`); } if (f.sh) { const sh = Math.ceil((hordesOpen() ? shardPer(hordeLvl()) : 2) * f.sh); S.shards += sh; parts.push(`+${fmt(sh)} Fragmentos`); }
-  floatText(`${f.name}!`, x, y - 30, f.col); flyGems(x, y, 'mana', f.min >= 15 ? 12 : 6); burst3(POND.fish.position.clone(), f.min >= 15 ? 30 : 14, f.col); SND.play(f.min >= 15 ? 'reliquia' : 'cometa');
+  const s = toScreen(POND.fish.position); if (Math.hypot(s.x - x, s.y - y) > 48 * (has('pf_azul1') ? 1.35 : 1)) return false;
+  const f = POND.sp || FISH[0], two = has('pf_azul3') && Math.random() < 0.25, q = two ? 2 : 1;
+  const P = (mps() + mpc()) * (has('vara') ? 2 : 1) * upMul('fishmana'), v = Math.max(20, P * 60 * f.min) * q; POND.caught = true; POND.jump = Math.min(POND.jump, 0.02);
+  const m0 = fishMarks(f.id); gain(v); S.fish[f.id] = (S.fish[f.id] || 0) + q; const n = S.fish[f.id], m1 = fishMarks(f.id); const parts = [`+${fmt(v)} de mana`];
+  if (f.xp) { const xp = f.xp * q * (f.id === 'runa' ? upMul('fishxp') : 1); petXp(xp); parts.push(`+${fmt(xp)} xp para a raposa`); }
+  if (f.sh) { const sh = Math.ceil((hordesOpen() ? shardPer(hordeLvl()) : 2) * f.sh * q * upMul('fishsh')); S.shards += sh; parts.push(`+${fmt(sh)} Fragmentos`); }
+  floatText(two ? `2× ${f.name}!` : `${f.name}!`, x, y - 30, f.col); flyGems(x, y, 'mana', f.min >= 15 ? 12 : 6); burst3(POND.fish.position.clone(), f.min >= 15 ? 30 : 14, f.col); SND.play(f.min >= 15 || m1 > m0 ? 'reliquia' : 'cometa');
   if (typeof PET !== 'undefined' && PET.hop <= 0) PET.hop = 0.45;
-  toast(n === 1 ? `Nova espécie no Diário de Pesca: ${f.name}! ${parts.join(', ')}.` : n === 10 ? `${f.name}: 10 pescados! +1% de produção para sempre.` : `Pescou ${f.name}: ${parts.join(', ')}.`, n === 1 || n === 10 ? 4500 : 2500);
+  if (m1 > m0) { const u = FISH_UPS.find(u => u.fish === f.id && u.mark === FISH_MARKS[m1 - 1]); toast(`${f.name}: ${FISH_MARKS[m1 - 1]} pescados! +${pct(f.pm)} de produção e nova melhoria: ${u ? u.name : ''}.`, 5000); }
+  else toast(n === q ? `Nova espécie no Diário de Pesca: ${f.name}! ${parts.join(', ')}.` : `Pescou ${f.name}: ${parts.join(', ')}.`, n === q ? 4500 : 2500);
+  renderFishLog(true); // v265: o diário aberto acompanha na hora (antes ficava parado no número velho, como "9/10")
   POND.rt = 0; POND.rx = POND.fish.position.x; POND.rz = POND.fish.position.z; return true;
 }
 function fishSvg(col, on) { return `<svg viewBox="0 0 60 44"><path d="M8 22c8-12 26-14 36-4l10-8v24l-10-8C34 36 16 34 8 22Z" fill="${on ? col : '#2a3050'}" stroke="${on ? '#05060c' : '#4a5278'}" stroke-width="2.5" stroke-linejoin="round"/>${on ? '<circle cx="17" cy="20" r="2.6" fill="#05060c"/><path d="M26 14q4 8 0 16" fill="none" stroke="#05060c" stroke-width="1.6" opacity=".5"/>' : ''}</svg>`; }
-function renderFishLog() {
-  const L = $('fishList'); if (!L) return; L.innerHTML = '';
-  FISH.forEach(f => { const n = S.fish[f.id] || 0, d = document.createElement('div'); d.className = 'atl' + (n ? ' on' : '') + (n >= 10 ? ' done' : '');
-    d.innerHTML = `${n ? celStr(fishSvg(f.col, n)) : fishSvg(f.col, n)}<b></b><small></small>`; d.querySelector('b').textContent = n ? f.name : '???'; d.querySelector('small').textContent = n ? `${n} pescado${n > 1 ? 's' : ''}${n >= 10 ? ' · +1%' : ` · ${n}/10`}` : 'Ainda não pescado'; L.appendChild(d); });
-  $('fishBonus').textContent = `+${Math.round((fishMult() - 1) * 100)}% de produção`;
+const fishOpen = () => { const L = $('fishList'); const v = L && L.closest('.cview'); return !!(v && !v.hidden && !document.hidden); };
+const FLOG = { sig: '' };
+function renderFishLog(live) {
+  const L = $('fishList'); if (!L) return; if (live && !fishOpen()) return;
+  // só remonta quando algo muda (contagem, compra ou se a mana dá para comprar)
+  const sig = FISH.map(f => (S.fish[f.id] || 0) + FISH_UPS.filter(u => u.fish === f.id).map(u => has(u.id) ? 'b' : u.req(S) ? (S.mana >= u.cost ? 'y' : 'n') : '-').join('')).join('|');
+  $('fishBonus').textContent = `+${pct(fishMult() - 1)} de produção`;
+  if (sig === FLOG.sig && L.children.length) { L.querySelectorAll('[data-fup]').forEach(b => { const u = FISH_UPS.find(x => x.id === b.dataset.fup); if (u) { const t = b.querySelector('.pz span'); if (t) t.textContent = fmt(u.cost); } }); return; }
+  FLOG.sig = sig; L.innerHTML = '';
+  FISH.forEach((f, i) => { const n = S.fish[f.id] || 0, mk = fishMarks(f.id), nx = FISH_MARKS[mk], prev = mk ? FISH_MARKS[mk - 1] : 0;
+    const d = document.createElement('div'); d.className = 'frow' + (n ? ' on' : '') + (mk >= 4 ? ' done' : ''); d.style.setProperty('--fc', f.col);
+    const bar = FISH_MARKS.map((m, j) => `<i class="${n >= m ? 'ok' : ''}" style="left:${25 * (j + 1)}%"><span>${m}</span></i>`).join(''), fw = mk >= 4 ? 100 : 25 * (mk + (n - prev) / (nx - prev)); // metas com o mesmo espaço entre si
+    const ups = FISH_UPS.filter(u => u.fish === f.id).map(u => { const own = has(u.id), ok = u.req(S);
+      if (own) return `<div class="fup own"><b>${u.mark}</b><span class="fn"></span><span class="fd">✓</span></div>`;
+      if (ok) return `<button class="fup buy" type="button" data-fup="${u.id}"${S.mana < u.cost ? ' aria-disabled="true"' : ''}><b>${u.mark}</b><span class="fn"></span>${priceH('mana', u.cost)}</button>`;
+      return `<div class="fup lock"><b>${u.mark}</b><span class="fn"></span><span class="fd">Pesque ${u.mark}</span></div>`; }).join('');
+    d.innerHTML = `<div class="fhead">${n ? celStr(fishSvg(f.col, n)) : fishSvg(f.col, n)}<div class="ftx"><b class="fnm"></b><small class="frar">${'★'.repeat(f.st)}<span>${f.rar}</span></small><small class="finfo"></small></div><div class="fcount">${fmt(n)}</div></div>
+      <div class="fmeta"><div class="fmfill" style="width:${fw}%"></div>${bar}</div><div class="fups">${ups}</div>`;
+    d.querySelector('.fnm').textContent = n ? f.name : '???';
+    d.querySelector('.finfo').textContent = n ? `Cada pesca: ${f.min} min de produção · cada meta: +${pct(f.pm)}${mk ? ` (agora +${pct(f.pm * mk)})` : ''}` : `Ainda não pescado · cada meta: +${pct(f.pm)} de produção`;
+    d.querySelectorAll('.fup').forEach((el, k) => { const u = FISH_UPS.filter(u => u.fish === f.id)[k]; el.querySelector('.fn').textContent = n >= u.mark || has(u.id) ? u.name : '???'; el.title = n >= u.mark || has(u.id) ? `${u.name}: ${u.desc}` : `Pesque ${u.mark} ${f.name} para liberar`;
+      if (n >= u.mark) { const s = document.createElement('small'); s.className = 'fdesc'; s.textContent = u.desc; el.appendChild(s); } });
+    L.appendChild(d); });
 }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fup]'); if (!b) return; const u = FISH_UPS.find(x => x.id === b.dataset.fup); if (!u) return;
+  if (S.mana < u.cost) { b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); return; } buyUpg(u); FLOG.sig = ''; renderFishLog(); });
+setInterval(() => renderFishLog(true), 1000);
 /* ================= PRESENTE DO DIA (v151) ================= */
 // um presente por dia; abrir em dias seguidos sobe a sequência (7 presentes que se repetem, mais fortes a cada semana completa)
 const GIFTS = [

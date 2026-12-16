@@ -66,3 +66,7 @@ body { font-variant-numeric: lining-nums; }
 body.inwar .hint { top: 96px; bottom: auto !important; }
 #petFeed, #petPetBtn { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; }
 @media (max-width: 860px) { body.inwar .hint { top: 136px; } }
+
+/* v269 (desempenho): sem desfoque atrás dos painéis no celular e nas qualidades Média e Leve. O desfoque é refeito a cada quadro sobre a torre e pesa muito na placa de vídeo do celular; o fundo fica um pouco mais escuro no lugar. */
+@media (hover: none), (max-width: 860px) { .floorbar, .book, .debug, .spellbar, .grip { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } }
+body.gq-media :is(.floorbar, .book, .debug, .spellbar, .grip), body.gq-leve :is(.floorbar, .book, .debug, .spellbar, .grip) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }

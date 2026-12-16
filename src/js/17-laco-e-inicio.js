@@ -2,7 +2,7 @@ let coverAcc = 0, _covers = null;
 const coverOpen = () => { if (!_covers) _covers = ['treeView', 'trnView', 'giftView', 'awayView', 'mbView'].map(id => $(id)).filter(Boolean); for (const e of _covers) if (!e.hidden) return true; return false; };
 function frame(now) {
   if (GFX.fps30 && now - last < 30) { requestAnimationFrame(frame); return; } // v231: limite de 30 quadros por segundo
-  const dt = Math.min(0.1, (now - last) / 1000); last = now; const t = now / 1000;
+  const rawDt = (now - last) / 1000, dt = Math.min(0.1, rawDt); last = now; const t = now / 1000;
   if (!H_.active && !introBusy()) gain(mps() * dt);
   if (COMBO.k) comboTick();
   if (S.buff && S.buff.until <= Date.now()) S.buff = null;
@@ -15,7 +15,7 @@ function frame(now) {
   if (TRNG.cur) trnTick(dt);
   if (THREEOK) {
     const sig = GENS.map(g => Math.min(S.gens[g.id], SHOW_MAX) + (has('look_' + g.id) ? 'f' : '')).join(','); if (sig !== famCount) { famCount = sig; layoutFamiliars(); }
-    updateWorld(dt, t); updateParts(dt); updateFx(dt); updateSummons(dt);
+    updateWorld(dt, t); updateParts(dt); updateFx(dt); updateSummons(dt); hullTick(dt); autoQTick(rawDt);
     // desempenho (v268): com uma tela cheia aberta por cima (Árvore Rúnica, treino, presente, resumo, fontes de mana), a torre quase não aparece: desenha 12 vezes por segundo em vez de 60
     if (!coverOpen() || (coverAcc += dt) >= 0.083) { coverAcc = 0; renderer.render(scene, camera); }
   }

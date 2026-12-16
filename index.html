@@ -1381,6 +1381,10 @@ body { font-variant-numeric: lining-nums; }
 body.inwar .hint { top: 96px; bottom: auto !important; }
 #petFeed, #petPetBtn { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; }
 @media (max-width: 860px) { body.inwar .hint { top: 136px; } }
+
+/* v269 (desempenho): sem desfoque atrás dos painéis no celular e nas qualidades Média e Leve. O desfoque é refeito a cada quadro sobre a torre e pesa muito na placa de vídeo do celular; o fundo fica um pouco mais escuro no lugar. */
+@media (hover: none), (max-width: 860px) { .floorbar, .book, .debug, .spellbar, .grip { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } }
+body.gq-media :is(.floorbar, .book, .debug, .spellbar, .grip), body.gq-leve :is(.floorbar, .book, .debug, .spellbar, .grip) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 </style>
 
 <div class="wrap">
@@ -1417,6 +1421,7 @@ body.inwar .hint { top: 96px; bottom: auto !important; }
           <small class="gfxnote" id="gfxNote"></small>
           <label class="sw"><input type="checkbox" id="cfgCalm"> Menos animações na tela <small>(botões, ícones e efeitos)</small></label>
           <label class="sw"><input type="checkbox" id="cfgFps"> Limitar a 30 quadros por segundo <small>(gasta menos bateria)</small></label>
+          <label class="sw"><input type="checkbox" id="cfgAuto"> Nitidez automática <small>(baixa se o aparelho ficar lento)</small></label>
           <div class="cfgsec">Informações do jogo</div>
           <div class="stats" id="stats"></div>
           <button class="btn small danger" id="wipeBtn" type="button">Apagar progresso</button>
@@ -3147,14 +3152,45 @@ const famEls = {};
 GENS.forEach(g => { const b = makeItem(g.shape, g.color, true); b.querySelector('.ds').innerHTML = '<span class="dtx"></span><span class="drate"></span>'; b.addEventListener('click', () => buyGen(g)); $('famList').appendChild(b); famEls[g.id] = b; });
 // v165: animações de interface: cartão pula e brilha na compra, faíscas DOM, "+N" subindo, melhoria comprada voa e some, abas entram deslizando
 // v231 (pedido do Vander): opções de desempenho. q = qualidade (alta/media/leve), calm = menos animações na tela, fps30 = limita a 30 quadros por segundo
-const GFX = (() => { const d = { q: 'alta', calm: false, fps30: false }; try { Object.assign(d, JSON.parse(localStorage.getItem('torre-gfx') || '{}')); } catch (e) {} if (!['alta', 'media', 'leve'].includes(d.q)) d.q = 'alta'; return d; })();
+const GFX = (() => { const d = { q: 'alta', calm: false, fps30: false, auto: true }; try { Object.assign(d, JSON.parse(localStorage.getItem('torre-gfx') || '{}')); } catch (e) {} if (!['alta', 'media', 'leve'].includes(d.q)) d.q = 'alta'; return d; })();
 const FOREST_OUTL = [];
-const gfxPR = () => { const r = window.devicePixelRatio || 1; return GFX.q === 'alta' ? Math.min(r, 1.5) : GFX.q === 'media' ? Math.min(r, 1) : Math.min(r, 0.75); };
+// v269: contorno preto só no que está perto. Dentro da muralha sempre tem contorno; fora dela, o que fica mais longe que o
+// ponto que a câmera olha perde o contorno (de longe ele nem aparece, e cada contorno é um desenho a mais).
+const HULLS = { list: [], t: 99, scan: 99, keepR: 50, v: null };
+function hullTick(dt) {
+  if ((HULLS.t += dt) < 0.25) return; HULLS.t = 0;
+  if ((HULLS.scan += 0.25) >= 2) { HULLS.scan = 0; HULLS.list.length = 0; scene.traverse(o => { if (o.userData.isHull) HULLS.list.push(o); }); }
+  const v = HULLS.v || (HULLS.v = new THREE.Vector3()), cam = camera.position, far = cam.distanceTo(_lookA) + 6, leve = GFX.q === 'leve';
+  for (const h of HULLS.list) {
+    if (h.userData.forest && leve) { h.visible = false; continue; }
+    const g = h.geometry; let r;
+    if (h.isInstancedMesh) { const bs = g.boundingSphere; if (!bs || bs.radius < 3) { h.visible = true; continue; } v.copy(bs.center); r = bs.radius; } // floresta: uma esfera por fatia, já no mundo
+    else { if (!g.boundingSphere) g.computeBoundingSphere(); const bs = g.boundingSphere; v.copy(bs.center).applyMatrix4(h.matrixWorld); r = bs.radius * h.matrixWorld.getMaxScaleOnAxis(); }
+    h.visible = Math.hypot(v.x, v.z) < HULLS.keepR || v.distanceTo(cam) - r * 0.5 < far;
+  }
+}
+// v269: nitidez automática. Mede os quadros por segundo de verdade; se ficar abaixo de 50 (25 no limite de 30), baixa a
+// nitidez um degrau (1,5 → 1 → 0,75). Se sobrar folga por um bom tempo, sobe de novo. Desligável nas configurações.
+const AUTOQ = { pr: 0, n: 0, t: 0, slow: 0, fast: 0 };
+function autoQTick(rawDt) {
+  if (!GFX.auto || document.hidden || (typeof coverOpen === 'function' && coverOpen()) || rawDt > 0.25) { AUTOQ.n = 0; AUTOQ.t = 0; return; }
+  AUTOQ.n++; AUTOQ.t += rawDt; if (AUTOQ.t < 3) return;
+  const fps = AUTOQ.n / AUTOQ.t, low = GFX.fps30 ? 25 : 50, hi = GFX.fps30 ? 29 : 58; AUTOQ.n = 0; AUTOQ.t = 0;
+  const cur = renderer.getPixelRatio(), steps = [1.5, 1, 0.75].filter(x => x <= gfxPRmax() + 1e-6);
+  if (fps < low) { AUTOQ.fast = 0; if (++AUTOQ.slow >= 2) { AUTOQ.slow = 0; const nx = steps.find(x => x < cur - 1e-6); if (nx) { AUTOQ.pr = nx; renderer.setPixelRatio(nx); resize(); } } }
+  else if (fps > hi && AUTOQ.pr) { AUTOQ.slow = 0; if (++AUTOQ.fast >= 10) { AUTOQ.fast = 0; const up = steps.slice().reverse().find(x => x > cur + 1e-6); AUTOQ.pr = up && up < gfxPRmax() - 1e-6 ? up : 0; renderer.setPixelRatio(gfxPR()); resize(); } }
+  else { AUTOQ.slow = 0; AUTOQ.fast = 0; }
+}
+const gfxPRmax = () => { const r = window.devicePixelRatio || 1; return GFX.q === 'alta' ? Math.min(r, 1.5) : GFX.q === 'media' ? Math.min(r, 1) : Math.min(r, 0.75); };
+// v269: com "Ajustar sozinho" ligado, a nitidez pode ter baixado (AUTOQ.pr) porque o aparelho estava lento
+const gfxPR = () => GFX.auto && AUTOQ.pr ? Math.min(gfxPRmax(), AUTOQ.pr) : gfxPRmax();
 function gfxApply(save) {
-  document.body.classList.toggle('calm', !!GFX.calm); FOREST_OUTL.forEach(o => o.visible = GFX.q !== 'leve');
+  document.body.classList.toggle('calm', !!GFX.calm); FOREST_OUTL.forEach(o => { o.userData.forest = true; o.visible = GFX.q !== 'leve'; }); HULLS.t = 99;
+  document.body.classList.toggle('gq-media', GFX.q === 'media'); document.body.classList.toggle('gq-leve', GFX.q === 'leve'); // v269: sem desfoque atrás dos painéis
+  if (!GFX.auto) AUTOQ.pr = 0;
   if (typeof renderer !== 'undefined' && renderer) { renderer.setPixelRatio(gfxPR()); resize(); }
   if (save) try { localStorage.setItem('torre-gfx', JSON.stringify(GFX)); } catch (e) {}
-  document.querySelectorAll('[data-gq]').forEach(b => b.setAttribute('aria-pressed', b.dataset.gq === GFX.q)); if ($('cfgCalm')) { $('cfgCalm').checked = !!GFX.calm; $('cfgFps').checked = !!GFX.fps30; }
+  document.querySelectorAll('[data-gq]').forEach(b => b.setAttribute('aria-pressed', b.dataset.gq === GFX.q)); if ($('cfgCalm')) { $('cfgCalm').checked = !!GFX.calm; $('cfgFps').checked = !!GFX.fps30; if ($('cfgAuto')) $('cfgAuto').checked = !!GFX.auto; }
   if ($('gfxNote')) $('gfxNote').textContent = GFX.q === 'alta' ? 'Tudo ligado, imagem mais nítida.' : GFX.q === 'media' ? 'Imagem um pouco menos nítida e sem balões, dragão, moinhos e fumaça ao longe.' : 'O mais leve: imagem simples, sem enfeites ao longe, sem cachoeira e com árvores sem contorno. Ao abrir o jogo de novo ele também desliga a suavização das bordas.';
 }
 const reducedMo = () => GFX.calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -8933,7 +8969,7 @@ const SND = (() => {
   $('sndSfx').addEventListener('change', () => play('toque')); // amostra ao soltar o controle
   $('cfgClose').addEventListener('click', () => { open(false); btn.focus(); });
   document.querySelectorAll('[data-gq]').forEach(b => b.addEventListener('click', () => { GFX.q = b.dataset.gq; gfxApply(true); }));
-  $('cfgCalm').addEventListener('change', () => { GFX.calm = $('cfgCalm').checked; gfxApply(true); }); $('cfgFps').addEventListener('change', () => { GFX.fps30 = $('cfgFps').checked; gfxApply(true); });
+  $('cfgCalm').addEventListener('change', () => { GFX.calm = $('cfgCalm').checked; gfxApply(true); }); $('cfgFps').addEventListener('change', () => { GFX.fps30 = $('cfgFps').checked; gfxApply(true); }); if ($('cfgAuto')) $('cfgAuto').addEventListener('change', () => { GFX.auto = $('cfgAuto').checked; gfxApply(true); });
   { let dbg = true; try { dbg = localStorage.getItem('torre-dbg') !== '0'; } catch (e) {} const d = document.querySelector('.debug'), cb = $('cfgDbg');
     const setDbg = v => { d.hidden = !v; cb.checked = v; try { localStorage.setItem('torre-dbg', v ? '1' : '0'); } catch (e) {} }; setDbg(dbg); cb.addEventListener('change', () => setDbg(cb.checked)); }
   window.addEventListener('keydown', e => { if ((e.key === 'm' || e.key === 'M') && !(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) setOn(!cfg.on); });
@@ -8953,6 +8989,8 @@ const SHEET = (() => {
     min = !!v; root.classList.toggle('sheet-min', min);
     grip.setAttribute('aria-expanded', String(!min)); grip.setAttribute('aria-label', min ? 'Abrir o grimório' : 'Recolher o grimório');
     try { localStorage.setItem('torre-gaveta', min ? 'min' : 'open'); } catch (e) {}
+    // v269: reenquadra a torre quando a gaveta abre ou fecha (antes isso dependia do desfoque do painel mudar o tamanho dele)
+    setTimeout(() => { try { resize(); } catch (e) {} }, 0); setTimeout(() => { try { resize(); } catch (e) {} }, 400);
   }
   set(min);
   let y0 = null, moved = false;
@@ -10198,7 +10236,7 @@ let coverAcc = 0, _covers = null;
 const coverOpen = () => { if (!_covers) _covers = ['treeView', 'trnView', 'giftView', 'awayView', 'mbView'].map(id => $(id)).filter(Boolean); for (const e of _covers) if (!e.hidden) return true; return false; };
 function frame(now) {
   if (GFX.fps30 && now - last < 30) { requestAnimationFrame(frame); return; } // v231: limite de 30 quadros por segundo
-  const dt = Math.min(0.1, (now - last) / 1000); last = now; const t = now / 1000;
+  const rawDt = (now - last) / 1000, dt = Math.min(0.1, rawDt); last = now; const t = now / 1000;
   if (!H_.active && !introBusy()) gain(mps() * dt);
   if (COMBO.k) comboTick();
   if (S.buff && S.buff.until <= Date.now()) S.buff = null;
@@ -10211,7 +10249,7 @@ function frame(now) {
   if (TRNG.cur) trnTick(dt);
   if (THREEOK) {
     const sig = GENS.map(g => Math.min(S.gens[g.id], SHOW_MAX) + (has('look_' + g.id) ? 'f' : '')).join(','); if (sig !== famCount) { famCount = sig; layoutFamiliars(); }
-    updateWorld(dt, t); updateParts(dt); updateFx(dt); updateSummons(dt);
+    updateWorld(dt, t); updateParts(dt); updateFx(dt); updateSummons(dt); hullTick(dt); autoQTick(rawDt);
     // desempenho (v268): com uma tela cheia aberta por cima (Árvore Rúnica, treino, presente, resumo, fontes de mana), a torre quase não aparece: desenha 12 vezes por segundo em vez de 60
     if (!coverOpen() || (coverAcc += dt) >= 0.083) { coverAcc = 0; renderer.render(scene, camera); }
   }
@@ -10256,7 +10294,7 @@ window.__torre = { INTRO, introEnd, toast, marco, MARCO_NEED, enchRing, TRN_UP, 
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol) || /claude|anthropic/.test(location.hostname)) return; // só no app
-  var VER = 'v268-desempenho', NAME = 'v268', shown = false;
+  var VER = 'v269-contornos-nitidez', NAME = 'v269', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

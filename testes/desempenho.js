@@ -96,7 +96,7 @@ async function abrir(browser, arquivo, THREE, perfil, save) {
   await p.addInitScript(([save, hora]) => {
     let a = 20261215; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
     const s = JSON.parse(save); s.lastSave = hora; s.lastGift = hora; s.started = hora; localStorage.setItem('torre-das-runas-v1', JSON.stringify(s));
-    localStorage.setItem('torre-som', '0');
+    localStorage.setItem('torre-som', '0'); localStorage.setItem('torre-gfx', JSON.stringify({ auto: false })); // o robô não tem placa de vídeo: sem a nitidez automática, que baixaria a imagem
     window.abrirAba = t => { const b = document.querySelector(`.tabs button[data-tab="${t}"]`); const p = document.getElementById('panel-' + t); b.click(); if (p.hidden || document.querySelector('.book.min, body.sheetmin')) b.click(); };
     window.fecharTudo = () => { document.querySelectorAll('#treeView,#giftView,#awayView,#introUi').forEach(v => v.hidden = true); const sp = document.getElementById('sndPanel'); if (sp && !sp.hidden) document.getElementById('sndBtn').click(); const ts = document.getElementById('toast'); if (ts) ts.innerHTML = ''; };
   }, [save, HORA]);

@@ -263,14 +263,45 @@ const famEls = {};
 GENS.forEach(g => { const b = makeItem(g.shape, g.color, true); b.querySelector('.ds').innerHTML = '<span class="dtx"></span><span class="drate"></span>'; b.addEventListener('click', () => buyGen(g)); $('famList').appendChild(b); famEls[g.id] = b; });
 // v165: animações de interface: cartão pula e brilha na compra, faíscas DOM, "+N" subindo, melhoria comprada voa e some, abas entram deslizando
 // v231 (pedido do Vander): opções de desempenho. q = qualidade (alta/media/leve), calm = menos animações na tela, fps30 = limita a 30 quadros por segundo
-const GFX = (() => { const d = { q: 'alta', calm: false, fps30: false }; try { Object.assign(d, JSON.parse(localStorage.getItem('torre-gfx') || '{}')); } catch (e) {} if (!['alta', 'media', 'leve'].includes(d.q)) d.q = 'alta'; return d; })();
+const GFX = (() => { const d = { q: 'alta', calm: false, fps30: false, auto: true }; try { Object.assign(d, JSON.parse(localStorage.getItem('torre-gfx') || '{}')); } catch (e) {} if (!['alta', 'media', 'leve'].includes(d.q)) d.q = 'alta'; return d; })();
 const FOREST_OUTL = [];
-const gfxPR = () => { const r = window.devicePixelRatio || 1; return GFX.q === 'alta' ? Math.min(r, 1.5) : GFX.q === 'media' ? Math.min(r, 1) : Math.min(r, 0.75); };
+// v269: contorno preto só no que está perto. Dentro da muralha sempre tem contorno; fora dela, o que fica mais longe que o
+// ponto que a câmera olha perde o contorno (de longe ele nem aparece, e cada contorno é um desenho a mais).
+const HULLS = { list: [], t: 99, scan: 99, keepR: 50, v: null };
+function hullTick(dt) {
+  if ((HULLS.t += dt) < 0.25) return; HULLS.t = 0;
+  if ((HULLS.scan += 0.25) >= 2) { HULLS.scan = 0; HULLS.list.length = 0; scene.traverse(o => { if (o.userData.isHull) HULLS.list.push(o); }); }
+  const v = HULLS.v || (HULLS.v = new THREE.Vector3()), cam = camera.position, far = cam.distanceTo(_lookA) + 6, leve = GFX.q === 'leve';
+  for (const h of HULLS.list) {
+    if (h.userData.forest && leve) { h.visible = false; continue; }
+    const g = h.geometry; let r;
+    if (h.isInstancedMesh) { const bs = g.boundingSphere; if (!bs || bs.radius < 3) { h.visible = true; continue; } v.copy(bs.center); r = bs.radius; } // floresta: uma esfera por fatia, já no mundo
+    else { if (!g.boundingSphere) g.computeBoundingSphere(); const bs = g.boundingSphere; v.copy(bs.center).applyMatrix4(h.matrixWorld); r = bs.radius * h.matrixWorld.getMaxScaleOnAxis(); }
+    h.visible = Math.hypot(v.x, v.z) < HULLS.keepR || v.distanceTo(cam) - r * 0.5 < far;
+  }
+}
+// v269: nitidez automática. Mede os quadros por segundo de verdade; se ficar abaixo de 50 (25 no limite de 30), baixa a
+// nitidez um degrau (1,5 → 1 → 0,75). Se sobrar folga por um bom tempo, sobe de novo. Desligável nas configurações.
+const AUTOQ = { pr: 0, n: 0, t: 0, slow: 0, fast: 0 };
+function autoQTick(rawDt) {
+  if (!GFX.auto || document.hidden || (typeof coverOpen === 'function' && coverOpen()) || rawDt > 0.25) { AUTOQ.n = 0; AUTOQ.t = 0; return; }
+  AUTOQ.n++; AUTOQ.t += rawDt; if (AUTOQ.t < 3) return;
+  const fps = AUTOQ.n / AUTOQ.t, low = GFX.fps30 ? 25 : 50, hi = GFX.fps30 ? 29 : 58; AUTOQ.n = 0; AUTOQ.t = 0;
+  const cur = renderer.getPixelRatio(), steps = [1.5, 1, 0.75].filter(x => x <= gfxPRmax() + 1e-6);
+  if (fps < low) { AUTOQ.fast = 0; if (++AUTOQ.slow >= 2) { AUTOQ.slow = 0; const nx = steps.find(x => x < cur - 1e-6); if (nx) { AUTOQ.pr = nx; renderer.setPixelRatio(nx); resize(); } } }
+  else if (fps > hi && AUTOQ.pr) { AUTOQ.slow = 0; if (++AUTOQ.fast >= 10) { AUTOQ.fast = 0; const up = steps.slice().reverse().find(x => x > cur + 1e-6); AUTOQ.pr = up && up < gfxPRmax() - 1e-6 ? up : 0; renderer.setPixelRatio(gfxPR()); resize(); } }
+  else { AUTOQ.slow = 0; AUTOQ.fast = 0; }
+}
+const gfxPRmax = () => { const r = window.devicePixelRatio || 1; return GFX.q === 'alta' ? Math.min(r, 1.5) : GFX.q === 'media' ? Math.min(r, 1) : Math.min(r, 0.75); };
+// v269: com "Ajustar sozinho" ligado, a nitidez pode ter baixado (AUTOQ.pr) porque o aparelho estava lento
+const gfxPR = () => GFX.auto && AUTOQ.pr ? Math.min(gfxPRmax(), AUTOQ.pr) : gfxPRmax();
 function gfxApply(save) {
-  document.body.classList.toggle('calm', !!GFX.calm); FOREST_OUTL.forEach(o => o.visible = GFX.q !== 'leve');
+  document.body.classList.toggle('calm', !!GFX.calm); FOREST_OUTL.forEach(o => { o.userData.forest = true; o.visible = GFX.q !== 'leve'; }); HULLS.t = 99;
+  document.body.classList.toggle('gq-media', GFX.q === 'media'); document.body.classList.toggle('gq-leve', GFX.q === 'leve'); // v269: sem desfoque atrás dos painéis
+  if (!GFX.auto) AUTOQ.pr = 0;
   if (typeof renderer !== 'undefined' && renderer) { renderer.setPixelRatio(gfxPR()); resize(); }
   if (save) try { localStorage.setItem('torre-gfx', JSON.stringify(GFX)); } catch (e) {}
-  document.querySelectorAll('[data-gq]').forEach(b => b.setAttribute('aria-pressed', b.dataset.gq === GFX.q)); if ($('cfgCalm')) { $('cfgCalm').checked = !!GFX.calm; $('cfgFps').checked = !!GFX.fps30; }
+  document.querySelectorAll('[data-gq]').forEach(b => b.setAttribute('aria-pressed', b.dataset.gq === GFX.q)); if ($('cfgCalm')) { $('cfgCalm').checked = !!GFX.calm; $('cfgFps').checked = !!GFX.fps30; if ($('cfgAuto')) $('cfgAuto').checked = !!GFX.auto; }
   if ($('gfxNote')) $('gfxNote').textContent = GFX.q === 'alta' ? 'Tudo ligado, imagem mais nítida.' : GFX.q === 'media' ? 'Imagem um pouco menos nítida e sem balões, dragão, moinhos e fumaça ao longe.' : 'O mais leve: imagem simples, sem enfeites ao longe, sem cachoeira e com árvores sem contorno. Ao abrir o jogo de novo ele também desliga a suavização das bordas.';
 }
 const reducedMo = () => GFX.calm || matchMedia('(prefers-reduced-motion: reduce)').matches;

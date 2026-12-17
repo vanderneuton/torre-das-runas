@@ -623,6 +623,13 @@ function treeBranch(id) { TREEV.br = TREEV.br === id ? '' : id; enchKey = ''; re
   box.addEventListener('touchstart', e => { if (e.touches.length === 2) pin = { d: dist(e.touches), z: TREEV.z }; }, { passive: true });
   box.addEventListener('touchmove', e => { if (!pin || e.touches.length !== 2) return; e.preventDefault(); const r = box.getBoundingClientRect(), t = e.touches; TREEV.zoom(pin.z * dist(t) / pin.d, true, [(t[0].clientX + t[1].clientX) / 2 - r.left, (t[0].clientY + t[1].clientY) / 2 - r.top]); }, { passive: false });
   box.addEventListener('touchend', e => { if (e.touches.length < 2) pin = null; }, { passive: true });
+  // v275: arrastar a árvore com o mouse (no celular o dedo já rola); se arrastou, o clique no nó não conta
+  let drg = null; box.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' || e.button !== 0) return; drg = { x: e.clientX, y: e.clientY, l: box.scrollLeft, t: box.scrollTop, mv: false, id: e.pointerId }; });
+  box.addEventListener('pointermove', e => { if (!drg || e.pointerId !== drg.id) return; const dx = e.clientX - drg.x, dy = e.clientY - drg.y; if (!drg.mv && Math.hypot(dx, dy) < 6) return; if (!drg.mv) { drg.mv = true; box.classList.add('drag'); try { box.setPointerCapture(drg.id); } catch (_) {} } box.scrollLeft = drg.l - dx; box.scrollTop = drg.t - dy; });
+  const drgEnd = () => { if (!drg) return; if (drg.mv) { TREEV.dragT = performance.now(); box.classList.remove('drag'); } drg = null; };
+  box.addEventListener('pointerup', drgEnd); box.addEventListener('pointercancel', drgEnd); box.addEventListener('lostpointercapture', drgEnd);
+  box.addEventListener('click', e => { if (TREEV.dragT && performance.now() - TREEV.dragT < 250) { e.stopPropagation(); e.preventDefault(); } }, true);
+  box.addEventListener('dragstart', e => e.preventDefault());
   // "para aprender": passa pelos nós que dá para comprar agora, do mais barato ao mais caro
   $('tGo').addEventListener('click', () => { const c = treeCan(); if (!c.length) return; TREEV.gi = ((TREEV.gi || 0) + 1) % c.length; const e = c[TREEV.gi % c.length]; if (TREEV.br && (TREEV.L.br[e.id] || '') !== TREEV.br) TREEV.br = ''; enchSel = e.id; TREEV.mk = 0; enchKey = ''; renderEnch(); TREEV.goTo(e.id); });
 })();

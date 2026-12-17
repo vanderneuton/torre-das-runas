@@ -30,6 +30,7 @@ var AWAYN = { hold: false, notes: [] }; // v245: avisos que chegam junto com a v
 var TOASTQ = []; // v239: avisos que chegam durante a abertura esperam ela acabar
 function toast(msg, ms = 3400, ico) {
   try { if (INTRO.on) { if (!TOASTQ.some(q => q[0] === msg)) TOASTQ.push([msg, ms, ico]); return; } } catch (e) {}
+  try { if (TREEV.open && !TREEV.say) { if (!TREEV.q.some(q => q[0] === msg)) TREEV.q.push([msg, ms, ico]); return; } } catch (e) {} // v271: com a árvore aberta, os avisos esperam
   if (AWAYN.hold) { if (!AWAYN.notes.some(q => q[0] === msg)) { AWAYN.notes.push([msg, ico]); try { awayNotes(); } catch (e) {} } return; }
   const box = $('toast'); if (!box) return;
   for (const el of box.children) if (el._msg === msg && !el._gone) { clearTimeout(el._t); el._t = setTimeout(() => toastClose(el), ms); return; } // a mesma mensagem só renova o tempo
@@ -530,7 +531,8 @@ function renderArsenal() {
     el.querySelector('.minus').disabled = !open || pactsLocked() || lv <= 0;
   });
 }
-const enchEls = {}; let enchSel = 'raiz'; const TREEV = { open: false, last: null, z: 0 }; // v102: árvore em tela cheia
+const enchEls = {}; let enchSel = 'raiz'; const TREEV = { open: false, last: null, z: 0, q: [], say: false, circ: null, br: '' };
+function treeSay(fn) { TREEV.say = true; try { fn(); } finally { TREEV.say = false; } } // avisos da própria árvore passam // v102: árvore em tela cheia
 /* v237 (pedido do Vander): árvore em CÍRCULO. O Coração Rúnico fica no centro e seis ramos de coisas parecidas abrem para fora.
    Cada nó fica no anel da sua profundidade; o ângulo vem das folhas do ramo (o pai fica no meio dos filhos). */
 const TREE_BR = [
@@ -543,36 +545,71 @@ const TREE_BR = [
   { id: 'auto', name: 'Automação', root: 'autofam', bg: '#9fd8ff' },
 ];
 const TREE_SZ = 1620, TREE_R = d => d ? 195 + 60 * (d - 1) : 0; // raio de cada anel (v247: 10 anéis = 10 marcos; v260: mais largos para caber os 30 nós novos)
+// v271 (Fase 1 do plano da árvore): quem já escolheu um caminho não vê os nós do outro; a árvore mostra só até o anel do próximo marco
+const enchShown = e => !e.path || !S.path || e.path === S.path;
+const treeVis = () => Math.min(TREEV.maxD || MARCO_MAX, marco() + 1);
 function treeLayout() {
-  const by = id => ENCH.find(e => e.id === id), kids = {}; ENCH.forEach(e => { const p = [].concat(e.req || [])[0]; if (p) (kids[p] = kids[p] || []).push(e.id); });
-  const depth = {}, leaves = {}; const dfs = (id, d) => { depth[id] = d; const k = kids[id] || []; let n = 0; k.forEach(c => n += dfs(c, d + 1)); return leaves[id] = Math.max(1, n); };
-  dfs('raiz', 0); const tot = TREE_BR.reduce((t, b) => t + leaves[b.root] + 0.6, 0), per = Math.PI * 2 / tot, pos = { raiz: { a: 0, d: 0 } }, sect = [];
-  let a0 = -Math.PI / 2 - (leaves[TREE_BR[0].root] + 0.6) * per / 2;
+  const L0 = ENCH.filter(enchShown), has = new Set(L0.map(e => e.id)), kids = {}; L0.forEach(e => { const p = [].concat(e.req || [])[0]; if (p && has.has(p)) (kids[p] = kids[p] || []).push(e.id); });
+  const BR = TREE_BR.filter(b => has.has(b.root)), depth = {}, leaves = {}, br = {}; const dfs = (id, d, b) => { depth[id] = d; if (b) br[id] = b; const k = kids[id] || []; let n = 0; k.forEach(c => n += dfs(c, d + 1, b || (BR.find(x => x.root === c) || {}).id)); return leaves[id] = Math.max(1, n); };
+  dfs('raiz', 0); const tot = BR.reduce((t, b) => t + leaves[b.root] + 0.6, 0), per = Math.PI * 2 / tot, pos = { raiz: { a: 0, d: 0 } }, sect = [];
+  let a0 = -Math.PI / 2 - (leaves[BR[0].root] + 0.6) * per / 2;
   const place = (id, from) => { const k = kids[id] || []; if (!k.length) { pos[id] = { a: from + per / 2, d: depth[id] }; return; } let a = from; k.forEach(c => { place(c, a); a += leaves[c] * per; }); pos[id] = { a: k.reduce((t, c) => t + pos[c].a, 0) / k.length, d: depth[id] }; };
-  TREE_BR.forEach(b => { const w = (leaves[b.root] + 0.6) * per; place(b.root, a0 + 0.3 * per); sect.push({ b, a0, a1: a0 + w }); a0 += w; });
+  BR.forEach(b => { const w = (leaves[b.root] + 0.6) * per; place(b.root, a0 + 0.3 * per); sect.push({ b, a0, a1: a0 + w }); a0 += w; });
   const xy = p => [TREE_SZ / 2 + Math.cos(p.a) * TREE_R(p.d), TREE_SZ / 2 + Math.sin(p.a) * TREE_R(p.d)];
-  return { pos, sect, xy, maxD: Math.max(...Object.values(depth)), by };
+  return { pos, sect, xy, br, list: L0, maxD: Math.max(...Object.values(depth)) };
 }
-(function buildTree() {
-  const T = $('enchTree'), L = treeLayout(), P = v => (v / TREE_SZ * 100).toFixed(2); T.classList.add('rad');
+function buildTree() {
+  const T = $('enchTree'), L = treeLayout(), P = v => (v / TREE_SZ * 100).toFixed(2); T.classList.add('rad'); TREEV.L = L; TREEV.bp = S.path || null; TREEV.maxD = L.maxD;
+  Object.keys(enchEls).forEach(k => delete enchEls[k]);
   let svg = '', lines = ''; const C = TREE_SZ / 2, RR = TREE_SZ / 2;
-  L.sect.forEach(({ b, a0, a1 }) => { const p = (a, r) => `${(C + Math.cos(a) * r).toFixed(1)} ${(C + Math.sin(a) * r).toFixed(1)}`; svg += `<path d="M${C} ${C}L${p(a0, RR)}A${RR} ${RR} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${p(a1, RR)}Z" fill="${b.bg}" fill-opacity=".07"/>`; });
+  L.sect.forEach(({ b, a0, a1 }) => { const p = (a, r) => `${(C + Math.cos(a) * r).toFixed(1)} ${(C + Math.sin(a) * r).toFixed(1)}`; svg += `<path data-br="${b.id}" d="M${C} ${C}L${p(a0, RR)}A${RR} ${RR} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${p(a1, RR)}Z" fill="${b.bg}" fill-opacity=".07"/>`; });
   let rings = ''; for (let d = 1; d <= L.maxD; d++) rings += `<circle class="tring" data-d="${d}" cx="${C}" cy="${C}" r="${TREE_R(d).toFixed(1)}"/>${d < 2 ? '' : `<text class="tmk" data-d="${d}" x="${(C + Math.cos(L.sect[0].a0) * TREE_R(d)).toFixed(1)}" y="${(C + Math.sin(L.sect[0].a0) * TREE_R(d) + 7).toFixed(1)}">Marco ${d}</text>`}`;
-  ENCH.forEach(e => [].concat(e.req || []).forEach(r => { const a = L.xy(L.pos[r]), b = L.xy(L.pos[e.id]), c = `x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"`; lines += `<line class="tb" ${c}/><line class="tp" pathLength="100" data-a="${r}" data-b="${e.id}" ${c}/>`; }));
+  L.list.forEach(e => [].concat(e.req || []).forEach(r => { if (!L.pos[r]) return; const a = L.xy(L.pos[r]), b = L.xy(L.pos[e.id]), c = `x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"`, w = `data-a="${r}" data-b="${e.id}" data-br="${L.br[e.id] || ''}"`; lines += `<line class="tb" ${w} ${c}/><line class="tp" pathLength="100" ${w} ${c}/>`; }));
   T.innerHTML = `<svg class="tlines" viewBox="0 0 ${TREE_SZ} ${TREE_SZ}" aria-hidden="true"><g class="tsect">${svg}</g>${rings}${lines}</svg>`
-    + L.sect.map(({ b, a0, a1 }) => { const a = (a0 + a1) / 2, r = TREE_SZ / 2 - 16; return `<span class="tblab ${b.id}" style="left:${P(C + Math.cos(a) * r)}%;top:${P(C + Math.sin(a) * r)}%;background:${b.bg}">${b.name}</span>`; }).join('');
-  ENCH.forEach(e => {
+    + L.sect.map(({ b, a0, a1 }) => `<button type="button" class="tblab ${b.id}" data-br="${b.id}" data-a="${((a0 + a1) / 2).toFixed(4)}" style="background:${b.bg}">${b.name}</button>`).join('');
+  T.querySelectorAll('.tblab').forEach(x => x.addEventListener('click', () => treeBranch(x.dataset.br)));
+  L.list.forEach(e => {
     const [x, y] = L.xy(L.pos[e.id]);
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'tnode' + (e.id === 'coroa' || e.id === 'raiz' || e.big ? ' big' : '') + (e.path ? ' p-' + e.path : '') + (e.pack ? ' pack' : ''); b.style.left = P(x) + '%'; b.style.top = P(y) + '%';
-    b.innerHTML = '<canvas></canvas><span class="tl"></span><span class="tnm"></span>'; b.querySelector('.tnm').textContent = e.name; drawIcon(b.querySelector('canvas'), icoOf('ENCH', e), e.color); b.style.setProperty('--nc', e.color);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tnode' + (e.id === 'coroa' || e.id === 'raiz' || e.big ? ' big' : '') + (e.path ? ' p-' + e.path : '') + (e.pack ? ' pack' : ''); b.style.left = P(x) + '%'; b.style.top = P(y) + '%'; b.dataset.br = L.br[e.id] || '';
+    b.innerHTML = '<i class="tglow" aria-hidden="true"></i><canvas></canvas><span class="tl"></span><span class="tnm"></span>'; b.querySelector('.tnm').textContent = e.name; drawIcon(b.querySelector('canvas'), icoOf('ENCH', e), e.color); b.style.setProperty('--nc', e.color);
     b.addEventListener('click', () => { enchSel = e.id; TREEV.mk = 0; renderEnch(); });
     T.appendChild(b); enchEls[e.id] = b;
   });
-  // tamanho: cabe na tela por padrão; botões − e + mudam o zoom
-  const sz = $('treeSz'); TREEV.fit = () => { const box = sz.parentElement, w = box.clientWidth - 4, h = box.clientHeight - 4; return Math.max(0.55, Math.min(1.1, Math.min(w, h) / TREE_SZ)); };
-  TREEV.zoom = (z, keep) => { const box = sz.parentElement, cx = (box.scrollLeft + box.clientWidth / 2) / (TREEV.z || 1), cy = (box.scrollTop + box.clientHeight / 2) / (TREEV.z || 1); TREEV.z = Math.max(0.42, Math.min(1.6, z)); sz.style.width = sz.style.height = TREE_SZ * TREEV.z + 'px'; T.style.transform = `scale(${TREEV.z})`; T.style.setProperty('--nk', Math.max(1, 0.6 / TREEV.z).toFixed(3));
-    if (keep) { box.scrollLeft = cx * TREEV.z - box.clientWidth / 2; box.scrollTop = cy * TREEV.z - box.clientHeight / 2; } else { box.scrollLeft = (TREE_SZ * TREEV.z - box.clientWidth) / 2; box.scrollTop = (TREE_SZ * TREEV.z - box.clientHeight) / 2; } };
+  // filtro por ramo: os botões no alto da árvore
+  const F = $('treeBr'); F.innerHTML = '<button type="button" class="tbf" data-br="">Tudo</button>' + L.sect.map(({ b }) => `<button type="button" class="tbf" data-br="${b.id}" style="--bc:${b.bg}">${b.name}</button>`).join('') + '<button type="button" class="tbf tsum" data-br="sum">O que a árvore me dá</button>';
+  F.querySelectorAll('.tbf').forEach(x => x.addEventListener('click', () => x.dataset.br === 'sum' ? (TREEV.mk = TREEV.mk === 'sum' ? 0 : 'sum', enchKey = '', renderEnch()) : treeBranch(x.dataset.br)));
+  TREEV.vis = -1; enchKey = '';
+}
+function treeBranch(id) { TREEV.br = TREEV.br === id ? '' : id; enchKey = ''; renderEnch(); }
+(function treeView() {
+  const sz = $('treeSz'), box = sz.parentElement, T = $('enchTree');
+  // tamanho: cabe o anel do próximo marco inteiro na tela; − e + (ou a roda do mouse, ou dois dedos) mudam o zoom
+  TREEV.fit = () => { const w = box.clientWidth - 8, h = box.clientHeight - 8; return Math.max(0.4, Math.min(1.1, Math.min(w, h) / (2 * (TREE_R(treeVis()) + 62)))); };
+  TREEV.zoom = (z, keep, at) => { const ax = at ? at[0] : box.clientWidth / 2, ay = at ? at[1] : box.clientHeight / 2, cx = (box.scrollLeft + ax) / (TREEV.z || 1), cy = (box.scrollTop + ay) / (TREEV.z || 1); TREEV.z = Math.max(0.3, Math.min(1.6, z)); sz.style.width = sz.style.height = TREE_SZ * TREEV.z + 'px'; T.style.transform = `scale(${TREEV.z})`; T.style.setProperty('--nk', Math.max(1, 0.6 / TREEV.z).toFixed(3)); T.style.setProperty('--lk', (1 / TREEV.z).toFixed(3)); T.classList.toggle('tiny', TREEV.z < 0.4);
+    if (keep) { box.scrollLeft = cx * TREEV.z - ax; box.scrollTop = cy * TREEV.z - ay; } else { box.scrollLeft = (TREE_SZ * TREEV.z - box.clientWidth) / 2; box.scrollTop = (TREE_SZ * TREEV.z - box.clientHeight) / 2; } };
+  TREEV.goTo = id => { const b = enchEls[id]; if (!b) return; const x = parseFloat(b.style.left) / 100 * TREE_SZ * TREEV.z, y = parseFloat(b.style.top) / 100 * TREE_SZ * TREEV.z; box.scrollTo({ left: x - box.clientWidth / 2, top: y - box.clientHeight / 2, behavior: TREE_RM.matches ? 'auto' : 'smooth' }); };
+  $('tzIn').addEventListener('click', () => TREEV.zoom(TREEV.z * 1.25, true)); $('tzOut').addEventListener('click', () => TREEV.zoom(TREEV.z / 1.25, true)); $('tzFit').addEventListener('click', () => TREEV.zoom(TREEV.fit()));
+  box.addEventListener('wheel', e => { if (!TREEV.open) return; e.preventDefault(); const r = box.getBoundingClientRect(); TREEV.zoom(TREEV.z * (e.deltaY < 0 ? 1.12 : 1 / 1.12), true, [e.clientX - r.left, e.clientY - r.top]); }, { passive: false });
+  let pin = null; const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  box.addEventListener('touchstart', e => { if (e.touches.length === 2) pin = { d: dist(e.touches), z: TREEV.z }; }, { passive: true });
+  box.addEventListener('touchmove', e => { if (!pin || e.touches.length !== 2) return; e.preventDefault(); const r = box.getBoundingClientRect(), t = e.touches; TREEV.zoom(pin.z * dist(t) / pin.d, true, [(t[0].clientX + t[1].clientX) / 2 - r.left, (t[0].clientY + t[1].clientY) / 2 - r.top]); }, { passive: false });
+  box.addEventListener('touchend', e => { if (e.touches.length < 2) pin = null; }, { passive: true });
+  // "para aprender": passa pelos nós que dá para comprar agora, do mais barato ao mais caro
+  $('tGo').addEventListener('click', () => { const c = treeCan(); if (!c.length) return; TREEV.gi = ((TREEV.gi || 0) + 1) % c.length; const e = c[TREEV.gi % c.length]; if (TREEV.br && (TREEV.L.br[e.id] || '') !== TREEV.br) TREEV.br = ''; enchSel = e.id; TREEV.mk = 0; enchKey = ''; renderEnch(); TREEV.goTo(e.id); });
 })();
+const treeCan = () => { const f = enchFree(); return ENCH.filter(e => enchShown(e) && enchLvl(e.id) < e.max && enchOpen(e) && enchCost(e) <= f).sort((a, b) => enchCost(a) - enchCost(b)); };
+// "O que a árvore me dá": compara o jogo com e sem a árvore (mesmas contas do jogo)
+function treeSum() {
+  const keep = S.ench, f = () => { _mc.v = -1; return { prod: mps(), click: mpc(), dmg: towerDps(), wall: wallMax(), loot: lootMult(), rune: runeGainMult() }; };
+  let a, b; try { a = f(); S.ench = {}; b = f(); } finally { S.ench = keep; _mc.v = -1; }
+  const x = k => b[k] > 0 ? a[k] / b[k] : 1, l = id => enchLvl(id), away = (0.5 + 0.1 * l('eco') + 0.1 * l('eco2')) / 0.5;
+  const auto = [['autofam', 'familiares'], ['autoupg', 'melhorias'], ['escriba', 'árvore'], ['jardineiro', 'jardim'], ['balde', 'poço']].filter(([id]) => l(id)).map(([, n]) => n);
+  const row = (t, v) => `<div class="tsr"><span>${t}</span><b>${v}</b></div>`, mul = v => v >= 1.005 ? `×${fmt2(v)}` : '—';
+  return `<div class="tin"><b>O que a árvore me dá</b><span class="lvl">${ENCH.filter(e => enchShown(e) && l(e.id) >= e.max).length}/${ENCH.filter(enchShown).length} nós completos</span></div><div class="tsg">`
+    + row('Produção', mul(x('prod'))) + row('Toques', mul(x('click'))) + row('Dano da torre', mul(x('dmg'))) + row('Escudo', mul(x('wall')))
+    + row('Fragmentos', mul(x('loot'))) + row('Runas do Despertar', mul(x('rune'))) + row('Fora do jogo', `${mul(away)} · ${8 + 2 * l('sonho')} h`)
+    + row('Autocompra', auto.length ? auto.join(', ') : '—') + '</div>';
+}
 function enchText(e) {
   const l = enchLvl(e.id), nx = l < e.max ? l + 1 : 0;
   switch (e.id) {
@@ -592,10 +629,10 @@ function buyEnch(e, quiet) {
   const lv = enchLvl(e.id), c = enchCost(e); if (lv >= e.max || !enchOpen(e) || enchFree() < c) return;
   if (!S.ench) S.ench = {}; S.ench[e.id] = lv + 1; if (e.id === 'tregua') S.truce = true; S.runeSpent = (S.runeSpent || 0) + c; _mc.v = -1; if (quiet) return;
   renderEnch(); renderShop(true); SND.play('melhoria'); enchFx(e); treeBuyFx(e, lv + 1);
-  if (lv + 1 < e.max) { toast(`${e.name} subiu para o nível ${lv + 1}.`, 3400, [icoOf('ENCH', e), e.color]); return; }
+  if (lv + 1 < e.max) { if (!TREEV.open) toast(`${e.name} subiu para o nível ${lv + 1}.`, 3400, [icoOf('ENCH', e), e.color]); return; }
   const kids = ENCH.filter(k => [].concat(k.req || []).includes(e.id) && enchOpen(k)), shut = ENCH.filter(k => [].concat(k.req || []).includes(e.id) && !enchOpen(k) && (!k.path || S.path === k.path));
-  if (e.pack) { const n = UPGRADES.filter(u => u.pack === e.id).length; setTimeout(() => toast(`Pacote aberto: ${n} melhorias rúnicas novas em Melhorias › Poderes Arcanos.`, 5200, [icoOf('ENCH', e), e.color]), 900); }
-  toast(`${e.name} completo!` + (kids.length ? ` Abriu: ${kids.map(k => k.name).join(', ')}.` : shut.length ? ` O próximo nó abre no Marco ${enchRing(shut[0].id)}.` : ''), 5200, [icoOf('ENCH', e), '#ffd36a']);
+  if (e.pack) { const n = UPGRADES.filter(u => u.pack === e.id).length; setTimeout(() => treeSay(() => toast(`Pacote aberto: ${n} melhorias rúnicas novas em Melhorias › Poderes Arcanos.`, 5200, [icoOf('ENCH', e), e.color])), 900); }
+  treeSay(() => toast(`${e.name} completo!` + (kids.length ? ` Abriu: ${kids.map(k => k.name).join(', ')}.` : shut.length ? ` O próximo nó abre no Marco ${enchRing(shut[0].id)}.` : ''), 5200, [icoOf('ENCH', e), '#ffd36a']));
   if (enchEls[e.id]) { const b = enchEls[e.id]; b.classList.remove('done'); void b.offsetWidth; b.classList.add('done'); }
   kids.forEach((k, i) => { const b = enchEls[k.id]; if (!b) return; b.classList.remove('unl'); b.style.animationDelay = (0.35 + i * 0.12) + 's'; void b.offsetWidth; b.classList.add('unl'); });
 }
@@ -608,8 +645,8 @@ function treeBuyFx(e, lv) {
   const pl = document.createElement('span'); pl.className = 'tplus' + (full ? ' full' : ''); pl.textContent = full ? 'Completo!' : `+1`; pl.style.left = b.style.left; pl.style.top = b.style.top; pl.style.setProperty('--c', e.color); T.appendChild(pl); setTimeout(() => pl.remove(), 1300);
   const w = document.createElement('span'); w.className = 'twave' + (full ? ' full' : ''); w.style.left = b.style.left; w.style.top = b.style.top; w.style.setProperty('--c', full ? '#ffd36a' : e.color); T.appendChild(w); setTimeout(() => w.remove(), 1000);
   if (!full) return;
-  const svg = T.querySelector('svg.tlines'), L = treeLayout();
-  ENCH.filter(k => [].concat(k.req || []).includes(e.id) && (!k.path || S.path === k.path)).forEach((k, i) => {
+  const svg = T.querySelector('svg.tlines'), L = TREEV.L;
+  ENCH.filter(k => [].concat(k.req || []).includes(e.id) && (!k.path || S.path === k.path) && L.pos[k.id] && enchRing(k.id) <= treeVis()).forEach((k, i) => {
     const a = L.xy(L.pos[e.id]), z = L.xy(L.pos[k.id]);
     for (let j = 0; j < 3; j++) { const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('r', j ? 4 : 7); c.setAttribute('class', 'tspark'); svg.appendChild(c);
       c.animate([{ transform: `translate(${a[0]}px,${a[1]}px)`, opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: `translate(${z[0]}px,${z[1]}px)`, opacity: 1, offset: 0.9 }, { transform: `translate(${z[0]}px,${z[1]}px)`, opacity: 0 }],
@@ -666,7 +703,7 @@ function escribaTick() {
   const now = Date.now(); if (now - escT < (enchLvl('pressa') ? 1200 : 2400) / (enchLvl('escriba2') ? 2 : 1)) return; escT = now;
   const e = escribaPick(); if (!e) return; const lv = enchLvl(e.id);
   buyEnch(e, true); _mc.v = -1; renderShop(true); renderEnch(); if (typeof treeBuyFx === 'function') treeBuyFx(e, lv + 1);
-  if (lv + 1 >= e.max) toast(`Escriba completou ${e.name}.`, 2600, [icoOf('ENCH', e), e.color]);
+  if (lv + 1 >= e.max && !TREEV.open) toast(`Escriba completou ${e.name}.`, 2600, [icoOf('ENCH', e), e.color]);
 }
 function renderEsc() { const b = $('escBtn'), on = !!S.autoTree, has = enchLvl('escriba') > 0; b.hidden = !has; if (!has) return; b.setAttribute('aria-pressed', on); b.classList.toggle('on', on); b.querySelector('span').textContent = on ? 'Escriba ligado' : 'Escriba desligado'; }
 $('escBtn').addEventListener('click', () => { S.autoTree = !S.autoTree; escT = 0; renderEsc(); save(); });
@@ -676,18 +713,28 @@ let enchKey = '';
 function renderEnch() {
   const f = enchFree();
   { const t = $('treeOpenPts'), tx = `${fmt(f)}/${fmt(S.runes || 0)}`; if (t.textContent !== tx) t.textContent = tx; }
-  if (!TREEV.open) return;
-  const key = f + '|' + marco() + '|' + enchSel + '|' + TREEV.mk + '|' + (S.runes || 0) + '|' + S.path + '|' + ENCH.map(e => enchLvl(e.id)).join(); if (key === enchKey) return; enchKey = key;
+  { const k = f + '|' + marco() + '|' + S.path + '|' + (S.runeSpent || 0); if (k !== TREEV.ck) { TREEV.ck = k; TREEV.cn = treeCan().length; const c = $('treeOpenCan'); c.hidden = !TREEV.cn; c.textContent = `${TREEV.cn} para aprender`; } } // v271
+  if (!TREEV.open || !TREEV.L) return;
+  const key = f + '|' + marco() + '|' + enchSel + '|' + TREEV.mk + '|' + (S.runes || 0) + '|' + S.path + '|' + TREEV.br + '|' + ENCH.map(e => enchLvl(e.id)).join(); if (key === enchKey) return; enchKey = key;
   renderTrail(); renderEsc();
   $('enchPts').innerHTML = `<span class="rq" title="Runas para gastar / runas ganhas no total">${curSvg('rune')}${fmt(f)}<small>/${fmt(S.runes || 0)}</small></span>`;
-  $('enchTree').querySelectorAll('.tring').forEach(c => c.classList.toggle('lockr', +c.dataset.d > marco()));
+  const T = $('enchTree'), vis = treeVis(), br = TREEV.br || '', far = id => enchRing(id) > vis;
+  T.querySelectorAll('.tring').forEach(c => { c.classList.toggle('lockr', +c.dataset.d > marco()); c.classList.toggle('far', +c.dataset.d > vis); });
+  if (TREEV.vis !== vis) { TREEV.vis = vis; const r = TREE_R(vis) + 46, C = TREE_SZ / 2; T.querySelectorAll('.tblab').forEach(x => { const a = +x.dataset.a; x.style.left = ((C + Math.cos(a) * r) / TREE_SZ * 100).toFixed(2) + '%'; x.style.top = ((C + Math.sin(a) * r) / TREE_SZ * 100).toFixed(2) + '%'; }); }
+  T.classList.toggle('filt', !!br); T.querySelectorAll('.tblab, .tsect path').forEach(x => x.classList.toggle('on', x.dataset.br === br));
+  $('treeBr').querySelectorAll('.tbf').forEach(x => x.classList.toggle('on', x.dataset.br === 'sum' ? TREEV.mk === 'sum' : x.dataset.br === br));
+  let can = 0;
   ENCH.forEach(e => {
-    const b = enchEls[e.id], lv = enchLvl(e.id), open = enchOpen(e), can = open && lv < e.max && f >= enchCost(e);
-    b.classList.toggle('lock', !open); b.classList.toggle('alien', !!e.path && S.path !== e.path); b.classList.toggle('max', lv >= e.max); b.classList.toggle('can', can); b.classList.toggle('sel', e.id === enchSel); b.classList.toggle('has', lv > 0);
+    const b = enchEls[e.id]; if (!b) return; const lv = enchLvl(e.id), open = enchOpen(e), cn = open && lv < e.max && f >= enchCost(e); if (cn) can++;
+    b.classList.toggle('lock', !open); b.classList.toggle('alien', !!e.path && S.path !== e.path); b.classList.toggle('max', lv >= e.max); b.classList.toggle('can', cn); b.classList.toggle('sel', e.id === enchSel); b.classList.toggle('has', lv > 0);
+    b.classList.toggle('far', far(e.id)); b.classList.toggle('dim', !!br && e.id !== 'raiz' && b.dataset.br !== br);
     b.querySelector('.tl').textContent = `${lv}/${e.max}`; b.setAttribute('aria-label', `${e.name}, nível ${lv} de ${e.max}`); b.style.setProperty('--lp', (lv / e.max).toFixed(3));
   });
-  $('enchTree').querySelectorAll('line.tp').forEach(l => { const a = ENCH.find(x => x.id === l.dataset.a), p = Math.min(1, enchOn(a.id) / a.max); l.style.strokeDasharray = `${(p * 100).toFixed(1)} 100`; l.classList.toggle('full', p >= 1); l.classList.toggle('on', p >= 1 && enchOn(l.dataset.b) > 0); });
-  $('enchTree').classList.toggle('luz', S.path === 'luz'); $('enchTree').classList.toggle('trevas', S.path === 'trevas');
+  T.querySelectorAll('svg.tlines line').forEach(l => { l.classList.toggle('far', far(l.dataset.b)); l.classList.toggle('dim', !!br && l.dataset.br !== br); });
+  T.querySelectorAll('line.tp').forEach(l => { const a = ENCH.find(x => x.id === l.dataset.a), p = Math.min(1, enchOn(a.id) / a.max); l.style.strokeDasharray = `${(p * 100).toFixed(1)} 100`; l.classList.toggle('full', p >= 1); l.classList.toggle('on', p >= 1 && enchOn(l.dataset.b) > 0); });
+  T.classList.toggle('luz', S.path === 'luz'); T.classList.toggle('trevas', S.path === 'trevas');
+  { const g = $('tGo'); g.disabled = !can; g.querySelector('span').textContent = can ? `${can} para aprender` : 'Nada para aprender'; }
+  if (TREEV.mk === 'sum') { $('enchInfo').innerHTML = treeSum(); return; }
   if (TREEV.mk) { $('enchInfo').innerHTML = marcoInfo(TREEV.mk); return; }
   const e = ENCH.find(x => x.id === enchSel), lv = enchLvl(e.id), open = enchOpen(e), c = enchCost(e), I = $('enchInfo');
   const need = [].concat(e.req || []).filter(r => !enchFull(r)).map(r => { const x = ENCH.find(y => y.id === r); return `${x.name} (${enchLvl(r)}/${x.max})`; }).join(' e ');
@@ -749,8 +796,11 @@ function applyPathLook() {
   u.gem.material.color.set(gc); u.gem.material.emissive.set(ge); u.halo.material.color.set(P ? P.beam : '#bff7ef'); u.halo.material.emissive.set(ge); if (beam) beam.material.color.set(bc); forgeLook();
 }
 // v102: a Árvore Rúnica abre em tela cheia por um botão no Despertar
-function openTree() { if (TREEV.open) return; TREEV.open = true; TREEV.last = document.activeElement; $('treeView').hidden = false; TREEV.zoom(TREEV.fit()); enchKey = ''; TREEV.mk = 0; marcoCeremony(); renderEnch(); $('treeClose').focus(); }
-function closeTree() { if (!TREEV.open) return; TREEV.open = false; $('treeView').hidden = true; if (TREEV.last && TREEV.last.focus) TREEV.last.focus(); }
+function openTree() { if (TREEV.open) return; TREEV.open = true; TREEV.last = document.activeElement; $('treeView').hidden = false; if (!TREEV.L || TREEV.bp !== (S.path || null)) buildTree(); { const B = $('circBanner'); if (B && !B.hidden) { clearTimeout(B._t); B.hidden = true; } } TREEV.br = ''; TREEV.gi = -1; enchKey = ''; renderEnch(); TREEV.zoom(TREEV.fit()); enchKey = ''; TREEV.mk = 0; marcoCeremony(); renderEnch(); $('treeClose').focus(); }
+function closeTree() { if (!TREEV.open) return; TREEV.open = false; $('treeView').hidden = true; if (TREEV.last && TREEV.last.focus) TREEV.last.focus();
+  // v271: os avisos que chegaram com a árvore aberta aparecem agora (só os 3 últimos)
+  if (TREEV.circ != null) { const f = TREEV.circ; TREEV.circ = null; circBanner(f); }
+  TREEV.q.splice(0).slice(-3).forEach((q, i) => setTimeout(() => toast(q[0], q[1], q[2]), 400 + 1500 * i)); }
 $('treeOpen').addEventListener('click', openTree); $('treeClose').addEventListener('click', closeTree);
 $('treeView').addEventListener('pointerdown', e => { e.stopPropagation(); if (e.target === $('treeView')) closeTree(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && TREEV.open) closeTree(); });

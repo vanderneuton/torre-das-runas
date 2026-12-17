@@ -49,24 +49,24 @@ const ENCH = [
   { id:'autoupg', name:'Pena Encantada', txt:'Libera a autocompra de melhorias: o botão Auto na aba Melhorias compra sozinho as mais baratas', max:1, shape:'feather', color:'#c9d4ff', req:'autofam', base:8, grow:1 },
   { id:'pressa', name:'Pressa Arcana', txt:'A autocompra fica 2 vezes mais rápida', max:1, shape:'hourglass', color:'#9ff3e6', req:'autoupg', base:60, grow:1 },
   { id:'pedramarco', name:'Pedra dos Marcos', txt:'Toda a produção +10% por marco aberto', max:1, shape:'crown', color:'#ffd36a', req:'pressa', base:500, grow:1 },
-  { id:'raizes', name:'Raízes Profundas', txt:'Toda a produção +25% por nível', max:5, shape:'tree', color:'#8ad86a', req:'eterna', base:2500, grow:2.5 },
+  { id:'raizes', name:'Raízes Profundas', txt:'Toda a produção +25% e as plantas do jardim +10%, por nível', max:5, shape:'tree', color:'#8ad86a', req:'eterna', base:2500, grow:2.5, fx:[['garden',0.1]] },
   { id:'primordial', name:'Coroa Primordial', txt:'Toda a produção ×2', max:1, shape:'crown', color:'#ffe08a', req:'raizes', base:20000, grow:1, big:true },
-  { id:'maocristal', name:'Mão de Cristal', txt:'Toques +100% por nível', max:5, shape:'hand', color:'#7fe3d4', req:'folego', base:1200, grow:2.5 },
+  { id:'maocristal', name:'Mão de Cristal', txt:'Toques +100% e o combo espera +0,05 s, por nível', max:5, shape:'hand', color:'#7fe3d4', req:'folego', base:1200, grow:2.5, fx:[['combo',50,'a']] },
   { id:'furiaant', name:'Fúria Antiga', txt:'Dano da torre nas hordas +30% por nível', max:5, shape:'sword', color:'#ff7a9c', req:'pedra', base:600, grow:2.5 },
   { id:'muralha2', name:'Muralha Antiga', txt:'Escudo da torre +40% por nível', max:5, shape:'shield', color:'#9aa3c8', req:'furiaant', base:3000, grow:2.5 },
-  { id:'fortuna', name:'Fortuna Rúnica', txt:'+10% de runas a cada Despertar por nível', max:5, shape:'gem', color:'#b59cff', req:'bolsa', base:2500, grow:2.5 },
+  { id:'fortuna', name:'Fortuna Rúnica', txt:'+10% de runas a cada Despertar e +100 Fragmentos no começo, por nível', max:5, shape:'gem', color:'#b59cff', req:'bolsa', base:2500, grow:2.5, fx:[['shards0',100,'a']] },
   { id:'fragini', name:'Cofre de Fragmentos', txt:'Cada Despertar começa com 50 Fragmentos por nível', max:5, shape:'chest', color:'#ff8ad0', req:'sonho', base:2000, grow:2.5 },
   { id:'mestretrn', name:'Mestre dos Treinos', txt:'Os treinos dão +25% de experiência por nível', max:4, shape:'target', color:'#ffd36a', req:'fortuna', base:12000, grow:2.5 },
   // v247: nós de fim de jogo (Marcos 6 a 10), um por anel no fim de cada ramo
-  { id:'astral',   name:'Coroa Astral',      txt:'Toda a produção +20% por nível', max:5, shape:'star', color:'#9fd8ff', req:'primordial', base:60000, grow:2.5 },
+  { id:'astral',   name:'Coroa Astral',      txt:'Toda a produção +20% e o bônus das Constelações +15%, por nível', max:5, shape:'star', color:'#9fd8ff', req:'primordial', base:60000, grow:2.5, fx:[['const',0.15]] },
   { id:'cosmos',   name:'Coroa Cósmica',     txt:'Toda a produção ×2', max:1, shape:'crown', color:'#c9b3ff', req:'astral', base:400000, grow:1, big:true },
-  { id:'estelar',  name:'Raízes Estelares',  txt:'Toda a produção +20% por nível', max:5, shape:'tree', color:'#9ff3e6', req:'cosmos', base:1500000, grow:2.5 },
+  { id:'estelar',  name:'Raízes Estelares',  txt:'Toda a produção +20% e cometas 4% mais frequentes, por nível', max:5, shape:'tree', color:'#9ff3e6', req:'cosmos', base:1.2e6, grow:2.5, fx:[['cometF',0.04]] },
   { id:'infinito', name:'Coroa do Infinito', txt:'Toda a produção ×3. O último nó da árvore.', max:1, shape:'crown', color:'#fff1a8', req:'estelar', base:1e7, grow:1, big:true },
   { id:'tempest',  name:'Tempestade no Cajado', txt:'Toques +100% por nível', max:5, shape:'bolt', color:'#9ff3e6', req:'maocristal', base:8000, grow:2.5 },
   { id:'cajastral',name:'Cajado Astral',     txt:'Toques ×2', max:1, shape:'wand', color:'#c9d4ff', req:'tempest', base:80000, grow:1, big:true },
   { id:'cometoque',name:'Toque Cometa',      txt:'Toques +100% por nível', max:5, shape:'comet', color:'#ffd36a', req:'cajastral', base:400000, grow:2.5 },
   { id:'colosso',  name:'Colosso Rúnico',    txt:'Dano da torre nas hordas ×2', max:1, shape:'sword', color:'#ff9ab4', req:'muralha2', base:15000, grow:1 },
-  { id:'avatar',   name:'Avatar da Guerra',  txt:'Dano da torre nas hordas +100% por nível', max:5, shape:'flame', color:'#ff7a9c', req:'colosso', base:60000, grow:2.5 },
+  { id:'avatar',   name:'Avatar da Guerra',  txt:'Dano da torre nas hordas +100% e chefes +20%, por nível', max:5, shape:'flame', color:'#ff7a9c', req:'colosso', base:60000, grow:2.5, fx:[['boss',0.2]] },
   { id:'bastiao',  name:'Bastião Eterno',    txt:'Escudo da torre ×3', max:1, shape:'shield', color:'#c9d4ff', req:'avatar', base:600000, grow:1, big:true },
   { id:'heranca',  name:'Herança Rúnica',    txt:'+20% de runas a cada Despertar por nível', max:5, shape:'gem', color:'#cdb8ff', req:'mestretrn', base:50000, grow:2.5 },
   { id:'runamestra',name:'Runas Mestras',    txt:'Cada Runa Ancestral dá +1% a mais de produção por nível', max:5, shape:'star', color:'#f2c45a', req:'heranca', base:400000, grow:2.5 },
@@ -89,19 +89,19 @@ const ENCH = [
   { id:'memoria2',  name:'Memória Ancestral', txt:'Cada Despertar já começa com +2 Corujas Rúnicas por nível', max:5, shape:'owl', color:'#c9b38a', req:'memoria', base:300, grow:2.5 },
   { id:'diario3',   name:'Crônica Rúnica',    txt:'Tarefas do dia rendem +100% de mana por nível', max:3, shape:'scroll', color:'#f2c45a', req:'diario2', base:1500, grow:2.5 },
   { id:'coro',      name:'Coro dos Familiares', txt:'Toda a produção +1% por nível para cada 200 familiares que você tem (até +6% por nível)', max:5, shape:'note', color:'#ffd36a', req:'pk_fam3', base:40000, grow:2.5 },
-  { id:'galaxia',   name:'Via Láctea',        txt:'Toda a produção +10% por nível', max:5, shape:'swirl', color:'#c9d4ff', req:'cosmos', base:2500000, grow:2.5 },
+  { id:'galaxia',   name:'Via Láctea',        txt:'Toda a produção +10% e a Chuva de Mana dura +2 s, por nível', max:5, shape:'swirl', color:'#c9d4ff', req:'cosmos', base:1.5e6, grow:2.5, fx:[['rainS',2,'a']] },
   { id:'garoa',     name:'Chuva Longa',       txt:'A Chuva de Mana dura +3 s por nível', max:5, shape:'cloud', color:'#5fd0ff', req:'chuva', base:250, grow:2.5 },
   { id:'cauda',     name:'Cauda de Estrelas', txt:'Cometas que dão mana rendem +30% por nível', max:5, shape:'comet', color:'#ffe08a', req:'rastro', base:3000, grow:2.5 },
   { id:'maremoto',  name:'Maremoto',          txt:'A Onda do Cajado rende +50% de mana por nível', max:4, shape:'wave', color:'#7fe3d4', req:'mare', base:3000, grow:2.5 },
   { id:'sopro',     name:'Sopro Rúnico',      txt:'O Fôlego Arcano dura +4 s por nível', max:4, shape:'swirl', color:'#c9b3ff', req:'folego', base:2500, grow:2.5 },
-  { id:'supernova', name:'Supernova',         txt:'Toques +40% por nível', max:5, shape:'star', color:'#fff1a8', req:'cometoque', base:2500000, grow:2.5 },
+  { id:'supernova', name:'Supernova',         txt:'Toques +40% por nível', max:5, shape:'star', color:'#fff1a8', req:'cometoque', base:1.5e6, grow:2.5 },
   { id:'cajinf',    name:'Cajado do Infinito', txt:'Toques ×2', max:1, shape:'wand', color:'#9ff3e6', req:'supernova', base:1.5e7, grow:1, big:true },
   { id:'pilhagem',  name:'Pilhagem Rúnica',   txt:'Fragmentos dos inimigos +20% por nível', max:5, shape:'bag', color:'#ff8ad0', req:'reservatorio', base:1200, grow:2.5 },
   { id:'mestrefeit',name:'Mestre dos Feitiços', txt:'Feitiços recarregam 5% mais rápido por nível', max:4, shape:'book', color:'#ff8a5b', req:'vigilia', base:2000, grow:2.5 },
   { id:'ardente',   name:'Feitiços Ardentes', txt:'Dano dos feitiços +25% por nível', max:5, shape:'flame', color:'#ff7a5b', req:'mestrefeit', base:6000, grow:2.5 },
   { id:'canhao',    name:'Torre Canhão',      txt:'Dano da torre nas hordas +25% por nível', max:5, shape:'target', color:'#ff9ab4', req:'pk_bat2', base:1500, grow:2.5 },
   { id:'golpe',     name:'Golpe Final',       txt:'Chefes das hordas recebem +50% de dano por nível', max:3, shape:'sword', color:'#ff7a9c', req:'canhao', base:6000, grow:2.5 },
-  { id:'egide',     name:'Égide Celestial',   txt:'Na horda, o escudo se recupera mais 1% por segundo por nível', max:3, shape:'shield', color:'#bfe6ff', req:'bastiao', base:3000000, grow:2.5 },
+  { id:'egide',     name:'Égide Celestial',   txt:'Na horda, o escudo se recupera mais 1% por segundo por nível', max:3, shape:'shield', color:'#bfe6ff', req:'bastiao', base:1000000, grow:2.5 },
   { id:'titas',     name:'Fúria dos Titãs',   txt:'Dano da torre nas hordas ×3', max:1, shape:'anvil', color:'#ff7a9c', req:'egide', base:1.5e7, grow:1, big:true },
   { id:'fragini2',  name:'Baú Ancestral',     txt:'Cada Despertar começa com +200 Fragmentos por nível', max:5, shape:'chest', color:'#ff8ad0', req:'fragini', base:20000, grow:2.5 },
   { id:'raposaluz', name:'Laço da Raposa',    txt:'A raposa ganha +25% de experiência por nível', max:4, shape:'paw', color:'#f08a3a', req:'sonho', base:3000, grow:2.5 },
@@ -115,6 +115,49 @@ const ENCH = [
   { id:'tesouro',   name:'Tesouro dos Marcos', txt:'Fragmentos dos inimigos +10% por marco aberto', max:1, shape:'chest', color:'#ffe08a', req:'selomarco', base:150000, grow:1 },
   { id:'l_luz',     name:'Luz Matinal',       txt:'De dia, toques +20% por nível', max:4, shape:'sun', color:'#ffe08a', req:'l_ben', path:'luz', base:300, grow:2.5 },
   { id:'d_ceifa',   name:'Ceifador Noturno',  txt:'À noite, toques +20% por nível', max:4, shape:'moon', color:'#c48cff', req:'d_alma', path:'trevas', base:300, grow:2.5 },
+  // v272 (pedido do Vander, Fase 2): 44 nós novos na árvore toda, com mais nós nos anéis 6 a 10. Os efeitos ficam em fx: [tipo, valor por nível, modo] (modo 'a' soma, 'x' multiplica uma vez, sem modo = +valor por nível)
+  { id:'cantiga',   name:'Cantiga da Lua',     txt:'À noite toda a produção +2% por nível', max:5, shape:'moon', color:'#c9d4ff', req:'lua', base:500, grow:2.5, fx:[['night',0.02]] },
+  { id:'colheita',  name:'Colheita Rúnica',    txt:'As plantas do jardim rendem +25% por nível', max:4, shape:'sprout', color:'#8ad86a', req:'diario2', base:2500, grow:2.5, fx:[['garden',0.25]] },
+  { id:'guarda',    name:'Muralha Viva',       txt:'Na horda, o escudo se recupera mais 0,3% por segundo por nível', max:5, shape:'shield', color:'#9aa3c8', req:'pedra', base:2500, grow:2.5, fx:[['regen',0.003,'a']] },
+  { id:'fio',       name:'Fio do Combo',       txt:'O combo de toques espera +0,1 s a mais por nível antes de zerar', max:3, shape:'swirl', color:'#ffd36a', req:'onda', base:2000, grow:2.5, fx:[['combo',100,'a']] },
+  { id:'luzdia',    name:'Sol do Meio-Dia',    txt:'De dia toda a produção +2% por nível', max:5, shape:'sun', color:'#ffe08a', req:'eterna', base:5000, grow:2.5, fx:[['day',0.02]] },
+  { id:'farol',     name:'Farol Arcano',       txt:'Cometas aparecem 6% mais vezes por nível', max:5, shape:'comet', color:'#ffd36a', req:'rastro', base:5000, grow:2.5, fx:[['cometF',0.06]] },
+  { id:'poco2',     name:'Fundo do Poço',      txt:'Os prêmios de mana do poço rendem +30% por nível', max:4, shape:'coin', color:'#9fd8ff', req:'jardineiro', base:5000, grow:2.5, fx:[['well',0.3]] },
+  { id:'mapa',      name:'Mapa da Raposa',     txt:'As expedições da raposa trazem +25% de mana por nível', max:4, shape:'paw', color:'#f08a3a', req:'sonho', base:5000, grow:2.5, fx:[['exp',0.25]] },
+  { id:'anzol',     name:'Anzol Rúnico',       txt:'O bônus da Pesca fica 20% maior por nível', max:5, shape:'drop', color:'#7fb8ff', req:'coro', base:25000, grow:2.5, fx:[['fish',0.2]] },
+  { id:'rajada',    name:'Rajada Estelar',     txt:'Cometas de mana rendem +30% por nível', max:5, shape:'spark', color:'#c9b3ff', req:'sopro', base:25000, grow:2.5, fx:[['comet',0.3]] },
+  { id:'cacador',   name:'Caçador de Chefes',  txt:'Chefes das hordas recebem +40% de dano por nível', max:4, shape:'skull', color:'#ff7a9c', req:'golpe', base:25000, grow:2.5, fx:[['boss',0.4]] },
+  { id:'sorte',     name:'Runa da Sorte',      txt:'Cada Despertar começa com +200 Fragmentos e os inimigos dão +10% de Fragmentos, por nível', max:5, shape:'gem', color:'#cdb8ff', req:'fortuna', base:25000, grow:2.5, fx:[['shards0',200,'a'],['loot',0.1]] },
+  { id:'vigia',     name:'Vigia Noturno',      txt:'Fora do jogo, a torre junta +5% da produção e trabalha +1 hora por nível', max:5, shape:'eye', color:'#b9a3ff', req:'eco2', base:25000, grow:2.5, fx:[['away',0.05,'a'],['awayH',1,'a']] },
+  { id:'raposa7',   name:'Raposa Estelar',     txt:'A raposa ganha +15% de experiência por nível', max:4, shape:'paw', color:'#ffdf9a', req:'mestretrn', base:100000, grow:2.5, fx:[['petxp',0.15]] },
+  { id:'canhoes',   name:'Canhões Rúnicos',    txt:'Dano da torre nas hordas +30% por nível', max:5, shape:'target', color:'#ff9ab4', req:'colosso', base:100000, grow:2.5, fx:[['dmg',0.3]] },
+  { id:'diario4',   name:'Diário Estelar',     txt:'Tarefas do dia rendem +100% de mana por nível', max:3, shape:'scroll', color:'#f2c45a', req:'primordial', base:100000, grow:2.5, fx:[['daily',1]] },
+  { id:'centelha',  name:'Centelha do Céu',    txt:'A Chuva de Mana dura +3 s e os cometas aparecem 5% mais vezes por nível', max:5, shape:'cloud', color:'#5fd0ff', req:'tempest', base:100000, grow:2.5, fx:[['rainS',3,'a'],['cometF',0.05]] },
+  { id:'arca',      name:'Arca do Escriba',    txt:'Cada Despertar começa com +300 Fragmentos por nível', max:4, shape:'chest', color:'#ff8ad0', req:'escriba2', base:100000, grow:2.5, fx:[['shards0',300,'a']] },
+  { id:'nebulosa',  name:'Nebulosa',           txt:'O bônus das Constelações fica 30% maior por nível', max:5, shape:'swirl', color:'#c9d4ff', req:'astral', base:200000, grow:2.5, fx:[['const',0.3]] },
+  { id:'relampago', name:'Cajado Relâmpago',   txt:'Toques +10% por nível', max:5, shape:'bolt', color:'#9ff3e6', req:'cajastral', base:200000, grow:2.5, fx:[['click',0.1]] },
+  { id:'espelho',   name:'Escudo Espelhado',   txt:'Escudo da torre +50% e, na horda, recupera mais 0,3% por segundo por nível', max:4, shape:'shield', color:'#bfe6ff', req:'avatar', base:200000, grow:2.5, fx:[['wall',0.5],['regen',0.003,'a']] },
+  { id:'livro',     name:'Livro Antigo',       txt:'Feitiços recarregam 5% mais rápido e dão +20% de dano por nível', max:4, shape:'book', color:'#ff8a5b', req:'avatar', base:200000, grow:2.5, fx:[['cd',0.05],['spow',0.2]] },
+  { id:'herdeiro',  name:'Herdeiro Rúnico',    txt:'As expedições da raposa e os prêmios do poço rendem +25% por nível', max:5, shape:'gem', color:'#b59cff', req:'heranca', base:2e5, grow:2.5, fx:[['exp',0.25],['well',0.25]] },
+  { id:'arcamarco', name:'Arca dos Marcos',    txt:'Fragmentos dos inimigos +30% por nível', max:4, shape:'chest', color:'#ffe08a', req:'tesouro', base:200000, grow:2.5, fx:[['loot',0.3]] },
+  { id:'treinoast', name:'Treino Estelar',     txt:'Os treinos dão +15% de experiência por nível', max:4, shape:'target', color:'#ffd36a', req:'disciplina', base:200000, grow:2.5, fx:[['trnxp',0.15]] },
+  { id:'boreal',    name:'Aurora Boreal',      txt:'Toda a produção +2% de dia e +4% à noite, por nível', max:5, shape:'sun', color:'#9ff3e6', req:'cosmos', base:600000, grow:2.5, fx:[['day',0.02],['night',0.04]] },
+  { id:'ruina',     name:'Ruína dos Chefes',   txt:'Chefes das hordas recebem +60% de dano por nível', max:4, shape:'skull', color:'#ff4f6d', req:'bastiao', base:600000, grow:2.5, fx:[['boss',0.6]] },
+  { id:'caudainf',  name:'Cauda Infinita',     txt:'Cometas de mana rendem +50% e aparecem 5% mais vezes, por nível', max:5, shape:'comet', color:'#fff1a8', req:'cometoque', base:600000, grow:2.5, fx:[['comet',0.5],['cometF',0.05]] },
+  { id:'sonhofundo',name:'Sonho Profundo',     txt:'Fora do jogo, a torre junta +10% da produção e trabalha +2 horas por nível', max:4, shape:'owl', color:'#c9d4ff', req:'runamestra', base:600000, grow:2.5, fx:[['away',0.1,'a'],['awayH',2,'a']] },
+  { id:'heranmarco',name:'Herança dos Marcos', txt:'Cada Despertar começa com +1.000 Fragmentos e os inimigos dão +20% de Fragmentos, por nível', max:4, shape:'chest', color:'#ffd36a', req:'arcamarco', base:600000, grow:2.5, fx:[['shards0',1000,'a'],['loot',0.2]] },
+  { id:'galcor',    name:'Coração da Galáxia', txt:'Toda a produção ×2', max:1, shape:'heart', color:'#c9b3ff', req:'galaxia', base:3e7, grow:1, big:true, fx:[['prod',2,'x']] },
+  { id:'mundo',     name:'Árvore do Mundo',    txt:'Toda a produção +5% e as plantas do jardim +50%, por nível', max:5, shape:'tree', color:'#8ad86a', req:'estelar', base:3e+06, grow:2.5, fx:[['prod',0.05],['garden',0.5]] },
+  { id:'novaet',    name:'Nova Eterna',        txt:'Toques +50% por nível', max:5, shape:'star', color:'#fff1a8', req:'supernova', base:3e+06, grow:2.5, fx:[['click',0.5]] },
+  { id:'egidet',    name:'Égide Eterna',       txt:'Escudo da torre ×2 e, na horda, recupera mais 1% por segundo', max:1, shape:'shield', color:'#e8f4ff', req:'egide', base:3e7, grow:1, big:true, fx:[['wall',2,'x'],['regen',0.01,'a']] },
+  { id:'eras',      name:'Roda das Eras',      txt:'+15% de runas a cada Despertar por nível', max:5, shape:'hourglass', color:'#ffe08a', req:'ciclo', base:3e+06, grow:2.5, fx:[['rune',0.15]] },
+  { id:'cofreet',   name:'Cofre Eterno',       txt:'Fragmentos dos inimigos ×2 e cada Despertar começa com +5.000 Fragmentos', max:1, shape:'chest', color:'#ffe08a', req:'heranmarco', base:3e7, grow:1, big:true, fx:[['loot',2,'x'],['shards0',5000,'a']] },
+  { id:'l_farol',   name:'Farol da Aurora',    txt:'De dia toda a produção +3% por nível', max:5, shape:'sun', color:'#ffe08a', req:'l_aurora', path:'luz', base:25000, grow:2.5, fx:[['day',0.03]] },
+  { id:'l_coro',    name:'Coro da Aurora',     txt:'Escudo da torre +20% e, na horda, recupera mais 0,4% por segundo, por nível', max:4, shape:'heart', color:'#fff1a8', req:'l_farol', path:'luz', base:100000, grow:2.5, fx:[['wall',0.2],['regen',0.004,'a']] },
+  { id:'l_estrela', name:"Estrela d'Alva",     txt:'Toda a produção +5% por nível', max:5, shape:'star', color:'#fff6c8', req:'l_coro', path:'luz', base:200000, grow:2.5, fx:[['prod',0.05]] },
+  { id:'d_noite',   name:'Noite Eterna',       txt:'À noite toda a produção +3% por nível', max:5, shape:'moon', color:'#c48cff', req:'d_coroa', path:'trevas', base:25000, grow:2.5, fx:[['night',0.03]] },
+  { id:'d_fome',    name:'Fome das Sombras',   txt:'Fragmentos dos inimigos +20% e chefes recebem +20% de dano, por nível', max:4, shape:'ghost', color:'#9f7bff', req:'d_noite', path:'trevas', base:100000, grow:2.5, fx:[['loot',0.2],['boss',0.2]] },
+  { id:'d_vazio',   name:'Coroa do Vazio',     txt:'Toques +15% por nível', max:5, shape:'crown', color:'#e0a0ff', req:'d_fome', path:'trevas', base:200000, grow:2.5, fx:[['click',0.15]] },
   // Caminho da Aurora (só para quem escolheu a Aurora)
   { id:'l_halo',  name:'Halo Dourado',     txt:'Toda a produção +25% por nível', max:5, shape:'star', color:'#ffd36a', col:1, row:6, req:'raiz', path:'luz', base:20, grow:2.5 },
   { id:'l_cura',  name:'Mãos Curadoras',   txt:'Escudo +30% por nível e, na horda, recupera 0,5% por segundo por nível', max:4, shape:'gem', color:'#fff1a8', col:0, row:7, req:'l_halo', path:'luz', base:60, grow:3 },
@@ -127,6 +170,16 @@ const ENCH = [
   { id:'d_trono', name:'Trono do Eclipse', txt:'Toda a produção ×2', max:1, shape:'star', color:'#e0a0ff', col:5, row:8, req:['d_sangue', 'd_alma'], path:'trevas', base:800, grow:1, big:true },
 ];
 const enchLvl = id => (S.ench && S.ench[id]) || 0;
+// v272: efeitos dos nós com fx (somados uma vez e guardados até mudar a árvore)
+const _ef = { o: null, k: '', m: {}, a: {} };
+function enchFxCalc() {
+  const k = S.runeSpent || 0; if (_ef.o === S.ench && _ef.k === k && _ef.p === S.path) return _ef;
+  _ef.o = S.ench; _ef.k = k; _ef.p = S.path; _ef.m = {}; _ef.a = {};
+  for (const e of ENCH) { if (!e.fx) continue; const l = enchOn(e.id); if (!l) continue;
+    for (const [t, v, md] of e.fx) { if (md === 'a') _ef.a[t] = (_ef.a[t] || 0) + v * l; else _ef.m[t] = (_ef.m[t] || 1) * (md === 'x' ? v : 1 + v * l); } }
+  return _ef;
+}
+const efM = t => enchFxCalc().m[t] || 1, efA = t => enchFxCalc().a[t] || 0;
 // v245 (pedido do Vander): para aprender um nó, o nó de antes tem que estar completo; por isso cada nível ficou um pouco mais barato
 const enchGrow = e => e.grow > 1 ? 1 + (e.grow - 1) * 0.55 : 1;
 const enchCostAt = (e, lv) => Math.ceil(e.base * Math.pow(enchGrow(e), lv));
@@ -149,7 +202,7 @@ const enchOpen = e => (!e.path || S.path === e.path) && enchRing(e.id) <= marco(
 const enchOn = id => { const e = ENCH.find(x => x.id === id); return e && e.path && S.path !== e.path ? 0 : enchLvl(id); }; // nós de um caminho só valem nesse caminho
 const treeMult = () => (1 + 0.1 * enchLvl('raiz')) * (1 + 0.15 * enchLvl('lacos')) * (enchLvl('coroa') ? 2 : 1) * (enchLvl('eterna') ? 2 : 1) * (1 + 0.25 * enchLvl('raizes')) * (enchLvl('primordial') ? 2 : 1) * (enchLvl('pedramarco') ? 1 + 0.1 * marco() : 1)
   * (1 + 0.2 * enchLvl('astral')) * (enchLvl('cosmos') ? 2 : 1) * (1 + 0.2 * enchLvl('estelar')) * (enchLvl('infinito') ? 3 : 1) * (enchLvl('coracmarco') ? 1 + 0.25 * marco() : 1) * marcoMul('prod') // v247, v249
-  * (enchLvl('coro') ? 1 + 0.01 * enchLvl('coro') * Math.min(6, Math.floor(famTotal() / 200)) : 1) * (1 + 0.1 * enchLvl('galaxia')); // v260
+  * (enchLvl('coro') ? 1 + 0.01 * enchLvl('coro') * Math.min(6, Math.floor(famTotal() / 200)) : 1) * (1 + 0.1 * enchLvl('galaxia')) * efM('prod'); // v260, v272
 const runePct = () => 5 + enchLvl('runico') + enchLvl('runamestra') + 2 * enchLvl('runaprimeva');
 // v253: runas que contam no bônus (todas; o freio da bola de neve agora está em runesFor)
 const runeEffOf = r => r;
@@ -208,7 +261,7 @@ const CONSTS = [
   { id: 'ampulheta',name: 'A Ampulheta', p: [[0.1, 0], [0.9, 0], [0.1, 1], [0.9, 1]], close: true },
 ];
 const constFound = s => Object.keys((s || S).consts || {}).length;
-const constMult = () => 1 + 0.02 * constFound();
+const constMult = () => 1 + 0.02 * constFound() * efM('const');
 // v146: Clima: sol → nublado → chuva → arco-íris → sol (de dia). Chuva: familiares +10%; arco-íris: +25%
 const WX = { st: 'sol', left: 150, k: 0, rb: 0, cl: 0, rain: null, bow: null };
 const WX_DUR = { sol: [150, 260], nublado: [50, 80], chuva: [60, 100], arcoiris: [60, 60], neve: [110, 160] }, WX_NEXT = { sol: 'nublado', nublado: 'chuva', chuva: 'arcoiris', arcoiris: 'sol', neve: 'sol' };
@@ -445,7 +498,7 @@ function multCache() {
 function globalMult() { return multCache().g; }
 const upMul = k => multCache().mul[k] || 1, upAdd = k => multCache().add[k] || 0; // v263
 function genMult(id) { const v = multCache().gen[id]; return v === undefined ? 1 : v; }
-const moonMult = () => CYC.phase === 'night' ? (1 + 0.2 * enchLvl('lua')) * (1 + relicVal('night')) : 1; // Lua Cheia (Árvore Rúnica)
+const moonMult = () => CYC.phase === 'night' ? (1 + 0.2 * enchLvl('lua')) * (1 + relicVal('night')) * efM('night') : efM('day'); // Lua Cheia (Árvore Rúnica)
 // v69: bônus do caminho escolhido (melhorias e nós da árvore)
 function pathMult() {
   if (S.path === 'luz') { let m = (1 + 0.25 * enchLvl('l_halo')) * (enchLvl('l_santo') ? 2 : 1) * (1 + 0.2 * enchLvl('l_sol')) * (enchLvl('l_aurora') ? 2 : 1); if (owns('luz2') && CYC.phase === 'day') m *= 2; if (owns('luz3')) m *= Math.min(4, 1 + 0.01 * Math.floor(famTotal() / 10)); return m; }
@@ -732,14 +785,14 @@ function mpc() {
   let c = 1, reso = 0, mult = 1;
   for (const u of UPGRADES) if (owns(u.id)) { if (u.kind === 'click') mult *= u.mult; if (u.kind === 'reso') reso += u.add; }
   mult *= (1 + 0.4 * enchOn('d_sombra')) * (1 + enchOn('d_lua')) * (1 + enchLvl('tempest')) * (enchLvl('cajastral') ? 2 : 1) * (1 + enchLvl('cometoque')) * marcoMul('click')
-    * (1 + 0.4 * enchLvl('supernova')) * (enchLvl('cajinf') ? 2 : 1) * (enchLvl('selomarco') ? 1 + 0.1 * marco() : 1) * (1 + 0.2 * (CYC.phase === 'night' ? enchOn('d_ceifa') : enchOn('l_luz'))); // v260
+    * (1 + 0.4 * enchLvl('supernova')) * (enchLvl('cajinf') ? 2 : 1) * (enchLvl('selomarco') ? 1 + 0.1 * marco() : 1) * (1 + 0.2 * (CYC.phase === 'night' ? enchOn('d_ceifa') : enchOn('l_luz'))) * efM('click'); // v260, v272
   if (has('enxame')) c += S.gens.faisca;
   return c * mult * (1 + 0.1 * enchLvl('raiz')) * (1 + 0.5 * enchLvl('toque')) * (1 + enchLvl('maocristal')) * runeMult() * buffMult() * rainMult() * blessMul('click') * (1 + relicVal('click')) * afinMult() * petClickMult() * (1 + 0.1 * resLv('toque')) * forgeMult() * (alqOn('vigor') ? 3 : 1) * memMult() * trnMul('selo') + mps() * reso;
 }
 const famDisc = () => (1 - 0.02 * enchLvl('sangueant') - 0.02 * enchLvl('pechincha')) * (1 - 0.01 * resLv('economia')); // Sangue Antigo
 function costOf(g, n) { const o = S.gens[g.id]; return famDisc() * g.base * Math.pow(GROW, o) * (Math.pow(GROW, n) - 1) / (GROW - 1); }
 function maxAfford(g) { const c0 = famDisc() * g.base * Math.pow(GROW, S.gens[g.id]); return Math.max(0, Math.floor(Math.log(S.mana * (GROW - 1) / c0 + 1) / Math.log(GROW))); }
-const runeGainMult = () => (1 + 0.1 * enchLvl('bolsa') + 0.1 * enchLvl('fortuna') + 0.2 * enchLvl('heranca')) * (enchLvl('ciclo') ? 2 : 1) * marcoMul('rune'); // v247: Herança e Ciclo Eterno; v249: prêmios dos marcos
+const runeGainMult = () => (1 + 0.1 * enchLvl('bolsa') + 0.1 * enchLvl('fortuna') + 0.2 * enchLvl('heranca')) * (enchLvl('ciclo') ? 2 : 1) * marcoMul('rune') * efM('rune'); // v247: Herança e Ciclo Eterno; v249: prêmios dos marcos
 // v253: as runas do Despertar crescem com o NÚMERO DE DÍGITOS da mana (log), não com a raiz: assim um bônus grande não vira uma avalanche de runas
 const runeBaseOf = life => { const x = Math.log10(Math.max(1, life)) - RUNE_LOG0; return x <= 0 ? 0 : Math.pow(x, RUNE_POW); };
 const runesFor = life => Math.floor(runeBaseOf(life) * runeGainMult());
@@ -752,12 +805,12 @@ const unlockedGen = gi => gi === 0 || S.gens[GENS[gi-1].id] > 0 || S.lifeMana >=
 function towerDps() {
   let d = 3; for (const g of GENS) d += S.gens[g.id] * g.atk;
   let m = 1; for (const u of UPGRADES) if (u.kind === 'dmg' && owns(u.id)) m *= u.mult;
-  return d * m * (1 + 0.1 * resLv('cerco')) * bestMult() * (1 + 0.3 * enchOn('d_sangue')) * blessMul('dmg') * (1 + armVal('dano')) * (1 + relicVal('dmg')) * (1 + 0.2 * enchLvl('furia')) * (1 + 0.3 * enchLvl('furiaant')) * trnMul('esp') * (enchLvl('colosso') ? 2 : 1) * (1 + enchLvl('avatar')) * (1 + 0.25 * enchLvl('canhao')) * (enchLvl('titas') ? 3 : 1) * marcoMul('dmg') * runeDmg() * fluzMult();
+  return d * m * (1 + 0.1 * resLv('cerco')) * bestMult() * (1 + 0.3 * enchOn('d_sangue')) * blessMul('dmg') * (1 + armVal('dano')) * (1 + relicVal('dmg')) * (1 + 0.2 * enchLvl('furia')) * (1 + 0.3 * enchLvl('furiaant')) * trnMul('esp') * (enchLvl('colosso') ? 2 : 1) * (1 + enchLvl('avatar')) * (1 + 0.25 * enchLvl('canhao')) * (enchLvl('titas') ? 3 : 1) * marcoMul('dmg') * runeDmg() * fluzMult() * efM('dmg');
 }
 const fireRate = () => 1.2 * (1 + armVal('cad')) * (1 + relicVal('rate'));
 const clickDmg = () => (5 + towerDps() * 0.4) * forgeMult() * (1 + armVal('toque')) * (1 + relicVal('cdmg')) * (owns('tre4') ? 2 : 1);
 const slowMult = () => Math.max(0.35, 1 - armVal('gelo') - Math.min(relicVal('slow'), 0.5));
-const lootMult = () => upMul('awayloot') * upMul('lootx') * marcoMul('loot') * bestMult() * (1 + 0.15 * enchLvl('saque')) * (1 + 0.2 * enchLvl('pilhagem')) * (enchLvl('tesouro') ? 1 + 0.1 * marco() : 1) * (1 + 0.2 * enchOn('d_alma')) * blessMul('loot') * (1 + armVal('saque')) * (1 + relicVal('loot')) * trnMul('alqr');
+const lootMult = () => upMul('awayloot') * upMul('lootx') * marcoMul('loot') * bestMult() * (1 + 0.15 * enchLvl('saque')) * (1 + 0.2 * enchLvl('pilhagem')) * (enchLvl('tesouro') ? 1 + 0.1 * marco() : 1) * (1 + 0.2 * enchOn('d_alma')) * blessMul('loot') * (1 + armVal('saque')) * (1 + relicVal('loot')) * trnMul('alqr') * efM('loot');
 const waveHp = n => 15 * Math.pow(1.28, n - 1);
 const waveCount = n => Math.min(6 + Math.floor(n * 0.8), 30);
 const shardPer = n => Math.ceil(1 + n * 0.5);

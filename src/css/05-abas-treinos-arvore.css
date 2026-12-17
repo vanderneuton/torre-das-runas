@@ -275,3 +275,5 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display
 .tree.rad .tnode.sprout { animation: tunl .7s cubic-bezier(.3,1.6,.5,1) var(--gd, 0s) both; }
 @media (prefers-reduced-motion: reduce) { .tree.rad .truna, .tree.rad .tconst, .tree.rad .tnode.sprout { animation: none; } }
 body.gq-leve .tree.rad .truna, body.gq-leve .tree.rad .tconst { animation: none; }
+/* v275: arrastar a árvore com o mouse */
+.treeview .tvtree { cursor: grab; user-select: none; -webkit-user-select: none; } .treeview .tvtree.drag { cursor: grabbing; } .treeview .tvtree.drag .tnode { pointer-events: none; }

@@ -794,11 +794,8 @@ body { font-synthesis: none; }
 .wcard svg { overflow: visible; }
 .wcard:hover svg { transform: none; }
 .wcard svg g, .wcard svg path, .wcard svg circle { transform-box: fill-box; }
-/* livro: fechado no padrão; abre e solta fogo */
-.bk-closed { transform-origin: 0% 50%; transition: transform .28s ease-in, opacity .2s .12s; }
-.bk-open { transform-origin: 50% 100%; opacity: 0; transform: scaleX(.35); transition: transform .3s .15s cubic-bezier(.2,.9,.3,1.3), opacity .15s .15s; }
-.bk-fire { transform-origin: 50% 100%; transform: scale(0); transition: transform .3s .38s cubic-bezier(.2,.9,.3,1.4); }
-.bk-flick { transform-origin: 50% 100%; }
+/* livro: fechado no padrão; abre e solta fogo (animação em 04-animacoes-dos-icones.css) */
+.bk-fire, .bk-flick { transform-origin: 50% 100%; }
 .bk-em { opacity: 0; }
 .wcard.spells:is(:hover, :focus-visible, .play) .bk-em { animation: bkEmber 1.1s .6s ease-out infinite; }
 .wcard.spells:is(:hover, :focus-visible, .play) .bk-em.e2 { animation-delay: .95s; } .wcard.spells:is(:hover, :focus-visible, .play) .bk-em.e3 { animation-delay: 1.25s; }
@@ -1070,17 +1067,25 @@ canvas.ia.play { animation: var(--ia) .95s cubic-bezier(.3,1.3,.5,1) both; }
 @keyframes cpGr { 0%, 44%, 64%, 100% { opacity: 1; transform: none; } 50% { transform: scale(1.35); } 57% { opacity: .35; } }
 .ccard:is(:hover, :focus-visible, .play) .eq-st { animation: eqSt 2.4s ease-in-out infinite; }
 @keyframes eqSt { 0%, 100% { transform: rotate(0deg); } 10% { transform: rotate(-13deg); } 22% { transform: rotate(10deg); } 34% { transform: rotate(-21deg); } 46% { transform: rotate(15deg); } 58% { transform: rotate(-9deg); } 70% { transform: rotate(6deg); } 81% { transform: rotate(-3deg); } 91% { transform: rotate(1.5deg); } }
-/* feitiços: abre o livro, fogo parado no meio, fecha de novo */
-.wcard.spells .bk-closed { transform-origin: 0% 50%; transition: none; }
-.wcard.spells .bk-open { transform-origin: 50% 100%; opacity: 0; transform: scaleX(.35); transition: none; }
+/* feitiços (v270, pedido do Vander): um livro só. A capa gira na lombada e abre, duas folhas viram, sai o fogo e o livro fecha de novo */
+.wcard.spells .bk-all { transform: translateX(-12px); transition: none; }
+.wcard.spells .bk-cout { transform: none; transition: none; }
+.wcard.spells .bk-cin { transform: scaleX(0); transition: none; }
+.wcard.spells .bk-pg { transform: none; transition: none; }
 .wcard.spells .bk-fire { transform-origin: 50% 100%; transform: scale(0); transition: none; }
-.wcard.spells:is(:hover, :focus-visible, .play) .bk-closed { transform: none; opacity: 1; animation: bkC 2.6s ease-in-out infinite; }
-.wcard.spells:is(:hover, :focus-visible, .play) .bk-open { opacity: 0; transform: scaleX(.35); animation: bkO 2.6s ease-in-out infinite; }
-.wcard.spells:is(:hover, :focus-visible, .play) .bk-fire { transform: scale(0); animation: bkF 2.6s ease-in-out infinite; }
+.wcard.spells:is(:hover, :focus-visible, .play) .bk-all { animation: bkAll 3.6s ease-in-out infinite; }
+.wcard.spells:is(:hover, :focus-visible, .play) .bk-cout { animation: bkCout 3.6s linear infinite; }
+.wcard.spells:is(:hover, :focus-visible, .play) .bk-cin { animation: bkCin 3.6s linear infinite; }
+.wcard.spells:is(:hover, :focus-visible, .play) .bk-pg.p1 { animation: bkPg1 3.6s linear infinite; }
+.wcard.spells:is(:hover, :focus-visible, .play) .bk-pg.p2 { animation: bkPg2 3.6s linear infinite; }
+.wcard.spells:is(:hover, :focus-visible, .play) .bk-fire { transform: scale(0); animation: bkF 3.6s ease-in-out infinite; }
 .wcard.spells:is(:hover, :focus-visible, .play) .bk-flick { animation: bkFlick .32s ease-in-out infinite alternate; }
-@keyframes bkC { 0% { transform: none; opacity: 1; } 11% { transform: scaleX(0); opacity: 0; } 84% { transform: scaleX(0); opacity: 0; } 96%, 100% { transform: none; opacity: 1; } }
-@keyframes bkO { 0%, 5% { transform: scaleX(.35); opacity: 0; } 17% { transform: none; opacity: 1; } 83% { transform: none; opacity: 1; } 93%, 100% { transform: scaleX(.35); opacity: 0; } }
-@keyframes bkF { 0%, 20% { transform: scale(0); } 30% { transform: scale(1.15); } 36% { transform: scale(1); } 72% { transform: scale(1); } 80%, 100% { transform: scale(0); } }
+@keyframes bkAll { 0%, 6% { transform: translateX(-12px); } 30%, 86% { transform: none; } 100% { transform: translateX(-12px); } }
+@keyframes bkCout { 0%, 6% { transform: none; animation-timing-function: ease-in; } 15% { transform: scaleX(.55) skewY(-10deg); } 22%, 90% { transform: scaleX(0) skewY(-16deg); animation-timing-function: ease-out; } 95% { transform: scaleX(.55) skewY(-10deg); } 100% { transform: none; } }
+@keyframes bkCin { 0%, 22% { transform: scaleX(0) skewY(16deg); animation-timing-function: ease-out; } 28% { transform: scaleX(.55) skewY(10deg); } 34%, 84% { transform: none; animation-timing-function: ease-in; } 87% { transform: scaleX(.55) skewY(10deg); } 90%, 100% { transform: scaleX(0) skewY(16deg); } }
+@keyframes bkPg1 { 0%, 32% { transform: none; animation-timing-function: ease-in; } 39% { transform: scaleX(.02) skewY(-14deg); animation-timing-function: ease-out; } 46%, 78% { transform: scaleX(-1); } 81% { transform: scaleX(.02) skewY(-14deg); } 84%, 100% { transform: none; } }
+@keyframes bkPg2 { 0%, 38% { transform: none; animation-timing-function: ease-in; } 45% { transform: scaleX(.02) skewY(-14deg); animation-timing-function: ease-out; } 52%, 76% { transform: scaleX(-1); } 79% { transform: scaleX(.02) skewY(-14deg); } 82%, 100% { transform: none; } }
+@keyframes bkF { 0%, 50% { transform: scale(0); } 58% { transform: scale(1.15); } 62% { transform: scale(1); } 72% { transform: scale(1); } 77%, 100% { transform: scale(0); } }
 @keyframes bkFlick { from { transform: scale(1, 1) skewX(-3deg); } to { transform: scale(.94, 1.1) skewX(3deg); } }
 /* torre: cristal brilha e o escudo brilha em volta, passando por trás da torre */
 .wcard.tower .tw-dome, .wcard.tower .tw-rb, .wcard.tower .tw-rf, .wcard.tower .tw-glow { opacity: 0; transition: none; }
@@ -1512,21 +1517,26 @@ body.gq-media :is(.floorbar, .book, .debug, .spellbar, .grip), body.gq-leve :is(
         <div class="wcards" id="warCards">
           <button class="wcard spells" type="button" data-wv="spells">
             <svg viewBox="0 0 64 64" aria-hidden="true">
-              <g class="bk-open">
-                <path d="M8 22c8-3 16-2 24 3 8-5 16-6 24-3v32c-8-3-16-2-24 3-8-5-16-6-24-3Z" fill="#6b4a8f" stroke="#05060c" stroke-width="2.5" stroke-linejoin="round"/>
-                <path d="M12 25c7-2 14-1 20 3v25c-6-4-13-5-20-3Z" fill="#f1e6c8" stroke="#05060c" stroke-width="2"/>
-                <path d="M52 25c-7-2-14-1-20 3v25c6-4 13-5 20-3Z" fill="#e2d4ae" stroke="#05060c" stroke-width="2"/>
-                <path d="M16 34h10M16 39h9M16 44h10M38 34h10M39 39h9M38 44h10" stroke="#8a7a5a" stroke-width="1.6" stroke-linecap="round"/>
+              <g class="bk-all" style="transform-box:view-box">
+                <g class="bk-back">
+                  <path d="M32 25c8-5 16-6 24-3v32c-8-3-16-2-24 3Z" fill="#6b4a8f" stroke="#05060c" stroke-width="2.5" stroke-linejoin="round"/>
+                  <path d="M52 25c-7-2-14-1-20 3v25c6-4 13-5 20-3Z" fill="#e2d4ae" stroke="#05060c" stroke-width="2"/>
+                  <path d="M38 34h10M39 39h9M38 44h10" stroke="#8a7a5a" stroke-width="1.6" stroke-linecap="round"/>
+                </g>
+                <g class="bk-cin" style="transform-box:view-box;transform-origin:32px 40px">
+                  <path d="M32 25c-8-5-16-6-24-3v32c8-3 16-2 24 3Z" fill="#6b4a8f" stroke="#05060c" stroke-width="2.5" stroke-linejoin="round"/>
+                  <path d="M12 25c7-2 14-1 20 3v25c-6-4-13-5-20-3Z" fill="#f1e6c8" stroke="#05060c" stroke-width="2"/>
+                  <path d="M16 34h10M16 39h9M16 44h10" stroke="#8a7a5a" stroke-width="1.6" stroke-linecap="round"/>
+                </g>
+                <g class="bk-pg p1" style="transform-box:view-box;transform-origin:32px 40px"><path d="M52 25c-7-2-14-1-20 3v25c6-4 13-5 20-3Z" fill="#f6eed8" stroke="#05060c" stroke-width="2"/><path d="M38 34h10M39 39h9M38 44h10" stroke="#b9a77d" stroke-width="1.4" stroke-linecap="round"/></g>
+                <g class="bk-pg p2" style="transform-box:view-box;transform-origin:32px 40px"><path d="M52 25c-7-2-14-1-20 3v25c6-4 13-5 20-3Z" fill="#efe4c6" stroke="#05060c" stroke-width="2"/><path d="M38 34h10M39 39h9M38 44h10" stroke="#b9a77d" stroke-width="1.4" stroke-linecap="round"/></g>
                 <g class="bk-fire" style="transform-box:view-box;transform-origin:32px 46px"><g class="bk-flick" style="transform-box:view-box;transform-origin:32px 46px"><path transform="translate(32 46) scale(.68) translate(-32 -32)" style="transform-box:view-box;transform-origin:0 0" d="M32 2c6 7 11 12 11 19a11 11 0 0 1-22 0c0-5 3-8 5-13 2 3 3 5 6 6Z" fill="#ff6a3d" stroke="#05060c" stroke-width="2.6" stroke-linejoin="round"/><path transform="translate(32 46) scale(.68) translate(-32 -32)" style="transform-box:view-box;transform-origin:0 0" d="M32 9c4 4 6 7 6 11a6 6 0 0 1-12 0c0-3 2-5 3-8 1 2 2 3 3 3Z" fill="#ffb347"/><path transform="translate(32 46) scale(.68) translate(-32 -32)" style="transform-box:view-box;transform-origin:0 0" d="M32 15c2 2 3 4 3 6a3 3 0 0 1-6 0c0-2 1-4 3-6Z" fill="#fff1a8"/></g></g>
-              </g>
-              <g class="bk-closed">
-                <path d="M15 9h33a3 3 0 0 1 3 3v40a3 3 0 0 1-3 3H15Z" fill="#e2d4ae" stroke="#05060c" stroke-width="2.5" stroke-linejoin="round"/>
-                <path d="M47 13v38M44 13v38" stroke="#b9a77d" stroke-width="1.4"/>
-                <path d="M12 8h31a3 3 0 0 1 3 3v42a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3Z" fill="#6b4a8f" stroke="#05060c" stroke-width="2.5" stroke-linejoin="round"/>
-                <path d="M9 14h5v36H9" fill="#4a3166" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/>
-                <path d="M19 14h21v36H19Z" fill="none" stroke="#f2c45a" stroke-width="1.6" stroke-dasharray="3 2"/>
-                <path d="M29.5 22l6 10-6 10-6-10Z" fill="#ff8a5b" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/><path d="M29.5 25l2.5 6-2.5-1.5Z" fill="#ffe08a"/>
-                <path d="M38 8h8v8M38 56h8v-8" fill="none" stroke="#f2c45a" stroke-width="2.4" stroke-linejoin="round"/>
+                <g class="bk-cout" style="transform-box:view-box;transform-origin:32px 40px">
+                  <path d="M31 19h23a3 3 0 0 1 3 3v33a3 3 0 0 1-3 3H31Z" fill="#6b4a8f" stroke="#05060c" stroke-width="2.5" stroke-linejoin="round"/>
+                  <path d="M31 19h5v39h-5Z" fill="#4a3166" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M39 24h14v29H39Z" fill="none" stroke="#f2c45a" stroke-width="1.6" stroke-dasharray="3 2"/>
+                  <path d="M46 31l5 8-5 8-5-8Z" fill="#ff8a5b" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/><path d="M46 33.5l2 5-2-1.2Z" fill="#ffe08a"/>
+                </g>
               </g>
             </svg>
             <b>Feitiços</b><small id="wcSpells"></small></button>
@@ -10294,7 +10304,7 @@ window.__torre = { INTRO, introEnd, toast, marco, MARCO_NEED, enchRing, TRN_UP, 
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol) || /claude|anthropic/.test(location.hostname)) return; // só no app
-  var VER = 'v269-contornos-nitidez', NAME = 'v269', shown = false;
+  var VER = 'v270-livro-feiticos', NAME = 'v270', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

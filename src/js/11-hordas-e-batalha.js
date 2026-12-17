@@ -154,7 +154,7 @@ function victoryFx() {
   MIDLE.kind = 'stretch'; MIDLE.k = 0; MIDLE.dur = 2; PET.happy = 0.9;
 }
 function removeFoe(e) { if (e.m) { foeLayer.remove(e.m); disposeTree(e.m); } if (e.el) { e.el.remove(); e.el = null; } }
-function damage(e, amt) { if (e.hp <= 0) return; if (e.f.boss) { if (has('selo')) amt *= 2; amt *= (1 + relicVal('boss')) * (1 + 0.5 * enchLvl('golpe')); } e.hp -= amt; e.hit = 0.12; if (e.hp <= 0) killFoe(e); }
+function damage(e, amt) { if (e.hp <= 0) return; if (e.f.boss) { if (has('selo')) amt *= 2; amt *= (1 + relicVal('boss')) * (1 + 0.5 * enchLvl('golpe')) * efM('boss'); } e.hp -= amt; e.hit = 0.12; if (e.hp <= 0) killFoe(e); }
 function vigilia(e) { // v91: cada abate adianta a recarga dos feitiços
   const lv = enchLvl('vigilia'); if (!lv) return 0;
   if (has('guardiao')) wall = Math.min(wallMax(), wall + wallMax() * (e.f.boss ? 0.05 : 0.01)); const cut = 400 * lv * (e.f.boss ? 5 : 1) * (1 + relicVal('vigil')) * (has('vigia') ? 2 : 1), now = performance.now(); let n = 0;
@@ -205,7 +205,7 @@ function updateCycle(dt) {
   if (CYC.phase === 'day') { if (CYC.left <= 0) toNight(); }
   else if (!H_.active && CYC.left <= 0) toDay();
 }
-const wallRegen = () => 0.005 * enchLvl('pedra') + 0.005 * enchOn('l_cura') + (owns('luz4') ? 0.02 : 0) + 0.01 * enchLvl('egide');
+const wallRegen = () => 0.005 * enchLvl('pedra') + 0.005 * enchOn('l_cura') + (owns('luz4') ? 0.02 : 0) + 0.01 * enchLvl('egide') + efA('regen');
 function updateHorde(dt, t) {
   if (DYING.length) updateDying(dt);
   if (!H_.active) return;
@@ -270,8 +270,8 @@ function updateHorde(dt, t) {
 /* ================= FEITIÇOS DE BATALHA ================= */
 const spellLvl = id => (S.spells && S.spells[id]) || 0;
 const spellCost = sp => Math.ceil(sp.base * Math.pow(sp.grow, spellLvl(sp.id)));
-const spellPow = sp => (1 + 0.35 * (spellLvl(sp.id) - 1)) * (1 + 0.25 * enchLvl('ardente')); // v260: Feitiços Ardentes
-const spellCd = sp => sp.cd * Math.pow(0.95, spellLvl(sp.id) - 1) * (1 - Math.min(relicVal('spell'), 0.4)) * (1 - 0.06 * enchLvl('grimorio')) * (1 - 0.05 * enchLvl('mestrefeit'));
+const spellPow = sp => (1 + 0.35 * (spellLvl(sp.id) - 1)) * (1 + 0.25 * enchLvl('ardente')) * efM('spow'); // v260: Feitiços Ardentes
+const spellCd = sp => sp.cd * Math.pow(0.95, spellLvl(sp.id) - 1) * (1 - Math.min(relicVal('spell'), 0.4)) * (1 - 0.06 * enchLvl('grimorio')) * (1 - 0.05 * enchLvl('mestrefeit')) / efM('cd');
 const spellReady = {}; let spellAim = null;
 const spellEls = {}, spellBtns = {};
 SPELLS.forEach(sp => {

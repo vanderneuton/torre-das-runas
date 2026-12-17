@@ -386,7 +386,7 @@ function gardenPlant(i, id) {
   if (THREEOK) { const P = GARV.plots[i]; if (P) burst3(P.clone().setY(0.8), 14, '#8adf6a'); }
 }
 function gardenHarvest(i, quiet) {
-  const p = gardenPlot(i); if (!p || plotGrowth(p) < 1) return null; const P = (mps() + mpc()) * (has('adubo') ? 2 : 1), parts = [], G = S.garden;
+  const p = gardenPlot(i); if (!p || plotGrowth(p) < 1) return null; const P = (mps() + mpc()) * (has('adubo') ? 2 : 1) * efM('garden'), parts = [], G = S.garden;
   if (p.s === 'luz') { const v = P * 480; gain(v); parts.push(`+${fmt(v)} de mana`); }
   if (p.s === 'cogu') { const v = P * 1800; gain(v); parts.push(`+${fmt(v)} de mana`); const sh = Math.ceil((hordesOpen() ? shardPer(hordeLvl()) : 2) * 15 * (has('adubo') ? 2 : 1)); S.shards += sh; parts.push(`+${fmt(sh)} Fragmentos`); }
   if (p.s === 'estrela') { G.buff = Math.max(G.buff || 0, Date.now()) + 1200 * 1000; const v = P * 600; gain(v); parts.push(`×1,5 na produção por 20 min`, `+${fmt(v)} de mana`); }
@@ -505,7 +505,7 @@ function wellThrow(auto) { // v260: separado do toque para o Balde Encantado jog
   return true;
 }
 function wellPrize() {
-  const P = (mps() + mpc()) * (has('fonte') ? 1.5 : 1), r = Math.random(), sc = toScreen(_pv.copy(WELL.top).setY(WELL.top.y + 1.5)); let msg;
+  const P = (mps() + mpc()) * (has('fonte') ? 1.5 : 1) * efM('well'), r = Math.random(), sc = toScreen(_pv.copy(WELL.top).setY(WELL.top.y + 1.5)); let msg;
   if (r < (has('fonte') ? 0.05 : 0.02)) { S.well.wish = (S.well.wish || 0) + 1; S.well.wishUntil = Math.max(S.well.wishUntil || 0, Date.now()) + 300e3; msg = 'Desejo realizado! Toda a produção ×2 por 5 minutos.'; SND.play('reliquia');
     for (let i = 0; i < 3; i++) setTimeout(() => ringFx(WELL.top.clone(), 3 + i * 2.5, ['#ffd36a', '#ff9ab4', '#7fe3d4'][i]), i * 200); flyGems(sc.x, sc.y, 'mana', 14); }
   else if (r < 0.12 && hordesOpen()) { const sh = Math.ceil(shardPer(hordeLvl()) * 6 * (has('fonte') ? 1.5 : 1)); S.shards += sh; msg = `O poço devolveu ${fmt(sh)} Fragmentos!`; flyGems(sc.x, sc.y, 'shard', 8); SND.play('cometa'); }
@@ -538,7 +538,7 @@ const FISH = [
 ];
 const FISH_MARKS = [10, 25, 50, 100];
 const fishMarks = id => { const n = (S.fish && S.fish[id]) || 0; let k = 0; for (const m of FISH_MARKS) if (n >= m) k++; return k; };
-const fishMult = () => 1 + FISH.reduce((a, f) => a + f.pm * fishMarks(f.id), 0);
+const fishMult = () => 1 + FISH.reduce((a, f) => a + f.pm * fishMarks(f.id), 0) * efM('fish');
 // chance de cada espécie: Isca Rúnica e as melhorias do Peixinho-lume (fr = multiplicador por espécie)
 function fishWeights() { return FISH.map((F, i) => { let w = F.p * (has('isca') && F.min >= 6 ? 2 : 1); for (const u of FISH_UPS) if (u.fr && has(u.id)) w *= u.fr[i]; return w; }); }
 const fishGap = () => (has('vara') ? 0.6 : 1) * upMul('fishfreq'), fishAir = () => 1.25 * upMul('fishair');
@@ -636,7 +636,7 @@ function wheelCheck() { return false; } // v231: Roda da Fortuna removida (pedid
 function giftCheck() { wheelCheck(); chipsFit(); const ok = giftReady(); $('giftBtn').hidden = !ok; return ok; }
 /* ================= EXPEDIÇÕES (v144) ================= */
 function expReward(E) {
-  const l = petLv(), m = mps(), k = 1 + l / 25, o = { mana: 0, xp: 0, shards: 0, runes: 0 }, sh = hordesOpen() ? shardPer(hordeLvl()) : 0;
+  const l = petLv(), m = mps(), k = (1 + l / 25) * efM('exp'), o = { mana: 0, xp: 0, shards: 0, runes: 0 }, sh = hordesOpen() ? shardPer(hordeLvl()) : 0;
   if (E.id === 'bosque') { o.mana = (m + mpc()) * 600 * k; o.xp = 150 + 10 * l; }
   if (E.id === 'ruinas') { o.mana = m * 1800 * k; o.xp = 500 + 20 * l; o.shards = sh * 15; }
   if (E.id === 'picos')  { o.mana = m * 7200 * k; o.xp = 2000 + 40 * l; o.shards = sh * 40; }

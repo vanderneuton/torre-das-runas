@@ -544,7 +544,7 @@ const TREE_BR = [
   { id: 'run', name: 'Runas e Vigílias', root: 'runico', bg: '#cdb8ff' },
   { id: 'auto', name: 'Automação', root: 'autofam', bg: '#9fd8ff' },
 ];
-const TREE_SZ = 1620, TREE_R = d => d ? 195 + 60 * (d - 1) : 0; // raio de cada anel (v247: 10 anéis = 10 marcos; v260: mais largos para caber os 30 nós novos)
+const TREE_SZ = 2140, TREE_GAP = 86, TREE_R = d => d ? 200 + 85 * (d - 1) : 0; // raio de cada anel (v247: 10 anéis = 10 marcos; v260: mais largos para caber os 30 nós novos)
 // v271 (Fase 1 do plano da árvore): quem já escolheu um caminho não vê os nós do outro; a árvore mostra só até o anel do próximo marco
 const enchShown = e => !e.path || !S.path || e.path === S.path;
 const treeVis = () => Math.min(TREEV.maxD || MARCO_MAX, marco() + 1);
@@ -555,6 +555,12 @@ function treeLayout() {
   let a0 = -Math.PI / 2 - (leaves[BR[0].root] + 0.6) * per / 2;
   const place = (id, from) => { const k = kids[id] || []; if (!k.length) { pos[id] = { a: from + per / 2, d: depth[id] }; return; } let a = from; k.forEach(c => { place(c, a); a += leaves[c] * per; }); pos[id] = { a: k.reduce((t, c) => t + pos[c].a, 0) / k.length, d: depth[id] }; };
   BR.forEach(b => { const w = (leaves[b.root] + 0.6) * per; place(b.root, a0 + 0.3 * per); sect.push({ b, a0, a1: a0 + w }); a0 += w; });
+  // v272: com mais nós, irmãos ficavam colados; em cada anel os nós se afastam até ter espaço (a ordem do anel não muda)
+  const rings = {}; Object.keys(pos).forEach(id => { const d = pos[id].d; if (d) (rings[d] = rings[d] || []).push(pos[id]); });
+  Object.keys(rings).forEach(d => { const R = rings[d].sort((x, y) => x.a - y.a), n = R.length; if (n < 2) return; const g = Math.min(TREE_GAP / TREE_R(+d), Math.PI * 2 / n * 0.96);
+    for (let it = 0; it < 300; it++) { let moved = false; for (let i = 0; i < n; i++) { const A = R[i], B = R[(i + 1) % n], df = (B.a - A.a) + (i === n - 1 ? Math.PI * 2 : 0); if (df < g - 1e-4) { const m = (g - df) / 2; A.a -= m; B.a += m; moved = true; } } if (!moved) break; } });
+  sect.forEach((S_, i) => { const ids = Object.keys(pos).filter(id => br[id] === S_.b.id); if (!ids.length) return; const c = (S_.a0 + S_.a1) / 2, rel = ids.map(id => pos[id].a - c); S_.lo = c + Math.min(...rel); S_.hi = c + Math.max(...rel); });
+  sect.forEach((S_, i) => { const N = sect[(i + 1) % sect.length], hi = S_.hi, lo = N.lo + (i === sect.length - 1 ? Math.PI * 2 : 0); if (hi === undefined || N.lo === undefined) return; const m = (hi + lo) / 2; S_.a1 = m; N.a0 = m - (i === sect.length - 1 ? Math.PI * 2 : 0); });
   const xy = p => [TREE_SZ / 2 + Math.cos(p.a) * TREE_R(p.d), TREE_SZ / 2 + Math.sin(p.a) * TREE_R(p.d)];
   return { pos, sect, xy, br, list: L0, maxD: Math.max(...Object.values(depth)) };
 }
@@ -585,7 +591,7 @@ function treeBranch(id) { TREEV.br = TREEV.br === id ? '' : id; enchKey = ''; re
   const sz = $('treeSz'), box = sz.parentElement, T = $('enchTree');
   // tamanho: cabe o anel do próximo marco inteiro na tela; − e + (ou a roda do mouse, ou dois dedos) mudam o zoom
   TREEV.fit = () => { const w = box.clientWidth - 8, h = box.clientHeight - 8; return Math.max(0.4, Math.min(1.1, Math.min(w, h) / (2 * (TREE_R(treeVis()) + 62)))); };
-  TREEV.zoom = (z, keep, at) => { const ax = at ? at[0] : box.clientWidth / 2, ay = at ? at[1] : box.clientHeight / 2, cx = (box.scrollLeft + ax) / (TREEV.z || 1), cy = (box.scrollTop + ay) / (TREEV.z || 1); TREEV.z = Math.max(0.3, Math.min(1.6, z)); sz.style.width = sz.style.height = TREE_SZ * TREEV.z + 'px'; T.style.transform = `scale(${TREEV.z})`; T.style.setProperty('--nk', Math.max(1, 0.6 / TREEV.z).toFixed(3)); T.style.setProperty('--lk', (1 / TREEV.z).toFixed(3)); T.classList.toggle('tiny', TREEV.z < 0.4);
+  TREEV.zoom = (z, keep, at) => { const ax = at ? at[0] : box.clientWidth / 2, ay = at ? at[1] : box.clientHeight / 2, cx = (box.scrollLeft + ax) / (TREEV.z || 1), cy = (box.scrollTop + ay) / (TREEV.z || 1); TREEV.z = Math.max(0.3, Math.min(1.6, z)); sz.style.width = sz.style.height = TREE_SZ * TREEV.z + 'px'; T.style.transform = `scale(${TREEV.z})`; T.style.setProperty('--nk', Math.max(1, 0.55 / TREEV.z).toFixed(3)); T.style.setProperty('--lk', (1 / TREEV.z).toFixed(3)); T.classList.toggle('tiny', TREEV.z < 0.4);
     if (keep) { box.scrollLeft = cx * TREEV.z - ax; box.scrollTop = cy * TREEV.z - ay; } else { box.scrollLeft = (TREE_SZ * TREEV.z - box.clientWidth) / 2; box.scrollTop = (TREE_SZ * TREEV.z - box.clientHeight) / 2; } };
   TREEV.goTo = id => { const b = enchEls[id]; if (!b) return; const x = parseFloat(b.style.left) / 100 * TREE_SZ * TREEV.z, y = parseFloat(b.style.top) / 100 * TREE_SZ * TREEV.z; box.scrollTo({ left: x - box.clientWidth / 2, top: y - box.clientHeight / 2, behavior: TREE_RM.matches ? 'auto' : 'smooth' }); };
   $('tzIn').addEventListener('click', () => TREEV.zoom(TREEV.z * 1.25, true)); $('tzOut').addEventListener('click', () => TREEV.zoom(TREEV.z / 1.25, true)); $('tzFit').addEventListener('click', () => TREEV.zoom(TREEV.fit()));
@@ -602,12 +608,12 @@ const treeCan = () => { const f = enchFree(); return ENCH.filter(e => enchShown(
 function treeSum() {
   const keep = S.ench, f = () => { _mc.v = -1; return { prod: mps(), click: mpc(), dmg: towerDps(), wall: wallMax(), loot: lootMult(), rune: runeGainMult() }; };
   let a, b; try { a = f(); S.ench = {}; b = f(); } finally { S.ench = keep; _mc.v = -1; }
-  const x = k => b[k] > 0 ? a[k] / b[k] : 1, l = id => enchLvl(id), away = (0.5 + 0.1 * l('eco') + 0.1 * l('eco2')) / 0.5;
+  const x = k => b[k] > 0 ? a[k] / b[k] : 1, l = id => enchLvl(id), away = (0.5 + 0.1 * l('eco') + 0.1 * l('eco2') + efA('away')) / 0.5;
   const auto = [['autofam', 'familiares'], ['autoupg', 'melhorias'], ['escriba', 'árvore'], ['jardineiro', 'jardim'], ['balde', 'poço']].filter(([id]) => l(id)).map(([, n]) => n);
   const row = (t, v) => `<div class="tsr"><span>${t}</span><b>${v}</b></div>`, mul = v => v >= 1.005 ? `×${fmt2(v)}` : '—';
   return `<div class="tin"><b>O que a árvore me dá</b><span class="lvl">${ENCH.filter(e => enchShown(e) && l(e.id) >= e.max).length}/${ENCH.filter(enchShown).length} nós completos</span></div><div class="tsg">`
     + row('Produção', mul(x('prod'))) + row('Toques', mul(x('click'))) + row('Dano da torre', mul(x('dmg'))) + row('Escudo', mul(x('wall')))
-    + row('Fragmentos', mul(x('loot'))) + row('Runas do Despertar', mul(x('rune'))) + row('Fora do jogo', `${mul(away)} · ${8 + 2 * l('sonho')} h`)
+    + row('Fragmentos', mul(x('loot'))) + row('Runas do Despertar', mul(x('rune'))) + row('Fora do jogo', `${mul(away)} · ${fmt(8 + 2 * l('sonho') + efA('awayH'))} h`)
     + row('Autocompra', auto.length ? auto.join(', ') : '—') + '</div>';
 }
 function enchText(e) {
@@ -720,7 +726,7 @@ function renderEnch() {
   $('enchPts').innerHTML = `<span class="rq" title="Runas para gastar / runas ganhas no total">${curSvg('rune')}${fmt(f)}<small>/${fmt(S.runes || 0)}</small></span>`;
   const T = $('enchTree'), vis = treeVis(), br = TREEV.br || '', far = id => enchRing(id) > vis;
   T.querySelectorAll('.tring').forEach(c => { c.classList.toggle('lockr', +c.dataset.d > marco()); c.classList.toggle('far', +c.dataset.d > vis); });
-  if (TREEV.vis !== vis) { TREEV.vis = vis; const r = TREE_R(vis) + 46, C = TREE_SZ / 2; T.querySelectorAll('.tblab').forEach(x => { const a = +x.dataset.a; x.style.left = ((C + Math.cos(a) * r) / TREE_SZ * 100).toFixed(2) + '%'; x.style.top = ((C + Math.sin(a) * r) / TREE_SZ * 100).toFixed(2) + '%'; }); }
+  if (TREEV.vis !== vis) { TREEV.vis = vis; const r = TREE_R(vis) + 98, C = TREE_SZ / 2; T.querySelectorAll('.tblab').forEach(x => { const a = +x.dataset.a; x.style.left = ((C + Math.cos(a) * r) / TREE_SZ * 100).toFixed(2) + '%'; x.style.top = ((C + Math.sin(a) * r) / TREE_SZ * 100).toFixed(2) + '%'; }); }
   T.classList.toggle('filt', !!br); T.querySelectorAll('.tblab, .tsect path').forEach(x => x.classList.toggle('on', x.dataset.br === br));
   $('treeBr').querySelectorAll('.tbf').forEach(x => x.classList.toggle('on', x.dataset.br === 'sum' ? TREEV.mk === 'sum' : x.dataset.br === br));
   let can = 0;
@@ -844,7 +850,7 @@ const pactMul = { hp: () => 1 + 0.4 * pactLvl('carne'), dmg: () => 1 + 0.35 * pa
 const hordeFi = () => Math.min(fi(), HORDE_FI_MAX); // v253: o Círculo Estelar só pesa nas hordas até o Círculo 6; depois a horda depende só do número dela
 const hordeLvl = () => S.wave + 2 * hordeFi(); // a horda cresce com a horda atual e com o andar da torre
 const dropChance = () => 0.03 + relicVal('drop') + 0.005 * pactLvl('multidao');
-const wallMax = () => upMul('wallx') * (1 + 0.25 * enchLvl('escudo')) * (1 + 0.4 * enchLvl('muralha2')) * (enchLvl('bastiao') ? 3 : 1) * (1 + 0.3 * enchOn('l_cura')) * (owns('luz4') ? 2 : 1) * (120 + 60 * fi()) * (1 + armVal('muralha')) * (1 + relicVal('wall')) * trnMul('equ');
+const wallMax = () => upMul('wallx') * (1 + 0.25 * enchLvl('escudo')) * (1 + 0.4 * enchLvl('muralha2')) * (enchLvl('bastiao') ? 3 : 1) * (1 + 0.3 * enchOn('l_cura')) * (owns('luz4') ? 2 : 1) * (120 + 60 * fi()) * (1 + armVal('muralha')) * (1 + relicVal('wall')) * trnMul('equ') * efM('wall');
 const foeAtk = (f) => 2 * Math.pow(1.22, hordeLvl() - 1) * (f.atk || 1) * pactMul.dmg();
 const DAY_LEN = 90, QUIET_NIGHT = 25;
 const CYC = { phase: 'day', left: 60, night: 0 };

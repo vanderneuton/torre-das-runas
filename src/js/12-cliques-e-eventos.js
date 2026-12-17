@@ -3,7 +3,7 @@
 const COMBO = { n: 0, t: 0, k: 0 }; // k = toques seguidos sem teto (Onda do Cajado)
 const comboMult = () => 1 + 0.02 * COMBO.n * (1 + Math.min(relicVal('combo'), 1)) * (owns('tre5') ? 2 : 1); // Fome Sombria (Eclipse) // Lágrima de Cristal
 const comboCap = () => has('transe') ? 100 : has('ritmo') ? 75 : 50; // melhorias Ritmo Arcano e Transe Rúnico
-const comboWin = () => (has('transe') ? 800 : 600) + 150 * enchLvl('pulso'); // ms entre toques antes de o combo zerar
+const comboWin = () => (has('transe') ? 800 : 600) + 150 * enchLvl('pulso') + efA('combo'); // ms entre toques antes de o combo zerar
 // v79: Descarga do Cajado — quando o combo acaba (10+ toques), o cajado solta a mana guardada
 const FOLEGO = { until: 0 }; // v83: Fôlego Arcano — toques mais fortes por 8 s depois de uma Descarga
 const folegoMult = () => performance.now() < FOLEGO.until ? 1 + 0.5 * enchLvl('folego') : 1;
@@ -180,7 +180,7 @@ sky.addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Ent
 
 /* ================= COMETAS ================= */
 let nextComet = 0, comet = null;
-function scheduleComet() { let f = 1; if (has('cometa1')) f *= 0.7; if (has('and8')) f *= 0.7; if (has('cir9')) f *= 0.7; f *= 1 - 0.08 * enchLvl('astros'); f /= blessMul('comet'); nextComet = Date.now() + (55000 + Math.random() * 80000) * f; }
+function scheduleComet() { let f = 1; if (has('cometa1')) f *= 0.7; if (has('and8')) f *= 0.7; if (has('cir9')) f *= 0.7; f *= 1 - 0.08 * enchLvl('astros'); f /= efM('cometF'); f /= blessMul('comet'); nextComet = Date.now() + (55000 + Math.random() * 80000) * f; }
 function spawnComet() {
   const el = document.createElement('button'); el.className = 'comet'; el.type = 'button'; el.setAttribute('aria-label', 'Cometa de mana: clique para pegar');
   el.innerHTML = '<span class="tail"></span><span class="head"></span>';
@@ -199,7 +199,7 @@ function moveComet(dt) {
 }
 function catchComet() {
   if (!comet) return; const { x, y } = comet; comet.el.remove(); comet = null; S.cometsCaught++; dailyAdd('comet'); scheduleComet(); SND.play('cometa');
-  if (Math.random() < 0.5) { const v = Math.max(mps() * 90, mpc() * 40, 25) * (1 + 0.3 * enchLvl('cauda')); gain(v); floatText('+' + fmt(v), x, y, '#f2b45a'); flyGems(x, y, 'mana', 9); /* v262: sem aviso rápido (pedido do Vander) */ }
+  if (Math.random() < 0.5) { const v = Math.max(mps() * 90, mpc() * 40, 25) * (1 + 0.3 * enchLvl('cauda')) * efM('comet'); gain(v); floatText('+' + fmt(v), x, y, '#f2b45a'); flyGems(x, y, 'mana', 9); /* v262: sem aviso rápido (pedido do Vander) */ }
   else { const mu = has('cauda2') ? 10 : 7, sec = Math.round((has('cauda') ? 40 : 25) * (1 + Math.min(relicVal('fury'), 1)) * (1 + 0.2 * enchLvl('rastro'))); S.buff = { mult: mu, until: Date.now() + sec * 1000 }; }
 }
 
@@ -208,7 +208,7 @@ function catchComet() {
 const RAIN = { until: 0, next: Date.now() + 300000 + Math.random() * 240000, mult: 5, pts: null };
 const rainMult = () => RAIN.until > Date.now() ? RAIN.mult + 2 * enchLvl('chuva') : 1; // Chuva Farta
 function startRain() {
-  RAIN.mult = has('ceugen') ? 8 : 5; RAIN.until = Date.now() + 20000 + 4000 * enchLvl('astros') + 3000 * enchLvl('garoa'); S.rains = (S.rains || 0) + 1; dailyAdd('rain');
+  RAIN.mult = has('ceugen') ? 8 : 5; RAIN.until = Date.now() + 20000 + 4000 * enchLvl('astros') + 3000 * enchLvl('garoa') + 1000 * efA('rainS'); S.rains = (S.rains || 0) + 1; dailyAdd('rain');
   if (THREEOK) {
     if (!RAIN.pts) {
       const N = 260, P = new Float32Array(N * 3);

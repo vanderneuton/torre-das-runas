@@ -231,3 +231,21 @@ body.intro header.top, body.intro .grid > :not(.stage), body.intro .stage > :not
 .tree.rad.tiny .tnode .tl { display: none; }
 @media (max-width: 860px) { .tree.rad .tblab { display: none; } }
 @media (max-width: 860px) { .tsg { grid-template-columns: 1fr 1fr; gap: 4px; } .tsr { padding: 4px 8px; font-size: 13px; } .tsr b { font-size: 14px; } .tsr:last-child { grid-column: 1 / -1; } }
+/* v273 (Fase 3): nós de escolha, ramos completos, reembolso e foco do Escriba */
+.tree.rad .tnode.choice { border-radius: 30%; }
+.tree.rad .tnode.choice::after { content: '⇄'; position: absolute; right: -8px; top: -8px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--ink); background: linear-gradient(#fff1b8, #e0a23a); color: #2a1606; font: 700 12px/1 var(--f-body); }
+.tree.rad .tnode.choice.off { filter: grayscale(.85) brightness(.75); }
+.tree.rad .tnode.choice.off::after { background: #3a3060; color: #ffe9a8; }
+.tree.rad .tsect path.lit { fill-opacity: .17; }
+.tree.rad.filt .tsect path.lit:not(.on) { fill-opacity: .06; }
+.tnode-info .tchc { font-size: 13px; color: #ffe9a8; background: rgba(255,211,106,.1); border: 1.5px dashed rgba(255,211,106,.6); border-radius: 8px; padding: 5px 8px; }
+.tnode-info .tbrh { margin-top: 6px; }
+.escfoco, .trefund { display: inline-flex; align-items: center; padding: 5px 12px; background: #2c2752; color: #e8dcff; border: 2px solid var(--ink); font: 400 15px/1 var(--f-fantasy); align-self: center; }
+.escfoco[hidden] { display: none; }
+.trefund:disabled { opacity: .55; }
+.trefund.arm { background: linear-gradient(#ff8a7a, #c8423a); color: #fff; animation: mrdy 1s ease-in-out infinite; }
+@media (max-width: 860px) { .escfoco, .trefund { font-size: 13px; padding: 4px 9px; } }
+@media (prefers-reduced-motion: reduce) { .trefund.arm { animation: none; } }
+/* v273 (pedido do Vander): sem barras de rolagem visíveis no jogo; a rolagem continua com o dedo, a roda do mouse e o teclado */
+html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display: none; width: 0; height: 0; }

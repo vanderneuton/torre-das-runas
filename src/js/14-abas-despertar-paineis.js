@@ -254,10 +254,13 @@ function renderDaily() {
 }
 let dailyReady = false;
 // v159: festa de Círculo novo: faixa no topo, runas do chão acendem, ondas na clareira, mago gira o cajado e a barra do Círculo brilha
-function circleUpFx(f) {
+function circBanner(f) {
   const B = $('circBanner');
   $('circN').textContent = 'Novo círculo'; $('circName').textContent = `Círculo Estelar ${f + 1}`; B.hidden = false; B.classList.remove('go'); void B.offsetWidth; B.classList.add('go');
   clearTimeout(B._t); B._t = setTimeout(() => { B.hidden = true; }, 3600);
+}
+function circleUpFx(f) {
+  if (TREEV.open) TREEV.circ = f; else circBanner(f); // v271: com a árvore aberta, a faixa espera ela fechar
   const fb = document.querySelector('.floorbar'); if (fb) { fb.classList.remove('lvup'); void fb.offsetWidth; fb.classList.add('lvup'); }
   if (!THREEOK || H_.active) return;
   RUNE_FLASH.t = 1.6; RUNE_FLASH.col = new THREE.Color('#ffd36a');

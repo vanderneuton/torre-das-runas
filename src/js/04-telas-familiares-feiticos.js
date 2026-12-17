@@ -571,7 +571,8 @@ function buildTree() {
   L.sect.forEach(({ b, a0, a1 }) => { const p = (a, r) => `${(C + Math.cos(a) * r).toFixed(1)} ${(C + Math.sin(a) * r).toFixed(1)}`; svg += `<path data-br="${b.id}" d="M${C} ${C}L${p(a0, RR)}A${RR} ${RR} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${p(a1, RR)}Z" fill="${b.bg}" fill-opacity=".07"/>`; });
   let rings = ''; for (let d = 1; d <= L.maxD; d++) rings += `<circle class="tring" data-d="${d}" cx="${C}" cy="${C}" r="${TREE_R(d).toFixed(1)}"/>${d < 2 ? '' : `<text class="tmk" data-d="${d}" x="${(C + Math.cos(L.sect[0].a0) * TREE_R(d)).toFixed(1)}" y="${(C + Math.sin(L.sect[0].a0) * TREE_R(d) + 7).toFixed(1)}">Marco ${d}</text>`}`;
   L.list.forEach(e => [].concat(e.req || []).forEach(r => { if (!L.pos[r]) return; const a = L.xy(L.pos[r]), b = L.xy(L.pos[e.id]), c = `x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"`, w = `data-a="${r}" data-b="${e.id}" data-br="${L.br[e.id] || ''}"`; lines += `<line class="tb" ${w} ${c}/><line class="tp" pathLength="100" ${w} ${c}/>`; }));
-  T.innerHTML = `<svg class="tlines" viewBox="0 0 ${TREE_SZ} ${TREE_SZ}" aria-hidden="true"><g class="tsect">${svg}</g>${rings}${lines}</svg>`
+  lines = lines.replace(/<line class="tb" /g, '<line class="tb" pathLength="100" ');
+  T.innerHTML = treeRunes(L.maxD) + treeConst(L) + `<svg class="tlines" viewBox="0 0 ${TREE_SZ} ${TREE_SZ}" aria-hidden="true"><g class="tsect">${svg}</g>${rings}${lines}</svg>`
     + L.sect.map(({ b, a0, a1 }) => `<button type="button" class="tblab ${b.id}" data-br="${b.id}" data-a="${((a0 + a1) / 2).toFixed(4)}" style="background:${b.bg}">${b.name}</button>`).join('');
   T.querySelectorAll('.tblab').forEach(x => x.addEventListener('click', () => treeBranch(x.dataset.br)));
   L.list.forEach(e => {
@@ -585,6 +586,28 @@ function buildTree() {
   const F = $('treeBr'); F.innerHTML = '<button type="button" class="tbf" data-br="">Tudo</button>' + L.sect.map(({ b }) => `<button type="button" class="tbf" data-br="${b.id}" style="--bc:${b.bg}">${b.name}</button>`).join('') + '<button type="button" class="tbf tsum" data-br="sum">O que a árvore me dá</button>';
   F.querySelectorAll('.tbf').forEach(x => x.addEventListener('click', () => x.dataset.br === 'sum' ? (TREEV.mk = TREEV.mk === 'sum' ? 0 : 'sum', enchKey = '', renderEnch()) : treeBranch(x.dataset.br)));
   TREEV.vis = -1; enchKey = '';
+}
+// v274 (Fase 4): fundo com círculos de runas que giram devagar (uma camada só, gira no compositor)
+const TREE_GLY = ['M5 0V28M5 7L15 2M5 14L15 9', 'M5 0V28M5 0L14 7L5 13L15 28', 'M10 0V28M10 11L2 2M10 11L18 2', 'M10 0V28M10 0L2 9M10 0L18 9', 'M2 2L18 26M18 2L2 26', 'M10 1L17 10L10 19L3 10ZM10 19L3 28M10 19L17 28', 'M2 2V26M18 2V26M2 2L18 26M18 2L2 26', 'M4 0V28M4 4L16 12L4 20'];
+function treeRunes(maxD) {
+  const C = TREE_SZ / 2, ring = (r, k, cls) => { const n = Math.max(12, Math.round(2 * Math.PI * r / 64)); let u = `<circle class="trc" cx="${C}" cy="${C}" r="${(r - 22).toFixed(1)}"/><circle class="trc" cx="${C}" cy="${C}" r="${(r + 22).toFixed(1)}"/>`; for (let i = 0; i < n; i++) { const a = i / n * 360; u += `<use href="#trg${(i * 3 + k) % TREE_GLY.length}" transform="rotate(${a.toFixed(2)} ${C} ${C}) translate(${C - 15} ${(C - r - 21).toFixed(1)}) scale(1.5)"/>`; } return `<g class="${cls}">${u}</g>`; };
+  const defs = TREE_GLY.map((d, i) => `<path id="trg${i}" d="${d}" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`).join(''), mid = d => (TREE_R(d) + TREE_R(d + 1)) / 2;
+  return `<div class="truna" aria-hidden="true"><svg viewBox="0 0 ${TREE_SZ} ${TREE_SZ}"><defs>${defs}</defs>${ring(TREE_R(1) / 2 + 30, 1, 'a')}${ring(mid(4), 2, 'b')}${ring(mid(Math.min(8, maxD)), 3, 'a')}${maxD > 9 ? ring(TREE_R(maxD) + 46, 4, 'b') : ''}</svg></div>`;
+}
+// v274: cada anel completo de um ramo acende uma constelação no fundo do setor dele (estrelas fixas, a camada inteira pisca de leve)
+function treeConst(L) {
+  const C = TREE_SZ / 2; let h = ''; let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const star = (x, y, s) => `<path class="tcs" d="M${x} ${y - s}Q${x} ${y} ${x + s} ${y}Q${x} ${y} ${x} ${y + s}Q${x} ${y} ${x - s} ${y}Q${x} ${y} ${x} ${y - s}Z"/>`;
+  L.sect.forEach(({ b, a0, a1 }) => { for (let r = 1; r <= L.maxD; r++) { const r0 = r === 1 ? 70 : TREE_R(r - 1) + 26, r1 = TREE_R(r) - 26, pts = []; for (let i = 0; i < 3; i++) { const a = a0 + (a1 - a0) * (0.15 + 0.7 * (i + rnd()) / 3), rr = r0 + (r1 - r0) * rnd(); pts.push([Math.round(C + Math.cos(a) * rr), Math.round(C + Math.sin(a) * rr)]); }
+    h += `<g data-br="${b.id}" data-r="${r}" style="--sc:${b.bg}"><polyline class="tcl" points="${pts.map(p => p.join(',')).join(' ')}"/>${pts.map((p, i) => star(p[0], p[1], i === 1 ? 13 : 9)).join('')}</g>`; } });
+  return `<div class="tconst" aria-hidden="true"><svg viewBox="0 0 ${TREE_SZ} ${TREE_SZ}">${h}</svg></div>`;
+}
+// v274: quando um Marco abre, os galhos do anel novo crescem do centro para fora com uma luz correndo
+function treeGrow(d) {
+  const T = $('enchTree'), sv = T.querySelector('svg.tlines'); if (!sv || TREE_RM.matches) return; let k = 0;
+  T.querySelectorAll('svg.tlines line.tb').forEach(l => { if (enchRing(l.dataset.b) !== d) return; const dl = (0.5 + (k++ % 12) * 0.08).toFixed(2) + 's'; l.style.setProperty('--gd', dl); l.classList.remove('grow'); void l.getBoundingClientRect(); l.classList.add('grow');
+    const g = l.cloneNode(); g.setAttribute('class', 'tgl'); g.style.setProperty('--gd', dl); sv.appendChild(g); setTimeout(() => g.remove(), 2600); setTimeout(() => l.classList.remove('grow'), 2600); });
+  ENCH.filter(e => enchRing(e.id) === d).forEach((e, i) => { const n = enchEls[e.id]; if (!n) return; n.classList.remove('sprout'); n.style.setProperty('--gd', (1.3 + (i % 12) * 0.08).toFixed(2) + 's'); void n.offsetWidth; n.classList.add('sprout'); setTimeout(() => n.classList.remove('sprout'), 3200); });
 }
 function treeBranch(id) { TREEV.br = TREEV.br === id ? '' : id; enchKey = ''; renderEnch(); }
 (function treeView() {
@@ -696,6 +719,7 @@ function marcoCeremony() {
   if (c) { c.classList.remove('rop'); void c.getBoundingClientRect(); c.classList.add('rop'); setTimeout(() => c.classList.remove('rop'), 3200); }
   if (b) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
   ENCH.filter(e => enchRing(e.id) === m).forEach((e, i) => { const n = enchEls[e.id]; if (!n) return; n.classList.remove('unl'); n.style.animationDelay = (0.9 + i * 0.15) + 's'; void n.offsetWidth; n.classList.add('unl'); });
+  { const v = treeVis(); treeGrow(v > m ? v : m); } // v274
   TREEV.mk = m; enchKey = ''; SND.play('melhoria');
 }
 // v252: Escriba Rúnico. Escolhe o nó aberto mais barato; termina o nó que já começou antes de abrir outro
@@ -739,7 +763,7 @@ function renderEnch() {
   const T = $('enchTree'), vis = treeVis(), br = TREEV.br || '', far = id => enchRing(id) > vis;
   T.querySelectorAll('.tring').forEach(c => { c.classList.toggle('lockr', +c.dataset.d > marco()); c.classList.toggle('far', +c.dataset.d > vis); });
   if (TREEV.vis !== vis) { TREEV.vis = vis; const r = TREE_R(vis) + 98, C = TREE_SZ / 2; T.querySelectorAll('.tblab').forEach(x => { const a = +x.dataset.a; x.style.left = ((C + Math.cos(a) * r) / TREE_SZ * 100).toFixed(2) + '%'; x.style.top = ((C + Math.sin(a) * r) / TREE_SZ * 100).toFixed(2) + '%'; }); }
-  renderRefund(); { const K = enchFxCalc().brk || {}; $('treeBr').querySelectorAll('.tbf').forEach(x => { const B = TREE_BR.find(y => y.id === x.dataset.br); if (B) x.textContent = K[B.id] ? `${B.name} ★${K[B.id]}` : B.name; }); T.querySelectorAll('.tsect path').forEach(x => x.classList.toggle('lit', !!K[x.dataset.br])); }
+  renderRefund(); { const K = enchFxCalc().brk || {}; $('treeBr').querySelectorAll('.tbf').forEach(x => { const B = TREE_BR.find(y => y.id === x.dataset.br); if (B) x.textContent = K[B.id] ? `${B.name} ★${K[B.id]}` : B.name; }); T.querySelectorAll('.tsect path').forEach(x => x.classList.toggle('lit', !!K[x.dataset.br])); T.querySelectorAll('.tconst g').forEach(g => g.classList.toggle('on', +g.dataset.r <= (K[g.dataset.br] || 0))); }
   T.classList.toggle('filt', !!br); T.querySelectorAll('.tblab, .tsect path').forEach(x => x.classList.toggle('on', x.dataset.br === br));
   $('treeBr').querySelectorAll('.tbf').forEach(x => x.classList.toggle('on', x.dataset.br === 'sum' ? TREEV.mk === 'sum' : x.dataset.br === br));
   let can = 0;

@@ -93,17 +93,25 @@ canvas.ia.play { animation: var(--ia) .95s cubic-bezier(.3,1.3,.5,1) both; }
 @keyframes cpGr { 0%, 44%, 64%, 100% { opacity: 1; transform: none; } 50% { transform: scale(1.35); } 57% { opacity: .35; } }
 .ccard:is(:hover, :focus-visible, .play) .eq-st { animation: eqSt 2.4s ease-in-out infinite; }
 @keyframes eqSt { 0%, 100% { transform: rotate(0deg); } 10% { transform: rotate(-13deg); } 22% { transform: rotate(10deg); } 34% { transform: rotate(-21deg); } 46% { transform: rotate(15deg); } 58% { transform: rotate(-9deg); } 70% { transform: rotate(6deg); } 81% { transform: rotate(-3deg); } 91% { transform: rotate(1.5deg); } }
-/* feitiços: abre o livro, fogo parado no meio, fecha de novo */
-.wcard.spells .bk-closed { transform-origin: 0% 50%; transition: none; }
-.wcard.spells .bk-open { transform-origin: 50% 100%; opacity: 0; transform: scaleX(.35); transition: none; }
+/* feitiços (v270, pedido do Vander): um livro só. A capa gira na lombada e abre, duas folhas viram, sai o fogo e o livro fecha de novo */
+.wcard.spells .bk-all { transform: translateX(-12px); transition: none; }
+.wcard.spells .bk-cout { transform: none; transition: none; }
+.wcard.spells .bk-cin { transform: scaleX(0); transition: none; }
+.wcard.spells .bk-pg { transform: none; transition: none; }
 .wcard.spells .bk-fire { transform-origin: 50% 100%; transform: scale(0); transition: none; }
-.wcard.spells:is(:hover, :focus-visible, .play) .bk-closed { transform: none; opacity: 1; animation: bkC 2.6s ease-in-out infinite; }
-.wcard.spells:is(:hover, :focus-visible, .play) .bk-open { opacity: 0; transform: scaleX(.35); animation: bkO 2.6s ease-in-out infinite; }
-.wcard.spells:is(:hover, :focus-visible, .play) .bk-fire { transform: scale(0); animation: bkF 2.6s ease-in-out infinite; }
+.wcard.spells:is(:hover, :focus-visible, .play) .bk-all { animation: bkAll 3.6s ease-in-out infinite; }
+.wcard.spells:is(:hover, :focus-visible, .play) .bk-cout { animation: bkCout 3.6s linear infinite; }
+.wcard.spells:is(:hover, :focus-visible, .play) .bk-cin { animation: bkCin 3.6s linear infinite; }
+.wcard.spells:is(:hover, :focus-visible, .play) .bk-pg.p1 { animation: bkPg1 3.6s linear infinite; }
+.wcard.spells:is(:hover, :focus-visible, .play) .bk-pg.p2 { animation: bkPg2 3.6s linear infinite; }
+.wcard.spells:is(:hover, :focus-visible, .play) .bk-fire { transform: scale(0); animation: bkF 3.6s ease-in-out infinite; }
 .wcard.spells:is(:hover, :focus-visible, .play) .bk-flick { animation: bkFlick .32s ease-in-out infinite alternate; }
-@keyframes bkC { 0% { transform: none; opacity: 1; } 11% { transform: scaleX(0); opacity: 0; } 84% { transform: scaleX(0); opacity: 0; } 96%, 100% { transform: none; opacity: 1; } }
-@keyframes bkO { 0%, 5% { transform: scaleX(.35); opacity: 0; } 17% { transform: none; opacity: 1; } 83% { transform: none; opacity: 1; } 93%, 100% { transform: scaleX(.35); opacity: 0; } }
-@keyframes bkF { 0%, 20% { transform: scale(0); } 30% { transform: scale(1.15); } 36% { transform: scale(1); } 72% { transform: scale(1); } 80%, 100% { transform: scale(0); } }
+@keyframes bkAll { 0%, 6% { transform: translateX(-12px); } 30%, 86% { transform: none; } 100% { transform: translateX(-12px); } }
+@keyframes bkCout { 0%, 6% { transform: none; animation-timing-function: ease-in; } 15% { transform: scaleX(.55) skewY(-10deg); } 22%, 90% { transform: scaleX(0) skewY(-16deg); animation-timing-function: ease-out; } 95% { transform: scaleX(.55) skewY(-10deg); } 100% { transform: none; } }
+@keyframes bkCin { 0%, 22% { transform: scaleX(0) skewY(16deg); animation-timing-function: ease-out; } 28% { transform: scaleX(.55) skewY(10deg); } 34%, 84% { transform: none; animation-timing-function: ease-in; } 87% { transform: scaleX(.55) skewY(10deg); } 90%, 100% { transform: scaleX(0) skewY(16deg); } }
+@keyframes bkPg1 { 0%, 32% { transform: none; animation-timing-function: ease-in; } 39% { transform: scaleX(.02) skewY(-14deg); animation-timing-function: ease-out; } 46%, 78% { transform: scaleX(-1); } 81% { transform: scaleX(.02) skewY(-14deg); } 84%, 100% { transform: none; } }
+@keyframes bkPg2 { 0%, 38% { transform: none; animation-timing-function: ease-in; } 45% { transform: scaleX(.02) skewY(-14deg); animation-timing-function: ease-out; } 52%, 76% { transform: scaleX(-1); } 79% { transform: scaleX(.02) skewY(-14deg); } 82%, 100% { transform: none; } }
+@keyframes bkF { 0%, 50% { transform: scale(0); } 58% { transform: scale(1.15); } 62% { transform: scale(1); } 72% { transform: scale(1); } 77%, 100% { transform: scale(0); } }
 @keyframes bkFlick { from { transform: scale(1, 1) skewX(-3deg); } to { transform: scale(.94, 1.1) skewX(3deg); } }
 /* torre: cristal brilha e o escudo brilha em volta, passando por trás da torre */
 .wcard.tower .tw-dome, .wcard.tower .tw-rb, .wcard.tower .tw-rf, .wcard.tower .tw-glow { opacity: 0; transition: none; }

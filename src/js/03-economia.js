@@ -158,6 +158,21 @@ const ENCH = [
   { id:'d_noite',   name:'Noite Eterna',       txt:'À noite toda a produção +3% por nível', max:5, shape:'moon', color:'#c48cff', req:'d_coroa', path:'trevas', base:25000, grow:2.5, fx:[['night',0.03]] },
   { id:'d_fome',    name:'Fome das Sombras',   txt:'Fragmentos dos inimigos +20% e chefes recebem +20% de dano, por nível', max:4, shape:'ghost', color:'#9f7bff', req:'d_noite', path:'trevas', base:100000, grow:2.5, fx:[['loot',0.2],['boss',0.2]] },
   { id:'d_vazio',   name:'Coroa do Vazio',     txt:'Toques +15% por nível', max:5, shape:'crown', color:'#e0a0ff', req:'d_fome', path:'trevas', base:200000, grow:2.5, fx:[['click',0.15]] },
+  // v273 (Fase 3): nós de escolha. Cada par fica no fim de um ramo: dá para aprender os dois, mas só um vale de cada vez; a troca é livre uma vez a cada Despertar
+  { id:'ch_sol',   name:'Pacto do Sol',      txt:'Escolha: de dia toda a produção ×3', max:1, shape:'sun', color:'#ffe08a', req:'estelar', base:2e7, grow:1, choice:'prod', fx:[['day',3,'x']] },
+  { id:'ch_lua',   name:'Pacto da Lua',      txt:'Escolha: à noite toda a produção ×3', max:1, shape:'moon', color:'#c9d4ff', req:'estelar', base:2e7, grow:1, choice:'prod', fx:[['night',3,'x']] },
+  { id:'ch_forca', name:'Toque Colossal',    txt:'Escolha: toques ×3', max:1, shape:'hand', color:'#9ff3e6', req:'supernova', base:2e7, grow:1, choice:'caj', fx:[['click',3,'x']] },
+  { id:'ch_ceu',   name:'Céu em Festa',      txt:'Escolha: cometas de mana rendem ×3 e aparecem 30% mais vezes', max:1, shape:'comet', color:'#ffd36a', req:'supernova', base:2e7, grow:1, choice:'caj', fx:[['comet',3,'x'],['cometF',1.3,'x']] },
+  { id:'ch_atq',   name:'Ataque Total',      txt:'Escolha: dano da torre nas hordas ×3', max:1, shape:'sword', color:'#ff7a9c', req:'egide', base:2e7, grow:1, choice:'bat', fx:[['dmg',3,'x']] },
+  { id:'ch_def',   name:'Defesa Total',      txt:'Escolha: escudo da torre ×3 e, na horda, recupera mais 2% por segundo', max:1, shape:'shield', color:'#bfe6ff', req:'egide', base:2e7, grow:1, choice:'bat', fx:[['wall',3,'x'],['regen',0.02,'a']] },
+  { id:'ch_ouro',  name:'Herança Dourada',   txt:'Escolha: runas ganhas no Despertar ×1,5', max:1, shape:'gem', color:'#ffe08a', req:'ciclo', base:2e7, grow:1, choice:'run', fx:[['rune',1.5,'x']] },
+  { id:'ch_sonho', name:'Mundo dos Sonhos',  txt:'Escolha: fora do jogo a torre junta o dobro e trabalha +8 horas', max:1, shape:'owl', color:'#c9b3ff', req:'ciclo', base:2e7, grow:1, choice:'run', fx:[['awayX',2,'x'],['awayH',8,'a']] },
+  { id:'ch_saque', name:'Saque Real',        txt:'Escolha: Fragmentos dos inimigos ×3', max:1, shape:'bag', color:'#ff8ad0', req:'heranmarco', base:2e7, grow:1, choice:'auto', fx:[['loot',3,'x']] },
+  { id:'ch_vila',  name:'Mestre da Vila',    txt:'Escolha: jardim, poço, pesca e expedições da raposa rendem ×2', max:1, shape:'sprout', color:'#8ad86a', req:'heranmarco', base:2e7, grow:1, choice:'auto', fx:[['garden',2,'x'],['well',2,'x'],['fish',2,'x'],['exp',2,'x']] },
+  { id:'l_ch_cura',name:'Luz que Cura',      txt:'Escolha: na horda, o escudo recupera mais 2% por segundo', max:1, shape:'heart', color:'#fff1a8', req:'l_estrela', path:'luz', base:3e6, grow:1, choice:'luz', fx:[['regen',0.02,'a']] },
+  { id:'l_ch_lanca',name:'Lança de Luz',     txt:'Escolha: chefes das hordas recebem dano ×2', max:1, shape:'sun', color:'#ffe08a', req:'l_estrela', path:'luz', base:3e6, grow:1, choice:'luz', fx:[['boss',2,'x']] },
+  { id:'d_ch_fome',name:'Sombra Voraz',      txt:'Escolha: Fragmentos dos inimigos ×2', max:1, shape:'ghost', color:'#9f7bff', req:'d_vazio', path:'trevas', base:3e6, grow:1, choice:'trevas', fx:[['loot',2,'x']] },
+  { id:'d_ch_vel', name:'Sombra Veloz',      txt:'Escolha: feitiços recarregam 25% mais rápido', max:1, shape:'swirl', color:'#c48cff', req:'d_vazio', path:'trevas', base:3e6, grow:1, choice:'trevas', fx:[['cd',1.33,'x']] },
   // Caminho da Aurora (só para quem escolheu a Aurora)
   { id:'l_halo',  name:'Halo Dourado',     txt:'Toda a produção +25% por nível', max:5, shape:'star', color:'#ffd36a', col:1, row:6, req:'raiz', path:'luz', base:20, grow:2.5 },
   { id:'l_cura',  name:'Mãos Curadoras',   txt:'Escudo +30% por nível e, na horda, recupera 0,5% por segundo por nível', max:4, shape:'gem', color:'#fff1a8', col:0, row:7, req:'l_halo', path:'luz', base:60, grow:3 },
@@ -173,11 +188,24 @@ const enchLvl = id => (S.ench && S.ench[id]) || 0;
 // v272: efeitos dos nós com fx (somados uma vez e guardados até mudar a árvore)
 const _ef = { o: null, k: '', m: {}, a: {} };
 function enchFxCalc() {
-  const k = S.runeSpent || 0; if (_ef.o === S.ench && _ef.k === k && _ef.p === S.path) return _ef;
-  _ef.o = S.ench; _ef.k = k; _ef.p = S.path; _ef.m = {}; _ef.a = {};
+  const k = (S.runeSpent || 0) + (S.chcV || 0) * 1e-6, mk = marco(); if (_ef.o === S.ench && _ef.k === k && _ef.p === S.path && _ef.mk === mk) return _ef;
+  _ef.o = S.ench; _ef.k = k; _ef.p = S.path; _ef.mk = mk; _ef.m = {}; _ef.a = {};
   for (const e of ENCH) { if (!e.fx) continue; const l = enchOn(e.id); if (!l) continue;
     for (const [t, v, md] of e.fx) { if (md === 'a') _ef.a[t] = (_ef.a[t] || 0) + v * l; else _ef.m[t] = (_ef.m[t] || 1) * (md === 'x' ? v : 1 + v * l); } }
+  // v273: bônus de ramo completo: cada anel em que o ramo inteiro está completo dá um prêmio do ramo
+  _ef.brk = {}; for (const b of BR_BONUS) { const n = branchRings(b.id); _ef.brk[b.id] = n; if (!n) continue; for (const [t, v] of b.fx) _ef.m[t] = (_ef.m[t] || 1) * (1 + v * n); }
   return _ef;
+}
+const BR_BONUS = [
+  { id: 'prod', fx: [['prod', 0.01]], t: 'toda a produção +1%' }, { id: 'caj', fx: [['click', 0.02]], t: 'toques +2%' }, { id: 'bat', fx: [['dmg', 0.1]], t: 'dano da torre +10%' },
+  { id: 'run', fx: [['loot', 0.1]], t: 'Fragmentos dos inimigos +10%' }, { id: 'auto', fx: [['garden', 0.1], ['well', 0.1]], t: 'jardim e poço +10%' },
+  { id: 'luz', fx: [['wall', 0.1]], t: 'escudo +10%' }, { id: 'trevas', fx: [['boss', 0.1]], t: 'chefes recebem +10% de dano' }];
+const BR_ROOT = { lacos: 'prod', toque: 'caj', furia: 'bat', runico: 'run', autofam: 'auto', l_halo: 'luz', d_sombra: 'trevas' };
+const enchBr = (() => { const m = {}; const f = id => { if (id in m) return m[id]; if (BR_ROOT[id]) return m[id] = BR_ROOT[id]; const e = ENCH.find(x => x.id === id), p = e && [].concat(e.req || [])[0]; return m[id] = p ? f(p) : ''; }; return f; })();
+function branchRings(b) { // quantos anéis seguidos (do 1º em diante) o ramo tem completos; nós de escolha não contam
+  if ((b === 'luz' || b === 'trevas') && S.path !== b) return 0; let n = 0;
+  for (let r = 1; r <= marco(); r++) { const L = ENCH.filter(e => !e.choice && enchRing(e.id) === r && enchBr(e.id) === b); if (!L.length) continue; if (!L.every(e => enchLvl(e.id) >= e.max)) break; n++; }
+  return n;
 }
 const efM = t => enchFxCalc().m[t] || 1, efA = t => enchFxCalc().a[t] || 0;
 // v245 (pedido do Vander): para aprender um nó, o nó de antes tem que estar completo; por isso cada nível ficou um pouco mais barato
@@ -199,7 +227,12 @@ const marcoMul = k => { let m = 1; for (let i = 2; i <= marco(); i++) if (MARCO_
 const enchRing = (() => { const m = {}; const d = id => { if (id in m) return m[id]; const e = ENCH.find(x => x.id === id), p = e && [].concat(e.req || [])[0]; return m[id] = p ? d(p) + 1 : 0; }; return id => d(id); })();
 const marcoReady = () => marco() < MARCO_MAX && (S.runes || 0) + awakeGain() >= MARCO_NEED[marco() + 1];
 const enchOpen = e => (!e.path || S.path === e.path) && enchRing(e.id) <= marco() && (!e.req || [].concat(e.req).every(enchFull));
-const enchOn = id => { const e = ENCH.find(x => x.id === id); return e && e.path && S.path !== e.path ? 0 : enchLvl(id); }; // nós de um caminho só valem nesse caminho
+const enchOn = id => { const e = ENCH.find(x => x.id === id); if (!e || (e.path && S.path !== e.path)) return 0; if (e.choice && chcOf(e.choice) !== id) return 0; return enchLvl(id); };
+// v273: escolhas (qual nó do par está valendo) e troca uma vez por Despertar
+const chcOf = g => (S.chc && S.chc[g]) || null;
+const chcCanSwap = g => !S.chcAw || S.chcAw[g] !== (S.awakenings || 0);
+function chcSet(id) { const e = ENCH.find(x => x.id === id); if (!e || !e.choice || !enchLvl(id) || chcOf(e.choice) === id) return false; const had = !!chcOf(e.choice); if (had && !chcCanSwap(e.choice)) return false;
+  S.chc = S.chc || {}; S.chcAw = S.chcAw || {}; S.chc[e.choice] = id; if (had) S.chcAw[e.choice] = S.awakenings || 0; S.chcV = (S.chcV || 0) + 1; _mc.v = -1; return true; } // nós de um caminho só valem nesse caminho
 const treeMult = () => (1 + 0.1 * enchLvl('raiz')) * (1 + 0.15 * enchLvl('lacos')) * (enchLvl('coroa') ? 2 : 1) * (enchLvl('eterna') ? 2 : 1) * (1 + 0.25 * enchLvl('raizes')) * (enchLvl('primordial') ? 2 : 1) * (enchLvl('pedramarco') ? 1 + 0.1 * marco() : 1)
   * (1 + 0.2 * enchLvl('astral')) * (enchLvl('cosmos') ? 2 : 1) * (1 + 0.2 * enchLvl('estelar')) * (enchLvl('infinito') ? 3 : 1) * (enchLvl('coracmarco') ? 1 + 0.25 * marco() : 1) * marcoMul('prod') // v247, v249
   * (enchLvl('coro') ? 1 + 0.01 * enchLvl('coro') * Math.min(6, Math.floor(famTotal() / 200)) : 1) * (1 + 0.1 * enchLvl('galaxia')) * efM('prod'); // v260, v272

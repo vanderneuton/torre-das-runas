@@ -340,6 +340,7 @@ header.top { position: fixed; z-index: 5; top: calc(var(--gap) + env(safe-area-i
 .foebars { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 3; }
 .fbar { position: absolute; left: -24px; top: -5px; width: 48px; height: 8px; border-radius: 4px; background: rgba(8,10,20,.85); border: 1.5px solid #05060c; overflow: hidden; will-change: transform; }
 .fbar.boss { left: -50px; width: 100px; height: 12px; top: -7px; border-color: #ffd27a; }
+@media (max-width: 860px) { .fbar:not(.boss) { left: -15px; width: 30px; height: 6px; } } /* v279: horda inteira na tela: barras menores no celular para não se cobrirem */
 .fbar > i { display: block; height: 100%; width: 100%; background: #8fe39a; }
 .fbar.cold { border-color: #5fd0ff; }
 .fbar.hit { box-shadow: 0 0 0 2px rgba(255,255,255,.55); }
@@ -6456,17 +6457,18 @@ function alqFx(dt, t, war) {
   O.children.forEach(sp => { const i = act.findIndex(q => q.id === sp.userData.id); sp.visible = i >= 0; if (i < 0) return;
     const a = t * 1.3 + i / act.length * Math.PI * 2; sp.position.set(Math.cos(a) * 1.15, 0.18 * Math.sin(t * 2.2 + i * 1.7), Math.sin(a) * 1.0); sp.scale.setScalar(0.55 + 0.1 * Math.sin(t * 5 + i)); });
 }
-// v206: Duelo Arcano: de tempos em tempos um mago rival aparece na clareira e lança um raio contra o cajado; os dois raios se chocam no meio e cada toque empurra o choque na direção do rival. Levar o choque até ele vence (mana e o rival sobe de nível); deixar chegar ao mago, ou o tempo acabar do lado dele, perde.
-const DUEL = { st: '', next: 420, t: 0, pos: 0.5, g: null, at: null, bm: null, clash: null, push: 0.06, dur: 25, k: 0, bar: null, _a: null, _b: null, _c: null, force: false, kick: 0, win: false, gy: 0 };
+// v206: Duelo Arcano: de tempos em tempos um mago rival aparece do lado de fora do castelo e lança um raio contra o cajado; os dois raios se chocam no meio e cada toque empurra o choque na direção do rival. Levar o choque até ele vence (mana e o rival sobe de nível); deixar chegar ao mago, ou o tempo acabar do lado dele, perde.
+const DUEL_PMAX = 1.25, DUEL_S = 3; // tamanho do rival (v279: o dobro, porque agora ele fica longe, fora da muralha)
+const DUEL = { st: '', next: 60, pa: new Float32Array(39), pb: new Float32Array(39), oa: null, ob: null, cz: 1, zk: 1, cp: 0, pk: 0, t: 0, pos: 0.5, g: null, at: null, bm: null, clash: null, push: 0.06, dur: 25, k: 0, bar: null, _a: null, _b: null, _c: null, force: false, kick: 0, win: false, gy: 0 };
 const duelPush = () => DUEL.push * (has('esgrima') ? 1.5 : 1);
-const duelRate = () => Math.min(0.55, 0.2 + 0.03 * (S.duelLv || 0));
+const duelRate = () => Math.min(0.55, 0.2 + 0.01 * (S.duelLv || 0));
 function duelBuild() {
   const robe = std('#b8324a'), trim = std('#f2c45a'), skin = std('#f1c9a5'), wood = std('#6b4a2e'), tmp = new THREE.Group();
   tmp.add(mesh(new THREE.ConeGeometry(0.55, 1.5, 10), robe, 0, 0.75, 0)); { const tr = mesh(new THREE.TorusGeometry(0.42, 0.06, 6, 14), trim, 0, 0.32, 0); tr.rotation.x = Math.PI / 2; tmp.add(tr); }
   tmp.add(mesh(new THREE.SphereGeometry(0.26, 12, 10), skin, 0, 1.6, 0)); tmp.add(mesh(new THREE.ConeGeometry(0.42, 0.85, 10), robe, 0, 2.15, 0)); tmp.add(mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.06, 14), robe, 0, 1.78, 0));
   { const bd = mesh(new THREE.ConeGeometry(0.16, 0.5, 8), std('#e8e2d8'), 0, 1.35, 0.18); bd.rotation.x = Math.PI; tmp.add(bd); }
   const st = mesh(new THREE.CylinderGeometry(0.04, 0.05, 2.0, 6), wood, 0.55, 1.1, 0.1); tmp.add(st); tmp.add(mesh(new THREE.OctahedronGeometry(0.16), std('#ff5a4a'), 0.55, 2.2, 0.1));
-  const G = new THREE.Group(); G.add(mergeByMat(tmp)); G.userData.tip = new THREE.Vector3(0.55, 2.2, 0.1); G.scale.setScalar(1.5); scene.add(G); return G;
+  const G = new THREE.Group(); G.add(mergeByMat(tmp)); G.userData.tip = new THREE.Vector3(0.55, 2.2, 0.1); G.scale.setScalar(DUEL_S); scene.add(G); return G;
 }
 function duelUI(on) {
   if (!DUEL.bar) { const d = document.createElement('div'); d.id = 'duelBar'; d.style.cssText = 'position:absolute;left:50%;top:84px;transform:translateX(-50%);margin-top:40px;width:min(360px,70%);z-index:6;pointer-events:none;font-family:var(--f-fantasy);color:#fff;text-align:center;text-shadow:0 2px 0 #000';
@@ -6474,22 +6476,44 @@ function duelUI(on) {
     $('view').appendChild(d); DUEL.bar = d; }
   DUEL.bar.hidden = !on;
 }
+const duelNext = () => (70 + Math.random() * 60) * (has('campeao') ? 0.7 : 1); // v279 (pedido do Vander): segundos de dia entre um duelo e outro (era de 8 a 12 minutos)
+const duelBusy = () => coverOpen() || !!TRNG.cur || !!MEM.st || dragState || CYC.phase !== 'day' || CYC.left < 36; // não aparece no meio de um treino, com uma tela por cima, nem quando a noite vai chegar antes do fim
+// v279 (pedido do Vander): o rival fica sempre do lado de fora do castelo, entre o escudo (que acompanha a muralha) e a mata
+// Procura um lugar que apareça inteiro na tela: longe dos painéis e sem a torre nem um torreão na frente. Se não couber (celular em pé, zoom perto),
+// a câmera se afasta e sobe um pouco só durante o duelo (DUEL.cz e DUEL.cp) e volta sozinha depois
+function duelSpot() {
+  const bk = document.querySelector('.book'), br = bk ? bk.getBoundingClientRect() : null, vr = $('view').getBoundingClientRect(), r = Math.min(SR + 6, FOREST_R - 8), side = Math.random() < 0.5 ? -1 : 1;
+  const lado = br && br.width > 0 && br.left - vr.left > W * 0.4, x1 = lado ? br.left - vr.left : W, y1 = br && br.width > 0 && !lado ? Math.min(H, br.top - vr.top) : H;
+  const cam = camera.clone(), v = new THREE.Vector3(), foot = new THREE.Vector3(), solid = [CASTLE.g, towerG].filter(Boolean), rc = new THREE.Raycaster();
+  const scr = p => { v.copy(p).project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H, v.z]; };
+  const d0 = cam.position.distanceTo(_lookA), p0 = Math.asin((cam.position.y - _lookA.y) / d0) - DUEL.pk;
+  for (const gap of [0.24, 0.14]) for (const [cz, cp] of [[1, 0], [1.2, 0], [1.2, 0.2], [1.4, 0.2], [1.4, 0.35], [1.6, 0.1], [1.6, 0.35], [1.6, 0.5], [2, 0.1], [2, 0.25], [1.8, 0.5], [2, 0.5], [2.4, 0.1], [2.4, 0.3], [2.4, 0.5]]) { // afastar e subir a câmera, do menor para o maior
+    { const p = Math.min(DUEL_PMAX, p0 + cp), d = d0 / DUEL.zk * cz; cam.position.set(Math.sin(camYaw) * Math.cos(p), Math.sin(p), Math.cos(camYaw) * Math.cos(p)).multiplyScalar(d).add(_lookA); cam.lookAt(_lookA); cam.updateMatrixWorld(true); } const tx = scr(v.set(0, TH, 0))[0];
+    for (const off of [2.35, 2.1, 2.5, 1.85, 2.65, 2.75, 2.85, 2.95]) for (const sd of [side, -side]) { // do fundo para os lados
+      const a = camYaw + sd * off; foot.set(Math.sin(a) * r, 0, Math.cos(a) * r);
+      const [x, y, z] = scr(foot.clone().setY(4)), top = scr(foot.clone().setY(9)); if (z > 1 || x < 45 || x > x1 - 45 || top[1] < H * 0.2 || y > y1 - 110 || Math.abs(x - tx) < Math.min(100, W * gap)) continue;
+      const lx = Math.cos(camYaw) * 2.2, lz = -Math.sin(camYaw) * 2.2; // corpo, pés, chapéu e os dois lados precisam estar à vista
+      if ([[0, 2], [0, 7.5], [1, 4], [-1, 4]].some(([k, h]) => { v.set(foot.x + lx * k, h, foot.z + lz * k); rc.far = cam.position.distanceTo(v) - 3; rc.set(cam.position, v.clone().sub(cam.position).normalize()); return rc.intersectObjects(solid, true).length > 0; })) continue;
+      return { p: foot.clone(), cz, cp }; } }
+  return null;
+}
 function duelStart() {
-  const p = chestSpot(); if (!p) { DUEL.next = 30; return false; }
-  if (!DUEL.g) { DUEL.g = duelBuild(); DUEL._a = new THREE.Vector3(); DUEL._b = new THREE.Vector3(); DUEL._c = new THREE.Vector3(); }
-  // v238: o rival sai da floresta andando até a clareira; o aviso só aparece quando ele começa a atacar a torre
-  const r = Math.hypot(p.x, p.z) || 1; DUEL.to = p.clone(); DUEL.from = new THREE.Vector3(p.x / r * (SR + 6), 0, p.z / r * (SR + 6));
+  let q = duelSpot(); if (!q) { const a = camYaw + 2.5 * (Math.random() < 0.5 ? -1 : 1), r = Math.min(SR + 6, FOREST_R - 8); q = { p: new THREE.Vector3(Math.sin(a) * r, 0, Math.cos(a) * r), cz: 1.8, cp: 0.5 }; }
+  const p = q.p; DUEL.cz = q.cz; DUEL.cp = q.cp;
+  if (!DUEL.g) { DUEL.g = duelBuild(); DUEL._a = new THREE.Vector3(); DUEL._b = new THREE.Vector3(); DUEL._c = new THREE.Vector3(); DUEL._d = new THREE.Vector3(); }
+  // v238: o rival sai da floresta andando; o aviso só aparece quando ele começa a atacar a torre
+  const r = Math.hypot(p.x, p.z) || 1; DUEL.to = p.clone(); DUEL.from = new THREE.Vector3(p.x / r * (FOREST_R + 1), 0, p.z / r * (FOREST_R + 1));
   DUEL.g.position.copy(DUEL.from); DUEL.g.visible = true; DUEL.st = 'walk'; DUEL.t = 0; DUEL.pos = 0.5; DUEL.k = 0; return true;
 }
 function duelArrive() {
   DUEL.st = 'ready'; DUEL.t = 1.2; SND.play('chefe');
-  toast(S.duels || S.duelLoss ? `O mago rival voltou (nível ${(S.duelLv || 0) + 1}) e está atacando a torre! Toque sem parar para empurrar o raio até ele.` : 'Um mago rival está atacando a torre! Toque sem parar para empurrar o raio até ele.', 4500, ['wand', '#ff5a4a']);
+  toast(S.duels || S.duelLoss ? `O mago rival voltou (nível ${(S.duelLv || 0) + 1}) e está atacando a torre! Toque sem parar para empurrar o raio até ele.` : 'Um mago rival está atacando a torre do lado de fora do castelo! Toque sem parar para empurrar o raio até ele.', 4500, ['wand', '#ff5a4a']);
   duelUI(true); $('duelTxt').textContent = 'Duelo Arcano · prepare-se!';
 }
 function duelEnd(win) {
-  DUEL.st = 'end'; DUEL.t = 1.6; DUEL.win = !!win; DUEL.gy = DUEL.g.position.y; DUEL.next = (480 + Math.random() * 240) * (has('campeao') ? 0.7 : 1); duelUI(false);
+  DUEL.st = 'end'; DUEL.t = 1.6; DUEL.win = !!win; DUEL.gy = DUEL.g.position.y; DUEL.next = duelNext(); duelUI(false);
   const at = DUEL._c, s = toScreen(at);
-  if (win) { const lv = S.duelLv || 0, v = Math.max(50, (mps() + mpc()) * 60 * (1 + 0.1 * lv) * (has('campeao') ? 2 : 1)); gain(v); S.duels = (S.duels || 0) + 1; S.duelLv = lv + 1;
+  if (win) { const lv = S.duelLv || 0, v = Math.max(50, (mps() + mpc()) * 25 * (1 + 0.05 * lv) * (has('campeao') ? 2 : 1)); gain(v); S.duels = (S.duels || 0) + 1; S.duelLv = lv + 1;
     SND.play('reliquia'); burst3(DUEL.g.position.clone().setY(DUEL.g.position.y + 2), 50, '#ffd36a'); floatText(`Duelo vencido! +${fmt(v)}`, s.x, s.y - 30, '#ffe9a8'); flyGems(s.x, s.y, 'mana', 12);
     toast(`Você venceu o Duelo Arcano: +${fmt(v)} de mana! O rival vai voltar mais forte.`, 4500); }
   else { S.duelLoss = (S.duelLoss || 0) + 1; SND.play('golpe'); burst3(staffTip(), 20, '#ff5a4a'); toast('O rival venceu o duelo desta vez. Ele volta daqui a alguns minutos.', 3500); }
@@ -6497,40 +6521,66 @@ function duelEnd(win) {
 }
 function duelTap() { if (DUEL.st !== 'fight') return; DUEL.kick = 1; DUEL.pos = Math.min(1, DUEL.pos + duelPush()); if (DUEL.pos >= 1) duelEnd(true); }
 function duelTick(dt, t, war) {
-  if (war && DUEL.st && DUEL.st !== 'end') { DUEL.st = 'end'; DUEL.t = 0.01; DUEL.next = 240; duelUI(false); }
-  if (!DUEL.st) { if (DUEL.g) DUEL.g.visible = false; if (DUEL.bm) DUEL.bm.forEach(m => m.visible = false);
-    if (!war && (S.totalClicks >= 300 || DUEL.force)) { DUEL.next -= dt; if (DUEL.next <= 0) duelStart(); } return; }
+  if (war && DUEL.st && DUEL.st !== 'end') { DUEL.st = 'end'; DUEL.t = 0.01; DUEL.next = duelNext(); duelUI(false); }
+  if (!DUEL.st) { if (DUEL.g) DUEL.g.visible = false; if (DUEL.bm) { DUEL.bm.forEach(m => m.visible = false); DUEL.clash.visible = DUEL.oa.visible = DUEL.ob.visible = false; }
+    if (!war && (S.totalClicks >= 300 || DUEL.force)) { if (CYC.phase === 'day' && DUEL.next > 0) DUEL.next -= dt; if (DUEL.next <= 0 && (DUEL.force || !duelBusy())) duelStart(); } return; }
   const G = DUEL.g;
-  if (DUEL.st === 'walk') { DUEL.t += dt; const W = 7, u = Math.min(1, DUEL.t / W), e = u < 0.85 ? u / 0.85 * 0.92 : 0.92 + (u - 0.85) / 0.15 * 0.08;
-    G.position.lerpVectors(DUEL.from, DUEL.to, e); const st = Math.sin(DUEL.t * 7.5); G.position.y = Math.max(0, terrY(G.position.x, G.position.z)) + Math.abs(st) * 0.16; { const k = Math.max(0, 1 - Math.abs(Math.hypot(G.position.x, G.position.z) - (CASTLE.cur || WALL_R)) / 4.5); G.position.y += 7 * k * k * (3 - 2 * k); } // v259: salta por cima da muralha
-    G.lookAt(DUEL._a.copy(DUEL.to).setY(G.position.y)); G.rotateZ(st * 0.07); G.rotateX(0.06); G.scale.setScalar(1.5);
-    if (DUEL.bm) { DUEL.bm.forEach(m => m.visible = false); DUEL.clash.visible = false; }
+  if (DUEL.st === 'walk') { DUEL.t += dt; const W = 5, u = Math.min(1, DUEL.t / W), e = u < 0.85 ? u / 0.85 * 0.92 : 0.92 + (u - 0.85) / 0.15 * 0.08;
+    G.position.lerpVectors(DUEL.from, DUEL.to, e); const st = Math.sin(DUEL.t * 7.5); G.position.y = Math.max(0, terrY(G.position.x, G.position.z)) + Math.abs(st) * 0.16;
+    G.lookAt(DUEL._a.copy(DUEL.to).setY(G.position.y)); G.rotateZ(st * 0.07); G.rotateX(0.06); G.scale.setScalar(DUEL_S);
+    if (DUEL.bm) { DUEL.bm.forEach(m => m.visible = false); DUEL.clash.visible = DUEL.oa.visible = DUEL.ob.visible = false; }
     if (u >= 1) duelArrive(); return; }
   G.lookAt(mage.getWorldPosition(DUEL._a).setY(G.position.y));
   if (DUEL.st === 'ready') { DUEL.t -= dt; G.position.y = Math.max(0, terrY(G.position.x, G.position.z)) + Math.max(0, DUEL.t - 1.5) * 4; if (DUEL.t <= 0) { DUEL.st = 'fight'; DUEL.t = DUEL.dur; } }
   else if (DUEL.st === 'fight') { DUEL.t -= dt; DUEL.pos = Math.max(0, DUEL.pos - duelRate() * dt); $('duelTxt').textContent = `Duelo Arcano · ${Math.ceil(DUEL.t)} s`; $('duelFill').style.width = (DUEL.pos * 100).toFixed(1) + '%';
     if (DUEL.pos <= 0) duelEnd(false); else if (DUEL.t <= 0) duelEnd(DUEL.pos > 0.5); }
-  else if (DUEL.st === 'end') { DUEL.t -= dt; if (DUEL.t <= 0) { DUEL.st = ''; G.visible = false; G.scale.setScalar(1.5); } }
+  else if (DUEL.st === 'end') { DUEL.t -= dt; if (DUEL.t <= 0) { DUEL.st = ''; G.visible = false; G.scale.setScalar(DUEL_S); } }
   // v208: animação do rival: desce girando, recua inclinado quando o choque se aproxima, treme a cada toque; derrotado sobe girando e some num puf; vencedor pula de alegria e afunda
   DUEL.kick = Math.max(0, DUEL.kick - dt * 6);
-  if (DUEL.st === 'ready') { G.rotateY(Math.max(0, DUEL.t - 1.5) * 6.3); G.scale.setScalar(1.5); }
-  else if (DUEL.st === 'fight') { G.rotateX(-0.45 * Math.max(0, DUEL.pos - 0.35) - 0.12 * DUEL.kick); G.rotateZ(0.05 * Math.sin(t * 30) * DUEL.kick); G.scale.set(1.5 * (1 + 0.06 * DUEL.kick), 1.5 * (1 - 0.06 * DUEL.kick + 0.03 * Math.sin(t * 6)), 1.5 * (1 + 0.06 * DUEL.kick)); }
+  if (DUEL.st === 'ready') { G.rotateY(Math.max(0, DUEL.t - 1.5) * 6.3); G.scale.setScalar(DUEL_S); }
+  else if (DUEL.st === 'fight') { G.rotateX(-0.45 * Math.max(0, DUEL.pos - 0.35) - 0.12 * DUEL.kick); G.rotateZ(0.05 * Math.sin(t * 30) * DUEL.kick); G.scale.set(DUEL_S * (1 + 0.06 * DUEL.kick), DUEL_S * (1 - 0.06 * DUEL.kick + 0.03 * Math.sin(t * 6)), DUEL_S * (1 + 0.06 * DUEL.kick)); }
   else if (DUEL.st === 'end' && G.visible) { const u = 1 - Math.max(0, DUEL.t) / 1.6;
-    if (DUEL.win) { G.rotateY(u * u * 25); G.position.y = DUEL.gy + u * u * 6; G.scale.setScalar(1.5 * Math.max(0.01, 1 - u * u)); if (u > 0.92 && !G.userData.puf) { G.userData.puf = 1; burst3(G.position.clone().setY(G.position.y + 1), 30, '#d8d2e8'); } }
-    else { G.position.y = DUEL.gy + Math.abs(Math.sin(u * Math.PI * 3)) * 0.8 * (1 - u) - Math.max(0, u - 0.6) * 6; G.scale.setScalar(1.5 * (u > 0.6 ? Math.max(0.01, 1 - (u - 0.6) * 2.5) : 1)); } }
+    if (DUEL.win) { G.rotateY(u * u * 25); G.position.y = DUEL.gy + u * u * 6; G.scale.setScalar(DUEL_S * Math.max(0.01, 1 - u * u)); if (u > 0.92 && !G.userData.puf) { G.userData.puf = 1; burst3(G.position.clone().setY(G.position.y + 1), 30, '#d8d2e8'); } }
+    else { G.position.y = DUEL.gy + Math.abs(Math.sin(u * Math.PI * 3)) * 0.8 * (1 - u) - Math.max(0, u - 0.6) * 6; G.scale.setScalar(DUEL_S * (u > 0.6 ? Math.max(0.01, 1 - (u - 0.6) * 2.5) : 1)); } }
   if (DUEL.st !== 'end') G.userData.puf = 0;
-  // raios: do cajado e do rival até o ponto de choque
+  // raios: do cajado (azul) e do rival (vermelho) até o ponto de choque. v279 (pedido do Vander): grossos, de cor chapada com contorno preto,
+  // porque o brilho somado de antes sumia no céu claro do dia. Cada raio são 3 fitas (contorno, cor, miolo branco) e a grossura acompanha a distância da câmera
   const fight = DUEL.st === 'fight'; DUEL.k = Math.max(0, Math.min(1, DUEL.k + (fight ? 3 : -3) * dt));
   if (!DUEL.bm) { DUEL.bm = [];
-    for (const c of ['#ffffff', '#4ad8ff', '#ffffff', '#ff5a4a']) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12 * 18), 3));
-      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: c, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); m.frustumCulled = false; m.renderOrder = 7; scene.add(m); DUEL.bm.push(m); }
-    DUEL.clash = new THREE.Sprite(new THREE.SpriteMaterial({ map: spriteTex('rgba(255,255,255,1)', 'rgba(255,220,140,.9)'), color: '#fff3c8', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); DUEL.clash.renderOrder = 8; scene.add(DUEL.clash); }
-  const on = DUEL.k > 0.01; DUEL.bm.forEach(m => m.visible = on); DUEL.clash.visible = on; if (!on) return;
-  const a = staffTip(DUEL._a), b = G.localToWorld(DUEL._b.copy(G.userData.tip)), c = DUEL._c.copy(a).lerp(b, DUEL.pos);
-  duelRibbon(DUEL.bm[0], a, c, 0.07 * DUEL.k, 0.25); duelRibbon(DUEL.bm[1], a, c, 0.26 * DUEL.k, 0.25); duelRibbon(DUEL.bm[2], b, c, 0.07 * DUEL.k, 0.25); duelRibbon(DUEL.bm[3], b, c, 0.26 * DUEL.k, 0.25);
-  DUEL.bm[1].material.opacity = DUEL.bm[3].material.opacity = 0.7 * DUEL.k;
-  DUEL.clash.position.copy(c); DUEL.clash.scale.setScalar((2.4 + 0.6 * Math.sin(t * 18) + 0.8 * DUEL.kick) * DUEL.k); DUEL.clash.material.color.setRGB(1, 0.85 + 0.15 * DUEL.pos, 0.6 + 0.4 * DUEL.pos);
-  if (fight && Math.random() < dt * 8) burst3(c, 2, Math.random() < 0.5 ? '#4ad8ff' : '#ff5a4a');
+    DUEL_BEAMS.forEach(([c], n) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12 * 18), 3));
+      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: c, transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, fog: false })); m.frustumCulled = false; m.renderOrder = 20 + n; scene.add(m); DUEL.bm.push(m); });
+    const orb = (cor, o) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: duelOrbTex(cor), depthWrite: false, depthTest: false, transparent: true, fog: false })); s.renderOrder = o; scene.add(s); return s; };
+    DUEL.clash = orb('#ffe9a0', 28); DUEL.oa = orb('#2fb4ff', 27); DUEL.ob = orb('#ff3b2f', 27); }
+  // na preparação a bola de energia vermelha cresce no cajado do rival e a azul no do mago
+  const ch = DUEL.st === 'ready' ? 1 - Math.max(0, DUEL.t) / 1.2 : DUEL.k, on = DUEL.k > 0.01, orbs = ch > 0.01 && DUEL.st !== 'end' || on;
+  DUEL.bm.forEach(m => m.visible = on); DUEL.clash.visible = on; DUEL.oa.visible = DUEL.ob.visible = orbs; if (!orbs) return;
+  const a = staffTip(DUEL._a); G.updateMatrixWorld(true); const b = G.localToWorld(DUEL._b.copy(G.userData.tip)), c = DUEL._c.copy(a).lerp(b, DUEL.pos);
+  const w = Math.min(1.5, Math.max(0.45, camera.position.distanceTo(c) / 85)), pu = 1 + 0.12 * Math.sin(t * 22);
+  const sa = toScreen(a), sb = toScreen(b), ow = w * Math.min(1, Math.max(0.42, Math.hypot(sa.x - sb.x, sa.y - sb.y) / 380)); // raio curto na tela (celular): bolas menores, para não cobrir as cores
+  DUEL.oa.position.copy(a); DUEL.ob.position.copy(b); DUEL.oa.scale.setScalar(3.4 * ow * ch * pu); DUEL.ob.scale.setScalar(3.4 * ow * ch * pu);
+  if (!on) return;
+  DUEL_BEAMS.forEach(([, W0, q], n) => { const p = q ? b : a; if (n % 3 === 0) duelPath(q ? DUEL.pb : DUEL.pa, p, DUEL._d.copy(p).lerp(c, DUEL.k), 0.9 * w); duelStrip(DUEL.bm[n], q ? DUEL.pb : DUEL.pa, W0 * w * (0.4 + 0.6 * DUEL.k) * pu); });
+  DUEL.clash.position.copy(c); DUEL.clash.scale.setScalar((5 + 1 * Math.sin(t * 18) + 1.6 * DUEL.kick) * ow * DUEL.k); DUEL.clash.material.rotation = t * 3;
+  if (fight && Math.random() < dt * 10) burst3(c, 3, Math.random() < 0.5 ? '#2fb4ff' : '#ff3b2f');
+}
+// [cor, meia grossura, 0 = raio do mago (azul) ou 1 = raio do rival (vermelho)]
+const DUEL_BEAMS = [['#0a0912', 0.95, 0], ['#1f9dff', 0.68, 0], ['#d6f3ff', 0.24, 0], ['#0a0912', 0.95, 1], ['#f5261d', 0.68, 1], ['#ffe0d6', 0.24, 1]];
+function duelOrbTex(cor) { // bola de energia de desenho: miolo branco, cor chapada, pontas e contorno preto
+  const k = document.createElement('canvas'); k.width = k.height = 128; const g = k.getContext('2d');
+  const star = (R, r, c) => { g.beginPath(); for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2, q = i % 2 ? r : R; g[i ? 'lineTo' : 'moveTo'](64 + Math.cos(a) * q, 64 + Math.sin(a) * q); } g.closePath(); g.fillStyle = c; g.fill(); };
+  star(62, 47, '#0a0912'); star(54, 40, cor); g.beginPath(); g.arc(64, 64, 26, 0, 7); g.fillStyle = '#ffffff'; g.fill();
+  const tx = new THREE.CanvasTexture(k); tx.userData.keep = true; return tx;
+}
+function duelPath(P, a, b, jit) { // zigue-zague de um raio: os mesmos pontos servem para o contorno, a cor e o miolo
+  for (let i = 0; i <= 12; i++) { const u = i / 12, j = i === 0 || i === 12 ? 0 : jit * Math.sin(u * Math.PI); P[i * 3] = a.x + (b.x - a.x) * u + (Math.random() - 0.5) * j; P[i * 3 + 1] = a.y + (b.y - a.y) * u + (Math.random() - 0.5) * j; P[i * 3 + 2] = a.z + (b.z - a.z) * u + (Math.random() - 0.5) * j; }
+}
+function duelStrip(m, P, hw) { // fita virada para a câmera, com as emendas juntas (senão o contorno apareceria cortado nas dobras)
+  const O = m.geometry.attributes.position.array, cp = camera.position, dx = P[36] - P[0], dy = P[37] - P[1], dz = P[38] - P[2], S_ = duelStrip.s || (duelStrip.s = new Float32Array(13 * 6));
+  for (let i = 0; i <= 12; i++) { const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], fx = x - cp.x, fy = y - cp.y, fz = z - cp.z;
+    let sx = dy * fz - dz * fy, sy = dz * fx - dx * fz, sz = dx * fy - dy * fx; const l = hw / (Math.hypot(sx, sy, sz) || 1); sx *= l; sy *= l; sz *= l;
+    S_[i * 6] = x - sx; S_[i * 6 + 1] = y - sy; S_[i * 6 + 2] = z - sz; S_[i * 6 + 3] = x + sx; S_[i * 6 + 4] = y + sy; S_[i * 6 + 5] = z + sz; }
+  for (let i = 0, o = 0; i < 12; i++) for (const k of [0, 1, 2, 1, 3, 2]) { const s = (i * 2 + k) * 3; O[o++] = S_[s]; O[o++] = S_[s + 1]; O[o++] = S_[s + 2]; }
+  m.geometry.attributes.position.needsUpdate = true;
 }
 function duelRibbon(m, a, b, W, jit) {
   const N = 12, P = m.geometry.attributes.position.array, cam = camera.matrixWorld.elements, dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, fx = cam[8], fy = cam[9], fz = cam[10];
@@ -6865,9 +6915,10 @@ function updateMage(dt, t) {
   mage.position.set(0, TH + 0.4 * TS, 0);
   const war = H_.active, aim = war && H_.aim && H_.aim.hp > 0 ? H_.aim : null;
   // olha para o inimigo que está atacando; fora da horda, para a câmera
-  const want = aim ? Math.atan2(foePos(aim).x, foePos(aim).z) : camYaw + (MIDLE.yaw || 0);
+  const duel = !war && (DUEL.st === 'ready' || DUEL.st === 'fight'); // v279: no duelo o mago vira para o rival e ergue o cajado
+  const want = aim ? Math.atan2(foePos(aim).x, foePos(aim).z) : duel ? Math.atan2(DUEL.g.position.x, DUEL.g.position.z) : camYaw + (MIDLE.yaw || 0);
   let d = want - mage.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); mage.rotation.y += d * Math.min(1, dt * 4);
-  const raise = war ? 1 : pulse, A = MANI, h = Math.min(dt, 0.05);
+  const raise = war || duel ? 1 : pulse, A = MANI, h = Math.min(dt, 0.05);
   A.av += ((raise - mageAim) * 160 - A.av * 13) * h; mageAim += A.av * h; // mola: o cajado sobe rápido, passa um pouco e volta
   if (pulse > A.lp + 0.25) { A.sv -= 2.2; A.hvx += 7; } A.lp = pulse; // toque: o mago se agacha e o chapéu pula
   mage.userData.arm.rotation.x = -0.15 - mageAim * 0.35; mage.userData.arm.rotation.z = Math.sin(t * 1.2) * 0.04 - mageAim * 0.25;
@@ -8331,10 +8382,10 @@ function updateWorld(dt, t) {
   // câmera
   const h = TH + 7; const aspect = W / Math.max(H, 1);
   let dist = Math.max(40, h * 1.8 + 18); // v238: torre maior, câmera um pouco mais longe if (aspect < 1) dist /= Math.max(0.55, aspect);
-  camZoom += (camZoomT - camZoom) * Math.min(1, dt * 6); dist *= camZoom;
+  camZoom += (camZoomT - camZoom) * Math.min(1, dt * 6); dist *= camZoom; DUEL.zk += ((DUEL.st && !H_.active ? DUEL.cz : 1) - DUEL.zk) * Math.min(1, dt * 1.5); dist *= DUEL.zk; DUEL.pk += ((DUEL.st && !H_.active ? DUEL.cp : 0) - DUEL.pk) * Math.min(1, dt * 1.5); // v279: afasta só durante o duelo
   if (camLook) { if (dragState || performance.now() > camLook.until) camLook = null; else camYaw += (camLook.yaw - camYaw) * Math.min(1, dt * 3); }
-  if (!dragState && Date.now() - lastDrag > 6000) camYaw += dt * 0.02; // gira bem devagar quando ninguém mexe
-  const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
+  if (!dragState && !DUEL.st && Date.now() - lastDrag > 6000) camYaw += dt * 0.02; // gira bem devagar quando ninguém mexe
+  const pit = DUEL.pk > 0.001 ? Math.max(camPitch, Math.min(DUEL_PMAX, camPitch + DUEL.pk)) : camPitch, cp = Math.cos(pit), sp = Math.sin(pit);
   // v256 (pedido do Vander): a câmera gira e se aproxima/afasta sempre em volta do mago no terraço, mesmo quando a torre cresce
   const my = TH + 0.4 * TS + 1.6;
   _camA.set(Math.sin(camYaw) * dist * cp, my + dist * sp, Math.cos(camYaw) * dist * cp); _lookA.set(0, my, 0);
@@ -8352,7 +8403,7 @@ function updateWorld(dt, t) {
   if (INTRO.on && INTRO.cam) { _camA.copy(INTRO.cam); _lookA.copy(INTRO.look); }
   camera.position.copy(_camA); { const sh = Math.max(AWK.shake, FXK.shake); if (sh > 0) { const k = sh * 0.35; camera.position.x += (Math.random() - 0.5) * k; camera.position.y += (Math.random() - 0.5) * k; } } camera.lookAt(_lookA);
   // v262 (pedido do Vander): ao afastar o zoom a névoa recua junto com a câmera, então a vila não some no branco
-  if (scene.fog) { const fa = dist / camZoom * Math.max(0, camZoom - 0.62) * (1 - warCam); scene.fog.near = 150 + fa + warD; scene.fog.far = 430 + fa * 1.3 + warD; } // v264: na horda a névoa começa depois do chão (no celular a câmera fica a ~370 e a noite escurecia tudo)
+  if (scene.fog) { const fa = dist / camZoom / DUEL.zk * Math.max(0, camZoom * DUEL.zk - 0.62) * (1 - warCam); scene.fog.near = 150 + fa + warD; scene.fog.far = 430 + fa * 1.3 + warD; } // v264: na horda a névoa começa depois do chão (no celular a câmera fica a ~370 e a noite escurecia tudo)
   hemi.intensity += warCam * (0.45 + 0.3 * n); sunLight.intensity += warCam * (0.5 + 0.35 * n); // mais luz na batalha para ver os inimigos (v264: mais ainda à noite)
   if (warCam > 0.01 && n > 0.01) { const wk = warCam * n; hemi.color.lerp(WARN.hc, 0.5 * wk); hemi.groundColor.lerp(WARN.gc, 0.6 * wk); sunLight.color.lerp(WARN.sc, 0.5 * wk); } // luar mais claro e menos azul no campo da horda
   sunLight.shadow.camera.top = TH + 10; sunLight.shadow.camera.updateProjectionMatrix();
@@ -8378,7 +8429,7 @@ function boltMesh() {
   m.userData.tr = [0.75, 0.55, 0.38].map(k => { const t = new THREE.Sprite(boltTrail()); t.scale.set(6.5 * k, 6.5 * k, 1); boltLayer.add(t); return t; }); return m;
 }
 function boltDrop(b) { if (!b.m) return; boltLayer.remove(b.m); b.m.userData.tr.forEach(t => boltLayer.remove(t)); }
-const H_ = { active: false, enemies: [], toSpawn: [], spawnT: 0, killed: 0, total: 0, shotT: 0, bolts: [], shots: [] };
+const H_ = { active: false, enemies: [], toSpawn: [], a0: 0, hitSum: 0, hitT: 0, killed: 0, total: 0, shotT: 0, bolts: [], shots: [] };
 function startHorde() {
   if (H_.active || !hordesOpen()) return;
   const n = S.wave; const cnt = waveCount(n) + 2 * pactLvl('multidao'); const q = [];
@@ -8386,7 +8437,7 @@ function startHorde() {
   if (n >= 7) pool.push(9); if (n >= 12) pool.push(10); if (n >= 24) pool.push(11); // v98: arqueiros, bruxas e ogros atiram de longe
   for (let i = 0; i < cnt; i++) q.push(FOES[pool[Math.floor(Math.random() * pool.length)]]);
   if (n % 5 === 0) q.push(n % 25 === 0 ? FOES[7] : FOES[3]); // a cada 25 hordas vem o Lich
-  Object.assign(H_, { active: true, enemies: [], toSpawn: q, spawnT: 0, killed: 0, total: q.length, bolts: [], shots: [], dur: 0 });
+  Object.assign(H_, { active: true, enemies: [], toSpawn: q, a0: Math.random() * 6.28, hitSum: 0, hitT: 0, killed: 0, total: q.length, bolts: [], shots: [], dur: 0 });
   if (S.bestWave < 19 && q.some(f => f.armor)) setTimeout(() => toast('Chegaram Trolls de Pedra! A casca deles corta pela metade os tiros da torre, mas toques e feitiços acertam com força total.', 6000), 9000);
   if (S.bestWave < 30 && q.some(f => f.split)) setTimeout(() => toast('Gosmas Arcanas (verdes) chegaram: ao serem derrotadas, cada uma se divide em duas gosminhas!', 6000), 7000);
   if (S.bestWave < 7 && q.some(f => f.id === 'arqueiro')) setTimeout(() => toast('Goblins Arqueiros chegaram: eles param longe e atiram flechas no escudo. Toque neles para derrubá-los!', 6000), 6000);
@@ -8406,21 +8457,90 @@ function bloodRoll() {
   } else S.bloodPity = (S.bloodPity || 0) + 1;
 }
 function bloodEnd(won) { if (BLOOD.on && won) { S.bloodWins = (S.bloodWins || 0) + 1; setTimeout(() => toast(`Você venceu a Lua de Sangue! (${S.bloodWins} no total)`, 4000), 1500); } BLOOD.on = false; }
-function spawnFoe(f) {
+function spawnFoe(f, ang = Math.random() * Math.PI * 2, d = 1) {
   const hp = waveHp(hordeLvl()) * f.hp * pactMul.hp() * (f.boss ? 1 + 0.6 * pactLvl('coroa') : 1) * (BLOOD.on ? 1.3 : 1);
-  const e = { f, hp, max: hp, d: 1, ang: Math.random() * Math.PI * 2, bob: Math.random() * 6, hit: 0, atkT: 0, born: 0 };
+  const e = { f, hp, max: hp, d, ang, bob: Math.random() * 6, hit: 0, atkT: 0, born: 0, pend: 0 };
   if (THREEOK) {
-    e.m = outline(FOE_MODELS[f.id]()); e.m.traverse(n => { if (n.isMesh) n.userData.foe = e; });
-    e.m.add(foeMark(f)); foeLayer.add(e.m); { const p = foePos(e); burst3(p.setY(0.8), f.boss ? 26 : 10, '#8a7a5a'); }
+    e.m = foeModel(f.id); { const p = foePos(e); burst3(p.setY(0.8), f.boss ? 26 : 6, '#8a7a5a'); }
     e.el = document.createElement('div'); e.el.className = 'fbar' + (f.boss ? ' boss' : ''); e.el.innerHTML = '<i></i>'; $('foeBars').appendChild(e.el);
   }
   H_.enemies.push(e);
 }
-// marca brilhante no chão embaixo de cada inimigo, para achá-los fácil vista de cima
-const _marks = {};
-function foeMark(f) {
-  if (!_marks[f.id]) { const g = new THREE.CircleGeometry(f.boss ? 1.3 : 0.9, 24); const m = new THREE.MeshBasicMaterial({ color: f.color, transparent: true, opacity: 0.55, depthWrite: false }); g.userData.keep = m.userData.keep = true; _marks[f.id] = { g, m }; }
-  const o = new THREE.Mesh(_marks[f.id].g, _marks[f.id].m); o.rotation.x = -Math.PI / 2; o.position.y = 0.08; o.renderOrder = 2; return o;
+// v279 (pedido do Vander): a horda inteira sai da mata de uma vez, em roda em volta do castelo. São 6 por quadro (0,2 s no total) para a tela não engasgar.
+const SPAWN_FRAME = 6;
+function spawnWave() {
+  for (let k = 0; k < SPAWN_FRAME && H_.toSpawn.length; k++) {
+    const i = H_.total - H_.toSpawn.length, step = Math.PI * 2 / H_.total;
+    spawnFoe(H_.toSpawn.shift(), H_.a0 + (i + (Math.random() - 0.5) * 0.7) * step, 1 + Math.random() * 0.08);
+  }
+}
+/* v279: desenho da horda em lote. Com todos os inimigos juntos, desenhar peça por peça daria ~2.000 desenhos por quadro.
+   Cada tipo de inimigo vira poucas malhas (as peças paradas juntas, com a cor no vértice; as que mexem, separadas), e cada malha desenha todos os inimigos
+   daquele tipo de uma vez. O modelo original continua existindo, invisível, só para as animações calcularem as posições. */
+const FBAT = { g: null, kits: {}, pool: {}, mark: null, MAX: 96, mats: null };
+function foeNodes(m) { const L = []; m.traverse(n => L.push(n)); return L; }
+function foeMovers(id) { // quais peças as animações mexem: roda as animações numa cópia e compara
+  const m = FOE_MODELS[id](), L = foeNodes(m), u = m.userData, sig = n => [...n.position.toArray(), n.rotation.x, n.rotation.y, n.rotation.z, ...n.scale.toArray(), n.visible].join();
+  const base = L.map(sig), mv = new Set([0]), chk = () => L.forEach((n, i) => { if (sig(n) !== base[i]) mv.add(i); });
+  if (u.walk) for (const t of [0.13, 0.37, 0.71, 1.9]) { u.walk(t); chk(); }
+  if (u.shoot) for (const k of [0, 0.2, 0.5, 0.9]) { u.shoot(k, 0.37); chk(); }
+  if (u.swing) mv.add(L.indexOf(u.swing));
+  disposeTree(m); return mv;
+}
+function foeKit(id) {
+  if (FBAT.kits[id]) return FBAT.kits[id];
+  if (!FBAT.g) {
+    FBAT.g = new THREE.Group(); scene.add(FBAT.g);
+    FBAT.mats = { toon: toonMat({ color: '#ffffff', vertexColors: true }), dupla: toonMat({ color: '#ffffff', vertexColors: true, side: THREE.DoubleSide }), brilho: new THREE.MeshBasicMaterial({ color: '#ffffff', vertexColors: true }) };
+    for (const k in FBAT.mats) FBAT.mats[k].userData.keep = true;
+  }
+  const mv = foeMovers(id), m = FOE_MODELS[id](), L = foeNodes(m), by = new Map(), inv = new THREE.Matrix4(), rel = new THREE.Matrix4(), c = new THREE.Color(), moss = new THREE.Color('#44643a');
+  m.position.set(0, 0, 0); m.scale.setScalar(1); m.updateMatrixWorld(true);
+  L.forEach((n, i) => {
+    if (!n.isMesh) return; let a = n; while (!mv.has(L.indexOf(a))) a = a.parent; // a peça que mexe mais próxima (ou o corpo)
+    const mt = n.material, em = mt.emissive && mt.emissive.getHex() !== 0, kind = em ? 'brilho' : mt.side === THREE.DoubleSide ? 'dupla' : 'toon', key = L.indexOf(a) + '|' + kind;
+    const q = n.geometry.index ? n.geometry.toNonIndexed() : n.geometry.clone(); rel.copy(inv.copy(a.matrixWorld).invert()).multiply(n.matrixWorld); q.applyMatrix4(rel);
+    c.copy(mt.color); if (em) { const k = mt.emissiveIntensity; c.setRGB(Math.min(1, c.r * 0.7 + mt.emissive.r * k), Math.min(1, c.g * 0.7 + mt.emissive.g * k), Math.min(1, c.b * 0.7 + mt.emissive.b * k)); }
+    const N = q.attributes.normal, C = new Float32Array(N.count * 3), musgo = mt.customProgramCacheKey && String(mt.customProgramCacheKey()).startsWith('moss');
+    for (let v = 0; v < N.count; v++) { const k = musgo && N.getY(v) > 0.6 ? moss : c; C[v * 3] = k.r; C[v * 3 + 1] = k.g; C[v * 3 + 2] = k.b; }
+    if (!by.has(key)) by.set(key, { i: L.indexOf(a), kind, list: [] }); by.get(key).list.push({ q, C });
+  });
+  const parts = [...by.values()].map(({ i, kind, list }) => {
+    const n = list.reduce((t, x) => t + x.C.length, 0), P = new Float32Array(n), N = new Float32Array(n), C = new Float32Array(n); let o = 0;
+    for (const x of list) { P.set(x.q.attributes.position.array, o); N.set(x.q.attributes.normal.array, o); C.set(x.C, o); o += x.C.length; }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); geo.setAttribute('color', new THREE.BufferAttribute(C, 3)); geo.userData.keep = true;
+    const im = new THREE.InstancedMesh(geo, FBAT.mats[kind], FBAT.MAX); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled = false; im.count = 0; FBAT.g.add(im);
+    let hull = null; if (kind !== 'dupla') { hull = new THREE.InstancedMesh(hullGeo(geo), outlineMat(), FBAT.MAX); hull.instanceMatrix = im.instanceMatrix; hull.frustumCulled = false; hull.count = 0; hull.userData.isHull = true; FBAT.g.add(hull); }
+    return { i, im, hull, n: 0 };
+  });
+  disposeTree(m); return FBAT.kits[id] = { parts };
+}
+function foeModel(id) { // modelo que só anima (as peças não são desenhadas; os brilhos em volta dos chefes e da bruxa são); quem morre volta para a reserva
+  foeKit(id); let m = (FBAT.pool[id] || (FBAT.pool[id] = [])).pop();
+  if (!m) { m = FOE_MODELS[id](); m.userData.id = id; m.userData.nodes = foeNodes(m); m.traverse(n => { if (n.isMesh) n.layers.disableAll(); }); }
+  m.rotation.set(0, 0, 0); m.scale.setScalar(0.001); foeLayer.add(m); return m;
+}
+function foeRelease(m) { foeLayer.remove(m); FBAT.pool[m.userData.id].push(m); }
+// marca brilhante no chão embaixo de cada inimigo, para achá-los fácil vista de cima (uma malha só para todos)
+const _mkM = THREEOK ? new THREE.Matrix4() : null, _mkL = THREEOK ? new THREE.Matrix4().makeRotationX(-Math.PI / 2).setPosition(0, 0.08, 0) : null, _mkS = THREEOK ? new THREE.Matrix4() : null, _mkC = THREEOK ? new THREE.Color() : null;
+function foeMarks() {
+  if (FBAT.mark) return FBAT.mark;
+  const g = new THREE.CircleGeometry(1, 24), mt = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.55, depthWrite: false }); g.userData.keep = mt.userData.keep = true;
+  const m = new THREE.InstancedMesh(g, mt, FBAT.MAX); m.frustumCulled = false; m.renderOrder = 2; m.count = 0; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.setColorAt(0, _mkC.set('#ffffff')); m.instanceColor.setUsage(THREE.DynamicDrawUsage); FBAT.g.add(m); return FBAT.mark = m;
+}
+function foeDraw() { // uma vez por quadro, logo antes de desenhar a cena
+  if (!FBAT.g) return; const any = H_.enemies.length > 0 || DYING.length > 0; FBAT.g.visible = any; if (!any) return;
+  for (const id in FBAT.kits) for (const p of FBAT.kits[id].parts) p.n = 0;
+  const M = foeMarks(); let mk = 0;
+  const put = (m, f) => {
+    m.updateMatrixWorld(true);
+    for (const p of FBAT.kits[m.userData.id].parts) { const nd = m.userData.nodes[p.i]; if (nd.visible && p.n < FBAT.MAX) p.im.setMatrixAt(p.n++, nd.matrixWorld); }
+    if (mk < FBAT.MAX) { const r = f.boss ? 1.3 : 0.9; M.setMatrixAt(mk, _mkM.multiplyMatrices(m.matrixWorld, _mkL).multiply(_mkS.makeScale(r, r, r))); M.setColorAt(mk++, _mkC.set(f.color)); }
+  };
+  for (const e of H_.enemies) if (e.m) put(e.m, e.f);
+  for (const D of DYING) put(D.m, D.f);
+  for (const id in FBAT.kits) for (const p of FBAT.kits[id].parts) { p.im.count = p.n; if (p.hull) p.hull.count = p.n; if (p.n) p.im.instanceMatrix.needsUpdate = true; }
+  M.count = mk; M.instanceMatrix.needsUpdate = true; M.instanceColor.needsUpdate = true;
 }
 const _fp = THREEOK ? new THREE.Vector3() : null, _camA = THREEOK ? new THREE.Vector3() : null, _camB = THREEOK ? new THREE.Vector3() : null, _lookA = THREEOK ? new THREE.Vector3() : null, _lookB = THREEOK ? new THREE.Vector3() : null;
 function foePos(e) { const stop = SR + 0.7; const r = stop + e.d * (FOREST_R + 1 - stop); return new THREE.Vector3(Math.sin(e.ang) * r, 0, Math.cos(e.ang) * r); }
@@ -8436,7 +8556,7 @@ function xamaHeal(x) { // cura 8% da vida máxima dos inimigos por perto (inclus
   return n;
 }
 function gosmaSplit(x) { // a Gosma Arcana se divide em 2 gosminhas com 35% da vida cada
-  for (let i = 0; i < 2; i++) { spawnFoe(x.f); const e = H_.enemies[H_.enemies.length - 1]; e.small = true; e.hp = e.max = x.max * 0.35; e.ang = x.ang + (i ? 0.05 : -0.05); e.d = Math.min(1, x.d + 0.02); if (e.m) e.m.scale.setScalar(0.6); H_.total++; }
+  for (let i = 0; i < 2; i++) { spawnFoe(x.f); const e = H_.enemies[H_.enemies.length - 1]; e.small = true; e.hp = e.max = x.max * 0.35; e.ang = x.ang + (i ? 0.05 : -0.05); e.d = Math.min(1, x.d + 0.02); H_.total++; }
   if (THREEOK) { const p = foePos(x); burst3(p.clone().setY(1), 16, '#a8e05f'); }
 }
 // v98: projéteis dos monstros de longe (flecha, orbe de veneno, pedra). Peças e materiais são compartilhados; cada tiro é 1 a 3 desenhos.
@@ -8501,14 +8621,14 @@ function shieldRipple(at, R, color) {
 const DYING = [];
 function dieFoe(e) {
   if (!e.m) return removeFoe(e); if (e.el) { e.el.remove(); e.el = null; }
-  const m = e.m; e.m = null; m.traverse(n => { if (n.userData) n.userData.foe = null; });
-  DYING.push({ m, t: 0, s0: m.scale.x, y0: m.position.y, rx: (Math.random() < 0.5 ? -1 : 1), boss: !!e.f.boss, c: e.f.color });
+  const m = e.m; e.m = null;
+  DYING.push({ m, t: 0, s0: m.scale.x, y0: m.position.y, rx: (Math.random() < 0.5 ? -1 : 1), boss: !!e.f.boss, f: e.f });
   if (THREEOK) { const p = m.position.clone(); ringFx(p, e.f.boss ? 4 : 2.2, '#e9e1cc'); }
 }
 function updateDying(dt) {
   for (let i = DYING.length - 1; i >= 0; i--) { const D = DYING[i]; D.t += dt; const dur = D.boss ? 1.1 : 0.55, k = Math.min(1, D.t / dur);
     D.m.rotation.x = -k * 1.5 * D.rx; D.m.rotation.z = k * 0.6 * D.rx; D.m.scale.setScalar(D.s0 * (1 - k * k) + 0.001); D.m.position.y = D.y0 + Math.sin(k * Math.PI) * 0.8 - k * 0.6;
-    if (k >= 1) { if (THREEOK) burst3(D.m.position.clone().setY(1.2), D.boss ? 30 : 10, '#e9e1cc'); foeLayer.remove(D.m); disposeTree(D.m); DYING.splice(i, 1); } }
+    if (k >= 1) { if (THREEOK) burst3(D.m.position.clone().setY(1.2), D.boss ? 30 : 10, '#e9e1cc'); foeRelease(D.m); DYING.splice(i, 1); } }
 }
 function victoryFx() {
   if (!THREEOK) return; const C = ['#ffd36a', '#ff7ab0', '#7fe3d4', '#b59cff', '#8fe39a'];
@@ -8516,7 +8636,7 @@ function victoryFx() {
     manaShot(p, { from: crystal.position.clone(), color: C[i % 5], size: 1.2, dur: 0.5, arc: 1, trail: 1, tc: C[i % 5], pulse: 0.3, hit: () => { burst3(p, 34, C[i % 5]); ringFx(p.clone().setY(TH + 0.4), 3, C[i % 5]); } }); }, i * 260);
   MIDLE.kind = 'stretch'; MIDLE.k = 0; MIDLE.dur = 2; PET.happy = 0.9;
 }
-function removeFoe(e) { if (e.m) { foeLayer.remove(e.m); disposeTree(e.m); } if (e.el) { e.el.remove(); e.el = null; } }
+function removeFoe(e) { if (e.m) { foeRelease(e.m); e.m = null; } if (e.el) { e.el.remove(); e.el = null; } }
 function damage(e, amt) { if (e.hp <= 0) return; if (e.f.boss) { if (has('selo')) amt *= 2; amt *= (1 + relicVal('boss')) * (1 + 0.5 * enchLvl('golpe')) * efM('boss'); } e.hp -= amt; e.hit = 0.12; if (e.hp <= 0) killFoe(e); }
 function vigilia(e) { // v91: cada abate adianta a recarga dos feitiços
   const lv = enchLvl('vigilia'); if (!lv) return 0;
@@ -8569,13 +8689,14 @@ function updateCycle(dt) {
   else if (!H_.active && CYC.left <= 0) toDay();
 }
 const wallRegen = () => 0.005 * enchLvl('pedra') + 0.005 * enchOn('l_cura') + (owns('luz4') ? 0.02 : 0) + 0.01 * enchLvl('egide') + efA('regen');
+const VOLLEY = 4; // magias por disparo, no máximo
 function updateHorde(dt, t) {
   if (DYING.length) updateDying(dt);
   if (!H_.active) return;
   H_.dur = (H_.dur || 0) + dt; // tempo de horda (Reservatório Noturno)
   { const rg = wallRegen(); if (rg > 0 && wall > 0) wall = Math.min(wallMax(), wall + wallMax() * rg * dt); }
-  if (H_.toSpawn.length) { H_.spawnT -= dt; if (H_.spawnT <= 0) { spawnFoe(H_.toSpawn.shift()); H_.spawnT = 0.9; } }
-  const sm = slowMult();
+  if (H_.toSpawn.length) spawnWave();
+  const sm = slowMult(); H_.hitT -= dt;
   for (const e of H_.enemies) {
     if (e.slowT > 0) e.slowT -= dt;
     const R = e.f.ranged, stop = R ? R.stop : 0, moving = e.d > stop;
@@ -8586,7 +8707,7 @@ function updateHorde(dt, t) {
     if (e.f.summon && e.hp > 0 && (e.sumN || 0) < 2 && e.hp / e.max < (e.sumN ? 0.33 : 0.66)) lichSummon(e);
     if (e.f.heal && e.hp > 0) { e.healT = (e.healT === undefined ? 2 : e.healT) - dt; if (e.healT <= 0) { e.healT = 3; xamaHeal(e); } }
     if (e.d <= 0) { // atacando a muralha
-      e.atkT -= dt; if (e.atkT <= 0) { e.atkT = 1; const dmg = foeAtk(e.f); wall -= dmg; shieldHit = 1; SND.play('escudo'); if (THREEOK) { const sc = toScreen(foePos(e).add(new THREE.Vector3(0, 1.6, 0))); floatText(`-${fmt(dmg)}`, sc.x, sc.y, '#ff8f87'); } }
+      e.atkT -= dt; if (e.atkT <= 0) { e.atkT = 1; const dmg = foeAtk(e.f); wall -= dmg; H_.hitSum += dmg; shieldHit = 1; SND.play('escudo'); if (THREEOK && H_.hitT <= 0) { const sc = toScreen(foePos(e).add(new THREE.Vector3(0, 1.6, 0))); floatText(`-${fmt(H_.hitSum)}`, sc.x, sc.y, '#ff8f87'); H_.hitSum = 0; H_.hitT = 0.2; } } // v279: com muitos batendo juntos, os golpes somam num número só a cada 0,2 s
     }
     if (e.m) {
       const p = foePos(e); e.m.position.set(p.x, e.f.fly ? 2.4 + Math.sin(e.bob * 0.5) * 0.4 : e.d <= 0 ? Math.abs(Math.sin(e.bob)) * 0.15 : Math.abs(Math.sin(e.bob)) * 0.08, p.z);
@@ -8595,7 +8716,7 @@ function updateHorde(dt, t) {
       if (e.m.userData.shoot) e.m.userData.shoot(e.shootA > 0 ? 1 - e.shootA / SHOOT_A : 0, t);
       if (e.m.userData.swing) e.m.userData.swing.rotation.x = e.d <= 0 ? Math.sin(t * 6) * 0.9 : 0;
       e.born = (e.born || 0) + dt; const bk = Math.min(1, e.born / 0.45), grow = bk < 1 ? Math.sin(bk * Math.PI * 0.5) * (1 + 0.25 * Math.sin(bk * Math.PI)) : 1;
-      e.m.scale.setScalar((e.f.boss ? 3.2 : 2.3) * (e.f.big || 1) * (1 + e.hit * 0.8) * grow); // maiores para enxergar de cima
+      e.m.scale.setScalar((e.f.boss ? 3.2 : 2.3) * (e.f.big || 1) * (e.small ? 0.65 : 1) * (1 + e.hit * 0.8) * grow); // maiores para enxergar de cima
       if (e.el) {
         const sc = toScreen(_fp.copy(p).setY(e.f.boss ? 9 : e.f.fly ? 6.6 : e.f.big ? 4.5 * e.f.big * 1.45 : 4.5)); const k = Math.max(0, e.hp / e.max);
         e.el.style.transform = `translate(${sc.x.toFixed(1)}px, ${sc.y.toFixed(1)}px)`;
@@ -8607,20 +8728,24 @@ function updateHorde(dt, t) {
   }
   if (wall <= 0) { wall = 0; endHorde(true); return; }
   H_.enemies = H_.enemies.filter(e => e.hp > 0);
-  // torre dispara
-  H_.shotT -= dt; const alive = H_.enemies;
-  if (alive.length && H_.shotT <= 0) {
-    H_.shotT = 1 / fireRate(); SND.play('tiro');
-    const tgt = alive.reduce((a, b) => a.d < b.d ? a : b); H_.aim = tgt;
-    const b = { t: 0, dur: 0.35, target: tgt, dmg: towerDps() / fireRate(), from: crystal.position.clone() };
-    if (THREEOK) { b.m = boltMesh(); b.hist = []; }
-    H_.bolts.push(b);
+  // torre dispara. v279: o dano que sobra de um inimigo quase morto passa para o próximo (até 4 magias por disparo), senão a torre
+  // gastaria um disparo inteiro em cada diabrete e a horda, que agora vem toda junta, chegaria ao escudo mesmo com a torre forte
+  H_.shotT -= dt;
+  if (H_.enemies.length && H_.shotT <= 0) {
+    const alvos = H_.enemies.filter(e => e.hp > (e.pend || 0)).sort((a, b) => a.d - b.d); let left = towerDps() / fireRate();
+    if (alvos.length) { H_.shotT = 1 / fireRate(); SND.play('tiro'); H_.aim = alvos[0]; }
+    for (let i = 0; i < alvos.length && i < VOLLEY && left > 0; i++) {
+      const e = alvos[i], arm = e.f.armor || 1, need = (e.hp - (e.pend || 0)) / arm * 1.001, dmg = i === alvos.length - 1 ? left : Math.min(left, need); left -= dmg;
+      const b = { t: -0.05 * i, dur: 0.35, target: e, dmg, pend: dmg * arm, from: crystal.position.clone() }; e.pend = (e.pend || 0) + b.pend;
+      if (THREEOK) { b.m = boltMesh(); b.m.position.copy(b.from); b.m.userData.tr.forEach(t => t.position.copy(b.from)); b.hist = []; }
+      H_.bolts.push(b);
+    }
   }
   for (const b of H_.bolts) {
-    b.t += dt; const k = Math.min(1, b.t / b.dur); const to = foePos(b.target).add(new THREE.Vector3(0, 0.8, 0));
+    b.t += dt; const k = Math.max(0, Math.min(1, b.t / b.dur)); const to = foePos(b.target).add(new THREE.Vector3(0, 0.8, 0));
     if (b.m) { b.m.position.lerpVectors(b.from, to, k); b.m.position.y += Math.sin(k * Math.PI) * 2; 
       b.hist.unshift(b.m.position.clone()); if (b.hist.length > 7) b.hist.pop(); b.m.userData.tr.forEach((t, i) => t.position.copy(b.hist[Math.min(b.hist.length - 1, i * 2 + 2)])); }
-    if (k >= 1 && !b.done) { b.done = true; boltDrop(b); damage(b.target, b.dmg * (b.target.f.armor || 1));
+    if (k >= 1 && !b.done) { b.done = true; boltDrop(b); b.target.pend = Math.max(0, b.target.pend - b.pend); damage(b.target, b.dmg * (b.target.f.armor || 1));
       if (THREEOK) { flashFx(to, 8, '#ff9cc0', 0.3); if (b.target.f.armor) burst3(to, 4, '#b8c2d4'); else if (BOLT.burstT <= 0) { BOLT.burstT = 0.2; burst3(to, 6, '#ffc0d6'); } } }
   }
   H_.bolts = H_.bolts.filter(b => !b.done); BOLT.burstT -= dt;
@@ -9051,12 +9176,9 @@ sky.addEventListener('pointerup', e => endDrag(e, false));
 sky.addEventListener('pointercancel', e => endDrag(e, true));
 function handleClick(x, y) {
   if (H_.active && THREEOK) {
-    ray.setFromCamera({ x: x / W * 2 - 1, y: -(y / H) * 2 + 1 }, camera);
     if (spellAim) { castAt(spellAim, x, y); return; }
     let hitFoe = null, bd = 1e9;
     for (const en of H_.enemies) { if (en.hp <= 0) continue; const sc = toScreen(_fp.copy(foePos(en)).setY(en.f.boss ? 2.4 : 1.2)); const d = Math.hypot(sc.x - x, sc.y - y); if (d < (en.f.boss ? 70 : 46) && d < bd) { bd = d; hitFoe = en; } }
-    if (!hitFoe) { const hits = ray.intersectObjects(foeLayer.children, true);
-      for (const h of hits) { let o = h.object; while (o && !o.userData.foe) o = o.parent; if (o && o.userData.foe && o.userData.foe.hp > 0) { hitFoe = o.userData.foe; break; } } }
     if (hitFoe) { const dmg = hitFoe.small && has('dissolver') ? hitFoe.hp + 1 : clickDmg() * (hitFoe.f.armor && has('martelo') ? 3 : 1); SND.play('golpe'); damage(hitFoe, dmg); floatText(fmt(dmg), x, y - 10, '#ffffff'); return; }
   }
   if (!H_.active && cstHit(x, y)) return;
@@ -9837,11 +9959,11 @@ function simWave(n) { // devolve os segundos que a torre levou para vencer a hor
   const hp0 = waveHp(lvl) * pactMul.hp(), atk0 = 2 * Math.pow(1.22, lvl - 1) * pactMul.dmg(), dps = towerDps(), sm = slowMult();
   const life = f => hp0 * f.hp * (f.boss ? 1 + 0.6 * pactLvl('coroa') : 1) * (f.split ? 1.6 : 1) * (f.summon ? 1.5 : 1);
   let tot = 0; for (const f of q) tot += life(f) / (f.armor ? 1 - f.armor : 1);
-  if (tot <= dps * 12) return 12 + q.length * 0.9; // fácil demais: vence antes de alguém chegar perto
+  if (tot <= dps * 12) return 12 + q.length * 0.25; // fácil demais: vence antes de alguém chegar perto
   if (tot > dps * 900) return 0; // impossível
-  const W0 = wallMax(), rg = wallRegen() * W0; let wall = W0, t = 0, sp = 0; const E = []; const dt = 0.25;
+  const W0 = wallMax(), rg = wallRegen() * W0; let wall = W0, t = 0; const E = q.map(f => ({ f, hp: life(f), d: 1, k: 0 })), dt = 0.25; // v279: todos vêm de uma vez
   while (t < 900) {
-    t += dt; sp -= dt; if (q.length && sp <= 0) { const f = q.shift(); E.push({ f, hp: life(f), d: 1, k: 0 }); sp = 0.9; }
+    t += dt;
     let tg = null; for (const e of E) if (e.hp > 0 && (!tg || e.d < tg.d)) tg = e;
     if (tg) tg.hp -= dps * dt * (tg.f.armor ? 1 - tg.f.armor : 1);
     let alive = 0;
@@ -9849,7 +9971,7 @@ function simWave(n) { // devolve os segundos que a torre levou para vencer a hor
       if (e.d > stop) e.d = Math.max(stop, e.d - dt / 30 * e.f.speed * sm);
       else { e.k -= dt; if (e.k <= 0) { e.k = R ? R.cd : 1; wall -= atk0 * (e.f.atk || 1); } } }
     wall = Math.min(W0, wall + rg * dt); if (wall <= 0) return 0;
-    if (!alive && !q.length) return t;
+    if (!alive) return t;
   }
   return 0;
 }
@@ -10576,7 +10698,7 @@ function frame(now) {
     const sig = GENS.map(g => Math.min(S.gens[g.id], SHOW_MAX) + (has('look_' + g.id) ? 'f' : '')).join(','); if (sig !== famCount) { famCount = sig; layoutFamiliars(); }
     updateWorld(dt, t); updateParts(dt); updateFx(dt); updateSummons(dt); hullTick(dt); autoQTick(rawDt);
     // desempenho (v268): com uma tela cheia aberta por cima (Árvore Rúnica, treino, presente, resumo, fontes de mana), a torre quase não aparece: desenha 12 vezes por segundo em vez de 60
-    if (!coverOpen() || (coverAcc += dt) >= 0.083) { coverAcc = 0; renderer.render(scene, camera); }
+    if (!coverOpen() || (coverAcc += dt) >= 0.083) { coverAcc = 0; foeDraw(); renderer.render(scene, camera); }
   }
   uiAcc += dt; saveAcc += dt;
   if (uiAcc > 0.1) { uiAcc = 0; renderUI(); if ((cardAcc = (cardAcc || 0) + 1) % 4 === 0) renderCards(); if (curTab === 'pet') renderPet(); else if (curTab === 'lib') { if (CV.lib === 'gar') renderGarden(); else if (CV.lib === 'exp') renderExps(); } else if (curTab === 'tre') { renderTrn(); renderCps(); renderTrnUp(); } { const now_ = Date.now(), ld = curTab !== 'lib' && (dailyReady || !!COFREV.ripe || !!(S.contr && !S.contr.cur && S.contr.offer >= 0) || expDone() || gardenReadyN() > 0 || !!(S.alq && S.alq.cur && now_ >= S.alq.end) || !!(S.res && S.res.cur && now_ >= S.res.end)); if ($('libDot').hidden === ld) $('libDot').hidden = !ld; const pd = !PET.orb; if ($('petDot').hidden !== pd) $('petDot').hidden = pd; const cd = !$('cosDot').dataset.sk; if ($('cosDot').hidden !== cd) $('cosDot').hidden = cd; renderTruce(); } if ((skinAcc = (skinAcc || 0) + 1) % 20 === 0) { skinCheck(); giftCheck(); } }
@@ -10619,7 +10741,7 @@ window.__torre = { INTRO, introEnd, toast, marco, MARCO_NEED, enchRing, TRN_UP, 
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol) || /claude|anthropic/.test(location.hostname)) return; // só no app
-  var VER = 'v277-treinos', NAME = 'v277', shown = false;
+  var VER = 'v279-hordas-duelos', NAME = 'v279', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

@@ -46,6 +46,7 @@ header.top { position: fixed; z-index: 5; top: calc(var(--gap) + env(safe-area-i
 .foebars { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 3; }
 .fbar { position: absolute; left: -24px; top: -5px; width: 48px; height: 8px; border-radius: 4px; background: rgba(8,10,20,.85); border: 1.5px solid #05060c; overflow: hidden; will-change: transform; }
 .fbar.boss { left: -50px; width: 100px; height: 12px; top: -7px; border-color: #ffd27a; }
+@media (max-width: 860px) { .fbar:not(.boss) { left: -15px; width: 30px; height: 6px; } } /* v279: horda inteira na tela: barras menores no celular para não se cobrirem */
 .fbar > i { display: block; height: 100%; width: 100%; background: #8fe39a; }
 .fbar.cold { border-color: #5fd0ff; }
 .fbar.hit { box-shadow: 0 0 0 2px rgba(255,255,255,.55); }

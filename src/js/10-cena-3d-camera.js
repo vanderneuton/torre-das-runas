@@ -57,10 +57,10 @@ function updateWorld(dt, t) {
   // câmera
   const h = TH + 7; const aspect = W / Math.max(H, 1);
   let dist = Math.max(40, h * 1.8 + 18); // v238: torre maior, câmera um pouco mais longe if (aspect < 1) dist /= Math.max(0.55, aspect);
-  camZoom += (camZoomT - camZoom) * Math.min(1, dt * 6); dist *= camZoom;
+  camZoom += (camZoomT - camZoom) * Math.min(1, dt * 6); dist *= camZoom; DUEL.zk += ((DUEL.st && !H_.active ? DUEL.cz : 1) - DUEL.zk) * Math.min(1, dt * 1.5); dist *= DUEL.zk; DUEL.pk += ((DUEL.st && !H_.active ? DUEL.cp : 0) - DUEL.pk) * Math.min(1, dt * 1.5); // v279: afasta só durante o duelo
   if (camLook) { if (dragState || performance.now() > camLook.until) camLook = null; else camYaw += (camLook.yaw - camYaw) * Math.min(1, dt * 3); }
-  if (!dragState && Date.now() - lastDrag > 6000) camYaw += dt * 0.02; // gira bem devagar quando ninguém mexe
-  const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
+  if (!dragState && !DUEL.st && Date.now() - lastDrag > 6000) camYaw += dt * 0.02; // gira bem devagar quando ninguém mexe
+  const pit = DUEL.pk > 0.001 ? Math.max(camPitch, Math.min(DUEL_PMAX, camPitch + DUEL.pk)) : camPitch, cp = Math.cos(pit), sp = Math.sin(pit);
   // v256 (pedido do Vander): a câmera gira e se aproxima/afasta sempre em volta do mago no terraço, mesmo quando a torre cresce
   const my = TH + 0.4 * TS + 1.6;
   _camA.set(Math.sin(camYaw) * dist * cp, my + dist * sp, Math.cos(camYaw) * dist * cp); _lookA.set(0, my, 0);
@@ -78,7 +78,7 @@ function updateWorld(dt, t) {
   if (INTRO.on && INTRO.cam) { _camA.copy(INTRO.cam); _lookA.copy(INTRO.look); }
   camera.position.copy(_camA); { const sh = Math.max(AWK.shake, FXK.shake); if (sh > 0) { const k = sh * 0.35; camera.position.x += (Math.random() - 0.5) * k; camera.position.y += (Math.random() - 0.5) * k; } } camera.lookAt(_lookA);
   // v262 (pedido do Vander): ao afastar o zoom a névoa recua junto com a câmera, então a vila não some no branco
-  if (scene.fog) { const fa = dist / camZoom * Math.max(0, camZoom - 0.62) * (1 - warCam); scene.fog.near = 150 + fa + warD; scene.fog.far = 430 + fa * 1.3 + warD; } // v264: na horda a névoa começa depois do chão (no celular a câmera fica a ~370 e a noite escurecia tudo)
+  if (scene.fog) { const fa = dist / camZoom / DUEL.zk * Math.max(0, camZoom * DUEL.zk - 0.62) * (1 - warCam); scene.fog.near = 150 + fa + warD; scene.fog.far = 430 + fa * 1.3 + warD; } // v264: na horda a névoa começa depois do chão (no celular a câmera fica a ~370 e a noite escurecia tudo)
   hemi.intensity += warCam * (0.45 + 0.3 * n); sunLight.intensity += warCam * (0.5 + 0.35 * n); // mais luz na batalha para ver os inimigos (v264: mais ainda à noite)
   if (warCam > 0.01 && n > 0.01) { const wk = warCam * n; hemi.color.lerp(WARN.hc, 0.5 * wk); hemi.groundColor.lerp(WARN.gc, 0.6 * wk); sunLight.color.lerp(WARN.sc, 0.5 * wk); } // luar mais claro e menos azul no campo da horda
   sunLight.shadow.camera.top = TH + 10; sunLight.shadow.camera.updateProjectionMatrix();

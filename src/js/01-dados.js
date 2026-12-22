@@ -325,10 +325,10 @@ const RELICS = [
   { id:'manopla',  name:'Manopla do Caçador',   per:0.08,  stat:'cdmg', txt:v=>`+${pct(v)} de dano do seu toque nos inimigos`, shape:'golem', color:'#c9b38a' },
   { id:'ampulheta',name:'Ampulheta Rachada',    per:0.03,  stat:'rate', txt:v=>`+${pct(v)} de cadência de disparo`, shape:'candle', color:'#f2b45a' },
   { id:'moeda',    name:'Moeda do Barqueiro',   per:0.05,  stat:'loot', txt:v=>`+${pct(v)} de Fragmentos`,      shape:'star',  color:'#fff1a8' },
-  { id:'olho',     name:'Olho de Corvo',        per:0.004, stat:'drop', txt:v=>`+${pct(v)} de chance de relíquia`, shape:'owl', color:'#b59cff' },
+  { id:'olho',     name:'Olho de Corvo',        per:0.004, stat:'drop', txt:v=>`+${pct(Math.min(v,.12))} de chance de relíquia (máximo 12%)`, shape:'owl', color:'#b59cff' },
   { id:'presa',    name:'Presa do Vampiro',     per:0.004, stat:'leech',txt:v=>`Cada inimigo derrotado recupera ${pct(Math.min(v,.05))} do escudo`, shape:'ghost', color:'#c27aff' },
-  { id:'sino',     name:'Sino de Gelo',         per:0.02,  stat:'slow', txt:v=>`Inimigos ${pct(Math.min(v,.5))} mais lentos`, shape:'ghost', color:'#5fd0ff' },
-  { id:'grimorio', name:'Grimório Chamuscado',  per:0.03,  stat:'spell',txt:v=>`Feitiços recarregam ${pct(Math.min(v,.4))} mais rápido`, shape:'candle', color:'#ff8a5b' },
+  { id:'sino',     name:'Sino de Gelo',         per:0.02,  stat:'slow', txt:v=>`Inimigos ${pct(Math.min(v,.15))} mais lentos (máximo 15%)`, shape:'ghost', color:'#5fd0ff' },
+  { id:'grimorio', name:'Grimório Chamuscado',  per:0.02,  stat:'spell',txt:v=>`Feitiços recarregam ${pct(Math.min(v,.2))} mais rápido (máximo 20%)`, shape:'candle', color:'#ff8a5b' },
   { id:'escama',   name:'Escama de Wyrm',       per:0.05,  stat:'wall', txt:v=>`+${pct(v)} de escudo mágico`, shape:'gem', color:'#5fd0ff' },
   { id:'lasca',    name:'Lasca de Cometa',      per:0.06,  stat:'fury', txt:v=>`A Fúria Arcana dos cometas dura ${pct(Math.min(v,1))} a mais`, shape:'star', color:'#f2d35a' },
   { id:'perola',   name:'Pérola da Lua Cheia',  per:0.04,  stat:'night',txt:v=>`+${pct(v)} de produção à noite`, shape:'gem', color:'#c9d4ff' },
@@ -338,7 +338,7 @@ const RELICS = [
   { id:'calice',   name:'Cálice Transbordante', per:0.1,   stat:'disc', txt:v=>`A Descarga do Cajado vale ${pct(v)} a mais`, shape:'candle', color:'#b9a3ff' }, // v84
   { id:'relogio',  name:'Relógio de Areia Lunar', per:0.1, stat:'folego', txt:v=>`O Fôlego Arcano dura ${pct(Math.min(v,1))} a mais`, shape:'star', color:'#c9b3ff' }, // v84
   { id:'plumav', name:'Pluma do Vendaval',  per:0.08,  stat:'gust', txt:v=>`O Vendaval Arcano empurra ${pct(v)} mais longe`, shape:'ghost', color:'#8ff0cf' }, // v92
-  { id:'sentinela', name:'Olho da Sentinela',  per:0.1,   stat:'vigil', txt:v=>`A Vigília do Cajado adianta ${pct(v)} a mais`, shape:'gem', color:'#9fd8ff' }, // v92
+  { id:'sentinela', name:'Olho da Sentinela',  per:0.1,   stat:'vigil', txt:v=>`A Vigília do Cajado adianta ${pct(Math.min(v,1))} a mais`, shape:'gem', color:'#9fd8ff' }, // v92
 ];
 const SPELLS = [
   { id:'fogo',  key:'1', name:'Bola de Fogo',   txt:'Explode onde você clicar e queima todos por perto', base:40,  grow:1.55, max:10, cd:12, shape:'flame', color:'#ff8a5b', aim:true },
@@ -354,7 +354,7 @@ const ARSENAL = [
   { id:'dano',  name:'Pontas de Runa',      txt:'+25% de dano da torre',            base:10, grow:1.45, per:0.25, max:25, shape:'spark', color:'#ff7a9c' },
   { id:'cad',   name:'Cristal Veloz',       txt:'+10% de velocidade de tiro e de dano da torre', base:25, grow:1.6,  per:0.10, max:25, shape:'gem', color:'#7fe3d4' },
   { id:'toque', name:'Punho Arcano',        txt:'+30% de dano do seu toque nos inimigos', base:15, grow:1.45, per:0.30, max:25, shape:'golem', color:'#c9b38a' },
-  { id:'gelo',  name:'Fosso de Geada',      txt:'Inimigos 4% mais lentos (1% depois do nível 10)', base:40, grow:1.7, per:0.04, soft:10, per2:0.01, max:25, shape:'ghost', color:'#5fd0ff' },
+  { id:'gelo',  name:'Fosso de Geada',      txt:'Inimigos 2% mais lentos (1% depois do nível 10)', base:40, grow:1.7, per:0.02, soft:10, per2:0.01, max:25, shape:'ghost', color:'#5fd0ff' },
   { id:'saque', name:'Bolsa Sem Fundo',     txt:'+15% de Fragmentos por inimigo',   base:30, grow:1.55, per:0.15, max:25, shape:'star', color:'#fff1a8' },
   { id:'muralha', name:'Runas do Escudo', txt:'+30% de vida do escudo mágico', base:20, grow:1.5, per:0.30, max:25, shape:'gem', color:'#7fe3d4' },
   { id:'altar', name:'Altar de Fragmentos', txt:'+10% de mana por segundo',         base:50, grow:1.8,  per:0.10, max:Infinity, shape:'flame', color:'#f2b45a' }, // v280: sem limite, para sempre ter onde gastar Fragmentos

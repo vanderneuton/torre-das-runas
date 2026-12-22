@@ -141,6 +141,7 @@ header.top { flex-wrap: wrap; align-items: end; justify-content: space-between; 
 .arm button:focus-visible { outline: 2px solid var(--mana); outline-offset: 2px; }
 .seg { grid-column: 1 / -1; display: grid; gap: 3px; }
 .armnow { grid-area: seg; color: var(--ember); font-size: 13px; }
+.spcd { color: var(--ember); font-size: 13px; white-space: nowrap; } /* recarga atual do feitiço */
 .seg i { height: 8px; border-radius: 2px; background: var(--night); border: 1px solid var(--line); }
 .seg i.on { background: linear-gradient(180deg, #ffb0c4, var(--shard)); border-color: var(--shard); box-shadow: 0 0 6px color-mix(in srgb, var(--shard) 60%, transparent); }
 .pact .seg i.on { background: linear-gradient(180deg, #d9ccff, var(--rune)); border-color: var(--rune); box-shadow: 0 0 6px color-mix(in srgb, var(--rune) 60%, transparent); }
@@ -2134,10 +2135,10 @@ const RELICS = [
   { id:'manopla',  name:'Manopla do Caçador',   per:0.08,  stat:'cdmg', txt:v=>`+${pct(v)} de dano do seu toque nos inimigos`, shape:'golem', color:'#c9b38a' },
   { id:'ampulheta',name:'Ampulheta Rachada',    per:0.03,  stat:'rate', txt:v=>`+${pct(v)} de cadência de disparo`, shape:'candle', color:'#f2b45a' },
   { id:'moeda',    name:'Moeda do Barqueiro',   per:0.05,  stat:'loot', txt:v=>`+${pct(v)} de Fragmentos`,      shape:'star',  color:'#fff1a8' },
-  { id:'olho',     name:'Olho de Corvo',        per:0.004, stat:'drop', txt:v=>`+${pct(v)} de chance de relíquia`, shape:'owl', color:'#b59cff' },
+  { id:'olho',     name:'Olho de Corvo',        per:0.004, stat:'drop', txt:v=>`+${pct(Math.min(v,.12))} de chance de relíquia (máximo 12%)`, shape:'owl', color:'#b59cff' },
   { id:'presa',    name:'Presa do Vampiro',     per:0.004, stat:'leech',txt:v=>`Cada inimigo derrotado recupera ${pct(Math.min(v,.05))} do escudo`, shape:'ghost', color:'#c27aff' },
-  { id:'sino',     name:'Sino de Gelo',         per:0.02,  stat:'slow', txt:v=>`Inimigos ${pct(Math.min(v,.5))} mais lentos`, shape:'ghost', color:'#5fd0ff' },
-  { id:'grimorio', name:'Grimório Chamuscado',  per:0.03,  stat:'spell',txt:v=>`Feitiços recarregam ${pct(Math.min(v,.4))} mais rápido`, shape:'candle', color:'#ff8a5b' },
+  { id:'sino',     name:'Sino de Gelo',         per:0.02,  stat:'slow', txt:v=>`Inimigos ${pct(Math.min(v,.15))} mais lentos (máximo 15%)`, shape:'ghost', color:'#5fd0ff' },
+  { id:'grimorio', name:'Grimório Chamuscado',  per:0.02,  stat:'spell',txt:v=>`Feitiços recarregam ${pct(Math.min(v,.2))} mais rápido (máximo 20%)`, shape:'candle', color:'#ff8a5b' },
   { id:'escama',   name:'Escama de Wyrm',       per:0.05,  stat:'wall', txt:v=>`+${pct(v)} de escudo mágico`, shape:'gem', color:'#5fd0ff' },
   { id:'lasca',    name:'Lasca de Cometa',      per:0.06,  stat:'fury', txt:v=>`A Fúria Arcana dos cometas dura ${pct(Math.min(v,1))} a mais`, shape:'star', color:'#f2d35a' },
   { id:'perola',   name:'Pérola da Lua Cheia',  per:0.04,  stat:'night',txt:v=>`+${pct(v)} de produção à noite`, shape:'gem', color:'#c9d4ff' },
@@ -2147,7 +2148,7 @@ const RELICS = [
   { id:'calice',   name:'Cálice Transbordante', per:0.1,   stat:'disc', txt:v=>`A Descarga do Cajado vale ${pct(v)} a mais`, shape:'candle', color:'#b9a3ff' }, // v84
   { id:'relogio',  name:'Relógio de Areia Lunar', per:0.1, stat:'folego', txt:v=>`O Fôlego Arcano dura ${pct(Math.min(v,1))} a mais`, shape:'star', color:'#c9b3ff' }, // v84
   { id:'plumav', name:'Pluma do Vendaval',  per:0.08,  stat:'gust', txt:v=>`O Vendaval Arcano empurra ${pct(v)} mais longe`, shape:'ghost', color:'#8ff0cf' }, // v92
-  { id:'sentinela', name:'Olho da Sentinela',  per:0.1,   stat:'vigil', txt:v=>`A Vigília do Cajado adianta ${pct(v)} a mais`, shape:'gem', color:'#9fd8ff' }, // v92
+  { id:'sentinela', name:'Olho da Sentinela',  per:0.1,   stat:'vigil', txt:v=>`A Vigília do Cajado adianta ${pct(Math.min(v,1))} a mais`, shape:'gem', color:'#9fd8ff' }, // v92
 ];
 const SPELLS = [
   { id:'fogo',  key:'1', name:'Bola de Fogo',   txt:'Explode onde você clicar e queima todos por perto', base:40,  grow:1.55, max:10, cd:12, shape:'flame', color:'#ff8a5b', aim:true },
@@ -2163,7 +2164,7 @@ const ARSENAL = [
   { id:'dano',  name:'Pontas de Runa',      txt:'+25% de dano da torre',            base:10, grow:1.45, per:0.25, max:25, shape:'spark', color:'#ff7a9c' },
   { id:'cad',   name:'Cristal Veloz',       txt:'+10% de velocidade de tiro e de dano da torre', base:25, grow:1.6,  per:0.10, max:25, shape:'gem', color:'#7fe3d4' },
   { id:'toque', name:'Punho Arcano',        txt:'+30% de dano do seu toque nos inimigos', base:15, grow:1.45, per:0.30, max:25, shape:'golem', color:'#c9b38a' },
-  { id:'gelo',  name:'Fosso de Geada',      txt:'Inimigos 4% mais lentos (1% depois do nível 10)', base:40, grow:1.7, per:0.04, soft:10, per2:0.01, max:25, shape:'ghost', color:'#5fd0ff' },
+  { id:'gelo',  name:'Fosso de Geada',      txt:'Inimigos 2% mais lentos (1% depois do nível 10)', base:40, grow:1.7, per:0.02, soft:10, per2:0.01, max:25, shape:'ghost', color:'#5fd0ff' },
   { id:'saque', name:'Bolsa Sem Fundo',     txt:'+15% de Fragmentos por inimigo',   base:30, grow:1.55, per:0.15, max:25, shape:'star', color:'#fff1a8' },
   { id:'muralha', name:'Runas do Escudo', txt:'+30% de vida do escudo mágico', base:20, grow:1.5, per:0.30, max:25, shape:'gem', color:'#7fe3d4' },
   { id:'altar', name:'Altar de Fragmentos', txt:'+10% de mana por segundo',         base:50, grow:1.8,  per:0.10, max:Infinity, shape:'flame', color:'#f2b45a' }, // v280: sem limite, para sempre ter onde gastar Fragmentos
@@ -2174,7 +2175,7 @@ function fresh(keep) {
   const gens = {}; GENS.forEach(g => gens[g.id] = 0);
   const k = keep || {};
   return {
-    v: 3, eco253: 1, castle: 1, diff: k.diff || 0, mana: 0, lifeMana: 0, allTimeMana: k.allTimeMana || 0, totalClicks: 0, gens, upgrades: {},
+    v: 3, eco253: 1, bal282: 1, castle: 1, diff: k.diff || 0, mana: 0, lifeMana: 0, allTimeMana: k.allTimeMana || 0, totalClicks: 0, gens, upgrades: {},
     runes: k.runes || 0, marco: k.marco || 1, marcoSeen: k.marcoSeen || 0, autoTree: !!k.autoTree, chc: k.chc || {}, chcAw: k.chcAw || {}, chcV: k.chcV || 0, refundAw: k.refundAw === undefined ? -1 : k.refundAw, escBr: k.escBr || '', intro: 0, awakenings: k.awakenings || 0, cometsCaught: k.cometsCaught || 0, buff: null,
     shards: k.shards || 0, wave: 1, bestWave: k.bestWave || 0, kills: k.kills || 0,
     relics: k.relics || {}, arsenal: k.arsenal || {}, pacts: k.pacts || {}, spells: k.spells || {},
@@ -2212,6 +2213,7 @@ function load() {
       if (old > cap) { S.runes = cap; S.runeSpent = Math.min(S.runeSpent || 0, cap); setTimeout(() => toast(`Economia reequilibrada (v253): suas ${fmt(old)} runas viraram ${fmt(cap)}. Seus marcos e os nós da árvore continuam todos seus.`, 12000, ['gem', '#b59cff']), 4500); }
       S.eco253 = 1;
     }
+    if (!d.bal282) S.bal282 = 0; // v282: hordaAjuste() (js/15) acerta o número da horda ao abrir o jogo
     if (!d.v || d.v < 2) { // ajuste de ritmo da v2: ninguém perde andares já conquistados no protótipo
       S.v = 2;
     }
@@ -2224,7 +2226,9 @@ function save() { S.lastSave = Date.now(); try { localStorage.setItem(SAVE_KEY, 
 function fi(s) { s = s || S; let n = 0; while (s.lifeMana >= floorReq(n + 1)) n++; return n; }
 const pct = v => nfmt(v * 100, 1) + '%';
 const relicLvl = id => S.relics[id] || 0;
-const relicVal = stat => { let t = 0; for (const r of RELICS) if (r.stat === stat) t += r.per * relicLvl(r.id); return t; };
+// v282: até o nível 25 cada nível vale inteiro; depois rende cada vez menos (nível 100 vale 60, nível 1.000 vale 117). Antes, com centenas de níveis, as relíquias passavam de ×30 na produção
+const RELIC_SOFT = 25, relicEff = l => l <= RELIC_SOFT ? l : RELIC_SOFT * (1 + Math.log(l / RELIC_SOFT));
+const relicVal = stat => { let t = 0; for (const r of RELICS) if (r.stat === stat) t += r.per * relicEff(relicLvl(r.id)); return t; };
 const armLvl = id => S.arsenal[id] || 0;
 const armVal = id => { const a = ARSENAL.find(x => x.id === id), l = armLvl(id); return a.soft && l > a.soft ? a.per * a.soft + a.per2 * (l - a.soft) : a.per * l; };
 const floorMult = () => 1 + 0.1 * fi();
@@ -2249,14 +2253,14 @@ const ENCH = [
   { id:'bolsa',   name:'Bolsa Rúnica',     txt:'+10% de runas a cada Despertar por nível', max:5, shape:'gem', color:'#b59cff', col:0, row:4, req:'eco', base:80, grow:3 },
   { id:'sangueant', name:'Sangue Antigo',  txt:'Familiares custam 2% menos por nível', max:5, shape:'candle', color:'#ff9f6b', col:2, row:4, req:'lacos', base:80, grow:3 },
   { id:'chuva',   name:'Chuva Farta',      txt:'Na Chuva de Mana, toques valem +2× por nível', max:3, shape:'spark', color:'#5fd0ff', col:4, row:4, req:'astros', base:80, grow:3 },
-  { id:'grimorio',name:'Grimório Rúnico',  txt:'Feitiços recarregam 6% mais rápido por nível', max:5, shape:'flame', color:'#ff8a5b', col:6, row:4, req:'furia', base:80, grow:3 },
+  { id:'grimorio',name:'Grimório Rúnico',  txt:'Feitiços recarregam 3% mais rápido por nível', max:5, shape:'flame', color:'#ff8a5b', col:6, row:4, req:'furia', base:80, grow:3 },
   { id:'sonho',   name:'Sono do Arquimago', txt:'Fora do jogo, os familiares trabalham até 2 horas a mais por nível', max:4, shape:'owl', color:'#c9d4ff', col:0, row:5, req:'eco', base:200, grow:3 },
   { id:'diario2', name:'Diário Rúnico',    txt:'Tarefas do dia rendem +50% de mana por nível', max:4, shape:'star', color:'#f2c45a', col:2, row:5, req:'memoria', base:200, grow:3 },
   { id:'onda',    name:'Onda do Cajado',   txt:'A cada 25 toques seguidos, o cajado solta uma onda de mana: 5 s de produção por nível', max:5, shape:'spark', color:'#7fe3d4', col:5, row:4, req:'pulso', base:80, grow:3 },
   { id:'mare',    name:'Maré Arcana',      txt:'Cada Onda do Cajado também rende 1 Fragmento por nível', max:3, shape:'gem', color:'#ff7a9c', col:5, row:5, req:'onda', base:200, grow:3 },
   { id:'folego',  name:'Fôlego Arcano',    txt:'Depois de cada Descarga do Cajado, por 8 s seus toques valem +50% por nível', max:4, shape:'spark', color:'#c9b3ff', col:1, row:5, req:'descarga', base:200, grow:3 },
   { id:'reservatorio', name:'Reservatório Noturno', txt:'Ao vencer a horda, você recebe 20% por nível da mana que deixou de entrar durante a luta', max:5, shape:'gem', color:'#7fb8ff', col:3, row:7, req:'saque', base:400, grow:3 }, // v87
-  { id:'vigilia', name:'Vigília do Cajado', txt:'Cada inimigo derrotado adianta 0,4 s por nível a recarga dos feitiços (chefes: 5 vezes mais)', max:3, shape:'star', color:'#9fd8ff', col:3, row:8, req:'grimorio', base:600, grow:3 }, // v91
+  { id:'vigilia', name:'Vigília do Cajado', txt:'Cada inimigo derrotado adianta 0,1 s por nível a recarga dos feitiços (chefes: 5 vezes mais; mínimo de 4 s por feitiço)', max:3, shape:'star', color:'#9fd8ff', col:3, row:8, req:'grimorio', base:600, grow:3 }, // v91
   { id:'descarga', name:'Descarga do Cajado', txt:'Quando um combo de 10+ toques termina, o cajado solta 0,2 s de produção por toque do combo, por nível', max:5, shape:'flame', color:'#b9a3ff', col:1, row:4, req:'pulso', base:80, grow:3 },
   { id:'eterna',  name:'Coroa Eterna',     txt:'Toda a produção ×2', max:1, shape:'star', color:'#ffe08a', col:3, row:5, req:'coroa', base:3000, grow:1, big:true },
   { id:'rastro',  name:'Rastro de Cometa', txt:'A Fúria Arcana dos cometas dura +20% por nível', max:5, shape:'spark', color:'#ffd36a', col:4, row:5, req:'chuva', base:200, grow:3 },
@@ -2319,7 +2323,7 @@ const ENCH = [
   { id:'supernova', name:'Supernova',         txt:'Toques +40% por nível', max:5, shape:'star', color:'#fff1a8', req:'cometoque', base:1.5e6, grow:2.5 },
   { id:'cajinf',    name:'Cajado do Infinito', txt:'Toques ×2', max:1, shape:'wand', color:'#9ff3e6', req:'supernova', base:1.5e7, grow:1, big:true },
   { id:'pilhagem',  name:'Pilhagem Rúnica',   txt:'Fragmentos dos inimigos +20% por nível', max:5, shape:'bag', color:'#ff8ad0', req:'reservatorio', base:1200, grow:2.5 },
-  { id:'mestrefeit',name:'Mestre dos Feitiços', txt:'Feitiços recarregam 5% mais rápido por nível', max:4, shape:'book', color:'#ff8a5b', req:'vigilia', base:2000, grow:2.5 },
+  { id:'mestrefeit',name:'Mestre dos Feitiços', txt:'Feitiços recarregam 3% mais rápido por nível', max:4, shape:'book', color:'#ff8a5b', req:'vigilia', base:2000, grow:2.5 },
   { id:'ardente',   name:'Feitiços Ardentes', txt:'Dano dos feitiços +25% por nível', max:5, shape:'flame', color:'#ff7a5b', req:'mestrefeit', base:6000, grow:2.5 },
   { id:'canhao',    name:'Torre Canhão',      txt:'Dano da torre nas hordas +25% por nível', max:5, shape:'target', color:'#ff9ab4', req:'pk_bat2', base:1500, grow:2.5 },
   { id:'golpe',     name:'Golpe Final',       txt:'Chefes das hordas recebem +50% de dano por nível', max:3, shape:'sword', color:'#ff7a9c', req:'canhao', base:6000, grow:2.5 },
@@ -2359,7 +2363,7 @@ const ENCH = [
   { id:'nebulosa',  name:'Nebulosa',           txt:'O bônus das Constelações fica 30% maior por nível', max:5, shape:'swirl', color:'#c9d4ff', req:'astral', base:200000, grow:2.5, fx:[['const',0.3]] },
   { id:'relampago', name:'Cajado Relâmpago',   txt:'Toques +10% por nível', max:5, shape:'bolt', color:'#9ff3e6', req:'cajastral', base:200000, grow:2.5, fx:[['click',0.1]] },
   { id:'espelho',   name:'Escudo Espelhado',   txt:'Escudo da torre +50% e, na horda, recupera mais 0,3% por segundo por nível', max:4, shape:'shield', color:'#bfe6ff', req:'avatar', base:200000, grow:2.5, fx:[['wall',0.5],['regen',0.003,'a']] },
-  { id:'livro',     name:'Livro Antigo',       txt:'Feitiços recarregam 5% mais rápido e dão +20% de dano por nível', max:4, shape:'book', color:'#ff8a5b', req:'avatar', base:200000, grow:2.5, fx:[['cd',0.05],['spow',0.2]] },
+  { id:'livro',     name:'Livro Antigo',       txt:'Feitiços recarregam 3% mais rápido e dão +20% de dano por nível', max:4, shape:'book', color:'#ff8a5b', req:'avatar', base:200000, grow:2.5, fx:[['cd',0.03],['spow',0.2]] },
   { id:'herdeiro',  name:'Herdeiro Rúnico',    txt:'As expedições da raposa e os prêmios do poço rendem +25% por nível', max:5, shape:'gem', color:'#b59cff', req:'heranca', base:2e5, grow:2.5, fx:[['exp',0.25],['well',0.25]] },
   { id:'arcamarco', name:'Arca dos Marcos',    txt:'Fragmentos dos inimigos +30% por nível', max:4, shape:'chest', color:'#ffe08a', req:'tesouro', base:200000, grow:2.5, fx:[['loot',0.3]] },
   { id:'treinoast', name:'Treino Estelar',     txt:'Os treinos dão +15% de experiência por nível', max:4, shape:'target', color:'#ffd36a', req:'disciplina', base:200000, grow:2.5, fx:[['trnxp',0.15]] },
@@ -2394,7 +2398,7 @@ const ENCH = [
   { id:'l_ch_cura',name:'Luz que Cura',      txt:'Escolha: na horda, o escudo recupera mais 2% por segundo', max:1, shape:'heart', color:'#fff1a8', req:'l_estrela', path:'luz', base:3e6, grow:1, choice:'luz', fx:[['regen',0.02,'a']] },
   { id:'l_ch_lanca',name:'Lança de Luz',     txt:'Escolha: chefes das hordas recebem dano ×2', max:1, shape:'sun', color:'#ffe08a', req:'l_estrela', path:'luz', base:3e6, grow:1, choice:'luz', fx:[['boss',2,'x']] },
   { id:'d_ch_fome',name:'Sombra Voraz',      txt:'Escolha: Fragmentos dos inimigos ×2', max:1, shape:'ghost', color:'#9f7bff', req:'d_vazio', path:'trevas', base:3e6, grow:1, choice:'trevas', fx:[['loot',2,'x']] },
-  { id:'d_ch_vel', name:'Sombra Veloz',      txt:'Escolha: feitiços recarregam 25% mais rápido', max:1, shape:'swirl', color:'#c48cff', req:'d_vazio', path:'trevas', base:3e6, grow:1, choice:'trevas', fx:[['cd',1.33,'x']] },
+  { id:'d_ch_vel', name:'Sombra Veloz',      txt:'Escolha: feitiços recarregam 15% mais rápido', max:1, shape:'swirl', color:'#c48cff', req:'d_vazio', path:'trevas', base:3e6, grow:1, choice:'trevas', fx:[['cd',1.18,'x']] },
   // Caminho da Aurora (só para quem escolheu a Aurora)
   { id:'l_halo',  name:'Halo Dourado',     txt:'Toda a produção +25% por nível', max:5, shape:'star', color:'#ffd36a', col:1, row:6, req:'raiz', path:'luz', base:20, grow:2.5 },
   { id:'l_cura',  name:'Mãos Curadoras',   txt:'Escudo +30% por nível e, na horda, recupera 0,5% por segundo por nível', max:4, shape:'gem', color:'#fff1a8', col:0, row:7, req:'l_halo', path:'luz', base:60, grow:3 },
@@ -3062,10 +3066,11 @@ function towerDps() {
   let m = 1; for (const u of UPGRADES) if (u.kind === 'dmg' && owns(u.id)) m *= u.mult;
   return d * m * (1 + 0.1 * resLv('cerco')) * bestMult() * (1 + 0.3 * enchOn('d_sangue')) * blessMul('dmg') * (1 + armVal('dano')) * (1 + relicVal('dmg')) * (1 + 0.2 * enchLvl('furia')) * (1 + 0.3 * enchLvl('furiaant')) * trnMul('esp') * (enchLvl('colosso') ? 2 : 1) * (1 + enchLvl('avatar')) * (1 + 0.25 * enchLvl('canhao')) * (enchLvl('titas') ? 3 : 1) * marcoMul('dmg') * runeDmg() * fluzMult() * efM('dmg');
 }
-const cadMul = () => (1 + armVal('cad')) * (1 + relicVal('rate')), fireRate = () => 1.2 * cadMul();
+const cadMul = () => (1 + armVal('cad')) * (1 + relicVal('rate')), fireRate = () => Math.min(8, 1.2 * cadMul()); // v282: no máximo 8 disparos por segundo; o que passa disso vira dano em cada disparo (antes, acima de 1 disparo por quadro, o dano se perdia)
 const shotDps = () => towerDps() * cadMul(); // v281 (pedido do Vander): atirar mais rápido também dá mais dano por segundo (antes cada tiro enfraquecia na mesma medida)
 const clickDmg = () => (5 + towerDps() * 0.4) * forgeMult() * (1 + armVal('toque')) * (1 + relicVal('cdmg')) * (owns('tre4') ? 2 : 1);
-const slowMult = () => Math.max(0.25, 1 - armVal('gelo') - Math.min(relicVal('slow'), 0.5));
+const slowMult = () => Math.max(0.5, 1 - armVal('gelo') - Math.min(relicVal('slow'), 0.15)); // v282 (pedido do Vander): com tudo no máximo os inimigos andam na metade da velocidade (antes, a um quarto)
+const COLD_SPD = 0.35; // Nevasca e Furacão: velocidade de quem está congelado; não soma com o Fosso e o Sino (antes chegava a 9%)
 const lootMult = () => upMul('awayloot') * upMul('lootx') * marcoMul('loot') * bestMult() * (1 + 0.15 * enchLvl('saque')) * (1 + 0.2 * enchLvl('pilhagem')) * (enchLvl('tesouro') ? 1 + 0.1 * marco() : 1) * (1 + 0.2 * enchOn('d_alma')) * blessMul('loot') * (1 + armVal('saque')) * (1 + relicVal('loot')) * trnMul('alqr') * efM('loot');
 const waveHp = n => 15 * Math.pow(1.28, n - 1);
 const waveCount = n => Math.min(6 + Math.floor(n * 0.8), 30);
@@ -3965,7 +3970,7 @@ function renderRelics() {
   RELICS.forEach(r => {
     const b = relEls[r.id]; const lv = relicLvl(r.id);
     b.querySelector('.nm').textContent = lv ? r.name : '???';
-    b.querySelector('.ds').textContent = lv ? r.txt(r.per * lv) : 'Ainda não encontrada. Derrote inimigos das hordas.';
+    b.querySelector('.ds').textContent = lv ? r.txt(relicVal(r.stat)) : 'Ainda não encontrada. Derrote inimigos das hordas.';
     b.querySelector('.own').textContent = lv ? `nv ${lv}` : '';
     setCost(b, '');
     b.classList.toggle('locked', !lv);
@@ -3984,7 +3989,7 @@ function grantRelic(boss) {
 const pactMul = { hp: () => 1 + 0.4 * pactLvl('carne'), dmg: () => 1 + 0.35 * pactLvl('furia'), loot: () => (1 + 0.35 * pactLvl('carne')) * (1 + 0.3 * pactLvl('furia')) };
 const hordeFi = () => Math.min(fi(), HORDE_FI_MAX); // v253: o Círculo Estelar só pesa nas hordas até o Círculo 6; depois a horda depende só do número dela
 const hordeLvl = () => S.wave + 2 * hordeFi(); // a horda cresce com a horda atual e com o andar da torre
-const dropChance = () => 0.03 + relicVal('drop') + 0.005 * pactLvl('multidao');
+const dropChance = () => 0.03 + Math.min(relicVal('drop'), 0.12) /* v282: tinha virado bola de neve (relíquia em todo abate) */ + 0.005 * pactLvl('multidao');
 const wallMax = () => upMul('wallx') * (1 + 0.25 * enchLvl('escudo')) * (1 + 0.4 * enchLvl('muralha2')) * (enchLvl('bastiao') ? 3 : 1) * (1 + 0.3 * enchOn('l_cura')) * (owns('luz4') ? 2 : 1) * (120 + 60 * fi()) * (1 + armVal('muralha')) * (1 + relicVal('wall')) * trnMul('equ') * efM('wall');
 const foeAtk = (f) => 2 * Math.pow(1.22, hordeLvl() - 1) * (f.atk || 1) * pactMul.dmg();
 const DAY_LEN = 90, QUIET_NIGHT = 25;
@@ -8646,9 +8651,9 @@ function removeFoe(e) { if (e.m) { foeRelease(e.m); e.m = null; } if (e.el) { e.
 function damage(e, amt) { if (e.hp <= 0) return; if (e.f.boss) { if (has('selo')) amt *= 2; amt *= (1 + relicVal('boss')) * (1 + 0.5 * enchLvl('golpe')) * efM('boss'); } e.hp -= amt; e.hit = 0.12; if (e.hp <= 0) killFoe(e); }
 function vigilia(e) { // v91: cada abate adianta a recarga dos feitiços
   const lv = enchLvl('vigilia'); if (!lv) return 0;
-  if (has('guardiao')) wall = Math.min(wallMax(), wall + wallMax() * (e.f.boss ? 0.05 : 0.01)); const cut = 400 * lv * (e.f.boss ? 5 : 1) * (1 + relicVal('vigil')) * (has('vigia') ? 2 : 1), now = performance.now(); let n = 0;
+  if (has('guardiao')) wall = Math.min(wallMax(), wall + wallMax() * (e.f.boss ? 0.05 : 0.01)); const cut = 100 * lv * (e.f.boss ? 5 : 1) * (1 + Math.min(relicVal('vigil'), 1)) * (has('vigia') ? 2 : 1), now = performance.now(); let n = 0;
   const hit = [];
-  for (const id in spellReady) if (spellReady[id] > now) { spellReady[id] = Math.max(now, spellReady[id] - cut); n++; hit.push(id); }
+  for (const id in spellReady) { const r = Math.max(now, spellMin[id] || 0, spellReady[id] - cut); if (r < spellReady[id]) { spellReady[id] = r; n++; hit.push(id); } }
   if (n) { renderSpellBar(); vigiliaFx(e, hit); } return cut;
 }
 function vigiliaFx(e, ids) { // v93: uma faísca azul volta do inimigo para o cajado e os botões dos feitiços piscam
@@ -8706,7 +8711,7 @@ function updateHorde(dt, t) {
   for (const e of H_.enemies) {
     if (e.slowT > 0) e.slowT -= dt;
     const R = e.f.ranged, stop = R ? R.stop : 0, moving = e.d > stop;
-    if (moving) e.d = Math.max(stop, e.d - dt * (1 / 30) * e.f.speed * sm * (e.slowT > 0 ? 0.35 : 1));
+    if (moving) e.d = Math.max(stop, e.d - dt * (1 / 30) * e.f.speed * (e.slowT > 0 ? COLD_SPD : sm));
     if (R && !moving && e.hp > 0) { e.atkT -= dt * (e.slowT > 0 ? 0.5 : 1); if (e.atkT <= 0) { e.atkT = R.cd * (0.85 + Math.random() * 0.3); foeShoot(e); } } // v98: atira de longe
     if (e.shootA > 0) e.shootA = Math.max(0, e.shootA - dt);
     e.bob += dt * 8; e.hit = Math.max(0, e.hit - dt);
@@ -8765,11 +8770,13 @@ function updateHorde(dt, t) {
 const spellLvl = id => (S.spells && S.spells[id]) || 0;
 const spellCost = sp => Math.ceil(sp.base * Math.pow(sp.grow, spellLvl(sp.id)));
 const spellPow = sp => (1 + 0.35 * (spellLvl(sp.id) - 1)) * (1 + 0.25 * enchLvl('ardente')) * efM('spow'); // v260: Feitiços Ardentes
-const spellCd = sp => sp.cd * Math.pow(0.95, spellLvl(sp.id) - 1) * (1 - Math.min(relicVal('spell'), 0.4)) * (1 - 0.06 * enchLvl('grimorio')) * (1 - 0.05 * enchLvl('mestrefeit')) / efM('cd');
-const spellReady = {}; let spellAim = null;
+// v282 (pedido do Vander): nenhum feitiço recarrega em menos de 4 s. Com tudo no máximo, a recarga fica em cerca de um terço da inicial (antes, 13%)
+const SPELL_CD_MIN = 4;
+const spellCd = sp => Math.max(SPELL_CD_MIN, sp.cd * Math.pow(0.97, Math.max(0, spellLvl(sp.id) - 1)) * (1 - Math.min(relicVal('spell'), 0.2)) * (1 - 0.03 * enchLvl('grimorio')) * (1 - 0.03 * enchLvl('mestrefeit')) / efM('cd'));
+const spellReady = {}, spellMin = {}; let spellAim = null; // spellMin: antes desta hora nem a Vigília do Cajado libera o feitiço
 const spellEls = {}, spellBtns = {};
 SPELLS.forEach(sp => {
-  const el = makeArm(sp, false); el.querySelector('.buy').addEventListener('click', () => buySpell(sp)); $('spellList').appendChild(el); spellEls[sp.id] = el;
+  const el = makeArm(sp, false); el.querySelector('.buy').addEventListener('click', () => buySpell(sp)); { const c = document.createElement('div'); c.className = 'spcd'; el.querySelector('.ds').after(c); } $('spellList').appendChild(el); spellEls[sp.id] = el;
   const b = document.createElement('button'); b.type = 'button'; b.className = 'sp'; b.hidden = true; b.title = `${sp.name} (tecla ${sp.key}): ${sp.txt}`; b.setAttribute('aria-label', `${sp.name}, tecla ${sp.key}`);
   b.innerHTML = `<canvas></canvas><span class="k">${sp.key}</span><span class="cdv"></span><span class="cdn"></span>`; drawIcon(b.querySelector('canvas'), icoOf('SPELLS', sp), sp.color);
   b.addEventListener('click', () => trySpell(sp)); $('spellBar').appendChild(b); spellBtns[sp.id] = b;
@@ -8777,7 +8784,8 @@ SPELLS.forEach(sp => {
 function buySpell(sp) { if (spellLvl(sp.id) >= sp.max || !hordesOpen()) return; const c = spellCost(sp); if (S.shards < c) return; S.shards -= c; S.spells[sp.id] = spellLvl(sp.id) + 1; renderSpells(); renderSpellBar(); SND.play('compra'); }
 function renderSpells() {
   const open = hordesOpen();
-  SPELLS.forEach(sp => { const lv = spellLvl(sp.id), c = spellCost(sp); paintArm(spellEls[sp.id], lv, sp.max, lv ? `Melhorar ◆ ${fmt(c)}` : `Aprender ◆ ${fmt(c)}`, open && S.shards >= c); });
+  SPELLS.forEach(sp => { const lv = spellLvl(sp.id), c = spellCost(sp); paintArm(spellEls[sp.id], lv, sp.max, lv ? `Melhorar ◆ ${fmt(c)}` : `Aprender ◆ ${fmt(c)}`, open && S.shards >= c);
+    const cd = spellEls[sp.id].querySelector('.spcd'), tx = `Recarga: ${nfmt(spellCd(sp), 1)} s`; if (cd.textContent !== tx) cd.textContent = tx; });
 }
 function spellLeft(sp) { return Math.max(0, ((spellReady[sp.id] || 0) - performance.now()) / 1000); }
 function renderSpellBar() {
@@ -8820,7 +8828,7 @@ function sinfoniaFx(trio) { // v97: 12 notas de mana nas cores dos 3 feitiços s
 }
 function castSpell(sp, at) {
   sinfonia(sp.id); MANI.cast = sp.id; MANI.ct = 0; if (sp.id === 'gelo' || sp.id === 'raio') MANI.sv -= 2.6; if (sp.id === 'vento') MANI.hvz += 9; // v202: pose do mago para cada feitiço
-  spellReady[sp.id] = performance.now() + spellCd(sp) * 1000; SND.play('feitico', sp.id === 'cadeia' ? 'raio' : sp.id === 'vento' ? 'gelo' : sp.id);
+  spellReady[sp.id] = performance.now() + spellCd(sp) * 1000; spellMin[sp.id] = performance.now() + SPELL_CD_MIN * 1000; SND.play('feitico', sp.id === 'cadeia' ? 'raio' : sp.id === 'vento' ? 'gelo' : sp.id);
   // o feitiço sai do cajado como um orbe de mana e faz efeito ao chegar
   let to = at ? at.clone() : null; const alive0 = H_.enemies.filter(e => e.hp > 0);
   if (sp.id === 'raio' && alive0.length) to = foePos(alive0.reduce((a, b) => a.hp > b.hp ? a : b));
@@ -9981,6 +9989,13 @@ function simWave(n) { // devolve os segundos que a torre levou para vencer a hor
   }
   return 0;
 }
+// v282: com relíquias e lentidão reequilibradas, a horda em que a pessoa parou podia ficar impossível (e cada derrota leva 10% da mana).
+// Uma vez só, ao abrir a versão nova: volta para perto da última horda que a torre vence sozinha.
+function hordaAjuste() {
+  if (S.bal282) return; S.bal282 = 1; if (!hordesOpen() || S.wave < 2) return;
+  let n = S.wave; while (n > 1 && !simWave(n)) n--;
+  if (n + 3 < S.wave) { const de = S.wave; S.wave = n + 3; setTimeout(() => toast(`Batalha reequilibrada: a horda voltou da ${de} para a ${S.wave}. Seu recorde continua guardado.`, 9000), 5000); }
+}
 function offlineWaves(sec) {
   const out = { won: 0, from: S.wave, sh: 0, stop: '' }; if (!hordesOpen() || !(sec > 0) || truceOn()) return out;
   let left = Math.min(sec, offWaveHrs() * 3600), guard = 0;
@@ -10719,7 +10734,7 @@ function start() {
   resize();
   if (had) {
     const rawAway = Math.max(0, (Date.now() - (S.lastSave || Date.now())) / 1000), away = Math.min(rawAway, (8 + 2 * enchLvl('sonho') + efA('awayH')) * 3600); S.buff = null;
-    let ow = null; try { if (rawAway > 60) ow = offlineWaves(rawAway); } catch (e) { console.warn('hordas fora', e); }
+    let ow = null; try { hordaAjuste(); if (rawAway > 60) ow = offlineWaves(rawAway); } catch (e) { console.warn('hordas fora', e); }
     const earned = mps() * away * (0.5 + 0.1 * enchLvl('eco') + 0.1 * enchLvl('eco2') + efA('away')) * efM('awayX') * (owns('luz5') ? 1.25 : 1) * petAwayMult() * (1 + upAdd('awayloot'));
     if (away > 300 && earned > 0) { AWAYN.hold = true; AWAY.sum = awaySim(earned); setTimeout(() => { try { awayShow(away, earned, ow); } catch (e) { console.warn('resumo fora', e); AWAYN.hold = false; $('awayView').hidden = true; } }, 600); }
     else if (away > 30 && earned > 0) { gain(earned); setTimeout(() => toast(`Enquanto você estava fora (${fmtTime(away)}), seus familiares juntaram ${fmt(earned)} de mana.${ow && ow.won ? ' ' + offWaveTxt(ow) : ''}`, 6000), 400); }
@@ -10747,7 +10762,7 @@ window.__torre = { INTRO, introEnd, toast, marco, MARCO_NEED, enchRing, TRN_UP, 
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol) || /claude|anthropic/.test(location.hostname)) return; // só no app
-  var VER = 'v281-cristal-veloz', NAME = 'v281', shown = false;
+  var VER = 'v282-equilibrio', NAME = 'v282', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

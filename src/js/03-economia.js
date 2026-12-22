@@ -2,7 +2,9 @@
 function fi(s) { s = s || S; let n = 0; while (s.lifeMana >= floorReq(n + 1)) n++; return n; }
 const pct = v => nfmt(v * 100, 1) + '%';
 const relicLvl = id => S.relics[id] || 0;
-const relicVal = stat => { let t = 0; for (const r of RELICS) if (r.stat === stat) t += r.per * relicLvl(r.id); return t; };
+// v282: até o nível 25 cada nível vale inteiro; depois rende cada vez menos (nível 100 vale 60, nível 1.000 vale 117). Antes, com centenas de níveis, as relíquias passavam de ×30 na produção
+const RELIC_SOFT = 25, relicEff = l => l <= RELIC_SOFT ? l : RELIC_SOFT * (1 + Math.log(l / RELIC_SOFT));
+const relicVal = stat => { let t = 0; for (const r of RELICS) if (r.stat === stat) t += r.per * relicEff(relicLvl(r.id)); return t; };
 const armLvl = id => S.arsenal[id] || 0;
 const armVal = id => { const a = ARSENAL.find(x => x.id === id), l = armLvl(id); return a.soft && l > a.soft ? a.per * a.soft + a.per2 * (l - a.soft) : a.per * l; };
 const floorMult = () => 1 + 0.1 * fi();
@@ -27,14 +29,14 @@ const ENCH = [
   { id:'bolsa',   name:'Bolsa Rúnica',     txt:'+10% de runas a cada Despertar por nível', max:5, shape:'gem', color:'#b59cff', col:0, row:4, req:'eco', base:80, grow:3 },
   { id:'sangueant', name:'Sangue Antigo',  txt:'Familiares custam 2% menos por nível', max:5, shape:'candle', color:'#ff9f6b', col:2, row:4, req:'lacos', base:80, grow:3 },
   { id:'chuva',   name:'Chuva Farta',      txt:'Na Chuva de Mana, toques valem +2× por nível', max:3, shape:'spark', color:'#5fd0ff', col:4, row:4, req:'astros', base:80, grow:3 },
-  { id:'grimorio',name:'Grimório Rúnico',  txt:'Feitiços recarregam 6% mais rápido por nível', max:5, shape:'flame', color:'#ff8a5b', col:6, row:4, req:'furia', base:80, grow:3 },
+  { id:'grimorio',name:'Grimório Rúnico',  txt:'Feitiços recarregam 3% mais rápido por nível', max:5, shape:'flame', color:'#ff8a5b', col:6, row:4, req:'furia', base:80, grow:3 },
   { id:'sonho',   name:'Sono do Arquimago', txt:'Fora do jogo, os familiares trabalham até 2 horas a mais por nível', max:4, shape:'owl', color:'#c9d4ff', col:0, row:5, req:'eco', base:200, grow:3 },
   { id:'diario2', name:'Diário Rúnico',    txt:'Tarefas do dia rendem +50% de mana por nível', max:4, shape:'star', color:'#f2c45a', col:2, row:5, req:'memoria', base:200, grow:3 },
   { id:'onda',    name:'Onda do Cajado',   txt:'A cada 25 toques seguidos, o cajado solta uma onda de mana: 5 s de produção por nível', max:5, shape:'spark', color:'#7fe3d4', col:5, row:4, req:'pulso', base:80, grow:3 },
   { id:'mare',    name:'Maré Arcana',      txt:'Cada Onda do Cajado também rende 1 Fragmento por nível', max:3, shape:'gem', color:'#ff7a9c', col:5, row:5, req:'onda', base:200, grow:3 },
   { id:'folego',  name:'Fôlego Arcano',    txt:'Depois de cada Descarga do Cajado, por 8 s seus toques valem +50% por nível', max:4, shape:'spark', color:'#c9b3ff', col:1, row:5, req:'descarga', base:200, grow:3 },
   { id:'reservatorio', name:'Reservatório Noturno', txt:'Ao vencer a horda, você recebe 20% por nível da mana que deixou de entrar durante a luta', max:5, shape:'gem', color:'#7fb8ff', col:3, row:7, req:'saque', base:400, grow:3 }, // v87
-  { id:'vigilia', name:'Vigília do Cajado', txt:'Cada inimigo derrotado adianta 0,4 s por nível a recarga dos feitiços (chefes: 5 vezes mais)', max:3, shape:'star', color:'#9fd8ff', col:3, row:8, req:'grimorio', base:600, grow:3 }, // v91
+  { id:'vigilia', name:'Vigília do Cajado', txt:'Cada inimigo derrotado adianta 0,1 s por nível a recarga dos feitiços (chefes: 5 vezes mais; mínimo de 4 s por feitiço)', max:3, shape:'star', color:'#9fd8ff', col:3, row:8, req:'grimorio', base:600, grow:3 }, // v91
   { id:'descarga', name:'Descarga do Cajado', txt:'Quando um combo de 10+ toques termina, o cajado solta 0,2 s de produção por toque do combo, por nível', max:5, shape:'flame', color:'#b9a3ff', col:1, row:4, req:'pulso', base:80, grow:3 },
   { id:'eterna',  name:'Coroa Eterna',     txt:'Toda a produção ×2', max:1, shape:'star', color:'#ffe08a', col:3, row:5, req:'coroa', base:3000, grow:1, big:true },
   { id:'rastro',  name:'Rastro de Cometa', txt:'A Fúria Arcana dos cometas dura +20% por nível', max:5, shape:'spark', color:'#ffd36a', col:4, row:5, req:'chuva', base:200, grow:3 },
@@ -97,7 +99,7 @@ const ENCH = [
   { id:'supernova', name:'Supernova',         txt:'Toques +40% por nível', max:5, shape:'star', color:'#fff1a8', req:'cometoque', base:1.5e6, grow:2.5 },
   { id:'cajinf',    name:'Cajado do Infinito', txt:'Toques ×2', max:1, shape:'wand', color:'#9ff3e6', req:'supernova', base:1.5e7, grow:1, big:true },
   { id:'pilhagem',  name:'Pilhagem Rúnica',   txt:'Fragmentos dos inimigos +20% por nível', max:5, shape:'bag', color:'#ff8ad0', req:'reservatorio', base:1200, grow:2.5 },
-  { id:'mestrefeit',name:'Mestre dos Feitiços', txt:'Feitiços recarregam 5% mais rápido por nível', max:4, shape:'book', color:'#ff8a5b', req:'vigilia', base:2000, grow:2.5 },
+  { id:'mestrefeit',name:'Mestre dos Feitiços', txt:'Feitiços recarregam 3% mais rápido por nível', max:4, shape:'book', color:'#ff8a5b', req:'vigilia', base:2000, grow:2.5 },
   { id:'ardente',   name:'Feitiços Ardentes', txt:'Dano dos feitiços +25% por nível', max:5, shape:'flame', color:'#ff7a5b', req:'mestrefeit', base:6000, grow:2.5 },
   { id:'canhao',    name:'Torre Canhão',      txt:'Dano da torre nas hordas +25% por nível', max:5, shape:'target', color:'#ff9ab4', req:'pk_bat2', base:1500, grow:2.5 },
   { id:'golpe',     name:'Golpe Final',       txt:'Chefes das hordas recebem +50% de dano por nível', max:3, shape:'sword', color:'#ff7a9c', req:'canhao', base:6000, grow:2.5 },
@@ -137,7 +139,7 @@ const ENCH = [
   { id:'nebulosa',  name:'Nebulosa',           txt:'O bônus das Constelações fica 30% maior por nível', max:5, shape:'swirl', color:'#c9d4ff', req:'astral', base:200000, grow:2.5, fx:[['const',0.3]] },
   { id:'relampago', name:'Cajado Relâmpago',   txt:'Toques +10% por nível', max:5, shape:'bolt', color:'#9ff3e6', req:'cajastral', base:200000, grow:2.5, fx:[['click',0.1]] },
   { id:'espelho',   name:'Escudo Espelhado',   txt:'Escudo da torre +50% e, na horda, recupera mais 0,3% por segundo por nível', max:4, shape:'shield', color:'#bfe6ff', req:'avatar', base:200000, grow:2.5, fx:[['wall',0.5],['regen',0.003,'a']] },
-  { id:'livro',     name:'Livro Antigo',       txt:'Feitiços recarregam 5% mais rápido e dão +20% de dano por nível', max:4, shape:'book', color:'#ff8a5b', req:'avatar', base:200000, grow:2.5, fx:[['cd',0.05],['spow',0.2]] },
+  { id:'livro',     name:'Livro Antigo',       txt:'Feitiços recarregam 3% mais rápido e dão +20% de dano por nível', max:4, shape:'book', color:'#ff8a5b', req:'avatar', base:200000, grow:2.5, fx:[['cd',0.03],['spow',0.2]] },
   { id:'herdeiro',  name:'Herdeiro Rúnico',    txt:'As expedições da raposa e os prêmios do poço rendem +25% por nível', max:5, shape:'gem', color:'#b59cff', req:'heranca', base:2e5, grow:2.5, fx:[['exp',0.25],['well',0.25]] },
   { id:'arcamarco', name:'Arca dos Marcos',    txt:'Fragmentos dos inimigos +30% por nível', max:4, shape:'chest', color:'#ffe08a', req:'tesouro', base:200000, grow:2.5, fx:[['loot',0.3]] },
   { id:'treinoast', name:'Treino Estelar',     txt:'Os treinos dão +15% de experiência por nível', max:4, shape:'target', color:'#ffd36a', req:'disciplina', base:200000, grow:2.5, fx:[['trnxp',0.15]] },
@@ -172,7 +174,7 @@ const ENCH = [
   { id:'l_ch_cura',name:'Luz que Cura',      txt:'Escolha: na horda, o escudo recupera mais 2% por segundo', max:1, shape:'heart', color:'#fff1a8', req:'l_estrela', path:'luz', base:3e6, grow:1, choice:'luz', fx:[['regen',0.02,'a']] },
   { id:'l_ch_lanca',name:'Lança de Luz',     txt:'Escolha: chefes das hordas recebem dano ×2', max:1, shape:'sun', color:'#ffe08a', req:'l_estrela', path:'luz', base:3e6, grow:1, choice:'luz', fx:[['boss',2,'x']] },
   { id:'d_ch_fome',name:'Sombra Voraz',      txt:'Escolha: Fragmentos dos inimigos ×2', max:1, shape:'ghost', color:'#9f7bff', req:'d_vazio', path:'trevas', base:3e6, grow:1, choice:'trevas', fx:[['loot',2,'x']] },
-  { id:'d_ch_vel', name:'Sombra Veloz',      txt:'Escolha: feitiços recarregam 25% mais rápido', max:1, shape:'swirl', color:'#c48cff', req:'d_vazio', path:'trevas', base:3e6, grow:1, choice:'trevas', fx:[['cd',1.33,'x']] },
+  { id:'d_ch_vel', name:'Sombra Veloz',      txt:'Escolha: feitiços recarregam 15% mais rápido', max:1, shape:'swirl', color:'#c48cff', req:'d_vazio', path:'trevas', base:3e6, grow:1, choice:'trevas', fx:[['cd',1.18,'x']] },
   // Caminho da Aurora (só para quem escolheu a Aurora)
   { id:'l_halo',  name:'Halo Dourado',     txt:'Toda a produção +25% por nível', max:5, shape:'star', color:'#ffd36a', col:1, row:6, req:'raiz', path:'luz', base:20, grow:2.5 },
   { id:'l_cura',  name:'Mãos Curadoras',   txt:'Escudo +30% por nível e, na horda, recupera 0,5% por segundo por nível', max:4, shape:'gem', color:'#fff1a8', col:0, row:7, req:'l_halo', path:'luz', base:60, grow:3 },
@@ -840,10 +842,11 @@ function towerDps() {
   let m = 1; for (const u of UPGRADES) if (u.kind === 'dmg' && owns(u.id)) m *= u.mult;
   return d * m * (1 + 0.1 * resLv('cerco')) * bestMult() * (1 + 0.3 * enchOn('d_sangue')) * blessMul('dmg') * (1 + armVal('dano')) * (1 + relicVal('dmg')) * (1 + 0.2 * enchLvl('furia')) * (1 + 0.3 * enchLvl('furiaant')) * trnMul('esp') * (enchLvl('colosso') ? 2 : 1) * (1 + enchLvl('avatar')) * (1 + 0.25 * enchLvl('canhao')) * (enchLvl('titas') ? 3 : 1) * marcoMul('dmg') * runeDmg() * fluzMult() * efM('dmg');
 }
-const cadMul = () => (1 + armVal('cad')) * (1 + relicVal('rate')), fireRate = () => 1.2 * cadMul();
+const cadMul = () => (1 + armVal('cad')) * (1 + relicVal('rate')), fireRate = () => Math.min(8, 1.2 * cadMul()); // v282: no máximo 8 disparos por segundo; o que passa disso vira dano em cada disparo (antes, acima de 1 disparo por quadro, o dano se perdia)
 const shotDps = () => towerDps() * cadMul(); // v281 (pedido do Vander): atirar mais rápido também dá mais dano por segundo (antes cada tiro enfraquecia na mesma medida)
 const clickDmg = () => (5 + towerDps() * 0.4) * forgeMult() * (1 + armVal('toque')) * (1 + relicVal('cdmg')) * (owns('tre4') ? 2 : 1);
-const slowMult = () => Math.max(0.25, 1 - armVal('gelo') - Math.min(relicVal('slow'), 0.5));
+const slowMult = () => Math.max(0.5, 1 - armVal('gelo') - Math.min(relicVal('slow'), 0.15)); // v282 (pedido do Vander): com tudo no máximo os inimigos andam na metade da velocidade (antes, a um quarto)
+const COLD_SPD = 0.35; // Nevasca e Furacão: velocidade de quem está congelado; não soma com o Fosso e o Sino (antes chegava a 9%)
 const lootMult = () => upMul('awayloot') * upMul('lootx') * marcoMul('loot') * bestMult() * (1 + 0.15 * enchLvl('saque')) * (1 + 0.2 * enchLvl('pilhagem')) * (enchLvl('tesouro') ? 1 + 0.1 * marco() : 1) * (1 + 0.2 * enchOn('d_alma')) * blessMul('loot') * (1 + armVal('saque')) * (1 + relicVal('loot')) * trnMul('alqr') * efM('loot');
 const waveHp = n => 15 * Math.pow(1.28, n - 1);
 const waveCount = n => Math.min(6 + Math.floor(n * 0.8), 30);

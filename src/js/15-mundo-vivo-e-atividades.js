@@ -230,7 +230,7 @@ function offPool(n) { const p = n < 3 ? [0] : n < 6 ? [0, 1] : n < 9 ? [0, 1, 2]
 function simWave(n) { // devolve os segundos que a torre levou para vencer a horda n sozinha, ou 0 se ela perde
   const lvl = n + 2 * hordeFi(), pool = offPool(n), cnt = waveCount(n) + 2 * pactLvl('multidao'), q = [];
   for (let i = 0; i < cnt; i++) q.push(FOES[pool[(i * 7 + n) % pool.length]]); if (n % 5 === 0) q.push(n % 25 === 0 ? FOES[7] : FOES[3]);
-  const hp0 = waveHp(lvl) * pactMul.hp(), atk0 = 2 * Math.pow(1.22, lvl - 1) * pactMul.dmg(), dps = towerDps(), sm = slowMult();
+  const hp0 = waveHp(lvl) * pactMul.hp(), atk0 = 2 * Math.pow(1.22, lvl - 1) * pactMul.dmg(), dps = shotDps(), sm = slowMult();
   const life = f => hp0 * f.hp * (f.boss ? 1 + 0.6 * pactLvl('coroa') : 1) * (f.split ? 1.6 : 1) * (f.summon ? 1.5 : 1);
   let tot = 0; for (const f of q) tot += life(f) / (f.armor ? 1 - f.armor : 1);
   if (tot <= dps * 12) return 12 + q.length * 0.25; // fácil demais: vence antes de alguém chegar perto

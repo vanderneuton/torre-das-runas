@@ -188,7 +188,7 @@ function renderWar() {
     : `As hordas despertam quando você chegar ao Círculo Estelar ${HORDE_FLOOR + 1}. Inimigos derrotados deixam Fragmentos Sombrios e Relíquias.`;
   const f0 = FOES[0];
   $('warStats').innerHTML = open ? [
-    ['Dano da torre', `${fmt(towerDps())}/s`], ['Dano do seu toque', fmt(clickDmg())], ['Escudo', fmt(wallMax())],
+    ['Dano da torre', `${fmt(shotDps())}/s`], ['Dano do seu toque', fmt(clickDmg())], ['Escudo', fmt(wallMax())],
     ['Vida dos inimigos', fmt(waveHp(hordeLvl()) * pactMul.hp())], ['Dano dos inimigos', `${fmt(foeAtk(f0))}/s`],
     ['Inimigos na horda', (waveCount(S.wave) + 2 * pactLvl('multidao')) + (S.wave % 5 === 0 ? ' + chefe' : '')],
     ['Recompensa', `×${pactMul.loot().toLocaleString('pt-BR', { maximumFractionDigits: 2 })}`], ['Fragmentos', fmt(S.shards)], ['Melhor horda', S.bestWave],

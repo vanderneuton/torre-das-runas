@@ -28,15 +28,16 @@ function robo({ cps, days }) {
   while (t < END) {
     gain(mps() * dt + mpc() * cps * dt); S.totalClicks += cps * dt; t += dt; runT += dt;
     if (t % 60 === 0) buyStuff();
+    if (!S.path && pathOpen()) { S.path = 'luz'; _mc.v = -1; buyTree(); } // v278: o caminho zera no Despertar e volta no Círculo Estelar 10
     const g = runesFor(S.lifeMana), rt = g / (runT + 60);
     if (runT < 600) RB = 0; RB = Math.max(RB, rt);
     if (runT >= 1200 && g >= 1 && rt < RB * 0.97) {
       const m0 = marco(), keepR = S.runes + g;
-      const keep = { runes: keepR, allTimeMana: S.allTimeMana, awakenings: (S.awakenings || 0) + 1, ench: S.ench, runeSpent: S.runeSpent || 0, path: S.path || (enchLvl('raiz') ? 'luz' : null), auto: S.auto, best: S.best, relics: S.relics };
+      const keep = { runes: keepR, allTimeMana: S.allTimeMana, awakenings: (S.awakenings || 0) + 1, ench: S.ench, runeSpent: S.runeSpent || 0, auto: S.auto, best: S.best, relics: S.relics };
       keep.marco = m0 < MARCO_MAX && keepR >= MARCO_NEED[m0 + 1] ? m0 + 1 : m0;
       nAw++; S = fresh(keep); S.intro = 1; _mc.v = -1; // o robô pula a abertura (na v256 ela segura a mana) if (enchSeed()) gain(enchSeed());
       const ml = enchLvl('memoria'); if (ml) { S.gens.faisca += 5 * ml; S.gens.vela += 3 * ml; } S.gens.coruja += 2 * enchLvl('memoria2');
-      buyTree(); runT = 0; if (!S.path && enchLvl('raiz')) S.path = 'luz';
+      buyTree(); runT = 0;
       for (let m = 1; m <= keep.marco; m++) if (marcoAt[m] == null) marcoAt[m] = +(t / 3600).toFixed(1);
       if (arvoreAt == null && luz.every(e => enchFull(e.id))) arvoreAt = +(t / 3600).toFixed(1);
     }

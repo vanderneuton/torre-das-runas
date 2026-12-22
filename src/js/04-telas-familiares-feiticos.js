@@ -495,7 +495,8 @@ function makeArm(def, isPact) {
   el.innerHTML = `<span class="ico"><canvas></canvas></span><div style="min-width:0"><div class="nm"></div><div class="ds"></div></div><div class="act"><span class="lv"></span>${isPact ? '<button type="button" class="minus" aria-label="Desfazer um nível">−</button>' : ''}<button type="button" class="buy"></button></div><div class="seg"></div>`;
   drawIcon(el.querySelector('canvas'), icoOf(isPact ? 'PACTS' : 'ARSENAL', def), def.color);
   el.querySelector('.nm').textContent = def.name; el.querySelector('.ds').textContent = def.txt;
-  const seg = el.querySelector('.seg'); seg.style.gridTemplateColumns = `repeat(${def.max}, 1fr)`;
+  const seg = el.querySelector('.seg'); if (def.max === Infinity) { seg.className = 'armnow'; return el; } // sem limite: no lugar das barrinhas, quanto dá agora
+  seg.style.gridTemplateColumns = `repeat(${def.max}, 1fr)`;
   for (let i = 0; i < def.max; i++) seg.appendChild(document.createElement('i'));
   return el;
 }
@@ -518,13 +519,14 @@ function buyPact(a) {
 }
 function dropPact(a) { if (pactsLocked() || pactLvl(a.id) <= 0) return; S.pacts[a.id] = pactLvl(a.id) - 1; renderArsenal(); }
 function paintArm(el, lv, max, costTxt, canBuy) {
-  el.querySelector('.lv').textContent = `${lv}/${max}`;
+  el.querySelector('.lv').textContent = max === Infinity ? `Nv ${lv}` : `${lv}/${max}`;
   const b = el.querySelector('.buy'); shardBtn(b, lv >= max ? 'Máximo' : costTxt); b.disabled = !canBuy || lv >= max; b.classList.toggle('selo', lv >= max);
   el.querySelectorAll('.seg i').forEach((c, i) => c.classList.toggle('on', i < lv));
 }
 function renderArsenal() {
   const open = hordesOpen(); renderSpells();
-  ARSENAL.forEach(a => { const lv = armLvl(a.id), c = armCost(a); paintArm(armEls[a.id], lv, a.max, `Melhorar ◆ ${fmt(c)}`, open && S.shards >= c); });
+  ARSENAL.forEach(a => { const lv = armLvl(a.id), c = armCost(a); paintArm(armEls[a.id], lv, a.max, `Melhorar ◆ ${fmt(c)}`, open && S.shards >= c);
+    if (a.max === Infinity) { const n = armEls[a.id].querySelector('.armnow'), tx = `Agora: +${fmtPct(armVal(a.id))} de mana · sem limite de nível`; if (n.textContent !== tx) n.textContent = tx; } });
   PACTS.forEach(a => {
     const lv = pactLvl(a.id), free = pactPaid(a.id) > lv, c = free ? 0 : pactCost(a);
     const el = pactEls[a.id]; paintArm(el, lv, a.max, free ? 'Refazer (grátis)' : `${lv ? 'Aumentar' : 'Aceitar'} ◆ ${fmt(c)}`, open && !pactsLocked() && S.shards >= c);
@@ -792,7 +794,7 @@ function renderEnch() {
   I.querySelector('b').textContent = e.name; I.querySelector('.lvl').textContent = `nível ${lv}/${e.max}`; I.querySelector('p').textContent = enchText(e);
   const bt = I.querySelector('button');
   const pn = e.path === 'luz' ? 'Aurora' : 'Eclipse'; let buyH = '';
-  bt.textContent = lv >= e.max ? 'Nível máximo' : e.path && S.path !== e.path ? `Só no caminho ${pn === 'Aurora' ? 'da Aurora' : 'do Eclipse'}` : enchRing(e.id) > marco() ? `Precisa do Marco ${enchRing(e.id)}` : !open ? `Complete ${need}` : (buyH = `Aprender ${priceH('rune', c)}`, 'Aprender');
+  bt.textContent = lv >= e.max ? 'Nível máximo' : e.path && !S.path ? `Escolha ${pn === 'Aurora' ? 'a Aurora' : 'o Eclipse'} no Círculo Estelar ${PATH_CIRC}` : e.path && S.path !== e.path ? `Só no caminho ${pn === 'Aurora' ? 'da Aurora' : 'do Eclipse'}` : enchRing(e.id) > marco() ? `Precisa do Marco ${enchRing(e.id)}` : !open ? `Complete ${need}` : (buyH = `Aprender ${priceH('rune', c)}`, 'Aprender');
   if (buyH) bt.innerHTML = buyH;
   if (e.choice) { const pair = ENCH.filter(x => x.choice === e.choice && x.id !== e.id).map(x => x.name).join(' ou '), act = chcOf(e.choice) === e.id, n = document.createElement('p'); n.className = 'tchc'; n.textContent = act ? `Valendo agora. Nó de escolha: ele ou ${pair}, só um vale por vez.` : `Nó de escolha: ele ou ${pair}, só um vale por vez. Dá para trocar uma vez a cada Despertar.`; I.querySelector('p').after(n);
     if (lv > 0 && !act) { const sw = document.createElement('button'); sw.type = 'button'; sw.className = 'btn tall'; const can = chcCanSwap(e.choice); sw.textContent = can ? 'Usar este' : 'Troca já usada neste Despertar'; sw.disabled = !can; sw.addEventListener('click', () => { if (chcSet(e.id)) { enchKey = ''; renderEnch(); renderShop(true); SND.play('melhoria'); save(); } }); I.querySelector('.tbtns').appendChild(sw); } }
@@ -803,7 +805,7 @@ function renderEnch() {
     if (n > 1) { const ba = document.createElement('button'); ba.type = 'button'; ba.className = 'btn rune tall'; ba.innerHTML = `${lv + n >= e.max ? 'Completar' : `+${n} níveis`} ${priceH('rune', t)}`; ba.addEventListener('click', () => { for (let i = 0; i < n; i++) buyEnch(e, i < n - 1); }); I.querySelector('.tbtns').appendChild(ba); } }
 }
 /* ================= CAMINHO DO ARQUIMAGO (v69) ================= */
-// Aurora (magia da luz) ou Eclipse (magia sombria): escolha a partir do Círculo Estelar 6 ou do 1º Despertar; continua depois do Despertar
+// Aurora (magia da luz) ou Eclipse (magia sombria): escolha a partir do Círculo Estelar 10; o Despertar zera a escolha (v278), os nós do ramo ficam guardados
 const PATHS = {
   luz: { name: 'Aurora', full: 'Caminho da Aurora', txt: 'Magia da luz: produção constante, dia mais forte, escudo que se cura e bênçãos maiores.', btn: 'Seguir a Aurora',
     gem: '#ffe08a', emi: '#d99a1a', beam: '#ffe9a0',
@@ -812,7 +814,8 @@ const PATHS = {
     gem: '#d48cff', emi: '#8a1f6a', beam: '#e0a0ff',
     svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle class="pe-corona" cx="32" cy="32" r="24" fill="none" stroke="#ff4f6d" stroke-width="3" stroke-dasharray="6 5" opacity=".9"/><circle cx="32" cy="32" r="17" fill="#c48cff" stroke="#05060c" stroke-width="2.5"/><circle cx="38" cy="27" r="15" fill="#1a1238" stroke="#05060c" stroke-width="2.5"/><path d="M22 40l2 2M18 30l3 0M27 47l1 3" stroke="#ff4f6d" stroke-width="2" stroke-linecap="round"/><circle cx="35" cy="24" r="1.6" fill="#ff4f6d"/><circle cx="42" cy="24" r="1.6" fill="#ff4f6d"/></svg>' },
 };
-const pathOpen = () => !!S.path || fi() >= 5 || (S.awakenings || 0) > 0;
+const PATH_CIRC = 10, pathOpen = () => !!S.path || fi() >= PATH_CIRC - 1;
+const pathSeen = () => pathOpen() || fi() >= 5 || (S.awakenings || 0) > 0; // o card aparece antes, dizendo quando abre
 const pathSwapCost = () => Math.max(10, Math.ceil((S.runes || 0) * 0.1));
 let pathArm = null, pathKey = '';
 function choosePath(p) {
@@ -829,9 +832,9 @@ function choosePath(p) {
 function renderPath() {
   const box = $('pathBox'); if (!box) return;
   // v258: o caminho fica só no próprio card (Poderes > Caminho do Arquimago), não dentro da lista de Poderes Arcanos
-  { const sec = $('pathSec'); sec.hidden = !pathOpen(); }
+  { const sec = $('pathSec'); sec.hidden = !pathSeen(); }
   const open = pathOpen(), key = [open, S.path, pathArm, enchFree() >= pathSwapCost(), pathSwapCost(), H_ && H_.active].join('|'); if (key === pathKey) return; pathKey = key;
-  if (!open) { box.className = 'pathbox lockd'; box.innerHTML = '<p>Chegue ao <b>Círculo Estelar 6</b> (ou desperte a torre uma vez) para escolher entre a magia da luz e a magia sombria.</p>'; return; }
+  if (!open) { box.className = 'pathbox lockd'; box.innerHTML = `<p>Chegue ao <b>Círculo Estelar ${PATH_CIRC}</b> nesta torre para escolher entre a magia da luz e a magia sombria.</p>`; return; }
   const card = (p, cur) => { const P = PATHS[p], arm = pathArm === p, swap = !!S.path && !cur, c = pathSwapCost();
     const lbl = cur ? 'Seu caminho' : arm ? (swap ? `Confirmar troca ${priceH('rune', c)}` : `Confirmar: ${P.btn}`) : swap ? `Trocar ${priceH('rune', c)}` : P.btn;
     const dis = cur || (swap && enchFree() < c) || (H_ && H_.active);

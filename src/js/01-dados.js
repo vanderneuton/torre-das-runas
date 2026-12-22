@@ -349,13 +349,14 @@ const SPELLS = [
   { id:'vento', key:'6', name:'Vendaval Arcano', txt:'Um sopro de mana empurra todos os inimigos de volta para a floresta (chefes resistem) e causa um pouco de dano', base:600, grow:1.8, max:10, cd:45, shape:'star', color:'#8ff0cf' },
 ];
 const RARITY = [ { name:'comum', pts:1, color:'#c9c3b0' }, { name:'rara', pts:2, color:'#5fd0ff' }, { name:'épica', pts:4, color:'#b59cff' }, { name:'lendária', pts:8, color:'#f2b45a' } ];
+// v278 (pedido do Vander): todas vão até o nível 25 e o Altar não tem limite. soft/per2: depois do nível soft, cada nível vale per2
 const ARSENAL = [
   { id:'dano',  name:'Pontas de Runa',      txt:'+25% de dano da torre',            base:10, grow:1.45, per:0.25, max:25, shape:'spark', color:'#ff7a9c' },
-  { id:'cad',   name:'Cristal Veloz',       txt:'+10% de cadência de disparo',      base:25, grow:1.6,  per:0.10, max:20, shape:'gem', color:'#7fe3d4' },
+  { id:'cad',   name:'Cristal Veloz',       txt:'+10% de cadência de disparo',      base:25, grow:1.6,  per:0.10, max:25, shape:'gem', color:'#7fe3d4' },
   { id:'toque', name:'Punho Arcano',        txt:'+30% de dano do seu toque nos inimigos', base:15, grow:1.45, per:0.30, max:25, shape:'golem', color:'#c9b38a' },
-  { id:'gelo',  name:'Fosso de Geada',      txt:'Inimigos 4% mais lentos',          base:40, grow:1.7,  per:0.04, max:10, shape:'ghost', color:'#5fd0ff' },
-  { id:'saque', name:'Bolsa Sem Fundo',     txt:'+15% de Fragmentos por inimigo',   base:30, grow:1.55, per:0.15, max:20, shape:'star', color:'#fff1a8' },
-  { id:'muralha', name:'Runas do Escudo', txt:'+30% de vida do escudo mágico', base:20, grow:1.5, per:0.30, max:20, shape:'gem', color:'#7fe3d4' },
-  { id:'altar', name:'Altar de Fragmentos', txt:'+10% de mana por segundo',         base:50, grow:1.8,  per:0.10, max:20, shape:'flame', color:'#f2b45a' },
+  { id:'gelo',  name:'Fosso de Geada',      txt:'Inimigos 4% mais lentos (1% depois do nível 10)', base:40, grow:1.7, per:0.04, soft:10, per2:0.01, max:25, shape:'ghost', color:'#5fd0ff' },
+  { id:'saque', name:'Bolsa Sem Fundo',     txt:'+15% de Fragmentos por inimigo',   base:30, grow:1.55, per:0.15, max:25, shape:'star', color:'#fff1a8' },
+  { id:'muralha', name:'Runas do Escudo', txt:'+30% de vida do escudo mágico', base:20, grow:1.5, per:0.30, max:25, shape:'gem', color:'#7fe3d4' },
+  { id:'altar', name:'Altar de Fragmentos', txt:'+10% de mana por segundo',         base:50, grow:1.8,  per:0.10, max:Infinity, shape:'flame', color:'#f2b45a' }, // v278: sem limite, para sempre ter onde gastar Fragmentos
 ];
 

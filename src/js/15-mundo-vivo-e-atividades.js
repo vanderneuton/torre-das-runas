@@ -197,7 +197,7 @@ function renderCards() {
       ccSet('ccForja', `${FORGE[forgeLv()].name} · ${forgeTotal()}/${FORGE_ALL}`, false);
       const g = (S.fus && S.fus.g) || []; ccSet('ccFus', `${g.filter(x => x > 0).length} pedras · +${fmtPct(fusSum())}`, false);
       { const l = castleLv(); ccSet('ccCastle', l >= CASTLE_MAX ? 'Castelo completo' : `Expansão ${l}/${CASTLE_MAX}`, l < CASTLE_MAX && S.mana >= castleCost(l + 1) && castleNeedFor()); }
-      const pc = document.querySelector('[data-cv="upg:path"]'), ph = $('pathSec').hidden; if (pc.hidden !== ph) pc.hidden = ph; if (!ph) ccSet('ccPath', S.path ? PATHS[S.path].full : 'Escolha seu caminho', !S.path);
+      const pc = document.querySelector('[data-cv="upg:path"]'), ph = $('pathSec').hidden; if (pc.hidden !== ph) pc.hidden = ph; if (!ph) ccSet('ccPath', S.path ? PATHS[S.path].full : pathOpen() ? 'Escolha seu caminho' : `Abre no Círculo Estelar ${PATH_CIRC}`, pathOpen() && !S.path);
     } else if (tab === 'rel') {
       const nr = RELICS.filter(r => relicLvl(r.id) > 0).length; ccSet('ccRelic', `${nr} de ${RELICS.length} encontradas`, false);
       ccSet('ccAchs', `${ACHS.filter(([id]) => S.ach[id]).length} de ${ACHS.length}`, false);

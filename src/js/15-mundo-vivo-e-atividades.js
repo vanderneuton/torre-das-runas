@@ -249,6 +249,13 @@ function simWave(n) { // devolve os segundos que a torre levou para vencer a hor
   }
   return 0;
 }
+// v282: com relíquias e lentidão reequilibradas, a horda em que a pessoa parou podia ficar impossível (e cada derrota leva 10% da mana).
+// Uma vez só, ao abrir a versão nova: volta para perto da última horda que a torre vence sozinha.
+function hordaAjuste() {
+  if (S.bal282) return; S.bal282 = 1; if (!hordesOpen() || S.wave < 2) return;
+  let n = S.wave; while (n > 1 && !simWave(n)) n--;
+  if (n + 3 < S.wave) { const de = S.wave; S.wave = n + 3; setTimeout(() => toast(`Batalha reequilibrada: a horda voltou da ${de} para a ${S.wave}. Seu recorde continua guardado.`, 9000), 5000); }
+}
 function offlineWaves(sec) {
   const out = { won: 0, from: S.wave, sh: 0, stop: '' }; if (!hordesOpen() || !(sec > 0) || truceOn()) return out;
   let left = Math.min(sec, offWaveHrs() * 3600), guard = 0;

@@ -3,7 +3,7 @@ function fresh(keep) {
   const gens = {}; GENS.forEach(g => gens[g.id] = 0);
   const k = keep || {};
   return {
-    v: 3, eco253: 1, castle: 1, diff: k.diff || 0, mana: 0, lifeMana: 0, allTimeMana: k.allTimeMana || 0, totalClicks: 0, gens, upgrades: {},
+    v: 3, eco253: 1, bal282: 1, castle: 1, diff: k.diff || 0, mana: 0, lifeMana: 0, allTimeMana: k.allTimeMana || 0, totalClicks: 0, gens, upgrades: {},
     runes: k.runes || 0, marco: k.marco || 1, marcoSeen: k.marcoSeen || 0, autoTree: !!k.autoTree, chc: k.chc || {}, chcAw: k.chcAw || {}, chcV: k.chcV || 0, refundAw: k.refundAw === undefined ? -1 : k.refundAw, escBr: k.escBr || '', intro: 0, awakenings: k.awakenings || 0, cometsCaught: k.cometsCaught || 0, buff: null,
     shards: k.shards || 0, wave: 1, bestWave: k.bestWave || 0, kills: k.kills || 0,
     relics: k.relics || {}, arsenal: k.arsenal || {}, pacts: k.pacts || {}, spells: k.spells || {},
@@ -41,6 +41,7 @@ function load() {
       if (old > cap) { S.runes = cap; S.runeSpent = Math.min(S.runeSpent || 0, cap); setTimeout(() => toast(`Economia reequilibrada (v253): suas ${fmt(old)} runas viraram ${fmt(cap)}. Seus marcos e os nós da árvore continuam todos seus.`, 12000, ['gem', '#b59cff']), 4500); }
       S.eco253 = 1;
     }
+    if (!d.bal282) S.bal282 = 0; // v282: hordaAjuste() (js/15) acerta o número da horda ao abrir o jogo
     if (!d.v || d.v < 2) { // ajuste de ritmo da v2: ninguém perde andares já conquistados no protótipo
       S.v = 2;
     }

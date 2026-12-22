@@ -120,6 +120,7 @@ header.top { flex-wrap: wrap; align-items: end; justify-content: space-between; 
 .arm button:focus-visible { outline: 2px solid var(--mana); outline-offset: 2px; }
 .seg { grid-column: 1 / -1; display: grid; gap: 3px; }
 .armnow { grid-area: seg; color: var(--ember); font-size: 13px; }
+.spcd { color: var(--ember); font-size: 13px; white-space: nowrap; } /* recarga atual do feitiço */
 .seg i { height: 8px; border-radius: 2px; background: var(--night); border: 1px solid var(--line); }
 .seg i.on { background: linear-gradient(180deg, #ffb0c4, var(--shard)); border-color: var(--shard); box-shadow: 0 0 6px color-mix(in srgb, var(--shard) 60%, transparent); }
 .pact .seg i.on { background: linear-gradient(180deg, #d9ccff, var(--rune)); border-color: var(--rune); box-shadow: 0 0 6px color-mix(in srgb, var(--rune) 60%, transparent); }

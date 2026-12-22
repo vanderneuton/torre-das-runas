@@ -226,9 +226,9 @@ function removeFoe(e) { if (e.m) { foeRelease(e.m); e.m = null; } if (e.el) { e.
 function damage(e, amt) { if (e.hp <= 0) return; if (e.f.boss) { if (has('selo')) amt *= 2; amt *= (1 + relicVal('boss')) * (1 + 0.5 * enchLvl('golpe')) * efM('boss'); } e.hp -= amt; e.hit = 0.12; if (e.hp <= 0) killFoe(e); }
 function vigilia(e) { // v91: cada abate adianta a recarga dos feitiços
   const lv = enchLvl('vigilia'); if (!lv) return 0;
-  if (has('guardiao')) wall = Math.min(wallMax(), wall + wallMax() * (e.f.boss ? 0.05 : 0.01)); const cut = 400 * lv * (e.f.boss ? 5 : 1) * (1 + relicVal('vigil')) * (has('vigia') ? 2 : 1), now = performance.now(); let n = 0;
+  if (has('guardiao')) wall = Math.min(wallMax(), wall + wallMax() * (e.f.boss ? 0.05 : 0.01)); const cut = 100 * lv * (e.f.boss ? 5 : 1) * (1 + Math.min(relicVal('vigil'), 1)) * (has('vigia') ? 2 : 1), now = performance.now(); let n = 0;
   const hit = [];
-  for (const id in spellReady) if (spellReady[id] > now) { spellReady[id] = Math.max(now, spellReady[id] - cut); n++; hit.push(id); }
+  for (const id in spellReady) { const r = Math.max(now, spellMin[id] || 0, spellReady[id] - cut); if (r < spellReady[id]) { spellReady[id] = r; n++; hit.push(id); } }
   if (n) { renderSpellBar(); vigiliaFx(e, hit); } return cut;
 }
 function vigiliaFx(e, ids) { // v93: uma faísca azul volta do inimigo para o cajado e os botões dos feitiços piscam
@@ -286,7 +286,7 @@ function updateHorde(dt, t) {
   for (const e of H_.enemies) {
     if (e.slowT > 0) e.slowT -= dt;
     const R = e.f.ranged, stop = R ? R.stop : 0, moving = e.d > stop;
-    if (moving) e.d = Math.max(stop, e.d - dt * (1 / 30) * e.f.speed * sm * (e.slowT > 0 ? 0.35 : 1));
+    if (moving) e.d = Math.max(stop, e.d - dt * (1 / 30) * e.f.speed * (e.slowT > 0 ? COLD_SPD : sm));
     if (R && !moving && e.hp > 0) { e.atkT -= dt * (e.slowT > 0 ? 0.5 : 1); if (e.atkT <= 0) { e.atkT = R.cd * (0.85 + Math.random() * 0.3); foeShoot(e); } } // v98: atira de longe
     if (e.shootA > 0) e.shootA = Math.max(0, e.shootA - dt);
     e.bob += dt * 8; e.hit = Math.max(0, e.hit - dt);
@@ -345,11 +345,13 @@ function updateHorde(dt, t) {
 const spellLvl = id => (S.spells && S.spells[id]) || 0;
 const spellCost = sp => Math.ceil(sp.base * Math.pow(sp.grow, spellLvl(sp.id)));
 const spellPow = sp => (1 + 0.35 * (spellLvl(sp.id) - 1)) * (1 + 0.25 * enchLvl('ardente')) * efM('spow'); // v260: Feitiços Ardentes
-const spellCd = sp => sp.cd * Math.pow(0.95, spellLvl(sp.id) - 1) * (1 - Math.min(relicVal('spell'), 0.4)) * (1 - 0.06 * enchLvl('grimorio')) * (1 - 0.05 * enchLvl('mestrefeit')) / efM('cd');
-const spellReady = {}; let spellAim = null;
+// v282 (pedido do Vander): nenhum feitiço recarrega em menos de 4 s. Com tudo no máximo, a recarga fica em cerca de um terço da inicial (antes, 13%)
+const SPELL_CD_MIN = 4;
+const spellCd = sp => Math.max(SPELL_CD_MIN, sp.cd * Math.pow(0.97, Math.max(0, spellLvl(sp.id) - 1)) * (1 - Math.min(relicVal('spell'), 0.2)) * (1 - 0.03 * enchLvl('grimorio')) * (1 - 0.03 * enchLvl('mestrefeit')) / efM('cd'));
+const spellReady = {}, spellMin = {}; let spellAim = null; // spellMin: antes desta hora nem a Vigília do Cajado libera o feitiço
 const spellEls = {}, spellBtns = {};
 SPELLS.forEach(sp => {
-  const el = makeArm(sp, false); el.querySelector('.buy').addEventListener('click', () => buySpell(sp)); $('spellList').appendChild(el); spellEls[sp.id] = el;
+  const el = makeArm(sp, false); el.querySelector('.buy').addEventListener('click', () => buySpell(sp)); { const c = document.createElement('div'); c.className = 'spcd'; el.querySelector('.ds').after(c); } $('spellList').appendChild(el); spellEls[sp.id] = el;
   const b = document.createElement('button'); b.type = 'button'; b.className = 'sp'; b.hidden = true; b.title = `${sp.name} (tecla ${sp.key}): ${sp.txt}`; b.setAttribute('aria-label', `${sp.name}, tecla ${sp.key}`);
   b.innerHTML = `<canvas></canvas><span class="k">${sp.key}</span><span class="cdv"></span><span class="cdn"></span>`; drawIcon(b.querySelector('canvas'), icoOf('SPELLS', sp), sp.color);
   b.addEventListener('click', () => trySpell(sp)); $('spellBar').appendChild(b); spellBtns[sp.id] = b;
@@ -357,7 +359,8 @@ SPELLS.forEach(sp => {
 function buySpell(sp) { if (spellLvl(sp.id) >= sp.max || !hordesOpen()) return; const c = spellCost(sp); if (S.shards < c) return; S.shards -= c; S.spells[sp.id] = spellLvl(sp.id) + 1; renderSpells(); renderSpellBar(); SND.play('compra'); }
 function renderSpells() {
   const open = hordesOpen();
-  SPELLS.forEach(sp => { const lv = spellLvl(sp.id), c = spellCost(sp); paintArm(spellEls[sp.id], lv, sp.max, lv ? `Melhorar ◆ ${fmt(c)}` : `Aprender ◆ ${fmt(c)}`, open && S.shards >= c); });
+  SPELLS.forEach(sp => { const lv = spellLvl(sp.id), c = spellCost(sp); paintArm(spellEls[sp.id], lv, sp.max, lv ? `Melhorar ◆ ${fmt(c)}` : `Aprender ◆ ${fmt(c)}`, open && S.shards >= c);
+    const cd = spellEls[sp.id].querySelector('.spcd'), tx = `Recarga: ${nfmt(spellCd(sp), 1)} s`; if (cd.textContent !== tx) cd.textContent = tx; });
 }
 function spellLeft(sp) { return Math.max(0, ((spellReady[sp.id] || 0) - performance.now()) / 1000); }
 function renderSpellBar() {
@@ -400,7 +403,7 @@ function sinfoniaFx(trio) { // v97: 12 notas de mana nas cores dos 3 feitiços s
 }
 function castSpell(sp, at) {
   sinfonia(sp.id); MANI.cast = sp.id; MANI.ct = 0; if (sp.id === 'gelo' || sp.id === 'raio') MANI.sv -= 2.6; if (sp.id === 'vento') MANI.hvz += 9; // v202: pose do mago para cada feitiço
-  spellReady[sp.id] = performance.now() + spellCd(sp) * 1000; SND.play('feitico', sp.id === 'cadeia' ? 'raio' : sp.id === 'vento' ? 'gelo' : sp.id);
+  spellReady[sp.id] = performance.now() + spellCd(sp) * 1000; spellMin[sp.id] = performance.now() + SPELL_CD_MIN * 1000; SND.play('feitico', sp.id === 'cadeia' ? 'raio' : sp.id === 'vento' ? 'gelo' : sp.id);
   // o feitiço sai do cajado como um orbe de mana e faz efeito ao chegar
   let to = at ? at.clone() : null; const alive0 = H_.enemies.filter(e => e.hp > 0);
   if (sp.id === 'raio' && alive0.length) to = foePos(alive0.reduce((a, b) => a.hp > b.hp ? a : b));

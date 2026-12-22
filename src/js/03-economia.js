@@ -476,8 +476,8 @@ const ACHS = [
   ['alq2', 'Mestre Alquimista', 'Prepare 50 elixires no Caldeirão', s => ((s.alq && s.alq.brews) || 0) >= 50],
   ['alq3', 'Banquete de Elixires', 'Tenha os 4 elixires ativos ao mesmo tempo', s => !!(s.alq && ALQ.every(k => (s.alq.act[k.id] || 0) > Date.now()))],
   ['mem1', 'Mente Desperta', 'Termine um treino de Runas de Memória', s => ((s.mem && s.mem.n) || 0) >= 1],
-  ['mem2', 'Memória Arcana', 'Chegue à rodada 6 nas Runas de Memória (+100%)', s => ((s.mem && s.mem.best) || 0) >= 6],
-  ['mem3', 'Mente de Arquimago', 'Repita uma sequência de 12 runas', s => ((s.mem && s.mem.best) || 0) >= 10],
+  ['mem2', 'Memória Arcana', 'Acerte 6 sequências num treino de Runas de Memória', s => ((s.mem && s.mem.best) || 0) >= 6],
+  ['mem3', 'Mente de Arquimago', 'Repita uma sequência de 10 runas nas Runas de Memória', s => ((s.mem && s.mem.best) || 0) >= 8],
   ['due1', 'Primeiro Duelo', 'Vença um Duelo Arcano', s => (s.duels || 0) >= 1],
   ['due2', 'Duelista', 'Vença 25 Duelos Arcanos', s => (s.duels || 0) >= 25],
   ['due3', 'Arquimago Invicto', 'Vença o mago rival no nível 20', s => (s.duelLv || 0) >= 20],
@@ -806,7 +806,7 @@ function renderLib() {
 }
 const manaMult = () => fusMult() * leyMult() * pathMult() * treeMult() * moonMult() * floorMult() * runeMult() * achMult() * blessMul('prod') * buffMult() * serieMult() * focoMult() * globalMult() * (1 + relicVal('mana')) * (1 + armVal('altar')) * villageMult() * charmMult() * memMult();
 // v254 (pedido do Vander): bônus pequenos juntos em dois grupos. Bônus da Vila (permanentes) e Encantos do dia (que passam)
-const VILLAGE_PARTS = () => [['Pesca', fishMult()], ['Constelações', constMult()], ['Natal', xmasMult()], ['Mascote', petProdMult()], ['Biblioteca', resMult()], ['Têmpera da Forja', has('tempera') ? 1 + 0.05 * forgeLv() : 1], ['Runas do Cajado', frunMult()]];
+const VILLAGE_PARTS = () => [['Pesca', fishMult()], ['Constelações', constMult()], ['Natal', xmasMult()], ['Mascote', petProdMult()], ['Biblioteca', resMult()], ['Têmpera da Forja', has('tempera') ? 1 + 0.05 * forgeLv() : 1], ['Runas do Cajado', frunMult()], ['Treinos', trnProd()]];
 const CHARM_PARTS = () => [['Jardim', gardenMult()], ['Poço', wellMult()], ['Fartura', alqOn('fartura') ? 1.5 : 1], ['Clima', weatherMult()]];
 const partsMul = L => L.reduce((m, p) => m * p[1], 1);
 const villageMult = () => partsMul(VILLAGE_PARTS());

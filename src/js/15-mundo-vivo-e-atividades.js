@@ -304,7 +304,7 @@ function manaSources() {
   if (typeof focoMult === 'function') add('Foco', f(focoMult), 'target', '#ffd36a');
   add('Relíquias', f(() => 1 + relicVal('mana')), 'amulet', '#7fe3d4');
   add('Altar de Fragmentos', f(() => 1 + armVal('altar')), 'flame', '#f2b45a');
-  add('Bônus da Vila', f(villageMult), 'banner', '#ffd36a', f(() => partsTxt(VILLAGE_PARTS())) || 'pesca, constelações, Natal, mascote, biblioteca, forja');
+  add('Bônus da Vila', f(villageMult), 'banner', '#ffd36a', f(() => partsTxt(VILLAGE_PARTS())) || 'pesca, constelações, Natal, mascote, biblioteca, forja, treinos');
   add('Encantos do dia', f(charmMult), 'swirl', '#8ff0cf', f(() => partsTxt(CHARM_PARTS())) || 'jardim, poço, Fartura, clima');
   add('Poções e Fúria dos cometas', f(buffMult), 'comet', '#ffd36a');
   add('Runas de Memória (treino)', f(memMult), 'book', '#cdb8ff');

@@ -1202,7 +1202,8 @@ body.calm *, body.calm *::before, body.calm *::after { animation-duration: .001s
 .mrune.on { transform: translate(-50%, -50%) scale(1.14); background: radial-gradient(circle at 40% 32%, #fff, var(--rc) 62%); box-shadow: 0 0 0 4px rgba(255,255,255,.35), 0 0 26px 8px var(--rc), 0 4px 0 var(--ink); }
 .mrune.on svg path { stroke: var(--ink); opacity: 1; }
 .mrune.bad { animation: memShake .35s; background: radial-gradient(circle at 40% 32%, #ffb0b0, #d8384a 62%); }
-.memv.wait .mrune { cursor: default; }
+.memv.wait .mrune { cursor: default; } .mrune[hidden] { display: none; }
+.trndf { font-size: 14px; line-height: 1.25; color: var(--parchment); text-wrap: balance; }
 @keyframes memShake { 20%, 60% { margin-left: -6px; } 40%, 80% { margin-left: 6px; } }
 .memdots { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; min-height: 12px; max-width: 300px; }
 .memdots i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--ink); background: #3a4266; transition: background .15s, transform .15s; }
@@ -1793,7 +1794,7 @@ body.gq-media :is(.floorbar, .book, .debug, .spellbar, .grip), body.gq-leve :is(
     </div>
   </details>
 </div>
-<div class="memv wait" id="memView" hidden><div class="membox"><h3>Runas de Memória</h3><div class="memmsg" id="memMsg">Observe o cristal</div><div class="memring" id="memRing"><svg class="mbg" viewBox="0 0 100 100" aria-hidden="true"><g class="ms"><circle cx="50" cy="50" r="47" fill="rgba(20,24,48,.55)" stroke="#5a64a0" stroke-width="1.2" stroke-dasharray="3 2.5"/></g><g class="ms ms2"><circle cx="50" cy="50" r="30" fill="none" stroke="#3a4478" stroke-width="1" stroke-dasharray="1.5 3"/><path d="M50 3 90.7 73.5H9.3Z M50 97 9.3 26.5h81.4Z" fill="none" stroke="#2e365e" stroke-width=".9"/></g></svg><div class="memcris"><svg viewBox="0 0 60 80" aria-hidden="true"><ellipse class="cglow" cx="30" cy="40" rx="30" ry="38"/><path class="cfill" d="M30 4 52 36 30 76 8 36Z" stroke="#05060c" stroke-width="3" stroke-linejoin="round"/><path d="M30 12 40 34 30 30Z" fill="#fff" opacity=".7"/><path d="M8 36h44M30 4v72" stroke="#05060c" stroke-width="1.4" opacity=".35"/></svg></div><button class="mrune" type="button" data-mr="0" aria-label="Runa 1" style="--x:-0.0;--y:-1.0;--rc:#ffd36a"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M14 6V34M14 14L26 6M14 22L26 14"/></svg></button><button class="mrune" type="button" data-mr="1" aria-label="Runa 2" style="--x:0.866;--y:-0.5;--rc:#7fe3d4"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 34V6L28 14V34"/></svg></button><button class="mrune" type="button" data-mr="2" aria-label="Runa 3" style="--x:0.866;--y:0.5;--rc:#ff8ad0"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M14 6V34M14 12L26 20L14 28"/></svg></button><button class="mrune" type="button" data-mr="3" aria-label="Runa 4" style="--x:-0.0;--y:1.0;--rc:#9fd8ff"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M14 6V34M14 6L26 14M14 15L26 23"/></svg></button><button class="mrune" type="button" data-mr="4" aria-label="Runa 5" style="--x:-0.866;--y:0.5;--rc:#b59cff"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 6V34M13 6L25 12L13 19L26 34"/></svg></button><button class="mrune" type="button" data-mr="5" aria-label="Runa 6" style="--x:-0.866;--y:-0.5;--rc:#8ff07a"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M26 6L13 20L26 34"/></svg></button></div><div class="memdots" id="memDots"></div><div class="memstat"><span>Rodada <b id="memRnd">1</b></span><span>Prêmio <b id="memPrz">—</b></span></div><button class="btn" type="button" id="memStop">Parar e receber</button></div></div>
+<div class="memv wait" id="memView" hidden><div class="membox"><h3>Runas de Memória</h3><div class="trndf" id="memDf"></div><div class="memmsg" id="memMsg">Observe o cristal</div><div class="memring" id="memRing"><svg class="mbg" viewBox="0 0 100 100" aria-hidden="true"><g class="ms"><circle cx="50" cy="50" r="47" fill="rgba(20,24,48,.55)" stroke="#5a64a0" stroke-width="1.2" stroke-dasharray="3 2.5"/></g><g class="ms ms2"><circle cx="50" cy="50" r="30" fill="none" stroke="#3a4478" stroke-width="1" stroke-dasharray="1.5 3"/><path d="M50 3 90.7 73.5H9.3Z M50 97 9.3 26.5h81.4Z" fill="none" stroke="#2e365e" stroke-width=".9"/></g></svg><div class="memcris"><svg viewBox="0 0 60 80" aria-hidden="true"><ellipse class="cglow" cx="30" cy="40" rx="30" ry="38"/><path class="cfill" d="M30 4 52 36 30 76 8 36Z" stroke="#05060c" stroke-width="3" stroke-linejoin="round"/><path d="M30 12 40 34 30 30Z" fill="#fff" opacity=".7"/><path d="M8 36h44M30 4v72" stroke="#05060c" stroke-width="1.4" opacity=".35"/></svg></div><button class="mrune" type="button" data-mr="0" aria-label="Runa 1" style="--x:-0.0;--y:-1.0;--rc:#ffd36a"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M14 6V34M14 14L26 6M14 22L26 14"/></svg></button><button class="mrune" type="button" data-mr="1" aria-label="Runa 2" style="--x:0.866;--y:-0.5;--rc:#7fe3d4"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 34V6L28 14V34"/></svg></button><button class="mrune" type="button" data-mr="2" aria-label="Runa 3" style="--x:0.866;--y:0.5;--rc:#ff8ad0"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M14 6V34M14 12L26 20L14 28"/></svg></button><button class="mrune" type="button" data-mr="3" aria-label="Runa 4" style="--x:-0.0;--y:1.0;--rc:#9fd8ff"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M14 6V34M14 6L26 14M14 15L26 23"/></svg></button><button class="mrune" type="button" data-mr="4" aria-label="Runa 5" style="--x:-0.866;--y:0.5;--rc:#b59cff"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 6V34M13 6L25 12L13 19L26 34"/></svg></button><button class="mrune" type="button" data-mr="5" aria-label="Runa 6" style="--x:-0.866;--y:-0.5;--rc:#8ff07a"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M26 6L13 20L26 34"/></svg></button><button class="mrune" type="button" data-mr="6" aria-label="Runa 7" style="--rc:#ff5a6a" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M11 7V33L29 7V33Z"/></svg></button><button class="mrune" type="button" data-mr="7" aria-label="Runa 8" style="--rc:#f4f1ff" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 34V6M20 20L9 8M20 20L31 8"/></svg></button></div><div class="memdots" id="memDots"></div><div class="memstat"><span>Sequência <b id="memRnd">1</b></span><span>Prêmio <b id="memPrz">—</b></span></div><button class="btn" type="button" id="memStop">Parar e receber</button></div></div>
 <div class="memv trnv" id="trnView" hidden><div class="membox"><h3 id="trnT">Treino</h3><div id="trnLv"></div><div class="memmsg" id="trnMsg"></div><canvas class="trncv" id="trnCv" width="360" height="360"></canvas><div class="memstat"><span id="trnS1"></span><span id="trnS2"></span></div><button class="btn" type="button" id="trnStop">Parar e receber</button></div></div>
 <div class="introui" id="introUi" hidden><div class="introcap" id="introCap"></div><button class="btn small" type="button" id="introSkip">Pular ›</button></div>
 <div class="awkflash" id="awkFlash" hidden></div>
@@ -1924,7 +1925,7 @@ U('cinzel','Cinzel Rúnico','Uma Pedra Rúnica cai a cada 80 toques (antes 120).
 U('bancada','Bancada Ampliada','A mesa de fusão cresce: 16 espaços para Pedras Rúnicas (em vez de 12).', 5e13, s=>((s.fus&&s.fus.n)||0)>=100, 'Faça 100 fusões de Pedras Rúnicas', {kind:'fus', icon:'anvil', color:'#ffd36a'});
 U('diapasao','Diapasão Rúnico','O Eco Rúnico dá 20 s para repetir (antes 12) e volta 30% mais cedo.', 5e9, s=>(s.ecos||0)>=5, 'Complete 5 Ecos Rúnicos', {kind:'eco', icon:'spark', color:'#7fe3ff'});
 U('mnemos','Pedra Mnemônica','Uma pedra que guarda lembranças: o bônus das Runas de Memória dura 50% mais.', 5e9, s=>((s.mem&&s.mem.n)||0)>=3, 'Termine 3 treinos de Runas de Memória', {kind:'mem', icon:'gem', color:'#9ff3e6'});
-U('lembranca','Lembrança Persistente','Errou? O cristal mostra a sequência mais uma vez (1 chance por treino).', 5e13, s=>((s.mem&&s.mem.best)||0)>=5, 'Chegue à rodada 5 nas Runas de Memória', {kind:'mem', icon:'star', color:'#b59cff'});
+U('lembranca','Lembrança Persistente','Errou? O cristal mostra a sequência mais uma vez (1 chance por treino).', 5e13, s=>((s.mem&&s.mem.best)||0)>=5, 'Acerte 5 sequências num treino de Runas de Memória', {kind:'mem', icon:'star', color:'#b59cff'});
 U('coro','Coro das Runas','As runas cantam juntas: o prêmio do Eco Rúnico dobra.', 5e13, s=>(s.ecos||0)>=25, 'Complete 25 Ecos Rúnicos', {kind:'eco', icon:'star', color:'#ff8ad0'});
 U('tempera','Têmpera Estelar','Cada forja do cajado também dá +5% de produção.', 5e13, s=>(s.forja||0)>=5, 'Forje o cajado em Obsidiana Estelar', {kind:'forja', icon:'star', color:'#e6d2ff'});
 U('escriba','Pena do Escriba','Uma pena encantada copia os tomos para você: estudos da Biblioteca 25% mais rápidos.', 5e9, s=>((s.res&&s.res.done)||0)>=5, 'Conclua 5 estudos na Biblioteca', {kind:'lib', icon:'spark', color:'#9ff3e6'});
@@ -2696,8 +2697,8 @@ const ACHS = [
   ['alq2', 'Mestre Alquimista', 'Prepare 50 elixires no Caldeirão', s => ((s.alq && s.alq.brews) || 0) >= 50],
   ['alq3', 'Banquete de Elixires', 'Tenha os 4 elixires ativos ao mesmo tempo', s => !!(s.alq && ALQ.every(k => (s.alq.act[k.id] || 0) > Date.now()))],
   ['mem1', 'Mente Desperta', 'Termine um treino de Runas de Memória', s => ((s.mem && s.mem.n) || 0) >= 1],
-  ['mem2', 'Memória Arcana', 'Chegue à rodada 6 nas Runas de Memória (+100%)', s => ((s.mem && s.mem.best) || 0) >= 6],
-  ['mem3', 'Mente de Arquimago', 'Repita uma sequência de 12 runas', s => ((s.mem && s.mem.best) || 0) >= 10],
+  ['mem2', 'Memória Arcana', 'Acerte 6 sequências num treino de Runas de Memória', s => ((s.mem && s.mem.best) || 0) >= 6],
+  ['mem3', 'Mente de Arquimago', 'Repita uma sequência de 10 runas nas Runas de Memória', s => ((s.mem && s.mem.best) || 0) >= 8],
   ['due1', 'Primeiro Duelo', 'Vença um Duelo Arcano', s => (s.duels || 0) >= 1],
   ['due2', 'Duelista', 'Vença 25 Duelos Arcanos', s => (s.duels || 0) >= 25],
   ['due3', 'Arquimago Invicto', 'Vença o mago rival no nível 20', s => (s.duelLv || 0) >= 20],
@@ -3026,7 +3027,7 @@ function renderLib() {
 }
 const manaMult = () => fusMult() * leyMult() * pathMult() * treeMult() * moonMult() * floorMult() * runeMult() * achMult() * blessMul('prod') * buffMult() * serieMult() * focoMult() * globalMult() * (1 + relicVal('mana')) * (1 + armVal('altar')) * villageMult() * charmMult() * memMult();
 // v254 (pedido do Vander): bônus pequenos juntos em dois grupos. Bônus da Vila (permanentes) e Encantos do dia (que passam)
-const VILLAGE_PARTS = () => [['Pesca', fishMult()], ['Constelações', constMult()], ['Natal', xmasMult()], ['Mascote', petProdMult()], ['Biblioteca', resMult()], ['Têmpera da Forja', has('tempera') ? 1 + 0.05 * forgeLv() : 1], ['Runas do Cajado', frunMult()]];
+const VILLAGE_PARTS = () => [['Pesca', fishMult()], ['Constelações', constMult()], ['Natal', xmasMult()], ['Mascote', petProdMult()], ['Biblioteca', resMult()], ['Têmpera da Forja', has('tempera') ? 1 + 0.05 * forgeLv() : 1], ['Runas do Cajado', frunMult()], ['Treinos', trnProd()]];
 const CHARM_PARTS = () => [['Jardim', gardenMult()], ['Poço', wellMult()], ['Fartura', alqOn('fartura') ? 1.5 : 1], ['Clima', weatherMult()]];
 const partsMul = L => L.reduce((m, p) => m * p[1], 1);
 const villageMult = () => partsMul(VILLAGE_PARTS());
@@ -6046,13 +6047,19 @@ const FUS_C3 = ['', '#8a94a6', '#1fc7ae', '#3a7cff', '#8a52ff', '#ff3fa8', '#ff7
 const _fusW = THREEOK ? new THREE.Color('#ffffff') : null;
 
 /* ================= v236: TREINO DO MAGO — RUNAS DE MEMÓRIA (pedido do Vander) =================
-   O cristal acende uma sequência de runas; o jogador repete na mesma ordem. Cada rodada a sequência cresce uma runa.
+   O cristal acende uma sequência de runas; o jogador repete na mesma ordem. A cada sequência certa ela cresce uma runa,
+   até completar o número de sequências do nível (v277).
    Prêmio: bônus de mana (produção e toques) por um tempo, maior quanto mais rodadas acertar. Depois, 10 min de descanso. */
-const MEM = { st: '', seq: [], i: 0, ok: 0, life: 0, tm: [], rnd: Math.random, wait: 6, rest: 600, fx: null, flash: 0, fc: '#7fe3d4' };
+const MEM = { st: '', seq: [], i: 0, ok: 0, life: 0, tm: [], rnd: Math.random, wait: 6, need: 6, fx: null, flash: 0, fc: '#7fe3d4' };
 const MEMV = { sig: '' };
-const MEM_COL = ['#ffd36a', '#7fe3d4', '#ff8ad0', '#9fd8ff', '#b59cff', '#8ff07a'], MEM_NOTE = [72, 74, 76, 79, 81, 84];
-const memPct = ok => ok < 1 ? 0 : Math.min(100, 10 + 15 * ok);
-const memMin = ok => ok < 1 ? 0 : Math.min(30, 10 + 4 * ok) * (has('mnemos') ? 1.5 : 1);
+const MEM_COL = ['#ffd36a', '#7fe3d4', '#ff8ad0', '#9fd8ff', '#b59cff', '#8ff07a', '#ff5a6a', '#f4f1ff'], MEM_NOTE = [72, 74, 76, 79, 81, 84, 86, 88];
+// v277: o que muda com a dificuldade d (0 no nível 1, 1 no nível 6; a Mente Calma diminui): runas diferentes, velocidade das piscadas e nº de sequências
+const memVars = d => ({ kinds: Math.max(4, Math.min(8, Math.round(5 + 3 * d))), spd: Math.max(1, 1.15 + 0.75 * d), need: Math.round(6 + 4 * d), wait: 5.5 - 2 * d });
+const memDiff = d => { const v = memVars(d); return `${v.kinds} runas diferentes, ${v.spd < 1.05 ? 'piscadas em velocidade normal' : `piscadas ${trnNum(v.spd)} vezes mais rápidas`} e ${v.need} sequências`; };
+const memPct = (ok, need) => ok < 1 ? 0 : Math.round(10 + 90 * Math.min(1, ok / need));
+const memMin = (ok, need) => ok < 1 ? 0 : (10 + 20 * Math.min(1, ok / need)) * (has('mnemos') ? 1.5 : 1);
+// só as runas do nível aparecem, espalhadas por igual em volta do cristal
+function memPlace(n) { document.querySelectorAll('#memRing [data-mr]').forEach((b, k) => { b.hidden = k >= n; const a = k / n * Math.PI * 2; b.style.setProperty('--x', Math.sin(a).toFixed(3)); b.style.setProperty('--y', (-Math.cos(a)).toFixed(3)); }); }
 const memMult = () => (S.mem && S.mem.until > Date.now()) ? S.mem.mult : 1;
 const memReady = () => !!S.mem && Date.now() >= (S.mem.next || 0);
 function memNote(i, bad) { if (!SND.on) return; try { const E = SND.eng.efeitos, t = E.t; if (bad) { E.v.tone(t, 220, 140, 'triangle', 0.12, 0.45, 0.3, 1400); return; } E.v.bell(t, MEM_NOTE[i], 0.15, 0.7, 0.45, 'triangle'); } catch (e) {} }
@@ -6061,17 +6068,17 @@ function memLater(f, ms) { MEM.tm.push(setTimeout(f, ms)); }
 function memLight(i, on) { const b = document.querySelector(`#memRing [data-mr="${i}"]`); if (b) b.classList.toggle('on', on); const r = $('memRing'); r.classList.toggle('lit', on); if (on) r.style.setProperty('--mc', MEM_COL[i]); }
 function memMsg(t, c) { const m = $('memMsg'); m.textContent = t; m.className = 'memmsg' + (c ? ' ' + c : ''); }
 function memDots() { const n = MEM.seq.length, d = $('memDots'); if (d.children.length !== n) d.innerHTML = '<i></i>'.repeat(n); [...d.children].forEach((e, k) => e.classList.toggle('d', MEM.st === 'in' && k < MEM.i)); }
-function memStat() { $('memRnd').textContent = MEM.ok + 1; $('memPrz').textContent = MEM.ok ? `+${memPct(MEM.ok)}% · ${Math.round(memMin(MEM.ok))} min` : '—'; }
+function memStat() { $('memRnd').textContent = `${Math.min(MEM.need, MEM.ok + 1)} de ${MEM.need}`; $('memPrz').textContent = MEM.ok ? `+${Math.round(memPct(MEM.ok, MEM.need) * trnLvMul('mem'))}% · ${Math.round(memMin(MEM.ok, MEM.need))} min` : '—'; }
 function memOpen() {
   if (MEM.st || TRNG.cur) return false;
   if (H_.active) { return false; }
   if (!memReady()) { return false; }
-  if (TRNG.cur) return false; MEM.seq = []; MEM.ok = 0; MEM.life = has('lembranca') ? 1 : 0; MEM.d = trnD('mem'); MEM.wait = 6 - 2 * MEM.d; for (let k = 0, n = 3 + Math.floor((trnS('mem').lv - 1) / 3); k < n; k++) MEM.seq.push(Math.floor(MEM.rnd() * 6));
+  if (TRNG.cur) return false; MEM.seq = []; MEM.ok = 0; MEM.life = has('lembranca') ? 1 : 0; const d = trnD('mem'); Object.assign(MEM, memVars(d)); memPlace(MEM.kinds); $('memDf').textContent = 'Dificuldade: ' + memDiff(d); for (let k = 0; k < 3; k++) MEM.seq.push(Math.floor(MEM.rnd() * MEM.kinds));
   $('memView').hidden = false; memStat(); SND.play('invocacao'); memShow(900); return true;
 }
 function memShow(delay) {
   memClear(); MEM.st = 'show'; MEM.i = 0; $('memView').classList.add('wait'); memMsg('Observe o cristal...'); memDots(); memStat();
-  const dk = 1 - 0.4 * (MEM.d || 0), on = Math.max(330, 620 - 30 * MEM.ok) * dk, gap = Math.max(140, 220 - 10 * MEM.ok) * dk;
+  const on = 560 / MEM.spd, gap = 200 / MEM.spd;
   MEM.seq.forEach((r, k) => { const at = delay + k * (on + gap); memLater(() => { memLight(r, true); memNote(r); MEM.flash = 1; MEM.fc = MEM_COL[r]; }, at); memLater(() => memLight(r, false), at + on); });
   memLater(() => { MEM.st = 'in'; $('memView').classList.remove('wait'); memMsg('Sua vez!', 'go'); memArm(); }, delay + MEM.seq.length * (on + gap));
 }
@@ -6083,8 +6090,9 @@ function memTap(r) {
   memNote(r); MEM.i++; memDots(); MEM.flash = 1; MEM.fc = MEM_COL[r];
   if (THREEOK) burst3(staffTip(), 8, MEM_COL[r]);
   if (MEM.i >= MEM.seq.length) { MEM.ok++; MEM.st = 'wait'; $('memView').classList.add('wait'); memClear(); memStat(); SND.play('melhoria');
-    memMsg(MEM.ok >= 6 ? `Rodada ${MEM.ok}! Bônus máximo, continue pelo recorde` : `Isso! +${memPct(MEM.ok)}% garantido`, 'ok');
-    MEM.seq.push(Math.floor(MEM.rnd() * 6)); memLater(() => memShow(500), 1100); }
+    if (MEM.ok >= MEM.need) { memMsg('Treino completo! Prêmio máximo', 'ok'); memLater(() => memEnd(), 1500); return; }
+    memMsg(`Isso! +${Math.round(memPct(MEM.ok, MEM.need) * trnLvMul('mem'))}% garantido`, 'ok');
+    MEM.seq.push(Math.floor(MEM.rnd() * MEM.kinds)); memLater(() => memShow(500), 1100); }
   else memArm();
 }
 function memMiss(r) {
@@ -6094,11 +6102,11 @@ function memMiss(r) {
   MEM.st = 'wait'; $('memView').classList.add('wait'); memMsg(r < 0 ? 'O tempo acabou!' : 'Ops, runa errada!', 'bad'); memLater(() => memEnd(), 1300);
 }
 function memEnd() {
-  memClear(); const ok = MEM.ok, M = S.mem, now = Date.now(); MEM.st = ''; $('memView').hidden = true; for (let k = 0; k < 6; k++) memLight(k, false);
-  M.next = now + trnRest() * 1000; MEMV.sig = ''; const lm = trnLvMul('mem'), xp = trnXp('mem', Math.min(1, ok / 6));
+  memClear(); const ok = MEM.ok, M = S.mem, now = Date.now(); MEM.st = ''; $('memView').hidden = true; for (let k = 0; k < MEM_COL.length; k++) memLight(k, false);
+  M.next = now + trnRest() * 1000; MEMV.sig = ''; const lm = trnLvMul('mem'), xp = trnXp('mem', ok / MEM.need);
   if (ok < 1) { return 0; }
   M.n = (M.n || 0) + 1; M.best = Math.max(M.best || 0, ok);
-  const pc = Math.round(memPct(ok) * lm), mult = 1 + pc / 100, dur = memMin(ok) * 60000, cur = memMult();
+  const pc = Math.round(memPct(ok, MEM.need) * lm), mult = 1 + pc / 100, dur = memMin(ok, MEM.need) * 60000, cur = memMult();
   if (mult >= cur) { M.mult = mult; M.until = Math.max(mult === cur ? M.until : 0, now + dur); }
   SND.play('reliquia'); if (THREEOK) burst3(staffTip(), 36, '#9ff3e6');
   const r = $('memRing').getBoundingClientRect(); flyGems(innerWidth / 2, r.top + r.height / 2, 'mana', 8);
@@ -6108,12 +6116,12 @@ document.querySelectorAll('#memRing [data-mr]').forEach(b => b.addEventListener(
 $('memStop').addEventListener('click', () => { if (!MEM.st) return; memEnd(); });
 function renderMem() {
   if (curTab !== 'tre' || CV.tre !== 'mem' || !S.mem) return; const M = S.mem, now = Date.now(), on = memMult() > 1, rd = memReady();
-  const T_ = trnS('mem'), lm = trnLvMul('mem'), sig = (on ? 'a' + M.mult : '') + '|' + rd + '|' + (H_.active ? 1 : 0) + '|' + M.best + '|' + has('mnemos') + has('lembranca') + '|' + T_.lv + '|' + T_.xp;
+  const T_ = trnS('mem'), lm = trnLvMul('mem'), sig = (on ? 'a' + M.mult : '') + '|' + rd + '|' + (H_.active ? 1 : 0) + '|' + M.best + '|' + has('mnemos') + has('lembranca') + '|' + T_.lv + '|' + T_.xp + '|' + trnProd();
   if (sig !== MEMV.sig) { MEMV.sig = sig;
-    const tab = [1, 2, 3, 4, 5, 6].map(k => `<span class="${k <= (M.best || 0) ? 'got' : ''}">${k} rodada${k > 1 ? 's' : ''}<br><b>+${Math.round(memPct(k) * lm)}%</b> · ${Math.round(memMin(k))} min</span>`).join(''), nSeq = 3 + Math.floor((T_.lv - 1) / 3);
-    $('memList').innerHTML = `<div class="rescard memgo"><h4>Treino do Mago</h4><div class="rd">O cristal acende as runas em sequência. Repita na mesma ordem: a cada rodada a sequência cresce uma runa.</div>${trnXpHtml('mem')}<div class="rd">Dificuldade agora: <b>começa com ${nSeq} runas, ${T_.lv > 1 ? `piscadas ${Math.round(40 * trnD('mem'))}% mais rápidas` : 'piscadas normais'}</b>. Cada nível dá +20% de prêmio.</div>`
+    const d = trnD('mem'), nd = memVars(d).need, tab = Array.from({ length: nd }, (_, i) => i + 1).map(k => `<span class="${k <= (M.best || 0) ? 'got' : ''}">${k} sequência${k > 1 ? 's' : ''}<br><b>+${Math.round(memPct(k, nd) * lm)}%</b> · ${Math.round(memMin(k, nd))} min</span>`).join('');
+    $('memList').innerHTML = `<div class="rescard memgo"><h4>Treino do Mago</h4><div class="rd">O cristal acende as runas em sequência. Repita na mesma ordem: a primeira tem 3 runas e cada uma cresce uma runa. Acerte todas para completar o treino.</div>${trnXpHtml('mem')}<div class="rd">Dificuldade: <b>${memDiff(d)}</b>.</div>${trnGainHtml('mem')}`
       + `<div class="rd" data-mon>${on ? '' : 'Nenhum bônus ativo agora.'}</div><div class="mtab">${tab}</div>`
-      + `<div class="rd">Recorde: <b>${M.best ? `rodada ${M.best}` : 'nenhum ainda'}</b>${has('lembranca') ? ' · 1 chance extra por treino' : ''}</div>`
+      + `<div class="rd">Recorde: <b>${M.best ? `${M.best} sequência${M.best > 1 ? 's' : ''}` : 'nenhum ainda'}</b>${has('lembranca') ? ' · 1 chance extra por treino' : ''}</div>`
       + `<button class="btn" type="button" id="memGo" ${rd && !H_.active ? '' : 'disabled'}>${H_.active ? 'Termine a horda primeiro' : rd ? 'Começar treino' : 'Descansando'}</button></div>`;
     $('memGo').addEventListener('click', () => memOpen()); }
   const mo = $('memList').querySelector('[data-mon]'); if (on && mo) mo.innerHTML = `Bônus ativo: <b>+${Math.round((M.mult - 1) * 100)}% de mana</b>, faltam ${fmtTime((M.until - now) / 1000)}.`;
@@ -6121,13 +6129,13 @@ function renderMem() {
 }
 /* ================= v237: TREINOS DO MAGO COM NÍVEIS (pedido do Vander) =================
    Cada treino é um minijogo. Toda vez que você joga, ganha XP daquele treino (1 a 3, conforme foi bem).
-   Ao subir de nível o treino fica mais difícil e o prêmio cresce, até o nível 10. Depois de cada treino o mago
+   Ao subir de nível o treino fica mais difícil, o prêmio cresce e a produção ganha um bônus, até o nível 6. Depois de cada treino o mago
    descansa 10 minutos daquele treino (os outros continuam livres). */
 const TRN_MAX = 6, TRN_REST = 600; // v238: 6 níveis, XP mais difícil e tudo zera ao despertar
 // v238: Melhorias dos Treinos (zeram no Despertar): umas com mana, outras com Fragmentos
 const TRN_UP = [
-  { id: 'calma', name: 'Mente Calma', cur: 'mana', max: 3, sec: 600, grow: 8, txt: l => `Todos os treinos ficam ${15 * l}% mais fáceis (mais tempo, alvos mais lentos).` },
-  { id: 'descanso', name: 'Descanso Curto', cur: 'mana', max: 2, sec: 1200, grow: 10, txt: l => `O mago descansa menos entre treinos: ${10 - 3 * l} minutos.` },
+  { id: 'calma', name: 'Mente Calma', cur: 'mana', max: 3, sec: 600, grow: 8, txt: l => l > 1 ? 'Deixa todos os treinos ainda mais fáceis.' : 'Deixa todos os treinos mais fáceis.' },
+  { id: 'descanso', name: 'Descanso Curto', cur: 'mana', max: 2, sec: 1200, grow: 10, txt: l => `O mago descansa menos depois de qualquer treino: ${10 - 3 * l} minutos.` },
   { id: 'foco', name: 'Foco Total', cur: 'shard', max: 2, base: 20, grow: 3, txt: l => `Cada treino dá +${l} XP a mais.` },
   { id: 'premio', name: 'Prêmio Maior', cur: 'shard', max: 3, base: 30, grow: 3, txt: l => `O bônus de todos os treinos fica ${25 * l}% maior.` },
 ];
@@ -6146,8 +6154,13 @@ function renderTrnUp() {
   box.querySelectorAll('[data-tup]').forEach(b => b.addEventListener('click', () => trnUpBuy(b.dataset.tup)));
 }
 const trnS = id => { const T = S.trn || (S.trn = {}); return T[id] || (T[id] = { xp: 0, lv: 1, until: 0, pct: 0, next: 0, best: 0, n: 0 }); };
-const trnNeed = lv => 6 + 4 * lv; // XP para sair do nível lv (v238: bem mais que antes)
-const trnD = id => Math.max(0, (trnS(id).lv - 1) / (TRN_MAX - 1) - 0.15 * trnUpLv('calma')); // dificuldade: 0 no nível 1, 1 no nível 6 (Mente Calma alivia)
+const trnNeed = lv => 9 + 6 * lv; // XP para sair do nível lv (v277: 135 no total, antes 90)
+const trnD = id => (trnS(id).lv - 1) / (TRN_MAX - 1) - 0.15 * trnUpLv('calma'); // dificuldade: 0 no nível 1, 1 no nível 6; a Mente Calma alivia (até −0,45, mais fácil que o nível 1)
+const trnNum = (x, n = 1) => x.toFixed(n).replace('.', ',');
+// v277 (pedido do Vander): cada nível ganho em qualquer treino aumenta a produção; zera no Despertar, junto com os níveis
+const TRN_PROD = 0.02;
+const trnProd = () => { let n = 0; const T = S.trn; if (T) for (const k in T) n += Math.max(0, (T[k].lv || 1) - 1); return 1 + TRN_PROD * n; };
+const trnGainHtml = id => `<div class="rd">Cada nível: prêmio +20% e <b>produção +${Math.round(TRN_PROD * 100)}%</b>. Este treino já dá <b>+${Math.round(TRN_PROD * 100 * (trnS(id).lv - 1))}%</b> de produção; os seis juntos, <b>+${Math.round((trnProd() - 1) * 100)}%</b>.</div>`;
 const trnLvMul = (id, lv) => (1 + 0.2 * ((lv || trnS(id).lv) - 1)) * (1 + 0.25 * trnUpLv('premio')); // prêmio: +20% por nível
 const trnOn = id => { const s = S.trn && S.trn[id]; return s && s.until > Date.now() ? s.pct : 0; };
 const trnMul = id => 1 + trnOn(id) / 100;
@@ -6172,11 +6185,12 @@ function tBg(c, top, bot) { const g = c.createRadialGradient(180, 150, 20, 180, 
 const TRN = {
   // 1. DESENHAR O SELO: ligue os pontos do selo em ordem sem soltar o dedo
   selo: { name: 'Desenhar o Selo', ico: 'selo', rw: 'toques', what: 'de mana por toque',
-    txt: 'Um selo aparece no círculo. Arraste o dedo pelas runas na ordem dos números, sem soltar, antes que o tempo acabe.',
-    diff: lv => { const d = Math.max(0, (lv - 1) / 5 - 0.15 * trnUpLv('calma')); return `${4 + Math.round(3 * d)} runas por selo, ${(9 - 3.5 * d).toFixed(1).replace('.', ',')} s por selo${d > 0.5 ? ', sem linhas-guia' : ''}`; },
+    txt: 'Um selo aparece no círculo. Arraste o dedo pelas runas na ordem dos números, sem soltar, antes que o tempo acabe. São 4 selos por treino.',
+    vars: d => ({ N: Math.max(4, Math.round(5 + 3 * d)), tol: 27 - 11 * d, T: 8.2 - 2.8 * d }),
+    diff(d) { const v = this.vars(d); return `${v.N} runas por selo, ${Math.round(100 - v.tol / 0.9)}% de precisão no desenho e ${trnNum(v.T)} s por selo`; },
     pct: q => 20 + 80 * q,
-    start(G, d) { G.R = 4; G.k = 0; G.ok = 0; G.N = 4 + Math.round(3 * d); G.tol = 30 - 10 * d; G.T = 9 - 3.5 * d; G.guide = d <= 0.5; this.make(G); G.msg = 'Ligue as runas em ordem, sem soltar'; },
-    make(G) { const P = []; let guard = 0; while (P.length < G.N && guard++ < 400) { const x = 50 + Math.random() * 260, y = 60 + Math.random() * 240; if (P.every(p => Math.hypot(p.x - x, p.y - y) > 78)) P.push({ x, y }); } G.P = P; G.i = 0; G.tl = G.T; G.trail = []; G.down = false; },
+    start(G, d) { Object.assign(G, this.vars(d)); G.R = 4; G.k = 0; G.ok = 0; this.make(G); G.msg = 'Ligue as runas em ordem, sem soltar'; },
+    make(G) { const P = []; let guard = 0, gap = 82; while (P.length < G.N) { if (++guard % 60 === 0) gap -= 4; const x = 50 + Math.random() * 260, y = 60 + Math.random() * 240; if (P.every(p => Math.hypot(p.x - x, p.y - y) > gap)) P.push({ x, y }); } G.P = P; G.i = 0; G.tl = G.T; G.trail = []; G.down = false; },
     next(G, ok) { if (ok) { G.ok++; G.pop = 1; trnFx(ok); } else trnFx(false); G.k++; if (G.k >= G.R) return trnFinish(); this.make(G); G.wait = 0.6; },
     tick(G, dt) { if (G.wait > 0) { G.wait -= dt; return; } G.tl -= dt; if (G.tl <= 0) { G.msg = 'O tempo do selo acabou!'; this.next(G, false); } },
     down(G, x, y) { if (G.wait > 0) return; G.down = true; G.i = 0; G.trail = [[x, y]]; this.move(G, x, y); },
@@ -6185,7 +6199,7 @@ const TRN = {
     q: G => G.ok / G.R, stat: G => [`Selo ${Math.min(G.k + 1, G.R)} de ${G.R}`, `Feitos ${G.ok}`],
     draw(c, G) {
       tBg(c, '#2a2f66', '#0d1026'); c.lineWidth = 2; c.strokeStyle = 'rgba(159,216,255,.25)'; c.setLineDash([5, 6]); c.beginPath(); c.arc(180, 180, 165, 0, 6.2832); c.stroke(); c.setLineDash([]);
-      const P = G.P || []; if (G.guide) { c.strokeStyle = 'rgba(255,211,106,.28)'; c.lineWidth = 3; c.setLineDash([6, 7]); c.beginPath(); P.forEach((p, k) => k ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)); c.stroke(); c.setLineDash([]); }
+      const P = G.P || []; { c.strokeStyle = 'rgba(255,211,106,.28)'; c.lineWidth = 3; c.setLineDash([6, 7]); c.beginPath(); P.forEach((p, k) => k ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)); c.stroke(); c.setLineDash([]); }
       if (G.i > 0) { c.strokeStyle = TCOL.ink; c.lineWidth = 9; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); for (let k = 0; k < G.i; k++) k ? c.lineTo(P[k].x, P[k].y) : c.moveTo(P[k].x, P[k].y); c.stroke(); c.strokeStyle = TCOL.gold; c.lineWidth = 5; c.stroke(); }
       if (G.trail && G.trail.length > 1) { c.strokeStyle = 'rgba(159,243,230,.85)'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); G.trail.forEach((t, k) => k ? c.lineTo(t[0], t[1]) : c.moveTo(t[0], t[1])); c.stroke(); }
       P.forEach((p, k) => { const done = k < G.i, nx = k === G.i; if (nx) { c.beginPath(); c.arc(p.x, p.y, G.tol, 0, 6.2832); c.fillStyle = 'rgba(255,211,106,.16)'; c.fill(); }
@@ -6194,68 +6208,76 @@ const TRN = {
     } },
   // 2. ESFERAS DE MANA: toque nas esferas antes que escapem; evite as esferas sombrias
   esf: { name: 'Esferas de Mana', ico: 'esf', rw: 'mana', what: 'de mana na hora',
-    txt: 'Esferas de mana sobem pelo círculo por 20 segundos. Toque nelas antes que escapem pelo alto. Cuidado: as esferas sombrias roubam 2 esferas pegas.',
-    diff: lv => { const d = Math.max(0, (lv - 1) / 5 - 0.15 * trnUpLv('calma')); return `esferas ${Math.round(100 + 120 * d)}% mais rápidas que no início, ${Math.round(100 * (0.12 + 0.18 * d))}% sombrias`.replace(/^esferas 100% mais rápidas que no início/, 'velocidade normal'); },
+    txt: 'Esferas de mana sobem pelo círculo. Toque nelas antes que escapem pelo alto. Cuidado: as esferas sombrias roubam 2 esferas pegas.',
+    vars: d => { const tot = Math.round(29 + 27 * d); return { v: Math.max(70, 84 + 112 * d), tot, nd: Math.round(tot * (0.15 + 0.2 * d)) }; },
+    diff(d) { const v = this.vars(d); return `${v.tot} esferas, ${v.v < 74 ? 'em velocidade normal' : `${trnNum(v.v / 70)} vezes mais rápidas`}, ${v.nd} sombria${v.nd > 1 ? 's' : ''}`; },
     secs: q => 3, // s de produção por esfera pega (×nível)
-    start(G, d) { G.dur = 20; G.left = 20; G.O = []; G.sp = 0.3; G.every = 0.75 - 0.35 * d; G.v = 70 + 110 * d; G.r = 25 - 8 * d; G.dark = 0.12 + 0.18 * d; G.got = 0; G.miss = 0; G.good = 0; G.bad = 0; G.msg = 'Toque nas esferas de mana!'; },
-    tick(G, dt) { G.left -= dt; if (G.left <= 0) return trnFinish(); G.sp -= dt; if (G.sp <= 0) { G.sp = G.every * (0.7 + Math.random() * 0.6); const dk = Math.random() < G.dark; G.O.push({ x: 40 + Math.random() * 280, y: 380, ph: Math.random() * 6, dk, v: G.v * (0.85 + Math.random() * 0.3), c: dk ? '#4a2a6a' : [TCOL.mana, TCOL.sky, TCOL.rune, TCOL.pink][Math.floor(Math.random() * 4)] }); if (!dk) G.good++; }
+    start(G, d) { Object.assign(G, this.vars(d)); G.bag = Array.from({ length: G.tot }, (_, k) => k < G.nd); for (let k = G.tot - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [G.bag[k], G.bag[j]] = [G.bag[j], G.bag[k]]; } G.O = []; G.sp = 0.3; G.every = 18 / G.tot; G.r = 23; G.got = 0; G.miss = 0; G.good = 0; G.bad = 0; G.msg = 'Toque nas esferas de mana!'; },
+    tick(G, dt) { G.sp -= dt; if (!G.bag.length && !G.O.some(o => !o.hit)) return trnFinish(); if (G.sp <= 0 && G.bag.length) { G.sp = G.every * (0.7 + Math.random() * 0.6); const dk = G.bag.pop(); G.O.push({ x: 40 + Math.random() * 280, y: 380, ph: Math.random() * 6, dk, v: G.v * (0.85 + Math.random() * 0.3), c: dk ? '#4a2a6a' : [TCOL.mana, TCOL.sky, TCOL.rune, TCOL.pink][Math.floor(Math.random() * 4)] }); if (!dk) G.good++; }
       for (const o of G.O) { o.y -= o.v * dt; o.ph += dt * 2; o.x += Math.sin(o.ph) * 30 * dt; if (o.y < -30 && !o.gone) { o.gone = true; if (!o.dk) G.miss++; } }
       if (G.O.length > 30 || G.O.some(o => o.gone || o.hit)) G.O = G.O.filter(o => !o.gone && !(o.hit > 0.35)); for (const o of G.O) if (o.hit) o.hit += dt; },
     down(G, x, y) { let best = null, bd = 1e9; for (const o of G.O) { if (o.hit) continue; const d = Math.hypot(o.x - x, o.y - y); if (d < G.r + 14 && d < bd) { bd = d; best = o; } } if (!best) return; best.hit = 0.001;
       if (best.dk) { G.got = Math.max(0, G.got - 2); G.bad++; G.msg = 'Esfera sombria! −2'; trnFx(false); } else { G.got++; trnNote(G.got % 6 + 1); G.msg = `${G.got} esferas`; } },
-    q: G => G.good ? Math.min(1, G.got / Math.max(6, G.good * 0.9)) : 0, stat: G => [`Faltam ${Math.ceil(Math.max(0, G.left))} s`, `Pegas ${G.got}`],
+    q: G => G.good ? Math.min(1, G.got / Math.max(6, G.good * 0.9)) : 0, stat: G => [`Faltam ${G.bag.length + G.O.filter(o => !o.hit && !o.gone).length} esferas`, `Pegas ${G.got}`],
     draw(c, G) {
       tBg(c, '#1e3a5e', '#08101e'); c.fillStyle = 'rgba(255,90,106,.12)'; c.fillRect(0, 0, 360, 26); c.strokeStyle = 'rgba(255,90,106,.5)'; c.setLineDash([6, 6]); c.lineWidth = 2; c.beginPath(); c.moveTo(0, 26); c.lineTo(360, 26); c.stroke(); c.setLineDash([]);
       for (const o of G.O) { const s = o.hit ? 1 + o.hit * 3 : 1; c.globalAlpha = o.hit ? Math.max(0, 1 - o.hit * 3) : 1;
         if (o.dk) { c.save(); c.translate(o.x, o.y); c.rotate(o.ph); c.beginPath(); for (let k = 0; k < 16; k++) { const a = k / 16 * 6.2832, rr = (k % 2 ? G.r * 0.8 : G.r * 1.15) * s; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } c.closePath(); c.fillStyle = o.c; c.fill(); c.lineWidth = 3; c.strokeStyle = TCOL.ink; c.stroke(); tDot(c, -5, -3, 3, '#ff4f6d', 1.5); tDot(c, 5, -3, 3, '#ff4f6d', 1.5); c.restore(); }
         else { tDot(c, o.x, o.y, G.r * s, o.c, 3); c.beginPath(); c.arc(o.x - G.r * 0.3, o.y - G.r * 0.3, G.r * 0.28, 0, 6.2832); c.fillStyle = 'rgba(255,255,255,.75)'; c.fill(); }
         c.globalAlpha = 1; }
-      const k = Math.max(0, G.left / G.dur); c.fillStyle = 'rgba(0,0,0,.4)'; c.fillRect(30, 342, 300, 8); c.fillStyle = TCOL.mana; c.fillRect(30, 342, 300 * k, 8);
+      const k = G.bag.length / G.tot; c.fillStyle = 'rgba(0,0,0,.4)'; c.fillRect(30, 342, 300, 8); c.fillStyle = TCOL.mana; c.fillRect(30, 342, 300 * k, 8);
     } },
   // 3. EQUILÍBRIO DO CAJADO: mantenha o cajado em pé na faixa verde, segurando o lado para onde quer empurrar
   equ: { name: 'Equilíbrio do Cajado', ico: 'equ', rw: 'escudo', what: 'de escudo da torre',
-    txt: 'O cajado fica em pé sobre a ponta e o vento tenta derrubá-lo. Segure o lado esquerdo ou direito do círculo para empurrar. Quanto mais tempo na faixa verde (20 s), melhor.',
-    diff: lv => { const d = Math.max(0, (lv - 1) / 5 - 0.15 * trnUpLv('calma')); return `vento ${d < 0.3 ? 'fraco' : d < 0.7 ? 'médio' : 'forte'}, faixa verde de ${Math.round(16 - 7 * d)}°`; },
+    txt: 'O cajado fica em pé sobre a ponta e o vento tenta derrubá-lo. Segure o lado esquerdo ou direito do círculo para empurrar. A faixa verde se mexe: acompanhe. Quanto mais tempo nela (20 s), melhor.',
+    vars: d => ({ wk: Math.max(0.2, 0.7 + 1.3 * d), zg: 15 - 6 * d, zv: Math.max(1, 4 + 8 * d) }),
+    diff(d) { const v = this.vars(d); return `vento de força ${Math.round(v.wk * 5)}, faixa verde de ${Math.round(2 * v.zg)}° que anda ${Math.round(v.zv)}° por segundo`; },
     pct: q => 20 + 80 * q,
-    start(G, d) { G.dur = 20; G.left = 20; G.a = (Math.random() < 0.5 ? -1 : 1) * 0.03; G.w = 0; G.g = 1.3 + 1.7 * d; G.wind = 0; G.wt = 0; G.wk = 0.5 + 1.4 * d; G.zone = (16 - 7 * d) * Math.PI / 180; G.inz = 0; G.push = 0; G.msg = 'Segure à esquerda ou à direita'; },
+    start(G, d) { const v = this.vars(d), g = Math.PI / 180; G.dur = 20; G.left = 20; G.a = (Math.random() < 0.5 ? -1 : 1) * 0.03; G.w = 0; G.g = 1.6; G.wind = 0; G.wt = 0; G.wk = v.wk; G.zone = v.zg * g; G.zs = v.zv * g; G.zc = 0; G.zv = 0; G.zd = Math.random() < 0.5 ? -1 : 1; G.zt = 3; G.inz = 0; G.push = 0; G.msg = 'Siga a faixa: segure à esquerda ou à direita'; },
     tick(G, dt) { G.left -= dt; G.wt -= dt; if (G.wt <= 0) { G.wt = 0.8 + Math.random() * 1.2; G.wtar = (Math.random() * 2 - 1) * G.wk; } G.wind += ((G.wtar || 0) - G.wind) * Math.min(1, dt * 2);
       const acc = G.g * Math.sin(G.a) + G.wind + G.push * 4.2 - 1.6 * G.w; G.w += acc * dt; G.a += G.w * dt;
-      if (Math.abs(G.a) < G.zone) G.inz += dt; if (Math.abs(G.a) > 1.0) { G.msg = 'O cajado caiu!'; trnFx(false); return trnFinish(); } if (G.left <= 0) return trnFinish(); },
+      G.zt -= dt; if (G.zt <= 0) { G.zt = 2 + Math.random() * 3; G.zd = -G.zd; } if (Math.abs(G.zc) > 0.26) G.zd = -Math.sign(G.zc); G.zv += (G.zd * G.zs - G.zv) * Math.min(1, dt * 5); G.zc += G.zv * dt;
+      if (Math.abs(G.a - G.zc) < G.zone) G.inz += dt; if (Math.abs(G.a) > 1.0) { G.msg = 'O cajado caiu!'; trnFx(false); return trnFinish(); } if (G.left <= 0) return trnFinish(); },
     down(G, x) { G.push = x < 180 ? -1 : 1; G.px = x; }, move(G, x) { if (G.push) G.push = x < 180 ? -1 : 1; }, up(G) { G.push = 0; },
     q: G => Math.min(1, G.inz / G.dur), stat: G => [`Faltam ${Math.ceil(Math.max(0, G.left))} s`, `Na faixa ${Math.round(G.inz)} s`],
     draw(c, G) {
       tBg(c, '#2e4a3a', '#0c1610'); const cx = 180, cy = 300, L = 200;
       c.lineWidth = 26; c.lineCap = 'butt'; c.strokeStyle = 'rgba(255,90,106,.35)'; c.beginPath(); c.arc(cx, cy, L * 0.62, -Math.PI / 2 - 1.0, -Math.PI / 2 + 1.0); c.stroke();
-      c.strokeStyle = 'rgba(143,240,122,.6)'; c.beginPath(); c.arc(cx, cy, L * 0.62, -Math.PI / 2 - G.zone, -Math.PI / 2 + G.zone); c.stroke();
+      c.strokeStyle = 'rgba(143,240,122,.6)'; c.beginPath(); c.arc(cx, cy, L * 0.62, -Math.PI / 2 + G.zc - G.zone, -Math.PI / 2 + G.zc + G.zone); c.stroke();
       if (G.push) { c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(G.push < 0 ? 0 : 180, 0, 180, 360); }
       tTxt(c, '‹', 34, 180, 54, G.push < 0 ? TCOL.gold : 'rgba(255,255,255,.4)'); tTxt(c, '›', 326, 180, 54, G.push > 0 ? TCOL.gold : 'rgba(255,255,255,.4)');
       c.save(); c.translate(cx, cy); c.rotate(G.a); c.lineCap = 'round'; c.strokeStyle = TCOL.ink; c.lineWidth = 16; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -L); c.stroke(); c.strokeStyle = '#a8703f'; c.lineWidth = 10; c.stroke();
-      c.strokeStyle = TCOL.ink; c.lineWidth = 4; c.beginPath(); c.arc(0, -L - 4, 15, Math.PI * 0.15, Math.PI * 0.85, true); c.stroke(); tDot(c, 0, -L - 10, 13, Math.abs(G.a) < G.zone ? TCOL.mana : '#ff9a8a', 3); c.restore();
+      c.strokeStyle = TCOL.ink; c.lineWidth = 4; c.beginPath(); c.arc(0, -L - 4, 15, Math.PI * 0.15, Math.PI * 0.85, true); c.stroke(); tDot(c, 0, -L - 10, 13, Math.abs(G.a - G.zc) < G.zone ? TCOL.mana : '#ff9a8a', 3); c.restore();
       tDot(c, cx, cy + 6, 14, '#6b7290', 3); c.fillStyle = '#3a4060'; c.fillRect(cx - 60, cy + 18, 120, 14); c.strokeStyle = TCOL.ink; c.lineWidth = 3; c.strokeRect(cx - 60, cy + 18, 120, 14);
       const wx = Math.max(-1, Math.min(1, G.wind / 1.8)); tTxt(c, wx > 0.1 ? 'vento →' : wx < -0.1 ? '← vento' : 'vento calmo', 180, 30, 20, '#d8f0ff');
       const k = Math.max(0, G.left / G.dur); c.fillStyle = 'rgba(0,0,0,.4)'; c.fillRect(30, 342, 300, 8); c.fillStyle = TCOL.green; c.fillRect(30, 342, 300 * k, 8);
     } },
   // 4. ALQUIMIA RÁPIDA: ponha os ingredientes da receita no caldeirão na ordem certa, o mais rápido possível
   alqr: { name: 'Alquimia Rápida', ico: 'alqr', rw: 'fragmentos', what: 'de Fragmentos dos inimigos',
-    txt: 'O caldeirão pede uma receita. Toque nos ingredientes na ordem mostrada. Em 25 segundos, faça quantas poções conseguir (6 poções = prêmio máximo). Errar estraga a poção.',
-    diff: lv => { const d = Math.max(0, (lv - 1) / 5 - 0.15 * trnUpLv('calma')); return `receitas de ${3 + Math.round(2 * d)} ingredientes${d >= 0.75 ? ', prateleira muda a cada toque' : d >= 0.4 ? ', prateleira muda a cada poção' : ''}`; },
+    txt: 'O caldeirão pede 6 receitas, uma de cada vez. Toque nos 4 ingredientes na ordem mostrada antes que o tempo da receita acabe. Errar estraga a poção.',
+    vars: d => ({ V: Math.max(4, Math.round(6 + 3 * d)), T: 5.5 - 2.4 * d }),
+    diff(d) { const v = this.vars(d); return `${v.V} ingredientes na prateleira e ${trnNum(v.T)} s por receita`; },
     pct: q => 15 + 60 * q,
-    ING: [['cogumelo', '#ff6a5a'], ['pena', '#9fd8ff'], ['cristal', '#b59cff'], ['flor', '#ff8ad0'], ['osso', '#f1e6c8'], ['estrela', '#ffd36a']],
-    start(G, d) { G.dur = 25; G.left = 25; G.K = 3 + Math.round(2 * d); G.sh = d >= 0.75 ? 2 : d >= 0.4 ? 1 : 0; G.done = 0; G.slot = [0, 1, 2, 3, 4, 5]; G.goal = 6; this.recipe(G); G.msg = 'Siga a receita!'; },
-    recipe(G) { G.rec = []; for (let k = 0; k < G.K; k++) G.rec.push(Math.floor(Math.random() * 6)); G.i = 0; },
-    shuffle(G) { for (let k = 5; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [G.slot[k], G.slot[j]] = [G.slot[j], G.slot[k]]; } },
-    pos: k => [70 + (k % 3) * 110, 238 + Math.floor(k / 3) * 74],
-    tick(G, dt) { G.left -= dt; if (G.bub > 0) G.bub -= dt; if (G.bad > 0) G.bad -= dt; if (G.left <= 0) trnFinish(); },
-    down(G, x, y) { for (let k = 0; k < 6; k++) { const [px, py] = this.pos(k); if (Math.abs(x - px) < 46 && Math.abs(y - py) < 32) { const ing = G.slot[k];
-      if (ing === G.rec[G.i]) { G.i++; G.bub = 0.3; trnNote(G.i + 1); if (G.i >= G.rec.length) { G.done++; G.msg = `Poção ${G.done} pronta!`; trnFx(true); this.recipe(G); if (G.sh >= 1) this.shuffle(G); } else if (G.sh >= 2) this.shuffle(G); }
-      else { G.bad = 0.5; G.msg = 'Ingrediente errado! A poção estragou'; trnFx(false); this.recipe(G); } return; } } },
-    q: G => Math.min(1, G.done / G.goal), stat: G => [`Faltam ${Math.ceil(Math.max(0, G.left))} s`, `Poções ${G.done}`],
+    ING: [['cogumelo', '#ff6a5a'], ['pena', '#9fd8ff'], ['cristal', '#b59cff'], ['flor', '#ff8ad0'], ['osso', '#f1e6c8'], ['estrela', '#ffd36a'], ['folha', '#7fe37a'], ['gota', '#4a8aff'], ['lua', '#f4f1ff']],
+    start(G, d) { Object.assign(G, this.vars(d)); G.R = 6; G.k = 0; G.done = 0; G.slot = Array.from({ length: G.V }, (_, k) => k); for (let k = G.V - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [G.slot[k], G.slot[j]] = [G.slot[j], G.slot[k]]; } this.recipe(G); G.msg = 'Siga a receita!'; },
+    recipe(G) { G.rec = []; for (let k = 0; k < 4; k++) G.rec.push(Math.floor(Math.random() * G.V)); G.i = 0; G.tl = G.T; },
+    next(G, ok) { if (ok) { G.done++; G.msg = `Poção ${G.done} pronta!`; } else G.bad = 0.5; trnFx(ok); G.k++; if (G.k >= G.R) return trnFinish(); this.recipe(G); },
+    // centro e meia altura de cada pote; a última fileira fica centralizada
+    pos(k, V) { const r = Math.floor(k / 3), n = Math.min(3, V - r * 3), x = 180 + (k % 3 - (n - 1) / 2) * 110; return V > 6 ? [x, 219 + r * 46, 20] : [x, 238 + r * 74, 30]; },
+    tick(G, dt) { if (G.bub > 0) G.bub -= dt; if (G.bad > 0) G.bad -= dt; G.tl -= dt; if (G.tl <= 0) { G.msg = 'O tempo da receita acabou!'; this.next(G, false); } },
+    down(G, x, y) { for (let k = 0; k < G.V; k++) { const [px, py, hh] = this.pos(k, G.V); if (Math.abs(x - px) < 50 && Math.abs(y - py) <= hh + 3) { const ing = G.slot[k];
+      if (ing === G.rec[G.i]) { G.i++; G.bub = 0.3; trnNote(G.i + 1); if (G.i >= G.rec.length) this.next(G, true); }
+      else { G.msg = 'Ingrediente errado! A poção estragou'; this.next(G, false); } return; } } },
+    q: G => G.done / G.R, stat: G => [`Receita ${Math.min(G.k + 1, G.R)} de ${G.R}`, `Poções ${G.done}`],
     icon(c, i, x, y, s) { const [n, col] = this.ING[i]; c.save(); c.translate(x, y); c.scale(s, s); c.lineWidth = 3; c.strokeStyle = TCOL.ink; c.fillStyle = col; c.lineJoin = 'round';
       if (n === 'cogumelo') { c.fillStyle = '#f1e6c8'; c.fillRect(-5, -2, 10, 14); c.strokeRect(-5, -2, 10, 14); c.fillStyle = col; c.beginPath(); c.arc(0, -2, 15, Math.PI, 0); c.closePath(); c.fill(); c.stroke(); tDot(c, -6, -8, 2.6, '#fff', 1.2); tDot(c, 5, -6, 2.2, '#fff', 1.2); }
       else if (n === 'pena') { c.beginPath(); c.moveTo(-10, 14); c.quadraticCurveTo(-12, -6, 10, -16); c.quadraticCurveTo(8, 6, -10, 14); c.fill(); c.stroke(); c.beginPath(); c.moveTo(-10, 14); c.lineTo(6, -10); c.stroke(); }
       else if (n === 'cristal') { c.beginPath(); c.moveTo(0, -16); c.lineTo(11, -2); c.lineTo(0, 16); c.lineTo(-11, -2); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.moveTo(-11, -2); c.lineTo(11, -2); c.stroke(); }
       else if (n === 'flor') { for (let k = 0; k < 5; k++) { const a = k / 5 * 6.2832; tDot(c, Math.cos(a) * 8, Math.sin(a) * 8, 6.5, col, 2.4); } tDot(c, 0, 0, 5, TCOL.gold, 2.4); }
       else if (n === 'osso') { c.beginPath(); c.moveTo(-11, -4); c.lineTo(11, -4); c.lineTo(11, 4); c.lineTo(-11, 4); c.closePath(); c.fill(); c.stroke(); for (const [a, b] of [[-12, -5], [-12, 5], [12, -5], [12, 5]]) tDot(c, a, b, 4.5, col, 2.4); }
+      else if (n === 'folha') { c.beginPath(); c.moveTo(0, -16); c.quadraticCurveTo(17, -2, 0, 14); c.quadraticCurveTo(-17, -2, 0, -16); c.fill(); c.stroke(); c.beginPath(); c.moveTo(0, -8); c.lineTo(0, 18); c.stroke(); }
+      else if (n === 'gota') { c.beginPath(); c.moveTo(0, -16); c.bezierCurveTo(4, -7, 12, -2, 12, 5); c.arc(0, 5, 12, 0, Math.PI); c.bezierCurveTo(-12, -2, -4, -7, 0, -16); c.closePath(); c.fill(); c.stroke(); tDot(c, -4, 6, 2.6, '#fff', 0.1); }
+      else if (n === 'lua') { c.beginPath(); c.arc(0, 0, 14, 0.9, 5.4); c.quadraticCurveTo(-7, 0, Math.cos(0.9) * 14, Math.sin(0.9) * 14); c.closePath(); c.fill(); c.stroke(); }
       else { c.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k / 10 * 6.2832, r = k % 2 ? 6.5 : 15; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.fill(); c.stroke(); }
       c.restore(); },
     draw(c, G) {
@@ -6266,16 +6288,17 @@ const TRN = {
       if (G.bub > 0) for (let k = 0; k < 3; k++) tDot(c, 160 + k * 20, 104 - (0.3 - G.bub) * 80 - k * 6, 6, '#9ff3a0', 2);
       const n = G.rec.length, w = 48; G.rec.forEach((r, k) => { const x = 180 - (n - 1) * w / 2 + k * w, y = 52; c.globalAlpha = k < G.i ? 0.3 : 1; c.fillStyle = k === G.i ? 'rgba(255,211,106,.25)' : 'rgba(0,0,0,.3)'; c.beginPath(); c.arc(x, y, 21, 0, 6.2832); c.fill(); if (k === G.i) { c.lineWidth = 3; c.strokeStyle = TCOL.gold; c.stroke(); } this.icon(c, r, x, y, 0.9); c.globalAlpha = 1; });
       // prateleira
-      for (let k = 0; k < 6; k++) { const [px, py] = this.pos(k); c.fillStyle = '#5a3a2a'; c.strokeStyle = TCOL.ink; c.lineWidth = 3; c.beginPath(); c.roundRect ? c.roundRect(px - 46, py - 30, 92, 60, 12) : c.rect(px - 46, py - 30, 92, 60); c.fill(); c.stroke(); this.icon(c, G.slot[k], px, py, 1.25); }
-      const k = Math.max(0, G.left / G.dur); c.fillStyle = 'rgba(0,0,0,.4)'; c.fillRect(30, 342, 300, 8); c.fillStyle = TCOL.rune; c.fillRect(30, 342, 300 * k, 8);
+      for (let k = 0; k < G.V; k++) { const [px, py, hh] = this.pos(k, G.V); c.fillStyle = '#5a3a2a'; c.strokeStyle = TCOL.ink; c.lineWidth = 3; c.beginPath(); c.roundRect ? c.roundRect(px - 46, py - hh, 92, 2 * hh, 12) : c.rect(px - 46, py - hh, 92, 2 * hh); c.fill(); c.stroke(); this.icon(c, G.slot[k], px, py, G.V > 6 ? 0.95 : 1.25); }
+      const k = Math.max(0, G.tl / G.T); c.fillStyle = 'rgba(0,0,0,.4)'; c.fillRect(30, 342, 300, 8); c.fillStyle = TCOL.rune; c.fillRect(30, 342, 300 * k, 8);
     } },
   // 5. DUELO DE ESPELHO: o reflexo do mago lança magias; toque no escudo da mesma cor antes que cheguem
   esp: { name: 'Duelo de Espelho', ico: 'esp', rw: 'dano', what: 'de dano da torre nas hordas',
     txt: 'Seu reflexo no espelho lança magias coloridas. Toque no escudo da mesma cor antes que a magia chegue até você. 14 magias por duelo.',
-    diff: lv => { const d = Math.max(0, (lv - 1) / 5 - 0.15 * trnUpLv('calma')); return `${d >= 0.5 ? 4 : 3} cores, magias chegam em ${(2.2 - 1.1 * d).toFixed(1).replace('.', ',')} s`; },
+    vars: d => ({ nE: Math.max(3, Math.min(6, Math.round(3.4 + 2.6 * d))), tt: 2 - 0.95 * d, gap: 1.2 - 0.6 * d }),
+    diff(d) { const v = this.vars(d); return `${v.nE} cores, magias chegam em ${trnNum(v.tt)} s e uma nova é lançada a cada ${trnNum(v.gap)} s`; },
     pct: q => 20 + 80 * q,
-    EL: [['Fogo', '#ff6a3d'], ['Gelo', '#7fd8ff'], ['Raio', '#ffe04a'], ['Sombra', '#b46aff']],
-    start(G, d) { G.nE = d >= 0.5 ? 4 : 3; G.tt = 2.2 - 1.1 * d; G.gap = 1.35 - 0.7 * d; G.tot = 14; G.shot = 0; G.blk = 0; G.hit = 0; G.B = []; G.sp = 0.6; G.fl = 0; G.msg = 'Bloqueie com a cor certa!'; },
+    EL: [['Fogo', '#ff6a3d'], ['Gelo', '#7fd8ff'], ['Raio', '#ffe04a'], ['Sombra', '#b46aff'], ['Folha', '#6fdc6a'], ['Flor', '#ff8ad0']],
+    start(G, d) { Object.assign(G, this.vars(d)); G.tot = 14; G.shot = 0; G.blk = 0; G.hit = 0; G.B = []; G.sp = 0.6; G.fl = 0; G.msg = 'Bloqueie com a cor certa!'; },
     tick(G, dt) { G.sp -= dt; if (G.sp <= 0 && G.shot < G.tot) { G.shot++; G.sp = G.gap * (0.8 + Math.random() * 0.4); G.B.push({ e: Math.floor(Math.random() * G.nE), k: 0, x: 90 + Math.random() * 180 }); G.cast = 0.3; }
       if (G.cast > 0) G.cast -= dt; if (G.fl > 0) G.fl -= dt;
       for (const b of G.B) { if (b.out) { b.out += dt; continue; } b.k += dt / G.tt; if (b.k >= 1) { b.out = 0.001; b.miss = true; G.hit++; G.fl = 0.4; G.msg = 'Ai! Uma magia passou'; trnFx(false); } }
@@ -6308,7 +6331,7 @@ function trnOpen(id) {
   if (!trnReady(id)) { return false; }
   const cv = $('trnCv'), dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== 360 * dpr) { cv.width = cv.height = 360 * dpr; } TRNG.cx = cv.getContext('2d'); TRNG.cx.setTransform(dpr, 0, 0, dpr, 0, 0); TRNG.cv = cv;
   const G = { id, msg: '' }; D.start(G, trnD(id)); G.ready = 1.3; TRNG.cur = id; TRNG.G = G;
-  $('trnT').textContent = D.name; $('trnLv').innerHTML = trnXpHtml(id); $('trnView').hidden = false; SND.play('invocacao'); trnTick(0); return true;
+  $('trnT').textContent = D.name; $('trnLv').innerHTML = trnXpHtml(id) + `<div class="trndf">Dificuldade: ${D.diff(trnD(id))}</div>`; $('trnView').hidden = false; SND.play('invocacao'); trnTick(0); return true;
 }
 function trnTick(dt) {
   const G = TRNG.G, D = TRN[TRNG.cur]; if (!G || !D) return; dt = Math.min(dt, 0.05);
@@ -6341,11 +6364,11 @@ function trnRwTxt(id, lv) { const D = TRN[id], lm = trnLvMul(id, lv);
   return `de +${Math.round(D.pct(0.25) * lm)}% até +${Math.round(D.pct(1) * lm)}% ${D.what}, por 12 a 20 min`; }
 function renderTrn() {
   if (curTab !== 'tre') return; const v = CV.tre; if (!TRN[v]) return; const id = v, D = TRN[id], s = trnS(id), now = Date.now(), on = trnOn(id), rd = trnReady(id), box = $('trnBox-' + id); if (!box) return;
-  const sig = s.lv + '|' + s.xp + '|' + on + '|' + rd + '|' + (H_.active ? 1 : 0) + '|' + s.best;
+  const sig = s.lv + '|' + s.xp + '|' + on + '|' + rd + '|' + (H_.active ? 1 : 0) + '|' + s.best + '|' + trnProd();
   if (sig !== TRNV.sig[id]) { TRNV.sig[id] = sig;
     box.innerHTML = `<div class="rescard memgo"><h4>Treino do Mago</h4><div class="rd">${D.txt}</div>${trnXpHtml(id)}`
-      + `<div class="rd">Dificuldade agora: <b>${D.diff(s.lv)}</b>${s.lv < TRN_MAX ? `<br>No nível ${s.lv + 1}: ${D.diff(s.lv + 1)}` : ''}</div>`
-      + `<div class="rd">Prêmio: <b>${trnRwTxt(id)}</b>. Cada nível dá +20% de prêmio.</div>`
+      + `<div class="rd">Dificuldade: <b>${D.diff(trnD(id))}</b>.</div>`
+      + `<div class="rd">Prêmio: <b>${trnRwTxt(id)}</b>.</div>${trnGainHtml(id)}`
       + `<div class="rd" data-on>${on ? '' : D.rw === 'mana' ? '' : 'Nenhum bônus deste treino ativo agora.'}</div>`
       + `<div class="rd">Recorde: <b>${s.best ? s.best + '%' : 'nenhum ainda'}</b> · Treinos feitos: <b>${s.n || 0}</b></div>`
       + `<button class="btn" type="button" data-tgo="${id}" ${rd && !H_.active ? '' : 'disabled'}>${H_.active ? 'Termine a horda primeiro' : rd ? 'Começar treino' : 'Descansando'}</button></div>`;
@@ -9416,7 +9439,7 @@ const HELP = {
   contr: () => HL('De tempos em tempos o Conselho dos Magos propõe um <b>desafio com prazo</b>.', 'Aceite e cumpra a tempo para ganhar <b>vários minutos de produção</b> de uma vez.', 'Se recusar ou não der tempo, outro chega mais tarde.'),
   castelo: () => HL('O castelo começa pequeno: só o pátio de pedra e as casas do Aprendiz, da Coruja e do Golem.', 'Cada <b>expansão</b> afasta a muralha e o escudo e libera familiares e lugares mais longe da torre: jardim, poço, lago e as casas dos familiares grandes.', 'Um familiar que precisa de mais espaço mostra <b>Precisa da Expansão N</b>.', 'A autocompra de familiares também expande o castelo quando precisa.', 'O <b>Despertar</b> volta o castelo para o pátio, junto com os familiares.'),
   forja: () => HL('Gaste mana para melhorar o cajado em três partes, cada uma com um efeito.', '<b>Material</b>: toques 30% mais fortes por nível, inclusive na horda. <b>Luz</b>: +25% de dano da torre e do cajado na horda. <b>Runas</b>: +8% de produção de mana.', 'O cajado muda no desenho e no mago.', 'As três partes zeram no Despertar.'),
-  mem: () => HL('Treino do mago: o cristal acende runas em sequência. Toque nelas <b>na mesma ordem</b>.', 'Cada rodada acerta = sequência uma runa maior e prêmio maior: de <b>+25% por 14 min</b> até <b>+100% de mana por 30 min</b> (rodada 6).', 'O bônus vale para a produção e para os toques. Errar termina o treino e você fica com o que já ganhou.', 'Depois do treino o mago descansa 10 minutos. Não dá para treinar durante a horda.'),
+  mem: () => HL('Treino do mago: o cristal acende runas em sequência. Toque nelas <b>na mesma ordem</b>.', 'A cada acerto a sequência cresce uma runa e o prêmio aumenta. Complete todas as sequências do nível para o prêmio máximo: <b>+100% de mana por 30 min</b> no nível 1, e mais 20% por nível.', 'O bônus vale para a produção e para os toques. Errar termina o treino e você fica com o que já ganhou.', 'Depois do treino o mago descansa 10 minutos. Não dá para treinar durante a horda.'),
   alq: () => HL('Prepare um elixir por vez: custa <b>1 runa</b> e leva <b>3 minutos</b>.', 'Ele fica pronto mesmo com o jogo fechado e vai para a prateleira (até 3 de cada).', 'Beba quando quiser: o efeito dura alguns minutos e soma se beber de novo.'),
   lib: () => HL('Escolha um livro e pague com mana. O mago lê <b>um livro por vez</b>.', 'A leitura leva um tempo real e continua com o jogo fechado.', 'Cada nível lido fica <b>para sempre</b>, mesmo depois de despertar.', 'Cada livro tem 10 níveis. Quanto maior o nível, mais caro e mais demorado.'),
   garden: () => HL('Plante sementes nos canteiros perto do lago. Cada uma custa um pouco de mana.', 'Elas crescem em tempo real, mesmo com o jogo fechado.', 'Quando a planta brilhar, <b>colha</b> aqui ou tocando nela no jardim.', 'Erva-luz: rápida. Cogumelo-runa: dá Fragmentos. Flor-estrela: produção ×1,5 por 20 min. Lírio-lunar: demora, mas rende muito.'),
@@ -9424,7 +9447,7 @@ const HELP = {
   atlas: () => HL('Às vezes aparecem estrelas no céu (fora da horda).', 'Toque nelas <b>na ordem</b>, começando pela que pisca mais forte.', 'Cada desenho completo dá produção, e cada constelação nova dá <b>+2% de produção</b> para sempre.'),
   exp: () => HL('Mande a raposa explorar: ela volta depois do tempo marcado, mesmo com o jogo fechado.', 'Ela traz mana, experiência e, nos lugares longe, Fragmentos e Runas.', 'Os bônus dela continuam valendo enquanto está fora.', 'Lugares novos abrem nos níveis 10, 25 e 50.'),
   pet: () => HL('A Raposa Rúnica ganha experiência com seus toques, com carinho e comendo.', 'Cada refeição custa 90 segundos de produção. Você tem até 5, e volta 1 a cada 30 minutos.', 'Cada nível dá <b>+1% de produção</b> e <b>+2% de mana por toque</b>.', 'Cada evolução libera um poder novo. Ela continua depois do Despertar.'),
-  trn: () => HL('Cada treino é um minijogo do mago.', 'Jogar dá <b>XP</b> (1 a 3, conforme você foi). Com XP o treino sobe de nível, até o <b>nível 6</b>.', 'Cada nível deixa o treino <b>mais difícil</b> e o prêmio <b>20% maior</b>.', 'Depois de jogar, o treino descansa 10 minutos. Os outros ficam livres.', 'Ao <b>despertar</b>, os treinos voltam ao nível 1. No card Melhorias dos Treinos dá para deixar tudo mais fácil.', 'Prêmios: Selo = toques mais fortes, Esferas = mana na hora, Equilíbrio = escudo maior, Alquimia = mais Fragmentos, Duelo = dano da torre.'),
+  trn: () => HL('Cada treino é um minijogo do mago.', 'Jogar dá <b>XP</b> (1 a 3, conforme você foi). Com XP o treino sobe de nível, até o <b>nível 6</b>.', 'Cada nível deixa o treino <b>mais difícil</b> e o prêmio <b>20% maior</b>, e aumenta a sua <b>produção em 2%</b>.', 'Todo treino descansa o mesmo tempo depois de jogado: 10 minutos. Os outros ficam livres.', 'Ao <b>despertar</b>, os treinos voltam ao nível 1. No card Melhorias dos Treinos dá para deixar tudo mais fácil.', 'Prêmios: Selo = toques mais fortes, Esferas = mana na hora, Equilíbrio = escudo maior, Alquimia = mais Fragmentos, Duelo = dano da torre.'),
   cps: () => HL('Toque no cristal quando a barra embaixo do mago acender. Cada batida seguida soma +10% ao bônus do toque.', `A sequência tem um <b>máximo</b> (agora ${ritmoMax()} batidas). Ao chegar nele você ganha o <b>Grande Compasso</b>: vários minutos de produção de uma vez e Fragmentos. Depois a sequência recomeça.`, 'O <b>Pêndulo Rúnico</b> aumenta o máximo e o <b>Coro do Compasso</b> aumenta o prêmio. Os dois zeram no Despertar.'),
   cos: () => HL('Cosméticos só mudam a aparência do mago e da raposa.', 'Cada visual é liberado por uma meta e fica seu para sempre, até depois do Despertar.', 'Toque num visual liberado para vestir.'),
   ench: () => HL('Gaste <b>Runas Ancestrais</b> em melhorias que ficam para sempre.', 'Comece pelo Coração Rúnico, no centro. Para abrir um nó, <b>complete</b> o nó de antes (todos os níveis): o aro em volta mostra quanto falta e a linha enche até o próximo.', '<b>Marcos:</b> cada anel é um marco. Para abrir o próximo, junte as runas pedidas (contando as gastas) e desperte. Cada despertar abre no máximo 1 marco. O <b>Escriba Rúnico</b> (ramo Automação) compra os nós sozinho. Os nós quadrados com uma caixinha são <b>pacotes</b>: liberam melhorias rúnicas novas para os familiares ou para a batalha na aba Melhorias. Os <b>Marcos 7 a 10</b> são do fim do jogo e guardam as coroas mais fortes. Cada marco aberto também dá um <b>prêmio</b> para sempre: toque nos números no alto da árvore para ver.', 'A <b>autocompra</b> fica no ramo Automação.', 'Gastar runas não tira produção: o bônus conta todas as runas que você já ganhou.', 'No ramo Batalha fica a <b>Trégua da Lua</b>, que deixa você desligar as hordas que vêm sozinhas à noite.', 'No ramo das Runas ficam as Vigílias, que deixam a torre lutar sozinha por mais tempo com o jogo fechado.'),
@@ -9890,7 +9913,7 @@ function manaSources() {
   if (typeof focoMult === 'function') add('Foco', f(focoMult), 'target', '#ffd36a');
   add('Relíquias', f(() => 1 + relicVal('mana')), 'amulet', '#7fe3d4');
   add('Altar de Fragmentos', f(() => 1 + armVal('altar')), 'flame', '#f2b45a');
-  add('Bônus da Vila', f(villageMult), 'banner', '#ffd36a', f(() => partsTxt(VILLAGE_PARTS())) || 'pesca, constelações, Natal, mascote, biblioteca, forja');
+  add('Bônus da Vila', f(villageMult), 'banner', '#ffd36a', f(() => partsTxt(VILLAGE_PARTS())) || 'pesca, constelações, Natal, mascote, biblioteca, forja, treinos');
   add('Encantos do dia', f(charmMult), 'swirl', '#8ff0cf', f(() => partsTxt(CHARM_PARTS())) || 'jardim, poço, Fartura, clima');
   add('Poções e Fúria dos cometas', f(buffMult), 'comet', '#ffd36a');
   add('Runas de Memória (treino)', f(memMult), 'book', '#cdb8ff');

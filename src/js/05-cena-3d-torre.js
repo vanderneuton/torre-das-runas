@@ -49,7 +49,12 @@ function outlineMat() {
           p = instanceMatrix * p; nn = mat3(instanceMatrix) * nn;
         #endif
         vec4 mv = modelViewMatrix * p; vec3 n = normalize(normalMatrix * nn);
-        mv.xyz += n * thick * min(-mv.z, 60.0);
+        // v276: o contorno some junto com a peça encolhida a quase zero (enfeite de Natal não ganho, familiar nascendo); sem isso sobra uma bolinha preta
+        vec4 ax = vec4(0.0, 1.0, 0.0, 0.0);
+        #ifdef USE_INSTANCING
+          ax = instanceMatrix * ax;
+        #endif
+        mv.xyz += n * thick * min(-mv.z, 60.0) * smoothstep(0.002, 0.02, length((modelViewMatrix * ax).xyz));
         gl_Position = projectionMatrix * mv; vec4 mvPosition = mv;
         #include <fog_vertex>
       }`,

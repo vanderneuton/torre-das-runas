@@ -70,3 +70,9 @@ body.inwar .hint { top: 96px; bottom: auto !important; }
 /* v269 (desempenho): sem desfoque atrás dos painéis no celular e nas qualidades Média e Leve. O desfoque é refeito a cada quadro sobre a torre e pesa muito na placa de vídeo do celular; o fundo fica um pouco mais escuro no lugar. */
 @media (hover: none), (max-width: 860px) { .floorbar, .book, .debug, .spellbar, .grip { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } }
 body.gq-media :is(.floorbar, .book, .debug, .spellbar, .grip), body.gq-leve :is(.floorbar, .book, .debug, .spellbar, .grip) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* v276: texto do Escudo mágico com fundo escuro, abaixo dos contadores; no celular a caixa de testes fechada fica curta e não cobre a barra do Compasso */
+#wallTxt { justify-self: center; padding: 2px 12px; border-radius: 999px; background: color-mix(in srgb, var(--night) 82%, transparent); }
+@media (min-width: 861px) { .wall { top: calc(74px + env(safe-area-inset-top, 0px)); } body.inwar .hint { top: 108px; } }
+.debug .ds { display: none; }
+@media (max-width: 860px) { .debug:not([open]) .dl { display: none; } .debug:not([open]) .ds { display: inline; } }

@@ -1479,6 +1479,12 @@ body.inwar .hint { top: 96px; bottom: auto !important; }
 /* v269 (desempenho): sem desfoque atrás dos painéis no celular e nas qualidades Média e Leve. O desfoque é refeito a cada quadro sobre a torre e pesa muito na placa de vídeo do celular; o fundo fica um pouco mais escuro no lugar. */
 @media (hover: none), (max-width: 860px) { .floorbar, .book, .debug, .spellbar, .grip { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } }
 body.gq-media :is(.floorbar, .book, .debug, .spellbar, .grip), body.gq-leve :is(.floorbar, .book, .debug, .spellbar, .grip) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* v276: texto do Escudo mágico com fundo escuro, abaixo dos contadores; no celular a caixa de testes fechada fica curta e não cobre a barra do Compasso */
+#wallTxt { justify-self: center; padding: 2px 12px; border-radius: 999px; background: color-mix(in srgb, var(--night) 82%, transparent); }
+@media (min-width: 861px) { .wall { top: calc(74px + env(safe-area-inset-top, 0px)); } body.inwar .hint { top: 108px; } }
+.debug .ds { display: none; }
+@media (max-width: 860px) { .debug:not([open]) .dl { display: none; } .debug:not([open]) .ds { display: inline; } }
 </style>
 
 <div class="wrap">
@@ -1770,7 +1776,7 @@ body.gq-media :is(.floorbar, .book, .debug, .spellbar, .grip), body.gq-leve :is(
   </div>
 
   <details class="debug" aria-label="Ferramentas de teste">
-    <summary>Ferramentas de teste</summary>
+    <summary><span class="dl">Ferramentas de teste</span><span class="ds">Testes</span></summary>
     <div class="btnrow">
       <button class="btn small" data-dbg="m3">+1 mil mana</button>
       <button class="btn small" data-dbg="m6">+1 mi mana</button>
@@ -4028,7 +4034,12 @@ function outlineMat() {
           p = instanceMatrix * p; nn = mat3(instanceMatrix) * nn;
         #endif
         vec4 mv = modelViewMatrix * p; vec3 n = normalize(normalMatrix * nn);
-        mv.xyz += n * thick * min(-mv.z, 60.0);
+        // v276: o contorno some junto com a peça encolhida a quase zero (enfeite de Natal não ganho, familiar nascendo); sem isso sobra uma bolinha preta
+        vec4 ax = vec4(0.0, 1.0, 0.0, 0.0);
+        #ifdef USE_INSTANCING
+          ax = instanceMatrix * ax;
+        #endif
+        mv.xyz += n * thick * min(-mv.z, 60.0) * smoothstep(0.002, 0.02, length((modelViewMatrix * ax).xyz));
         gl_Position = projectionMatrix * mv; vec4 mvPosition = mv;
         #include <fog_vertex>
       }`,
@@ -7109,7 +7120,7 @@ function buildKingdoms() {
   };
   { // encosta do vale: anel que sobe da borda da floresta até a barreira de nuvens
     const GC2 = new THREE.Color(), rg = new THREE.RingGeometry(86, WORLD_R, 200, 48); /* v268: 200×48 (era 300×72, 43 mil triângulos, o objeto mais pesado do mundo) */ rg.rotateX(-Math.PI / 2); const P = rg.attributes.position;
-    for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), r = Math.hypot(x, z), r2 = 86 + (WORLD_R - 86) * Math.pow((r - 86) / (WORLD_R - 86), 1.6); P.setX(i, x * r2 / r); P.setZ(i, z * r2 / r); } /* malha mais fina perto dos reinos, para o chão bater com estradas e campos */
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), r = Math.hypot(x, z), r2 = 86 + (WORLD_R - 86) * Math.pow(Math.max(0, r - 86) / (WORLD_R - 86), 1.6); P.setX(i, x * r2 / r); P.setZ(i, z * r2 / r); } /* malha mais fina perto dos reinos, para o chão bater com estradas e campos */
     const Cc = new Float32Array(P.count * 3), c = new THREE.Color();
     for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), r = Math.hypot(x, z), w = Math.sin(x * 0.05) * Math.cos(z * 0.045); P.setY(i, terrY(x, z) - 0.05); if (r < FOREST_OUT + 3) c.set('#1d3024'); else { c.set('#376239'); c.lerp(GC2.set(w > 0 ? '#3f6e40' : '#2f5636'), Math.min(1, Math.abs(w) * 1.6)); } /* chão escuro sob a mata funda */ Cc[i * 3] = c.r; Cc[i * 3 + 1] = c.g; Cc[i * 3 + 2] = c.b; }
     rg.setAttribute('color', new THREE.BufferAttribute(Cc, 3)); rg.computeVertexNormals(); { const Nn = rg.attributes.normal; for (let i = 0; i < Nn.count; i++) { const nx = Nn.getX(i) * 0.3, ny = Nn.getY(i) * 0.3 + 1, nz = Nn.getZ(i) * 0.3, l = Math.hypot(nx, ny, nz); Nn.setXYZ(i, nx / l, ny / l, nz / l); } } /* luz suave no chão: sem faixas escuras recortadas do desenho animado */
@@ -10585,7 +10596,7 @@ window.__torre = { INTRO, introEnd, toast, marco, MARCO_NEED, enchRing, TRN_UP, 
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol) || /claude|anthropic/.test(location.hostname)) return; // só no app
-  var VER = 'v275-arvore-arrastar', NAME = 'v275', shown = false;
+  var VER = 'v276-consertos', NAME = 'v276', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

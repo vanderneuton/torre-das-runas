@@ -2161,7 +2161,7 @@ const RARITY = [ { name:'comum', pts:1, color:'#c9c3b0' }, { name:'rara', pts:2,
 // v280 (pedido do Vander): todas vão até o nível 25 e o Altar não tem limite. soft/per2: depois do nível soft, cada nível vale per2
 const ARSENAL = [
   { id:'dano',  name:'Pontas de Runa',      txt:'+25% de dano da torre',            base:10, grow:1.45, per:0.25, max:25, shape:'spark', color:'#ff7a9c' },
-  { id:'cad',   name:'Cristal Veloz',       txt:'+10% de cadência de disparo',      base:25, grow:1.6,  per:0.10, max:25, shape:'gem', color:'#7fe3d4' },
+  { id:'cad',   name:'Cristal Veloz',       txt:'+10% de velocidade de tiro e de dano da torre', base:25, grow:1.6,  per:0.10, max:25, shape:'gem', color:'#7fe3d4' },
   { id:'toque', name:'Punho Arcano',        txt:'+30% de dano do seu toque nos inimigos', base:15, grow:1.45, per:0.30, max:25, shape:'golem', color:'#c9b38a' },
   { id:'gelo',  name:'Fosso de Geada',      txt:'Inimigos 4% mais lentos (1% depois do nível 10)', base:40, grow:1.7, per:0.04, soft:10, per2:0.01, max:25, shape:'ghost', color:'#5fd0ff' },
   { id:'saque', name:'Bolsa Sem Fundo',     txt:'+15% de Fragmentos por inimigo',   base:30, grow:1.55, per:0.15, max:25, shape:'star', color:'#fff1a8' },
@@ -3062,7 +3062,8 @@ function towerDps() {
   let m = 1; for (const u of UPGRADES) if (u.kind === 'dmg' && owns(u.id)) m *= u.mult;
   return d * m * (1 + 0.1 * resLv('cerco')) * bestMult() * (1 + 0.3 * enchOn('d_sangue')) * blessMul('dmg') * (1 + armVal('dano')) * (1 + relicVal('dmg')) * (1 + 0.2 * enchLvl('furia')) * (1 + 0.3 * enchLvl('furiaant')) * trnMul('esp') * (enchLvl('colosso') ? 2 : 1) * (1 + enchLvl('avatar')) * (1 + 0.25 * enchLvl('canhao')) * (enchLvl('titas') ? 3 : 1) * marcoMul('dmg') * runeDmg() * fluzMult() * efM('dmg');
 }
-const fireRate = () => 1.2 * (1 + armVal('cad')) * (1 + relicVal('rate'));
+const cadMul = () => (1 + armVal('cad')) * (1 + relicVal('rate')), fireRate = () => 1.2 * cadMul();
+const shotDps = () => towerDps() * cadMul(); // v281 (pedido do Vander): atirar mais rápido também dá mais dano por segundo (antes cada tiro enfraquecia na mesma medida)
 const clickDmg = () => (5 + towerDps() * 0.4) * forgeMult() * (1 + armVal('toque')) * (1 + relicVal('cdmg')) * (owns('tre4') ? 2 : 1);
 const slowMult = () => Math.max(0.25, 1 - armVal('gelo') - Math.min(relicVal('slow'), 0.5));
 const lootMult = () => upMul('awayloot') * upMul('lootx') * marcoMul('loot') * bestMult() * (1 + 0.15 * enchLvl('saque')) * (1 + 0.2 * enchLvl('pilhagem')) * (enchLvl('tesouro') ? 1 + 0.1 * marco() : 1) * (1 + 0.2 * enchOn('d_alma')) * blessMul('loot') * (1 + armVal('saque')) * (1 + relicVal('loot')) * trnMul('alqr') * efM('loot');
@@ -8737,8 +8738,8 @@ function updateHorde(dt, t) {
   // gastaria um disparo inteiro em cada diabrete e a horda, que agora vem toda junta, chegaria ao escudo mesmo com a torre forte
   H_.shotT -= dt;
   if (H_.enemies.length && H_.shotT <= 0) {
-    const alvos = H_.enemies.filter(e => e.hp > (e.pend || 0)).sort((a, b) => a.d - b.d); let left = towerDps() / fireRate();
-    if (alvos.length) { H_.shotT = 1 / fireRate(); SND.play('tiro'); H_.aim = alvos[0]; }
+    const alvos = H_.enemies.filter(e => e.hp > (e.pend || 0)).sort((a, b) => a.d - b.d); let left = shotDps() / fireRate();
+    if (alvos.length) { H_.shotT = Math.max(0, H_.shotT + 1 / fireRate()); SND.play('tiro'); H_.aim = alvos[0]; }
     for (let i = 0; i < alvos.length && i < VOLLEY && left > 0; i++) {
       const e = alvos[i], arm = e.f.armor || 1, need = (e.hp - (e.pend || 0)) / arm * 1.001, dmg = i === alvos.length - 1 ? left : Math.min(left, need); left -= dmg;
       const b = { t: -0.05 * i, dur: 0.35, target: e, dmg, pend: dmg * arm, from: crystal.position.clone() }; e.pend = (e.pend || 0) + b.pend;
@@ -9618,7 +9619,7 @@ function renderWar() {
     : `As hordas despertam quando você chegar ao Círculo Estelar ${HORDE_FLOOR + 1}. Inimigos derrotados deixam Fragmentos Sombrios e Relíquias.`;
   const f0 = FOES[0];
   $('warStats').innerHTML = open ? [
-    ['Dano da torre', `${fmt(towerDps())}/s`], ['Dano do seu toque', fmt(clickDmg())], ['Escudo', fmt(wallMax())],
+    ['Dano da torre', `${fmt(shotDps())}/s`], ['Dano do seu toque', fmt(clickDmg())], ['Escudo', fmt(wallMax())],
     ['Vida dos inimigos', fmt(waveHp(hordeLvl()) * pactMul.hp())], ['Dano dos inimigos', `${fmt(foeAtk(f0))}/s`],
     ['Inimigos na horda', (waveCount(S.wave) + 2 * pactLvl('multidao')) + (S.wave % 5 === 0 ? ' + chefe' : '')],
     ['Recompensa', `×${pactMul.loot().toLocaleString('pt-BR', { maximumFractionDigits: 2 })}`], ['Fragmentos', fmt(S.shards)], ['Melhor horda', S.bestWave],
@@ -9961,7 +9962,7 @@ function offPool(n) { const p = n < 3 ? [0] : n < 6 ? [0, 1] : n < 9 ? [0, 1, 2]
 function simWave(n) { // devolve os segundos que a torre levou para vencer a horda n sozinha, ou 0 se ela perde
   const lvl = n + 2 * hordeFi(), pool = offPool(n), cnt = waveCount(n) + 2 * pactLvl('multidao'), q = [];
   for (let i = 0; i < cnt; i++) q.push(FOES[pool[(i * 7 + n) % pool.length]]); if (n % 5 === 0) q.push(n % 25 === 0 ? FOES[7] : FOES[3]);
-  const hp0 = waveHp(lvl) * pactMul.hp(), atk0 = 2 * Math.pow(1.22, lvl - 1) * pactMul.dmg(), dps = towerDps(), sm = slowMult();
+  const hp0 = waveHp(lvl) * pactMul.hp(), atk0 = 2 * Math.pow(1.22, lvl - 1) * pactMul.dmg(), dps = shotDps(), sm = slowMult();
   const life = f => hp0 * f.hp * (f.boss ? 1 + 0.6 * pactLvl('coroa') : 1) * (f.split ? 1.6 : 1) * (f.summon ? 1.5 : 1);
   let tot = 0; for (const f of q) tot += life(f) / (f.armor ? 1 - f.armor : 1);
   if (tot <= dps * 12) return 12 + q.length * 0.25; // fácil demais: vence antes de alguém chegar perto
@@ -10746,7 +10747,7 @@ window.__torre = { INTRO, introEnd, toast, marco, MARCO_NEED, enchRing, TRN_UP, 
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol) || /claude|anthropic/.test(location.hostname)) return; // só no app
-  var VER = 'v280-forja-caminho-altar', NAME = 'v280', shown = false;
+  var VER = 'v281-cristal-veloz', NAME = 'v281', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

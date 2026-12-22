@@ -840,7 +840,8 @@ function towerDps() {
   let m = 1; for (const u of UPGRADES) if (u.kind === 'dmg' && owns(u.id)) m *= u.mult;
   return d * m * (1 + 0.1 * resLv('cerco')) * bestMult() * (1 + 0.3 * enchOn('d_sangue')) * blessMul('dmg') * (1 + armVal('dano')) * (1 + relicVal('dmg')) * (1 + 0.2 * enchLvl('furia')) * (1 + 0.3 * enchLvl('furiaant')) * trnMul('esp') * (enchLvl('colosso') ? 2 : 1) * (1 + enchLvl('avatar')) * (1 + 0.25 * enchLvl('canhao')) * (enchLvl('titas') ? 3 : 1) * marcoMul('dmg') * runeDmg() * fluzMult() * efM('dmg');
 }
-const fireRate = () => 1.2 * (1 + armVal('cad')) * (1 + relicVal('rate'));
+const cadMul = () => (1 + armVal('cad')) * (1 + relicVal('rate')), fireRate = () => 1.2 * cadMul();
+const shotDps = () => towerDps() * cadMul(); // v281 (pedido do Vander): atirar mais rápido também dá mais dano por segundo (antes cada tiro enfraquecia na mesma medida)
 const clickDmg = () => (5 + towerDps() * 0.4) * forgeMult() * (1 + armVal('toque')) * (1 + relicVal('cdmg')) * (owns('tre4') ? 2 : 1);
 const slowMult = () => Math.max(0.25, 1 - armVal('gelo') - Math.min(relicVal('slow'), 0.5));
 const lootMult = () => upMul('awayloot') * upMul('lootx') * marcoMul('loot') * bestMult() * (1 + 0.15 * enchLvl('saque')) * (1 + 0.2 * enchLvl('pilhagem')) * (enchLvl('tesouro') ? 1 + 0.1 * marco() : 1) * (1 + 0.2 * enchOn('d_alma')) * blessMul('loot') * (1 + armVal('saque')) * (1 + relicVal('loot')) * trnMul('alqr') * efM('loot');

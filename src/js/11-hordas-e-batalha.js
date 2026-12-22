@@ -318,8 +318,8 @@ function updateHorde(dt, t) {
   // gastaria um disparo inteiro em cada diabrete e a horda, que agora vem toda junta, chegaria ao escudo mesmo com a torre forte
   H_.shotT -= dt;
   if (H_.enemies.length && H_.shotT <= 0) {
-    const alvos = H_.enemies.filter(e => e.hp > (e.pend || 0)).sort((a, b) => a.d - b.d); let left = towerDps() / fireRate();
-    if (alvos.length) { H_.shotT = 1 / fireRate(); SND.play('tiro'); H_.aim = alvos[0]; }
+    const alvos = H_.enemies.filter(e => e.hp > (e.pend || 0)).sort((a, b) => a.d - b.d); let left = shotDps() / fireRate();
+    if (alvos.length) { H_.shotT = Math.max(0, H_.shotT + 1 / fireRate()); SND.play('tiro'); H_.aim = alvos[0]; }
     for (let i = 0; i < alvos.length && i < VOLLEY && left > 0; i++) {
       const e = alvos[i], arm = e.f.armor || 1, need = (e.hp - (e.pend || 0)) / arm * 1.001, dmg = i === alvos.length - 1 ? left : Math.min(left, need); left -= dmg;
       const b = { t: -0.05 * i, dur: 0.35, target: e, dmg, pend: dmg * arm, from: crystal.position.clone() }; e.pend = (e.pend || 0) + b.pend;

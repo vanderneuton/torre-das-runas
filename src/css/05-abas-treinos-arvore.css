@@ -71,7 +71,8 @@ body.calm *, body.calm *::before, body.calm *::after { animation-duration: .001s
 .mrune.on { transform: translate(-50%, -50%) scale(1.14); background: radial-gradient(circle at 40% 32%, #fff, var(--rc) 62%); box-shadow: 0 0 0 4px rgba(255,255,255,.35), 0 0 26px 8px var(--rc), 0 4px 0 var(--ink); }
 .mrune.on svg path { stroke: var(--ink); opacity: 1; }
 .mrune.bad { animation: memShake .35s; background: radial-gradient(circle at 40% 32%, #ffb0b0, #d8384a 62%); }
-.memv.wait .mrune { cursor: default; }
+.memv.wait .mrune { cursor: default; } .mrune[hidden] { display: none; }
+.trndf { font-size: 14px; line-height: 1.25; color: var(--parchment); text-wrap: balance; }
 @keyframes memShake { 20%, 60% { margin-left: -6px; } 40%, 80% { margin-left: 6px; } }
 .memdots { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; min-height: 12px; max-width: 300px; }
 .memdots i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--ink); background: #3a4266; transition: background .15s, transform .15s; }

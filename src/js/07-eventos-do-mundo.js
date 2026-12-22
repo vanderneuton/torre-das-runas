@@ -242,9 +242,10 @@ function updateMage(dt, t) {
   mage.position.set(0, TH + 0.4 * TS, 0);
   const war = H_.active, aim = war && H_.aim && H_.aim.hp > 0 ? H_.aim : null;
   // olha para o inimigo que está atacando; fora da horda, para a câmera
-  const want = aim ? Math.atan2(foePos(aim).x, foePos(aim).z) : camYaw + (MIDLE.yaw || 0);
+  const duel = !war && (DUEL.st === 'ready' || DUEL.st === 'fight'); // v279: no duelo o mago vira para o rival e ergue o cajado
+  const want = aim ? Math.atan2(foePos(aim).x, foePos(aim).z) : duel ? Math.atan2(DUEL.g.position.x, DUEL.g.position.z) : camYaw + (MIDLE.yaw || 0);
   let d = want - mage.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); mage.rotation.y += d * Math.min(1, dt * 4);
-  const raise = war ? 1 : pulse, A = MANI, h = Math.min(dt, 0.05);
+  const raise = war || duel ? 1 : pulse, A = MANI, h = Math.min(dt, 0.05);
   A.av += ((raise - mageAim) * 160 - A.av * 13) * h; mageAim += A.av * h; // mola: o cajado sobe rápido, passa um pouco e volta
   if (pulse > A.lp + 0.25) { A.sv -= 2.2; A.hvx += 7; } A.lp = pulse; // toque: o mago se agacha e o chapéu pula
   mage.userData.arm.rotation.x = -0.15 - mageAim * 0.35; mage.userData.arm.rotation.z = Math.sin(t * 1.2) * 0.04 - mageAim * 0.25;

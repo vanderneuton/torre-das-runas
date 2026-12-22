@@ -620,7 +620,7 @@ function renderCofre() {
   if (on) { const f = cofreBonus() / COFRE.max; $('cofreBar').style.width = (f * 100).toFixed(1) + '%'; inf.innerHTML = `Vale <b>${fmt(cofreVal())}</b> (+${Math.floor(cofreBonus() * 100)}%)` + (f < 1 ? ` · máximo em ${fmtTime((COFRE.max - cofreBonus()) / COFRE.rate * 60)}` : ' · rendimento máximo!'); }
   else { const v = Math.min(S.mana * 0.5, cofreCap()); inf.innerHTML = `Guarda <b>${fmt(v)}</b> (metade da mana, até ${COFRE.hrs} h de produção)`; const b = $('cofrePut'); if (b) b.disabled = !(v >= 100); }
 }
-// v178: Forja do Cajado: a mana forja o cajado em materiais mais raros (v278: as três trilhas zeram no Despertar); cada forja = toques ×1,3 e muda a cor
+// v178: Forja do Cajado: a mana forja o cajado em materiais mais raros (v280: as três trilhas zeram no Despertar); cada forja = toques ×1,3 e muda a cor
 // v265 (pedido do Vander): a forja ganhou 3 trilhas, cada uma com um efeito diferente: Material (toques), Luz (dano na horda) e Runas (produção)
 const FORGE = [
   { name: 'Madeira Velha', c: '#6b4a32', e: '#000000' }, { name: 'Carvalho Rúnico', c: '#9a5f2a', e: '#3a1a00' }, { name: 'Prata Lunar', c: '#d4dde8', e: '#334455' },

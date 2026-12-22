@@ -233,11 +233,11 @@ function simWave(n) { // devolve os segundos que a torre levou para vencer a hor
   const hp0 = waveHp(lvl) * pactMul.hp(), atk0 = 2 * Math.pow(1.22, lvl - 1) * pactMul.dmg(), dps = towerDps(), sm = slowMult();
   const life = f => hp0 * f.hp * (f.boss ? 1 + 0.6 * pactLvl('coroa') : 1) * (f.split ? 1.6 : 1) * (f.summon ? 1.5 : 1);
   let tot = 0; for (const f of q) tot += life(f) / (f.armor ? 1 - f.armor : 1);
-  if (tot <= dps * 12) return 12 + q.length * 0.9; // fácil demais: vence antes de alguém chegar perto
+  if (tot <= dps * 12) return 12 + q.length * 0.25; // fácil demais: vence antes de alguém chegar perto
   if (tot > dps * 900) return 0; // impossível
-  const W0 = wallMax(), rg = wallRegen() * W0; let wall = W0, t = 0, sp = 0; const E = []; const dt = 0.25;
+  const W0 = wallMax(), rg = wallRegen() * W0; let wall = W0, t = 0; const E = q.map(f => ({ f, hp: life(f), d: 1, k: 0 })), dt = 0.25; // v279: todos vêm de uma vez
   while (t < 900) {
-    t += dt; sp -= dt; if (q.length && sp <= 0) { const f = q.shift(); E.push({ f, hp: life(f), d: 1, k: 0 }); sp = 0.9; }
+    t += dt;
     let tg = null; for (const e of E) if (e.hp > 0 && (!tg || e.d < tg.d)) tg = e;
     if (tg) tg.hp -= dps * dt * (tg.f.armor ? 1 - tg.f.armor : 1);
     let alive = 0;
@@ -245,7 +245,7 @@ function simWave(n) { // devolve os segundos que a torre levou para vencer a hor
       if (e.d > stop) e.d = Math.max(stop, e.d - dt / 30 * e.f.speed * sm);
       else { e.k -= dt; if (e.k <= 0) { e.k = R ? R.cd : 1; wall -= atk0 * (e.f.atk || 1); } } }
     wall = Math.min(W0, wall + rg * dt); if (wall <= 0) return 0;
-    if (!alive && !q.length) return t;
+    if (!alive) return t;
   }
   return 0;
 }

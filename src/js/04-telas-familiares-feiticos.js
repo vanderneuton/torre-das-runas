@@ -805,7 +805,7 @@ function renderEnch() {
     if (n > 1) { const ba = document.createElement('button'); ba.type = 'button'; ba.className = 'btn rune tall'; ba.innerHTML = `${lv + n >= e.max ? 'Completar' : `+${n} níveis`} ${priceH('rune', t)}`; ba.addEventListener('click', () => { for (let i = 0; i < n; i++) buyEnch(e, i < n - 1); }); I.querySelector('.tbtns').appendChild(ba); } }
 }
 /* ================= CAMINHO DO ARQUIMAGO (v69) ================= */
-// Aurora (magia da luz) ou Eclipse (magia sombria): escolha a partir do Círculo Estelar 10; o Despertar zera a escolha (v278), os nós do ramo ficam guardados
+// Aurora (magia da luz) ou Eclipse (magia sombria): escolha a partir do Círculo Estelar 10; o Despertar zera a escolha (v280), os nós do ramo ficam guardados
 const PATHS = {
   luz: { name: 'Aurora', full: 'Caminho da Aurora', txt: 'Magia da luz: produção constante, dia mais forte, escudo que se cura e bênçãos maiores.', btn: 'Seguir a Aurora',
     gem: '#ffe08a', emi: '#d99a1a', beam: '#ffe9a0',

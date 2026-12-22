@@ -28,7 +28,7 @@ function robo({ cps, days }) {
   while (t < END) {
     gain(mps() * dt + mpc() * cps * dt); S.totalClicks += cps * dt; t += dt; runT += dt;
     if (t % 60 === 0) buyStuff();
-    if (!S.path && pathOpen()) { S.path = 'luz'; _mc.v = -1; buyTree(); } // v278: o caminho zera no Despertar e volta no Círculo Estelar 10
+    if (!S.path && pathOpen()) { S.path = 'luz'; _mc.v = -1; buyTree(); } // v280: o caminho zera no Despertar e volta no Círculo Estelar 10
     const g = runesFor(S.lifeMana), rt = g / (runT + 60);
     if (runT < 600) RB = 0; RB = Math.max(RB, rt);
     if (runT >= 1200 && g >= 1 && rt < RB * 0.97) {

@@ -4,7 +4,7 @@ const pct = v => nfmt(v * 100, 1) + '%';
 const relicLvl = id => S.relics[id] || 0;
 const relicVal = stat => { let t = 0; for (const r of RELICS) if (r.stat === stat) t += r.per * relicLvl(r.id); return t; };
 const armLvl = id => S.arsenal[id] || 0;
-const armVal = id => ARSENAL.find(a => a.id === id).per * armLvl(id);
+const armVal = id => { const a = ARSENAL.find(x => x.id === id), l = armLvl(id); return a.soft && l > a.soft ? a.per * a.soft + a.per2 * (l - a.soft) : a.per * l; };
 const floorMult = () => 1 + 0.1 * fi();
 // Árvore Rúnica (v62): as runas ganhas no Despertar são gastas aqui; o bônus de produção das runas conta todas as runas já ganhas
 // col/row: posição no desenho da árvore; req: nó que precisa estar COMPLETO (v245); base/grow: custo em runas
@@ -620,7 +620,7 @@ function renderCofre() {
   if (on) { const f = cofreBonus() / COFRE.max; $('cofreBar').style.width = (f * 100).toFixed(1) + '%'; inf.innerHTML = `Vale <b>${fmt(cofreVal())}</b> (+${Math.floor(cofreBonus() * 100)}%)` + (f < 1 ? ` · máximo em ${fmtTime((COFRE.max - cofreBonus()) / COFRE.rate * 60)}` : ' · rendimento máximo!'); }
   else { const v = Math.min(S.mana * 0.5, cofreCap()); inf.innerHTML = `Guarda <b>${fmt(v)}</b> (metade da mana, até ${COFRE.hrs} h de produção)`; const b = $('cofrePut'); if (b) b.disabled = !(v >= 100); }
 }
-// v178: Forja do Cajado: a mana forja o cajado em materiais mais raros (para sempre); cada forja = toques ×1,3 e muda a cor
+// v178: Forja do Cajado: a mana forja o cajado em materiais mais raros (v280: as três trilhas zeram no Despertar); cada forja = toques ×1,3 e muda a cor
 // v265 (pedido do Vander): a forja ganhou 3 trilhas, cada uma com um efeito diferente: Material (toques), Luz (dano na horda) e Runas (produção)
 const FORGE = [
   { name: 'Madeira Velha', c: '#6b4a32', e: '#000000' }, { name: 'Carvalho Rúnico', c: '#9a5f2a', e: '#3a1a00' }, { name: 'Prata Lunar', c: '#d4dde8', e: '#334455' },
@@ -842,7 +842,7 @@ function towerDps() {
 }
 const fireRate = () => 1.2 * (1 + armVal('cad')) * (1 + relicVal('rate'));
 const clickDmg = () => (5 + towerDps() * 0.4) * forgeMult() * (1 + armVal('toque')) * (1 + relicVal('cdmg')) * (owns('tre4') ? 2 : 1);
-const slowMult = () => Math.max(0.35, 1 - armVal('gelo') - Math.min(relicVal('slow'), 0.5));
+const slowMult = () => Math.max(0.25, 1 - armVal('gelo') - Math.min(relicVal('slow'), 0.5));
 const lootMult = () => upMul('awayloot') * upMul('lootx') * marcoMul('loot') * bestMult() * (1 + 0.15 * enchLvl('saque')) * (1 + 0.2 * enchLvl('pilhagem')) * (enchLvl('tesouro') ? 1 + 0.1 * marco() : 1) * (1 + 0.2 * enchOn('d_alma')) * blessMul('loot') * (1 + armVal('saque')) * (1 + relicVal('loot')) * trnMul('alqr') * efM('loot');
 const waveHp = n => 15 * Math.pow(1.28, n - 1);
 const waveCount = n => Math.min(6 + Math.floor(n * 0.8), 30);

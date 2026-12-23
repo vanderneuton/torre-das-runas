@@ -68,7 +68,7 @@ function transTick() {
 }
 function transTap(x, y) {
   if (!TRANS.on) return 0; TRANS.n++;
-  if (TRANS.n < TRANS.need) { floatText(TRANS.n + '/' + TRANS.need, (x || W / 2) + 30, (y || H / 3) - 20, '#ffb070'); return 0; }
+  if (TRANS.n < TRANS.need) { floatText(TRANS.n + '/' + TRANS.need, (x || W / 2) + 30, (y || H / 3) - 20, '#ffb070', true); return 0; }
   TRANS.on = false; transAgenda(); const v = (mps() + mpc()) * (has('enxurrada') ? 120 : 60); if (!(v > 0) || !Number.isFinite(v)) return 0;
   gain(v); S.transbordos = (S.transbordos || 0) + 1;
   floatText('Transbordo! +' + fmt(v), x || W / 2, (y || H / 3) - 60, '#ff9f5a');
@@ -77,7 +77,7 @@ function transTap(x, y) {
 const rajN = () => has('cadencia') ? 75 : 100;
 const rajadaProx = () => { const N = rajN(), n = S.totalClicks % N; return n >= N - 10 ? (n - (N - 11)) / 10 : 0; };
 function rajada(x, y) {
-  { const N = rajN(), n = S.totalClicks % N; if (n >= N - 5) floatText('Rajada em ' + (N - n), x || W / 2, (y || H / 3) - 42, '#ffb3dc'); }
+  { const N = rajN(), n = S.totalClicks % N; if (n >= N - 5) floatText('Rajada em ' + (N - n), x || W / 2, (y || H / 3) - 42, '#ffb3dc', true); }
   if (S.totalClicks % rajN() !== 0) return 0;
   const v = (mps() + mpc()) * (has('ressoar') ? 60 : 30); if (!(v > 0) || !Number.isFinite(v)) return 0;
   gain(v); S.rajadas = (S.rajadas || 0) + 1;
@@ -105,54 +105,64 @@ function channel(x, y) {
   cargaRelease(x, y); duelTap();
   const cn = comboStep(), fm = folegoMult(), v = mpc() * comboMult() * fm; gain(v); S.totalClicks++; { const l0 = afinLv(); S.afinidade = (S.afinidade || 0) + (has('empunhadura') ? 2 : 1); const l1 = afinLv(); if (l1 > l0) { AFV.pulse = 1; floatText('Afinidade ' + l1 + '!', (x || W / 2), (y || H / 3) - 54, '#ffe08a'); } } dailyAdd('tap'); SND.play('toque');
   if (x == null && THREEOK) { const sc = toScreen(crystal.position); x = sc.x; y = sc.y; }
-  floatText('+' + fmt(v), (x || W / 2) + (Math.random() * 20 - 10), (y || H / 3) - 10, cn >= 50 ? '#ffd36a' : cn >= 25 ? '#ffe7a0' : fm > 1 ? '#c9b3ff' : undefined); tapRing(x || W / 2, y || H / 3, cn >= 50 ? '#ffd36a' : cn >= 25 ? '#ffe7a0' : '#7fe3d4');
+  floatText('+' + fmt(v), (x || W / 2) + (Math.random() * 20 - 10), (y || H / 3) - 10, cn >= 50 ? '#ffd36a' : cn >= 25 ? '#ffe7a0' : fm > 1 ? '#c9b3ff' : undefined, true); tapRing(x || W / 2, y || H / 3, cn >= 50 ? '#ffd36a' : cn >= 25 ? '#ffe7a0' : '#7fe3d4');
   rajada(x, y); transTap(x, y); centelha(v, x, y); heatTap(v, x, y); petTap(); fusTap(x, y);
-  if (ritmoDist() <= ritmoWin()) { const b = ritmoBeat(); if (b !== RITMO.last) { RITMO.stk = b === RITMO.last + 1 ? RITMO.stk + 1 : 1; RITMO.last = b; RITMO.bump = 1; if (RITMO.stk > (S.ritmoBest || 0)) S.ritmoBest = RITMO.stk; } const rx = (has('batuta') ? 5 : 3) * (1 + ritmoBonus()); gain(v * (rx - 1)); S.compassos = (S.compassos || 0) + 1; RITMO.ring = 1; floatText('No compasso! ×' + rx.toLocaleString('pt-BR', { maximumFractionDigits: 1 }), (x || W / 2), (y || H / 3) - 28, '#9ff3e6'); if (THREEOK && mage) burst3(staffTip(), 6, '#9ff3e6'); if (RITMO.stk >= ritmoMax()) cpsPrize(x, y); }
+  if (ritmoDist() <= ritmoWin()) { const b = ritmoBeat(); if (b !== RITMO.last) { RITMO.stk = b === RITMO.last + 1 ? RITMO.stk + 1 : 1; RITMO.last = b; RITMO.bump = 1; if (RITMO.stk > (S.ritmoBest || 0)) S.ritmoBest = RITMO.stk; } const rx = (has('batuta') ? 5 : 3) * (1 + ritmoBonus()); gain(v * (rx - 1)); S.compassos = (S.compassos || 0) + 1; RITMO.ring = 1; floatText('No compasso! ×' + rx.toLocaleString('pt-BR', { maximumFractionDigits: 1 }), (x || W / 2), (y || H / 3) - 28, '#9ff3e6', true); if (THREEOK && mage) burst3(staffTip(), 6, '#9ff3e6'); if (RITMO.stk >= ritmoMax()) cpsPrize(x, y); }
   else if (RITMO.stk > 0) ritmoLose(x, y);
   { const ol = enchLvl('onda'); if (ol && COMBO.k > 0 && COMBO.k % waveEvery() === 0) { const w = mps() * 5 * ol * (1 + relicVal('wave')) * waveMult() * (1 + 0.5 * enchLvl('maremoto')); gain(w); S.waves = (S.waves || 0) + 1; { const ml = enchLvl('mare'); if (ml) S.shards = (S.shards || 0) + ml; } /* Maré Arcana */ floatText('Onda do Cajado +' + fmt(w), (x || W / 2), (y || H / 3) - 70, '#7fe3d4'); if (THREEOK) burst3(crystal.position, 30, '#7fe3d4'); } }
-  if (cn >= 5 && cn % 5 === 0) floatText(`Combo ×${comboMult().toLocaleString('pt-BR', { maximumFractionDigits: 1 })}`, (x || W / 2), (y || H / 3) - 40, cn >= 100 ? '#ff9ad5' : cn >= 50 ? '#ffd36a' : '#b59cff');
+  if (cn >= 5 && cn % 5 === 0) floatText(`Combo ×${comboMult().toLocaleString('pt-BR', { maximumFractionDigits: 1 })}`, (x || W / 2), (y || H / 3) - 40, cn >= 100 ? '#ff9ad5' : cn >= 50 ? '#ffd36a' : '#b59cff', true);
   if (THREEOK && (cn === 25 || cn === 50 || cn === 75 || cn === 100)) burst3(crystal.position, cn >= 50 ? 40 : 24, cn === 100 ? '#ff9ad5' : cn >= 50 ? '#ffd36a' : '#b59cff');
   if (THREEOK) { if (SHOTS.length < 10) manaShot(crystal.position, { size: 0.9, dur: 0.22, arc: 0.5, trail: 0.7, hit: () => burst3(crystal.position, 8, '#7fe3d4') }); else burst3(crystal.position, 8, '#7fe3d4'); } pulse = 1;
 }
-const touches = new Map(); let pinch = null;
+// v284: cada dedo é um toque. O zoom só começa quando dois dedos deslizam (a distância entre eles muda); aí nenhum dos dedos conta como toque
+const touches = new Map(), PINCH_MIN = 24; let pinch = null; // pinch = { a, b: os dois dedos, d: distância, z: zoom, on: já virou zoom }
+function pinchPair() { // refaz o par sempre que um dedo entra ou sai
+  if (touches.size < 2) { pinch = null; return; }
+  const [a, b] = touches.values(); if (pinch && pinch.a === a && pinch.b === b) return;
+  pinch = { a, b, d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: camZoomT, on: !!(pinch && pinch.on) };
+}
+function pinchMove() {
+  const d = Math.hypot(pinch.a.x - pinch.b.x, pinch.a.y - pinch.b.y) || 1;
+  if (!pinch.on) { if (Math.abs(d - pinch.d) < PINCH_MIN) return; pinch.on = true; pinch.d = d; for (const t of touches.values()) t.moved = true; } // começa daqui, sem pulo
+  setZoom(pinch.z * pinch.d / d); lastDrag = Date.now();
+}
+// limite de toques: no máximo 20 em qualquer intervalo de 1 segundo (guarda a hora dos últimos 20 que valeram)
+const TAPS = { max: 20, at: new Float64Array(20).fill(-1e9), i: 0 };
+function tapOk() { const now = performance.now(); if (now - TAPS.at[TAPS.i] < 1000) return false; TAPS.at[TAPS.i] = now; TAPS.i = (TAPS.i + 1) % TAPS.max; return true; }
 sky.addEventListener('pointerdown', e => {
   if (e.button !== undefined && e.button > 0) return;
-  touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  dragState = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: !!(pinch && pinch.on), tol: e.pointerType === 'touch' ? 12 : 6 };
+  touches.set(e.pointerId, dragState); pinchPair();
   try { sky.setPointerCapture(e.pointerId); } catch (_) {}
-  if (touches.size === 2) { // segundo dedo: vira gesto de pinça (zoom), sem clique
-    const [a, b] = [...touches.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: camZoomT };
-    if (dragState) dragState.moved = true; return;
-  }
-  if (touches.size > 2) return;
-  dragState = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false, id: e.pointerId, tol: e.pointerType === 'touch' ? 12 : 6 };
 });
 sky.addEventListener('pointermove', e => {
   { const r = sky.getBoundingClientRect(); lastPointer = { x: e.clientX - r.left, y: e.clientY - r.top }; }
-  if (touches.has(e.pointerId)) touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (pinch && touches.size >= 2) { const [a, b] = [...touches.values()]; setZoom(pinch.z * pinch.d / (Math.hypot(a.x - b.x, a.y - b.y) || 1)); lastDrag = Date.now(); return; }
-  if (!dragState || e.pointerId !== dragState.id) return;
-  if (!dragState.moved && Math.hypot(e.clientX - dragState.sx, e.clientY - dragState.sy) > dragState.tol) { dragState.moved = true; sky.classList.add('dragging'); }
-  if (dragState.moved) {
-    camYaw -= (e.clientX - dragState.x) * 0.006;
-    camPitch = Math.min(0.95, Math.max(0.04, camPitch + (e.clientY - dragState.y) * 0.004));
+  const t = touches.get(e.pointerId); if (!t) return;
+  const dx = e.clientX - t.x, dy = e.clientY - t.y; t.x = e.clientX; t.y = e.clientY;
+  if (!t.moved && Math.hypot(t.x - t.sx, t.y - t.sy) > t.tol) t.moved = true;
+  if (pinch) { pinchMove(); return; }
+  if (t.moved) { // um dedo só: gira a câmera
+    sky.classList.add('dragging');
+    camYaw -= dx * 0.006;
+    camPitch = Math.min(0.95, Math.max(0.04, camPitch + dy * 0.004));
     lastDrag = Date.now();
   }
-  dragState.x = e.clientX; dragState.y = e.clientY;
 });
 function endDrag(e, cancel) {
-  touches.delete(e.pointerId); if (touches.size < 2) pinch = null;
-  if (!dragState || e.pointerId !== dragState.id) { if (dragState && !touches.size) { dragState = null; sky.classList.remove('dragging'); } return; }
-  const wasClick = !dragState.moved && !cancel; dragState = null; sky.classList.remove('dragging');
-  if (wasClick) { const r = sky.getBoundingClientRect(); handleClick(e.clientX - r.left, e.clientY - r.top); }
+  const t = touches.get(e.pointerId); if (!t) return;
+  touches.delete(e.pointerId); pinchPair();
+  if (!touches.size) { dragState = null; sky.classList.remove('dragging'); }
+  if (!t.moved && !cancel) { const r = sky.getBoundingClientRect(); handleClick(e.clientX - r.left, e.clientY - r.top); }
 }
 sky.addEventListener('pointerup', e => endDrag(e, false));
 sky.addEventListener('pointercancel', e => endDrag(e, true));
 function handleClick(x, y) {
+  if (!tapOk()) return;
   if (H_.active && THREEOK) {
     if (spellAim) { castAt(spellAim, x, y); return; }
     let hitFoe = null, bd = 1e9;
     for (const en of H_.enemies) { if (en.hp <= 0) continue; const sc = toScreen(_fp.copy(foePos(en)).setY(en.f.boss ? 2.4 : 1.2)); const d = Math.hypot(sc.x - x, sc.y - y); if (d < (en.f.boss ? 70 : 46) && d < bd) { bd = d; hitFoe = en; } }
-    if (hitFoe) { const dmg = hitFoe.small && has('dissolver') ? hitFoe.hp + 1 : clickDmg() * (hitFoe.f.armor && has('martelo') ? 3 : 1); SND.play('golpe'); damage(hitFoe, dmg); floatText(fmt(dmg), x, y - 10, '#ffffff'); return; }
+    if (hitFoe) { const dmg = hitFoe.small && has('dissolver') ? hitFoe.hp + 1 : clickDmg() * (hitFoe.f.armor && has('martelo') ? 3 : 1); SND.play('golpe'); damage(hitFoe, dmg); floatText(fmt(dmg), x, y - 10, '#ffffff', true); return; }
   }
   if (!H_.active && cstHit(x, y)) return;
   if (!H_.active && meteoHit(x, y)) return;
@@ -173,7 +183,7 @@ function handleClick(x, y) {
 sky.addEventListener('wheel', e => { e.preventDefault(); setZoom(camZoomT * (1 + Math.sign(e.deltaY) * 0.1)); }, { passive: false });
 $('zoomIn').addEventListener('click', () => setZoom(camZoomT * 0.85));
 $('zoomOut').addEventListener('click', () => setZoom(camZoomT * 1.18));
-sky.addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) channel(); } });
+sky.addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat && tapOk()) channel(); } });
 
 /* ================= COMETAS ================= */
 let nextComet = 0, comet = null;

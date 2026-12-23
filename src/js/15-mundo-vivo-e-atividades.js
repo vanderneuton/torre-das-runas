@@ -556,13 +556,13 @@ function fishHit(x, y) {
   const s = toScreen(POND.fish.position); if (Math.hypot(s.x - x, s.y - y) > 48 * (has('pf_azul1') ? 1.35 : 1)) return false;
   const f = POND.sp || FISH[0], two = has('pf_azul3') && Math.random() < 0.25, q = two ? 2 : 1;
   const P = (mps() + mpc()) * (has('vara') ? 2 : 1) * upMul('fishmana'), v = Math.max(20, P * 60 * f.min) * q; POND.caught = true; POND.jump = Math.min(POND.jump, 0.02);
-  const m0 = fishMarks(f.id); gain(v); S.fish[f.id] = (S.fish[f.id] || 0) + q; const n = S.fish[f.id], m1 = fishMarks(f.id); const parts = [`+${fmt(v)} de mana`];
-  if (f.xp) { const xp = f.xp * q * (f.id === 'runa' ? upMul('fishxp') : 1); petXp(xp); parts.push(`+${fmt(xp)} xp para a raposa`); }
-  if (f.sh) { const sh = Math.ceil((hordesOpen() ? shardPer(hordeLvl()) : 2) * f.sh * q * upMul('fishsh')); S.shards += sh; parts.push(`+${fmt(sh)} Fragmentos`); }
+  const m0 = fishMarks(f.id); gain(v); S.fish[f.id] = (S.fish[f.id] || 0) + q; const m1 = fishMarks(f.id);
+  if (f.xp) { const xp = f.xp * q * (f.id === 'runa' ? upMul('fishxp') : 1); petXp(xp); }
+  if (f.sh) { const sh = Math.ceil((hordesOpen() ? shardPer(hordeLvl()) : 2) * f.sh * q * upMul('fishsh')); S.shards += sh; }
   floatText(two ? `2× ${f.name}!` : `${f.name}!`, x, y - 30, f.col); flyGems(x, y, 'mana', f.min >= 15 ? 12 : 6); burst3(POND.fish.position.clone(), f.min >= 15 ? 30 : 14, f.col); SND.play(f.min >= 15 || m1 > m0 ? 'reliquia' : 'cometa');
   if (typeof PET !== 'undefined' && PET.hop <= 0) PET.hop = 0.45;
-  if (m1 > m0) { const u = FISH_UPS.find(u => u.fish === f.id && u.mark === FISH_MARKS[m1 - 1]); toast(`${f.name}: ${FISH_MARKS[m1 - 1]} pescados! +${pct(f.pm)} de produção e nova melhoria: ${u ? u.name : ''}.`, 5000); }
-  else toast(n === q ? `Nova espécie no Diário de Pesca: ${f.name}! ${parts.join(', ')}.` : `Pescou ${f.name}: ${parts.join(', ')}.`, n === q ? 4500 : 2500);
+  // v284: sem aviso rápido ao pescar (pedido do Vander): o ganho sobe da água e o resto fica no Diário de Pesca
+  floatText('+' + fmt(v), x, y - 6, '#7fe3d4');
   renderFishLog(true); // v265: o diário aberto acompanha na hora (antes ficava parado no número velho, como "9/10")
   POND.rt = 0; POND.rx = POND.fish.position.x; POND.rz = POND.fish.position.z; return true;
 }

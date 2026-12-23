@@ -3130,7 +3130,10 @@ const $ = id => document.getElementById(id);
 // v256 (pedido do Vander): na abertura (jogo novo e depois de cada Despertar) não entra mana até a animação terminar; force = mana inicial do Despertar
 const introBusy = () => INTRO.on || (!S.intro && THREEOK && !!towerG);
 function gain(x, force) { if (!Number.isFinite(x) || (!force && introBusy())) return; S.mana += x; S.lifeMana += x; S.allTimeMana += x; }
-function floatText(txt, x, y, color) {
+// v284: comum = texto que se repete a cada toque; com muitos na tela ele não aparece (tocar com vários dedos não pesa no celular). Os prêmios aparecem sempre
+const FLOAT_MAX = 22;
+function floatText(txt, x, y, color, comum) {
+  if (comum && $('floaters').childElementCount >= FLOAT_MAX) return;
   const el = document.createElement('div'); el.className = 'floater f2' + (txt.length <= 3 ? ' big' : ''); el.textContent = txt; el.style.setProperty('--dx', (Math.random() * 36 - 18).toFixed(0) + 'px'); el.style.setProperty('--rot', (Math.random() * 16 - 8).toFixed(0) + 'deg');
   x = Math.min(W - 44, Math.max(44, x)); // v232: número não sai pela borda da tela
   el.style.left = x + 'px'; el.style.top = y + 'px'; if (color) el.style.color = color;
@@ -6715,7 +6718,7 @@ function meteoHide() { METEO.st = ''; if (!METEO.g) return; METEO.g.visible = fa
 function meteoBreak() {
   const P = METEO.g.position.clone(), v = Math.max(100, (mps() + mpc()) * 45 * meteoX()); meteoWave(P, '#9ff3ff'); gain(v); S.meteors = (S.meteors || 0) + 1; METEO.next = (420 + Math.random() * 300) * meteoNx();
   burst3(P, 60, '#7fe3ff'); burst3(P, 30, '#ffb04a'); SND.play('reliquia'); const s = toScreen(P); floatText(`Meteoro quebrado! +${fmt(v)}`, s.x, s.y - 30, '#9ff3ff'); if (typeof flyGems === 'function') flyGems(s.x, s.y, 8);
-  toast(`Você quebrou o Meteoro Rúnico no ar: +${fmt(v)} de mana!`, 4000); meteoHide(); if (typeof checkAchs === 'function') checkAchs();
+  meteoHide(); /* v284: sem aviso rápido */ if (typeof checkAchs === 'function') checkAchs();
 }
 function meteoWave(P, c) { if (!METEO.wave) return; METEO.wave.position.copy(P); METEO.wave.material.color.set(c); METEO.wt = 1; METEO.wave.visible = true; }
 /* ===== CHUVA DE RUNAS (R155): por 20 s runas douradas caem do céu na clareira; cada uma tocada vale 4 s de produção ===== */
@@ -9145,7 +9148,7 @@ function transTick() {
 }
 function transTap(x, y) {
   if (!TRANS.on) return 0; TRANS.n++;
-  if (TRANS.n < TRANS.need) { floatText(TRANS.n + '/' + TRANS.need, (x || W / 2) + 30, (y || H / 3) - 20, '#ffb070'); return 0; }
+  if (TRANS.n < TRANS.need) { floatText(TRANS.n + '/' + TRANS.need, (x || W / 2) + 30, (y || H / 3) - 20, '#ffb070', true); return 0; }
   TRANS.on = false; transAgenda(); const v = (mps() + mpc()) * (has('enxurrada') ? 120 : 60); if (!(v > 0) || !Number.isFinite(v)) return 0;
   gain(v); S.transbordos = (S.transbordos || 0) + 1;
   floatText('Transbordo! +' + fmt(v), x || W / 2, (y || H / 3) - 60, '#ff9f5a');
@@ -9154,7 +9157,7 @@ function transTap(x, y) {
 const rajN = () => has('cadencia') ? 75 : 100;
 const rajadaProx = () => { const N = rajN(), n = S.totalClicks % N; return n >= N - 10 ? (n - (N - 11)) / 10 : 0; };
 function rajada(x, y) {
-  { const N = rajN(), n = S.totalClicks % N; if (n >= N - 5) floatText('Rajada em ' + (N - n), x || W / 2, (y || H / 3) - 42, '#ffb3dc'); }
+  { const N = rajN(), n = S.totalClicks % N; if (n >= N - 5) floatText('Rajada em ' + (N - n), x || W / 2, (y || H / 3) - 42, '#ffb3dc', true); }
   if (S.totalClicks % rajN() !== 0) return 0;
   const v = (mps() + mpc()) * (has('ressoar') ? 60 : 30); if (!(v > 0) || !Number.isFinite(v)) return 0;
   gain(v); S.rajadas = (S.rajadas || 0) + 1;
@@ -9182,54 +9185,64 @@ function channel(x, y) {
   cargaRelease(x, y); duelTap();
   const cn = comboStep(), fm = folegoMult(), v = mpc() * comboMult() * fm; gain(v); S.totalClicks++; { const l0 = afinLv(); S.afinidade = (S.afinidade || 0) + (has('empunhadura') ? 2 : 1); const l1 = afinLv(); if (l1 > l0) { AFV.pulse = 1; floatText('Afinidade ' + l1 + '!', (x || W / 2), (y || H / 3) - 54, '#ffe08a'); } } dailyAdd('tap'); SND.play('toque');
   if (x == null && THREEOK) { const sc = toScreen(crystal.position); x = sc.x; y = sc.y; }
-  floatText('+' + fmt(v), (x || W / 2) + (Math.random() * 20 - 10), (y || H / 3) - 10, cn >= 50 ? '#ffd36a' : cn >= 25 ? '#ffe7a0' : fm > 1 ? '#c9b3ff' : undefined); tapRing(x || W / 2, y || H / 3, cn >= 50 ? '#ffd36a' : cn >= 25 ? '#ffe7a0' : '#7fe3d4');
+  floatText('+' + fmt(v), (x || W / 2) + (Math.random() * 20 - 10), (y || H / 3) - 10, cn >= 50 ? '#ffd36a' : cn >= 25 ? '#ffe7a0' : fm > 1 ? '#c9b3ff' : undefined, true); tapRing(x || W / 2, y || H / 3, cn >= 50 ? '#ffd36a' : cn >= 25 ? '#ffe7a0' : '#7fe3d4');
   rajada(x, y); transTap(x, y); centelha(v, x, y); heatTap(v, x, y); petTap(); fusTap(x, y);
-  if (ritmoDist() <= ritmoWin()) { const b = ritmoBeat(); if (b !== RITMO.last) { RITMO.stk = b === RITMO.last + 1 ? RITMO.stk + 1 : 1; RITMO.last = b; RITMO.bump = 1; if (RITMO.stk > (S.ritmoBest || 0)) S.ritmoBest = RITMO.stk; } const rx = (has('batuta') ? 5 : 3) * (1 + ritmoBonus()); gain(v * (rx - 1)); S.compassos = (S.compassos || 0) + 1; RITMO.ring = 1; floatText('No compasso! ×' + rx.toLocaleString('pt-BR', { maximumFractionDigits: 1 }), (x || W / 2), (y || H / 3) - 28, '#9ff3e6'); if (THREEOK && mage) burst3(staffTip(), 6, '#9ff3e6'); if (RITMO.stk >= ritmoMax()) cpsPrize(x, y); }
+  if (ritmoDist() <= ritmoWin()) { const b = ritmoBeat(); if (b !== RITMO.last) { RITMO.stk = b === RITMO.last + 1 ? RITMO.stk + 1 : 1; RITMO.last = b; RITMO.bump = 1; if (RITMO.stk > (S.ritmoBest || 0)) S.ritmoBest = RITMO.stk; } const rx = (has('batuta') ? 5 : 3) * (1 + ritmoBonus()); gain(v * (rx - 1)); S.compassos = (S.compassos || 0) + 1; RITMO.ring = 1; floatText('No compasso! ×' + rx.toLocaleString('pt-BR', { maximumFractionDigits: 1 }), (x || W / 2), (y || H / 3) - 28, '#9ff3e6', true); if (THREEOK && mage) burst3(staffTip(), 6, '#9ff3e6'); if (RITMO.stk >= ritmoMax()) cpsPrize(x, y); }
   else if (RITMO.stk > 0) ritmoLose(x, y);
   { const ol = enchLvl('onda'); if (ol && COMBO.k > 0 && COMBO.k % waveEvery() === 0) { const w = mps() * 5 * ol * (1 + relicVal('wave')) * waveMult() * (1 + 0.5 * enchLvl('maremoto')); gain(w); S.waves = (S.waves || 0) + 1; { const ml = enchLvl('mare'); if (ml) S.shards = (S.shards || 0) + ml; } /* Maré Arcana */ floatText('Onda do Cajado +' + fmt(w), (x || W / 2), (y || H / 3) - 70, '#7fe3d4'); if (THREEOK) burst3(crystal.position, 30, '#7fe3d4'); } }
-  if (cn >= 5 && cn % 5 === 0) floatText(`Combo ×${comboMult().toLocaleString('pt-BR', { maximumFractionDigits: 1 })}`, (x || W / 2), (y || H / 3) - 40, cn >= 100 ? '#ff9ad5' : cn >= 50 ? '#ffd36a' : '#b59cff');
+  if (cn >= 5 && cn % 5 === 0) floatText(`Combo ×${comboMult().toLocaleString('pt-BR', { maximumFractionDigits: 1 })}`, (x || W / 2), (y || H / 3) - 40, cn >= 100 ? '#ff9ad5' : cn >= 50 ? '#ffd36a' : '#b59cff', true);
   if (THREEOK && (cn === 25 || cn === 50 || cn === 75 || cn === 100)) burst3(crystal.position, cn >= 50 ? 40 : 24, cn === 100 ? '#ff9ad5' : cn >= 50 ? '#ffd36a' : '#b59cff');
   if (THREEOK) { if (SHOTS.length < 10) manaShot(crystal.position, { size: 0.9, dur: 0.22, arc: 0.5, trail: 0.7, hit: () => burst3(crystal.position, 8, '#7fe3d4') }); else burst3(crystal.position, 8, '#7fe3d4'); } pulse = 1;
 }
-const touches = new Map(); let pinch = null;
+// v284: cada dedo é um toque. O zoom só começa quando dois dedos deslizam (a distância entre eles muda); aí nenhum dos dedos conta como toque
+const touches = new Map(), PINCH_MIN = 24; let pinch = null; // pinch = { a, b: os dois dedos, d: distância, z: zoom, on: já virou zoom }
+function pinchPair() { // refaz o par sempre que um dedo entra ou sai
+  if (touches.size < 2) { pinch = null; return; }
+  const [a, b] = touches.values(); if (pinch && pinch.a === a && pinch.b === b) return;
+  pinch = { a, b, d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: camZoomT, on: !!(pinch && pinch.on) };
+}
+function pinchMove() {
+  const d = Math.hypot(pinch.a.x - pinch.b.x, pinch.a.y - pinch.b.y) || 1;
+  if (!pinch.on) { if (Math.abs(d - pinch.d) < PINCH_MIN) return; pinch.on = true; pinch.d = d; for (const t of touches.values()) t.moved = true; } // começa daqui, sem pulo
+  setZoom(pinch.z * pinch.d / d); lastDrag = Date.now();
+}
+// limite de toques: no máximo 20 em qualquer intervalo de 1 segundo (guarda a hora dos últimos 20 que valeram)
+const TAPS = { max: 20, at: new Float64Array(20).fill(-1e9), i: 0 };
+function tapOk() { const now = performance.now(); if (now - TAPS.at[TAPS.i] < 1000) return false; TAPS.at[TAPS.i] = now; TAPS.i = (TAPS.i + 1) % TAPS.max; return true; }
 sky.addEventListener('pointerdown', e => {
   if (e.button !== undefined && e.button > 0) return;
-  touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  dragState = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: !!(pinch && pinch.on), tol: e.pointerType === 'touch' ? 12 : 6 };
+  touches.set(e.pointerId, dragState); pinchPair();
   try { sky.setPointerCapture(e.pointerId); } catch (_) {}
-  if (touches.size === 2) { // segundo dedo: vira gesto de pinça (zoom), sem clique
-    const [a, b] = [...touches.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: camZoomT };
-    if (dragState) dragState.moved = true; return;
-  }
-  if (touches.size > 2) return;
-  dragState = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false, id: e.pointerId, tol: e.pointerType === 'touch' ? 12 : 6 };
 });
 sky.addEventListener('pointermove', e => {
   { const r = sky.getBoundingClientRect(); lastPointer = { x: e.clientX - r.left, y: e.clientY - r.top }; }
-  if (touches.has(e.pointerId)) touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (pinch && touches.size >= 2) { const [a, b] = [...touches.values()]; setZoom(pinch.z * pinch.d / (Math.hypot(a.x - b.x, a.y - b.y) || 1)); lastDrag = Date.now(); return; }
-  if (!dragState || e.pointerId !== dragState.id) return;
-  if (!dragState.moved && Math.hypot(e.clientX - dragState.sx, e.clientY - dragState.sy) > dragState.tol) { dragState.moved = true; sky.classList.add('dragging'); }
-  if (dragState.moved) {
-    camYaw -= (e.clientX - dragState.x) * 0.006;
-    camPitch = Math.min(0.95, Math.max(0.04, camPitch + (e.clientY - dragState.y) * 0.004));
+  const t = touches.get(e.pointerId); if (!t) return;
+  const dx = e.clientX - t.x, dy = e.clientY - t.y; t.x = e.clientX; t.y = e.clientY;
+  if (!t.moved && Math.hypot(t.x - t.sx, t.y - t.sy) > t.tol) t.moved = true;
+  if (pinch) { pinchMove(); return; }
+  if (t.moved) { // um dedo só: gira a câmera
+    sky.classList.add('dragging');
+    camYaw -= dx * 0.006;
+    camPitch = Math.min(0.95, Math.max(0.04, camPitch + dy * 0.004));
     lastDrag = Date.now();
   }
-  dragState.x = e.clientX; dragState.y = e.clientY;
 });
 function endDrag(e, cancel) {
-  touches.delete(e.pointerId); if (touches.size < 2) pinch = null;
-  if (!dragState || e.pointerId !== dragState.id) { if (dragState && !touches.size) { dragState = null; sky.classList.remove('dragging'); } return; }
-  const wasClick = !dragState.moved && !cancel; dragState = null; sky.classList.remove('dragging');
-  if (wasClick) { const r = sky.getBoundingClientRect(); handleClick(e.clientX - r.left, e.clientY - r.top); }
+  const t = touches.get(e.pointerId); if (!t) return;
+  touches.delete(e.pointerId); pinchPair();
+  if (!touches.size) { dragState = null; sky.classList.remove('dragging'); }
+  if (!t.moved && !cancel) { const r = sky.getBoundingClientRect(); handleClick(e.clientX - r.left, e.clientY - r.top); }
 }
 sky.addEventListener('pointerup', e => endDrag(e, false));
 sky.addEventListener('pointercancel', e => endDrag(e, true));
 function handleClick(x, y) {
+  if (!tapOk()) return;
   if (H_.active && THREEOK) {
     if (spellAim) { castAt(spellAim, x, y); return; }
     let hitFoe = null, bd = 1e9;
     for (const en of H_.enemies) { if (en.hp <= 0) continue; const sc = toScreen(_fp.copy(foePos(en)).setY(en.f.boss ? 2.4 : 1.2)); const d = Math.hypot(sc.x - x, sc.y - y); if (d < (en.f.boss ? 70 : 46) && d < bd) { bd = d; hitFoe = en; } }
-    if (hitFoe) { const dmg = hitFoe.small && has('dissolver') ? hitFoe.hp + 1 : clickDmg() * (hitFoe.f.armor && has('martelo') ? 3 : 1); SND.play('golpe'); damage(hitFoe, dmg); floatText(fmt(dmg), x, y - 10, '#ffffff'); return; }
+    if (hitFoe) { const dmg = hitFoe.small && has('dissolver') ? hitFoe.hp + 1 : clickDmg() * (hitFoe.f.armor && has('martelo') ? 3 : 1); SND.play('golpe'); damage(hitFoe, dmg); floatText(fmt(dmg), x, y - 10, '#ffffff', true); return; }
   }
   if (!H_.active && cstHit(x, y)) return;
   if (!H_.active && meteoHit(x, y)) return;
@@ -9250,7 +9263,7 @@ function handleClick(x, y) {
 sky.addEventListener('wheel', e => { e.preventDefault(); setZoom(camZoomT * (1 + Math.sign(e.deltaY) * 0.1)); }, { passive: false });
 $('zoomIn').addEventListener('click', () => setZoom(camZoomT * 0.85));
 $('zoomOut').addEventListener('click', () => setZoom(camZoomT * 1.18));
-sky.addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) channel(); } });
+sky.addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat && tapOk()) channel(); } });
 
 /* ================= COMETAS ================= */
 let nextComet = 0, comet = null;
@@ -10332,13 +10345,13 @@ function fishHit(x, y) {
   const s = toScreen(POND.fish.position); if (Math.hypot(s.x - x, s.y - y) > 48 * (has('pf_azul1') ? 1.35 : 1)) return false;
   const f = POND.sp || FISH[0], two = has('pf_azul3') && Math.random() < 0.25, q = two ? 2 : 1;
   const P = (mps() + mpc()) * (has('vara') ? 2 : 1) * upMul('fishmana'), v = Math.max(20, P * 60 * f.min) * q; POND.caught = true; POND.jump = Math.min(POND.jump, 0.02);
-  const m0 = fishMarks(f.id); gain(v); S.fish[f.id] = (S.fish[f.id] || 0) + q; const n = S.fish[f.id], m1 = fishMarks(f.id); const parts = [`+${fmt(v)} de mana`];
-  if (f.xp) { const xp = f.xp * q * (f.id === 'runa' ? upMul('fishxp') : 1); petXp(xp); parts.push(`+${fmt(xp)} xp para a raposa`); }
-  if (f.sh) { const sh = Math.ceil((hordesOpen() ? shardPer(hordeLvl()) : 2) * f.sh * q * upMul('fishsh')); S.shards += sh; parts.push(`+${fmt(sh)} Fragmentos`); }
+  const m0 = fishMarks(f.id); gain(v); S.fish[f.id] = (S.fish[f.id] || 0) + q; const m1 = fishMarks(f.id);
+  if (f.xp) { const xp = f.xp * q * (f.id === 'runa' ? upMul('fishxp') : 1); petXp(xp); }
+  if (f.sh) { const sh = Math.ceil((hordesOpen() ? shardPer(hordeLvl()) : 2) * f.sh * q * upMul('fishsh')); S.shards += sh; }
   floatText(two ? `2× ${f.name}!` : `${f.name}!`, x, y - 30, f.col); flyGems(x, y, 'mana', f.min >= 15 ? 12 : 6); burst3(POND.fish.position.clone(), f.min >= 15 ? 30 : 14, f.col); SND.play(f.min >= 15 || m1 > m0 ? 'reliquia' : 'cometa');
   if (typeof PET !== 'undefined' && PET.hop <= 0) PET.hop = 0.45;
-  if (m1 > m0) { const u = FISH_UPS.find(u => u.fish === f.id && u.mark === FISH_MARKS[m1 - 1]); toast(`${f.name}: ${FISH_MARKS[m1 - 1]} pescados! +${pct(f.pm)} de produção e nova melhoria: ${u ? u.name : ''}.`, 5000); }
-  else toast(n === q ? `Nova espécie no Diário de Pesca: ${f.name}! ${parts.join(', ')}.` : `Pescou ${f.name}: ${parts.join(', ')}.`, n === q ? 4500 : 2500);
+  // v284: sem aviso rápido ao pescar (pedido do Vander): o ganho sobe da água e o resto fica no Diário de Pesca
+  floatText('+' + fmt(v), x, y - 6, '#7fe3d4');
   renderFishLog(true); // v265: o diário aberto acompanha na hora (antes ficava parado no número velho, como "9/10")
   POND.rt = 0; POND.rx = POND.fish.position.x; POND.rz = POND.fish.position.z; return true;
 }
@@ -10841,7 +10854,7 @@ window.__torre = { INTRO, introEnd, toast, marco, MARCO_NEED, enchRing, TRN_UP, 
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol) || /claude|anthropic/.test(location.hostname)) return; // só no app
-  var VER = 'v283-abertura', NAME = 'v283', shown = false;
+  var VER = 'v284-varios-dedos', NAME = 'v284', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

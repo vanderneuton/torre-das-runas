@@ -3,7 +3,10 @@ const $ = id => document.getElementById(id);
 // v256 (pedido do Vander): na abertura (jogo novo e depois de cada Despertar) não entra mana até a animação terminar; force = mana inicial do Despertar
 const introBusy = () => INTRO.on || (!S.intro && THREEOK && !!towerG);
 function gain(x, force) { if (!Number.isFinite(x) || (!force && introBusy())) return; S.mana += x; S.lifeMana += x; S.allTimeMana += x; }
-function floatText(txt, x, y, color) {
+// v284: comum = texto que se repete a cada toque; com muitos na tela ele não aparece (tocar com vários dedos não pesa no celular). Os prêmios aparecem sempre
+const FLOAT_MAX = 22;
+function floatText(txt, x, y, color, comum) {
+  if (comum && $('floaters').childElementCount >= FLOAT_MAX) return;
   const el = document.createElement('div'); el.className = 'floater f2' + (txt.length <= 3 ? ' big' : ''); el.textContent = txt; el.style.setProperty('--dx', (Math.random() * 36 - 18).toFixed(0) + 'px'); el.style.setProperty('--rot', (Math.random() * 16 - 8).toFixed(0) + 'deg');
   x = Math.min(W - 44, Math.max(44, x)); // v232: número não sai pela borda da tela
   el.style.left = x + 'px'; el.style.top = y + 'px'; if (color) el.style.color = color;

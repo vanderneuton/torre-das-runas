@@ -19,12 +19,13 @@ O jogo publicado é um arquivo só, `index.html`, mas ele é **montado** a parti
 
 ## Testes antes de publicar
 
-`bash testes/antes-de-publicar.sh` roda os quatro:
+`bash testes/antes-de-publicar.sh` roda os cinco:
 
 1. `python3 build.py --conferir`: o `index.html` tem que ser exatamente o que `src/` monta.
 2. `node testes/ritmo.js`: um robô joga 12 dias (5 toques por segundo, desperta na melhor hora) e confere em que hora chega em cada Marco. Se algum Marco chegar mais cedo que as metas de `testes/metas-ritmo.json`, falha.
 3. `node testes/prints.js`: fotografa 13 telas (topo, as 9 abas, Árvore Rúnica, configurações e horda) em tamanho de celular e de PC, na versão da `main` e na nova, com o relógio parado e sorteios fixos, e compara pixel a pixel. As telas que mudaram vão lado a lado em `testes/prints/folha.png`. Com `--igual`, qualquer mudança faz falhar (para versões de arrumação).
 
 4. `node testes/desempenho.js`: mede cada tela no PC (1366×768) e num perfil de celular (390×844, 3 pixels por ponto, processador 4× mais lento): chamadas de desenho por quadro, triângulos, geometrias e texturas, e o tempo da lógica do jogo por quadro. Depois faz a checagem de memória: dá voltas por tudo (abas, árvore, horda até o fim, noite, mercador, cometa, chuva) e falha se algo for criado e nunca jogado fora, mostrando a função que criou. Os limites ficam em `testes/metas-desempenho.json` (mediana e pico de desenhos, triângulos, memória de vídeo). O robô não tem placa de vídeo: o peso do desenho é medido pelo número de desenhos, não pelo tempo.
+5. `node testes/toques.js`: toca na torre com 1, 2 e 3 dedos e confere que cada dedo conta um toque, que deslizar dois dedos só mexe no zoom, que o limite é de 20 toques por segundo e que pegar peixe, cometa ou meteoro não mostra aviso rápido.
 
 Precisa de Node com Playwright e Chromium, e Python 3. O three.js dos testes vem do npm e fica em `testes/.cache/`.

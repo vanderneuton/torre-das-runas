@@ -624,6 +624,6 @@ function meteoHide() { METEO.st = ''; if (!METEO.g) return; METEO.g.visible = fa
 function meteoBreak() {
   const P = METEO.g.position.clone(), v = Math.max(100, (mps() + mpc()) * 45 * meteoX()); meteoWave(P, '#9ff3ff'); gain(v); S.meteors = (S.meteors || 0) + 1; METEO.next = (420 + Math.random() * 300) * meteoNx();
   burst3(P, 60, '#7fe3ff'); burst3(P, 30, '#ffb04a'); SND.play('reliquia'); const s = toScreen(P); floatText(`Meteoro quebrado! +${fmt(v)}`, s.x, s.y - 30, '#9ff3ff'); if (typeof flyGems === 'function') flyGems(s.x, s.y, 8);
-  toast(`Você quebrou o Meteoro Rúnico no ar: +${fmt(v)} de mana!`, 4000); meteoHide(); if (typeof checkAchs === 'function') checkAchs();
+  meteoHide(); /* v284: sem aviso rápido */ if (typeof checkAchs === 'function') checkAchs();
 }
 function meteoWave(P, c) { if (!METEO.wave) return; METEO.wave.position.copy(P); METEO.wave.material.color.set(c); METEO.wt = 1; METEO.wave.visible = true; }

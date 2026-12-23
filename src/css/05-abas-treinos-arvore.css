@@ -278,3 +278,24 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display
 body.gq-leve .tree.rad .truna, body.gq-leve .tree.rad .tconst { animation: none; }
 /* v275: arrastar a árvore com o mouse */
 .treeview .tvtree { cursor: grab; user-select: none; -webkit-user-select: none; } .treeview .tvtree.drag { cursor: grabbing; } .treeview .tvtree.drag .tnode { pointer-events: none; }
+/* v283: abertura do app. As runas acendem por opacity em elementos próprios, então continuam andando enquanto o jogo carrega */
+.openv { position: fixed; inset: 0; z-index: 9000; touch-action: none; cursor: pointer; --rr: clamp(74px, 25vw, 104px); }
+.openv[hidden] { display: none; }
+.openv:not([hidden]) ~ .wrap :is(#ritmoGem, #floaters) { visibility: hidden; } /* nada na frente do cristal enquanto ele aparece */
+.openv.sai { opacity: 0; transition: opacity .22s; }
+.opencover { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(circle at var(--ox, 50%) var(--oy, 22%), #5a37c4 0 calc(var(--rr) * 1.75), #452a9e calc(var(--rr) * 1.75 + 1px) calc(var(--rr) * 2.7), #351f80 calc(var(--rr) * 2.7 + 1px)); }
+.openring { position: absolute; left: var(--ox, 50%); top: var(--oy, 22%); width: 0; height: 0; }
+.openring::before { content: ''; box-sizing: border-box; position: absolute; width: calc(var(--rr) * 2.36); height: calc(var(--rr) * 2.36); left: calc(var(--rr) * -1.18); top: calc(var(--rr) * -1.18); border-radius: 50%; border: calc(var(--rr) * .36) solid #251058; box-shadow: 0 0 0 5px var(--ink), inset 0 0 0 5px var(--ink); }
+.openring b { position: absolute; width: 60px; height: 60px; margin: -30px; border-radius: 50%; background: radial-gradient(circle, rgba(127,240,224,.75), rgba(127,240,224,0) 70%); animation: openLuz 1s ease-in-out infinite alternate; }
+.openring i { position: absolute; width: 30px; height: 30px; margin: -15px; transform: translate(calc(var(--x) * var(--rr)), calc(var(--y) * var(--rr))); animation: openRuna .3s ease-out var(--d) both; }
+.openring i svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.openring i path { fill: none; stroke: #ffe08a; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.openstars { position: absolute; inset: 0; width: 100%; height: 100%; }
+.openstars path { fill: #fff6c8; }
+.openname { position: absolute; left: var(--ox, 50%); top: calc(var(--oy, 22%) + var(--rr) * 1.18 + 34px); width: min(300px, 78vw); transform: translateX(-50%); overflow: visible; animation: openNome .4s ease-out .5s both; }
+.openname path { fill: #fff3cf; stroke: var(--ink); stroke-width: 9; paint-order: stroke; stroke-linejoin: round; }
+.openedge { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.openedge path { fill: none; stroke: #7ff0e0; stroke-width: 9; }
+@keyframes openRuna { from { opacity: .15; } to { opacity: 1; } }
+@keyframes openNome { from { opacity: 0; } to { opacity: 1; } }
+@keyframes openLuz { from { opacity: .35; } to { opacity: 1; } }

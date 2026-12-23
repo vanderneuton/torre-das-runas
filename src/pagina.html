@@ -47,6 +47,7 @@
 <!-- incluir js/14-abas-despertar-paineis.js -->
 <!-- incluir js/15-mundo-vivo-e-atividades.js -->
 <!-- incluir js/16-mascote.js -->
+<!-- incluir js/16-abertura-do-app.js -->
 <!-- incluir js/17-laco-e-inicio.js -->
 <!-- incluir js/18-ganchos-de-teste.js -->
 })();
@@ -57,7 +58,7 @@
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol) || /claude|anthropic/.test(location.hostname)) return; // só no app
-  var VER = 'v282-equilibrio', NAME = 'v282', shown = false;
+  var VER = 'v283-abertura', NAME = 'v283', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

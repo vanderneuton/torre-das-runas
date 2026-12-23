@@ -56,12 +56,13 @@ async function fotografar(browser, arquivo, pasta, THREE, save) {
       // transições e animações de CSS correm no relógio de verdade: aqui elas pulam direto para o fim
       document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '*,*::before,*::after{transition-duration:0s!important;transition-delay:0s!important;animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important}'; document.head.appendChild(st); });
       window.abrirAba = t => { const b = document.querySelector(`.tabs button[data-tab="${t}"]`); const p = document.getElementById('panel-' + t); b.click(); if (p.hidden || document.querySelector('.book.min, body.sheetmin')) b.click(); };
-      window.fecharTudo = () => { const ts = document.getElementById('toast'); if (ts) ts.innerHTML = ''; document.querySelectorAll('#treeView,#giftView,#awayView,#introUi').forEach(v => v.hidden = true); const sp = document.getElementById('sndPanel'); if (sp && !sp.hidden) document.getElementById('sndBtn').click(); };
+      window.fecharTudo = () => { const ts = document.getElementById('toast'); if (ts) ts.innerHTML = ''; document.querySelectorAll('#treeView,#giftView,#awayView,#introUi,#openView').forEach(v => v.hidden = true); const sp = document.getElementById('sndPanel'); if (sp && !sp.hidden) document.getElementById('sndBtn').click(); };
     }, [save, HORA]);
     await p.goto('file://' + arquivo);
     for (let i = 0; i < 300 && !(await p.evaluate(() => window.__booted)); i++) await new Promise(r => setTimeout(r, 100)); // espera sem andar o relógio do jogo
     await p.evaluate(() => document.fonts.ready);
     // sempre o mesmo instante, não importa quanto o jogo demorou para abrir
+    await p.evaluate(() => fecharTudo()); await p.clock.fastForward(17); // a abertura do app (v283) sai antes de contar o tempo
     await p.clock.fastForward(8000); await p.clock.fastForward(17); // pular o tempo sem desenhar cada quadro (o 3D no robô é lento)
     for (const [nome, acao, passos = 1] of TELAS) {
       await p.evaluate(() => fecharTudo());

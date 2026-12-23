@@ -98,12 +98,13 @@ async function abrir(browser, arquivo, THREE, perfil, save) {
     const s = JSON.parse(save); s.lastSave = hora; s.lastGift = hora; s.started = hora; localStorage.setItem('torre-das-runas-v1', JSON.stringify(s));
     localStorage.setItem('torre-som', '0'); localStorage.setItem('torre-gfx', JSON.stringify({ auto: false })); // o robô não tem placa de vídeo: sem a nitidez automática, que baixaria a imagem
     window.abrirAba = t => { const b = document.querySelector(`.tabs button[data-tab="${t}"]`); const p = document.getElementById('panel-' + t); b.click(); if (p.hidden || document.querySelector('.book.min, body.sheetmin')) b.click(); };
-    window.fecharTudo = () => { document.querySelectorAll('#treeView,#giftView,#awayView,#introUi').forEach(v => v.hidden = true); const sp = document.getElementById('sndPanel'); if (sp && !sp.hidden) document.getElementById('sndBtn').click(); const ts = document.getElementById('toast'); if (ts) ts.innerHTML = ''; };
+    window.fecharTudo = () => { document.querySelectorAll('#treeView,#giftView,#awayView,#introUi,#openView').forEach(v => v.hidden = true); const sp = document.getElementById('sndPanel'); if (sp && !sp.hidden) document.getElementById('sndBtn').click(); const ts = document.getElementById('toast'); if (ts) ts.innerHTML = ''; };
   }, [save, HORA]);
   const cdp = await ctx.newCDPSession(p);
   await cdp.send('Performance.enable');
   await p.goto('file://' + arquivo);
   for (let i = 0; i < 600 && !(await p.evaluate(() => window.__booted && window.__sim && window.__t3)); i++) await new Promise(r => setTimeout(r, 100));
+  await p.evaluate(() => fecharTudo()); await p.clock.fastForward(17); // a abertura do app (v283) sai antes de contar o tempo
   await p.clock.fastForward(8000);
   if (perfil.cpu > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: perfil.cpu });
   return { ctx, p, cdp, erros };

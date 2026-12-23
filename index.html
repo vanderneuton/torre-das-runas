@@ -1411,6 +1411,27 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display
 body.gq-leve .tree.rad .truna, body.gq-leve .tree.rad .tconst { animation: none; }
 /* v275: arrastar a árvore com o mouse */
 .treeview .tvtree { cursor: grab; user-select: none; -webkit-user-select: none; } .treeview .tvtree.drag { cursor: grabbing; } .treeview .tvtree.drag .tnode { pointer-events: none; }
+/* v283: abertura do app. As runas acendem por opacity em elementos próprios, então continuam andando enquanto o jogo carrega */
+.openv { position: fixed; inset: 0; z-index: 9000; touch-action: none; cursor: pointer; --rr: clamp(74px, 25vw, 104px); }
+.openv[hidden] { display: none; }
+.openv:not([hidden]) ~ .wrap :is(#ritmoGem, #floaters) { visibility: hidden; } /* nada na frente do cristal enquanto ele aparece */
+.openv.sai { opacity: 0; transition: opacity .22s; }
+.opencover { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(circle at var(--ox, 50%) var(--oy, 22%), #5a37c4 0 calc(var(--rr) * 1.75), #452a9e calc(var(--rr) * 1.75 + 1px) calc(var(--rr) * 2.7), #351f80 calc(var(--rr) * 2.7 + 1px)); }
+.openring { position: absolute; left: var(--ox, 50%); top: var(--oy, 22%); width: 0; height: 0; }
+.openring::before { content: ''; box-sizing: border-box; position: absolute; width: calc(var(--rr) * 2.36); height: calc(var(--rr) * 2.36); left: calc(var(--rr) * -1.18); top: calc(var(--rr) * -1.18); border-radius: 50%; border: calc(var(--rr) * .36) solid #251058; box-shadow: 0 0 0 5px var(--ink), inset 0 0 0 5px var(--ink); }
+.openring b { position: absolute; width: 60px; height: 60px; margin: -30px; border-radius: 50%; background: radial-gradient(circle, rgba(127,240,224,.75), rgba(127,240,224,0) 70%); animation: openLuz 1s ease-in-out infinite alternate; }
+.openring i { position: absolute; width: 30px; height: 30px; margin: -15px; transform: translate(calc(var(--x) * var(--rr)), calc(var(--y) * var(--rr))); animation: openRuna .3s ease-out var(--d) both; }
+.openring i svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.openring i path { fill: none; stroke: #ffe08a; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.openstars { position: absolute; inset: 0; width: 100%; height: 100%; }
+.openstars path { fill: #fff6c8; }
+.openname { position: absolute; left: var(--ox, 50%); top: calc(var(--oy, 22%) + var(--rr) * 1.18 + 34px); width: min(300px, 78vw); transform: translateX(-50%); overflow: visible; animation: openNome .4s ease-out .5s both; }
+.openname path { fill: #fff3cf; stroke: var(--ink); stroke-width: 9; paint-order: stroke; stroke-linejoin: round; }
+.openedge { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.openedge path { fill: none; stroke: #7ff0e0; stroke-width: 9; }
+@keyframes openRuna { from { opacity: .15; } to { opacity: 1; } }
+@keyframes openNome { from { opacity: 0; } to { opacity: 1; } }
+@keyframes openLuz { from { opacity: .35; } to { opacity: 1; } }
 /* ================= v265 (pedido do Vander): revisão de letras e botões =================
    1) Números legíveis: na Pirata One o 0 parecia 8 e o 1 parecia l. Os algarismos agora vêm da Alegreya Sans
       (fonte "Algarismos", só os dígitos 0–9, embutida aqui para funcionar sem internet) em TODO texto de fantasia,
@@ -1490,6 +1511,21 @@ body.gq-media :is(.floorbar, .book, .debug, .spellbar, .grip), body.gq-leve :is(
 .debug .ds { display: none; }
 @media (max-width: 860px) { .debug:not([open]) .dl { display: none; } .debug:not([open]) .ds { display: inline; } }
 </style>
+<!-- v283: abertura do app (círculo de runas). Aparece antes de tudo; quem abre é js/16-abertura-do-app.js -->
+<div class="openv" id="openView" role="status" aria-label="Abrindo Torre das Runas">
+  <div class="opencover" id="openCover"><svg class="openstars" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M45 51Q45 60 54 60Q45 60 45 69Q45 60 36 60Q45 60 45 51ZM345 63Q345 70 352 70Q345 70 345 77Q345 70 338 70Q345 70 345 63ZM60 422Q60 430 68 430Q60 430 60 438Q60 430 52 430Q60 430 60 422ZM330 459Q330 470 341 470Q330 470 330 481Q330 470 319 470Q330 470 330 459ZM95 588Q95 600 107 600Q95 600 95 612Q95 600 83 600Q95 600 95 588ZM290 633Q290 640 297 640Q290 640 290 647Q290 640 283 640Q290 640 290 633ZM200 534Q200 540 206 540Q200 540 200 546Q200 540 194 540Q200 540 200 534ZM40 732Q40 740 48 740Q40 740 40 748Q40 740 32 740Q40 740 40 732ZM345 760Q345 770 355 770Q345 770 345 780Q345 770 335 770Q345 770 345 760ZM180 751Q180 760 189 760Q180 760 180 769Q180 760 171 760Q180 760 180 751Z"/></svg><div class="openring" id="openRing"><b></b><i style="--x:0.000;--y:-1.000;--d:0.25s"><svg viewBox="0 0 24 24"><path d="M8 3v18M8 5l8 4-8 4"/></svg></i><i style="--x:0.707;--y:-0.707;--d:0.38s"><svg viewBox="0 0 24 24"><path d="M7 3v18M17 3v18M7 8l10 6"/></svg></i><i style="--x:1.000;--y:0.000;--d:0.51s"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 9l7-6 7 6"/></svg></i><i style="--x:0.707;--y:0.707;--d:0.64s"><svg viewBox="0 0 24 24"><path d="M8 3v18M8 3l8 5-8 5 8 8"/></svg></i><i style="--x:0.000;--y:1.000;--d:0.77s"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 4l7 7 7-7"/></svg></i><i style="--x:-0.707;--y:0.707;--d:0.90s"><svg viewBox="0 0 24 24"><path d="M6 3l12 18M18 3L6 21"/></svg></i><i style="--x:-1.000;--y:0.000;--d:1.03s"><svg viewBox="0 0 24 24"><path d="M8 3v18M8 4l9 5M8 10l9 5"/></svg></i><i style="--x:-0.707;--y:-0.707;--d:1.16s"><svg viewBox="0 0 24 24"><path d="M12 3l7 9-7 9-7-9Z"/></svg></i></div>
+  <svg class="openname" viewBox="-8 -52 359 70" aria-hidden="true"><path d="M7.3 -6.1V-37.9L9.2 -39.7H5.4Q1.7 -39.7 1.3 -37.7H-0.1L-3.5 -42.7Q-2.8 -43.8 -1.6 -44.7Q-0.5 -45.6 0.6 -45.6H16.4Q20.1 -45.6 20.6 -47.6H21.9L25.3 -42.7Q24.6 -41.5 23.5 -40.6Q22.3 -39.7 21.2 -39.7H14.5V-9.2Q14.5 -7 15 -6.1Q15.5 -5.1 17 -5.1V-3.2L4.7 1.9L3.7 0Q5 0 6.2 -1.6Q7.3 -3.1 7.3 -6.1ZM24.9 -8.8V-28.7Q24.9 -29.1 31.7 -31.6Q38.6 -34.2 39.6 -34.2Q40.6 -34.2 42.7 -31.7Q44.8 -29.3 44.8 -27.3V-5.6Q44.8 -5.1 38.2 -2.5Q31.6 0 30.1 0Q28.7 0 26.8 -2.6Q24.9 -5.2 24.9 -8.8ZM35.2 -5.5Q36.3 -5.5 37.5 -6.5V-24.2Q37.5 -28.6 34.4 -28.6Q33.2 -28.6 32.1 -27.7V-10Q32.1 -5.5 35.2 -5.5ZM47.8 -30.6 54.4 -34.2Q54.8 -34.1 55.4 -33.9Q56 -33.7 57 -32.7Q58 -31.7 58 -30.5Q58.3 -30.7 60.8 -32.4Q63.4 -34.2 64.1 -34.2Q66 -34.2 67.7 -31.7Q69.4 -29.2 69.4 -27.1V-24.1L63.2 -20.6L62.2 -21.5Q62.2 -26.5 61.2 -27.2Q60.1 -28 58 -28V-8.9Q58 -5.2 60.4 -4.7V-3.4L54.4 0Q53 -0.5 51.9 -1.8Q50.8 -3 50.8 -4.1V-24Q50.8 -26.6 49.8 -28Q48.9 -29.3 47.8 -29.3ZM70.6 -30.6 77.2 -34.2Q77.6 -34.1 78.2 -33.9Q78.8 -33.7 79.8 -32.7Q80.8 -31.7 80.8 -30.5Q81.1 -30.7 83.6 -32.4Q86.2 -34.2 86.9 -34.2Q88.8 -34.2 90.5 -31.7Q92.2 -29.2 92.2 -27.1V-24.1L86 -20.6L85 -21.5Q85 -26.5 84 -27.2Q82.9 -28 80.8 -28V-8.9Q80.8 -5.2 83.2 -4.7V-3.4L77.2 0Q75.8 -0.5 74.7 -1.8Q73.6 -3 73.6 -4.1V-24Q73.6 -26.6 72.6 -28Q71.7 -29.3 70.6 -29.3ZM111.1 -34.2Q111.4 -34.2 112.6 -33.3Q113.8 -32.3 115 -30.7Q116.2 -29 116.2 -27.5V-17.4Q116.2 -16.3 113 -14.8Q109.8 -13.2 106.8 -12.2Q103.9 -11.2 103.6 -11.2Q103.6 -6.6 107.6 -5.5Q109.6 -5 112.4 -5V-3.3Q102.5 0 101.9 0Q100.1 0 98.2 -2.5Q96.4 -5.1 96.4 -8.5V-28.7Q96.4 -29.1 103.2 -31.6Q110 -34.2 111.1 -34.2ZM103.6 -27.8V-13.9Q109 -15.4 109 -20.4V-24.7Q109 -26.3 108.2 -27.5Q107.4 -28.7 106.2 -28.7Q105 -28.7 103.6 -27.8ZM144.5 -46.2Q146.2 -46.2 149.6 -38.3Q153.1 -30.5 153.1 -27.5V-9.2Q153.1 -7.8 153.9 -6.5Q154.6 -5.2 156 -5V-3.7Q155.6 -3.6 149.5 0Q148.1 -0.6 147 -1.8Q145.9 -2.9 145.9 -4Q139.4 0 138.4 0Q137.9 0 136.8 -0.9Q135.6 -1.9 134.4 -3.6Q133.3 -5.4 133.3 -7.3V-28.7Q133.3 -29.3 143.4 -32.8Q141.2 -37.6 139.9 -39.5Q138.6 -41.4 137.3 -41.4H135.4V-43.2Q142 -46.2 144.5 -46.2ZM143.5 -5.5Q144.7 -5.5 145.9 -6.5V-27.4Q145.9 -27.7 145.3 -28.9Q144.8 -30.1 144.6 -30.1Q142.9 -30.1 141.1 -29L140.5 -28.6V-10Q140.5 -5.5 143.5 -5.5ZM177.7 -26.3V-9.3Q177.7 -7.1 178.4 -6.2Q179.1 -5.3 180.6 -5V-3.7L174.1 0Q172.7 -0.5 171.6 -1.8Q170.5 -3 170.5 -4L163 0Q162.8 -0.1 162.4 -0.3Q162.1 -0.5 161.2 -1.2Q160.3 -1.9 159.7 -2.7Q157.9 -4.7 157.9 -7.2V-17Q157.9 -18 161 -19.5Q164.1 -21 167.2 -22L170.4 -23Q170.4 -26.4 168.6 -27.8Q166.8 -29.1 161.6 -29.1V-30.9Q170.9 -34.2 172.1 -34.2Q174.1 -34.2 175.9 -31.6Q177.7 -29 177.7 -26.3ZM170.5 -6.7V-20.3Q169 -19.7 168.2 -19.4Q167.5 -19 166.6 -18.2Q165.1 -16.8 165.1 -13.3V-9.4Q165.1 -7.8 166 -6.8Q166.9 -5.8 168.1 -5.8Q169.2 -5.8 170.5 -6.7ZM186.4 -13.1Q184.9 -13.1 183.8 -15.4Q182.8 -17.7 182.8 -21V-27.5Q182.8 -28.6 189.1 -31.4Q195.4 -34.2 196.3 -34.2Q196.9 -34.2 197.3 -33.6Q197.7 -32.9 197.9 -32.5Q198.2 -32.2 198.7 -31.2Q199.2 -30.3 199.6 -29.7Q200.3 -28.3 201.5 -28.3V-27.1Q200.6 -26.6 199 -25.8Q195.2 -23.7 194.9 -23.7Q194 -23.7 192.9 -26.6Q191.9 -29.6 191 -29.6Q190 -29.6 190 -27.8V-20.4Q190 -18 191 -18Q191.3 -18 194.8 -19.6Q198.2 -21.1 199 -21.1Q200.4 -21.1 201.5 -18.8Q202.6 -16.5 202.6 -12.9V-6.1Q202.6 -5 195.8 -2.2Q188.9 0.6 187.9 0.6Q187.4 0.6 187.1 -0.1Q186.7 -0.9 186 -2.5Q185.3 -4 184.6 -5.1Q183.8 -6.5 182.6 -6.5V-7.7Q183.6 -8.2 185.2 -9Q189 -11.1 189.3 -11.1Q190.2 -11.1 191.6 -7.6Q192.9 -4 193.7 -4Q194.3 -4 194.9 -4.5Q195.4 -5 195.4 -5.8V-13.3Q195.4 -16 193.9 -16Q193.4 -16 190.1 -14.6Q186.8 -13.1 186.4 -13.1ZM228.9 -40.3Q227.8 -40.3 226.6 -39.4V-19.9Q228.1 -19.9 230 -20.9Q232 -21.9 232 -23V-35.9Q232 -40.3 228.9 -40.3ZM219.4 -6.1V-37.2Q219.4 -40.9 216.9 -41.3V-42.7L223 -46.1Q224.2 -45.6 225.4 -44.3Q226.6 -43.1 226.6 -42.1Q233.2 -46.1 234.1 -46.1Q235.1 -46.1 237.2 -43.6Q239.2 -41.2 239.2 -39.2V-22.3Q239.2 -21.8 232.7 -19.3Q235.4 -10 239.2 -6.7Q240.8 -5.3 242.6 -5.3V-3.5Q237 0 235.5 0Q233.5 0 230.5 -7.4Q227.5 -14.9 227.2 -17.3L226.6 -17.1V-9.2Q226.6 -7 227 -6.1Q227.5 -5.1 229 -5.1V-3.2L216.7 1.9L215.8 0Q217.1 0 218.3 -1.6Q219.4 -3.1 219.4 -6.1ZM257.9 -6.7V-25.4Q257.9 -29 255.4 -29.5V-30.8L261.5 -34.3Q262.8 -33.7 263.9 -32.5Q265.1 -31.3 265.1 -30.2V-9.8Q265.1 -7.9 265.9 -6.4Q266.8 -5 268 -5V-3.7Q267.6 -3.6 261.5 0Q260.1 -0.6 259 -1.8Q257.9 -2.9 257.9 -4L250.4 0Q250.2 -0.1 249.8 -0.3Q249.5 -0.5 248.6 -1.2Q247.7 -1.9 247.1 -2.7Q245.3 -4.7 245.3 -7.2V-25.4Q245.3 -28.7 242.3 -29.3V-30.6L248.9 -34.3Q250.2 -33.7 251.3 -32.5Q252.5 -31.3 252.5 -30.2V-9.4Q252.5 -7.8 253.4 -6.8Q254.3 -5.8 255.5 -5.8Q256.6 -5.8 257.9 -6.7ZM271.1 -4.1V-24.4Q271.1 -26.4 270.2 -27.8Q269.4 -29.3 268.1 -29.3V-30.6Q268.6 -30.7 274.7 -34.3Q275.1 -34.1 275.7 -33.9Q276.3 -33.7 277.3 -32.8Q278.3 -31.8 278.3 -30.5Q278.6 -30.7 280.3 -31.7Q284.8 -34.2 285.6 -34.2Q287.5 -34.2 289.2 -31.7Q290.9 -29.2 290.9 -27.1V-8.9Q290.9 -5.6 293.8 -5V-3.7L287.3 0Q286 -0.5 284.8 -1.8Q283.7 -3 283.7 -4.1V-21.5Q283.7 -24.8 282.9 -26.6Q282.2 -28.4 280.3 -28.4L278.3 -28V-8.9Q278.3 -5.2 280.7 -4.7V-3.4L274.7 0Q273.4 -0.5 272.2 -1.8Q271.1 -3 271.1 -4.1ZM315.5 -26.3V-9.3Q315.5 -7.1 316.2 -6.2Q316.9 -5.3 318.4 -5V-3.7L311.9 0Q310.6 -0.5 309.4 -1.8Q308.3 -3 308.3 -4L300.8 0Q300.6 -0.1 300.2 -0.3Q299.9 -0.5 299 -1.2Q298.1 -1.9 297.5 -2.7Q295.7 -4.7 295.7 -7.2V-17Q295.7 -18 298.8 -19.5Q301.9 -21 305 -22L308.2 -23Q308.2 -26.4 306.4 -27.8Q304.6 -29.1 299.5 -29.1V-30.9Q308.8 -34.2 309.9 -34.2Q311.9 -34.2 313.7 -31.6Q315.5 -29 315.5 -26.3ZM308.3 -6.7V-20.3Q306.8 -19.7 306 -19.4Q305.3 -19 304.4 -18.2Q302.9 -16.8 302.9 -13.3V-9.4Q302.9 -7.8 303.8 -6.8Q304.7 -5.8 305.9 -5.8Q307 -5.8 308.3 -6.7ZM324.2 -13.1Q322.7 -13.1 321.7 -15.4Q320.6 -17.7 320.6 -21V-27.5Q320.6 -28.6 326.9 -31.4Q333.2 -34.2 334.1 -34.2Q334.7 -34.2 335.1 -33.6Q335.5 -32.9 335.8 -32.5Q336 -32.2 336.5 -31.2Q337 -30.3 337.4 -29.7Q338.2 -28.3 339.4 -28.3V-27.1Q338.4 -26.6 336.8 -25.8Q333 -23.7 332.7 -23.7Q331.8 -23.7 330.8 -26.6Q329.7 -29.6 328.9 -29.6Q327.8 -29.6 327.8 -27.8V-20.4Q327.8 -18 328.9 -18Q329.1 -18 332.6 -19.6Q336.1 -21.1 336.8 -21.1Q338.2 -21.1 339.3 -18.8Q340.4 -16.5 340.4 -12.9V-6.1Q340.4 -5 333.6 -2.2Q326.7 0.6 325.7 0.6Q325.3 0.6 324.9 -0.1Q324.5 -0.9 323.8 -2.5Q323.1 -4 322.4 -5.1Q321.7 -6.5 320.5 -6.5V-7.7Q321.4 -8.2 323 -9Q326.8 -11.1 327.1 -11.1Q328 -11.1 329.4 -7.6Q330.7 -4 331.6 -4Q332.2 -4 332.7 -4.5Q333.2 -5 333.2 -5.8V-13.3Q333.2 -16 331.7 -16Q331.3 -16 328 -14.6Q324.7 -13.1 324.2 -13.1Z"/></svg></div>
+  <svg class="openedge" aria-hidden="true"><path id="openEdge"/></svg>
+</div>
+<script>
+// posição do cristal na última vez (o círculo já nasce em volta dele); se o jogo falhar ao abrir, a abertura sai da frente
+(function () {
+  var v = document.getElementById('openView'), p = null; window.__openT = performance.now();
+  try { p = localStorage.getItem((innerWidth <= 860 ? 'torre-cristal-c' : 'torre-cristal-p')); } catch (e) {}
+  p = (p || (innerWidth <= 860 ? '0.5,0.22' : '0.348,0.408')).split(','); v.style.setProperty('--ox', p[0] * innerWidth + 'px'); v.style.setProperty('--oy', p[1] * innerHeight + 'px');
+  var sai = function () { if (!window.__booted) v.hidden = true; }; window.addEventListener('error', sai); setTimeout(sai, 30000);
+})();
+</script>
 
 <div class="wrap">
   <header class="top">
@@ -3376,7 +3412,7 @@ function hullTick(dt) {
 // nitidez um degrau (1,5 → 1 → 0,75). Se sobrar folga por um bom tempo, sobe de novo. Desligável nas configurações.
 const AUTOQ = { pr: 0, n: 0, t: 0, slow: 0, fast: 0 };
 function autoQTick(rawDt) {
-  if (!GFX.auto || document.hidden || (typeof coverOpen === 'function' && coverOpen()) || rawDt > 0.25) { AUTOQ.n = 0; AUTOQ.t = 0; return; }
+  if (!GFX.auto || document.hidden || OPEN.on || (typeof coverOpen === 'function' && coverOpen()) || rawDt > 0.25) { AUTOQ.n = 0; AUTOQ.t = 0; return; }
   AUTOQ.n++; AUTOQ.t += rawDt; if (AUTOQ.t < 3) return;
   const fps = AUTOQ.n / AUTOQ.t, low = GFX.fps30 ? 25 : 50, hi = GFX.fps30 ? 29 : 58; AUTOQ.n = 0; AUTOQ.t = 0;
   const cur = renderer.getPixelRatio(), steps = [1.5, 1, 0.75].filter(x => x <= gfxPRmax() + 1e-6);
@@ -8906,7 +8942,7 @@ function introEnd() {
 }
 $('introSkip').addEventListener('click', () => { if (INTRO.on) introEnd(); });
 function introTick(dt, t) {
-  if (!INTRO.on) introStart(); INTRO.t += Math.min(dt, 0.1); const I = INTRO, T = I.t, sm = x => x * x * (3 - 2 * x), fl = I.fl;
+  if (!INTRO.on) introStart(); if (!OPEN.on) INTRO.t += Math.min(dt, 0.1); const I = INTRO, T = I.t, sm = x => x * x * (3 - 2 * x), fl = I.fl;
   const full = fl * FH * TS * TOWER_GY, tEnd = I.W + I.C + I.D + fl * I.F + 0.5;
   if (T >= tEnd) { introEnd(); return; }
   const M = mage; M.visible = true; let face = Math.PI;
@@ -10700,6 +10736,48 @@ function renderPet() {
   const cd = Math.max(0, PET.PET_CD - (Date.now() - (P.lastPet || 0))); $('petPetBtn').disabled = (cd > 0 && !PET.orb) || (petAway() && !expDone()); $('petPetBtn').textContent = petAway() ? (expDone() ? 'Receber a expedição' : 'Em expedição') : PET.orb ? 'Pegar a bolha de mana' : st === 0 ? 'Aquecer o ovo' : cd > 0 ? `Carinho (${Math.ceil(cd / 1000)} s)` : 'Fazer carinho';
 }
 
+/* ---------- v283 (pedido do Vander): abertura do app. As runas acendem enquanto o jogo carrega; depois a tampa ganha um buraco com o
+   formato exato do cristal 3D do jogo (é ele mesmo que aparece, não um desenho) e o jogo se abre a partir dele. Um toque pula. ---------- */
+const OPEN = { el: $('openView'), on: !$('openView').hidden, n: 0, t: 0, skip: false, q: [], pop: 0.4, hold: 0.45, iris: 0.8 };
+const opened = fn => { if (OPEN.on) OPEN.q.push(fn); else fn(); }; // avisos e resumo esperam a abertura acabar
+OPEN.el.addEventListener('pointerdown', e => { e.preventDefault(); OPEN.skip = true; });
+window.addEventListener('keydown', () => { OPEN.skip = true; }, { once: true });
+function openEnd() { if (!OPEN.on) return; OPEN.on = false; OPEN.el.remove(); OPEN.q.splice(0).forEach(f => f()); }
+// contorno do cristal na tela: pontos da casca preta dele, projetados pela câmera
+function openHull() {
+  const core = crystal.userData.core, h = core.children.find(o => o.userData.isHull) || core, a = h.geometry.attributes.position, pts = [], p = OPEN.p || (OPEN.p = new THREE.Vector3()), q = OPEN.qv || (OPEN.qv = new THREE.Vector3());
+  h.updateWorldMatrix(true, false);
+  for (let i = 0; i < a.count; i++) { p.fromBufferAttribute(a, i).applyMatrix4(h.matrixWorld); const z = -q.copy(p).applyMatrix4(camera.matrixWorldInverse).z; if (z < 0.1) return null; p.add(q.copy(p).sub(crystal.position).normalize().multiplyScalar(0.0042 * Math.min(z, 60))); /* a mesma grossura do contorno preto (outlineMat) */ pts.push(toScreen(p)); }
+  const c = toScreen(crystal.position); return c.x < 0 || c.y < 0 || c.x > W || c.y > H ? null : { c, pts };
+}
+function openTick(dt) {
+  if (!OPEN.on) return; const O = OPEN; if (O.el.hidden) { openEnd(); return; }
+  if (++O.n < 4) return; // espera os primeiros quadros do 3D
+  if (O.skip || !THREEOK || reducedMo()) { if (!O.fade) { O.fade = true; O.el.classList.add('sai'); setTimeout(openEnd, 250); } return; }
+  const hull = openHull(), c = hull ? hull.c : { x: parseFloat(O.el.style.getPropertyValue('--ox')), y: parseFloat(O.el.style.getPropertyValue('--oy')) };
+  if (hull && !O.placed) { O.placed = true; O.el.style.setProperty('--ox', c.x.toFixed(1) + 'px'); O.el.style.setProperty('--oy', c.y.toFixed(1) + 'px'); if (!INTRO.on) try { localStorage.setItem(innerWidth <= 860 ? 'torre-cristal-c' : 'torre-cristal-p', (c.x / innerWidth).toFixed(4) + ',' + (c.y / innerHeight).toFixed(4)); } catch (e) {} }
+  if (performance.now() - (window.__openT || 0) < 1500) return; // todas as runas acesas
+  O.t += Math.min(dt, 0.1); const T = O.t, k1 = Math.min(1, T / O.pop), k2 = Math.max(0, Math.min(1, (T - O.pop - O.hold) / O.iris));
+  if (k2 >= 1) { openEnd(); return; }
+  const s = hull ? 1 + 2.4 * Math.pow(k1 - 1, 3) + 1.4 * Math.pow(k1 - 1, 2) : 0, e = Math.pow(k2, 2.4), N = 72; // cresce com um pulinho; depois o losango vira círculo
+  const R = Math.hypot(Math.max(c.x, innerWidth - c.x), Math.max(c.y, innerHeight - c.y)) + 24; let d = '';
+  const dirs = O.dirs || (O.dirs = Array.from({ length: N }, (_, i) => [Math.cos(i / N * 6.28318), Math.sin(i / N * 6.28318)]));
+  const poly = hull ? openConvex(hull.pts) : null;
+  for (let i = 0; i < N; i++) { const [x, y] = dirs[i], r = (poly ? openRay(poly, c, x, y) * Math.max(0, s) : 0) * (1 - e) + R * e; d += (i ? 'L' : 'M') + (c.x + x * r).toFixed(1) + ' ' + (c.y + y * r).toFixed(1); }
+  d += 'Z'; $('openCover').style.clipPath = `path(evenodd, "M0 0H${innerWidth}V${innerHeight}H0Z${d}")`;
+  if (k2 > 0) $('openEdge').setAttribute('d', d);
+}
+function openConvex(p) { // contorno convexo dos pontos
+  p.sort((a, b) => a.x - b.x || a.y - b.y); const cr = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const half = l => { const h = []; for (const q of l) { while (h.length > 1 && cr(h[h.length - 2], h[h.length - 1], q) <= 0) h.pop(); h.push(q); } h.pop(); return h; };
+  return half(p).concat(half(p.slice().reverse()));
+}
+function openRay(p, c, dx, dy) { // distância do centro até a borda do contorno nessa direção
+  let best = 0;
+  for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], ex = b.x - a.x, ey = b.y - a.y, det = dx * ey - dy * ex; if (Math.abs(det) < 1e-9) continue;
+    const ax = a.x - c.x, ay = a.y - c.y, r = (ax * ey - ay * ex) / det, u = (ax * dy - ay * dx) / det; if (r > best && u >= -1e-6 && u <= 1.000001) best = r; }
+  return best;
+}
 let coverAcc = 0, _covers = null;
 const coverOpen = () => { if (!_covers) _covers = ['treeView', 'trnView', 'giftView', 'awayView', 'mbView'].map(id => $(id)).filter(Boolean); for (const e of _covers) if (!e.hidden) return true; return false; };
 function frame(now) {
@@ -10721,6 +10799,7 @@ function frame(now) {
     // desempenho (v268): com uma tela cheia aberta por cima (Árvore Rúnica, treino, presente, resumo, fontes de mana), a torre quase não aparece: desenha 12 vezes por segundo em vez de 60
     if (!coverOpen() || (coverAcc += dt) >= 0.083) { coverAcc = 0; foeDraw(); renderer.render(scene, camera); }
   }
+  openTick(rawDt);
   uiAcc += dt; saveAcc += dt;
   if (uiAcc > 0.1) { uiAcc = 0; renderUI(); if ((cardAcc = (cardAcc || 0) + 1) % 4 === 0) renderCards(); if (curTab === 'pet') renderPet(); else if (curTab === 'lib') { if (CV.lib === 'gar') renderGarden(); else if (CV.lib === 'exp') renderExps(); } else if (curTab === 'tre') { renderTrn(); renderCps(); renderTrnUp(); } { const now_ = Date.now(), ld = curTab !== 'lib' && (dailyReady || !!COFREV.ripe || !!(S.contr && !S.contr.cur && S.contr.offer >= 0) || expDone() || gardenReadyN() > 0 || !!(S.alq && S.alq.cur && now_ >= S.alq.end) || !!(S.res && S.res.cur && now_ >= S.res.end)); if ($('libDot').hidden === ld) $('libDot').hidden = !ld; const pd = !PET.orb; if ($('petDot').hidden !== pd) $('petDot').hidden = pd; const cd = !$('cosDot').dataset.sk; if ($('cosDot').hidden !== cd) $('cosDot').hidden = cd; renderTruce(); } if ((skinAcc = (skinAcc || 0) + 1) % 20 === 0) { skinCheck(); giftCheck(); } }
   if (saveAcc > 10) { saveAcc = 0; save(); }
@@ -10736,15 +10815,15 @@ function start() {
     const rawAway = Math.max(0, (Date.now() - (S.lastSave || Date.now())) / 1000), away = Math.min(rawAway, (8 + 2 * enchLvl('sonho') + efA('awayH')) * 3600); S.buff = null;
     let ow = null; try { hordaAjuste(); if (rawAway > 60) ow = offlineWaves(rawAway); } catch (e) { console.warn('hordas fora', e); }
     const earned = mps() * away * (0.5 + 0.1 * enchLvl('eco') + 0.1 * enchLvl('eco2') + efA('away')) * efM('awayX') * (owns('luz5') ? 1.25 : 1) * petAwayMult() * (1 + upAdd('awayloot'));
-    if (away > 300 && earned > 0) { AWAYN.hold = true; AWAY.sum = awaySim(earned); setTimeout(() => { try { awayShow(away, earned, ow); } catch (e) { console.warn('resumo fora', e); AWAYN.hold = false; $('awayView').hidden = true; } }, 600); }
-    else if (away > 30 && earned > 0) { gain(earned); setTimeout(() => toast(`Enquanto você estava fora (${fmtTime(away)}), seus familiares juntaram ${fmt(earned)} de mana.${ow && ow.won ? ' ' + offWaveTxt(ow) : ''}`, 6000), 400); }
+    if (away > 300 && earned > 0) { AWAYN.hold = true; AWAY.sum = awaySim(earned); setTimeout(() => opened(() => { try { awayShow(away, earned, ow); } catch (e) { console.warn('resumo fora', e); AWAYN.hold = false; $('awayView').hidden = true; } }), 600); }
+    else if (away > 30 && earned > 0) { gain(earned); setTimeout(() => opened(() => toast(`Enquanto você estava fora (${fmtTime(away)}), seus familiares juntaram ${fmt(earned)} de mana.${ow && ow.won ? ' ' + offWaveTxt(ow) : ''}`, 6000)), 400); }
   }
   lastFloor = fi(); wall = wallMax();
   UPGRADES.forEach(u => { if (u.req(S)) knownUnlocks.add(u.id); });
   renderShop(true); renderRelics(); scheduleComet(); nextComet = Date.now() + 35000; toDay(); CYC.left = 60;
   try { makeThumbnails(); renderShop(true); } catch (e) {}
   skinCheck(); renderUI(); booted = true; window.__booted = true;
-  const gTry = () => { if (INTRO.on) { setTimeout(gTry, 3000); return; } if (giftReady() && $('awayView').hidden) giftOpen(true); }; if (giftCheck()) setTimeout(gTry, had ? 2500 : 60000);
+  const gTry = () => { if (INTRO.on || OPEN.on) { setTimeout(gTry, 3000); return; } if (giftReady() && $('awayView').hidden) giftOpen(true); }; if (giftCheck()) setTimeout(gTry, had ? 2500 : 60000);
   requestAnimationFrame(t => { last = t; frame(t); });
 }
 window.addEventListener('beforeunload', save);
@@ -10762,7 +10841,7 @@ window.__torre = { INTRO, introEnd, toast, marco, MARCO_NEED, enchRing, TRN_UP, 
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol) || /claude|anthropic/.test(location.hostname)) return; // só no app
-  var VER = 'v282-equilibrio', NAME = 'v282', shown = false;
+  var VER = 'v283-abertura', NAME = 'v283', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

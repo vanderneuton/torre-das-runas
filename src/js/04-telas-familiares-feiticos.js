@@ -285,7 +285,7 @@ function hullTick(dt) {
 // nitidez um degrau (1,5 → 1 → 0,75). Se sobrar folga por um bom tempo, sobe de novo. Desligável nas configurações.
 const AUTOQ = { pr: 0, n: 0, t: 0, slow: 0, fast: 0 };
 function autoQTick(rawDt) {
-  if (!GFX.auto || document.hidden || (typeof coverOpen === 'function' && coverOpen()) || rawDt > 0.25) { AUTOQ.n = 0; AUTOQ.t = 0; return; }
+  if (!GFX.auto || document.hidden || OPEN.on || (typeof coverOpen === 'function' && coverOpen()) || rawDt > 0.25) { AUTOQ.n = 0; AUTOQ.t = 0; return; }
   AUTOQ.n++; AUTOQ.t += rawDt; if (AUTOQ.t < 3) return;
   const fps = AUTOQ.n / AUTOQ.t, low = GFX.fps30 ? 25 : 50, hi = GFX.fps30 ? 29 : 58; AUTOQ.n = 0; AUTOQ.t = 0;
   const cur = renderer.getPixelRatio(), steps = [1.5, 1, 0.75].filter(x => x <= gfxPRmax() + 1e-6);

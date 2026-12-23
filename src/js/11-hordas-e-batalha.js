@@ -481,7 +481,7 @@ function introEnd() {
 }
 $('introSkip').addEventListener('click', () => { if (INTRO.on) introEnd(); });
 function introTick(dt, t) {
-  if (!INTRO.on) introStart(); INTRO.t += Math.min(dt, 0.1); const I = INTRO, T = I.t, sm = x => x * x * (3 - 2 * x), fl = I.fl;
+  if (!INTRO.on) introStart(); if (!OPEN.on) INTRO.t += Math.min(dt, 0.1); const I = INTRO, T = I.t, sm = x => x * x * (3 - 2 * x), fl = I.fl;
   const full = fl * FH * TS * TOWER_GY, tEnd = I.W + I.C + I.D + fl * I.F + 0.5;
   if (T >= tEnd) { introEnd(); return; }
   const M = mage; M.visible = true; let face = Math.PI;

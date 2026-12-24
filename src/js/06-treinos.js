@@ -433,7 +433,7 @@ function duelUI(on) {
   DUEL.bar.hidden = !on;
 }
 const duelNext = () => (70 + Math.random() * 60) * (has('campeao') ? 0.7 : 1); // v279 (pedido do Vander): segundos de dia entre um duelo e outro (era de 8 a 12 minutos)
-const duelBusy = () => coverOpen() || !!TRNG.cur || !!MEM.st || dragState || CYC.phase !== 'day' || CYC.left < 36; // não aparece no meio de um treino, com uma tela por cima, nem quando a noite vai chegar antes do fim
+const duelBusy = () => coverOpen() || !!REI.foc || !!TRNG.cur || !!MEM.st || dragState || CYC.phase !== 'day' || CYC.left < 36; // não aparece no meio de um treino, com uma tela por cima, nem quando a noite vai chegar antes do fim
 // v279 (pedido do Vander): o rival fica sempre do lado de fora do castelo, entre o escudo (que acompanha a muralha) e a mata
 // Procura um lugar que apareça inteiro na tela: longe dos painéis e sem a torre nem um torreão na frente. Se não couber (celular em pé, zoom perto),
 // a câmera se afasta e sobe um pouco só durante o duelo (DUEL.cz e DUEL.cp) e volta sozinha depois

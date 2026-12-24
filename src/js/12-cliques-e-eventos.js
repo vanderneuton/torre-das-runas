@@ -174,6 +174,7 @@ function handleClick(x, y) {
   if (!H_.active && fishHit(x, y)) return;
   if (!H_.active && fireflyHit(x, y)) return;
   if (!H_.active && xmasHit(x, y)) return;
+  if (!H_.active && festaHit(x, y)) return;
   if (!H_.active && petHit(x, y)) return;
   if (!H_.active && snowHit(x, y)) return;
   if (!H_.active && gardenHit(x, y)) return;

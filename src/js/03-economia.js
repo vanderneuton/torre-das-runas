@@ -320,6 +320,12 @@ const SKINS = {
     { id: 'eclipse',   name: 'Manto do Eclipse',   c: ['#4d2c80', '#3b1f66', '#2a154f', '#c48cff'], req: s => s.path === 'trevas', rt: 'Siga o caminho do Eclipse' },
     { id: 'estelar',   name: 'Manto Estelar',      c: ['#18285e', '#101c48', '#0b1436', '#fff1a8'], req: s => Object.values(s.ach || {}).filter(Boolean).length >= 60, rt: 'Ganhe 60 conquistas' },
     { id: 'mestre',    name: 'Grão-Mestre',        c: ['#f4f4f8', '#d8d8e6', '#9a3040', '#f2c45a'], req: s => (s.awakenings || 0) >= 10, rt: 'Faça 10 Despertares' },
+    // v286: mantos das festas do ano (o enfeite do manto vem de FESTA_ARTE)
+    { id: 'foliao',    name: 'Manto Folião',       c: ['#7a2fd8', '#4a1a94', '#12a04e', '#ffd23a'], fest: 'carnaval', req: s => festaMax(s, 'carnaval') >= 30, rt: 'Carnaval: pegue 30 máscaras' },
+    { id: 'primavera', name: 'Manto Primavera',    c: ['#ff9ccb', '#e070a8', '#fff2cc', '#8fd6a0'], fest: 'pascoa', req: s => festaMax(s, 'pascoa') >= 30, rt: 'Páscoa: ache 30 ovos' },
+    { id: 'arraial',   name: 'Manto Arraial',      c: ['#d8302f', '#8a1f24', '#2f6ab0', '#ffd23a'], fest: 'saojoao', req: s => festaMax(s, 'saojoao') >= 15, rt: 'São João: solte 15 balões' },
+    { id: 'abobora',   name: 'Manto Bruxo Abóbora', c: ['#4a3486', '#1c1236', '#f07a1c', '#ff9a2a'], fest: 'bruxas', req: s => festaMax(s, 'bruxas') >= 30, rt: 'Dia das Bruxas: pegue 30 doces' },
+    { id: 'velhinho',  name: 'Manto Bom Velhinho', c: ['#d0202c', '#8f1420', '#1f7a3c', '#f4c95a'], fest: 'natal', req: s => festaMax(s, 'natal') >= 30, rt: 'Natal: pendure 30 bolas' },
   ],
   hat: [
     { id: 'none',     name: 'Sem acessório',     col: ['#3a4060'] },
@@ -329,6 +335,11 @@ const SKINS = {
     { id: 'cachecol', name: 'Cachecol Listrado', col: ['#3a8adf', '#ffffff'], req: s => Object.values(s.fish || {}).reduce((a, b) => a + b, 0) >= 20, rt: 'Pesque 20 peixes' },
     { id: 'chapeu',   name: 'Chapéu de Aprendiz', col: ['#5a4ed8', '#ffd36a'], req: s => petLvOf(s) >= 25, rt: 'Leve a raposa ao nível 25' },
     { id: 'coroa',    name: 'Coroa Real',        col: ['#f2c45a', '#e0404a'], req: s => (s.bestWave || 0) >= 25 || (s.awakenings || 0) >= 3, rt: 'Vença a horda 25 ou faça 3 Despertares' },
+    { id: 'penas',    name: 'Tiara de Penas',    col: ['#ffd23a', '#2fbf5a', '#ff4f9a'], fest: 'carnaval', req: s => festaMax(s, 'carnaval') >= 15, rt: 'Carnaval: pegue 15 máscaras' },
+    { id: 'coelho',   name: 'Orelhas de Coelho', col: ['#ffffff', '#ff9ccb'], fest: 'pascoa', req: s => festaMax(s, 'pascoa') >= 15, rt: 'Páscoa: ache 15 ovos' },
+    { id: 'palha',    name: 'Chapéu de Palha',   col: ['#efcf74', '#d8343a'], fest: 'saojoao', req: s => festaMax(s, 'saojoao') >= 8, rt: 'São João: solte 8 balões' },
+    { id: 'morcego',  name: 'Abóbora e Asas',    col: ['#f08a28', '#7a4ad0'], fest: 'bruxas', req: s => festaMax(s, 'bruxas') >= 15, rt: 'Dia das Bruxas: pegue 15 doces' },
+    { id: 'rena',     name: 'Chifres de Rena',   col: ['#7a4a2a', '#ff2a3a'], fest: 'natal', req: s => festaMax(s, 'natal') >= 15, rt: 'Natal: pendure 15 bolas' },
   ],
   pet: [
     { id: 'natural', name: 'Pelagem Natural', c: null },
@@ -808,7 +819,7 @@ function renderLib() {
 }
 const manaMult = () => fusMult() * leyMult() * pathMult() * treeMult() * moonMult() * floorMult() * runeMult() * achMult() * blessMul('prod') * buffMult() * serieMult() * focoMult() * globalMult() * (1 + relicVal('mana')) * (1 + armVal('altar')) * villageMult() * charmMult() * memMult();
 // v254 (pedido do Vander): bônus pequenos juntos em dois grupos. Bônus da Vila (permanentes) e Encantos do dia (que passam)
-const VILLAGE_PARTS = () => [['Pesca', fishMult()], ['Constelações', constMult()], ['Natal', xmasMult()], ['Mascote', petProdMult()], ['Biblioteca', resMult()], ['Têmpera da Forja', has('tempera') ? 1 + 0.05 * forgeLv() : 1], ['Runas do Cajado', frunMult()], ['Treinos', trnProd()]];
+const VILLAGE_PARTS = () => [['Pesca', fishMult()], ['Constelações', constMult()], ['Natal', xmasMult()], ['Festa do Ano', festaMult()], ['Mascote', petProdMult()], ['Biblioteca', resMult()], ['Têmpera da Forja', has('tempera') ? 1 + 0.05 * forgeLv() : 1], ['Runas do Cajado', frunMult()], ['Treinos', trnProd()]];
 const CHARM_PARTS = () => [['Jardim', gardenMult()], ['Poço', wellMult()], ['Fartura', alqOn('fartura') ? 1.5 : 1], ['Clima', weatherMult()]];
 const partsMul = L => L.reduce((m, p) => m * p[1], 1);
 const villageMult = () => partsMul(VILLAGE_PARTS());

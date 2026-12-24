@@ -179,6 +179,7 @@ function cardOpen(tab, v) {
   GARV.on = tab === 'lib' && v === 'gar';
   if (tab === 'lib') { RESV.sig = ''; CONTRV.sig = ''; COFREV.sig = ''; dailyKey = ''; renderLib(); renderAlq(); renderDaily(); renderContr(); renderCofre(); if (v === 'exp') { $('expList').dataset.sig = ''; renderExps(); } if (v === 'gar') { GARV.sig = ''; renderGarden(); } }
   if (tab === 'tre') { MEMV.sig = ''; TRNV.sig = {}; CPSV.sig = ''; TRNUPV.sig = ''; renderMem(); renderTrn(); renderCps(); renderTrnUp(); }
+  if (tab === 'lib' && v === 'fest') { FESTV.sig = ''; renderFest(); }
   if (tab === 'cos') renderWardrobe();
   if (tab === 'rel') renderAtlas();
 }
@@ -212,6 +213,7 @@ function renderCards() {
     } else if (tab === 'lib') {
       const D = ensureDaily(), done = D.list.filter(t => t.got).length, ready = D.list.some(t => !t.got && t.prog >= t.goal); ccSet('ccDaily', ready ? 'Prêmio para receber!' : `${done} de ${D.list.length} feitas`, ready);
       const C = S.contr || {}; ccSet('ccContr', C.cur ? 'Contrato em andamento' : C.offer >= 0 ? 'Proposta nova!' : 'Aguardando o Conselho', !C.cur && C.offer >= 0);
+      { const f = festaAgora(), F = festaDe(f || festaProx().id); ccSet('ccFest', f ? `${F.nome} · ${festaN(f)}/${F.meta}` : `${F.nome} ${festaFalta(festaProx().dias)}`, !!f && !festaN(f)); }
       const K = S.cofre || {}; ccSet('ccCofre', K.amt > 0 ? `Rendendo +${Math.round(cofreBonus() * 100)}%` : 'Cofre vazio', !!COFREV.ripe);
       ccSet('ccExp', expDone() ? 'Voltou com uma bolsa!' : petAway() ? `Volta em ${fmtTime(Math.max(0, (S.pet.exp.end - Date.now()) / 1000))}` : 'Pronta para explorar', expDone());
       { const gc = document.querySelector('[data-cv="lib:gar"]'); if (gc && gc.hidden === gardenOpen()) gc.hidden = !gardenOpen(); } // v259: o jardim só aparece com a Expansão 2
@@ -689,7 +691,8 @@ const skinSig = () => S.skins.mage + '|' + S.skins.pet + '|' + (S.skins.hat || '
 function skinPetPal(st) { if (!st) return null; const sk = SKINS.pet.find(k => k.id === S.skins.pet); return sk && sk.c ? sk.c : null; }
 function applyMageSkin() {
   if (!THREEOK || !mage || !mage.userData.mats) return; const sk = SKINS.mage.find(k => k.id === S.skins.mage) || SKINS.mage[0], M = mage.userData.mats;
-  M.robeM.color.set(sk.c[0]); M.robe2.color.set(sk.c[1]); M.capeM.color.set(sk.c[2]); if (M.robeM.map) [M.robeM, M.robe2, M.capeM].forEach(m => m.color.multiplyScalar(ROBE_K)); M.gold.color.set(sk.c[3]); if (M.goldD) M.goldD.color.set(sk.c[3]);
+  M.robeM.color.set(sk.c[0]); M.robe2.color.set(sk.c[1]); M.forro.color.set(sk.c[1]); M.capeM.color.set(sk.c[2]); if (M.robeM.map) [M.robeM, M.robe2, M.forro, M.capeM].forEach(m => m.color.multiplyScalar(ROBE_K)); M.gold.color.set(sk.c[3]); if (M.goldD) M.goldD.color.set(sk.c[3]);
+  festaManto(sk.fest || '');
 }
 function wearSkin(kind, id) {
   const sk = SKINS[kind].find(k => k.id === id); if (!sk || !skinOwned(kind, sk)) return;

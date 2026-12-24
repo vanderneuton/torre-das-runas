@@ -19,7 +19,7 @@ O jogo publicado é um arquivo só, `index.html`, mas ele é **montado** a parti
 
 ## Testes antes de publicar
 
-`bash testes/antes-de-publicar.sh` roda os seis:
+`bash testes/antes-de-publicar.sh` roda os sete:
 
 1. `python3 build.py --conferir`: o `index.html` tem que ser exatamente o que `src/` monta.
 2. `node testes/ritmo.js`: um robô joga 12 dias (5 toques por segundo, desperta na melhor hora) e confere em que hora chega em cada Marco. Se algum Marco chegar mais cedo que as metas de `testes/metas-ritmo.json`, falha.
@@ -29,5 +29,6 @@ O jogo publicado é um arquivo só, `index.html`, mas ele é **montado** a parti
 5. `node testes/toques.js`: toca na torre com 1, 2 e 3 dedos e confere que cada dedo conta um toque, que deslizar dois dedos só mexe no zoom, que o limite é de 20 toques por segundo e que pegar peixe, cometa ou meteoro não mostra aviso rápido.
 
 6. `node testes/copia.js`: guarda o progresso (código e arquivo), restaura em um aparelho novo, volta ao anterior e confere que código cortado, alterado ou estranho é recusado.
+7. `node testes/festas.js`: abre o jogo na data de cada festa do ano, joga a atividade até o fim com toques na cena, confere contagem, prêmios, cartão e limpeza depois da festa, e tira prints em `testes/festas/`.
 
 Precisa de Node com Playwright e Chromium, e Python 3. O three.js dos testes vem do npm e fica em `testes/.cache/`.

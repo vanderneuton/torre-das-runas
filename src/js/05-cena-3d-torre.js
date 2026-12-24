@@ -1144,7 +1144,9 @@ function xmasHit(x, y) {
     const v = Math.max(10, (mps() + mpc()) * 30 * (has('festao') ? 2 : 1)); gain(v); S.xmasTotal = (S.xmasTotal || 0) + 1;
     const to = XMAS.g.localToWorld(_pv.set(...XMAS.slots[i])); manaShot(to.clone(), { from: D.position, color: XCOL[i % XCOL.length], dur: 0.5 }); burst3(D.position.clone(), 18, '#fff3c0'); SND.play('cometa');
     floatText(`+${fmt(v)}`, x, y - 24, '#ffd36a'); flyGems(x, y, 'mana', 8);
-    if (S.xmas.orn >= XMAS_MAX) { burst3(XMAS.star.getWorldPosition(new THREE.Vector3()), 60, '#ffd36a'); SND.play('reliquia'); toast('A árvore está completa e a estrela acendeu! Feliz Natal na torre: produção +30% até 6 de janeiro.', 6000); }
+    skinCheck();
+    if (S.xmas.orn === festaDe('natal').metade) toast(`Bola ${S.xmas.orn}/${XMAS_MAX} na árvore. A raposa ganhou os Chifres de Rena! Vista em Cosméticos. Com a árvore completa, vem o manto Bom Velhinho.`, 7000);
+    else if (S.xmas.orn >= XMAS_MAX) { burst3(XMAS.star.getWorldPosition(new THREE.Vector3()), 60, '#ffd36a'); SND.play('reliquia'); toast('A árvore está completa e a estrela acendeu! Feliz Natal na torre: produção +30% até 6 de janeiro. E o manto Bom Velhinho é seu: vista em Cosméticos.', 7000); }
     else toast(i === 0 ? `Bola pendurada na árvore de Natal: +${fmt(v)} de mana e +1% de produção até 6 de janeiro. Outras vão aparecer perto do pinheiro.` : `Bola ${S.xmas.orn}/${XMAS_MAX} na árvore: +${fmt(v)} de mana. Produção +${S.xmas.orn}% na temporada.`, i === 0 ? 5500 : 2500);
     return true; } }
   const c = toScreen(_pv.set(0, 3, 0).add(XMAS.g.position)), c2 = toScreen(_pv.set(0, 6, 0).add(XMAS.g.position)), h = Math.abs(c.y - c2.y);
@@ -1272,7 +1274,7 @@ function chestHit(x, y) {
   return true;
 }
 function snowTick(dt, t, n, war) {
-  umbrellaTick(dt, t, war); chestTick(dt, t, war); balloonTick(dt, t, war); xmasTick(dt, t, n, war); fireflyTick(dt, t, n, war);
+  umbrellaTick(dt, t, war); chestTick(dt, t, war); balloonTick(dt, t, war); xmasTick(dt, t, n, war); festaTick(dt, t, n, war); fireflyTick(dt, t, n, war);
   if (SNOW.fall > 0.5 && !war && typeof PET !== 'undefined' && PET.hop <= 0 && PET.happy <= 0 && Math.random() < dt * 0.35) PET.hop = 0.45;
   const want = WX.st === 'neve' && !war ? 1 : 0; SNOW.fall += (want - SNOW.fall) * Math.min(1, dt * 0.5);
   // cobertura: junta devagar enquanto neva, derrete mais devagar ainda
@@ -1708,6 +1710,7 @@ function buildMage() {
   const g = new THREE.Group(), st = new THREE.Group(), hatR = new THREE.Group();
   const N = 12, GAP = 0.4, H = 1.95, CT = mageClothTex(N, GAP);
   const robeM = std('#2a3cb0', { map: CT }), robe2 = std('#1d2878'), capeM = std('#121a4a', { map: CT }), gold = std('#f2c45a');
+  const forro = std('#1d2878', { side: THREE.BackSide }); // v286: o forro do capuz é visto por dentro (antes a cena aparecia através dele)
   const goldD = toonMat({ color: '#f2c45a', map: mageGoldTex(N, GAP), alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const fur = std('#f1eff6'), dark = std('#0b0a1c'), leather = std('#6a4428'), leather2 = std('#4a2e1a'), navy = std('#1a1e46'), cream = std('#efe3c4');
   const cyan = std('#29c4f2', { emissive: '#0a8ac0', emissiveIntensity: 0.8 }), glass = std('#8ff0ff', { emissive: '#14a8d8', emissiveIntensity: 0.6 }), eyeM = std('#ffffff', { emissive: '#ffffff', emissiveIntensity: 0.5 });
@@ -1777,7 +1780,7 @@ function buildMage() {
   const HR = 0.58, HS = [1, 1.1, 1.06], OP = 0.27;
   const hp = (phi, th, k = 1) => [-HR * k * Math.cos(phi) * Math.sin(th) * HS[0], HR * k * Math.cos(th) * HS[1], HR * k * Math.sin(phi) * Math.sin(th) * HS[2]];
   { const h = mesh(new THREE.SphereGeometry(HR, 22, 14, Math.PI * (0.5 + OP), Math.PI * (2 - OP * 2), 0, Math.PI * 0.66), robeM); h.scale.set(...HS); hatR.add(h);
-    const l = mesh(new THREE.SphereGeometry(HR * 0.93, 18, 12, Math.PI * (0.5 + OP), Math.PI * (2 - OP * 2), 0, Math.PI * 0.66), robe2); l.scale.set(...HS); l.material = robe2; l.geometry.scale(1, 1, 1); l.userData.noOutline = true; hatR.add(l);
+    const l = mesh(new THREE.SphereGeometry(HR * 0.93, 18, 12, Math.PI * (0.5 + OP), Math.PI * (2 - OP * 2), 0, Math.PI * 0.66), forro); l.scale.set(...HS); l.userData.noOutline = true; hatR.add(l);
     const rim = []; for (let k = 0; k <= 10; k++) rim.push(hp(Math.PI * (0.5 - OP), Math.PI * 0.64 * (1 - k / 10) + 0.02, 1.03)); for (let k = 1; k <= 10; k++) rim.push(hp(Math.PI * (0.5 + OP), Math.PI * 0.64 * k / 10 + 0.02, 1.03));
     tube(rim, 0.06, gold, hatR, 48);
     const tip = [[0, 0.45, -0.3], [0, 0.42, -0.62], [0, 0.22, -0.82], [0, -0.05, -0.86]]; for (let k = 0; k < 3; k++) { const a = new THREE.Vector3(...tip[k]), b = new THREE.Vector3(...tip[k + 1]), o = new THREE.Mesh(k === 2 ? new THREE.ConeGeometry(0.1, a.distanceTo(b) + 0.1, 10) : new THREE.CylinderGeometry(0.1 + 0.07 * (1 - k), 0.17 + 0.07 * (1 - k), a.distanceTo(b) + 0.06, 10), robeM); o.position.copy(a).add(b).multiplyScalar(0.5); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), a.clone().sub(b).normalize()); hatR.add(o); }
@@ -1801,8 +1804,11 @@ function buildMage() {
   arm.userData.shaft = arm.children.find(c => c.material === navy) || arm.children[0];
   // junta tudo
   const body = new THREE.Group(); const mm = mergeByMat(st, true); while (mm.children.length) body.add(mm.children[0]); g.add(body);
-  const hat = mergeByMat(hatR, true); hat.position.set(0, 2.34, 0); body.add(hat, eyeG); g.add(arm);
-  g.userData.mats = { robeM, robe2, capeM, gold, goldD }; Object.assign(g.userData, { arm, gem, halo, body, hat, eyes: eyeG });
+  const hat = mergeByMat(hatR, true);
+  hat.children.forEach(o => { if (o.material !== robeM) return; const P = o.geometry.attributes.position; // a base da ponta não fura mais o forro
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), n = Math.hypot(x / HR / HS[0], y / HR / HS[1], z / HR / HS[2]); if (n > 0.05 && n < 0.975) P.setXYZ(i, x * 0.975 / n, y * 0.975 / n, z * 0.975 / n); } });
+  hat.position.set(0, 2.34, 0); body.add(hat, eyeG); g.add(arm);
+  g.userData.mats = { robeM, robe2, forro, capeM, gold, goldD }; Object.assign(g.userData, { arm, gem, halo, body, hat, eyes: eyeG });
   return g;
 }
 // v85: aura lilás do Fôlego Arcano — brilho na gema do cajado e anel de runas girando aos pés do mago enquanto o Fôlego dura

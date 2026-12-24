@@ -94,6 +94,7 @@ function petFx() {
 // v161: acessórios da raposa (presos na cabeça; o cachecol vai no pescoço)
 function petHat(g, head) {
   const id = S.skins && S.skins.hat; if (!id || id === 'none') return; const h = new THREE.Group(), m = c => std(c);
+  { const sk = SKINS.hat.find(k => k.id === id); if (sk && sk.fest) { const a = new THREE.Group(), b = new THREE.Group(); FESTA_ARTE[sk.fest].raposa(a, b); head.add(festaJunta(a)); g.add(festaJunta(b)); return; } } // v286: acessórios das festas
   if (id === 'gorro') { const c = mesh(new THREE.ConeGeometry(0.2, 0.46, 10), m('#d83a3a'), 0, 0.2, 0); c.rotation.x = -0.15; const tip = new THREE.Group(); tip.position.set(0, 0.42, -0.06); tip.add(mesh(new THREE.SphereGeometry(0.075, 8, 6), m('#ffffff')));
     const br = mesh(new THREE.TorusGeometry(0.19, 0.055, 6, 16), m('#ffffff'), 0, 0, 0); br.rotation.x = Math.PI / 2; h.add(c, br, tip); h.position.set(0, 0.27, -0.03); h.rotation.x = -0.35; }
   if (id === 'coroa') { const gd = m('#f2c45a'); h.add(mesh(new THREE.CylinderGeometry(0.17, 0.15, 0.1, 12, 1, true), gd, 0, 0, 0)); for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; h.add(mesh(new THREE.ConeGeometry(0.04, 0.12, 4), gd, Math.sin(a) * 0.16, 0.1, Math.cos(a) * 0.16)); }

@@ -90,3 +90,13 @@ body.gq-media :is(.floorbar, .book, .debug, .spellbar, .grip), body.gq-leve :is(
 .bkcmp { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .bkcmp > div { display: grid; gap: 3px; padding: 10px; border: 2px solid var(--ink); border-radius: 10px; background: var(--night); font-size: 14px; }
 .bkcmp > div:last-child { border-color: var(--ember); } .bkcmp b { font: 400 18px/1 var(--f-fantasy); color: var(--ember); } .bkcmp span:last-child { color: var(--muted); font-size: 12px; }
+
+/* v286: festas do ano */
+.c-fest { background: linear-gradient(#5a2a6a, #281232); }
+.festbox { display: grid; gap: 10px; }
+.festcard { background: linear-gradient(var(--f1), var(--f2)); border: 2.5px solid #05060c; border-radius: 14px; padding: 12px; display: grid; gap: 9px; color: #fff; }
+.festcard h3 { margin: 0; font-size: 20px; } .festcard p { margin: 0; font-size: 14px; line-height: 1.4; }
+.festbar { height: 16px; border: 2.5px solid #05060c; border-radius: 10px; background: rgba(0,0,0,.45); overflow: hidden; } .festbar i { display: block; height: 100%; background: #ffd36a; border-radius: 6px; }
+.festnums { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; flex-wrap: wrap; }
+.festpz { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .festpz > div { background: rgba(0,0,0,.35); border-radius: 10px; padding: 8px 10px; font-size: 13px; display: grid; gap: 2px; } .festpz .ok { outline: 2px solid #ffd36a; }
+.festrow { background: rgba(255,255,255,.05); border: 2px solid #05060c; border-left: 8px solid var(--f1); border-radius: 12px; padding: 9px 12px; display: grid; gap: 2px; font-size: 13px; } .festrow b { font-size: 15px; } .festrow .fw { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; } .festrow small { font-size: 13px; color: var(--muted); }

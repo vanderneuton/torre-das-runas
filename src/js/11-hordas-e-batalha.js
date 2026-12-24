@@ -228,7 +228,7 @@ function victoryFx() {
   MIDLE.kind = 'stretch'; MIDLE.k = 0; MIDLE.dur = 2; PET.happy = 0.9;
 }
 function removeFoe(e) { if (e.m) { foeRelease(e.m); e.m = null; } if (e.el) { e.el.remove(); e.el = null; } }
-function damage(e, amt) { if (e.hp <= 0) return; if (e.f.boss) { if (has('selo')) amt *= 2; amt *= (1 + relicVal('boss')) * (1 + 0.5 * enchLvl('golpe')) * efM('boss'); } e.hp -= amt; e.hit = 0.12; if (e.hp <= 0) killFoe(e); }
+function damage(e, amt) { if (e.hp <= 0) return; if (e.f.boss) { if (has('selo')) amt *= 2; amt *= (1 + relicVal('boss')) * (1 + 0.5 * enchLvl('golpe')) * efM('boss'); if (e.tonto > 0) amt *= 1.5; } e.hp -= amt; e.hit = 0.12; if (e.hp <= 0) killFoe(e); }
 function vigilia(e) { // v91: cada abate adianta a recarga dos feitiços
   const lv = enchLvl('vigilia'); if (!lv) return 0;
   if (has('guardiao')) wall = Math.min(wallMax(), wall + wallMax() * (e.f.boss ? 0.05 : 0.01)); const cut = 100 * lv * (e.f.boss ? 5 : 1) * (1 + Math.min(relicVal('vigil'), 1)) * (has('vigia') ? 2 : 1), now = performance.now(); let n = 0;
@@ -252,7 +252,7 @@ function killFoe(e) {
 }
 function endHorde(lost) {
   bloodEnd(!lost);
-  H_.active = false; setAim(null); const n = S.wave; SND.play(lost ? 'derrota' : 'vitoria'); SND.mood('noite'); if (!lost) setTimeout(victoryFx, 300);
+  H_.active = false; golpeLimpa(); setAim(null); const n = S.wave; SND.play(lost ? 'derrota' : 'vitoria'); SND.mood('noite'); if (!lost) setTimeout(victoryFx, 300);
   H_.enemies.forEach(removeFoe); H_.enemies = []; H_.toSpawn = []; H_.bolts.forEach(boltDrop); H_.bolts = []; H_.shots.forEach(b => { if (b.m) { boltLayer.remove(b.m); b.tr.forEach(sp => boltLayer.remove(sp)); } }); H_.shots = [];
   if (!lost) {
     const bonus = Math.ceil(shardPer(hordeLvl()) * 3 * lootMult() * pactMul.loot());
@@ -290,24 +290,24 @@ function updateHorde(dt, t) {
   const sm = slowMult(); H_.hitT -= dt;
   for (const e of H_.enemies) {
     if (e.slowT > 0) e.slowT -= dt;
-    const R = e.f.ranged, stop = R ? R.stop : 0, moving = e.d > stop;
+    const R = e.f.ranged, stop = R ? R.stop : 0, moving = e.d > stop && !(e.f.boss && (e.tonto > 0 || golpeAtivo(e))); // v290: o chefe para enquanto golpeia ou está tonto
     if (moving) e.d = Math.max(stop, e.d - dt * (1 / 30) * e.f.speed * desFoeSpd() * (e.slowT > 0 ? COLD_SPD : sm));
     if (R && !moving && e.hp > 0) { e.atkT -= dt * (e.slowT > 0 ? 0.5 : 1); if (e.atkT <= 0) { e.atkT = R.cd * (0.85 + Math.random() * 0.3); foeShoot(e); } } // v98: atira de longe
     if (e.shootA > 0) e.shootA = Math.max(0, e.shootA - dt);
     e.bob += dt * 8; e.hit = Math.max(0, e.hit - dt);
     if (e.f.summon && e.hp > 0 && (e.sumN || 0) < 2 && e.hp / e.max < (e.sumN ? 0.33 : 0.66)) lichSummon(e);
     if (e.f.heal && e.hp > 0) { e.healT = (e.healT === undefined ? 2 : e.healT) - dt; if (e.healT <= 0) { e.healT = 3; xamaHeal(e); } }
-    if (e.d <= 0) { // atacando a muralha
+    if (e.d <= 0 && !(e.tonto > 0)) { // atacando a muralha
       e.atkT -= dt; if (e.atkT <= 0) { e.atkT = 1; const dmg = foeAtk(e.f); wall -= dmg; H_.hitSum += dmg; shieldHit = 1; SND.play('escudo'); if (THREEOK && H_.hitT <= 0) { const sc = toScreen(foePos(e).add(new THREE.Vector3(0, 1.6, 0))); floatText(`-${fmt(H_.hitSum)}`, sc.x, sc.y, '#ff8f87'); H_.hitSum = 0; H_.hitT = 0.2; } } // v279: com muitos batendo juntos, os golpes somam num número só a cada 0,2 s
     }
     if (e.m) {
       const p = foePos(e); e.m.position.set(p.x, e.f.fly ? 2.4 + Math.sin(e.bob * 0.5) * 0.4 : e.d <= 0 ? Math.abs(Math.sin(e.bob)) * 0.15 : Math.abs(Math.sin(e.bob)) * 0.08, p.z);
-      e.m.rotation.y = e.ang + Math.PI;
+      e.m.rotation.y = e.ang + Math.PI; e.m.rotation.z = e.tonto > 0 ? Math.sin(t * 7) * 0.16 : 0;
       if (e.m.userData.walk && (moving || !R)) e.m.userData.walk(t);
       if (e.m.userData.shoot) e.m.userData.shoot(e.shootA > 0 ? 1 - e.shootA / SHOOT_A : 0, t);
-      if (e.m.userData.swing) e.m.userData.swing.rotation.x = e.d <= 0 ? Math.sin(t * 6) * 0.9 : 0;
+      if (e.m.userData.swing) e.m.userData.swing.rotation.x = golpeAtivo(e) ? -1.9 + Math.sin(t * 20) * 0.08 : e.d <= 0 ? Math.sin(t * 6) * 0.9 : 0;
       e.born = (e.born || 0) + dt; const bk = Math.min(1, e.born / 0.45), grow = bk < 1 ? Math.sin(bk * Math.PI * 0.5) * (1 + 0.25 * Math.sin(bk * Math.PI)) : 1;
-      e.m.scale.setScalar((e.f.boss ? 3.2 : 2.3) * (e.f.big || 1) * (e.small ? 0.65 : 1) * (1 + e.hit * 0.8) * grow); // maiores para enxergar de cima
+      e.m.scale.setScalar((e.f.boss ? 3.2 : 2.3) * (e.f.big || 1) * (e.small ? 0.65 : 1) * (1 + e.hit * 0.8) * (e.f.boss && golpeAtivo(e) ? 1.1 + 0.05 * Math.sin(t * 14) : 1) * grow); // maiores para enxergar de cima
       if (e.el) {
         const sc = toScreen(_fp.copy(p).setY(e.f.boss ? 9 : e.f.fly ? 6.6 : e.f.big ? 4.5 * e.f.big * 1.45 : 4.5)); const k = Math.max(0, e.hp / e.max);
         e.el.style.transform = `translate(${sc.x.toFixed(1)}px, ${sc.y.toFixed(1)}px)`;
@@ -340,7 +340,7 @@ function updateHorde(dt, t) {
       if (THREEOK) { flashFx(to, 8, '#ff9cc0', 0.3); if (b.target.f.armor) burst3(to, 4, '#b8c2d4'); else if (BOLT.burstT <= 0) { BOLT.burstT = 0.2; burst3(to, 6, '#ffc0d6'); } } }
   }
   H_.bolts = H_.bolts.filter(b => !b.done); BOLT.burstT -= dt;
-  updateFoeShots(dt);
+  updateFoeShots(dt); golpeTick(dt);
   if (wall <= 0 && desCaiu()) { wall = 0; endHorde(true); return; }
   H_.enemies = H_.enemies.filter(e => e.hp > 0);
   if (!H_.toSpawn.length && !H_.enemies.length && !H_.bolts.length && !H_.shots.length) endHorde(false);

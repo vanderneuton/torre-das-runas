@@ -29,18 +29,22 @@ function amzVe(id) { // os três cumpridos: mais um coração
 }
 
 /* ================= CENA ================= */
-const GUE = { pr: {}, fort: null, fq: -1, cai: null, cav: null, cavOk: false, ver: 0 };
+const GUE = { g: null, sig: '', cai: null, cav: null, cavOk: false, ver: 0 };
 const CERCO = { on: false, s: 0, hp: 0, max: 1, vid: 0, vmax: 3, next: 0, orbs: [], fim: 0, raio: null, dano: 0 };
 const CERCO_N = [10, 14, 18, 22, 28], CERCO_GAP = [1.25, 1.12, 1, 0.9, 0.8], CERCO_VIDA = [3.2, 2.9, 2.6, 2.35, 2.1];
 function reinoLote(raw, n) { // um grupo de malhas em lote: o mesmo boneco desenhado n vezes
   const j = festaJunta(raw), g = new THREE.Group(); j.children.forEach(m => { const im = new THREE.InstancedMesh(m.geometry, m.material, n); im.frustumCulled = false; g.add(im); const h = m.children[0]; if (h) { const ih = new THREE.InstancedMesh(h.geometry, h.material, n); ih.instanceMatrix = im.instanceMatrix; ih.frustumCulled = false; ih.userData.isHull = true; g.add(ih); } }); return g;
 }
 const lotePoe = (g, i, m) => g.children.forEach(x => { if (!x.userData.isHull) x.setMatrixAt(i, m); }), lotePronto = g => g.children.forEach(x => { x.instanceMatrix.needsUpdate = true; });
+const guerraSigCena = () => fortN() + '|' + (reinosOpen() ? REINOS.map(k => amz(k.id)).join() : '');
+function guerraMonta() { // as 3 praças e a fortaleza ficam numa malha só (menos peças na memória de vídeo); refeita quando um coração ou uma torre muda
+  const g = new THREE.Group(), poe = (q, id) => { vilaPos(id, 0, 0, 0, q.position); q.rotation.y = VILA_A[id]; g.add(q); }; GUE.sig = guerraSigCena();
+  poe(REINO_ARTE.fortaleza(fortN()), 'fortaleza'); if (reinosOpen()) for (const k of REINOS) poe(REINO_ARTE.praca(k.id, amz(k.id)), k.id);
+  reinoTira(GUE.g); GUE.g = festaJunta(g); scene.add(GUE.g);
+}
 function guerraTick(dt, t, n, war) {
   if ((GUE.ver += dt) > 1) { GUE.ver = 0; if (reinosOpen()) { for (const k of REINOS) amzVe(k.id); } guerraApresenta(); }
-  for (const k of REINOS) { const c = reinosOpen() ? amz(k.id) : -1, P = GUE.pr[k.id] || (GUE.pr[k.id] = { c: -1, g: null }); if (P.c !== c) { P.c = c; reinoTira(P.g); P.g = c < 0 ? null : vilaPoe(festaJunta(REINO_ARTE.praca(k.id, c)), k.id); } if (P.g) P.g.visible = !war; }
-  if (GUE.fq !== fortN() && !GUE.cai) { GUE.fq = fortN(); reinoTira(GUE.fort); GUE.fort = vilaPoe(festaJunta(REINO_ARTE.fortaleza(GUE.fq)), 'fortaleza'); }
-  if (GUE.fort) GUE.fort.visible = !war;
+  if (GUE.sig !== guerraSigCena()) guerraMonta(); if (GUE.g) GUE.g.visible = !war;
   if (GUE.cai) { const C = GUE.cai; C.t += dt; const k = Math.min(1, C.t / 2.2); C.g.rotation.set(k * k * 0.5, VILA_A.fortaleza, k * k * 0.35, 'YXZ'); C.g.position.y = C.y - k * k * C.h; C.g.visible = !war; if (Math.random() < dt * 20) burst3(vilaPos('fortaleza', C.x + (Math.random() - 0.5) * 8, 2 + Math.random() * 14, C.z - 4, _rq), 8, ['#c98aff', '#fff1a8', '#7fe3d4'][Math.floor(Math.random() * 3)]); if (k >= 1) { GUE.cai = null; reinoTira(C.g); } }
   cercoTick(dt, t, war); cavTick(dt, t, war);
 }
@@ -85,7 +89,7 @@ function cercoToca(x, y) { // o dedo acerta o orbe mais perto
 }
 function cercoVence() {
   const C = CERCO, R = reinoS(), s = C.s, T = REINO_ARTE.TORRES[s]; C.fim = 2.6; C.orbs.forEach(q => { q.on = q.g.visible = false; }); R.fort = s + 1; const sh = Math.ceil(shardPer(hordesOpen() ? hordeLvl() : 1) * 30 * (s + 1)); S.shards += sh; REI.sig = '';
-  const g = vilaPoe(festaJunta(REINO_ARTE.torreCaindo(s)), 'fortaleza'); vilaPos('fortaleza', T[0], 0, T[1], g.position); GUE.cai = { g, t: 0, y: g.position.y, h: T[2] + 6, x: T[0], z: T[1] }; GUE.fq = R.fort; reinoTira(GUE.fort); GUE.fort = vilaPoe(festaJunta(REINO_ARTE.fortaleza(R.fort)), 'fortaleza');
+  const g = vilaPoe(festaJunta(REINO_ARTE.torreCaindo(s)), 'fortaleza'); vilaPos('fortaleza', T[0], 0, T[1], g.position); GUE.cai = { g, t: 0, y: g.position.y, h: T[2] + 6, x: T[0], z: T[1] }; guerraMonta();
   SND.play('vitoria'); flyGems(W / 2, H * 0.4, 'shard', 10); ringFx(vilaPos('fortaleza', 0, 2, 0), 26, s === 4 ? '#ffd36a' : '#c98aff');
   if (s === 4) { REI.fogos = { id: 'fortaleza', n: 14, t: 0 }; toast(`A Fortaleza Sombria virou a Fortaleza da Alvorada! +${fmt(sh)} Fragmentos. Prêmios em Cosméticos: Manto da Alvorada e Coroa da Alvorada. As hordas dão 10% mais Fragmentos para sempre.`, 12000); } else toast(`Torre ${s + 1} caiu! +${fmt(sh)} Fragmentos.`, 4500);
   skinCheck(); save();

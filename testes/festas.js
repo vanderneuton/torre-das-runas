@@ -31,7 +31,7 @@ const foto = async (p, nome) => { await p.evaluate(() => { document.getElementBy
 // roda dentro do jogo: joga a festa até completar a meta, tocando na cena
 function jogar(id) {
   const F = festaDe(id), log = { voltas: 0, erro: '' }; camPitch = 0.5; const mira = p => { camYaw = Math.atan2(p.x, p.z); lastDrag = Date.now(); __anda(1); const s = toScreen(p); return s; };
-  CYC.phase = 'day'; CYC.left = 1e6;
+  CYC.phase = 'day'; CYC.left = 1e6; DUEL.next = 1e6;
   while (festaN(id) < F.meta && log.voltas++ < 600) { __pula(1000);
     if (id === 'natal') { if (!XMAS.drop || !XMAS.drop.visible) { XMAS.next = 0; __anda(8); continue; } const s = mira(XMAS.drop.position); handleClick(s.x, s.y); continue; }
     if (id === 'saojoao') { if (FEST.arde > 0) { FEST.arde = 0; FEST.calor = 0; __anda(80); } const s = mira(FEST.g.position.clone().setY(FEST.g.position.y + 3)); handleClick(s.x, s.y); continue; }

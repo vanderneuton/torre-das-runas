@@ -48,5 +48,6 @@ function load() {
     return true;
   } catch (e) { return false; }
 }
-function save() { S.lastSave = Date.now(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
+let SAVE_LOCK = false; // v285: ligado enquanto a página recarrega com uma cópia restaurada
+function save() { if (SAVE_LOCK) return; S.lastSave = Date.now(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
 

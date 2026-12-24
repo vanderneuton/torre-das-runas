@@ -49,6 +49,9 @@
           <label class="sw"><input type="checkbox" id="cfgCalm"> Menos animações na tela <small>(botões, ícones e efeitos)</small></label>
           <label class="sw"><input type="checkbox" id="cfgFps"> Limitar a 30 quadros por segundo <small>(gasta menos bateria)</small></label>
           <label class="sw"><input type="checkbox" id="cfgAuto"> Nitidez automática <small>(baixa se o aparelho ficar lento)</small></label>
+          <div class="cfgsec">Cópia de segurança</div>
+          <small class="bklast" id="bkLast"></small>
+          <button class="btn small" id="bkOpen" type="button">Guardar ou restaurar</button>
           <div class="cfgsec">Informações do jogo</div>
           <div class="stats" id="stats"></div>
           <button class="btn small danger" id="wipeBtn" type="button">Apagar progresso</button>
@@ -71,6 +74,23 @@
         <g fill="none" stroke="#ffe08a" stroke-width="3" stroke-linecap="round"><path d="M100 14v18M100 168v18M14 100h18M168 100h18M39 39l13 13M148 148l13 13M39 161l13-13M148 52l13-13"/></g>
         <path d="M100 40 152 130H48Z M100 160 48 70h104Z" fill="none" stroke="#d8c8ff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="100" cy="100" r="16" fill="#fff8e0" stroke="#ffd36a" stroke-width="3"/></svg>
       <div class="awkt">A torre desperta</div><div class="awkn" id="awkN"></div>
+    </div>
+    <div class="giftv mbv" id="bkView" hidden role="dialog" aria-modal="true" aria-labelledby="bkTit">
+      <div class="giftbox mbbox bkbox">
+        <h3 id="bkTit">Cópia de segurança</h3>
+        <section><h4>Guardar</h4>
+          <p class="awayp">Seu progresso fica só neste aparelho. Guarde uma cópia para não perder nada ou para continuar em outro aparelho.</p>
+          <div class="bkrow"><button class="btn" id="bkFile" type="button">Salvar arquivo</button><button class="btn" id="bkCopy" type="button">Copiar código</button></div>
+          <textarea id="bkCode" readonly hidden rows="3" aria-label="Código do seu progresso"></textarea>
+          <p class="bkmsg" id="bkOut" role="status"></p></section>
+        <section><h4>Restaurar</h4>
+          <textarea id="bkIn" rows="3" placeholder="Cole o código aqui" aria-label="Código da cópia" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+          <div class="bkrow"><button class="btn small" id="bkPick" type="button">Escolher arquivo</button><button class="btn small" id="bkUndo" type="button" hidden>Voltar ao progresso anterior</button></div>
+          <input type="file" id="bkUp" accept=".txt,text/plain" hidden>
+          <p class="bkmsg" id="bkErr" role="alert"></p>
+          <div class="bkprev" id="bkPrev" hidden><div class="bkcmp" id="bkCmp"></div><p class="awayp">A cópia entra no lugar do progresso de agora. O de agora fica guardado, e dá para voltar a ele.</p><button class="btn" id="bkGo" type="button">Restaurar esta cópia</button></div></section>
+        <button class="btn small" id="bkClose" type="button">Fechar</button>
+      </div>
     </div>
     <div class="giftv mbv" id="mbView" hidden role="dialog" aria-modal="true" aria-label="De onde vem sua mana">
       <div class="giftbox mbbox">

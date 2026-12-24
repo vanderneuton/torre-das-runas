@@ -160,6 +160,7 @@ function handleClick(x, y) {
   if (!tapOk()) return;
   if (H_.active && THREEOK) {
     if (spellAim) { castAt(spellAim, x, y); return; }
+    if (golpeHit(x, y)) return; // v290: reagir ao golpe do chefe vem antes do golpe comum
     let hitFoe = null, bd = 1e9;
     for (const en of H_.enemies) { if (en.hp <= 0) continue; const sc = toScreen(_fp.copy(foePos(en)).setY(en.f.boss ? 2.4 : 1.2)); const d = Math.hypot(sc.x - x, sc.y - y); if (d < (en.f.boss ? 70 : 46) && d < bd) { bd = d; hitFoe = en; } }
     if (hitFoe) { const dmg = hitFoe.small && has('dissolver') ? hitFoe.hp + 1 : clickDmg() * (hitFoe.f.armor && has('martelo') ? 3 : 1); SND.play('golpe'); damage(hitFoe, dmg); floatText(fmt(dmg), x, y - 10, '#ffffff', true); return; }

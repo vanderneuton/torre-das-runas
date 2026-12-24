@@ -4,22 +4,24 @@
 #   bash testes/antes-de-publicar.sh --igual    (versão de arrumação: nenhuma tela pode mudar)
 set -e
 cd "$(dirname "$0")/.."
-echo "== 1/9 index.html montado a partir de src/"
+echo "== 1/10 index.html montado a partir de src/"
 python3 build.py --conferir
-echo "== 2/9 ritmo da economia (uns 5 minutos)"
+echo "== 2/10 ritmo da economia (uns 5 minutos)"
 node testes/ritmo.js
-echo "== 3/9 prints fixos, comparados com a versão da main"
+echo "== 3/10 prints fixos, comparados com a versão da main"
 node testes/prints.js "$@"
-echo "== 4/9 desempenho no PC e no celular, e checagem de memória (uns 5 minutos)"
+echo "== 4/10 desempenho no PC e no celular, e checagem de memória (uns 5 minutos)"
 node testes/desempenho.js
-echo "== 5/9 toques com vários dedos, zoom e limite por segundo"
+echo "== 5/10 toques com vários dedos, zoom e limite por segundo"
 node testes/toques.js
-echo "== 6/9 cópia de segurança do progresso"
+echo "== 6/10 cópia de segurança do progresso"
 node testes/copia.js
-echo "== 7/9 festas do ano, cada uma na sua data"
+echo "== 7/10 festas do ano, cada uma na sua data"
 node testes/festas.js
-echo "== 8/9 Reino Vivo: vilarejos, reinos e Fortaleza Sombria"
+echo "== 8/10 Reino Vivo: vilarejos, reinos e Fortaleza Sombria"
 node testes/reino.js
-echo "== 9/9 Desafios do Despertar: regras, metas e prêmios"
+echo "== 9/10 Desafios do Despertar: regras, metas e prêmios"
 node testes/desafios.js
+echo "== 10/10 golpes dos chefes: defender, deixar passar e avisos na tela"
+node testes/chefes.js
 echo "Tudo certo para publicar."

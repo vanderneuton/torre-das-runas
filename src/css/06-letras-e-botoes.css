@@ -136,3 +136,13 @@ body.cerco .floorbar, body.cerco #hint { visibility: hidden; }
 .descard.now, .descard.next { box-shadow: 0 0 0 2.5px #ffd36a; } .desok { font-size: 14px; font-weight: 700; color: #ffe08a; }
 .desfim { text-align: center; } .desfim.ok { color: #ffe08a !important; font-weight: 700; }
 .clock.deschip { cursor: pointer; color: #ffb37a; font-size: 13px; }
+
+/* v290: golpes dos chefes (aviso e projéteis que se tocam; o toque é lido pela cena, por isso não pegam o ponteiro) */
+.golpe { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 3; pointer-events: none; }
+.golpe > b, .golpe > span { position: absolute; left: var(--l, 0px); transform: translateX(-50%); white-space: nowrap; border: 2px solid #05060c; border-radius: 10px; padding: 2px 10px; }
+.golpe > b { bottom: 58px; background: #a5283c; color: #fff; font: 400 17px/1.2 var(--f-fantasy); } .golpe > span { top: 56px; background: #ffd36a; color: #1a1020; font: 700 14px/1.3 var(--f-body); }
+.gring { position: absolute; left: -46px; top: -46px; width: 92px; height: 92px; border-radius: 50%; background: conic-gradient(#ffd36a calc(var(--k, 1) * 360deg), rgba(5,6,12,.55) 0); -webkit-mask: radial-gradient(circle, transparent 35px, #000 36px); mask: radial-gradient(circle, transparent 35px, #000 36px); }
+.golpe em { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); font: 800 34px/1 var(--f-body); color: #fff; -webkit-text-stroke: 5px #05060c; paint-order: stroke fill; }
+.golpe.bate em { animation: gbate .16s ease-out; } @keyframes gbate { from { transform: translate(-50%, -50%) scale(1.6); } }
+.gvoa { position: absolute; left: -36px; top: -36px; width: 72px; height: 72px; z-index: 4; pointer-events: none; will-change: transform; } .gvoa svg { width: 100%; height: 100%; } .gvoa.fim { opacity: 0; transition: opacity .25s, transform .25s; }
+@media (max-width: 860px) { body.inwar .debug:not([open]) { visibility: hidden; } } /* na horda a caixa de testes não cobre o aviso */

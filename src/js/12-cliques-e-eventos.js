@@ -131,7 +131,7 @@ const TAPS = { max: 20, at: new Float64Array(20).fill(-1e9), i: 0 };
 function tapOk() { const now = performance.now(); if (now - TAPS.at[TAPS.i] < 1000) return false; TAPS.at[TAPS.i] = now; TAPS.i = (TAPS.i + 1) % TAPS.max; return true; }
 sky.addEventListener('pointerdown', e => {
   if (e.button !== undefined && e.button > 0) return;
-  dragState = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: !!(pinch && pinch.on), tol: e.pointerType === 'touch' ? 12 : 6 };
+  dragState = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: !!(pinch && pinch.on), tol: e.pointerType === 'touch' ? 12 : 6, t0: performance.now(), seguro: false };
   touches.set(e.pointerId, dragState); pinchPair();
   try { sky.setPointerCapture(e.pointerId); } catch (_) {}
 });
@@ -152,7 +152,7 @@ function endDrag(e, cancel) {
   const t = touches.get(e.pointerId); if (!t) return;
   touches.delete(e.pointerId); pinchPair();
   if (!touches.size) { dragState = null; sky.classList.remove('dragging'); }
-  if (!t.moved && !cancel) { const r = sky.getBoundingClientRect(); handleClick(e.clientX - r.left, e.clientY - r.top); }
+  if (!t.moved && !cancel && !t.seguro) { const r = sky.getBoundingClientRect(); handleClick(e.clientX - r.left, e.clientY - r.top); }
 }
 sky.addEventListener('pointerup', e => endDrag(e, false));
 sky.addEventListener('pointercancel', e => endDrag(e, true));

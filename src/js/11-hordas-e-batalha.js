@@ -23,7 +23,7 @@ function startHorde() {
   if (n >= 7) pool.push(9); if (n >= 12) pool.push(10); if (n >= 24) pool.push(11); // v98: arqueiros, bruxas e ogros atiram de longe
   for (let i = 0; i < cnt; i++) q.push(FOES[pool[Math.floor(Math.random() * pool.length)]]);
   if (n % 5 === 0) q.push(n % 25 === 0 ? FOES[7] : FOES[3]); // a cada 25 hordas vem o Lich
-  Object.assign(H_, { active: true, enemies: [], toSpawn: q, a0: Math.random() * 6.28, hitSum: 0, hitT: 0, killed: 0, total: q.length, bolts: [], shots: [], dur: 0 });
+  Object.assign(H_, { active: true, enemies: [], toSpawn: q, a0: Math.random() * 6.28, hitSum: 0, hitT: 0, killed: 0, total: q.length, bolts: [], shots: [], dur: 0, folego: false });
   if (S.bestWave < 19 && q.some(f => f.armor)) setTimeout(() => toast('Chegaram Trolls de Pedra! A casca deles corta pela metade os tiros da torre, mas toques e feitiços acertam com força total.', 6000), 9000);
   if (S.bestWave < 30 && q.some(f => f.split)) setTimeout(() => toast('Gosmas Arcanas (verdes) chegaram: ao serem derrotadas, cada uma se divide em duas gosminhas!', 6000), 7000);
   if (S.bestWave < 7 && q.some(f => f.id === 'arqueiro')) setTimeout(() => toast('Goblins Arqueiros chegaram: eles param longe e atiram flechas no escudo. Toque neles para derrubá-los!', 6000), 6000);
@@ -256,7 +256,7 @@ function endHorde(lost) {
   H_.enemies.forEach(removeFoe); H_.enemies = []; H_.toSpawn = []; H_.bolts.forEach(boltDrop); H_.bolts = []; H_.shots.forEach(b => { if (b.m) { boltLayer.remove(b.m); b.tr.forEach(sp => boltLayer.remove(sp)); } }); H_.shots = [];
   if (!lost) {
     const bonus = Math.ceil(shardPer(hordeLvl()) * 3 * lootMult() * pactMul.loot());
-    S.shards += bonus; S.bestWave = Math.max(S.bestWave, n); S.wave++;
+    S.shards += bonus; S.bestWave = Math.max(S.bestWave, n); S.wave++; desVence(n);
     S.serie = (S.serie || 0) + 1; { const sr = S.serie; setTimeout(() => toast(`Série de vitórias: ${sr} seguida${sr > 1 ? 's' : ''}! Produção +${Math.min(10, sr) * (has('estandarte') ? 8 : 5)}%${sr >= 10 ? ' (máximo)' : ''}.`, 3500), 4200); }
     toast(`Horda ${n} vencida! +${fmt(bonus)} fragmentos de bônus. Logo amanhece.`, 4000);
     { const rl = enchLvl('reservatorio'), v = rl ? mps() * (H_.dur || 0) * 0.2 * rl : 0; // v87: Reservatório Noturno
@@ -267,7 +267,7 @@ function endHorde(lost) {
   }
   CYC.left = 8; // a noite termina com calma e o dia nasce
 }
-function toDay() { SND.mood('dia'); CYC.phase = 'day'; CYC.left = DAY_LEN; wall = wallMax(); }
+function toDay() { SND.mood('dia'); CYC.phase = 'day'; CYC.left = desDia(); wall = wallMax(); }
 function toNight() {
   if (CYC.phase === 'night') return; CYC.phase = 'night'; CYC.left = QUIET_NIGHT; SND.mood('noite');
   const call = CYC.call; CYC.call = false;
@@ -279,7 +279,7 @@ function updateCycle(dt) {
   if (CYC.phase === 'day') { if (CYC.left <= 0) toNight(); }
   else if (!H_.active && CYC.left <= 0) toDay();
 }
-const wallRegen = () => 0.005 * enchLvl('pedra') + 0.005 * enchOn('l_cura') + (owns('luz4') ? 0.02 : 0) + 0.01 * enchLvl('egide') + efA('regen');
+const wallRegen = () => 0.005 * enchLvl('pedra') + 0.005 * enchOn('l_cura') + (owns('luz4') ? 0.02 : 0) + 0.01 * enchLvl('egide') + efA('regen') + desRegen();
 const VOLLEY = 4; // magias por disparo, no máximo
 function updateHorde(dt, t) {
   if (DYING.length) updateDying(dt);
@@ -291,7 +291,7 @@ function updateHorde(dt, t) {
   for (const e of H_.enemies) {
     if (e.slowT > 0) e.slowT -= dt;
     const R = e.f.ranged, stop = R ? R.stop : 0, moving = e.d > stop;
-    if (moving) e.d = Math.max(stop, e.d - dt * (1 / 30) * e.f.speed * (e.slowT > 0 ? COLD_SPD : sm));
+    if (moving) e.d = Math.max(stop, e.d - dt * (1 / 30) * e.f.speed * desFoeSpd() * (e.slowT > 0 ? COLD_SPD : sm));
     if (R && !moving && e.hp > 0) { e.atkT -= dt * (e.slowT > 0 ? 0.5 : 1); if (e.atkT <= 0) { e.atkT = R.cd * (0.85 + Math.random() * 0.3); foeShoot(e); } } // v98: atira de longe
     if (e.shootA > 0) e.shootA = Math.max(0, e.shootA - dt);
     e.bob += dt * 8; e.hit = Math.max(0, e.hit - dt);
@@ -317,7 +317,7 @@ function updateHorde(dt, t) {
       }
     }
   }
-  if (wall <= 0) { wall = 0; endHorde(true); return; }
+  if (wall <= 0 && desCaiu()) { wall = 0; endHorde(true); return; }
   H_.enemies = H_.enemies.filter(e => e.hp > 0);
   // torre dispara. v279: o dano que sobra de um inimigo quase morto passa para o próximo (até 4 magias por disparo), senão a torre
   // gastaria um disparo inteiro em cada diabrete e a horda, que agora vem toda junta, chegaria ao escudo mesmo com a torre forte
@@ -341,7 +341,7 @@ function updateHorde(dt, t) {
   }
   H_.bolts = H_.bolts.filter(b => !b.done); BOLT.burstT -= dt;
   updateFoeShots(dt);
-  if (wall <= 0) { wall = 0; endHorde(true); return; }
+  if (wall <= 0 && desCaiu()) { wall = 0; endHorde(true); return; }
   H_.enemies = H_.enemies.filter(e => e.hp > 0);
   if (!H_.toSpawn.length && !H_.enemies.length && !H_.bolts.length && !H_.shots.length) endHorde(false);
 }
@@ -372,7 +372,7 @@ function renderSpellBar() {
   let any = false;
   SPELLS.forEach(sp => {
     const b = spellBtns[sp.id], lv = spellLvl(sp.id); b.hidden = !lv; if (!lv) return; any = true;
-    const left = spellLeft(sp); b.disabled = left > 0 || !H_.active;
+    const left = spellLeft(sp); b.disabled = left > 0 || !H_.active || desOn('silencio');
     b.querySelector('.cdv').style.setProperty('--cd', left > 0 ? (left / spellCd(sp) * 100).toFixed(1) + '%' : '0%');
     b.querySelector('.cdn').textContent = left > 0 ? Math.ceil(left) : '';
     b.setAttribute('aria-pressed', spellAim === sp ? 'true' : 'false');
@@ -381,7 +381,7 @@ function renderSpellBar() {
 }
 function setAim(sp) { spellAim = sp; sky.classList.toggle('aiming', !!sp); $('aimTip').hidden = !sp; if (aimRing) { aimRing.visible = !!sp; aimRing.scale.setScalar(has('fogo2') ? 1.5 : 1); } renderSpellBar(); }
 function trySpell(sp) {
-  if (!H_.active || !spellLvl(sp.id) || spellLeft(sp) > 0) return;
+  if (!H_.active || !spellLvl(sp.id) || spellLeft(sp) > 0) return; if (desOn('silencio')) { floatText('Torre Silenciosa: sem feitiços', W / 2, H * 0.6, '#b9c2ff'); return; }
   if (sp.aim) { setAim(spellAim === sp ? null : sp); return; }
   castSpell(sp, null);
 }

@@ -10,7 +10,7 @@ function frame(now) {
   if (comet) moveComet(dt);
   transTick(); focoTick(); constTick(dt); autoTick(dt); if (HEAT.h > 0) HEAT.h = Math.max(0, HEAT.h - heatDec() * dt);
   updateMerchant(dt, t); updateRain(dt);
-  updateCycle(dt);
+  updateCycle(dt); desTick(dt);
   updateHorde(dt, t); reinoHorda(dt);
   if (TRNG.cur) trnTick(dt);
   if (THREEOK) {

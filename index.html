@@ -1558,6 +1558,18 @@ body.gq-media :is(.floorbar, .book, .debug, .spellbar, .grip), body.gq-leve :is(
 .cercofx { position: absolute; inset: 0; pointer-events: none; z-index: 5; opacity: 0; background: radial-gradient(transparent 45%, rgba(255, 40, 80, .75)); } .cercofx.on { animation: cercofx .5s ease-out; } @keyframes cercofx { from { opacity: 1; } to { opacity: 0; } }
 body.cerco .floorbar, body.cerco #hint { visibility: hidden; }
 @media (max-width: 860px) { .cercohud { left: 50%; bottom: calc(var(--sheet) + 30px); } }
+
+/* v289: Desafios do Despertar */
+.descount { color: var(--ember); font: 700 15px/1 var(--f-body); }
+.desbox { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; } .desbox > p { grid-column: 1 / -1; font-size: 14px; }
+.descard { position: relative; background: linear-gradient(var(--f1), var(--f2)); border: 2.5px solid #05060c; border-radius: 14px; padding: 11px 12px 11px 66px; display: grid; gap: 5px; align-content: start; color: #fff; }
+.descard > svg { position: absolute; left: 10px; top: 11px; width: 46px; height: 46px; }
+.descard p { margin: 0; color: #fff; font-size: 14px; line-height: 1.3; } .awake .descard h3 { font-size: 18px; min-width: 0; }
+.dtop { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 34px; } .dtop .btn { flex: none; min-width: 88px; }
+.descard .dmeta { font-weight: 700; } .descard .dpz { background: rgba(0,0,0,.32); border-radius: 9px; padding: 6px 9px; } .dpz b { color: #ffe08a; }
+.descard.now, .descard.next { box-shadow: 0 0 0 2.5px #ffd36a; } .desok { font-size: 14px; font-weight: 700; color: #ffe08a; }
+.desfim { text-align: center; } .desfim.ok { color: #ffe08a !important; font-weight: 700; }
+.clock.deschip { cursor: pointer; color: #ffb37a; font-size: 13px; }
 </style>
 <!-- v283: abertura do app (círculo de runas). Aparece antes de tudo; quem abre é js/16-abertura-do-app.js -->
 <div class="openv" id="openView" role="status" aria-label="Abrindo Torre das Runas">
@@ -1595,7 +1607,7 @@ body.cerco .floorbar, body.cerco #hint { visibility: hidden; }
         <div id="ritmoGem" hidden aria-hidden="true"></div><div id="ritmoHud" hidden aria-hidden="true"><div class="rbar"><i class="rzone"></i><i class="rfill"></i></div><div class="rstk"><b>0</b><small>compasso</small></div></div>
         <div class="spellbar" id="spellBar" role="toolbar" aria-label="Feitiços de batalha"></div>
         <div class="aimtip" id="aimTip" hidden>Clique no chão para lançar · Esc cancela</div>
-        <div class="topbar"><span class="clock" id="clock">Dia</span><button class="clock bless" id="blessChip" type="button" data-help="bless" aria-label="Bênção do dia"></button><span class="tright"><button class="btn small" id="waitBtn" type="button" aria-label="Esperar até a noite"><svg class="wmoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3a9 9 0 1 0 6 13.5A7.5 7.5 0 0 1 15 3Z" fill="#fff6c8" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/><circle cx="10" cy="14" r="1.4" fill="#d8c890"/><circle cx="13" cy="18" r="1" fill="#d8c890"/></svg><span class="wtxt">Esperar até a noite</span></button><button class="giftbtn" id="giftBtn" type="button" aria-label="Presente do dia" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="13" width="22" height="15" rx="2" fill="#ff7a9c" stroke="#05060c" stroke-width="2.4"/><rect x="3" y="9" width="26" height="6" rx="2" fill="#ff9ab4" stroke="#05060c" stroke-width="2.4"/><rect x="14" y="9" width="4" height="19" fill="#ffd36a" stroke="#05060c" stroke-width="2"/><path d="M16 9c-3-6-9-5-7-1 1 2 4 1 7 1zM16 9c3-6 9-5 7-1-1 2-4 1-7 1z" fill="#ffd36a" stroke="#05060c" stroke-width="2"/></svg></button><button class="sndbtn cfgbtn" id="sndBtn" type="button" aria-label="Configurações" aria-expanded="false" aria-controls="sndPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2.5h3.4l.5 2.6 1.8.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.8 2.6.5v3.4l-2.6.5-.8 1.8 1.5 2.2-2.4 2.4-2.2-1.5-1.8.8-.5 2.6h-3.4l-.5-2.6-1.8-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.8-2.6-.5v-3.4l2.6-.5.8-1.8-1.5-2.2 2.4-2.4 2.2 1.5 1.8-.8Z" fill="currentColor" stroke="#05060c" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.6" fill="#2c3354" stroke="#05060c" stroke-width="1.5"/></svg><span class="mutex" aria-hidden="true"></span></button><div class="sndpanel cfgpanel" id="sndPanel" hidden role="dialog" aria-label="Configurações">
+        <div class="topbar"><span class="clock" id="clock">Dia</span><button class="clock bless" id="blessChip" type="button" data-help="bless" aria-label="Bênção do dia"></button><button class="clock deschip" id="desChip" type="button" hidden></button><span class="tright"><button class="btn small" id="waitBtn" type="button" aria-label="Esperar até a noite"><svg class="wmoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3a9 9 0 1 0 6 13.5A7.5 7.5 0 0 1 15 3Z" fill="#fff6c8" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/><circle cx="10" cy="14" r="1.4" fill="#d8c890"/><circle cx="13" cy="18" r="1" fill="#d8c890"/></svg><span class="wtxt">Esperar até a noite</span></button><button class="giftbtn" id="giftBtn" type="button" aria-label="Presente do dia" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="13" width="22" height="15" rx="2" fill="#ff7a9c" stroke="#05060c" stroke-width="2.4"/><rect x="3" y="9" width="26" height="6" rx="2" fill="#ff9ab4" stroke="#05060c" stroke-width="2.4"/><rect x="14" y="9" width="4" height="19" fill="#ffd36a" stroke="#05060c" stroke-width="2"/><path d="M16 9c-3-6-9-5-7-1 1 2 4 1 7 1zM16 9c3-6 9-5 7-1-1 2-4 1-7 1z" fill="#ffd36a" stroke="#05060c" stroke-width="2"/></svg></button><button class="sndbtn cfgbtn" id="sndBtn" type="button" aria-label="Configurações" aria-expanded="false" aria-controls="sndPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2.5h3.4l.5 2.6 1.8.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.8 2.6.5v3.4l-2.6.5-.8 1.8 1.5 2.2-2.4 2.4-2.2-1.5-1.8.8-.5 2.6h-3.4l-.5-2.6-1.8-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.8-2.6-.5v-3.4l2.6-.5.8-1.8-1.5-2.2 2.4-2.4 2.2 1.5 1.8-.8Z" fill="currentColor" stroke="#05060c" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.6" fill="#2c3354" stroke="#05060c" stroke-width="1.5"/></svg><span class="mutex" aria-hidden="true"></span></button><div class="sndpanel cfgpanel" id="sndPanel" hidden role="dialog" aria-label="Configurações">
           <div class="cfghead"><b>Configurações</b><button class="cfgclose" type="button" id="cfgClose" aria-label="Fechar">✕</button></div>
           <div class="cfgsec">Som e música</div>
           <label class="sw"><input type="checkbox" id="sndOn"> Som ligado <small>(tecla M)</small></label>
@@ -1874,6 +1886,8 @@ body.cerco .floorbar, body.cerco #hint { visibility: hidden; }
           <div class="btnrow"><button class="btn" id="awakeBtn" disabled>Despertar</button><button class="btn ghost" id="awakeCancel" hidden>Cancelar</button></div>
           <div class="hrow"><h3>Árvore Rúnica</h3><button class="help" type="button" data-help="ench" aria-label="Como funciona a Árvore Rúnica">?</button></div>
           <button class="treeopen" id="treeOpen" type="button" aria-haspopup="dialog"><span class="to-ico" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 58V30M32 40l-12-10M32 36l12-9M20 30l-6-8M20 30l2-10M44 27l6-8M44 27l-1-10" fill="none" stroke="#05060c" stroke-width="6" stroke-linecap="round"/><path d="M32 58V30M32 40l-12-10M32 36l12-9M20 30l-6-8M20 30l2-10M44 27l6-8M44 27l-1-10" fill="none" stroke="#b59cff" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="24" r="6" fill="#b59cff" stroke="#05060c" stroke-width="2.5"/><circle cx="14" cy="21" r="4.5" fill="#ffd36a" stroke="#05060c" stroke-width="2.5"/><circle cx="22" cy="18" r="4.5" fill="#7fe3d4" stroke="#05060c" stroke-width="2.5"/><circle cx="50" cy="18" r="4.5" fill="#c48cff" stroke="#05060c" stroke-width="2.5"/><circle cx="43" cy="16" r="4.5" fill="#ff8a5b" stroke="#05060c" stroke-width="2.5"/><path d="M22 58h20" stroke="#05060c" stroke-width="4" stroke-linecap="round"/></svg></span><span class="to-tx"><b>Abrir a Árvore Rúnica</b><small id="treeOpenPts"></small><em class="to-can" id="treeOpenCan" hidden></em></span><span class="to-go" aria-hidden="true">›</span></button>
+          <div class="hrow" id="desHead"><h3>Desafios do Despertar</h3><span class="descount" id="desCount"></span><button class="help" type="button" data-help="des" aria-label="Como funcionam os Desafios do Despertar">?</button></div>
+          <div class="desbox" id="desBox"></div>
         </div>
       </div>
     </section>
@@ -2287,7 +2301,7 @@ function fresh(keep) {
     runes: k.runes || 0, marco: k.marco || 1, marcoSeen: k.marcoSeen || 0, autoTree: !!k.autoTree, chc: k.chc || {}, chcAw: k.chcAw || {}, chcV: k.chcV || 0, refundAw: k.refundAw === undefined ? -1 : k.refundAw, escBr: k.escBr || '', intro: 0, awakenings: k.awakenings || 0, cometsCaught: k.cometsCaught || 0, buff: null,
     shards: k.shards || 0, wave: 1, bestWave: k.bestWave || 0, kills: k.kills || 0,
     relics: k.relics || {}, arsenal: k.arsenal || {}, pacts: k.pacts || {}, spells: k.spells || {},
-    merBought: k.merBought || 0, rains: k.rains || 0, snowmen: k.snowmen || 0, forja: k.forja || 0, fLuz: k.fLuz || 0, fRun: k.fRun || 0, rifts: k.rifts || 0, wisps: k.wisps || 0, leys: k.leys || 0, leyMax: k.leyMax || 0, meteors: k.meteors || 0, runcs: k.runcs || 0, runcDrops: k.runcDrops || 0, runcBest: k.runcBest || 0, craters: k.craters || 0, duels: k.duels || 0, duelLv: k.duelLv || 0, duelLoss: k.duelLoss || 0, alq: k.alq || { cur: null, end: 0, t: 0, inv: {}, act: {}, brews: 0, drinks: 0 }, ecos: k.ecos || 0, balloons: k.balloons || 0, ecoBest: k.ecoBest || 0, cofre: k.cofre || { amt: 0, t0: 0, n: 0, gain: 0, best: 0 }, fus: k.fus && Array.isArray(k.fus.g) ? k.fus : { g: [0, 0, 0, 0, 0, 0, 0, 0], c: 0, n: 0, best: 0, drops: 0 }, contr: k.contr || { offer: -1, cur: null, next: Date.now() + 120000, done: 0, fail: 0 }, res: k.res || { cur: null, end: 0, t: 0, lv: {}, done: 0 }, wheel: k.wheel || { next: 0, n: 0, jack: 0, tok: 0 }, chests: k.chests || { n: 0, gold: 0 }, xmas: k.xmas || null, xmasTotal: k.xmasTotal || 0, fest: k.fest || {}, reino: k.reino || null, bolts: k.bolts || 0, flies: k.flies || 0, jars: k.jars || 0, bloods: k.bloods || 0, bloodWins: k.bloodWins || 0, bloodPity: k.bloodPity || 0, daily: k.daily || null, dailySets: k.dailySets || 0, ench: k.ench || {}, ach: k.ach || {}, gift: k.gift || { last: '', streak: 0, total: 0 }, well: k.well || { next: 0, n: 0, wish: 0 }, fish: k.fish || {}, garden: k.garden || { plots: [], harv: 0, buff: 0, kinds: {} }, best: k.best || (k.trolls || k.lichs ? { troll: k.trolls || 0, lich: k.lichs || 0 } : {}), auto: k.auto || { gen: false, upg: false }, rainbows: k.rainbows || 0, consts: k.consts || {}, constTotal: k.constTotal || 0, skins: k.skins || { mage: 'classico', pet: 'natural', own: {} }, pet: k.pet || { xp: 0, meals: 5, mealT: Date.now(), name: '', lastPet: 0, fed: 0, finds: 0 }, trolls: k.trolls || 0, gosmas: k.gosmas || 0, discharges: k.discharges || 0, sinfonias: k.sinfonias || 0, cargas: k.cargas || 0, compassos: k.compassos || 0, ritmoBest: k.ritmoBest || 0, trn: k.trn || {}, trnUp: k.trnUp || {}, cps: k.cps || {}, truce: !!k.truce, mem: k.mem || { until: 0, mult: 1, next: 0, best: 0, n: 0 }, rajadas: k.rajadas || 0, serie: k.serie || 0, afinidade: k.afinidade || 0, transbordos: k.transbordos || 0, centelhas: k.centelhas || 0, focoMax: k.focoMax || 0, erupcoes: k.erupcoes || 0, lichs: k.lichs || 0, bestCombo: k.bestCombo || 0, waves: k.waves || 0, path: k.path || null, lastSave: Date.now(), started: k.started || Date.now()
+    merBought: k.merBought || 0, rains: k.rains || 0, snowmen: k.snowmen || 0, forja: k.forja || 0, fLuz: k.fLuz || 0, fRun: k.fRun || 0, rifts: k.rifts || 0, wisps: k.wisps || 0, leys: k.leys || 0, leyMax: k.leyMax || 0, meteors: k.meteors || 0, runcs: k.runcs || 0, runcDrops: k.runcDrops || 0, runcBest: k.runcBest || 0, craters: k.craters || 0, duels: k.duels || 0, duelLv: k.duelLv || 0, duelLoss: k.duelLoss || 0, alq: k.alq || { cur: null, end: 0, t: 0, inv: {}, act: {}, brews: 0, drinks: 0 }, ecos: k.ecos || 0, balloons: k.balloons || 0, ecoBest: k.ecoBest || 0, cofre: k.cofre || { amt: 0, t0: 0, n: 0, gain: 0, best: 0 }, fus: k.fus && Array.isArray(k.fus.g) ? k.fus : { g: [0, 0, 0, 0, 0, 0, 0, 0], c: 0, n: 0, best: 0, drops: 0 }, contr: k.contr || { offer: -1, cur: null, next: Date.now() + 120000, done: 0, fail: 0 }, res: k.res || { cur: null, end: 0, t: 0, lv: {}, done: 0 }, wheel: k.wheel || { next: 0, n: 0, jack: 0, tok: 0 }, chests: k.chests || { n: 0, gold: 0 }, xmas: k.xmas || null, xmasTotal: k.xmasTotal || 0, fest: k.fest || {}, reino: k.reino || null, des: k.des || null, bolts: k.bolts || 0, flies: k.flies || 0, jars: k.jars || 0, bloods: k.bloods || 0, bloodWins: k.bloodWins || 0, bloodPity: k.bloodPity || 0, daily: k.daily || null, dailySets: k.dailySets || 0, ench: k.ench || {}, ach: k.ach || {}, gift: k.gift || { last: '', streak: 0, total: 0 }, well: k.well || { next: 0, n: 0, wish: 0 }, fish: k.fish || {}, garden: k.garden || { plots: [], harv: 0, buff: 0, kinds: {} }, best: k.best || (k.trolls || k.lichs ? { troll: k.trolls || 0, lich: k.lichs || 0 } : {}), auto: k.auto || { gen: false, upg: false }, rainbows: k.rainbows || 0, consts: k.consts || {}, constTotal: k.constTotal || 0, skins: k.skins || { mage: 'classico', pet: 'natural', own: {} }, pet: k.pet || { xp: 0, meals: 5, mealT: Date.now(), name: '', lastPet: 0, fed: 0, finds: 0 }, trolls: k.trolls || 0, gosmas: k.gosmas || 0, discharges: k.discharges || 0, sinfonias: k.sinfonias || 0, cargas: k.cargas || 0, compassos: k.compassos || 0, ritmoBest: k.ritmoBest || 0, trn: k.trn || {}, trnUp: k.trnUp || {}, cps: k.cps || {}, truce: !!k.truce, mem: k.mem || { until: 0, mult: 1, next: 0, best: 0, n: 0 }, rajadas: k.rajadas || 0, serie: k.serie || 0, afinidade: k.afinidade || 0, transbordos: k.transbordos || 0, centelhas: k.centelhas || 0, focoMax: k.focoMax || 0, erupcoes: k.erupcoes || 0, lichs: k.lichs || 0, bestCombo: k.bestCombo || 0, waves: k.waves || 0, path: k.path || null, lastSave: Date.now(), started: k.started || Date.now()
   };
 }
 let S = fresh();
@@ -2660,6 +2674,7 @@ const SKINS = {
     { id: 'abobora',   name: 'Manto Bruxo Abóbora', c: ['#4a3486', '#1c1236', '#f07a1c', '#ff9a2a'], fest: 'bruxas', req: s => festaMax(s, 'bruxas') >= 30, rt: 'Dia das Bruxas: pegue 30 doces' },
     { id: 'velhinho',  name: 'Manto Bom Velhinho', c: ['#d0202c', '#8f1420', '#1f7a3c', '#f4c95a'], fest: 'natal', req: s => festaMax(s, 'natal') >= 30, rt: 'Natal: pendure 30 bolas' },
     { id: 'alvorada',  name: 'Manto da Alvorada',  c: ['#f4f0ff', '#cdbcf2', '#6a3fc0', '#ffd36a'], fest: 'alvorada', req: s => ((s.reino && s.reino.fort) || 0) >= 5, rt: 'Vença a Fortaleza Sombria' },
+    { id: 'provas',    name: 'Manto das Provações', c: ['#3b3f58', '#262a40', '#8f2a30', '#ff9a4a'], fest: 'provas', req: s => desN(s) >= DES.length, rt: 'Vença os seis Desafios do Despertar' }, // v289
   ],
   hat: [
     { id: 'none',     name: 'Sem acessório',     col: ['#3a4060'] },
@@ -2684,6 +2699,7 @@ const SKINS = {
     { id: 'sombra',  name: 'Raposa Sombria',   c: { fur: '#3c3454', cream: '#8f7fb8', dark: '#120e1c', sock: '#241e34', glow: '#c48cff' }, req: s => (s.kills || 0) >= 2000, rt: 'Derrote 2.000 inimigos' },
     { id: 'flor',    name: 'Raposa Cerejeira', c: { fur: '#ff9ccf', cream: '#fff1fa', dark: '#6a2a5a', sock: '#b05a90', glow: '#ffd6ee' }, req: s => ((s.pet && s.pet.finds) || 0) >= 40, rt: 'Pegue 40 bolhas de mana da raposa' },
     { id: 'dourada', name: 'Raposa Dourada',   c: { fur: '#f2c45a', cream: '#fff4cf', dark: '#6a4a10', sock: '#a8782a', glow: '#fff1a8' }, req: s => petLvOf(s) >= 50, rt: 'Leve a raposa ao nível 50' },
+    { id: 'provas',  name: 'Raposa das Provações', c: { fur: '#5a6288', cream: '#e6ebff', dark: '#1a1e30', sock: '#8f2a30', glow: '#ff7a4a' }, req: s => desN(s) >= DES.length, rt: 'Vença os seis Desafios do Despertar' }, // v289
   ],
 };
 const ACHS = [
@@ -3062,7 +3078,7 @@ const CASTLE_MAX = CASTLE_LV.length - 1;
 const GEN_CASTLE = { faisca: 1, vela: 1, coruja: 1, golem: 1, sala: 2, fantasma: 2, wyrm: 3, estrela: 3, fenix: 3, grifo: 4, ent: 4, tita: 5, kraken: 5, dragao: 5 };
 const castleLv = () => Math.max(1, Math.min(CASTLE_MAX, S.castle || 1));
 const castleOk = id => castleLv() >= (GEN_CASTLE[id] || 1);
-const genOpen = gi => unlockedGen(gi) && castleOk(GENS[gi].id); // pode comprar: descoberto e cabe no castelo
+const genOpen = gi => unlockedGen(gi) && castleOk(GENS[gi].id) && S.gens[GENS[gi].id] < famCap(); // pode comprar: descoberto e cabe no castelo
 const gardenOpen = () => castleLv() >= 2, wellOpen = () => castleLv() >= 3, pondOpen = () => castleLv() >= 4;
 const castleCost = l => 1.5 * G[CASTLE_LV[l].gen].base;
 const castleNeedFor = () => { const l = castleLv(); return l < CASTLE_MAX && GENS.some((g, gi) => unlockedGen(gi) && !castleOk(g.id)); }; // algum familiar já descoberto espera a muralha
@@ -3163,7 +3179,7 @@ const partsTxt = L => L.filter(p => Math.abs(p[1] - 1) > 1e-6).map(p => `${p[0]}
 function genRate(g) { return g.rate * genMult(g.id) * manaMult(); }
 function mps() { let t = 0; for (const g of GENS) t += (S.gens[g.id] || 0) * genRate(g); return t; }
 function mpc() {
-  let c = 1, reso = 0, mult = 1;
+  if (desOn('maos')) return 1; let c = 1, reso = 0, mult = 1; // v289: desafio Mãos Atadas
   for (const u of UPGRADES) if (owns(u.id)) { if (u.kind === 'click') mult *= u.mult; if (u.kind === 'reso') reso += u.add; }
   mult *= (1 + 0.4 * enchOn('d_sombra')) * (1 + enchOn('d_lua')) * (1 + enchLvl('tempest')) * (enchLvl('cajastral') ? 2 : 1) * (1 + enchLvl('cometoque')) * marcoMul('click')
     * (1 + 0.4 * enchLvl('supernova')) * (enchLvl('cajinf') ? 2 : 1) * (enchLvl('selomarco') ? 1 + 0.1 * marco() : 1) * (1 + 0.2 * (CYC.phase === 'night' ? enchOn('d_ceifa') : enchOn('l_luz'))) * efM('click'); // v260, v272
@@ -3172,7 +3188,7 @@ function mpc() {
 }
 const famDisc = () => (1 - 0.02 * enchLvl('sangueant') - 0.02 * enchLvl('pechincha')) * (1 - 0.01 * resLv('economia')); // Sangue Antigo
 function costOf(g, n) { const o = S.gens[g.id]; return famDisc() * g.base * Math.pow(GROW, o) * (Math.pow(GROW, n) - 1) / (GROW - 1); }
-function maxAfford(g) { const c0 = famDisc() * g.base * Math.pow(GROW, S.gens[g.id]); return Math.max(0, Math.floor(Math.log(S.mana * (GROW - 1) / c0 + 1) / Math.log(GROW))); }
+function maxAfford(g) { const c0 = famDisc() * g.base * Math.pow(GROW, S.gens[g.id]); return Math.max(0, Math.min(famCap() - S.gens[g.id], Math.floor(Math.log(S.mana * (GROW - 1) / c0 + 1) / Math.log(GROW)))); }
 const runeGainMult = () => (1 + 0.1 * enchLvl('bolsa') + 0.1 * enchLvl('fortuna') + 0.2 * enchLvl('heranca')) * (enchLvl('ciclo') ? 2 : 1) * marcoMul('rune') * efM('rune'); // v247: Herança e Ciclo Eterno; v249: prêmios dos marcos
 // v253: as runas do Despertar crescem com o NÚMERO DE DÍGITOS da mana (log), não com a raiz: assim um bônus grande não vira uma avalanche de runas
 const runeBaseOf = life => { const x = Math.log10(Math.max(1, life)) - RUNE_LOG0; return x <= 0 ? 0 : Math.pow(x, RUNE_POW); };
@@ -3186,7 +3202,7 @@ const unlockedGen = gi => gi === 0 || S.gens[GENS[gi-1].id] > 0 || S.lifeMana >=
 function towerDps() {
   let d = 3; for (const g of GENS) d += S.gens[g.id] * g.atk;
   let m = 1; for (const u of UPGRADES) if (u.kind === 'dmg' && owns(u.id)) m *= u.mult;
-  return d * m * (1 + 0.1 * resLv('cerco')) * bestMult() * (1 + 0.3 * enchOn('d_sangue')) * blessMul('dmg') * (1 + armVal('dano')) * (1 + relicVal('dmg')) * (1 + 0.2 * enchLvl('furia')) * (1 + 0.3 * enchLvl('furiaant')) * trnMul('esp') * (enchLvl('colosso') ? 2 : 1) * (1 + enchLvl('avatar')) * (1 + 0.25 * enchLvl('canhao')) * (enchLvl('titas') ? 3 : 1) * marcoMul('dmg') * runeDmg() * fluzMult() * efM('dmg');
+  return d * m * (1 + 0.1 * resLv('cerco')) * bestMult() * (1 + 0.3 * enchOn('d_sangue')) * blessMul('dmg') * (1 + armVal('dano')) * (1 + relicVal('dmg')) * (1 + 0.2 * enchLvl('furia')) * (1 + 0.3 * enchLvl('furiaant')) * trnMul('esp') * (enchLvl('colosso') ? 2 : 1) * (1 + enchLvl('avatar')) * (1 + 0.25 * enchLvl('canhao')) * (enchLvl('titas') ? 3 : 1) * marcoMul('dmg') * runeDmg() * fluzMult() * efM('dmg') * desDmg();
 }
 const cadMul = () => (1 + armVal('cad')) * (1 + relicVal('rate')), fireRate = () => Math.min(8, 1.2 * cadMul()); // v282: no máximo 8 disparos por segundo; o que passa disso vira dano em cada disparo (antes, acima de 1 disparo por quadro, o dano se perdia)
 const shotDps = () => towerDps() * cadMul(); // v281 (pedido do Vander): atirar mais rápido também dá mais dano por segundo (antes cada tiro enfraquecia na mesma medida)
@@ -3537,7 +3553,7 @@ function ghostFly(el) { // cópia do cartão da melhoria encolhe e sobe brilhand
   g.animate([{ transform: `translate(${r.left}px, ${r.top}px) scale(1)`, opacity: 1, filter: 'brightness(1)' }, { transform: `translate(${r.left}px, ${r.top - 10}px) scale(1.04)`, opacity: 1, filter: 'brightness(1.8)', offset: 0.25 }, { transform: `translate(${r.left + r.width * 0.3}px, ${r.top - 60}px) scale(.4)`, opacity: 0, filter: 'brightness(2)' }], { duration: 650, easing: 'cubic-bezier(.4,0,.6,1)' }).onfinish = () => g.remove();
 }
 function buyGen(g) {
-  if (!castleOk(g.id)) return; const n = buyQty === 'max' ? maxAfford(g) : buyQty; if (n <= 0) return;
+  if (!castleOk(g.id)) return; const n = Math.min(famCap() - S.gens[g.id], buyQty === 'max' ? maxAfford(g) : buyQty); if (n <= 0) return;
   const c = costOf(g, n); if (c > S.mana + 1e-9) return;
   const first = S.gens[g.id] === 0;
   S.mana -= c; S.gens[g.id] += n; dailyAdd('buy', n); renderShop(true); SND.play('invocacao', first); if (THREEOK) summon(g, first);
@@ -3660,7 +3676,7 @@ function renderShop(force) {
     const b = famEls[g.id]; const un = unlockedGen(gi);
     b.hidden = !un && !(gi > 0 && unlockedGen(gi - 1));
     b.classList.toggle('locked', !un);
-    const n = buyQty === 'max' ? Math.max(1, maxAfford(g)) : buyQty; const c = costOf(g, n);
+    const cheio = S.gens[g.id] >= famCap(), n = Math.max(1, Math.min(famCap() - S.gens[g.id], buyQty === 'max' ? Math.max(1, maxAfford(g)) : buyQty)); const c = costOf(g, n);
     b.querySelector('.nm').textContent = un ? g.name : '???';
     b.querySelector('.dtx').textContent = un ? g.desc : 'Continue acumulando mana para descobrir.';
     b.querySelector('.drate').textContent = un ? `${fmt(genRate(g))} mana/s cada` : '';
@@ -3668,7 +3684,8 @@ function renderShop(force) {
     const cw = un && !castleOk(g.id); b.classList.toggle('cwall', cw); // v259: descoberto, mas a casa dele fica fora da muralha
     if (cw) { const t = `Precisa da Expansão ${GEN_CASTLE[g.id]}`; if (b.querySelector('.drate').textContent !== t) b.querySelector('.drate').textContent = t; }
     setCost(b, fmt(c), n > 1 ? `×${n}` : '');
-    b.disabled = !un || cw || c > S.mana; b.classList.toggle('cant', cw || c > S.mana);
+    if (cheio && !cw) b.querySelector('.drate').textContent = `Limite do desafio: ${DES_FAM}`; // v289: Poucos Amigos
+    b.disabled = !un || cw || cheio || c > S.mana; b.classList.toggle('cant', cw || cheio || c > S.mana);
   });
   // feitiços disponíveis
   const avail = UPGRADES.filter(u => !has(u.id) && u.req(S)).sort((a, b) => a.cost - b.cost);
@@ -4111,11 +4128,11 @@ function grantRelic(boss) {
 }
 
 /* ================= DIFICULDADE, DIA E NOITE ================= */
-const pactMul = { hp: () => 1 + 0.4 * pactLvl('carne'), dmg: () => 1 + 0.35 * pactLvl('furia'), loot: () => (1 + 0.35 * pactLvl('carne')) * (1 + 0.3 * pactLvl('furia')) };
+const pactMul = { hp: () => desFoeHp() * (1 + 0.4 * pactLvl('carne')), dmg: () => 1 + 0.35 * pactLvl('furia'), loot: () => (1 + 0.35 * pactLvl('carne')) * (1 + 0.3 * pactLvl('furia')) };
 const hordeFi = () => Math.min(fi(), HORDE_FI_MAX); // v253: o Círculo Estelar só pesa nas hordas até o Círculo 6; depois a horda depende só do número dela
 const hordeLvl = () => S.wave + 2 * hordeFi(); // a horda cresce com a horda atual e com o andar da torre
 const dropChance = () => 0.03 + Math.min(relicVal('drop'), 0.12) /* v282: tinha virado bola de neve (relíquia em todo abate) */ + 0.005 * pactLvl('multidao');
-const wallMax = () => upMul('wallx') * (1 + 0.04 * amz('azul')) * (1 + 0.25 * enchLvl('escudo')) * (1 + 0.4 * enchLvl('muralha2')) * (enchLvl('bastiao') ? 3 : 1) * (1 + 0.3 * enchOn('l_cura')) * (owns('luz4') ? 2 : 1) * (120 + 60 * fi()) * (1 + armVal('muralha')) * (1 + relicVal('wall')) * trnMul('equ') * efM('wall');
+const wallMax = () => desWall() * upMul('wallx') * (1 + 0.04 * amz('azul')) * (1 + 0.25 * enchLvl('escudo')) * (1 + 0.4 * enchLvl('muralha2')) * (enchLvl('bastiao') ? 3 : 1) * (1 + 0.3 * enchOn('l_cura')) * (owns('luz4') ? 2 : 1) * (120 + 60 * fi()) * (1 + armVal('muralha')) * (1 + relicVal('wall')) * trnMul('equ') * efM('wall');
 const foeAtk = (f) => 2 * Math.pow(1.22, hordeLvl() - 1) * (f.atk || 1) * pactMul.dmg();
 const DAY_LEN = 90, QUIET_NIGHT = 25;
 const CYC = { phase: 'day', left: 60, night: 0 };
@@ -8550,7 +8567,7 @@ function startHorde() {
   if (n >= 7) pool.push(9); if (n >= 12) pool.push(10); if (n >= 24) pool.push(11); // v98: arqueiros, bruxas e ogros atiram de longe
   for (let i = 0; i < cnt; i++) q.push(FOES[pool[Math.floor(Math.random() * pool.length)]]);
   if (n % 5 === 0) q.push(n % 25 === 0 ? FOES[7] : FOES[3]); // a cada 25 hordas vem o Lich
-  Object.assign(H_, { active: true, enemies: [], toSpawn: q, a0: Math.random() * 6.28, hitSum: 0, hitT: 0, killed: 0, total: q.length, bolts: [], shots: [], dur: 0 });
+  Object.assign(H_, { active: true, enemies: [], toSpawn: q, a0: Math.random() * 6.28, hitSum: 0, hitT: 0, killed: 0, total: q.length, bolts: [], shots: [], dur: 0, folego: false });
   if (S.bestWave < 19 && q.some(f => f.armor)) setTimeout(() => toast('Chegaram Trolls de Pedra! A casca deles corta pela metade os tiros da torre, mas toques e feitiços acertam com força total.', 6000), 9000);
   if (S.bestWave < 30 && q.some(f => f.split)) setTimeout(() => toast('Gosmas Arcanas (verdes) chegaram: ao serem derrotadas, cada uma se divide em duas gosminhas!', 6000), 7000);
   if (S.bestWave < 7 && q.some(f => f.id === 'arqueiro')) setTimeout(() => toast('Goblins Arqueiros chegaram: eles param longe e atiram flechas no escudo. Toque neles para derrubá-los!', 6000), 6000);
@@ -8783,7 +8800,7 @@ function endHorde(lost) {
   H_.enemies.forEach(removeFoe); H_.enemies = []; H_.toSpawn = []; H_.bolts.forEach(boltDrop); H_.bolts = []; H_.shots.forEach(b => { if (b.m) { boltLayer.remove(b.m); b.tr.forEach(sp => boltLayer.remove(sp)); } }); H_.shots = [];
   if (!lost) {
     const bonus = Math.ceil(shardPer(hordeLvl()) * 3 * lootMult() * pactMul.loot());
-    S.shards += bonus; S.bestWave = Math.max(S.bestWave, n); S.wave++;
+    S.shards += bonus; S.bestWave = Math.max(S.bestWave, n); S.wave++; desVence(n);
     S.serie = (S.serie || 0) + 1; { const sr = S.serie; setTimeout(() => toast(`Série de vitórias: ${sr} seguida${sr > 1 ? 's' : ''}! Produção +${Math.min(10, sr) * (has('estandarte') ? 8 : 5)}%${sr >= 10 ? ' (máximo)' : ''}.`, 3500), 4200); }
     toast(`Horda ${n} vencida! +${fmt(bonus)} fragmentos de bônus. Logo amanhece.`, 4000);
     { const rl = enchLvl('reservatorio'), v = rl ? mps() * (H_.dur || 0) * 0.2 * rl : 0; // v87: Reservatório Noturno
@@ -8794,7 +8811,7 @@ function endHorde(lost) {
   }
   CYC.left = 8; // a noite termina com calma e o dia nasce
 }
-function toDay() { SND.mood('dia'); CYC.phase = 'day'; CYC.left = DAY_LEN; wall = wallMax(); }
+function toDay() { SND.mood('dia'); CYC.phase = 'day'; CYC.left = desDia(); wall = wallMax(); }
 function toNight() {
   if (CYC.phase === 'night') return; CYC.phase = 'night'; CYC.left = QUIET_NIGHT; SND.mood('noite');
   const call = CYC.call; CYC.call = false;
@@ -8806,7 +8823,7 @@ function updateCycle(dt) {
   if (CYC.phase === 'day') { if (CYC.left <= 0) toNight(); }
   else if (!H_.active && CYC.left <= 0) toDay();
 }
-const wallRegen = () => 0.005 * enchLvl('pedra') + 0.005 * enchOn('l_cura') + (owns('luz4') ? 0.02 : 0) + 0.01 * enchLvl('egide') + efA('regen');
+const wallRegen = () => 0.005 * enchLvl('pedra') + 0.005 * enchOn('l_cura') + (owns('luz4') ? 0.02 : 0) + 0.01 * enchLvl('egide') + efA('regen') + desRegen();
 const VOLLEY = 4; // magias por disparo, no máximo
 function updateHorde(dt, t) {
   if (DYING.length) updateDying(dt);
@@ -8818,7 +8835,7 @@ function updateHorde(dt, t) {
   for (const e of H_.enemies) {
     if (e.slowT > 0) e.slowT -= dt;
     const R = e.f.ranged, stop = R ? R.stop : 0, moving = e.d > stop;
-    if (moving) e.d = Math.max(stop, e.d - dt * (1 / 30) * e.f.speed * (e.slowT > 0 ? COLD_SPD : sm));
+    if (moving) e.d = Math.max(stop, e.d - dt * (1 / 30) * e.f.speed * desFoeSpd() * (e.slowT > 0 ? COLD_SPD : sm));
     if (R && !moving && e.hp > 0) { e.atkT -= dt * (e.slowT > 0 ? 0.5 : 1); if (e.atkT <= 0) { e.atkT = R.cd * (0.85 + Math.random() * 0.3); foeShoot(e); } } // v98: atira de longe
     if (e.shootA > 0) e.shootA = Math.max(0, e.shootA - dt);
     e.bob += dt * 8; e.hit = Math.max(0, e.hit - dt);
@@ -8844,7 +8861,7 @@ function updateHorde(dt, t) {
       }
     }
   }
-  if (wall <= 0) { wall = 0; endHorde(true); return; }
+  if (wall <= 0 && desCaiu()) { wall = 0; endHorde(true); return; }
   H_.enemies = H_.enemies.filter(e => e.hp > 0);
   // torre dispara. v279: o dano que sobra de um inimigo quase morto passa para o próximo (até 4 magias por disparo), senão a torre
   // gastaria um disparo inteiro em cada diabrete e a horda, que agora vem toda junta, chegaria ao escudo mesmo com a torre forte
@@ -8868,7 +8885,7 @@ function updateHorde(dt, t) {
   }
   H_.bolts = H_.bolts.filter(b => !b.done); BOLT.burstT -= dt;
   updateFoeShots(dt);
-  if (wall <= 0) { wall = 0; endHorde(true); return; }
+  if (wall <= 0 && desCaiu()) { wall = 0; endHorde(true); return; }
   H_.enemies = H_.enemies.filter(e => e.hp > 0);
   if (!H_.toSpawn.length && !H_.enemies.length && !H_.bolts.length && !H_.shots.length) endHorde(false);
 }
@@ -8899,7 +8916,7 @@ function renderSpellBar() {
   let any = false;
   SPELLS.forEach(sp => {
     const b = spellBtns[sp.id], lv = spellLvl(sp.id); b.hidden = !lv; if (!lv) return; any = true;
-    const left = spellLeft(sp); b.disabled = left > 0 || !H_.active;
+    const left = spellLeft(sp); b.disabled = left > 0 || !H_.active || desOn('silencio');
     b.querySelector('.cdv').style.setProperty('--cd', left > 0 ? (left / spellCd(sp) * 100).toFixed(1) + '%' : '0%');
     b.querySelector('.cdn').textContent = left > 0 ? Math.ceil(left) : '';
     b.setAttribute('aria-pressed', spellAim === sp ? 'true' : 'false');
@@ -8908,7 +8925,7 @@ function renderSpellBar() {
 }
 function setAim(sp) { spellAim = sp; sky.classList.toggle('aiming', !!sp); $('aimTip').hidden = !sp; if (aimRing) { aimRing.visible = !!sp; aimRing.scale.setScalar(has('fogo2') ? 1.5 : 1); } renderSpellBar(); }
 function trySpell(sp) {
-  if (!H_.active || !spellLvl(sp.id) || spellLeft(sp) > 0) return;
+  if (!H_.active || !spellLvl(sp.id) || spellLeft(sp) > 0) return; if (desOn('silencio')) { floatText('Torre Silenciosa: sem feitiços', W / 2, H * 0.6, '#b9c2ff'); return; }
   if (sp.aim) { setAim(spellAim === sp ? null : sp); return; }
   castSpell(sp, null);
 }
@@ -9279,7 +9296,7 @@ const TAPS = { max: 20, at: new Float64Array(20).fill(-1e9), i: 0 };
 function tapOk() { const now = performance.now(); if (now - TAPS.at[TAPS.i] < 1000) return false; TAPS.at[TAPS.i] = now; TAPS.i = (TAPS.i + 1) % TAPS.max; return true; }
 sky.addEventListener('pointerdown', e => {
   if (e.button !== undefined && e.button > 0) return;
-  dragState = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: !!(pinch && pinch.on), tol: e.pointerType === 'touch' ? 12 : 6 };
+  dragState = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: !!(pinch && pinch.on), tol: e.pointerType === 'touch' ? 12 : 6, t0: performance.now(), seguro: false };
   touches.set(e.pointerId, dragState); pinchPair();
   try { sky.setPointerCapture(e.pointerId); } catch (_) {}
 });
@@ -9300,7 +9317,7 @@ function endDrag(e, cancel) {
   const t = touches.get(e.pointerId); if (!t) return;
   touches.delete(e.pointerId); pinchPair();
   if (!touches.size) { dragState = null; sky.classList.remove('dragging'); }
-  if (!t.moved && !cancel) { const r = sky.getBoundingClientRect(); handleClick(e.clientX - r.left, e.clientY - r.top); }
+  if (!t.moved && !cancel && !t.seguro) { const r = sky.getBoundingClientRect(); handleClick(e.clientX - r.left, e.clientY - r.top); }
 }
 sky.addEventListener('pointerup', e => endDrag(e, false));
 sky.addEventListener('pointercancel', e => endDrag(e, true));
@@ -9632,12 +9649,12 @@ $('waitBtn').addEventListener('click', waitNight); $('waitBtn2').addEventListene
 let armed = false;
 $('awakeBtn').addEventListener('click', () => {
   const g = awakeGain(); if (g <= 0) return;
-  if (!armed) { armed = true; $('awakeBtn').textContent = `Confirmar: ganhar ${fmt(g)} runa${g>1?'s':''} e recomeçar`; $('awakeCancel').hidden = false; return; }
+  if (!armed) { armed = true; $('awakeBtn').textContent = `Confirmar: ganhar ${fmt(g)} runa${g>1?'s':''} e ${desS().next ? `começar o desafio ${desDe(desS().next).nome}` : 'recomeçar'}`; $('awakeCancel').hidden = false; return; }
   if (AWK.busy) return; AWK.busy = true; $('awakeBtn').disabled = true; awakenFx(g, () => { AWK.busy = false; $('awakeBtn').disabled = false;
-  const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: 50 * enchLvl('fragini') + 200 * enchLvl('fragini2') + efA('shards0'), bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: {}, pacts: {}, spells: {}, /* v238: o Despertar zera Fragmentos, Melhorias da Torre, feitiços, Dificuldade e a horda; só as relíquias ficam */ merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets, ench: S.ench, runeSpent: S.runeSpent || 0, ach: S.ach, gift: S.gift, well: S.well, fish: S.fish, garden: S.garden, best: S.best, auto: S.auto, rainbows: S.rainbows || 0, snowmen: S.snowmen || 0, wheel: S.wheel, res: S.res, rifts: S.rifts || 0, wisps: S.wisps || 0, leys: S.leys || 0, leyMax: S.leyMax || 0, meteors: S.meteors || 0, runcs: S.runcs || 0, runcDrops: S.runcDrops || 0, runcBest: S.runcBest || 0, craters: S.craters || 0, duels: S.duels || 0, duelLv: S.duelLv || 0, duelLoss: S.duelLoss || 0, alq: Object.assign({ cur: null, end: 0, t: 0, inv: {}, act: {}, brews: 0, drinks: 0 }, S.alq), ecos: S.ecos || 0, ecoBest: S.ecoBest || 0, contr: Object.assign({}, S.contr, { cur: null, offer: -1 }), cofre: Object.assign({ n: 0, gain: 0, best: 0 }, S.cofre, { amt: 0, t0: 0 }), fus: S.fus, balloons: S.balloons || 0, chests: S.chests || { n: 0, gold: 0 }, xmas: S.xmas || null, xmasTotal: S.xmasTotal || 0, fest: S.fest, reino: S.reino || {}, bolts: S.bolts || 0, flies: S.flies || 0, jars: S.jars || 0, bloods: S.bloods || 0, bloodWins: S.bloodWins || 0, bloodPity: S.bloodPity || 0, consts: S.consts, constTotal: S.constTotal || 0, pet: S.pet, skins: S.skins, trolls: S.trolls || 0, gosmas: S.gosmas || 0, discharges: S.discharges || 0, sinfonias: S.sinfonias || 0, cargas: S.cargas || 0, compassos: S.compassos || 0, ritmoBest: S.ritmoBest || 0, trn: {}, trnUp: {}, cps: {}, truce: !!S.truce, mem: { until: 0, mult: 1, next: 0, best: (S.mem && S.mem.best) || 0, n: (S.mem && S.mem.n) || 0 }, rajadas: S.rajadas || 0, serie: S.serie || 0, afinidade: S.afinidade || 0, transbordos: S.transbordos || 0, centelhas: S.centelhas || 0, focoMax: S.focoMax || 0, erupcoes: S.erupcoes || 0, lichs: S.lichs || 0, bestCombo: S.bestCombo || 0, waves: S.waves || 0 }; // v280 (pedido do Vander): a Forja do Cajado e o Caminho do Arquimago também zeram
+  const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: 50 * enchLvl('fragini') + 200 * enchLvl('fragini2') + efA('shards0'), bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: {}, pacts: {}, spells: {}, /* v238: o Despertar zera Fragmentos, Melhorias da Torre, feitiços, Dificuldade e a horda; só as relíquias ficam */ merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets, ench: S.ench, runeSpent: S.runeSpent || 0, ach: S.ach, gift: S.gift, well: S.well, fish: S.fish, garden: S.garden, best: S.best, auto: S.auto, rainbows: S.rainbows || 0, snowmen: S.snowmen || 0, wheel: S.wheel, res: S.res, rifts: S.rifts || 0, wisps: S.wisps || 0, leys: S.leys || 0, leyMax: S.leyMax || 0, meteors: S.meteors || 0, runcs: S.runcs || 0, runcDrops: S.runcDrops || 0, runcBest: S.runcBest || 0, craters: S.craters || 0, duels: S.duels || 0, duelLv: S.duelLv || 0, duelLoss: S.duelLoss || 0, alq: Object.assign({ cur: null, end: 0, t: 0, inv: {}, act: {}, brews: 0, drinks: 0 }, S.alq), ecos: S.ecos || 0, ecoBest: S.ecoBest || 0, contr: Object.assign({}, S.contr, { cur: null, offer: -1 }), cofre: Object.assign({ n: 0, gain: 0, best: 0 }, S.cofre, { amt: 0, t0: 0 }), fus: S.fus, balloons: S.balloons || 0, chests: S.chests || { n: 0, gold: 0 }, xmas: S.xmas || null, xmasTotal: S.xmasTotal || 0, fest: S.fest, reino: S.reino || {}, des: desDesperta(), bolts: S.bolts || 0, flies: S.flies || 0, jars: S.jars || 0, bloods: S.bloods || 0, bloodWins: S.bloodWins || 0, bloodPity: S.bloodPity || 0, consts: S.consts, constTotal: S.constTotal || 0, pet: S.pet, skins: S.skins, trolls: S.trolls || 0, gosmas: S.gosmas || 0, discharges: S.discharges || 0, sinfonias: S.sinfonias || 0, cargas: S.cargas || 0, compassos: S.compassos || 0, ritmoBest: S.ritmoBest || 0, trn: {}, trnUp: {}, cps: {}, truce: !!S.truce, mem: { until: 0, mult: 1, next: 0, best: (S.mem && S.mem.best) || 0, n: (S.mem && S.mem.n) || 0 }, rajadas: S.rajadas || 0, serie: S.serie || 0, afinidade: S.afinidade || 0, transbordos: S.transbordos || 0, centelhas: S.centelhas || 0, focoMax: S.focoMax || 0, erupcoes: S.erupcoes || 0, lichs: S.lichs || 0, bestCombo: S.bestCombo || 0, waves: S.waves || 0 }; // v280 (pedido do Vander): a Forja do Cajado e o Caminho do Arquimago também zeram
   if (H_.active) endHorde(false);
   { const m0 = marco(); keep.marcoSeen = S.marcoSeen || 0; keep.autoTree = !!S.autoTree; keep.chc = S.chc || {}; keep.chcAw = S.chcAw || {}; keep.chcV = S.chcV || 0; keep.refundAw = S.refundAw === undefined ? -1 : S.refundAw; keep.escBr = S.escBr || ''; /* v273 */ keep.marco = m0 < MARCO_MAX && keep.runes >= MARCO_NEED[m0 + 1] ? m0 + 1 : m0; if (keep.marco > m0) setTimeout(() => toast(`Marco ${keep.marco} aberto na Árvore Rúnica! Novas melhorias liberadas.`, 6000, ['crown', '#ffd36a']), 1800); }
-  S = fresh(keep); if (enchSeed()) gain(enchSeed(), true); { const ml = enchLvl('memoria'); if (ml) { S.gens.faisca += 5 * ml; S.gens.vela += 3 * ml; } S.gens.coruja += 2 * enchLvl('memoria2'); } /* Memória dos Familiares (v260: e Memória Ancestral) */ disarm(); toDay(); save(); knownUnlocks.clear(); layoutFamiliars(); renderShop(true); pathArm = null; applyPathLook(); // o cajado volta à madeira e à cor neutra
+  S = fresh(keep); if (enchSeed()) gain(enchSeed(), true); { const ml = enchLvl('memoria'); if (ml) { S.gens.faisca += 5 * ml; S.gens.vela += 3 * ml; } S.gens.coruja += 2 * enchLvl('memoria2'); } /* Memória dos Familiares (v260: e Memória Ancestral) */ disarm(); toDay(); save(); knownUnlocks.clear(); layoutFamiliars(); renderShop(true); pathArm = null; applyPathLook(); desComecou(); // o cajado volta à madeira e à cor neutra
   toast(`A torre despertou. Você tem ${fmt(S.runes)} Runas Ancestrais (+${fmt(S.runes*runePct())}% produção).`, 5000);
   });
 });
@@ -9696,6 +9713,7 @@ const HELP = {
   garden: () => HL('Plante sementes nos canteiros perto do lago. Cada uma custa um pouco de mana.', 'Elas crescem em tempo real, mesmo com o jogo fechado.', 'Quando a planta brilhar, <b>colha</b> aqui ou tocando nela no jardim.', 'Erva-luz: rápida. Cogumelo-runa: dá Fragmentos. Flor-estrela: produção ×1,5 por 20 min. Lírio-lunar: demora, mas rende muito.'),
   fish: () => HL('Os peixes do lago pulam de vez em quando.', '<b>Toque no peixe no ar</b> para pescar.', 'Os peixes estão em ordem de raridade: os mais raros rendem mais mana e mais produção.', 'Cada espécie tem 4 metas: <b>10, 25, 50 e 100</b> pescados. Cada meta dá <b>produção para sempre</b> e libera uma <b>melhoria</b> (compre aqui ou na aba Melhorias).', 'As melhorias do Peixinho-lume deixam os peixes raros mais fáceis; as do Peixe-estrela dão produção.'),
   atlas: () => HL('Às vezes aparecem estrelas no céu (fora da horda).', 'Toque nelas <b>na ordem</b>, começando pela que pisca mais forte.', 'Cada desenho completo dá produção, e cada constelação nova dá <b>+2% de produção</b> para sempre.'),
+  des: () => HL('Escolha um desafio e <b>desperte</b>: a torre nova segue a regra dele.', 'Chegando à meta, a regra <b>some na hora</b> e o prêmio fica para sempre. As runas do Despertar vêm normalmente.', 'Se for difícil demais, dá para desistir sem perder a torre, ou despertar de novo e tentar outra vez.', 'Só as hordas vencidas <b>nesta torre</b> contam, também com o jogo fechado.', 'Os prêmios automáticos têm um botão para ligar e desligar.'),
   reino: () => HL('Toque num vilarejo no fundo, ou em <b>Ver</b>, para a câmera ir até ele.', 'Com mana, o mago tira a névoa e faz o vilarejo <b>crescer até o nível 5</b>. A partir do nível 3, ele também precisa de pedidos atendidos.', 'As <b>carroças</b> chegam mesmo com o jogo fechado e param na muralha. Toque nelas ou em Receber.', 'Cada <b>pedido</b> atendido paga 2 cargas.', 'As flechas da Vila dos Arqueiros são gastas nas hordas, com o jogo aberto.', 'Com os três vilarejos no nível 3, os <b>reinos</b> aceitam amizade: cada coração pede mana, Fragmentos e uma missão.', 'Com 3 corações em cada reino, o mago pode atacar a <b>Fortaleza Sombria</b>.', 'Nada do Reino Vivo <b>volta atrás</b> no Despertar.'),
   fest: () => HL('Cinco festas passam pela torre durante o ano. Na data, o castelo ganha enfeites e uma brincadeira só daquela festa.', 'Na <b>metade</b> da meta a raposa ganha um acessório. Na <b>meta completa</b>, o mago ganha um manto. Os dois ficam seus para sempre.', 'O bônus de produção cresce a cada item e vale só até o fim da festa.', 'Não completou? A festa volta no ano seguinte, com a contagem do zero.'),
   exp: () => HL('Mande a raposa explorar: ela volta depois do tempo marcado, mesmo com o jogo fechado.', 'Ela traz mana, experiência e, nos lugares longe, Fragmentos e Runas.', 'Os bônus dela continuam valendo enquanto está fora.', 'Lugares novos abrem nos níveis 10, 25 e 50.'),
@@ -9726,7 +9744,7 @@ document.querySelector('.book').addEventListener('scroll', closeHelp, true);
 
 /* ================= PAINÉIS ================= */
 function renderStats() {
-  renderEnch(); renderPath();
+  renderEnch(); renderPath(); renderDes();
   const g = awakeGain(); $('runeGain').textContent = g ? `+${fmt(g)}` : '0';
   { const now = runeMult(), aft = 1 + runePct() / 100 * runeEffOf((S.runes || 0) + g); $('runeGainPct').textContent = g ? `Produção: ×${fmt2(now)} → ×${fmt2(aft)} (+${fmt(Math.round((aft / now - 1) * 100))}%)` : ''; }
   { const nx = Math.max(g, runesFor(S.lifeMana)) + 1, need = runeManaFor(nx), pr = Math.max(0, Math.min(1, (Math.log10(Math.max(1, S.lifeMana)) - Math.log10(runeManaFor(nx - 1 || 0.0001))) / (Math.log10(need) - Math.log10(runeManaFor(nx - 1 || 0.0001))))); $('runeBar').style.setProperty('--p', (g ? pr : Math.min(1, S.lifeMana / runeManaFor(1))).toFixed(3)); }
@@ -10101,16 +10119,16 @@ function simWave(n) { // devolve os segundos que a torre levou para vencer a hor
   let tot = 0; for (const f of q) tot += life(f) / (f.armor ? 1 - f.armor : 1);
   if (tot <= dps * 12) return 12 + q.length * 0.25; // fácil demais: vence antes de alguém chegar perto
   if (tot > dps * 900) return 0; // impossível
-  const W0 = wallMax(), rg = wallRegen() * W0; let wall = W0, t = 0; const E = q.map(f => ({ f, hp: life(f), d: 1, k: 0 })), dt = 0.25; // v279: todos vêm de uma vez
+  const W0 = wallMax(), rg = wallRegen() * W0; let wall = W0, t = 0, folego = desWon('vidro'); const E = q.map(f => ({ f, hp: life(f), d: 1, k: 0 })), dt = 0.25; // v279: todos vêm de uma vez
   while (t < 900) {
     t += dt;
     let tg = null; for (const e of E) if (e.hp > 0 && (!tg || e.d < tg.d)) tg = e;
     if (tg) tg.hp -= dps * dt * (tg.f.armor ? 1 - tg.f.armor : 1);
     let alive = 0;
     for (const e of E) { if (e.hp <= 0) continue; alive++; const R = e.f.ranged, stop = R ? R.stop : 0;
-      if (e.d > stop) e.d = Math.max(stop, e.d - dt / 30 * e.f.speed * sm);
+      if (e.d > stop) e.d = Math.max(stop, e.d - dt / 30 * e.f.speed * sm * desFoeSpd());
       else { e.k -= dt; if (e.k <= 0) { e.k = R ? R.cd : 1; wall -= atk0 * (e.f.atk || 1); } } }
-    wall = Math.min(W0, wall + rg * dt); if (wall <= 0) return 0;
+    wall = Math.min(W0, wall + rg * dt); if (wall <= 0) { if (!folego) return 0; folego = false; wall = W0 * 0.35; for (const e of E) e.d = Math.min(1, e.d + (e.f.boss ? 0.08 : 0.2)); }
     if (!alive) return t;
   }
   return 0;
@@ -10126,11 +10144,11 @@ function offlineWaves(sec) {
   const out = { won: 0, from: S.wave, sh: 0, stop: '' }; if (!hordesOpen() || !(sec > 0) || truceOn()) return out;
   let left = Math.min(sec, offWaveHrs() * 3600), guard = 0;
   while (guard++ < 5000) {
-    const n = S.wave, need = DAY_LEN + QUIET_NIGHT * 0.3; if (left < need) { out.stop = 'tempo'; break; }
+    const n = S.wave, need = desDia() + QUIET_NIGHT * 0.3; if (left < need) { out.stop = 'tempo'; break; }
     const tw = simWave(n); if (!tw) { out.stop = 'forte'; break; }
     left -= need + tw + 8; const lvl = n + 2 * hordeFi(), cnt = waveCount(n) + 2 * pactLvl('multidao') + (n % 5 === 0 ? 1 : 0), lm = lootMult() * pactMul.loot();
     const sh = Math.ceil(shardPer(lvl) * lm) * cnt + (n % 5 === 0 ? Math.ceil(shardPer(lvl) * 7 * lm) : 0) + Math.ceil(shardPer(lvl) * 3 * lm);
-    S.shards += sh; out.sh += sh; S.kills = (S.kills || 0) + cnt; S.bestWave = Math.max(S.bestWave, n); S.wave = n + 1; S.serie = (S.serie || 0) + 1; out.won++;
+    S.shards += sh; out.sh += sh; S.kills = (S.kills || 0) + cnt; S.bestWave = Math.max(S.bestWave, n); S.wave = n + 1; desVence(n); S.serie = (S.serie || 0) + 1; out.won++;
   }
   out.to = S.wave; return out;
 }
@@ -11645,6 +11663,127 @@ function renderPet() {
   const cd = Math.max(0, PET.PET_CD - (Date.now() - (P.lastPet || 0))); $('petPetBtn').disabled = (cd > 0 && !PET.orb) || (petAway() && !expDone()); $('petPetBtn').textContent = petAway() ? (expDone() ? 'Receber a expedição' : 'Em expedição') : PET.orb ? 'Pegar a bolha de mana' : st === 0 ? 'Aquecer o ovo' : cd > 0 ? `Carinho (${Math.ceil(cd / 1000)} s)` : 'Fazer carinho';
 }
 
+/* ================= DESAFIOS DO DESPERTAR (v289, pedido do Vander) ================= */
+// A pessoa escolhe um desafio e desperta: a torre nova segue uma regra diferente até a meta. Cumpriu, a regra some na hora e o prêmio fica para sempre.
+// Os prêmios são de automação e de batalha, nunca de produção (o ritmo dos Marcos já está no limite do teste). Estado em S.des, guardado no Despertar:
+// on = desafio desta torre, next = escolhido para o próximo Despertar, b = maior horda vencida nesta torre, w = vencidos, off = prêmios automáticos desligados
+const DES_MIN = 2, DES_FAM = 25, DES_DIA = 25;
+const DES = [
+  { id: 'silencio', nome: 'Torre Silenciosa', regra: 'Os feitiços de batalha não funcionam.', meta: 10, auto: true, premio: 'Voz do Cajado', ptx: 'o cajado lança os feitiços sozinho nas hordas', cor: ['#4a5a9a', '#232b52'],
+    ic: '<path d="M14 40V24l8-10h20l8 10v16l-8 10H22Z" fill="#8f9ae0"/><path d="M22 26h20M22 34h20" /><path d="M10 54 54 10" stroke="#ff7a6b" stroke-width="6"/>' },
+  { id: 'maos', nome: 'Mãos Atadas', regra: 'Cada toque no cristal dá só 1 de mana.', meta: 12, premio: 'Toque Contínuo', ptx: 'segure o dedo parado no cristal e ele conta 6 toques por segundo', cor: ['#2f7f86', '#163c42'],
+    ic: '<path d="M20 34V16a4 4 0 0 1 8 0v12V12a4 4 0 0 1 8 0v16V15a4 4 0 0 1 8 0v23c0 10-5 16-13 16S18 48 14 40l-3-6c-1-4 4-6 6-3Z" fill="#f2c9a0"/><path d="M12 44c12 6 24 6 34-2" stroke="#b5793a" stroke-width="5"/>' },
+  { id: 'poucos', nome: 'Poucos Amigos', regra: `No máximo ${DES_FAM} familiares de cada tipo.`, meta: 15, auto: true, premio: 'Mestre de Armas', ptx: 'os Fragmentos compram sozinhos feitiços e Melhorias da Torre', cor: ['#8a5a2a', '#442a12'],
+    ic: '<circle cx="24" cy="26" r="10" fill="#ffd36a"/><path d="M10 52c0-12 6-16 14-16s14 4 14 16Z" fill="#ffd36a"/><circle cx="46" cy="30" r="7" fill="none" stroke-dasharray="4 4"/><path d="M42 52c0-9 1-12 5-12s9 3 9 12" fill="none" stroke-dasharray="4 4"/>' },
+  { id: 'vidro', nome: 'Muralha de Vidro', regra: 'O escudo da torre tem só um terço da força.', meta: 18, premio: 'Segundo Fôlego', ptx: 'uma vez por horda, o escudo que caiu volta com 35%', cor: ['#3a86b8', '#1a3f5c'],
+    ic: '<path d="M32 8 52 15v15c0 13-8 21-20 26C20 51 12 43 12 30V15Z" fill="#a8e4ff"/><path d="m33 9-6 15 9 6-8 11 4 14" stroke="#fff" stroke-width="3"/>' },
+  { id: 'furia', nome: 'Horda Furiosa', regra: 'Os inimigos têm o dobro de vida e andam 40% mais rápido.', meta: 22, premio: 'Fúria Herdada', ptx: 'dano da torre nas hordas +25%', cor: ['#a5383c', '#521a22'],
+    ic: '<path d="M10 14c4 8 8 10 12 10M54 14c-4 8-8 10-12 10" stroke="#fff1c8" stroke-width="5"/><path d="M14 32c0-10 8-14 18-14s18 4 18 14-6 22-18 22-18-12-18-22Z" fill="#ff6a5a"/><path d="m21 30 8 5M43 30l-8 5M24 45l4-4 4 4 4-4 4 4"/>' },
+  { id: 'noite', nome: 'Noite Sem Fim', regra: `O dia dura só ${DES_DIA} segundos: as hordas vêm uma atrás da outra.`, meta: 30, premio: 'Escudo Vivo', ptx: 'na horda, o escudo se recupera mais 1% por segundo', cor: ['#5a3f9a', '#261a4c'],
+    ic: '<path d="M42 10a23 23 0 1 0 12 32A19 19 0 0 1 42 10Z" fill="#e8dcff"/><path d="M48 14v10M43 19h10" stroke="#ffd36a" stroke-width="4"/>' },
+];
+const desS = () => S.des || (S.des = { on: null, next: null, b: 0, w: {}, off: {} });
+const desOn = id => !!(S.des && S.des.on === id);
+const desWon = id => !!(S.des && S.des.w && S.des.w[id]);
+const desAuto = id => desWon(id) && !(S.des.off && S.des.off[id]);
+const desDe = id => DES.find(d => d.id === id);
+const desOpen = () => (S.awakenings || 0) >= DES_MIN;
+const desN = (s = S) => Object.keys((s.des && s.des.w) || {}).length;
+// a meta é uma horda desta torre. Para quem já venceu hordas altas ela sobe até um quarto do recorde, e fica travada quando o desafio começa (d.m)
+const desAlvo = D => S.des && S.des.on === D.id && S.des.m ? S.des.m : Math.max(D.meta, Math.floor((S.bestWave || 0) / 4));
+const desProg = () => Math.min((S.des && S.des.b) || 0, S.des && S.des.m || 0);
+// regras e prêmios lidos pelo resto do jogo
+const famCap = () => desOn('poucos') ? DES_FAM : Infinity;
+const desWall = () => desOn('vidro') ? 1 / 3 : 1;
+const desFoeHp = () => desOn('furia') ? 2 : 1, desFoeSpd = () => desOn('furia') ? 1.4 : 1;
+const desDia = () => desOn('noite') ? DES_DIA : DAY_LEN;
+const desDmg = () => desWon('furia') ? 1.25 : 1;
+const desRegen = () => desWon('noite') ? 0.01 : 0;
+// o que passa para a torre nova no Despertar
+function desDesperta() { const d = desS(), n = d.next && !d.w[d.next] ? d.next : null; return { on: n, m: n ? desAlvo(desDe(n)) : 0, next: null, b: 0, w: d.w, off: d.off || {} }; }
+function desComecou() {
+  const D = desDe(S.des && S.des.on); if (!D) return;
+  setTimeout(() => toast(`Desafio ${D.nome}: ${D.regra} Meta: vencer a horda ${desAlvo(D)}.`, 7000), 2600);
+}
+function desVence(n) { if (S.des && n > (S.des.b || 0)) S.des.b = n; } // horda n vencida nesta torre
+function desConfere() {
+  const D = desDe(S.des && S.des.on); if (!D || S.des.b < desAlvo(D)) return;
+  S.des.on = null; S.des.w[D.id] = 1; DESV.sig = ''; SND.play('reliquia'); skinCheck();
+  const tudo = desN() === DES.length;
+  toast(`Desafio ${D.nome} vencido! ${D.premio}: ${D.ptx}.${tudo ? ' Você venceu os seis: o Manto das Provações e a Raposa das Provações são seus.' : ''}`, 9000);
+  if (THREEOK) { ringFx(new THREE.Vector3(), SR + 2, D.cor[0]); burst3(crystal.position, 60, '#ffd36a'); columnFx(new THREE.Vector3(), '#ffd36a', TH + 14); }
+  save();
+}
+/* ---------- prêmios que agem sozinhos ---------- */
+// Segundo Fôlego: devolve false quando o escudo volta em vez de cair
+function desCaiu() {
+  if (!desWon('vidro') || H_.folego) return true; H_.folego = true; wall = wallMax() * 0.35; shieldHit = 1;
+  for (const e of H_.enemies) e.d = Math.min(1, e.d + (e.f.boss ? 0.08 : 0.2));
+  if (THREEOK) { ringFx(new THREE.Vector3(), SR + 2, '#a8e4ff', 0.8); ringFx(new THREE.Vector3(), FOREST_R, '#7fe3d4', 0.8); columnFx(new THREE.Vector3(), '#a8e4ff', TH + 12); }
+  floatText('Segundo Fôlego!', W / 2, H * 0.35, '#a8e4ff'); SND.play('feitico', 'cura'); return false;
+}
+// Voz do Cajado: um feitiço pronto a cada 0,8 s. A Bola de Fogo cai no inimigo com mais vizinhos; a cura espera o escudo baixar de 65%
+function desFeitico() {
+  const vivos = H_.enemies.filter(e => e.hp > 0); if (!vivos.length || spellAim) return;
+  for (const sp of SPELLS) {
+    if (!spellLvl(sp.id) || spellLeft(sp) > 0) continue;
+    if (sp.id === 'cura') { if (wall < wallMax() * 0.65) return castSpell(sp, null); continue; }
+    if (sp.id === 'vento' && !vivos.some(e => e.d < 0.35)) continue;
+    if (!sp.aim) return castSpell(sp, null);
+    const P = vivos.map(e => foePos(e)); let bi = 0, bn = -1;
+    P.forEach((p, i) => { let n = 0; for (const q of P) if (p.distanceToSquared(q) < 36) n++; if (n > bn) { bn = n; bi = i; } }); return castSpell(sp, P[bi]);
+  }
+}
+// Mestre de Armas: compra a mais barata entre feitiços e Melhorias da Torre
+function desCompra() {
+  if (!hordesOpen()) return; let c = S.shards, f = null;
+  for (const a of ARSENAL) if (armLvl(a.id) < a.max && armCost(a) <= c) { c = armCost(a); f = () => { S.arsenal[a.id] = armLvl(a.id) + 1; }; }
+  for (const sp of SPELLS) if (spellLvl(sp.id) < sp.max && spellCost(sp) <= c) { c = spellCost(sp); f = () => { S.spells[sp.id] = spellLvl(sp.id) + 1; }; }
+  if (!f) return; S.shards -= c; f(); if (curTab === 'war') { renderSpells(); renderArsenal(); }
+}
+const DEST = { t: 0, c: 0, f: 0, h: 0 };
+function desTick(dt) {
+  if (!S.des) return;
+  if ((DEST.t += dt) >= 0.5) { DEST.t = 0; if (S.des.on) desConfere(); desChip(); }
+  if (H_.active && desAuto('silencio') && !desOn('silencio') && (DEST.f += dt) >= 0.8) { DEST.f = 0; desFeitico(); }
+  if (desAuto('poucos') && (DEST.c += dt) >= 0.6) { DEST.c = 0; desCompra(); }
+  if (desWon('maos') && touches.size && !pinch) { // Toque Contínuo
+    DEST.h += dt; const now = performance.now(), r = sky.getBoundingClientRect(), bate = DEST.h >= 1 / 6; if (bate) DEST.h %= 1 / 6;
+    if (bate) for (const t of touches.values()) if (!t.moved && now - t.t0 > 400) { t.seguro = true; const x = t.x - r.left, y = t.y - r.top; if (H_.active) handleClick(x, y); else if (tapOk()) channel(x, y); } // fora da horda conta sempre como toque no cristal
+  }
+}
+/* ---------- etiqueta na tela e lista na aba Despertar ---------- */
+function desChip() {
+  const D = desDe(S.des && S.des.on), c = $('desChip'); if (c.hidden === !!D) c.hidden = !D; if (!D) return;
+  const tx = `${D.nome} ${desProg()}/${desAlvo(D)}`; if (c.textContent !== tx) { c.textContent = tx; c.setAttribute('aria-label', `Desafio ${tx}. Abrir a aba Despertar`); }
+}
+const DESV = { sig: '' };
+function renderDes() {
+  const B = $('desBox'); if (!B) return; const d = desS(), ab = desOpen(), sig = [ab, d.on, d.next, S.awakenings, Object.keys(d.w).join(), Object.keys(d.off || {}).filter(k => d.off[k]).join(), S.bestWave, d.b].join('|');
+  if (sig === DESV.sig) return; DESV.sig = sig; $('desCount').textContent = `${desN()} de ${DES.length}`;
+  const card = D => { const w = d.w[D.id], on = d.on === D.id, nx = d.next === D.id, p = desProg(), m = desAlvo(D);
+    const bt = w ? (D.auto ? `<button class="btn small ${d.off[D.id] ? 'ghost' : ''}" type="button" data-dv="${D.id}" aria-pressed="${!d.off[D.id]}">${d.off[D.id] ? 'Desligado' : 'Ligado'}</button>` : '<span class="desok">Vencido</span>')
+      : on ? `<button class="btn small ghost" type="button" data-dx="1">Desistir</button>` : `<button class="btn small ${nx ? '' : 'ghost'}" type="button" data-dn="${D.id}" aria-pressed="${nx}" ${ab ? '' : 'disabled'}>${nx ? 'Escolhido' : 'Escolher'}</button>`;
+    return `<div class="descard ${w ? 'won' : ''} ${on ? 'now' : ''} ${nx ? 'next' : ''}" style="--f1:${D.cor[0]};--f2:${D.cor[1]}"><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="#05060c" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${D.ic}</svg><div class="dtop"><h3>${D.nome}</h3>${bt}</div>
+      ${w ? '' : `<p>${D.regra}</p><p class="dmeta">Meta: vencer a horda ${m}</p>`}${on ? `<div class="festbar" role="progressbar" aria-valuemin="0" aria-valuemax="${m}" aria-valuenow="${p}" aria-label="${D.nome}"><i style="width:${p / m * 100}%"></i></div><p>Horda ${p} de ${m}</p>` : ''}<p class="dpz"><b>${D.premio}</b>: ${D.ptx}</p></div>`; };
+  B.innerHTML = (ab ? '' : `<p>Abrem no ${DES_MIN}º Despertar.</p>`) + DES.map(card).join('') + `<p class="desfim ${desN() === DES.length ? 'ok' : ''}">Vencendo os seis: Manto das Provações e Raposa das Provações.</p>`;
+}
+$('desBox').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = desS();
+  if (b.dataset.dn) { d.next = d.next === b.dataset.dn ? null : b.dataset.dn; disarm(); }
+  if (b.dataset.dv) d.off[b.dataset.dv] = d.off[b.dataset.dv] ? 0 : 1;
+  if (b.dataset.dx) { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Desistir mesmo?'; return; } d.on = null; toast('Você desistiu do desafio. A torre continua sem a regra dele.', 4000); }
+  DESV.sig = ''; renderDes(); desChip(); save();
+});
+$('desChip').addEventListener('click', () => { if (SHEET.mob() && SHEET.min) SHEET.set(false); if (curTab !== 'awk') document.querySelector('.tabs [data-tab="awk"]').click(); renderDes(); $('desHead').scrollIntoView({ block: 'start', behavior: reducedMo() ? 'auto' : 'smooth' }); });
+// prêmio dos seis desafios: gola de aço com duas tochas azuis e a runa das provações na testa
+if (THREEOK) FESTA_ARTE.provas = {
+  manto(hat, body) { const T = THREE, aco = std('#8c97c4'), ouro = std('#f2c45a'), fogo = glow('#ff7a4a', 0.8);
+    const losango = mesh(new T.OctahedronGeometry(0.2, 0), fogo, 0, 0.62, 0.56); losango.scale.set(0.8, 1.3, 0.5); hat.add(losango);
+    for (const s of [-1, 1]) { const o = mesh(new T.SphereGeometry(0.34, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), aco, s * 0.62, 1.42, 0.02); o.rotation.z = -s * 0.45; body.add(o);
+      const aro = mesh(new T.TorusGeometry(0.34, 0.05, 6, 20).rotateX(Math.PI / 2), ouro, s * 0.62, 1.42, 0.02); aro.rotation.z = -s * 0.45; body.add(aro);
+      for (let i = 0; i < 2; i++) { const p = mesh(new T.ConeGeometry(0.07, 0.3, 6), ouro, s * (0.76 + i * 0.14), 1.76 - i * 0.16, 0.02); p.rotation.z = -s * (0.35 + i * 0.5); body.add(p); } } },
+};
 /* ================= CÓPIA DE SEGURANÇA (v285, pedido do Vander) =================
    O progresso fica guardado só no navegador do aparelho. Aqui ele vira um código (ou um arquivo de texto com o mesmo código) que dá para guardar
    e usar em qualquer aparelho. Formato: TORRE1.<conferência>.<progresso em base64>. A conferência descobre código cortado ou trocado. */
@@ -11786,7 +11925,7 @@ function frame(now) {
   if (comet) moveComet(dt);
   transTick(); focoTick(); constTick(dt); autoTick(dt); if (HEAT.h > 0) HEAT.h = Math.max(0, HEAT.h - heatDec() * dt);
   updateMerchant(dt, t); updateRain(dt);
-  updateCycle(dt);
+  updateCycle(dt); desTick(dt);
   updateHorde(dt, t); reinoHorda(dt);
   if (TRNG.cur) trnTick(dt);
   if (THREEOK) {
@@ -11837,7 +11976,7 @@ window.__torre = { REI, VILAS, REINOS, CERCO, GUE, FEST, FESTAS, festaAgora, fes
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol) || /claude|anthropic/.test(location.hostname)) return; // só no app
-  var VER = 'v288-reinos-e-fortaleza', NAME = 'v288', shown = false;
+  var VER = 'v289-desafios', NAME = 'v289', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

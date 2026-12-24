@@ -324,7 +324,7 @@ function ghostFly(el) { // cópia do cartão da melhoria encolhe e sobe brilhand
   g.animate([{ transform: `translate(${r.left}px, ${r.top}px) scale(1)`, opacity: 1, filter: 'brightness(1)' }, { transform: `translate(${r.left}px, ${r.top - 10}px) scale(1.04)`, opacity: 1, filter: 'brightness(1.8)', offset: 0.25 }, { transform: `translate(${r.left + r.width * 0.3}px, ${r.top - 60}px) scale(.4)`, opacity: 0, filter: 'brightness(2)' }], { duration: 650, easing: 'cubic-bezier(.4,0,.6,1)' }).onfinish = () => g.remove();
 }
 function buyGen(g) {
-  if (!castleOk(g.id)) return; const n = buyQty === 'max' ? maxAfford(g) : buyQty; if (n <= 0) return;
+  if (!castleOk(g.id)) return; const n = Math.min(famCap() - S.gens[g.id], buyQty === 'max' ? maxAfford(g) : buyQty); if (n <= 0) return;
   const c = costOf(g, n); if (c > S.mana + 1e-9) return;
   const first = S.gens[g.id] === 0;
   S.mana -= c; S.gens[g.id] += n; dailyAdd('buy', n); renderShop(true); SND.play('invocacao', first); if (THREEOK) summon(g, first);
@@ -447,7 +447,7 @@ function renderShop(force) {
     const b = famEls[g.id]; const un = unlockedGen(gi);
     b.hidden = !un && !(gi > 0 && unlockedGen(gi - 1));
     b.classList.toggle('locked', !un);
-    const n = buyQty === 'max' ? Math.max(1, maxAfford(g)) : buyQty; const c = costOf(g, n);
+    const cheio = S.gens[g.id] >= famCap(), n = Math.max(1, Math.min(famCap() - S.gens[g.id], buyQty === 'max' ? Math.max(1, maxAfford(g)) : buyQty)); const c = costOf(g, n);
     b.querySelector('.nm').textContent = un ? g.name : '???';
     b.querySelector('.dtx').textContent = un ? g.desc : 'Continue acumulando mana para descobrir.';
     b.querySelector('.drate').textContent = un ? `${fmt(genRate(g))} mana/s cada` : '';
@@ -455,7 +455,8 @@ function renderShop(force) {
     const cw = un && !castleOk(g.id); b.classList.toggle('cwall', cw); // v259: descoberto, mas a casa dele fica fora da muralha
     if (cw) { const t = `Precisa da Expansão ${GEN_CASTLE[g.id]}`; if (b.querySelector('.drate').textContent !== t) b.querySelector('.drate').textContent = t; }
     setCost(b, fmt(c), n > 1 ? `×${n}` : '');
-    b.disabled = !un || cw || c > S.mana; b.classList.toggle('cant', cw || c > S.mana);
+    if (cheio && !cw) b.querySelector('.drate').textContent = `Limite do desafio: ${DES_FAM}`; // v289: Poucos Amigos
+    b.disabled = !un || cw || cheio || c > S.mana; b.classList.toggle('cant', cw || cheio || c > S.mana);
   });
   // feitiços disponíveis
   const avail = UPGRADES.filter(u => !has(u.id) && u.req(S)).sort((a, b) => a.cost - b.cost);
@@ -898,11 +899,11 @@ function grantRelic(boss) {
 }
 
 /* ================= DIFICULDADE, DIA E NOITE ================= */
-const pactMul = { hp: () => 1 + 0.4 * pactLvl('carne'), dmg: () => 1 + 0.35 * pactLvl('furia'), loot: () => (1 + 0.35 * pactLvl('carne')) * (1 + 0.3 * pactLvl('furia')) };
+const pactMul = { hp: () => desFoeHp() * (1 + 0.4 * pactLvl('carne')), dmg: () => 1 + 0.35 * pactLvl('furia'), loot: () => (1 + 0.35 * pactLvl('carne')) * (1 + 0.3 * pactLvl('furia')) };
 const hordeFi = () => Math.min(fi(), HORDE_FI_MAX); // v253: o Círculo Estelar só pesa nas hordas até o Círculo 6; depois a horda depende só do número dela
 const hordeLvl = () => S.wave + 2 * hordeFi(); // a horda cresce com a horda atual e com o andar da torre
 const dropChance = () => 0.03 + Math.min(relicVal('drop'), 0.12) /* v282: tinha virado bola de neve (relíquia em todo abate) */ + 0.005 * pactLvl('multidao');
-const wallMax = () => upMul('wallx') * (1 + 0.04 * amz('azul')) * (1 + 0.25 * enchLvl('escudo')) * (1 + 0.4 * enchLvl('muralha2')) * (enchLvl('bastiao') ? 3 : 1) * (1 + 0.3 * enchOn('l_cura')) * (owns('luz4') ? 2 : 1) * (120 + 60 * fi()) * (1 + armVal('muralha')) * (1 + relicVal('wall')) * trnMul('equ') * efM('wall');
+const wallMax = () => desWall() * upMul('wallx') * (1 + 0.04 * amz('azul')) * (1 + 0.25 * enchLvl('escudo')) * (1 + 0.4 * enchLvl('muralha2')) * (enchLvl('bastiao') ? 3 : 1) * (1 + 0.3 * enchOn('l_cura')) * (owns('luz4') ? 2 : 1) * (120 + 60 * fi()) * (1 + armVal('muralha')) * (1 + relicVal('wall')) * trnMul('equ') * efM('wall');
 const foeAtk = (f) => 2 * Math.pow(1.22, hordeLvl() - 1) * (f.atk || 1) * pactMul.dmg();
 const DAY_LEN = 90, QUIET_NIGHT = 25;
 const CYC = { phase: 'day', left: 60, night: 0 };

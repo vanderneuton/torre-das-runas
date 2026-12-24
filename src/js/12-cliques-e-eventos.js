@@ -165,6 +165,7 @@ function handleClick(x, y) {
     if (hitFoe) { const dmg = hitFoe.small && has('dissolver') ? hitFoe.hp + 1 : clickDmg() * (hitFoe.f.armor && has('martelo') ? 3 : 1); SND.play('golpe'); damage(hitFoe, dmg); floatText(fmt(dmg), x, y - 10, '#ffffff', true); return; }
   }
   if (!H_.active && REI.foc && reinoHit(x, y)) return;
+  if (!H_.active && festaHit(x, y)) return; // antes das estrelas: o enfeite da festa voa na frente das constelações
   if (!H_.active && cstHit(x, y)) return;
   if (!H_.active && meteoHit(x, y)) return;
   if (!H_.active && leyHit(x, y)) return;
@@ -175,7 +176,6 @@ function handleClick(x, y) {
   if (!H_.active && fishHit(x, y)) return;
   if (!H_.active && fireflyHit(x, y)) return;
   if (!H_.active && xmasHit(x, y)) return;
-  if (!H_.active && festaHit(x, y)) return;
   if (!H_.active && petHit(x, y)) return;
   if (!H_.active && snowHit(x, y)) return;
   if (!H_.active && gardenHit(x, y)) return;

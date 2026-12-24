@@ -275,7 +275,7 @@ function toNight() {
   if (hordesOpen()) startHorde(); else toast('A noite caiu. A torre ainda é pequena demais para atrair as hordas (Círculo Estelar 3).', 3500);
 }
 function updateCycle(dt) {
-  CYC.left -= dt;
+  if (!CERCO.on) CYC.left -= dt; // v288: a noite espera a batalha da fortaleza
   if (CYC.phase === 'day') { if (CYC.left <= 0) toNight(); }
   else if (!H_.active && CYC.left <= 0) toDay();
 }

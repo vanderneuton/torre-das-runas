@@ -1546,8 +1546,18 @@ body.gq-media :is(.floorbar, .book, .debug, .spellbar, .grip), body.gq-leve :is(
 .vlin { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; } .vlin em { font-style: normal; }
 .vped { background: rgba(0,0,0,.35); border-radius: 10px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; } .vped small { display: block; font-size: 13px; opacity: .85; margin-top: 2px; } .vped.ok { outline: 2px solid #ffd36a; }
 .vbuy { width: 100%; } .vmax { text-align: center; font-size: 14px; color: #ffe7a0; }
-#reinoVoltar { position: absolute; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 112px); z-index: 6; }
+#reinoVoltar { position: absolute; left: calc((100% - var(--panel) - var(--gap)) / 2); transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 112px); z-index: 6; }
+@media (max-width: 860px) { #reinoVoltar { left: 50%; } }
 #reinoVoltar[hidden] { display: none; }
+/* v288: reinos e Fortaleza Sombria */
+.rtabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .rtabs .btn { width: 100%; } .rtabs .btn.on { box-shadow: 0 0 0 2.5px #ffd36a; } .rtabs .btn.sec { opacity: .8; }
+.cor { width: 20px; height: 18px; fill: rgba(0,0,0,.4); stroke: #05060c; stroke-width: 2; } .cor.on { fill: #ff5a7a; }
+.amz { background: rgba(0,0,0,.32); border-radius: 10px; padding: 7px 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; min-height: 44px; } .amz small { display: block; font-size: 13px; opacity: .85; } .amz .btn { flex: none; } .amz > b { flex: none; } .amz.ok { outline: 2px solid #7fd08a; }
+.cercohud { position: fixed; left: calc((100% - var(--panel) - var(--gap)) / 2); transform: translateX(-50%); bottom: 14px; width: min(320px, calc(100% - 28px)); z-index: 6; background: #1e1230; border: 2.5px solid #05060c; border-radius: 14px; padding: 7px 13px; display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 5px; text-align: center; color: #fff; font-size: 14px; pointer-events: none; } .cercohud[hidden] { display: none; } .cercohud small { font-size: 13px; } .cercohud small, .cercohud .festbar { grid-column: 1 / 3; }
+.cercohud .cv { display: inline-block; width: 15px; height: 15px; margin: 0 2px; vertical-align: -2px; border-radius: 50%; border: 2px solid #05060c; background: rgba(255,255,255,.18); } .cercohud .cv.on { background: #7fe3d4; }
+.cercofx { position: absolute; inset: 0; pointer-events: none; z-index: 5; opacity: 0; background: radial-gradient(transparent 45%, rgba(255, 40, 80, .75)); } .cercofx.on { animation: cercofx .5s ease-out; } @keyframes cercofx { from { opacity: 1; } to { opacity: 0; } }
+body.cerco .floorbar, body.cerco #hint { visibility: hidden; }
+@media (max-width: 860px) { .cercohud { left: 50%; bottom: calc(var(--sheet) + 30px); } }
 </style>
 <!-- v283: abertura do app (círculo de runas). Aparece antes de tudo; quem abre é js/16-abertura-do-app.js -->
 <div class="openv" id="openView" role="status" aria-label="Abrindo Torre das Runas">
@@ -1610,6 +1620,7 @@ body.gq-media :is(.floorbar, .book, .debug, .spellbar, .grip), body.gq-leve :is(
         </div><span class="zoom"><button type="button" id="zoomIn" aria-label="Aproximar câmera">+</button><button type="button" id="zoomOut" aria-label="Afastar câmera">−</button></span></span></div>
         <div class="wall" id="wallBox" hidden><span id="wallTxt">Escudo</span><div class="meter"><i id="wallFill"></i></div></div>
         <button class="btn small" type="button" id="reinoVoltar" hidden>Voltar para a torre</button>
+        <div class="cercohud" id="cercoHud" hidden></div><div class="cercofx" id="cercoFx"></div>
         <div class="hint" id="hint"><span id="hintLine"><b>Toque na torre</b> para canalizar mana</span><span id="buffline"></span></div>
       </div>
       <div class="floorbar">
@@ -2648,6 +2659,7 @@ const SKINS = {
     { id: 'arraial',   name: 'Manto Arraial',      c: ['#d8302f', '#8a1f24', '#2f6ab0', '#ffd23a'], fest: 'saojoao', req: s => festaMax(s, 'saojoao') >= 15, rt: 'São João: solte 15 balões' },
     { id: 'abobora',   name: 'Manto Bruxo Abóbora', c: ['#4a3486', '#1c1236', '#f07a1c', '#ff9a2a'], fest: 'bruxas', req: s => festaMax(s, 'bruxas') >= 30, rt: 'Dia das Bruxas: pegue 30 doces' },
     { id: 'velhinho',  name: 'Manto Bom Velhinho', c: ['#d0202c', '#8f1420', '#1f7a3c', '#f4c95a'], fest: 'natal', req: s => festaMax(s, 'natal') >= 30, rt: 'Natal: pendure 30 bolas' },
+    { id: 'alvorada',  name: 'Manto da Alvorada',  c: ['#f4f0ff', '#cdbcf2', '#6a3fc0', '#ffd36a'], fest: 'alvorada', req: s => ((s.reino && s.reino.fort) || 0) >= 5, rt: 'Vença a Fortaleza Sombria' },
   ],
   hat: [
     { id: 'none',     name: 'Sem acessório',     col: ['#3a4060'] },
@@ -2662,6 +2674,7 @@ const SKINS = {
     { id: 'palha',    name: 'Chapéu de Palha',   col: ['#efcf74', '#d8343a'], fest: 'saojoao', req: s => festaMax(s, 'saojoao') >= 8, rt: 'São João: solte 8 balões' },
     { id: 'morcego',  name: 'Abóbora e Asas',    col: ['#f08a28', '#7a4ad0'], fest: 'bruxas', req: s => festaMax(s, 'bruxas') >= 15, rt: 'Dia das Bruxas: pegue 15 doces' },
     { id: 'rena',     name: 'Chifres de Rena',   col: ['#7a4a2a', '#ff2a3a'], fest: 'natal', req: s => festaMax(s, 'natal') >= 15, rt: 'Natal: pendure 15 bolas' },
+    { id: 'alvorada', name: 'Coroa da Alvorada', col: ['#ffd36a', '#a06af0'], fest: 'alvorada', req: s => ((s.reino && s.reino.fort) || 0) >= 5, rt: 'Vença a Fortaleza Sombria' },
   ],
   pet: [
     { id: 'natural', name: 'Pelagem Natural', c: null },
@@ -3180,7 +3193,7 @@ const shotDps = () => towerDps() * cadMul(); // v281 (pedido do Vander): atirar 
 const clickDmg = () => (5 + towerDps() * 0.4) * forgeMult() * (1 + armVal('toque')) * (1 + relicVal('cdmg')) * (owns('tre4') ? 2 : 1);
 const slowMult = () => Math.max(0.5, 1 - armVal('gelo') - Math.min(relicVal('slow'), 0.15)); // v282 (pedido do Vander): com tudo no máximo os inimigos andam na metade da velocidade (antes, a um quarto)
 const COLD_SPD = 0.35; // Nevasca e Furacão: velocidade de quem está congelado; não soma com o Fosso e o Sino (antes chegava a 9%)
-const lootMult = () => upMul('awayloot') * upMul('lootx') * marcoMul('loot') * bestMult() * (1 + 0.15 * enchLvl('saque')) * (1 + 0.2 * enchLvl('pilhagem')) * (enchLvl('tesouro') ? 1 + 0.1 * marco() : 1) * (1 + 0.2 * enchOn('d_alma')) * blessMul('loot') * (1 + armVal('saque')) * (1 + relicVal('loot')) * trnMul('alqr') * efM('loot');
+const lootMult = () => upMul('awayloot') * (fortN() >= 5 ? 1.1 : 1) * upMul('lootx') * marcoMul('loot') * bestMult() * (1 + 0.15 * enchLvl('saque')) * (1 + 0.2 * enchLvl('pilhagem')) * (enchLvl('tesouro') ? 1 + 0.1 * marco() : 1) * (1 + 0.2 * enchOn('d_alma')) * blessMul('loot') * (1 + armVal('saque')) * (1 + relicVal('loot')) * trnMul('alqr') * efM('loot');
 const waveHp = n => 15 * Math.pow(1.28, n - 1);
 const waveCount = n => Math.min(6 + Math.floor(n * 0.8), 30);
 const shardPer = n => Math.ceil(1 + n * 0.5);
@@ -4102,7 +4115,7 @@ const pactMul = { hp: () => 1 + 0.4 * pactLvl('carne'), dmg: () => 1 + 0.35 * pa
 const hordeFi = () => Math.min(fi(), HORDE_FI_MAX); // v253: o Círculo Estelar só pesa nas hordas até o Círculo 6; depois a horda depende só do número dela
 const hordeLvl = () => S.wave + 2 * hordeFi(); // a horda cresce com a horda atual e com o andar da torre
 const dropChance = () => 0.03 + Math.min(relicVal('drop'), 0.12) /* v282: tinha virado bola de neve (relíquia em todo abate) */ + 0.005 * pactLvl('multidao');
-const wallMax = () => upMul('wallx') * (1 + 0.25 * enchLvl('escudo')) * (1 + 0.4 * enchLvl('muralha2')) * (enchLvl('bastiao') ? 3 : 1) * (1 + 0.3 * enchOn('l_cura')) * (owns('luz4') ? 2 : 1) * (120 + 60 * fi()) * (1 + armVal('muralha')) * (1 + relicVal('wall')) * trnMul('equ') * efM('wall');
+const wallMax = () => upMul('wallx') * (1 + 0.04 * amz('azul')) * (1 + 0.25 * enchLvl('escudo')) * (1 + 0.4 * enchLvl('muralha2')) * (enchLvl('bastiao') ? 3 : 1) * (1 + 0.3 * enchOn('l_cura')) * (owns('luz4') ? 2 : 1) * (120 + 60 * fi()) * (1 + armVal('muralha')) * (1 + relicVal('wall')) * trnMul('equ') * efM('wall');
 const foeAtk = (f) => 2 * Math.pow(1.22, hordeLvl() - 1) * (f.atk || 1) * pactMul.dmg();
 const DAY_LEN = 90, QUIET_NIGHT = 25;
 const CYC = { phase: 'day', left: 60, night: 0 };
@@ -6956,7 +6969,7 @@ function serieCrown(t, war) {
 const RH = { el: null, gem: null, fill: null, stk: null, sb: null, sm: null, on: -1, n: -1, rh: 0 }, _rv = new THREE.Vector3();
 function ritmoHud(war) {
   if (!RH.el) { RH.el = $('ritmoHud'); RH.gem = $('ritmoGem'); if (!RH.el) return; RH.fill = RH.el.querySelector('.rfill'); RH.stk = RH.el.querySelector('.rstk'); RH.sb = RH.stk.querySelector('b'); RH.sm = RH.stk.querySelector('small'); }
-  const show = !war && !H_.active && mage && mage.visible;
+  const show = !war && REI.fk < 0.1 && !H_.active && mage && mage.visible;
   // batida que passou sem acerto: a sequência zera
   if (RITMO.stk > 0 && performance.now() / RITMO.P - RITMO.last > 1 + ritmoWin() / RITMO.P) ritmoLose(null, null);
   if (!show) { RH.el.hidden = true; RH.gem.hidden = true; return; }
@@ -7295,16 +7308,10 @@ function buildKingdoms() {
   for (const [x, z, h, r] of [[0, 0, 44, 2.6], [-10, 6, 30, 2], [9, 8, 34, 2.1], [-6, -10, 26, 1.8], [12, -8, 24, 1.8], [2, 16, 20, 1.6]]) { S_(cyl, '#eef0f6', x, h / 2, z, 0, r, h, r); lit(x, h * 0.66, z, r * 1.1); S_(ico, '#f2c45a', x, h + r * 0.6, z, 0, r * 1.5, r * 1.8, r * 1.5); S_(cone, '#f2c45a', x, h + r * 2.6, z, 0, 0.4, 3, 0.4); }
   for (let i = 0; i < 5; i++) { const a = i * 1.26; S_(box, '#dfe3ee', Math.cos(a) * 11, 6, Math.sin(a) * 11, -a, 12, 1.4, 1.6); } // pontes entre as torres
   for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, r = 20 + Math.random() * 14, s = 2.4 + Math.random() * 2; S_(cyl, '#5a3f2e', Math.cos(a) * r, s, Math.sin(a) * r, 0, 0.5, s * 2, 0.5); S_(ico, i % 2 ? '#e3a6d8' : '#8fd07a', Math.cos(a) * r, s * 2.4, Math.sin(a) * r, 0, s * 1.4, s * 1.2, s * 1.4); } // árvores floridas
-  // 4) Fortaleza Sombria: de onde vem a névoa (torres pontudas e roxas)
-  K = { x: Math.sin(5.45) * 200, z: Math.cos(5.45) * 200, a: 5.45 };
-  S_(plat, '#3a3446', 0, -1.2, 0, 0, 22, 22, 22); // v231: morro de pedra com topo plano sob as torres
-  K.y = 9.8;
-  for (const [x, z, h, r] of [[0, 0, 40, 4], [-12, 6, 28, 3], [11, 7, 30, 3], [-8, -11, 22, 2.6], [10, -10, 25, 2.8]]) { S_(cyl, '#2e2838', x, h / 2, z, 0, r, h, r * 0.9); S_(cone, '#5b2f7a', x, h + r * 2.2, z, 0, r * 1.2, r * 4.4, r * 1.2); S_(box, '#c98aff', x, h * 0.8, z + r * 0.95, 0, r * 0.5, r * 0.8, 0.3); }
-  K.y = 0;
-  for (let i = 0; i < 12; i++) { const a = Math.random() * 6.28, r = 22 + Math.random() * 10; S_(cone, '#2a2432', Math.cos(a) * r, 4, Math.sin(a) * r, 0, 2, 9 + Math.random() * 6, 2, (Math.random() - 0.5) * 0.4); } // espinhos de pedra
+  // 4) Fortaleza Sombria: agora faz parte do jogo (v288, 15-reino-guerra.js)
   // 5) morros, vilarejos soltos, lago, estradas e bosques espalhados
   K = { x: 0, z: 0, a: 0 };
-  const occupied = [[0.7, 165], [2.55, 190], [4.15, 178], [5.45, 200], [3.2, 174], ...VILLAGE_A.map(a => [a, 128]), [LAKE.a, LAKE.r]].map(([a, r]) => [Math.sin(a) * r, Math.cos(a) * r]); // v197: [3.2, 174] = cachoeira e rio (sem morros por cima)
+  const occupied = [[0.7, 165], [2.55, 190], [4.15, 178], [5.45, 200], [3.2, 174], ...VILLAGE_A.map(a => [a, 128]), [0.7, 132], [2.55, 142], [4.15, 132], [LAKE.a, LAKE.r]].map(([a, r]) => [Math.sin(a) * r, Math.cos(a) * r]); // v197: [3.2, 174] = cachoeira e rio (sem morros por cima)
   const free = (x, z, d) => occupied.every(([ox, oz]) => Math.hypot(x - ox, z - oz) > d);
   for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, r = 110 + Math.random() * 135, x = Math.sin(a) * r, z = Math.cos(a) * r; if (!free(x, z, 45)) continue; const s = 14 + Math.random() * 18; if (i >= 0) continue; /* v231: morros soltos tirados (viravam manchas cortadas no chão novo, que já tem relevo) */ S_(ico, ['#3f6a3e', '#4b7a44', '#36603a'][i % 3], x, -s * 0.35, z, Math.random() * 3, s, s * (0.45 + Math.random() * 0.3), s * 0.9); }
   // v287: os 3 vilarejos soltos agora fazem parte do jogo (15-reino.js)
@@ -7470,7 +7477,7 @@ function buildWorldLife() {
 }
 function worldLifeTick(dt, t, n, war) {
   if (!WL.env) return; const vis = !war;
-  WL.env.visible = WL.bas.visible = WL.dr.g.visible = vis; if (WL.flagM) WL.flagM.visible = vis; if (WL.smoke) { WL.smoke.visible = vis; WL.smU.t.value = t; WL.smU.n.value = n; }
+  WL.dr.g.visible = vis; WL.env.visible = WL.bas.visible = vis && REI.fk < 0.2; /* v288: sem balão na frente do lugar que se está vendo */ if (WL.flagM) WL.flagM.visible = vis; if (WL.smoke) { WL.smoke.visible = vis; WL.smU.t.value = t; WL.smU.n.value = n; }
   WL.lights.visible = vis && n > 0.05; WL.lights.material.opacity = Math.min(1, n * 2.2) * (0.85 + Math.sin(t * 3) * 0.08);
   if (!vis) return;
   if (!WL.m) WL.m = [new THREE.Matrix4(), new THREE.Quaternion(), new THREE.Euler(), new THREE.Vector3(), new THREE.Vector3()]; const [m, q, e, p, s] = WL.m;
@@ -8795,7 +8802,7 @@ function toNight() {
   if (hordesOpen()) startHorde(); else toast('A noite caiu. A torre ainda é pequena demais para atrair as hordas (Círculo Estelar 3).', 3500);
 }
 function updateCycle(dt) {
-  CYC.left -= dt;
+  if (!CERCO.on) CYC.left -= dt; // v288: a noite espera a batalha da fortaleza
   if (CYC.phase === 'day') { if (CYC.left <= 0) toNight(); }
   else if (!H_.active && CYC.left <= 0) toDay();
 }
@@ -9306,6 +9313,7 @@ function handleClick(x, y) {
     if (hitFoe) { const dmg = hitFoe.small && has('dissolver') ? hitFoe.hp + 1 : clickDmg() * (hitFoe.f.armor && has('martelo') ? 3 : 1); SND.play('golpe'); damage(hitFoe, dmg); floatText(fmt(dmg), x, y - 10, '#ffffff', true); return; }
   }
   if (!H_.active && REI.foc && reinoHit(x, y)) return;
+  if (!H_.active && festaHit(x, y)) return; // antes das estrelas: o enfeite da festa voa na frente das constelações
   if (!H_.active && cstHit(x, y)) return;
   if (!H_.active && meteoHit(x, y)) return;
   if (!H_.active && leyHit(x, y)) return;
@@ -9316,7 +9324,6 @@ function handleClick(x, y) {
   if (!H_.active && fishHit(x, y)) return;
   if (!H_.active && fireflyHit(x, y)) return;
   if (!H_.active && xmasHit(x, y)) return;
-  if (!H_.active && festaHit(x, y)) return;
   if (!H_.active && petHit(x, y)) return;
   if (!H_.active && snowHit(x, y)) return;
   if (!H_.active && gardenHit(x, y)) return;
@@ -9689,7 +9696,7 @@ const HELP = {
   garden: () => HL('Plante sementes nos canteiros perto do lago. Cada uma custa um pouco de mana.', 'Elas crescem em tempo real, mesmo com o jogo fechado.', 'Quando a planta brilhar, <b>colha</b> aqui ou tocando nela no jardim.', 'Erva-luz: rápida. Cogumelo-runa: dá Fragmentos. Flor-estrela: produção ×1,5 por 20 min. Lírio-lunar: demora, mas rende muito.'),
   fish: () => HL('Os peixes do lago pulam de vez em quando.', '<b>Toque no peixe no ar</b> para pescar.', 'Os peixes estão em ordem de raridade: os mais raros rendem mais mana e mais produção.', 'Cada espécie tem 4 metas: <b>10, 25, 50 e 100</b> pescados. Cada meta dá <b>produção para sempre</b> e libera uma <b>melhoria</b> (compre aqui ou na aba Melhorias).', 'As melhorias do Peixinho-lume deixam os peixes raros mais fáceis; as do Peixe-estrela dão produção.'),
   atlas: () => HL('Às vezes aparecem estrelas no céu (fora da horda).', 'Toque nelas <b>na ordem</b>, começando pela que pisca mais forte.', 'Cada desenho completo dá produção, e cada constelação nova dá <b>+2% de produção</b> para sempre.'),
-  reino: () => HL('Toque num vilarejo no fundo, ou em <b>Ver</b>, para a câmera ir até ele.', 'Com mana, o mago tira a névoa e faz o vilarejo <b>crescer até o nível 5</b>. A partir do nível 3, ele também precisa de pedidos atendidos.', 'As <b>carroças</b> chegam mesmo com o jogo fechado e param na muralha. Toque nelas ou em Receber.', 'Cada <b>pedido</b> atendido paga 2 cargas.', 'As flechas da Vila dos Arqueiros são gastas nas hordas, com o jogo aberto.', 'Os vilarejos <b>não voltam atrás</b> no Despertar.'),
+  reino: () => HL('Toque num vilarejo no fundo, ou em <b>Ver</b>, para a câmera ir até ele.', 'Com mana, o mago tira a névoa e faz o vilarejo <b>crescer até o nível 5</b>. A partir do nível 3, ele também precisa de pedidos atendidos.', 'As <b>carroças</b> chegam mesmo com o jogo fechado e param na muralha. Toque nelas ou em Receber.', 'Cada <b>pedido</b> atendido paga 2 cargas.', 'As flechas da Vila dos Arqueiros são gastas nas hordas, com o jogo aberto.', 'Com os três vilarejos no nível 3, os <b>reinos</b> aceitam amizade: cada coração pede mana, Fragmentos e uma missão.', 'Com 3 corações em cada reino, o mago pode atacar a <b>Fortaleza Sombria</b>.', 'Nada do Reino Vivo <b>volta atrás</b> no Despertar.'),
   fest: () => HL('Cinco festas passam pela torre durante o ano. Na data, o castelo ganha enfeites e uma brincadeira só daquela festa.', 'Na <b>metade</b> da meta a raposa ganha um acessório. Na <b>meta completa</b>, o mago ganha um manto. Os dois ficam seus para sempre.', 'O bônus de produção cresce a cada item e vale só até o fim da festa.', 'Não completou? A festa volta no ano seguinte, com a contagem do zero.'),
   exp: () => HL('Mande a raposa explorar: ela volta depois do tempo marcado, mesmo com o jogo fechado.', 'Ela traz mana, experiência e, nos lugares longe, Fragmentos e Runas.', 'Os bônus dela continuam valendo enquanto está fora.', 'Lugares novos abrem nos níveis 10, 25 e 50.'),
   pet: () => HL('A Raposa Rúnica ganha experiência com seus toques, com carinho e comendo.', 'Cada refeição custa 90 segundos de produção. Você tem até 5, e volta 1 a cada 30 minutos.', 'Cada nível dá <b>+1% de produção</b> e <b>+2% de mana por toque</b>.', 'Cada evolução libera um poder novo. Ela continua depois do Despertar.'),
@@ -10248,7 +10255,7 @@ function gardenReadyN() { if (!S.garden) return 0; let n = 0; const k = gardenSl
 const seedCost = sd => Math.max(50, (mps() + mpc()) * sd.cost);
 function gardenPlant(i, id) {
   const sd = SEEDS.find(s => s.id === id); if (!sd || !sd.ok() || i >= gardenSlots() || gardenPlot(i)) return; const gr = reinoS().sem > 0, c = gr ? 0 : seedCost(sd); if (S.mana < c) return;
-  S.mana -= c; if (gr) S.reino.sem--; /* v287: semente da Vila do Moinho */ S.garden.plots[i] = { s: id, t0: Date.now(), dur: Math.round(sd.dur * (has('regador') ? 0.75 : 1)) }; SND.play('melhoria'); GARV.sig = ''; renderGarden();
+  S.mana -= c; if (gr) S.reino.sem--; /* v287: semente da Vila do Moinho */ S.garden.plots[i] = { s: id, t0: Date.now(), dur: Math.round(sd.dur * (1 - 0.04 * amz('elfica')) * (has('regador') ? 0.75 : 1)) }; SND.play('melhoria'); GARV.sig = ''; renderGarden();
   if (THREEOK) { const P = GARV.plots[i]; if (P) burst3(P.clone().setY(0.8), 14, '#8adf6a'); }
 }
 function gardenHarvest(i, quiet) {
@@ -10279,7 +10286,7 @@ function renderGarden() {
       const p = gardenPlot(i);
       if (!p) { d.classList.add('empty'); d.innerHTML = '<b>Canteiro vazio</b><small>Escolha uma semente:</small><div class="gseeds"></div>'; const R = d.querySelector('.gseeds');
         SEEDS.forEach(sd => { const b = document.createElement('button'); b.type = 'button'; b.className = 'gseed'; b.dataset.seed = sd.id; b.dataset.i = i;
-          b.innerHTML = `${SEED_ICO[sd.id]}<span></span><em></em>`; b.querySelector('span').textContent = sd.name; b.querySelector('em').textContent = sd.ok() ? `${fmtTime(sd.dur * (has('regador') ? 0.75 : 1))}` : sd.need; b.title = sd.ok() ? `${sd.name}: ${sd.txt}` : `Abre com ${sd.need}`;
+          b.innerHTML = `${SEED_ICO[sd.id]}<span></span><em></em>`; b.querySelector('span').textContent = sd.name; b.querySelector('em').textContent = sd.ok() ? `${fmtTime(sd.dur * (1 - 0.04 * amz('elfica')) * (has('regador') ? 0.75 : 1))}` : sd.need; b.title = sd.ok() ? `${sd.name}: ${sd.txt}` : `Abre com ${sd.need}`;
           if (!sd.ok()) b.disabled = true; b.addEventListener('click', () => gardenPlant(i, sd.id)); R.appendChild(b); });
         continue; }
       const sd = SEEDS.find(s => s.id === p.s), rd = plotGrowth(p, now) >= 1; d.classList.add(rd ? 'ready' : 'grow');
@@ -10288,7 +10295,7 @@ function renderGarden() {
     }
   }
   GARV.sig = sig;
-  [...L.children].forEach((d, i) => { const p = S.garden.plots[i]; if (!p || i >= k) { d.querySelectorAll('.gseed').forEach(b => { const sd = SEEDS.find(s => s.id === b.dataset.seed); if (sd.ok()) { const gr = reinoS().sem > 0, c = gr ? 0 : seedCost(sd); b.classList.toggle('poor', S.mana < c); { const h = `${gr ? 'Grátis' : priceH('mana', c)} · ${fmtTime(Math.round(sd.dur * (has('regador') ? 0.75 : 1)))}`, em = b.querySelector('em'); if (em.dataset.h !== h) { em.dataset.h = h; em.innerHTML = h; } } } }); return; }
+  [...L.children].forEach((d, i) => { const p = S.garden.plots[i]; if (!p || i >= k) { d.querySelectorAll('.gseed').forEach(b => { const sd = SEEDS.find(s => s.id === b.dataset.seed); if (sd.ok()) { const gr = reinoS().sem > 0, c = gr ? 0 : seedCost(sd); b.classList.toggle('poor', S.mana < c); { const h = `${gr ? 'Grátis' : priceH('mana', c)} · ${fmtTime(Math.round(sd.dur * (1 - 0.04 * amz('elfica')) * (has('regador') ? 0.75 : 1)))}`, em = b.querySelector('em'); if (em.dataset.h !== h) { em.dataset.h = h; em.innerHTML = h; } } } }); return; }
     const g = plotGrowth(p, now), m = d.querySelector('.meter > i'), t = d.querySelector('.gtxt'); if (m) m.style.width = (g * 100).toFixed(1) + '%';
     if (t) t.textContent = g >= 1 ? SEEDS.find(s => s.id === p.s).txt : `Pronta em ${fmtTime(Math.ceil((p.t0 + p.dur * 1000 - now) / 1000))}`; });
   const rn = gardenReadyN(); $('garAll').hidden = rn < 2;
@@ -11018,6 +11025,8 @@ const REINO_ARTE = !THREEOK ? null : (() => {
         for (const s of [-1, 1]) { const q = grupo(g, s * 2.3, 6.3, 0, 14.8); gente(q, '#2f7a45'); q.scale.setScalar(1.5); } }],
   };
   function gente(g, roupa) { add(g, cone(0.5, 1.25, 8), M(roupa), [0, 0.62, 0]); add(g, sph(0.33, 9, 7), M('#f3c79a'), [0, 1.42, 0]); add(g, cone(0.36, 0.5, 8), M(roupa), [0, 1.78, 0.04], [0.15, 0, 0]); for (const s of [-1, 1]) add(g, sph(0.05, 5, 4), M('#1a1420'), [s * 0.12, 1.45, -0.31]); }
+  const COR = { rubro: { cor: '#c4384a', chao: '#4a8242', piso: '#c9b48e', pedra: '#a3a9be' }, azul: { cor: '#3a6fd1', chao: '#4a8242', piso: '#c8ccd8', pedra: '#cfd2de' }, elfica: { cor: '#4fae7a', chao: '#4f8f52', piso: '#e8e2cc', pedra: '#eef0f6' } };
+  const TORRES = [[-8, -11, 22, 2.6], [10, -10, 25, 2.8], [-12, 6, 28, 3], [11, 7, 30, 3], [0, 0, 40, 4]]; // na ordem em que caem
   const ROUPA = { moinho: '#d8683a', forja: '#4a68a8', arqueiros: '#3a8a4a' };
   return {
     // peças dos níveis de..até (0 = vilarejo apagado)
@@ -11040,8 +11049,38 @@ const REINO_ARTE = !THREEOK ? null : (() => {
       if (id === 'forja') { [['#ff6f9a', -0.45, 0.6], ['#5fd8ff', 0.4, 0.8], ['#ff6f9a', 0.45, 1.9], ['#ffd23a', -0.4, 2], ['#ff6f9a', 0, 1.35]].forEach(([c, x, z], i) => add(g, new T.OctahedronGeometry(0.55, 0), GL(c, 0.5), [x, 1.75 + (i === 4 ? 0.45 : 0), z], [0.2 * i, i, 0.15 * i], [0.85, 1.4, 0.85])); }
       if (id === 'arqueiros') { for (let i = 0; i < 9; i++) { const x = -0.65 + (i % 5) * 0.32, y = 1.5 + (i > 4 ? 0.35 : 0); add(g, cyl(0.07, 0.07, 3, 5), M('#e8c88a'), [x, y, 1.2], [Math.PI / 2, 0, 0]); add(g, cone(0.17, 0.4, 5), M('#8d93a8'), [x, y, -0.45], [-Math.PI / 2, 0, 0]); add(g, box(0.3, 0.3, 0.5), M(i % 2 ? '#e8453c' : '#2f9a5a'), [x, y, 2.75]); } }
       return g; },
+    /* ---------- v288: praça da amizade na estrada de cada reino (cresce com os corações) ---------- */
+    praca(id, n) { const g = new T.Group(), c = COR[id]; seco(add(g, cyl(11.5, 21, 22, 26), M(c.chao), [0, -11, 0])); seco(add(g, cyl(7.2, 7.2, 0.24, 20), M(c.piso), [0, 0.02, 0])); seco(add(g, box(3.4, 0.22, 24), M(c.piso), [0, 0.01, 0]));
+      { // tenda do embaixador
+        const q = grupo(g, -6, 2.5, -0.5); add(q, cyl(2.1, 2.3, 2.6, 8), M('#fff6e0'), [0, 1.3, 0]); add(q, cone(2.9, 2.4, 8), M(c.cor), [0, 3.7, 0]); add(q, sph(0.28), M('#f2c45a'), [0, 5, 0]); add(q, box(1.2, 1.9, 0.3), M(ESCURA), [0, 0.95, -2.2]); }
+      if (n >= 1) { for (const s of [-1, 1]) for (const z of [-8, 5]) poste(g, s * 2.7, z); { const q = grupo(g, 2.9, -2.5, 0.2); embaixador(q, id); q.scale.setScalar(1.25); } }
+      if (n >= 2) { for (const s of [-1, 1]) bandeira(g, s * 4.6 - (s > 0 ? 0 : 1.6), 6.5, 7, c.cor); barraca(g, 6.2, 1.2, c.cor, -0.5); }
+      if (n >= 3) { add(g, cyl(2.1, 2.3, 0.9, 14), M('#a09cb0'), [6, 0.45, -5]); seco(add(g, cyl(1.8, 1.8, 0.06, 14), M('#5fc3f0'), [6, 0.92, -5])); add(g, cyl(0.35, 0.5, 2, 8), M('#c8c4d6'), [6, 1.5, -5]); add(g, sph(0.6), GL('#9fe8ff', 0.6), [6, 2.8, -5]); for (let i = 0; i < 5; i++) { const a = 2.2 + i * 0.5; add(g, ico(0.7), M('#4f9a4a'), [Math.sin(a) * 9.6, 0.5, Math.cos(a) * 9.6]); add(g, sph(0.28), M(c.cor), [Math.sin(a) * 9.6, 1.2, Math.cos(a) * 9.4]); } }
+      if (n >= 4) { varal(g, [-2.7, 3.6, -8], [2.7, 3.6, -8], [c.cor, '#ffd36a', '#fff6e0']); varal(g, [-2.7, 3.6, 5], [2.7, 3.6, 5], ['#ffd36a', c.cor, '#fff6e0']); for (const s of [-1, 1]) { const q = grupo(g, s * 4.2, 8.2, 0); guarda(q, id); q.scale.setScalar(1.35); } }
+      if (n >= 5) { for (const s of [-1, 1]) { add(g, box(1.7, 8, 1.7), M(c.pedra), [s * 3.6, 4, 9.6]); add(g, box(2.2, 0.7, 2.2), M('#f2c45a'), [s * 3.6, 8.2, 9.6]); } add(g, box(9.4, 1.5, 1.7), M(c.pedra), [0, 9, 9.6]); add(g, prisma(10, 1.8, 2), M(c.cor), [0, 9.7, 9.6]); add(g, new T.OctahedronGeometry(1.1, 0), GL('#7fe3d4', 0.7), [0, 12.6, 9.6], [0, 0, 0], [0.8, 1.4, 0.8]); }
+      return g; },
+    cavaleiro() { const g = new T.Group(), p = '#efe6da', c = '#c4384a'; add(g, box(0.95, 1, 2), M(p), [0, 1.5, 0.1]); add(g, box(1.1, 0.7, 1.3), M(c), [0, 1.65, 0.2]); add(g, box(0.5, 1.2, 0.6), M(p), [0, 2.3, -1], [-0.45, 0, 0]); add(g, box(0.5, 0.55, 1), M(p), [0, 2.8, -1.45]); add(g, box(0.16, 0.9, 0.5), M('#8a5a32'), [0, 2.75, -0.75], [-0.45, 0, 0]); for (const a of [-0.32, 0.32]) for (const [b, r] of [[-0.75, -0.5], [0.95, 0.5]]) add(g, box(0.26, 1.1, 0.26), M(p), [a, 0.55, b], [r, 0, 0]); add(g, box(0.2, 0.9, 0.25), M('#8a5a32'), [0, 1.6, 1.25], [0.5, 0, 0]);
+      add(g, cyl(0.38, 0.5, 1.1, 8), M('#b8bccb'), [0, 2.6, 0.25]); add(g, sph(0.4), M('#b8bccb'), [0, 3.4, 0.25]); add(g, box(0.5, 0.14, 0.3), M('#1a1420'), [0, 3.42, -0.05]); add(g, cone(0.2, 0.7, 6), M(c), [0, 3.95, 0.3], [0.3, 0, 0]); add(g, cyl(0.08, 0.1, 4.2, 6), M('#f2c45a'), [0.6, 2.4, -1.2], [Math.PI / 2 - 0.08, 0, 0]); add(g, cone(0.17, 0.6, 6), M('#dfe6f4'), [0.6, 2.57, -3.5], [-Math.PI / 2, 0, 0]); add(g, box(0.16, 0.9, 0.75), M(c), [-0.55, 2.5, 0.1]); return g; },
+    /* ---------- v288: Fortaleza Sombria; q = torres que já caíram (5 = virou a Fortaleza da Alvorada) ---------- */
+    fortaleza(q) { const g = new T.Group(), luz = q >= 5; add(g, cyl(22, 39.6, 22, 26), M(luz ? '#5b8a4e' : '#3a3446'), [0, -11, 0]);
+      TORRES.forEach(([x, z, h, r], i) => { if (luz || i >= q) torre(g, x, z, h, r, luz); else { add(g, cyl(r * 0.95, r * 1.1, 4.5, 9), M('#2e2838'), [x, 2, z]); for (let j = 0; j < 6; j++) add(g, ico(r * (0.35 + (j % 3) * 0.14), 0), M(j % 2 ? '#3a3446' : '#5b2f7a'), [x + Math.sin(j * 2.1) * r * 1.6, 0.8, z + Math.cos(j * 2.1) * r * 1.6], [j, j * 2, 0]); add(g, box(r * 0.8, 4.4, 0.6), M('#2e2838'), [x + r * 0.5, 5.2, z], [0, 0.4, 0.25]); } });
+      if (luz) { for (let i = 0; i < 12; i++) { const a = i * 0.52 + 0.2; arvore(g, Math.sin(a) * 19, Math.cos(a) * 19, 1.5, i % 2 ? '#e3a6d8' : '#8fd07a'); } add(g, box(11, 6, 1.6), M('#eef0f6'), [0, 3, -13]); add(g, box(3.6, 4.4, 1.9), M(MADEIRA), [0, 2.2, -13]); for (const s of [-1, 1]) bandeira(g, s * 7.5 - 0.8, -15, 9, '#ffd36a'); }
+      else { for (let i = 0; i < 12; i++) { const a = i * 0.53, r = 21 + (i * 3.7) % 8; add(g, cone(2, 10 + (i * 5) % 7, 6), M('#2a2432'), [Math.sin(a) * r, 0.5 - (r - 20) * 0.9, Math.cos(a) * r], [Math.cos(a) * 0.25, 0, -Math.sin(a) * 0.25]); }
+        add(g, box(20, 7, 2), M('#2e2838'), [0, 3.5, -14.5]); for (let i = 0; i < 7; i++) add(g, cone(0.9, 2.6, 4), M('#4a3a60'), [-9 + i * 3, 8.2, -14.5]); add(g, box(5, 5.4, 0.6), M('#120e1a'), [0, 2.7, -15.6]); for (const s of [-1, 1]) add(g, new T.OctahedronGeometry(0.9, 0), GL('#c98aff', 0.9), [s * 4.6, 5, -15.8], [0, 0, 0], [1, 0.6, 0.6]); }
+      return g; },
+    torreCaindo(i) { const g = new T.Group(), [, , h, r] = TORRES[i]; torre(g, 0, 0, h, r, false); return g; },
+    TORRES,
   };
+  function torre(g, x, z, h, r, luz) { const a = luz ? '#f2efe6' : '#2e2838', b = luz ? '#f2c45a' : '#5b2f7a', c = luz ? '#8fe8ff' : '#c98aff'; add(g, cyl(r * 0.92, r * 1.08, h, 10), M(a), [x, h / 2, z]); add(g, cyl(r * 1.25, r, 1.6, 10), M(luz ? '#d8d2c2' : '#453a56'), [x, h - 0.4, z]); add(g, cone(r * 1.3, r * 4.4, 10), M(b), [x, h + r * 2.4, z]); if (luz) add(g, sph(0.7), GL('#fff1a8', 0.8), [x, h + r * 4.8, z]); for (const [y, s] of [[0.8, 1], [0.5, 0.7]]) { add(g, box(r * 0.62 * s, r * s, 0.4), M(ESCURA), [x, h * y, z - r * 0.98]); add(g, box(r * 0.42 * s, r * 0.8 * s, 0.5), GL(c, 0.9), [x, h * y, z - r]); } }
+  function embaixador(g, id) { const c = COR[id]; add(g, cone(0.55, 1.5, 9), M(c.cor), [0, 0.75, 0]); add(g, sph(0.36, 9, 7), M('#f3c79a'), [0, 1.65, 0]); add(g, cyl(0.38, 0.3, 0.3, 8), M('#f2c45a'), [0, 2, 0]); add(g, cyl(0.05, 0.05, 2.2, 5), M(MADEIRA), [0.6, 1.1, -0.1]); add(g, sph(0.16), M('#f2c45a'), [0.6, 2.25, -0.1]); for (const s of [-1, 1]) add(g, sph(0.05, 5, 4), M('#1a1420'), [s * 0.13, 1.68, -0.34]); }
+  function guarda(g, id) { const c = COR[id]; add(g, cyl(0.4, 0.5, 1.3, 8), M(c.cor), [0, 0.65, 0]); add(g, sph(0.36), M('#b8bccb'), [0, 1.6, 0]); add(g, box(0.45, 0.12, 0.2), M('#1a1420'), [0, 1.6, -0.3]); add(g, cone(0.14, 0.45, 6), M(c.cor), [0, 2.1, 0]); add(g, cyl(0.05, 0.05, 2.8, 5), M(MADEIRA), [0.6, 1.4, 0]); add(g, cone(0.14, 0.45, 5), M('#dfe6f4'), [0.6, 3, 0]); }
 })();
+// v288: prêmio da Fortaleza Sombria (usa as mesmas peças extras dos mantos de festa, mas não é uma festa)
+if (THREEOK) FESTA_ARTE.alvorada = {
+  sol(g, y, z, s) { const T = THREE; const o = std('#ffd36a'); g.add(mesh(new T.CylinderGeometry(0.3 * s, 0.3 * s, 0.1 * s, 18).rotateX(Math.PI / 2), glow('#fff1a8', 0.7), 0, y, z)); for (let i = 0; i < 7; i++) { const a = (i - 3) * 0.42, m = mesh(new T.ConeGeometry(0.09 * s, (i % 2 ? 0.34 : 0.5) * s, 4), o, Math.sin(a) * 0.52 * s, y + Math.cos(a) * 0.52 * s, z); m.rotation.z = -a; g.add(m); } },
+  manto(hat, body) { this.sol(hat, 0.82, 0.02, 0.95); const T = THREE; for (const s of [-1, 1]) { const m = mesh(new T.OctahedronGeometry(0.16, 0), glow('#a06af0', 0.6), s * 0.62, 0.98, 0.1); m.scale.set(0.8, 1.3, 0.8); body.add(m); } },
+  raposa(a) { const T = THREE; const g = new T.Group(); g.add(mesh(new T.CylinderGeometry(0.2, 0.18, 0.09, 16, 1), std('#ffd36a'), 0, 0, 0)); for (let i = 0; i < 6; i++) { const u = i * Math.PI / 3; g.add(mesh(new T.ConeGeometry(0.045, 0.17, 4), std('#ffd36a'), Math.sin(u) * 0.17, 0.12, Math.cos(u) * 0.17)); } g.add(mesh(new T.OctahedronGeometry(0.07, 0), glow('#a06af0', 0.7), 0, 0.02, 0.2)); g.position.set(0, 0.32, -0.02); a.add(g); },
+};
 /* ================= REINO VIVO (v287, pedido do Vander) =================
    Os três vilarejos do fundo fazem parte do jogo: começam na névoa, o mago os restaura com mana, eles crescem em 5 níveis,
    mandam carroças com ajuda e fazem pedidos. A ajuda é em itens e batalha, nunca em produção de mana, para não acelerar a economia.
@@ -11114,10 +11153,11 @@ function vilaMelhora(id) {
 }
 
 /* ================= CENA ================= */
-const REI = { sig: '', v: {}, car: {}, foc: '', fk: 0, yaw0: 0, pit0: 0, zoom0: 1, look: null, cam: null, raio: null, puf: null, gen: {}, fl: [], flT: 0, fogos: null, acc: 0, pronto: false };
+const REI = { sig: '', aba: 'v', v: {}, car: {}, foc: '', fk: 0, yaw0: 0, pit0: 0, zoom0: 1, look: null, cam: null, raio: null, puf: null, gen: {}, fl: [], flT: 0, fogos: null, acc: 0, pronto: false };
 const _rq = THREEOK ? new THREE.Vector3() : null, _rd = THREEOK ? new THREE.Object3D() : null;
-const VILA_A = { moinho: 1.6, forja: 3.75, arqueiros: 4.9 }, VILA_R = 128;
-function vilaPos(id, x = 0, y = 0, z = 0, out = new THREE.Vector3()) { const a = VILA_A[id], c = Math.cos(a), s = Math.sin(a); return out.set(s * VILA_R + x * c + z * s, landH(VILA_R) + 0.9 + y, c * VILA_R - x * s + z * c); }
+const VILA_A = { moinho: 1.6, forja: 3.75, arqueiros: 4.9, rubro: 0.7, azul: 2.55, elfica: 4.15, fortaleza: 5.45 }, VILA_R = { rubro: 136, azul: 150, elfica: 135, fortaleza: 200 };
+const LUG_Y = { rubro: landH(165) + 0.9, azul: landH(190) + 10.7, elfica: landH(178) + 0.9 }; // as praças ficam num terraço na altura do castelo
+function vilaPos(id, x = 0, y = 0, z = 0, out = new THREE.Vector3()) { const a = VILA_A[id], c = Math.cos(a), s = Math.sin(a); const R = VILA_R[id] || 128, h = LUG_Y[id] ?? (LUG_Y[id] = terrY(s * R, c * R) + (id === 'fortaleza' ? 9.8 : 0.9)); return out.set(s * R + x * c + z * s, h + y, c * R - x * s + z * c); }
 function reinoTira(o) { if (o) { scene.remove(o); disposeTree(o); } return null; }
 function vilaPoe(g, id) { vilaPos(id, 0, 0, 0, g.position); g.rotation.y = VILA_A[id]; scene.add(g); return g; }
 function vilaMonta(id) { // desenha o vilarejo no nível de agora
@@ -11151,7 +11191,7 @@ function reinoInicia() {
 }
 function reinoGente(id) { // moradores andando: só existem quando a câmera está perto
   if (REI.gen.id === id) return; if (REI.gen.g) reinoTira(REI.gen.g); REI.gen = { id }; if (!id || vilaS(id).lv < 1) return;
-  const j = festaJunta(REINO_ARTE.morador(id)), n = 2 + vilaS(id).lv * 2, g = new THREE.Group(); j.children.forEach(m => { const im = new THREE.InstancedMesh(m.geometry, m.material, n); im.frustumCulled = false; g.add(im); const h = m.children[0]; if (h) { const ih = new THREE.InstancedMesh(h.geometry, h.material, n); ih.instanceMatrix = im.instanceMatrix; ih.frustumCulled = false; ih.userData.isHull = true; g.add(ih); } });
+  const n = 2 + vilaS(id).lv * 2, g = reinoLote(REINO_ARTE.morador(id), n);
   scene.add(g); REI.gen = { id, g, n, lv: vilaS(id).lv, p: Array.from({ length: n }, (_, i) => ({ a: i * 2.4, r: 3.2 + (i * 1.7) % 5.5, s: (i % 2 ? 1 : -1) * (0.12 + (i % 3) * 0.05) })) };
 }
 function reinoFoca(id) { if (!THREEOK || H_.active) return; if (!REI.foc) { REI.yaw0 = camYaw; REI.pit0 = camPitch; REI.zoom0 = camZoomT; } REI.foc = id; REI.sig = ''; renderReino(); }
@@ -11160,8 +11200,8 @@ const reinoVendo = () => curTab === 'lib' && CV.lib === 'reino';
 // câmera perto do vilarejo escolhido (chamado de updateWorld, depois da câmera normal)
 function reinoCamera(dt, A, L, aspect) {
   const alvo = REI.foc && !H_.active ? 1 : 0; REI.fk += (alvo - REI.fk) * Math.min(1, dt * 2.6); if (REI.fk < 0.002 || !REI.cam) { REI.fk = Math.max(0, alvo ? REI.fk : 0); return; }
-  if (REI.foc) { const id = REI.foc, dy = Math.max(-1, Math.min(1, camYaw - REI.yaw0)), dp = Math.max(-0.25, Math.min(0.4, camPitch - REI.pit0)); let d = Math.max(47, Math.min(92, (vilaS(id).lv >= 5 ? 33 : 28) / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * aspect))) * Math.min(1.25, Math.max(0.6, camZoom / REI.zoom0)); const el = 0.5 + dp; lastDrag = Date.now();
-    vilaPos(id, -Math.sin(dy) * d * Math.cos(el), 5 + d * Math.sin(el), -Math.cos(dy) * d * Math.cos(el) + 1, REI.cam); vilaPos(id, 0, vilaS(id).lv >= 5 ? 6.5 : 3, 1, REI.look); }
+  if (REI.foc) { const id = REI.foc, vi = VILAS.some(v => v.id === id), fo = id === 'fortaleza', dy = CERCO.on ? 0 : Math.max(-1, Math.min(1, camYaw - REI.yaw0)), dp = Math.max(-0.25, Math.min(0.4, camPitch - REI.pit0)); let d = Math.max(47, fo ? 36 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) : 0, Math.min(fo ? 150 : 92, (fo ? 44 : vi && vilaS(id).lv >= 5 ? 33 : vi ? 28 : 24) / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * aspect))) * Math.min(1.25, Math.max(0.6, camZoom / REI.zoom0)); const el = (fo ? 0.24 : vi ? 0.5 : 0.36) + dp; lastDrag = Date.now();
+    vilaPos(id, -Math.sin(dy) * d * Math.cos(el), 5 + d * Math.sin(el), -Math.cos(dy) * d * Math.cos(el) + 1, REI.cam); vilaPos(id, 0, fo ? 21 : !vi ? 8 : vilaS(id).lv >= 5 ? 6.5 : 3, 1, REI.look); }
   const k = REI.fk * REI.fk * (3 - 2 * REI.fk); A.lerp(REI.cam, k); L.lerp(REI.look, k);
 }
 function reinoTick(dt, t, n, war) {
@@ -11175,9 +11215,9 @@ function reinoTick(dt, t, n, war) {
   { let i = 0; for (const V of VILAS) { const X = R.v[V.id], ap = X.lv === 0; X.nev = X.nev === undefined ? (ap ? 1 : 0) : X.nev + ((ap ? 1 : 0) - X.nev) * Math.min(1, dt * 2.2); // névoa
       if (X.nev > 0.02) for (let j = 0; j < 14; j++) { const a = j * 2.399 + t * 0.03, r = 5 + (j * 3.7) % 15; vilaPos(V.id, Math.sin(a) * r, 1.4 + (j % 3) * 1.5 + Math.sin(t * 0.5 + j) * 0.5, Math.cos(a) * r, _rd.position); _rd.rotation.set(0, j, 0); const s = (1.7 + (j % 4) * 0.7) * X.nev; _rd.scale.set(s * 1.7, s * 0.8, s * 1.2); _rd.updateMatrix(); R.puf.setMatrixAt(i++, _rd.matrix); } }
     R.puf.count = i; R.puf.children.forEach(h => h.count = i); R.puf.visible = i > 0 && !war; if (i) R.puf.instanceMatrix.needsUpdate = true; }
-  { const id = R.foc && !war ? R.foc : R.fk > 0.05 ? R.gen.id || '' : ''; if (R.gen.lv === -1) R.gen.id = '?'; reinoGente(id); const G = R.gen; if (G.g) { G.p.forEach((q, i) => { const a = q.a + t * q.s, r = q.r * (1 + 0.15 * Math.sin(t * 0.4 + i)); vilaPos(id, Math.sin(a) * r * 1.1, 0.15 + Math.abs(Math.sin(t * 6 + i)) * 0.18, -4 - Math.cos(a) * r * 0.75, _rd.position); _rd.rotation.set(0, VILA_A[id] - a - (q.s > 0 ? Math.PI / 2 : -Math.PI / 2) + Math.PI, 0); _rd.scale.setScalar(0.95); _rd.updateMatrix(); G.g.children.forEach(m => { if (!m.userData.isHull) m.setMatrixAt(i, _rd.matrix); }); }); G.g.children.forEach(m => m.instanceMatrix.needsUpdate = true); } }
+  { const id = R.foc && !war && VILAS.some(v => v.id === R.foc) ? R.foc : R.fk > 0.05 && !R.foc ? R.gen.id || '' : ''; if (R.gen.lv === -1) R.gen.id = '?'; reinoGente(id); const G = R.gen; if (G.g) { G.p.forEach((q, i) => { const a = q.a + t * q.s, r = q.r * (1 + 0.15 * Math.sin(t * 0.4 + i)); vilaPos(id, Math.sin(a) * r * 1.1, 0.15 + Math.abs(Math.sin(t * 6 + i)) * 0.18, -4 - Math.cos(a) * r * 0.75, _rd.position); _rd.rotation.set(0, VILA_A[id] - a - (q.s > 0 ? Math.PI / 2 : -Math.PI / 2) + Math.PI, 0); _rd.scale.setScalar(0.95); _rd.updateMatrix(); lotePoe(G.g, i, _rd.matrix); }); lotePronto(G.g); } }
   if (R.fogos) { const f = R.fogos; if ((f.t -= dt) <= 0) { f.t = 0.22; const p = R.foc === f.id ? vilaPos(f.id, (Math.random() - 0.5) * 18, 12 + Math.random() * 6, 2, _rq) : _rq.set((Math.random() - 0.5) * 8, TH + 6 + Math.random() * 4, (Math.random() - 0.5) * 8); burst3(p, 26, ['#ffd36a', '#ff7ab0', '#7fe3d4', '#8fe39a'][f.n % 4]); if (--f.n <= 0) R.fogos = null; } }
-  carroTick(dt, t, n, war);
+  carroTick(dt, t, n, war); guerraTick(dt, t, n, war);
 }
 /* carroça: sai da floresta, vem até a muralha do lado do seu vilarejo e espera o toque; depois volta para casa */
 function carroTick(dt, t, n, war) {
@@ -11191,15 +11231,16 @@ function carroTick(dt, t, n, war) {
 }
 function reinoHit(x, y) {
   if (!THREEOK || !REI.pronto) return false;
-  if (REI.foc) { const v = vilaS(REI.foc); if (v.lv > 0) burst3(vilaPos(REI.foc, (Math.random() - 0.5) * 12, 4, -4), 10, vilaDe(REI.foc).glow); return true; } // perto do vilarejo, o toque não canaliza mana na torre
+  if (REI.foc) { if (REI.foc === 'fortaleza') { cercoToca(x, y); return true; } const v = vilaS(REI.foc); if (v && v.lv > 0) burst3(vilaPos(REI.foc, (Math.random() - 0.5) * 12, 4, -4), 10, vilaDe(REI.foc).glow); return true; } // perto do vilarejo, o toque não canaliza mana na torre
   for (const V of VILAS) { const C = REI.car[V.id]; if (!C || !C.g || !C.g.visible || C.st === 'sai' || vilaS(V.id).n < 1) continue; const p = _rq.copy(C.g.position), s = toScreen(p.setY(p.y + 4)); if (_v.z > 1) continue; const h = Math.abs(toScreen(p.setY(p.y + 6)).y - s.y);
     if (Math.hypot(s.x - x, s.y - y) < Math.max(34, h) && festaVe(C.g.position)) return vilaRecebe(V.id, x, y); }
   if (!reinoOpen()) return false;
   if (FEST.itens.some(i => { if (!i.on || !i.g.visible) return false; const s = toScreen(i.g.position); return _v.z <= 1 && Math.hypot(s.x - x, s.y - y) < 130; })) return false; // errou por pouco o enfeite da festa: não leva a câmera para o vilarejo
-  for (const V of VILAS) { const p = vilaPos(V.id, 0, 4, 0), s = toScreen(p); if (_v.z > 1) continue; const h = Math.abs(toScreen(vilaPos(V.id, 13, 4, 0)).x - s.x) + 8, ht = Math.abs(toScreen(vilaPos(V.id, 0, 14, 0)).y - s.y); if (Math.abs(s.x - x) < Math.max(26, h) && Math.abs(s.y - y) < Math.max(18, ht) && festaVe(p)) { reinoAbre(V.id); return true; } }
+  { const ag = performance.now(), u = REI.tap || 0; REI.tap = ag; if (ag - u < 1500) return false; } // no meio de uma sequência de toques na torre, a câmera não sai do lugar
+  for (const V of [...VILAS, ...REINOS, { id: 'fortaleza' }]) { const fo = V.id === 'fortaleza', p = vilaPos(V.id, 0, fo ? 18 : 4, 0), s = toScreen(p); if (_v.z > 1) continue; const h = Math.abs(toScreen(vilaPos(V.id, 13, 4, 0)).x - s.x) + 8, ht = Math.abs(toScreen(vilaPos(V.id, 0, fo ? 40 : 14, 0)).y - s.y); if (Math.abs(s.x - x) < Math.max(26, h) && Math.abs(s.y - y) < Math.max(18, ht) && festaVe(p)) { reinoAbre(V.id); return true; } }
   return false;
 }
-function reinoAbre(id) { const b = document.querySelector('.tabs button[data-tab="lib"]'); if (curTab !== 'lib' && b) b.click(); cardOpen('lib', 'reino'); reinoFoca(id); }
+function reinoAbre(id) { REI.aba = id === 'fortaleza' ? 'f' : REINOS.some(k => k.id === id) ? 'k' : 'v'; const b = document.querySelector('.tabs button[data-tab="lib"]'); if (curTab !== 'lib' && b) b.click(); cardOpen('lib', 'reino'); reinoFoca(id); const f = $('reinoBox').querySelector('.foco'); if (f) f.scrollIntoView({ block: 'nearest' }); }
 function reinoApresenta() { const R = reinoS(); if (R.av || !booted || INTRO.on || !S.intro || OPEN.on || coverOpen() || H_.active || fi() + 1 < REINO_CIRC) return; R.av = 1; toast('Três vilarejos sumiram na névoa em volta da torre. O mago já pode restaurá-los! Veja em Atividades, no cartão Reino Vivo.', 9000); }
 
 /* ---------- arqueiros na horda: rajadas de flechas por cima da floresta, enquanto houver flecha guardada ---------- */
@@ -11217,9 +11258,10 @@ function reinoHorda(dt) {
 const RSEG = s => s < 3600 ? `${Math.round(s / 60)} min` : `${nfmt(s / 3600, 1)} h`;
 function renderReino() {
   const B = $('reinoBox'); if (!B) return; const R = reinoS(), aberto = reinoOpen(), now = Date.now();
-  const sig = REI.foc + aberto + R.fl + '|' + R.sem + '|' + H_.active + '|' + VILAS.map(V => { const v = vilaS(V.id), p = pedidoProg(V.id); return [v.lv, v.n, v.pc, p && p.P.id + p.n + p.pode, vilaFalta(V.id), S.mana >= vilaCusto(V.id), (v.tr || 0) > now].join(); }).join('|');
+  const sig = guerraSig() + REI.foc + aberto + R.fl + '|' + R.sem + '|' + H_.active + '|' + VILAS.map(V => { const v = vilaS(V.id), p = pedidoProg(V.id); return [v.lv, v.n, v.pc, p && p.P.id + p.n + p.pode, vilaFalta(V.id), S.mana >= vilaCusto(V.id), (v.tr || 0) > now].join(); }).join('|');
   if (sig !== REI.sig) { REI.sig = sig;
-    B.innerHTML = (aberto ? '' : `<div class="rescard"><h4>Vilarejos na névoa</h4><div class="rd">O mago aprende a restaurá-los no <b>Círculo Estelar ${REINO_CIRC}</b>.</div></div>`) + VILAS.map(V => { const v = vilaS(V.id), p = pedidoProg(V.id), f = vilaFalta(V.id), pode = !f && S.mana >= vilaCusto(V.id) && !H_.active;
+    const abas = `<div class="rtabs" role="tablist">${[['v', 'Vilarejos'], ['k', 'Reinos'], ['f', 'Fortaleza']].map(([k, n]) => `<button class="btn small${REI.aba === k ? ' on' : ' sec'}" type="button" role="tab" aria-selected="${REI.aba === k}" data-rv="aba" data-id="${k}">${n}</button>`).join('')}</div>`;
+    if (REI.aba !== 'v') B.innerHTML = abas + (REI.aba === 'k' ? reinosHtml() : fortHtml()); else B.innerHTML = abas + (aberto ? '' : `<div class="rescard"><h4>Vilarejos na névoa</h4><div class="rd">O mago aprende a restaurá-los no <b>Círculo Estelar ${REINO_CIRC}</b>.</div></div>`) + VILAS.map(V => { const v = vilaS(V.id), p = pedidoProg(V.id), f = vilaFalta(V.id), pode = !f && S.mana >= vilaCusto(V.id) && !H_.active;
       const est = Array.from({ length: VILA_MAX }, (_, i) => `<i class="${i < v.lv ? 'on' : ''}"></i>`).join('');
       const extra = V.id === 'arqueiros' && v.lv ? `<span>Flechas guardadas: <b>${R.fl}/${FLECHA_MAX}</b></span>` : V.id === 'moinho' && R.sem ? `<span>Sementes grátis: <b>${R.sem}</b></span>` : '';
       return `<div class="vila${v.lv ? '' : ' apag'}${REI.foc === V.id ? ' foco' : ''}" style="--f1:${V.cor[0]};--f2:${V.cor[1]}"><div class="vtop"><h3>${V.nome}</h3><div class="vlv" role="img" aria-label="Nível ${v.lv} de ${VILA_MAX}">${est}</div><button class="btn small" type="button" data-rv="ver" data-id="${V.id}">${REI.foc === V.id ? 'Voltar' : 'Ver'}</button></div>`
@@ -11227,6 +11269,7 @@ function renderReino() {
         + (v.lv ? `<div class="vlin"><span>${v.n ? `<b>${v.n} carroça${v.n > 1 ? 's' : ''}</b> esperando` : ''}<em data-vt="${V.id}"></em></span>${v.n ? `<button class="btn small" type="button" data-rv="rec" data-id="${V.id}">Receber</button>` : ''}</div>${extra ? `<div class="vlin">${extra}</div>` : ''}` : '')
         + (v.lv ? `<div class="vped${p && p.ok ? ' ok' : ''}">${p ? `<span><b>Pedido:</b> ${p.P.txt}<small>${p.pode || p.ok ? `${p.n} de ${p.P.n}` : 'Ainda fechado neste Despertar'} · paga 2 cargas</small></span>${p.ok ? `<button class="btn small" type="button" data-rv="ent" data-id="${V.id}">Entregar</button>` : `<button class="btn small sec" type="button" data-rv="tro" data-id="${V.id}" ${(v.tr || 0) > now ? 'disabled' : ''}>Trocar</button>`}` : `<span data-vp="${V.id}"></span>`}</div>` : '')
         + (v.lv >= VILA_MAX ? `<div class="vmax">${V.obra} de pé: vilarejo completo</div>` : `<button class="btn vbuy" type="button" data-rv="up" data-id="${V.id}" ${pode ? '' : 'disabled'}>${f ? f : `${v.lv ? `Crescer ao nível ${v.lv + 1}` : 'Restaurar'} <span data-vc="${V.id}">${priceH('mana', vilaCusto(V.id))}</span>`}</button>`) + '</div>'; }).join(''); }
+  for (const k of REINOS) { const e = B.querySelector(`[data-am="${k.id}"]`); if (e && fi() + 1 >= REINO_CIRC) { const h = fmt(amzMana(k.id)); if (e.dataset.k !== h) { e.dataset.k = h; e.innerHTML = priceH('mana', amzMana(k.id)); } } }
   for (const V of VILAS) { const v = vilaS(V.id), e = B.querySelector(`[data-vt="${V.id}"]`), q = B.querySelector(`[data-vp="${V.id}"]`), c = B.querySelector(`[data-vc="${V.id}"]`);
     if (e) { const tx = v.n >= cargaMax(v.lv) ? ' · estrada cheia' : `${v.n ? ' · próxima' : 'Próxima carroça'} em ${fmtTime(Math.max(1, (v.t + VILA_MIN[v.lv] * 60000 - now) / 1000))}`; if (e.textContent !== tx) e.textContent = tx; }
     if (q) { const tx = `Próximo pedido em ${fmtTime(Math.max(1, ((v.pn || 0) - now) / 1000))}`; if (q.textContent !== tx) q.textContent = tx; }
@@ -11234,9 +11277,124 @@ function renderReino() {
 }
 $('reinoBox').addEventListener('click', e => { const b = e.target.closest('[data-rv]'); if (!b || b.disabled) return; const id = b.dataset.id, a = b.dataset.rv;
   if (a === 'ver') { if (REI.foc === id) reinoSolta(); else if (H_.active) toast('Termine a horda primeiro.', 2500); else reinoFoca(id); }
+  if (a === 'aba') { REI.aba = id; REI.sig = ''; if (REI.foc) reinoSolta(); renderReino(); } if (a === 'am') amzDa(id, 'm'); if (a === 'af') amzDa(id, 'f'); if (a === 'at') cercoComeca();
   if (a === 'up') vilaMelhora(id); if (a === 'ent') vilaEntrega(id); if (a === 'tro') vilaTroca(id);
   if (a === 'rec') { const r = b.getBoundingClientRect(), s = sky.getBoundingClientRect(); vilaRecebe(id, Math.min(W - 60, Math.max(60, r.left + r.width / 2 - s.left)), Math.min(H - 40, Math.max(80, r.top - s.top))); renderReino(); } });
 $('reinoVoltar').addEventListener('click', () => reinoSolta());
+/* ================= REINO VIVO, PARTE 2 (v288): amizade com os 3 reinos e a luta contra a Fortaleza Sombria =================
+   Amizade: 5 corações por reino, cada um com um presente de mana, um de Fragmentos e uma missão. Cada reino ajuda na batalha ou no jardim.
+   Fortaleza: 5 torres, uma por batalha. É de habilidade (tocar os orbes a tempo), não de mana. Vencida, ela vira a Fortaleza da Alvorada. */
+const REINOS = [
+  { id: 'rubro', nome: 'Reino Rubro', cor: ['#a83244', '#4a1420'], glow: '#ff8a9a', ped: 'horda', q: 40, txt: n => `Derrote ${n} inimigos nas hordas`, ajuda: c => `Cavaleiros atacam uma vez por horda, quando o escudo cai abaixo de 40%${c ? ` (${2 + c} cavaleiros)` : ''}.` },
+  { id: 'azul', nome: 'Reino Azul', cor: ['#2f5fb8', '#12254e'], glow: '#8fc4ff', ped: 'peixe', q: 4, txt: n => `Pesque ${n} peixes no lago`, ajuda: c => `Escudo mágico mais forte: ${c ? `+${c * 4}%` : '+4% por coração'}.` },
+  { id: 'elfica', nome: 'Cidade Élfica', cor: ['#3a8a62', '#123a2a'], glow: '#a8f0c0', ped: 'planta', q: 3, txt: n => `Colha ${n} plantas do jardim`, ajuda: c => `Plantas do jardim crescem mais rápido: ${c ? `${c * 4}% menos tempo` : '4% menos tempo por coração'}.` },
+];
+const AMZ_MAX = 5, AMZ_SEG = [3600, 7200, 14400, 21600, 36000], AMZ_FRAG = [30, 60, 100, 150, 220];
+const reinoDe = id => REINOS.find(k => k.id === id);
+function amzS(id) { const R = reinoS(); if (!R.k) R.k = {}; const v = R.k[id] || (R.k[id] = { c: 0, m: false, f: false, b: null }), D = reinoDe(id), P = PEDIDOS.find(p => p.id === D.ped); if (v.b === null && reinosOpen()) v.b = P.val(); if (v.b !== null && P.val() < v.b) v.b = P.val(); return v; }
+const amz = id => { const k = S.reino && S.reino.k && S.reino.k[id]; return k ? k.c : 0; };
+const amzTot = () => REINOS.reduce((a, k) => a + amz(k.id), 0);
+const reinosOpen = () => amzTot() > 0 || VILAS.every(V => vilaS(V.id).lv >= 3);
+const fortN = () => (S.reino && S.reino.fort) || 0;
+const fortOpen = () => fortN() > 0 || REINOS.every(k => amz(k.id) >= 3);
+const amzMana = id => Math.max(1000, (mps() + mpc()) * (AMZ_SEG[amzS(id).c] || 0));
+const amzFrag = id => Math.ceil(shardPer(hordesOpen() ? hordeLvl() : 1) * (AMZ_FRAG[amzS(id).c] || 0));
+function amzMissao(id) { const v = amzS(id), D = reinoDe(id), P = PEDIDOS.find(p => p.id === D.ped), q = D.q * (v.c + 1), n = v.b === null ? 0 : Math.min(q, P.val() - v.b); return { q, n, ok: n >= q, pode: P.ok(), txt: D.txt(q) }; }
+function amzDa(id, tipo) {
+  const v = amzS(id); if (v.c >= AMZ_MAX || v[tipo] || !reinosOpen() || fi() + 1 < REINO_CIRC) return;
+  if (tipo === 'm') { const c = amzMana(id); if (S.mana < c) return; S.mana -= c; } else { const c = amzFrag(id); if (S.shards < c) return; S.shards -= c; }
+  v[tipo] = true; SND.play('compra'); REI.sig = ''; amzVe(id); renderReino();
+}
+function amzVe(id) { // os três cumpridos: mais um coração
+  const v = amzS(id), D = reinoDe(id); if (v.c >= AMZ_MAX || !v.m || !v.f || !amzMissao(id).ok) return false;
+  v.c++; v.m = v.f = false; v.b = PEDIDOS.find(p => p.id === D.ped).val(); REI.sig = ''; SND.play('reliquia'); toast(`${D.nome}: ${v.c} coraç${v.c > 1 ? 'ões' : 'ão'} de amizade! ${D.ajuda(v.c)}`, 6000);
+  if (id === 'azul') wall = Math.min(wallMax(), wall + wallMax() * 0.04); if (THREEOK && !H_.active) { REI.fogos = { id, n: 6, t: 0 }; if (reinoVendo()) reinoFoca(id); } save(); return true;
+}
+
+/* ================= CENA ================= */
+const GUE = { g: null, sig: '', cai: null, cav: null, cavOk: false, ver: 0 };
+const CERCO = { on: false, s: 0, hp: 0, max: 1, vid: 0, vmax: 3, next: 0, orbs: [], fim: 0, raio: null, dano: 0 };
+const CERCO_N = [10, 14, 18, 22, 28], CERCO_GAP = [1.25, 1.12, 1, 0.9, 0.8], CERCO_VIDA = [3.2, 2.9, 2.6, 2.35, 2.1];
+function reinoLote(raw, n) { // um grupo de malhas em lote: o mesmo boneco desenhado n vezes
+  const j = festaJunta(raw), g = new THREE.Group(); j.children.forEach(m => { const im = new THREE.InstancedMesh(m.geometry, m.material, n); im.frustumCulled = false; g.add(im); const h = m.children[0]; if (h) { const ih = new THREE.InstancedMesh(h.geometry, h.material, n); ih.instanceMatrix = im.instanceMatrix; ih.frustumCulled = false; ih.userData.isHull = true; g.add(ih); } }); return g;
+}
+const lotePoe = (g, i, m) => g.children.forEach(x => { if (!x.userData.isHull) x.setMatrixAt(i, m); }), lotePronto = g => g.children.forEach(x => { x.instanceMatrix.needsUpdate = true; });
+const guerraSigCena = () => fortN() + '|' + (reinosOpen() ? REINOS.map(k => amz(k.id)).join() : '');
+function guerraMonta() { // as 3 praças e a fortaleza ficam numa malha só (menos peças na memória de vídeo); refeita quando um coração ou uma torre muda
+  const g = new THREE.Group(), poe = (q, id) => { vilaPos(id, 0, 0, 0, q.position); q.rotation.y = VILA_A[id]; g.add(q); }; GUE.sig = guerraSigCena();
+  poe(REINO_ARTE.fortaleza(fortN()), 'fortaleza'); if (reinosOpen()) for (const k of REINOS) poe(REINO_ARTE.praca(k.id, amz(k.id)), k.id);
+  reinoTira(GUE.g); GUE.g = festaJunta(g); scene.add(GUE.g);
+}
+function guerraTick(dt, t, n, war) {
+  if ((GUE.ver += dt) > 1) { GUE.ver = 0; if (reinosOpen()) { for (const k of REINOS) amzVe(k.id); } guerraApresenta(); }
+  if (GUE.sig !== guerraSigCena()) guerraMonta(); if (GUE.g) GUE.g.visible = !war;
+  if (GUE.cai) { const C = GUE.cai; C.t += dt; const k = Math.min(1, C.t / 2.2); C.g.rotation.set(k * k * 0.5, VILA_A.fortaleza, k * k * 0.35, 'YXZ'); C.g.position.y = C.y - k * k * C.h; C.g.visible = !war; if (Math.random() < dt * 20) burst3(vilaPos('fortaleza', C.x + (Math.random() - 0.5) * 8, 2 + Math.random() * 14, C.z - 4, _rq), 8, ['#c98aff', '#fff1a8', '#7fe3d4'][Math.floor(Math.random() * 3)]); if (k >= 1) { GUE.cai = null; reinoTira(C.g); } }
+  cercoTick(dt, t, war); cavTick(dt, t, war);
+}
+function guerraApresenta() { const R = reinoS(); if (!booted || INTRO.on || !S.intro || OPEN.on || coverOpen() || H_.active || CERCO.on) return;
+  if (!R.avk && reinosOpen()) { R.avk = 1; toast('Os três reinos viram os vilarejos renascer e querem ser amigos da torre! Veja em Reino Vivo.', 8000); } else if (!R.avf && fortOpen()) { R.avf = 1; toast('Com a ajuda dos reinos, o mago já pode atacar a Fortaleza Sombria, de onde vem a névoa!', 8000); } }
+
+/* ---------- cavaleiros do Reino Rubro: uma volta em torno da muralha, uma vez por horda, quando o escudo está em perigo ---------- */
+function cavTick(dt, t, war) {
+  const c = amz('rubro'); if (!H_.active) { GUE.cavOk = false; if (GUE.cav) { reinoTira(GUE.cav.g); GUE.cav = null; } return; }
+  if (c > 0 && !GUE.cavOk && !GUE.cav && wall > 0 && wall < wallMax() * 0.4 && H_.enemies.length) { GUE.cavOk = true; const n = 2 + c, g = reinoLote(REINO_ARTE.cavaleiro(), n); scene.add(g); GUE.cav = { g, n, t: 0, c, feito: new Set() }; SND.play('invocacao'); toast('Os cavaleiros do Reino Rubro chegaram para ajudar!', 3000); }
+  const C = GUE.cav; if (!C) return; C.t += dt; const vel = 1.25, ang = C.t * vel, r = SR + 5;
+  for (let i = 0; i < C.n; i++) { const a = VILA_A.rubro + ang - i * 0.13, ent = Math.max(0, 1 - C.t / 0.8), sai = Math.max(0, C.t - 5.2) * 14, rr = r + (i % 2) * 3 + ent * 26 + sai; _rd.position.set(Math.sin(a) * rr, Math.abs(Math.sin(t * 11 + i)) * 0.5, Math.cos(a) * rr); _rd.rotation.set(Math.sin(t * 11 + i) * 0.08, a - Math.PI / 2, 0); _rd.scale.setScalar(1.9); _rd.updateMatrix(); lotePoe(C.g, i, _rd.matrix); }
+  lotePronto(C.g);
+  for (const e of [...H_.enemies]) { if (C.feito.has(e) || e.hp <= 0) continue; const d = (((e.ang - VILA_A.rubro) % 6.2832) + 6.2832) % 6.2832; if (d <= ang) { C.feito.add(e); const p = foePos(e); if (Math.hypot(p.x, p.z) < SR + 24) { burst3(p.setY(1.5), 8, '#ff8a9a'); damage(e, shotDps() * 0.2 * C.c); } } }
+  if (C.t > 6.6) { reinoTira(C.g); GUE.cav = null; }
+}
+
+/* ---------- batalha da Fortaleza Sombria: o raio do cajado acerta a torre; toque nos orbes antes que eles disparem ---------- */
+const cercoVidas = () => 3 + Math.floor(amzTot() / 5);
+function cercoComeca() {
+  if (!THREEOK || CERCO.on || !fortOpen() || fortN() >= 5 || H_.active || GUE.cai) return; if (CYC.phase !== 'day') { toast('Espere amanhecer para atacar a fortaleza.', 2500); return; }
+  const C = CERCO, s = fortN(); C.on = true; C.s = s; C.max = CERCO_N[s]; C.hp = 0; C.vmax = C.vid = cercoVidas(); C.next = 1.6; C.fim = 0; C.dano = 0; C.n = 0; REI.sig = ''; reinoFoca('fortaleza'); document.body.classList.add('cerco'); SND.play('invocacao'); renderReino(); cercoHud();
+  for (let i = 0; i < 5; i++) { const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: '#a04aff' }), o = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 2), m), an = new THREE.Mesh(new THREE.TorusGeometry(1, 0.09, 6, 28), new THREE.MeshBasicMaterial({ color: '#ffffff' })), mi = new THREE.Mesh(new THREE.OctahedronGeometry(0.5, 0), new THREE.MeshBasicMaterial({ color: '#1a0f2a' })); outline(o); mi.position.z = 0.85; g.add(o, an, mi); g.visible = false; scene.add(g); C.orbs.push({ g, o, an, mi, m, on: false }); }
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 0.22, 1, 10, 1, true), new THREE.MeshBasicMaterial({ color: '#7fe3d4', transparent: true, opacity: 0.9, depthWrite: false })), i = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.1, 1, 8, 1, true), new THREE.MeshBasicMaterial({ color: '#ffffff' })); m.add(i); m.frustumCulled = i.frustumCulled = false; scene.add(m); C.raio = m;
+}
+function cercoLimpa() { const C = CERCO; C.on = false; C.orbs.forEach(o => reinoTira(o.g)); C.orbs = []; C.raio = reinoTira(C.raio); document.body.classList.remove('cerco'); REI.sig = ''; cercoHud(); if (reinoVendo()) renderReino(); }
+function cercoHud() { const e = $('cercoHud'), C = CERCO; e.hidden = !C.on; if (!C.on) return; const h = `${C.hp}|${C.vid}`; if (e.dataset.h === h) return; e.dataset.h = h; e.innerHTML = `<b>Torre ${C.s + 1} de 5</b><span>Proteção: ${Array.from({ length: C.vmax }, (_, i) => `<i class="cv${i < C.vid ? ' on' : ''}"></i>`).join('')}</span><div class="festbar"><i style="width:${C.hp / C.max * 100}%"></i></div><small>Toque nos orbes antes que disparem</small>`; }
+function cercoTick(dt, t, war) {
+  const C = CERCO; if (!C.on) return; if (war || REI.foc !== 'fortaleza') { cercoLimpa(); return; }
+  const T = REINO_ARTE.TORRES[C.s], alvo = vilaPos('fortaleza', T[0], T[2] * 0.55, T[1] - T[3], _rq).clone(), a = staffTip(), L = a.distanceTo(alvo); C.raio.position.copy(a).lerp(alvo, 0.5); _rq.copy(alvo).sub(a).normalize(); C.raio.quaternion.setFromUnitVectors(_rd.up, _rq); C.pul = Math.max(0, (C.pul || 0) - dt * 3); const w = 0.8 + Math.sin(t * 34) * 0.12 + C.pul * 1.3; C.raio.scale.set(w, L, w); if (Math.random() < dt * 9) burst3(alvo, 5, '#7fe3d4');
+  if (C.fim) { C.fim -= dt; if (C.fim <= 0) cercoLimpa(); return; }
+  if ((C.next -= dt) <= 0) { const o = C.orbs.find(o => !o.on); C.next = CERCO_GAP[C.s] * (0.8 + Math.random() * 0.4); if (o) { C.n++; o.on = true; o.t = 0; o.ouro = C.vid < C.vmax && C.n % 9 === 0; o.duro = !o.ouro && C.s >= 1 && C.n % 5 === 0 ? 2 : 1; o.vida = CERCO_VIDA[C.s] * (o.duro > 1 ? 1.35 : 1); o.anda = C.s >= 3 && C.n % 3 === 0 ? (Math.random() < 0.5 ? -1 : 1) : 0;
+      let x, y, k = 0; do { x = (Math.random() - 0.5) * 34; y = 16 + Math.random() * 19; } while (++k < 12 && C.orbs.some(q => q !== o && q.on && Math.hypot(q.x - x, q.y - y) < 9)); o.x = x; o.y = y; } }
+  for (const o of C.orbs) { o.g.visible = o.on; if (!o.on) continue; o.t += dt; const k = o.t / o.vida; if (o.anda) o.x = Math.max(-18, Math.min(18, o.x + o.anda * dt * 5)); vilaPos('fortaleza', o.x, o.y + Math.sin(t * 2 + o.x) * 0.5, -21, o.g.position); o.g.lookAt(camera.position); const s = (o.duro > 1 ? 2.5 : 1.9) * Math.min(1, o.t * 6); o.o.scale.setScalar(s * (1 + (k > 0.7 ? Math.sin(t * 30) * 0.07 : 0))); o.mi.scale.setScalar(s * (o.ouro ? 0.01 : 1)); o.mi.position.z = s * 0.8; o.an.scale.setScalar(Math.max(s * 1.02, s * (2.4 - 1.4 * k))); o.m.color.set(o.ouro ? '#ffd23a' : k > 0.7 ? '#ff3a5a' : o.duro > 1 ? '#6a2ad8' : '#a04aff');
+    if (k >= 1) { o.on = false; if (o.ouro) continue; C.vid--; SND.play('toque'); burst3(o.g.position, 26, '#ff3a5a'); C.dano = 1; const f = $('cercoFx'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); if (C.vid <= 0) { C.fim = 0.8; C.orbs.forEach(q => { q.on = q.g.visible = false; }); toast(`A torre resistiu. Tente de novo quando quiser!${amzTot() < 15 ? ' Mais corações de amizade dão mais proteção.' : ''}`, 5000); } } }
+  cercoHud();
+}
+function cercoToca(x, y) { // o dedo acerta o orbe mais perto
+  const C = CERCO; if (!C.on || C.fim) return; let m = null, md = 1e9; for (const o of C.orbs) { if (!o.on) continue; const p = _rq.copy(o.g.position), s = toScreen(p), sx = s.x, sy = s.y, h = Math.abs(toScreen(p.setY(p.y + 2.6)).y - sy), d = Math.hypot(sx - x, sy - y); if (d < Math.max(36, h * 1.25) && d < md) { m = o; md = d; } }
+  if (!m) return; burst3(m.g.position, 14, m.ouro ? '#ffd23a' : '#c98aff'); SND.play('toque'); C.pul = 1; if (--m.duro > 0) { m.t = Math.max(0, m.t - 0.5); return; } m.on = m.g.visible = false;
+  if (m.ouro) { C.vid = Math.min(C.vmax, C.vid + 1); return; } C.hp++; if (C.hp >= C.max) cercoVence(); cercoHud();
+}
+function cercoVence() {
+  const C = CERCO, R = reinoS(), s = C.s, T = REINO_ARTE.TORRES[s]; C.fim = 2.6; C.orbs.forEach(q => { q.on = q.g.visible = false; }); R.fort = s + 1; const sh = Math.ceil(shardPer(hordesOpen() ? hordeLvl() : 1) * 30 * (s + 1)); S.shards += sh; REI.sig = '';
+  const g = vilaPoe(festaJunta(REINO_ARTE.torreCaindo(s)), 'fortaleza'); vilaPos('fortaleza', T[0], 0, T[1], g.position); GUE.cai = { g, t: 0, y: g.position.y, h: T[2] + 6, x: T[0], z: T[1] }; guerraMonta();
+  SND.play('vitoria'); flyGems(W / 2, H * 0.4, 'shard', 10); ringFx(vilaPos('fortaleza', 0, 2, 0), 26, s === 4 ? '#ffd36a' : '#c98aff');
+  if (s === 4) { REI.fogos = { id: 'fortaleza', n: 14, t: 0 }; toast(`A Fortaleza Sombria virou a Fortaleza da Alvorada! +${fmt(sh)} Fragmentos. Prêmios em Cosméticos: Manto da Alvorada e Coroa da Alvorada. As hordas dão 10% mais Fragmentos para sempre.`, 12000); } else toast(`Torre ${s + 1} caiu! +${fmt(sh)} Fragmentos.`, 4500);
+  skinCheck(); save();
+}
+
+/* ================= CARTÃO: abas Reinos e Fortaleza ================= */
+const CORACAO = on => `<svg class="cor${on ? ' on' : ''}" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20C5 15 2 11 2 7a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 4-3 8-10 13Z"/></svg>`;
+const verB = id => `<button class="btn small" type="button" data-rv="ver" data-id="${id}">${REI.foc === id ? 'Voltar' : 'Ver'}</button>`;
+function guerraSig() { const pode = fi() + 1 >= REINO_CIRC; return REI.aba + '|' + pode + reinosOpen() + fortOpen() + fortN() + CERCO.on + (CYC.phase === 'day') + '|' + (REI.aba === 'k' ? REINOS.map(k => { const v = amzS(k.id), q = amzMissao(k.id); return [v.c, v.m, v.f, q.n, q.pode, S.mana >= amzMana(k.id), S.shards >= amzFrag(k.id)].join(); }).join('|') : ''); }
+function reinosHtml() {
+  if (!reinosOpen()) return `<div class="rescard"><h4>Os reinos ainda observam de longe</h4><div class="rd">Leve os três vilarejos ao <b>nível 3</b> para fazer amizade com eles.</div></div>`;
+  const cir = fi() + 1 >= REINO_CIRC;
+  return REINOS.map(k => { const v = amzS(k.id), q = amzMissao(k.id), cheio = v.c >= AMZ_MAX, cel = (t, ok, bt) => `<div class="amz${ok ? ' ok' : ''}"><span>${t}</span>${ok ? '<b>Feito</b>' : bt}</div>`;
+    return `<div class="vila${REI.foc === k.id ? ' foco' : ''}" style="--f1:${k.cor[0]};--f2:${k.cor[1]}"><div class="vtop"><h3>${k.nome}</h3><div class="vlv" role="img" aria-label="${v.c} de ${AMZ_MAX} corações">${Array.from({ length: AMZ_MAX }, (_, i) => CORACAO(i < v.c)).join('')}</div>${verB(k.id)}</div><p>${k.ajuda(v.c)}</p>`
+      + (cheio ? '<div class="vmax">Amizade completa</div>' : cel('Presente de mana', v.m, `<button class="btn small" type="button" data-rv="am" data-id="${k.id}" ${cir && S.mana >= amzMana(k.id) ? '' : 'disabled'}><span data-am="${k.id}">${cir ? priceH('mana', amzMana(k.id)) : `Círculo ${REINO_CIRC}`}</span></button>`)
+        + cel('Presente de Fragmentos', v.f, `<button class="btn small" type="button" data-rv="af" data-id="${k.id}" ${cir && S.shards >= amzFrag(k.id) ? '' : 'disabled'}>${cir ? priceH('shard', amzFrag(k.id)) : `Círculo ${REINO_CIRC}`}</button>`) + cel(q.txt + (q.pode || q.ok ? '' : '<small>Ainda fechado neste Despertar</small>'), q.ok, `<b>${q.n} de ${q.q}</b>`)) + '</div>'; }).join('');
+}
+function fortHtml() {
+  const s = fortN(), ab = fortOpen(); if (s >= 5) return `<div class="vila" style="--f1:#c99a3a;--f2:#5a3f12"><div class="vtop"><h3>Fortaleza da Alvorada</h3><div class="vlv"></div>${verB('fortaleza')}</div><p>A névoa acabou! As hordas dão 10% mais Fragmentos para sempre. O Manto da Alvorada e a Coroa da Alvorada estão em Cosméticos.</p><div class="vmax">As 5 torres foram vencidas</div></div>`;
+  return `<div class="vila${REI.foc === 'fortaleza' ? ' foco' : ''}" style="--f1:#5b2f7a;--f2:#1e1230"><div class="vtop"><h3>Fortaleza Sombria</h3><div class="vlv" role="img" aria-label="${s} de 5 torres vencidas">${Array.from({ length: 5 }, (_, i) => `<i class="${i < s ? 'on' : ''}"></i>`).join('')}</div>${verB('fortaleza')}</div><p>É de onde vem a névoa. São 5 torres, uma batalha para cada.</p>`
+    + (ab ? `<p>O raio do cajado ataca a torre. <b>Toque nos orbes antes que disparem</b>: cada orbe tocado enfraquece a torre, cada disparo gasta uma proteção. O orbe dourado devolve uma.</p><div class="vlin"><span>Proteções: <b>${cercoVidas()}</b> (mais 1 a cada 5 corações dos reinos)</span></div><button class="btn vbuy" type="button" data-rv="at" ${CERCO.on || CYC.phase !== 'day' ? 'disabled' : ''}>${CERCO.on ? 'Batalha em andamento' : CYC.phase !== 'day' ? 'Espere amanhecer' : `Atacar a torre ${s + 1}`}</button>` : '<div class="vped"><span>Tenha <b>3 corações com cada reino</b> para eles ajudarem no ataque.</span></div>') + '</div>';
+}
 /* ================= MASCOTE (v140) ================= */
 // Raposa Rúnica: companheira do arquimago no terraço. Nasce de um ovo e evolui com toques, carinho e comida (mana).
 // Nível = raiz(xp/25), até 100. Cada estágio muda o modelo (mais caudas) e libera um poder. Fica com você no Despertar.
@@ -11670,7 +11828,7 @@ window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
 document.querySelectorAll('.wcard svg, .treeopen .to-ico svg, .chip svg.ic, .giftbtn svg, .circban svg, .pcard .pemb svg, .awake svg, .gseed svg').forEach(celify);
 window.__t3 = { clouds: () => clouds, CSH, camera: () => camera, mage: () => mage, toScreen: v => toScreen(v), houseTex, MODELS, FOE_MODELS, outline, merModel, buildMage, renderer: () => renderer, houseG: () => houseG, famG: () => famG, scene: () => scene, HOMES };
-window.__torre = { REI, VILAS, FEST, FESTAS, festaAgora, festaDatas, festaProx, festaPega, festaS, festaManto, INTRO, introEnd, toast, marco, MARCO_NEED, enchRing, TRN_UP, trnUpBuy, renderTrnUp, get S2() { return S; }, TRN, TRNG, trnOpen, trnFinish, trnTick, trnS, trnXp, trnMul, cpsPrize, ritmoMax, cpsBuy, truceOn, truceSet, TREEV, MEM, MEMV, memOpen, memShow, memTap, memEnd, memMult, memPct, memMin, memReady, memFx, renderMem, RUNC, runcStart, runcEnd, runcTick, runcHit, fusFit, FUSFX, fusFx, FUS, FUSV, fusVal, fusSum, fusMult, fusDrop, fusTap, fusMerge, fusPick, fusAll, renderFus, LEY, leyMult, leySpawn, leyTick, leyHit, meteoT, meteoX, meteoNx, METEO, meteoStart, meteoTick, meteoHit, meteoBreak, COFX, cofreFx, COFRE, COFREV, cofreCap, cofreVal, cofreBonus, cofrePut, cofreTake, cofreTick, renderCofre, riftSpd, riftX, riftEnd, riftFx, RIFT, riftTick, riftHit, riftStart, duelPush, DUEL, duelTick, duelTap, duelStart, duelEnd, duelRate, alqCap, alqBrewS, alqDur, ALQFX, alqFx, WL, FALL, BAL, PIDLE, MANI, channelAt: (x, y) => channel(x, y), ALQ, ALQV, alqOn, alqCost, alqBrew, alqDrink, alqTick, renderAlq, ecoWin, ecoPrize, ecoBeam, ecoEnd, ECO, ecoTick, ecoHit, ecoStart, ecoLen, contrMin, contrRw, contrWait, SCRV, contrScroll, CONTR, CONTRV, contrTick, contrAccept, contrDecline, renderContr, FORGE, FORGEV, forgeUp, FTRACK, FLUZ, FRUN, fluzLv, frunLv, fluzMult, frunMult, ftCost, forgeLv, forgeMult, forgeCost, forgeLook, BOOKV, studyBook, RES, RESV, resStart, resTick, resLv, resMult, resCost, resTime, renderLib, CHEST, chestHit, chestSpot, XMAS, xmasHit, xmasTick, STORM, stormTick, VAG, fireflyHit, UMB, WIND, BLOOD, bloodRoll, WELL, wellHit, wellPrize, wellReady, circleUpFx, AWK, awakenFx, FISH, fishHit, fishPick, fishMult, renderFishLog, GARV, SEEDS, gardenPlant, gardenHarvest, gardenHit, gardenSlots, renderGarden, petSeg, CYC, SKYD, flyGems, awayShow, awayCollect, AWAY, SNOW, snowHit, isWinter, bestMult, bestStars, bestAdd, renderBestiary, BESTV, GIFTS, giftOpen, giftTake, giftReady, dayStr, POND, DYING, victoryFx, AUTO, autoTick, WX, weatherMult, CST, CONSTS, constSpawn, constTap, cstHit, cstSafe, toScr: v => toScreen(v), constFound, constMult, EXPS, expStart, expClaim, expDone, expReward, GUST, MIDLE, SWAY, SKINS, wearSkin, skinCheck, applyMageSkin, renderWardrobe, PET, PET_ST, petLv, petStage, petXp, petFeed, petPoke, petHit, petMealCost, petProdMult, petClickMult, renderPet, petG: () => petG, buyAll, HEAT, heatTap, heatDec, eruptS, focoCap, focoPer, FOCO, focoMin, focoMult, focoTick, centP, centX, CENT, centelha, TRANS, transTick, transTap, AFV, afinLv, afinMult, afinNext, serieMult, rajadaProx, rajada, RITMO, ritmoDist, ritmoBonus, ritmoHud, channel, CARGA, cargaFrac, cargaRelease, sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v => { wall = v; }, vigiliaFx, SHOTS: () => SHOTS, RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.v = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
+window.__torre = { REI, VILAS, REINOS, CERCO, GUE, FEST, FESTAS, festaAgora, festaDatas, festaProx, festaPega, festaS, festaManto, INTRO, introEnd, toast, marco, MARCO_NEED, enchRing, TRN_UP, trnUpBuy, renderTrnUp, get S2() { return S; }, TRN, TRNG, trnOpen, trnFinish, trnTick, trnS, trnXp, trnMul, cpsPrize, ritmoMax, cpsBuy, truceOn, truceSet, TREEV, MEM, MEMV, memOpen, memShow, memTap, memEnd, memMult, memPct, memMin, memReady, memFx, renderMem, RUNC, runcStart, runcEnd, runcTick, runcHit, fusFit, FUSFX, fusFx, FUS, FUSV, fusVal, fusSum, fusMult, fusDrop, fusTap, fusMerge, fusPick, fusAll, renderFus, LEY, leyMult, leySpawn, leyTick, leyHit, meteoT, meteoX, meteoNx, METEO, meteoStart, meteoTick, meteoHit, meteoBreak, COFX, cofreFx, COFRE, COFREV, cofreCap, cofreVal, cofreBonus, cofrePut, cofreTake, cofreTick, renderCofre, riftSpd, riftX, riftEnd, riftFx, RIFT, riftTick, riftHit, riftStart, duelPush, DUEL, duelTick, duelTap, duelStart, duelEnd, duelRate, alqCap, alqBrewS, alqDur, ALQFX, alqFx, WL, FALL, BAL, PIDLE, MANI, channelAt: (x, y) => channel(x, y), ALQ, ALQV, alqOn, alqCost, alqBrew, alqDrink, alqTick, renderAlq, ecoWin, ecoPrize, ecoBeam, ecoEnd, ECO, ecoTick, ecoHit, ecoStart, ecoLen, contrMin, contrRw, contrWait, SCRV, contrScroll, CONTR, CONTRV, contrTick, contrAccept, contrDecline, renderContr, FORGE, FORGEV, forgeUp, FTRACK, FLUZ, FRUN, fluzLv, frunLv, fluzMult, frunMult, ftCost, forgeLv, forgeMult, forgeCost, forgeLook, BOOKV, studyBook, RES, RESV, resStart, resTick, resLv, resMult, resCost, resTime, renderLib, CHEST, chestHit, chestSpot, XMAS, xmasHit, xmasTick, STORM, stormTick, VAG, fireflyHit, UMB, WIND, BLOOD, bloodRoll, WELL, wellHit, wellPrize, wellReady, circleUpFx, AWK, awakenFx, FISH, fishHit, fishPick, fishMult, renderFishLog, GARV, SEEDS, gardenPlant, gardenHarvest, gardenHit, gardenSlots, renderGarden, petSeg, CYC, SKYD, flyGems, awayShow, awayCollect, AWAY, SNOW, snowHit, isWinter, bestMult, bestStars, bestAdd, renderBestiary, BESTV, GIFTS, giftOpen, giftTake, giftReady, dayStr, POND, DYING, victoryFx, AUTO, autoTick, WX, weatherMult, CST, CONSTS, constSpawn, constTap, cstHit, cstSafe, toScr: v => toScreen(v), constFound, constMult, EXPS, expStart, expClaim, expDone, expReward, GUST, MIDLE, SWAY, SKINS, wearSkin, skinCheck, applyMageSkin, renderWardrobe, PET, PET_ST, petLv, petStage, petXp, petFeed, petPoke, petHit, petMealCost, petProdMult, petClickMult, renderPet, petG: () => petG, buyAll, HEAT, heatTap, heatDec, eruptS, focoCap, focoPer, FOCO, focoMin, focoMult, focoTick, centP, centX, CENT, centelha, TRANS, transTick, transTap, AFV, afinLv, afinMult, afinNext, serieMult, rajadaProx, rajada, RITMO, ritmoDist, ritmoBonus, ritmoHud, channel, CARGA, cargaFrac, cargaRelease, sinfoniaFx, sinfonia, SINF, getWall: () => wall, setWall: v => { wall = v; }, vigiliaFx, SHOTS: () => SHOTS, RELICS, vigilia, spellReady, gustFx, fxList, spellHit, castSpell, SPELLS, renderSpellBar, endHorde, handleClick, foeScreen: e => { const p = toScreen(_fp.copy(foePos(e)).setY(e.f.boss ? 2.4 : 1.2)); return [p.x, p.y]; }, FOLEGO, folegoMult, discMult, discMin, RUNE_FLASH, enchFx, spawnFoe, startHorde, killFoe, H_, FOES, comboTick, comboWin, waveMult, waveEvery, UPGRADES, SWAY, damage, relicVal, runeRing: () => runeRing, choosePath, pathMult, pathOpen, PATHS, renderPath, wallMax, wallRegen, clickDmg, costOf, runesFor, comboMult, mpc, owns, enchOn, ENCH, applyPathLook, mage: () => mage, setPathArm: p => { pathArm = p; }, flutter: () => flutter, FLUT, moonMult, CYC, birds: () => birds, BIRD_FLOCKS, setCam: y => { camYaw = y; lastDrag = Date.now(); }, setView: (y, p, z) => { camYaw = y; camPitch = p; camZoom = camZoomT = z; lastDrag = Date.now(); }, COMBO, channel: () => channel(), BLESS, blessMul, setBlessDay: d => { blessForce = d; blessDay = d; _mc.v = -1; renderBless(); }, AURORA, ACHS, checkAchs, achMult, ENCH, enchFree, enchLvl, runeMult, buyEnch: id => buyEnch(ENCH.find(e => e.id === id)), cam: () => [camYaw, camPitch, camZoomT], get S(){return S;}, H: H_, CYC, mps, towerDps, fi, toNight, spawnComet, MER, spawnMerchant, RAIN, startRain, mpc, FLIES, SHOOT, dailyAdd, spellCd, wallMax, SPELLS, renderRelics, dailyReward, merPick, xamaHeal, houses: () => houseG ? houseG.children.map(h => { h.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(h).getCenter(new THREE.Vector3()); let n = 0; h.traverse(o => { if (o.isMesh) n++; }); const H = HOMES[h.userData.id]; return { id: h.userData.id, n, off: +Math.hypot(c.x - H.x, c.z - H.z).toFixed(1) }; }) : [] };
 })();
 </script>
 
@@ -11679,7 +11837,7 @@ window.__torre = { REI, VILAS, FEST, FESTAS, festaAgora, festaDatas, festaProx, 
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol) || /claude|anthropic/.test(location.hostname)) return; // só no app
-  var VER = 'v287-reino-vivo', NAME = 'v287', shown = false;
+  var VER = 'v288-reinos-e-fortaleza', NAME = 'v288', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

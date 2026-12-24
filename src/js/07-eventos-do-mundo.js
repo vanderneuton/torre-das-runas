@@ -154,7 +154,7 @@ function serieCrown(t, war) {
 const RH = { el: null, gem: null, fill: null, stk: null, sb: null, sm: null, on: -1, n: -1, rh: 0 }, _rv = new THREE.Vector3();
 function ritmoHud(war) {
   if (!RH.el) { RH.el = $('ritmoHud'); RH.gem = $('ritmoGem'); if (!RH.el) return; RH.fill = RH.el.querySelector('.rfill'); RH.stk = RH.el.querySelector('.rstk'); RH.sb = RH.stk.querySelector('b'); RH.sm = RH.stk.querySelector('small'); }
-  const show = !war && !H_.active && mage && mage.visible;
+  const show = !war && REI.fk < 0.1 && !H_.active && mage && mage.visible;
   // batida que passou sem acerto: a sequência zera
   if (RITMO.stk > 0 && performance.now() / RITMO.P - RITMO.last > 1 + ritmoWin() / RITMO.P) ritmoLose(null, null);
   if (!show) { RH.el.hidden = true; RH.gem.hidden = true; return; }

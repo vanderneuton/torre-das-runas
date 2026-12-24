@@ -112,5 +112,15 @@ body.gq-media :is(.floorbar, .book, .debug, .spellbar, .grip), body.gq-leve :is(
 .vlin { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; } .vlin em { font-style: normal; }
 .vped { background: rgba(0,0,0,.35); border-radius: 10px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; } .vped small { display: block; font-size: 13px; opacity: .85; margin-top: 2px; } .vped.ok { outline: 2px solid #ffd36a; }
 .vbuy { width: 100%; } .vmax { text-align: center; font-size: 14px; color: #ffe7a0; }
-#reinoVoltar { position: absolute; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 112px); z-index: 6; }
+#reinoVoltar { position: absolute; left: calc((100% - var(--panel) - var(--gap)) / 2); transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 112px); z-index: 6; }
+@media (max-width: 860px) { #reinoVoltar { left: 50%; } }
 #reinoVoltar[hidden] { display: none; }
+/* v288: reinos e Fortaleza Sombria */
+.rtabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .rtabs .btn { width: 100%; } .rtabs .btn.on { box-shadow: 0 0 0 2.5px #ffd36a; } .rtabs .btn.sec { opacity: .8; }
+.cor { width: 20px; height: 18px; fill: rgba(0,0,0,.4); stroke: #05060c; stroke-width: 2; } .cor.on { fill: #ff5a7a; }
+.amz { background: rgba(0,0,0,.32); border-radius: 10px; padding: 7px 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; min-height: 44px; } .amz small { display: block; font-size: 13px; opacity: .85; } .amz .btn { flex: none; } .amz > b { flex: none; } .amz.ok { outline: 2px solid #7fd08a; }
+.cercohud { position: fixed; left: calc((100% - var(--panel) - var(--gap)) / 2); transform: translateX(-50%); bottom: 14px; width: min(320px, calc(100% - 28px)); z-index: 6; background: #1e1230; border: 2.5px solid #05060c; border-radius: 14px; padding: 7px 13px; display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 5px; text-align: center; color: #fff; font-size: 14px; pointer-events: none; } .cercohud[hidden] { display: none; } .cercohud small { font-size: 13px; } .cercohud small, .cercohud .festbar { grid-column: 1 / 3; }
+.cercohud .cv { display: inline-block; width: 15px; height: 15px; margin: 0 2px; vertical-align: -2px; border-radius: 50%; border: 2px solid #05060c; background: rgba(255,255,255,.18); } .cercohud .cv.on { background: #7fe3d4; }
+.cercofx { position: absolute; inset: 0; pointer-events: none; z-index: 5; opacity: 0; background: radial-gradient(transparent 45%, rgba(255, 40, 80, .75)); } .cercofx.on { animation: cercofx .5s ease-out; } @keyframes cercofx { from { opacity: 1; } to { opacity: 0; } }
+body.cerco .floorbar, body.cerco #hint { visibility: hidden; }
+@media (max-width: 860px) { .cercohud { left: 50%; bottom: calc(var(--sheet) + 30px); } }

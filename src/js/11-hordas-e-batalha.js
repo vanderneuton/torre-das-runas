@@ -64,9 +64,14 @@ function spawnWave() {
    Cada tipo de inimigo vira poucas malhas (as peças paradas juntas, com a cor no vértice; as que mexem, separadas), e cada malha desenha todos os inimigos
    daquele tipo de uma vez. O modelo original continua existindo, invisível, só para as animações calcularem as posições. */
 const FBAT = { g: null, kits: {}, pool: {}, mark: null, MAX: 96, mats: null };
+function foeBuild(id) { const m = FOE_MODELS[id](); if (FBAT.fant && FESTA_ARTE) FESTA_ARTE.bruxas.fantasia(id, m); return m; } // v286: no Dia das Bruxas alguns vêm fantasiados
+function foeReset(fant) { // joga fora os modelos guardados para refazer com (ou sem) fantasia; só entre uma horda e outra
+  for (const id in FBAT.kits) for (const p of FBAT.kits[id].parts) { FBAT.g.remove(p.im); if (p.hull) { FBAT.g.remove(p.hull); p.hull.geometry.dispose(); p.hull.dispose(); } p.im.geometry.dispose(); p.im.dispose(); }
+  for (const id in FBAT.pool) FBAT.pool[id].forEach(disposeTree); FBAT.kits = {}; FBAT.pool = {}; FBAT.fant = fant;
+}
 function foeNodes(m) { const L = []; m.traverse(n => L.push(n)); return L; }
 function foeMovers(id) { // quais peças as animações mexem: roda as animações numa cópia e compara
-  const m = FOE_MODELS[id](), L = foeNodes(m), u = m.userData, sig = n => [...n.position.toArray(), n.rotation.x, n.rotation.y, n.rotation.z, ...n.scale.toArray(), n.visible].join();
+  const m = foeBuild(id), L = foeNodes(m), u = m.userData, sig = n => [...n.position.toArray(), n.rotation.x, n.rotation.y, n.rotation.z, ...n.scale.toArray(), n.visible].join();
   const base = L.map(sig), mv = new Set([0]), chk = () => L.forEach((n, i) => { if (sig(n) !== base[i]) mv.add(i); });
   if (u.walk) for (const t of [0.13, 0.37, 0.71, 1.9]) { u.walk(t); chk(); }
   if (u.shoot) for (const k of [0, 0.2, 0.5, 0.9]) { u.shoot(k, 0.37); chk(); }
@@ -80,7 +85,7 @@ function foeKit(id) {
     FBAT.mats = { toon: toonMat({ color: '#ffffff', vertexColors: true }), dupla: toonMat({ color: '#ffffff', vertexColors: true, side: THREE.DoubleSide }), brilho: new THREE.MeshBasicMaterial({ color: '#ffffff', vertexColors: true }) };
     for (const k in FBAT.mats) FBAT.mats[k].userData.keep = true;
   }
-  const mv = foeMovers(id), m = FOE_MODELS[id](), L = foeNodes(m), by = new Map(), inv = new THREE.Matrix4(), rel = new THREE.Matrix4(), c = new THREE.Color(), moss = new THREE.Color('#44643a');
+  const mv = foeMovers(id), m = foeBuild(id), L = foeNodes(m), by = new Map(), inv = new THREE.Matrix4(), rel = new THREE.Matrix4(), c = new THREE.Color(), moss = new THREE.Color('#44643a');
   m.position.set(0, 0, 0); m.scale.setScalar(1); m.updateMatrixWorld(true);
   L.forEach((n, i) => {
     if (!n.isMesh) return; let a = n; while (!mv.has(L.indexOf(a))) a = a.parent; // a peça que mexe mais próxima (ou o corpo)
@@ -103,7 +108,7 @@ function foeKit(id) {
 }
 function foeModel(id) { // modelo que só anima (as peças não são desenhadas; os brilhos em volta dos chefes e da bruxa são); quem morre volta para a reserva
   foeKit(id); let m = (FBAT.pool[id] || (FBAT.pool[id] = [])).pop();
-  if (!m) { m = FOE_MODELS[id](); m.userData.id = id; m.userData.nodes = foeNodes(m); m.traverse(n => { if (n.isMesh) n.layers.disableAll(); }); }
+  if (!m) { m = foeBuild(id); m.userData.id = id; m.userData.nodes = foeNodes(m); m.traverse(n => { if (n.isMesh) n.layers.disableAll(); }); }
   m.rotation.set(0, 0, 0); m.scale.setScalar(0.001); foeLayer.add(m); return m;
 }
 function foeRelease(m) { foeLayer.remove(m); FBAT.pool[m.userData.id].push(m); }

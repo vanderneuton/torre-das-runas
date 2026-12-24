@@ -151,6 +151,7 @@ function reinoHit(x, y) {
   for (const V of VILAS) { const C = REI.car[V.id]; if (!C || !C.g || !C.g.visible || C.st === 'sai' || vilaS(V.id).n < 1) continue; const p = _rq.copy(C.g.position), s = toScreen(p.setY(p.y + 4)); if (_v.z > 1) continue; const h = Math.abs(toScreen(p.setY(p.y + 6)).y - s.y);
     if (Math.hypot(s.x - x, s.y - y) < Math.max(34, h) && festaVe(C.g.position)) return vilaRecebe(V.id, x, y); }
   if (!reinoOpen()) return false;
+  if (FEST.itens.some(i => { if (!i.on || !i.g.visible) return false; const s = toScreen(i.g.position); return _v.z <= 1 && Math.hypot(s.x - x, s.y - y) < 130; })) return false; // errou por pouco o enfeite da festa: não leva a câmera para o vilarejo
   for (const V of VILAS) { const p = vilaPos(V.id, 0, 4, 0), s = toScreen(p); if (_v.z > 1) continue; const h = Math.abs(toScreen(vilaPos(V.id, 13, 4, 0)).x - s.x) + 8, ht = Math.abs(toScreen(vilaPos(V.id, 0, 14, 0)).y - s.y); if (Math.abs(s.x - x) < Math.max(26, h) && Math.abs(s.y - y) < Math.max(18, ht) && festaVe(p)) { reinoAbre(V.id); return true; } }
   return false;
 }

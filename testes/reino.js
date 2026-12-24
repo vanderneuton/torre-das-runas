@@ -22,7 +22,7 @@ async function abrir(browser, arquivo, T3, tela, muda = {}) {
     window.__anda = n => { for (let i = 0; i < n; i++) { T += 100; const c = q; q = []; c.forEach(f => f(T)); } };
   }, [JSON.stringify(s), hora]);
   await p.goto('file://' + arquivo); await p.waitForFunction(() => window.__booted && window.__sim, null, { timeout: 90000 });
-  await p.evaluate(() => { const r = __t3.renderer(); r.__r = r.render; window.__des = on => { r.render = on ? r.__r : () => {}; }; __des(false); __sim('() => { INTRO.on = false; OPEN.on = false; S.intro = 1; S.gift.last = dayStr(); CYC.phase = "day"; CYC.left = 1e6; }'); ['openView', 'giftView', 'awayView', 'introUi'].forEach(i => { const e = document.getElementById(i); if (e) e.hidden = true; }); __anda(12); });
+  await p.evaluate(() => { const r = __t3.renderer(); r.__r = r.render; window.__des = on => { r.render = on ? r.__r : () => {}; }; __des(false); __sim('() => { DUEL.next = 1e6; INTRO.on = false; OPEN.on = false; S.intro = 1; S.gift.last = dayStr(); CYC.phase = "day"; CYC.left = 1e6; }'); ['openView', 'giftView', 'awayView', 'introUi'].forEach(i => { const e = document.getElementById(i); if (e) e.hidden = true; }); __anda(12); });
   return { p, ctx, erros, sim: f => p.evaluate(f => __sim(f), f) };
 }
 const foto = async (p, nome) => { await p.evaluate(() => { document.getElementById('toast').innerHTML = ''; __des(true); __anda(1); __des(false); }); await p.screenshot({ path: path.join(OUT, nome + '.png'), animations: 'disabled' }); };
@@ -60,6 +60,34 @@ async function vilarejos(browser, arquivo, T3) {
   await sim('() => { camYaw = VILA_A.moinho + Math.PI; camPitch = 0.3; camZoom = camZoomT = 1.1; lastDrag = Date.now(); __anda(5); }'); await foto(p, 'longe-5');
   ok(!erros.length, 'erro no jogo: ' + erros[0]); await ctx.close();
 }
+const V3 = lv => Object.fromEntries(['moinho', 'forja', 'arqueiros'].map(i => [i, { lv, n: 0, t: 0, ped: null, pn: 9e15, pc: 9 }]));
+// segunda parte (v288): corações dos reinos, ajuda na horda e no jardim, e as 5 batalhas da Fortaleza Sombria
+async function guerra(browser, arquivo, T3) {
+  const { p, ctx, erros, sim } = await abrir(browser, arquivo, T3, 'pc', { reino: { v: V3(2), fl: 0, sem: 0, av: 1 } });
+  await sim('() => { reinoAbre("rubro"); __anda(20); }'); ok(await sim('() => !reinosOpen() && !fortOpen() && !document.querySelector("[data-rv=am]")'), 'reinos abertos cedo demais'); await foto(p, 'reinos-fechados');
+  await sim('() => { VILAS.forEach(V => vilaS(V.id).lv = 3); __anda(20); }'); ok(await sim('() => reinosOpen() && !fortOpen()'), 'reinos não abriram com os vilarejos no nível 3');
+  await sim('() => { const w = wallMax(); window.__w = w; }');
+  for (const id of ['rubro', 'azul', 'elfica']) {
+    const r = await sim(`() => { const o = []; for (let i = 0; i < 5; i++) { (${RICO})(); S.shards = 1e9; const P = PEDIDOS.find(p => p.id === reinoDe('${id}').ped); amzDa('${id}', 'm'); amzDa('${id}', 'f'); const antes = amz('${id}'); const q = amzMissao('${id}').q; if (P.id === 'horda') S.kills += q; if (P.id === 'peixe') S.fish.teste = (S.fish.teste || 0) + q; if (P.id === 'planta') S.garden.harv = (S.garden.harv || 0) + q; amzVe('${id}'); o.push([antes, amz('${id}')].join()); if (${id === 'rubro'} && i === 1) { reinoFoca('rubro'); __anda(25); window.__r2 = 1; } } delete S.fish.teste; return o; }`);
+    ok(r.join('|') === '0,1|1,2|2,3|3,4|4,5', `${id}: corações errados ${r.join('|')}`); await sim(`() => { REI.aba = 'k'; reinoFoca('${id}'); __anda(35); }`); await foto(p, 'reino-' + id); }
+  ok(await sim('() => Math.abs(wallMax() / window.__w - 1.2) < 0.001'), 'o Reino Azul não fortaleceu o escudo'); ok(await sim('() => fortOpen() && cercoVidas() === 6'), 'a fortaleza não abriu');
+  // cavaleiros
+  await sim('() => { reinoSolta(); startHorde(); __anda(12); wall = wallMax() * 0.3; __anda(9); }'); ok(await sim('() => !!GUE.cav && GUE.cavOk'), 'os cavaleiros não vieram'); await sim('() => { __anda(9); }'); await foto(p, 'horda-cavaleiros'); await sim('() => { __anda(60); }'); ok(await sim('() => !GUE.cav'), 'os cavaleiros não foram embora'); await sim('() => { if (H_.active) endHorde(false); __anda(40); toDay(); CYC.left = 300; __anda(20); }');
+  await sim('() => { reinoAbre("fortaleza"); __anda(35); }'); await foto(p, 'fortaleza-0');
+  // perder: sem tocar, as proteções acabam e nada é tirado do jogador
+  const d = await sim('() => { const sh = S.shards; cercoComeca(); const on = CERCO.on, l = CYC.left; __anda(30); const parado = CYC.left === l; let k = 0; while (CERCO.on && k++ < 600) __anda(1); return { on, parado, acabou: !CERCO.on, f: fortN(), sh: S.shards >= sh, classe: document.body.classList.contains("cerco") }; }'); ok(d.on && d.parado && d.acabou && d.f === 0 && d.sh && !d.classe, 'derrota errada ' + JSON.stringify(d));
+  for (let s = 0; s < 5; s++) { await sim('() => { REI.foc || reinoFoca("fortaleza"); __anda(25); cercoComeca(); __anda(24); }'); if (s === 0 || s === 4) await foto(p, 'batalha-' + (s + 1));
+    const r = await sim('() => { let k = 0; while (CERCO.on && !CERCO.fim && k++ < 900) { __pula(120); const o = CERCO.orbs.find(o => o.on && o.t > 0.35); if (o) { const s = toScreen(o.g.position.clone()); handleClick(s.x, s.y); } __anda(1); } return { f: fortN(), vid: CERCO.vid, k }; }'); ok(r.f === s + 1, `torre ${s + 1} não caiu ${JSON.stringify(r)}`); console.log(`  torre ${s + 1}: ${(r.k / 10).toFixed(0)} s, ${r.vid} proteções sobrando`);
+    if (s === 1) { await sim('() => __anda(12)'); await foto(p, 'torre-caindo'); } await sim('() => { __anda(40); }'); if (s === 2) await foto(p, 'fortaleza-3'); }
+  await sim('() => { __anda(30); }'); await foto(p, 'fortaleza-5'); const f = await sim('() => ({ m: !!S.skins.own["mage:alvorada"], h: !!S.skins.own["hat:alvorada"], fim: !cercoComeca() && !CERCO.on, k: fresh({ reino: S.reino }).reino.fort })'); ok(f.m && f.h && f.fim && f.k === 5, 'fim da fortaleza errado ' + JSON.stringify(f));
+  await sim('() => { reinoSolta(); wearSkin("mage", "alvorada"); wearSkin("hat", "alvorada"); __anda(30); camYaw = 0; camPitch = 0.12; camZoom = camZoomT = 0.3; lastDrag = Date.now(); __anda(25); camPitch = 0.12; __anda(8); }'); await foto(p, 'premios');
+  await sim('() => { camYaw = VILA_A.fortaleza + Math.PI; camPitch = 0.3; camZoom = camZoomT = 1.1; lastDrag = Date.now(); __anda(25); }'); await foto(p, 'longe-fortaleza');
+  ok(!erros.length, 'guerra: erro no jogo: ' + erros[0]); await ctx.close();
+  const m = await abrir(browser, arquivo, T3, 'celular', { reino: { v: V3(5), fl: 0, sem: 0, av: 1, avk: 1, avf: 1, k: Object.fromEntries(['rubro', 'azul', 'elfica'].map(i => [i, { c: 3, m: true, f: false, b: 0 }])) } });
+  await m.sim('() => { reinoAbre("elfica"); __anda(30); }'); await foto(m.p, 'celular-reinos'); await m.sim('() => { reinoAbre("fortaleza"); __anda(30); cercoComeca(); __anda(28); }'); await foto(m.p, 'celular-batalha');
+  const c = await m.sim('() => { let fora = 0, n = 0; for (let i = 0; i < 200 && CERCO.on && !CERCO.fim; i++) { __anda(1); for (const o of CERCO.orbs) if (o.on) { const s = toScreen(o.g.position.clone()); n++; if (s.x < 10 || s.x > W - 10 || s.y < document.getElementById("reinoVoltar").getBoundingClientRect().bottom + 8 || s.y > document.getElementById("cercoHud").getBoundingClientRect().top - 12) fora++; } } return { fora, n }; }'); ok(c.n > 0 && !c.fora, `celular: orbes fora da área livre ${JSON.stringify(c)}`);
+  ok(!m.erros.length, 'guerra celular: erro no jogo: ' + m.erros[0]); await m.ctx.close();
+}
 async function celular(browser, arquivo, T3) {
   const m = await abrir(browser, arquivo, T3, 'celular'), { p, sim } = m;
   await sim('() => { reinoAbre("moinho"); __anda(30); }'); await foto(p, 'celular-cartao-0');
@@ -71,6 +99,6 @@ async function celular(browser, arquivo, T3) {
   fs.mkdirSync(OUT, { recursive: true }); const arquivo = path.join(CACHE, 'jogo-reino.html'); execFileSync('python3', [path.join(RAIZ, 'build.py'), '--teste', arquivo], { stdio: 'ignore' });
   const T3 = three(), browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const pega = n => e => { falhas.push(`${n}: ${e.message.slice(0, 500)}`); };
-  await Promise.all([vilarejos(browser, arquivo, T3).catch(pega('vilarejos')), celular(browser, arquivo, T3).catch(pega('celular'))]);
+  await Promise.all([vilarejos(browser, arquivo, T3).catch(pega('vilarejos')), celular(browser, arquivo, T3).catch(pega('celular')), guerra(browser, arquivo, T3).catch(pega('guerra'))]);
   await browser.close(); if (falhas.length) { console.log('\nFALHOU:\n- ' + falhas.join('\n- ')); process.exit(1); } console.log('\nPASSOU: Reino Vivo.');
 })().catch(e => { console.error(e); process.exit(1); });

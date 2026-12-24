@@ -18,6 +18,6 @@ echo "== 6/8 cópia de segurança do progresso"
 node testes/copia.js
 echo "== 7/8 festas do ano, cada uma na sua data"
 node testes/festas.js
-echo "== 8/8 Reino Vivo: vilarejos, carroças, pedidos e flechas"
+echo "== 8/8 Reino Vivo: vilarejos, reinos e Fortaleza Sombria"
 node testes/reino.js
 echo "Tudo certo para publicar."

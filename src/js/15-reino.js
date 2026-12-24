@@ -70,10 +70,11 @@ function vilaMelhora(id) {
 }
 
 /* ================= CENA ================= */
-const REI = { sig: '', v: {}, car: {}, foc: '', fk: 0, yaw0: 0, pit0: 0, zoom0: 1, look: null, cam: null, raio: null, puf: null, gen: {}, fl: [], flT: 0, fogos: null, acc: 0, pronto: false };
+const REI = { sig: '', aba: 'v', v: {}, car: {}, foc: '', fk: 0, yaw0: 0, pit0: 0, zoom0: 1, look: null, cam: null, raio: null, puf: null, gen: {}, fl: [], flT: 0, fogos: null, acc: 0, pronto: false };
 const _rq = THREEOK ? new THREE.Vector3() : null, _rd = THREEOK ? new THREE.Object3D() : null;
-const VILA_A = { moinho: 1.6, forja: 3.75, arqueiros: 4.9 }, VILA_R = 128;
-function vilaPos(id, x = 0, y = 0, z = 0, out = new THREE.Vector3()) { const a = VILA_A[id], c = Math.cos(a), s = Math.sin(a); return out.set(s * VILA_R + x * c + z * s, landH(VILA_R) + 0.9 + y, c * VILA_R - x * s + z * c); }
+const VILA_A = { moinho: 1.6, forja: 3.75, arqueiros: 4.9, rubro: 0.7, azul: 2.55, elfica: 4.15, fortaleza: 5.45 }, VILA_R = { rubro: 136, azul: 150, elfica: 135, fortaleza: 200 };
+const LUG_Y = { rubro: landH(165) + 0.9, azul: landH(190) + 10.7, elfica: landH(178) + 0.9 }; // as praças ficam num terraço na altura do castelo
+function vilaPos(id, x = 0, y = 0, z = 0, out = new THREE.Vector3()) { const a = VILA_A[id], c = Math.cos(a), s = Math.sin(a); const R = VILA_R[id] || 128, h = LUG_Y[id] ?? (LUG_Y[id] = terrY(s * R, c * R) + (id === 'fortaleza' ? 9.8 : 0.9)); return out.set(s * R + x * c + z * s, h + y, c * R - x * s + z * c); }
 function reinoTira(o) { if (o) { scene.remove(o); disposeTree(o); } return null; }
 function vilaPoe(g, id) { vilaPos(id, 0, 0, 0, g.position); g.rotation.y = VILA_A[id]; scene.add(g); return g; }
 function vilaMonta(id) { // desenha o vilarejo no nível de agora
@@ -107,7 +108,7 @@ function reinoInicia() {
 }
 function reinoGente(id) { // moradores andando: só existem quando a câmera está perto
   if (REI.gen.id === id) return; if (REI.gen.g) reinoTira(REI.gen.g); REI.gen = { id }; if (!id || vilaS(id).lv < 1) return;
-  const j = festaJunta(REINO_ARTE.morador(id)), n = 2 + vilaS(id).lv * 2, g = new THREE.Group(); j.children.forEach(m => { const im = new THREE.InstancedMesh(m.geometry, m.material, n); im.frustumCulled = false; g.add(im); const h = m.children[0]; if (h) { const ih = new THREE.InstancedMesh(h.geometry, h.material, n); ih.instanceMatrix = im.instanceMatrix; ih.frustumCulled = false; ih.userData.isHull = true; g.add(ih); } });
+  const n = 2 + vilaS(id).lv * 2, g = reinoLote(REINO_ARTE.morador(id), n);
   scene.add(g); REI.gen = { id, g, n, lv: vilaS(id).lv, p: Array.from({ length: n }, (_, i) => ({ a: i * 2.4, r: 3.2 + (i * 1.7) % 5.5, s: (i % 2 ? 1 : -1) * (0.12 + (i % 3) * 0.05) })) };
 }
 function reinoFoca(id) { if (!THREEOK || H_.active) return; if (!REI.foc) { REI.yaw0 = camYaw; REI.pit0 = camPitch; REI.zoom0 = camZoomT; } REI.foc = id; REI.sig = ''; renderReino(); }
@@ -116,8 +117,8 @@ const reinoVendo = () => curTab === 'lib' && CV.lib === 'reino';
 // câmera perto do vilarejo escolhido (chamado de updateWorld, depois da câmera normal)
 function reinoCamera(dt, A, L, aspect) {
   const alvo = REI.foc && !H_.active ? 1 : 0; REI.fk += (alvo - REI.fk) * Math.min(1, dt * 2.6); if (REI.fk < 0.002 || !REI.cam) { REI.fk = Math.max(0, alvo ? REI.fk : 0); return; }
-  if (REI.foc) { const id = REI.foc, dy = Math.max(-1, Math.min(1, camYaw - REI.yaw0)), dp = Math.max(-0.25, Math.min(0.4, camPitch - REI.pit0)); let d = Math.max(47, Math.min(92, (vilaS(id).lv >= 5 ? 33 : 28) / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * aspect))) * Math.min(1.25, Math.max(0.6, camZoom / REI.zoom0)); const el = 0.5 + dp; lastDrag = Date.now();
-    vilaPos(id, -Math.sin(dy) * d * Math.cos(el), 5 + d * Math.sin(el), -Math.cos(dy) * d * Math.cos(el) + 1, REI.cam); vilaPos(id, 0, vilaS(id).lv >= 5 ? 6.5 : 3, 1, REI.look); }
+  if (REI.foc) { const id = REI.foc, vi = VILAS.some(v => v.id === id), fo = id === 'fortaleza', dy = CERCO.on ? 0 : Math.max(-1, Math.min(1, camYaw - REI.yaw0)), dp = Math.max(-0.25, Math.min(0.4, camPitch - REI.pit0)); let d = Math.max(47, fo ? 36 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) : 0, Math.min(fo ? 150 : 92, (fo ? 44 : vi && vilaS(id).lv >= 5 ? 33 : vi ? 28 : 24) / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * aspect))) * Math.min(1.25, Math.max(0.6, camZoom / REI.zoom0)); const el = (fo ? 0.24 : vi ? 0.5 : 0.36) + dp; lastDrag = Date.now();
+    vilaPos(id, -Math.sin(dy) * d * Math.cos(el), 5 + d * Math.sin(el), -Math.cos(dy) * d * Math.cos(el) + 1, REI.cam); vilaPos(id, 0, fo ? 21 : !vi ? 8 : vilaS(id).lv >= 5 ? 6.5 : 3, 1, REI.look); }
   const k = REI.fk * REI.fk * (3 - 2 * REI.fk); A.lerp(REI.cam, k); L.lerp(REI.look, k);
 }
 function reinoTick(dt, t, n, war) {
@@ -131,9 +132,9 @@ function reinoTick(dt, t, n, war) {
   { let i = 0; for (const V of VILAS) { const X = R.v[V.id], ap = X.lv === 0; X.nev = X.nev === undefined ? (ap ? 1 : 0) : X.nev + ((ap ? 1 : 0) - X.nev) * Math.min(1, dt * 2.2); // névoa
       if (X.nev > 0.02) for (let j = 0; j < 14; j++) { const a = j * 2.399 + t * 0.03, r = 5 + (j * 3.7) % 15; vilaPos(V.id, Math.sin(a) * r, 1.4 + (j % 3) * 1.5 + Math.sin(t * 0.5 + j) * 0.5, Math.cos(a) * r, _rd.position); _rd.rotation.set(0, j, 0); const s = (1.7 + (j % 4) * 0.7) * X.nev; _rd.scale.set(s * 1.7, s * 0.8, s * 1.2); _rd.updateMatrix(); R.puf.setMatrixAt(i++, _rd.matrix); } }
     R.puf.count = i; R.puf.children.forEach(h => h.count = i); R.puf.visible = i > 0 && !war; if (i) R.puf.instanceMatrix.needsUpdate = true; }
-  { const id = R.foc && !war ? R.foc : R.fk > 0.05 ? R.gen.id || '' : ''; if (R.gen.lv === -1) R.gen.id = '?'; reinoGente(id); const G = R.gen; if (G.g) { G.p.forEach((q, i) => { const a = q.a + t * q.s, r = q.r * (1 + 0.15 * Math.sin(t * 0.4 + i)); vilaPos(id, Math.sin(a) * r * 1.1, 0.15 + Math.abs(Math.sin(t * 6 + i)) * 0.18, -4 - Math.cos(a) * r * 0.75, _rd.position); _rd.rotation.set(0, VILA_A[id] - a - (q.s > 0 ? Math.PI / 2 : -Math.PI / 2) + Math.PI, 0); _rd.scale.setScalar(0.95); _rd.updateMatrix(); G.g.children.forEach(m => { if (!m.userData.isHull) m.setMatrixAt(i, _rd.matrix); }); }); G.g.children.forEach(m => m.instanceMatrix.needsUpdate = true); } }
+  { const id = R.foc && !war && VILAS.some(v => v.id === R.foc) ? R.foc : R.fk > 0.05 && !R.foc ? R.gen.id || '' : ''; if (R.gen.lv === -1) R.gen.id = '?'; reinoGente(id); const G = R.gen; if (G.g) { G.p.forEach((q, i) => { const a = q.a + t * q.s, r = q.r * (1 + 0.15 * Math.sin(t * 0.4 + i)); vilaPos(id, Math.sin(a) * r * 1.1, 0.15 + Math.abs(Math.sin(t * 6 + i)) * 0.18, -4 - Math.cos(a) * r * 0.75, _rd.position); _rd.rotation.set(0, VILA_A[id] - a - (q.s > 0 ? Math.PI / 2 : -Math.PI / 2) + Math.PI, 0); _rd.scale.setScalar(0.95); _rd.updateMatrix(); lotePoe(G.g, i, _rd.matrix); }); lotePronto(G.g); } }
   if (R.fogos) { const f = R.fogos; if ((f.t -= dt) <= 0) { f.t = 0.22; const p = R.foc === f.id ? vilaPos(f.id, (Math.random() - 0.5) * 18, 12 + Math.random() * 6, 2, _rq) : _rq.set((Math.random() - 0.5) * 8, TH + 6 + Math.random() * 4, (Math.random() - 0.5) * 8); burst3(p, 26, ['#ffd36a', '#ff7ab0', '#7fe3d4', '#8fe39a'][f.n % 4]); if (--f.n <= 0) R.fogos = null; } }
-  carroTick(dt, t, n, war);
+  carroTick(dt, t, n, war); guerraTick(dt, t, n, war);
 }
 /* carroça: sai da floresta, vem até a muralha do lado do seu vilarejo e espera o toque; depois volta para casa */
 function carroTick(dt, t, n, war) {
@@ -147,15 +148,16 @@ function carroTick(dt, t, n, war) {
 }
 function reinoHit(x, y) {
   if (!THREEOK || !REI.pronto) return false;
-  if (REI.foc) { const v = vilaS(REI.foc); if (v.lv > 0) burst3(vilaPos(REI.foc, (Math.random() - 0.5) * 12, 4, -4), 10, vilaDe(REI.foc).glow); return true; } // perto do vilarejo, o toque não canaliza mana na torre
+  if (REI.foc) { if (REI.foc === 'fortaleza') { cercoToca(x, y); return true; } const v = vilaS(REI.foc); if (v && v.lv > 0) burst3(vilaPos(REI.foc, (Math.random() - 0.5) * 12, 4, -4), 10, vilaDe(REI.foc).glow); return true; } // perto do vilarejo, o toque não canaliza mana na torre
   for (const V of VILAS) { const C = REI.car[V.id]; if (!C || !C.g || !C.g.visible || C.st === 'sai' || vilaS(V.id).n < 1) continue; const p = _rq.copy(C.g.position), s = toScreen(p.setY(p.y + 4)); if (_v.z > 1) continue; const h = Math.abs(toScreen(p.setY(p.y + 6)).y - s.y);
     if (Math.hypot(s.x - x, s.y - y) < Math.max(34, h) && festaVe(C.g.position)) return vilaRecebe(V.id, x, y); }
   if (!reinoOpen()) return false;
   if (FEST.itens.some(i => { if (!i.on || !i.g.visible) return false; const s = toScreen(i.g.position); return _v.z <= 1 && Math.hypot(s.x - x, s.y - y) < 130; })) return false; // errou por pouco o enfeite da festa: não leva a câmera para o vilarejo
-  for (const V of VILAS) { const p = vilaPos(V.id, 0, 4, 0), s = toScreen(p); if (_v.z > 1) continue; const h = Math.abs(toScreen(vilaPos(V.id, 13, 4, 0)).x - s.x) + 8, ht = Math.abs(toScreen(vilaPos(V.id, 0, 14, 0)).y - s.y); if (Math.abs(s.x - x) < Math.max(26, h) && Math.abs(s.y - y) < Math.max(18, ht) && festaVe(p)) { reinoAbre(V.id); return true; } }
+  { const ag = performance.now(), u = REI.tap || 0; REI.tap = ag; if (ag - u < 1500) return false; } // no meio de uma sequência de toques na torre, a câmera não sai do lugar
+  for (const V of [...VILAS, ...REINOS, { id: 'fortaleza' }]) { const fo = V.id === 'fortaleza', p = vilaPos(V.id, 0, fo ? 18 : 4, 0), s = toScreen(p); if (_v.z > 1) continue; const h = Math.abs(toScreen(vilaPos(V.id, 13, 4, 0)).x - s.x) + 8, ht = Math.abs(toScreen(vilaPos(V.id, 0, fo ? 40 : 14, 0)).y - s.y); if (Math.abs(s.x - x) < Math.max(26, h) && Math.abs(s.y - y) < Math.max(18, ht) && festaVe(p)) { reinoAbre(V.id); return true; } }
   return false;
 }
-function reinoAbre(id) { const b = document.querySelector('.tabs button[data-tab="lib"]'); if (curTab !== 'lib' && b) b.click(); cardOpen('lib', 'reino'); reinoFoca(id); }
+function reinoAbre(id) { REI.aba = id === 'fortaleza' ? 'f' : REINOS.some(k => k.id === id) ? 'k' : 'v'; const b = document.querySelector('.tabs button[data-tab="lib"]'); if (curTab !== 'lib' && b) b.click(); cardOpen('lib', 'reino'); reinoFoca(id); const f = $('reinoBox').querySelector('.foco'); if (f) f.scrollIntoView({ block: 'nearest' }); }
 function reinoApresenta() { const R = reinoS(); if (R.av || !booted || INTRO.on || !S.intro || OPEN.on || coverOpen() || H_.active || fi() + 1 < REINO_CIRC) return; R.av = 1; toast('Três vilarejos sumiram na névoa em volta da torre. O mago já pode restaurá-los! Veja em Atividades, no cartão Reino Vivo.', 9000); }
 
 /* ---------- arqueiros na horda: rajadas de flechas por cima da floresta, enquanto houver flecha guardada ---------- */
@@ -173,9 +175,10 @@ function reinoHorda(dt) {
 const RSEG = s => s < 3600 ? `${Math.round(s / 60)} min` : `${nfmt(s / 3600, 1)} h`;
 function renderReino() {
   const B = $('reinoBox'); if (!B) return; const R = reinoS(), aberto = reinoOpen(), now = Date.now();
-  const sig = REI.foc + aberto + R.fl + '|' + R.sem + '|' + H_.active + '|' + VILAS.map(V => { const v = vilaS(V.id), p = pedidoProg(V.id); return [v.lv, v.n, v.pc, p && p.P.id + p.n + p.pode, vilaFalta(V.id), S.mana >= vilaCusto(V.id), (v.tr || 0) > now].join(); }).join('|');
+  const sig = guerraSig() + REI.foc + aberto + R.fl + '|' + R.sem + '|' + H_.active + '|' + VILAS.map(V => { const v = vilaS(V.id), p = pedidoProg(V.id); return [v.lv, v.n, v.pc, p && p.P.id + p.n + p.pode, vilaFalta(V.id), S.mana >= vilaCusto(V.id), (v.tr || 0) > now].join(); }).join('|');
   if (sig !== REI.sig) { REI.sig = sig;
-    B.innerHTML = (aberto ? '' : `<div class="rescard"><h4>Vilarejos na névoa</h4><div class="rd">O mago aprende a restaurá-los no <b>Círculo Estelar ${REINO_CIRC}</b>.</div></div>`) + VILAS.map(V => { const v = vilaS(V.id), p = pedidoProg(V.id), f = vilaFalta(V.id), pode = !f && S.mana >= vilaCusto(V.id) && !H_.active;
+    const abas = `<div class="rtabs" role="tablist">${[['v', 'Vilarejos'], ['k', 'Reinos'], ['f', 'Fortaleza']].map(([k, n]) => `<button class="btn small${REI.aba === k ? ' on' : ' sec'}" type="button" role="tab" aria-selected="${REI.aba === k}" data-rv="aba" data-id="${k}">${n}</button>`).join('')}</div>`;
+    if (REI.aba !== 'v') B.innerHTML = abas + (REI.aba === 'k' ? reinosHtml() : fortHtml()); else B.innerHTML = abas + (aberto ? '' : `<div class="rescard"><h4>Vilarejos na névoa</h4><div class="rd">O mago aprende a restaurá-los no <b>Círculo Estelar ${REINO_CIRC}</b>.</div></div>`) + VILAS.map(V => { const v = vilaS(V.id), p = pedidoProg(V.id), f = vilaFalta(V.id), pode = !f && S.mana >= vilaCusto(V.id) && !H_.active;
       const est = Array.from({ length: VILA_MAX }, (_, i) => `<i class="${i < v.lv ? 'on' : ''}"></i>`).join('');
       const extra = V.id === 'arqueiros' && v.lv ? `<span>Flechas guardadas: <b>${R.fl}/${FLECHA_MAX}</b></span>` : V.id === 'moinho' && R.sem ? `<span>Sementes grátis: <b>${R.sem}</b></span>` : '';
       return `<div class="vila${v.lv ? '' : ' apag'}${REI.foc === V.id ? ' foco' : ''}" style="--f1:${V.cor[0]};--f2:${V.cor[1]}"><div class="vtop"><h3>${V.nome}</h3><div class="vlv" role="img" aria-label="Nível ${v.lv} de ${VILA_MAX}">${est}</div><button class="btn small" type="button" data-rv="ver" data-id="${V.id}">${REI.foc === V.id ? 'Voltar' : 'Ver'}</button></div>`
@@ -183,6 +186,7 @@ function renderReino() {
         + (v.lv ? `<div class="vlin"><span>${v.n ? `<b>${v.n} carroça${v.n > 1 ? 's' : ''}</b> esperando` : ''}<em data-vt="${V.id}"></em></span>${v.n ? `<button class="btn small" type="button" data-rv="rec" data-id="${V.id}">Receber</button>` : ''}</div>${extra ? `<div class="vlin">${extra}</div>` : ''}` : '')
         + (v.lv ? `<div class="vped${p && p.ok ? ' ok' : ''}">${p ? `<span><b>Pedido:</b> ${p.P.txt}<small>${p.pode || p.ok ? `${p.n} de ${p.P.n}` : 'Ainda fechado neste Despertar'} · paga 2 cargas</small></span>${p.ok ? `<button class="btn small" type="button" data-rv="ent" data-id="${V.id}">Entregar</button>` : `<button class="btn small sec" type="button" data-rv="tro" data-id="${V.id}" ${(v.tr || 0) > now ? 'disabled' : ''}>Trocar</button>`}` : `<span data-vp="${V.id}"></span>`}</div>` : '')
         + (v.lv >= VILA_MAX ? `<div class="vmax">${V.obra} de pé: vilarejo completo</div>` : `<button class="btn vbuy" type="button" data-rv="up" data-id="${V.id}" ${pode ? '' : 'disabled'}>${f ? f : `${v.lv ? `Crescer ao nível ${v.lv + 1}` : 'Restaurar'} <span data-vc="${V.id}">${priceH('mana', vilaCusto(V.id))}</span>`}</button>`) + '</div>'; }).join(''); }
+  for (const k of REINOS) { const e = B.querySelector(`[data-am="${k.id}"]`); if (e && fi() + 1 >= REINO_CIRC) { const h = fmt(amzMana(k.id)); if (e.dataset.k !== h) { e.dataset.k = h; e.innerHTML = priceH('mana', amzMana(k.id)); } } }
   for (const V of VILAS) { const v = vilaS(V.id), e = B.querySelector(`[data-vt="${V.id}"]`), q = B.querySelector(`[data-vp="${V.id}"]`), c = B.querySelector(`[data-vc="${V.id}"]`);
     if (e) { const tx = v.n >= cargaMax(v.lv) ? ' · estrada cheia' : `${v.n ? ' · próxima' : 'Próxima carroça'} em ${fmtTime(Math.max(1, (v.t + VILA_MIN[v.lv] * 60000 - now) / 1000))}`; if (e.textContent !== tx) e.textContent = tx; }
     if (q) { const tx = `Próximo pedido em ${fmtTime(Math.max(1, ((v.pn || 0) - now) / 1000))}`; if (q.textContent !== tx) q.textContent = tx; }
@@ -190,6 +194,7 @@ function renderReino() {
 }
 $('reinoBox').addEventListener('click', e => { const b = e.target.closest('[data-rv]'); if (!b || b.disabled) return; const id = b.dataset.id, a = b.dataset.rv;
   if (a === 'ver') { if (REI.foc === id) reinoSolta(); else if (H_.active) toast('Termine a horda primeiro.', 2500); else reinoFoca(id); }
+  if (a === 'aba') { REI.aba = id; REI.sig = ''; if (REI.foc) reinoSolta(); renderReino(); } if (a === 'am') amzDa(id, 'm'); if (a === 'af') amzDa(id, 'f'); if (a === 'at') cercoComeca();
   if (a === 'up') vilaMelhora(id); if (a === 'ent') vilaEntrega(id); if (a === 'tro') vilaTroca(id);
   if (a === 'rec') { const r = b.getBoundingClientRect(), s = sky.getBoundingClientRect(); vilaRecebe(id, Math.min(W - 60, Math.max(60, r.left + r.width / 2 - s.left)), Math.min(H - 40, Math.max(80, r.top - s.top))); renderReino(); } });
 $('reinoVoltar').addEventListener('click', () => reinoSolta());

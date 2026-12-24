@@ -212,16 +212,10 @@ function buildKingdoms() {
   for (const [x, z, h, r] of [[0, 0, 44, 2.6], [-10, 6, 30, 2], [9, 8, 34, 2.1], [-6, -10, 26, 1.8], [12, -8, 24, 1.8], [2, 16, 20, 1.6]]) { S_(cyl, '#eef0f6', x, h / 2, z, 0, r, h, r); lit(x, h * 0.66, z, r * 1.1); S_(ico, '#f2c45a', x, h + r * 0.6, z, 0, r * 1.5, r * 1.8, r * 1.5); S_(cone, '#f2c45a', x, h + r * 2.6, z, 0, 0.4, 3, 0.4); }
   for (let i = 0; i < 5; i++) { const a = i * 1.26; S_(box, '#dfe3ee', Math.cos(a) * 11, 6, Math.sin(a) * 11, -a, 12, 1.4, 1.6); } // pontes entre as torres
   for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, r = 20 + Math.random() * 14, s = 2.4 + Math.random() * 2; S_(cyl, '#5a3f2e', Math.cos(a) * r, s, Math.sin(a) * r, 0, 0.5, s * 2, 0.5); S_(ico, i % 2 ? '#e3a6d8' : '#8fd07a', Math.cos(a) * r, s * 2.4, Math.sin(a) * r, 0, s * 1.4, s * 1.2, s * 1.4); } // árvores floridas
-  // 4) Fortaleza Sombria: de onde vem a névoa (torres pontudas e roxas)
-  K = { x: Math.sin(5.45) * 200, z: Math.cos(5.45) * 200, a: 5.45 };
-  S_(plat, '#3a3446', 0, -1.2, 0, 0, 22, 22, 22); // v231: morro de pedra com topo plano sob as torres
-  K.y = 9.8;
-  for (const [x, z, h, r] of [[0, 0, 40, 4], [-12, 6, 28, 3], [11, 7, 30, 3], [-8, -11, 22, 2.6], [10, -10, 25, 2.8]]) { S_(cyl, '#2e2838', x, h / 2, z, 0, r, h, r * 0.9); S_(cone, '#5b2f7a', x, h + r * 2.2, z, 0, r * 1.2, r * 4.4, r * 1.2); S_(box, '#c98aff', x, h * 0.8, z + r * 0.95, 0, r * 0.5, r * 0.8, 0.3); }
-  K.y = 0;
-  for (let i = 0; i < 12; i++) { const a = Math.random() * 6.28, r = 22 + Math.random() * 10; S_(cone, '#2a2432', Math.cos(a) * r, 4, Math.sin(a) * r, 0, 2, 9 + Math.random() * 6, 2, (Math.random() - 0.5) * 0.4); } // espinhos de pedra
+  // 4) Fortaleza Sombria: agora faz parte do jogo (v288, 15-reino-guerra.js)
   // 5) morros, vilarejos soltos, lago, estradas e bosques espalhados
   K = { x: 0, z: 0, a: 0 };
-  const occupied = [[0.7, 165], [2.55, 190], [4.15, 178], [5.45, 200], [3.2, 174], ...VILLAGE_A.map(a => [a, 128]), [LAKE.a, LAKE.r]].map(([a, r]) => [Math.sin(a) * r, Math.cos(a) * r]); // v197: [3.2, 174] = cachoeira e rio (sem morros por cima)
+  const occupied = [[0.7, 165], [2.55, 190], [4.15, 178], [5.45, 200], [3.2, 174], ...VILLAGE_A.map(a => [a, 128]), [0.7, 132], [2.55, 142], [4.15, 132], [LAKE.a, LAKE.r]].map(([a, r]) => [Math.sin(a) * r, Math.cos(a) * r]); // v197: [3.2, 174] = cachoeira e rio (sem morros por cima)
   const free = (x, z, d) => occupied.every(([ox, oz]) => Math.hypot(x - ox, z - oz) > d);
   for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, r = 110 + Math.random() * 135, x = Math.sin(a) * r, z = Math.cos(a) * r; if (!free(x, z, 45)) continue; const s = 14 + Math.random() * 18; if (i >= 0) continue; /* v231: morros soltos tirados (viravam manchas cortadas no chão novo, que já tem relevo) */ S_(ico, ['#3f6a3e', '#4b7a44', '#36603a'][i % 3], x, -s * 0.35, z, Math.random() * 3, s, s * (0.45 + Math.random() * 0.3), s * 0.9); }
   // v287: os 3 vilarejos soltos agora fazem parte do jogo (15-reino.js)
@@ -387,7 +381,7 @@ function buildWorldLife() {
 }
 function worldLifeTick(dt, t, n, war) {
   if (!WL.env) return; const vis = !war;
-  WL.env.visible = WL.bas.visible = WL.dr.g.visible = vis; if (WL.flagM) WL.flagM.visible = vis; if (WL.smoke) { WL.smoke.visible = vis; WL.smU.t.value = t; WL.smU.n.value = n; }
+  WL.dr.g.visible = vis; WL.env.visible = WL.bas.visible = vis && REI.fk < 0.2; /* v288: sem balão na frente do lugar que se está vendo */ if (WL.flagM) WL.flagM.visible = vis; if (WL.smoke) { WL.smoke.visible = vis; WL.smU.t.value = t; WL.smU.n.value = n; }
   WL.lights.visible = vis && n > 0.05; WL.lights.material.opacity = Math.min(1, n * 2.2) * (0.85 + Math.sin(t * 3) * 0.08);
   if (!vis) return;
   if (!WL.m) WL.m = [new THREE.Matrix4(), new THREE.Quaternion(), new THREE.Euler(), new THREE.Vector3(), new THREE.Vector3()]; const [m, q, e, p, s] = WL.m;

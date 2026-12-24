@@ -393,7 +393,7 @@ function gardenReadyN() { if (!S.garden) return 0; let n = 0; const k = gardenSl
 const seedCost = sd => Math.max(50, (mps() + mpc()) * sd.cost);
 function gardenPlant(i, id) {
   const sd = SEEDS.find(s => s.id === id); if (!sd || !sd.ok() || i >= gardenSlots() || gardenPlot(i)) return; const gr = reinoS().sem > 0, c = gr ? 0 : seedCost(sd); if (S.mana < c) return;
-  S.mana -= c; if (gr) S.reino.sem--; /* v287: semente da Vila do Moinho */ S.garden.plots[i] = { s: id, t0: Date.now(), dur: Math.round(sd.dur * (has('regador') ? 0.75 : 1)) }; SND.play('melhoria'); GARV.sig = ''; renderGarden();
+  S.mana -= c; if (gr) S.reino.sem--; /* v287: semente da Vila do Moinho */ S.garden.plots[i] = { s: id, t0: Date.now(), dur: Math.round(sd.dur * (1 - 0.04 * amz('elfica')) * (has('regador') ? 0.75 : 1)) }; SND.play('melhoria'); GARV.sig = ''; renderGarden();
   if (THREEOK) { const P = GARV.plots[i]; if (P) burst3(P.clone().setY(0.8), 14, '#8adf6a'); }
 }
 function gardenHarvest(i, quiet) {
@@ -424,7 +424,7 @@ function renderGarden() {
       const p = gardenPlot(i);
       if (!p) { d.classList.add('empty'); d.innerHTML = '<b>Canteiro vazio</b><small>Escolha uma semente:</small><div class="gseeds"></div>'; const R = d.querySelector('.gseeds');
         SEEDS.forEach(sd => { const b = document.createElement('button'); b.type = 'button'; b.className = 'gseed'; b.dataset.seed = sd.id; b.dataset.i = i;
-          b.innerHTML = `${SEED_ICO[sd.id]}<span></span><em></em>`; b.querySelector('span').textContent = sd.name; b.querySelector('em').textContent = sd.ok() ? `${fmtTime(sd.dur * (has('regador') ? 0.75 : 1))}` : sd.need; b.title = sd.ok() ? `${sd.name}: ${sd.txt}` : `Abre com ${sd.need}`;
+          b.innerHTML = `${SEED_ICO[sd.id]}<span></span><em></em>`; b.querySelector('span').textContent = sd.name; b.querySelector('em').textContent = sd.ok() ? `${fmtTime(sd.dur * (1 - 0.04 * amz('elfica')) * (has('regador') ? 0.75 : 1))}` : sd.need; b.title = sd.ok() ? `${sd.name}: ${sd.txt}` : `Abre com ${sd.need}`;
           if (!sd.ok()) b.disabled = true; b.addEventListener('click', () => gardenPlant(i, sd.id)); R.appendChild(b); });
         continue; }
       const sd = SEEDS.find(s => s.id === p.s), rd = plotGrowth(p, now) >= 1; d.classList.add(rd ? 'ready' : 'grow');
@@ -433,7 +433,7 @@ function renderGarden() {
     }
   }
   GARV.sig = sig;
-  [...L.children].forEach((d, i) => { const p = S.garden.plots[i]; if (!p || i >= k) { d.querySelectorAll('.gseed').forEach(b => { const sd = SEEDS.find(s => s.id === b.dataset.seed); if (sd.ok()) { const gr = reinoS().sem > 0, c = gr ? 0 : seedCost(sd); b.classList.toggle('poor', S.mana < c); { const h = `${gr ? 'Grátis' : priceH('mana', c)} · ${fmtTime(Math.round(sd.dur * (has('regador') ? 0.75 : 1)))}`, em = b.querySelector('em'); if (em.dataset.h !== h) { em.dataset.h = h; em.innerHTML = h; } } } }); return; }
+  [...L.children].forEach((d, i) => { const p = S.garden.plots[i]; if (!p || i >= k) { d.querySelectorAll('.gseed').forEach(b => { const sd = SEEDS.find(s => s.id === b.dataset.seed); if (sd.ok()) { const gr = reinoS().sem > 0, c = gr ? 0 : seedCost(sd); b.classList.toggle('poor', S.mana < c); { const h = `${gr ? 'Grátis' : priceH('mana', c)} · ${fmtTime(Math.round(sd.dur * (1 - 0.04 * amz('elfica')) * (has('regador') ? 0.75 : 1)))}`, em = b.querySelector('em'); if (em.dataset.h !== h) { em.dataset.h = h; em.innerHTML = h; } } } }); return; }
     const g = plotGrowth(p, now), m = d.querySelector('.meter > i'), t = d.querySelector('.gtxt'); if (m) m.style.width = (g * 100).toFixed(1) + '%';
     if (t) t.textContent = g >= 1 ? SEEDS.find(s => s.id === p.s).txt : `Pronta em ${fmtTime(Math.ceil((p.t0 + p.dur * 1000 - now) / 1000))}`; });
   const rn = gardenReadyN(); $('garAll').hidden = rn < 2;

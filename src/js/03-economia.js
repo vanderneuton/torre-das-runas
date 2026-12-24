@@ -326,6 +326,7 @@ const SKINS = {
     { id: 'arraial',   name: 'Manto Arraial',      c: ['#d8302f', '#8a1f24', '#2f6ab0', '#ffd23a'], fest: 'saojoao', req: s => festaMax(s, 'saojoao') >= 15, rt: 'São João: solte 15 balões' },
     { id: 'abobora',   name: 'Manto Bruxo Abóbora', c: ['#4a3486', '#1c1236', '#f07a1c', '#ff9a2a'], fest: 'bruxas', req: s => festaMax(s, 'bruxas') >= 30, rt: 'Dia das Bruxas: pegue 30 doces' },
     { id: 'velhinho',  name: 'Manto Bom Velhinho', c: ['#d0202c', '#8f1420', '#1f7a3c', '#f4c95a'], fest: 'natal', req: s => festaMax(s, 'natal') >= 30, rt: 'Natal: pendure 30 bolas' },
+    { id: 'alvorada',  name: 'Manto da Alvorada',  c: ['#f4f0ff', '#cdbcf2', '#6a3fc0', '#ffd36a'], fest: 'alvorada', req: s => ((s.reino && s.reino.fort) || 0) >= 5, rt: 'Vença a Fortaleza Sombria' },
   ],
   hat: [
     { id: 'none',     name: 'Sem acessório',     col: ['#3a4060'] },
@@ -340,6 +341,7 @@ const SKINS = {
     { id: 'palha',    name: 'Chapéu de Palha',   col: ['#efcf74', '#d8343a'], fest: 'saojoao', req: s => festaMax(s, 'saojoao') >= 8, rt: 'São João: solte 8 balões' },
     { id: 'morcego',  name: 'Abóbora e Asas',    col: ['#f08a28', '#7a4ad0'], fest: 'bruxas', req: s => festaMax(s, 'bruxas') >= 15, rt: 'Dia das Bruxas: pegue 15 doces' },
     { id: 'rena',     name: 'Chifres de Rena',   col: ['#7a4a2a', '#ff2a3a'], fest: 'natal', req: s => festaMax(s, 'natal') >= 15, rt: 'Natal: pendure 15 bolas' },
+    { id: 'alvorada', name: 'Coroa da Alvorada', col: ['#ffd36a', '#a06af0'], fest: 'alvorada', req: s => ((s.reino && s.reino.fort) || 0) >= 5, rt: 'Vença a Fortaleza Sombria' },
   ],
   pet: [
     { id: 'natural', name: 'Pelagem Natural', c: null },
@@ -858,7 +860,7 @@ const shotDps = () => towerDps() * cadMul(); // v281 (pedido do Vander): atirar 
 const clickDmg = () => (5 + towerDps() * 0.4) * forgeMult() * (1 + armVal('toque')) * (1 + relicVal('cdmg')) * (owns('tre4') ? 2 : 1);
 const slowMult = () => Math.max(0.5, 1 - armVal('gelo') - Math.min(relicVal('slow'), 0.15)); // v282 (pedido do Vander): com tudo no máximo os inimigos andam na metade da velocidade (antes, a um quarto)
 const COLD_SPD = 0.35; // Nevasca e Furacão: velocidade de quem está congelado; não soma com o Fosso e o Sino (antes chegava a 9%)
-const lootMult = () => upMul('awayloot') * upMul('lootx') * marcoMul('loot') * bestMult() * (1 + 0.15 * enchLvl('saque')) * (1 + 0.2 * enchLvl('pilhagem')) * (enchLvl('tesouro') ? 1 + 0.1 * marco() : 1) * (1 + 0.2 * enchOn('d_alma')) * blessMul('loot') * (1 + armVal('saque')) * (1 + relicVal('loot')) * trnMul('alqr') * efM('loot');
+const lootMult = () => upMul('awayloot') * (fortN() >= 5 ? 1.1 : 1) * upMul('lootx') * marcoMul('loot') * bestMult() * (1 + 0.15 * enchLvl('saque')) * (1 + 0.2 * enchLvl('pilhagem')) * (enchLvl('tesouro') ? 1 + 0.1 * marco() : 1) * (1 + 0.2 * enchOn('d_alma')) * blessMul('loot') * (1 + armVal('saque')) * (1 + relicVal('loot')) * trnMul('alqr') * efM('loot');
 const waveHp = n => 15 * Math.pow(1.28, n - 1);
 const waveCount = n => Math.min(6 + Math.floor(n * 0.8), 30);
 const shardPer = n => Math.ceil(1 + n * 0.5);

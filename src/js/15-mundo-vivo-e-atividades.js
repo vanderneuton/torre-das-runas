@@ -239,16 +239,16 @@ function simWave(n) { // devolve os segundos que a torre levou para vencer a hor
   let tot = 0; for (const f of q) tot += life(f) / (f.armor ? 1 - f.armor : 1);
   if (tot <= dps * 12) return 12 + q.length * 0.25; // fácil demais: vence antes de alguém chegar perto
   if (tot > dps * 900) return 0; // impossível
-  const W0 = wallMax(), rg = wallRegen() * W0; let wall = W0, t = 0; const E = q.map(f => ({ f, hp: life(f), d: 1, k: 0 })), dt = 0.25; // v279: todos vêm de uma vez
+  const W0 = wallMax(), rg = wallRegen() * W0; let wall = W0, t = 0, folego = desWon('vidro'); const E = q.map(f => ({ f, hp: life(f), d: 1, k: 0 })), dt = 0.25; // v279: todos vêm de uma vez
   while (t < 900) {
     t += dt;
     let tg = null; for (const e of E) if (e.hp > 0 && (!tg || e.d < tg.d)) tg = e;
     if (tg) tg.hp -= dps * dt * (tg.f.armor ? 1 - tg.f.armor : 1);
     let alive = 0;
     for (const e of E) { if (e.hp <= 0) continue; alive++; const R = e.f.ranged, stop = R ? R.stop : 0;
-      if (e.d > stop) e.d = Math.max(stop, e.d - dt / 30 * e.f.speed * sm);
+      if (e.d > stop) e.d = Math.max(stop, e.d - dt / 30 * e.f.speed * sm * desFoeSpd());
       else { e.k -= dt; if (e.k <= 0) { e.k = R ? R.cd : 1; wall -= atk0 * (e.f.atk || 1); } } }
-    wall = Math.min(W0, wall + rg * dt); if (wall <= 0) return 0;
+    wall = Math.min(W0, wall + rg * dt); if (wall <= 0) { if (!folego) return 0; folego = false; wall = W0 * 0.35; for (const e of E) e.d = Math.min(1, e.d + (e.f.boss ? 0.08 : 0.2)); }
     if (!alive) return t;
   }
   return 0;
@@ -264,11 +264,11 @@ function offlineWaves(sec) {
   const out = { won: 0, from: S.wave, sh: 0, stop: '' }; if (!hordesOpen() || !(sec > 0) || truceOn()) return out;
   let left = Math.min(sec, offWaveHrs() * 3600), guard = 0;
   while (guard++ < 5000) {
-    const n = S.wave, need = DAY_LEN + QUIET_NIGHT * 0.3; if (left < need) { out.stop = 'tempo'; break; }
+    const n = S.wave, need = desDia() + QUIET_NIGHT * 0.3; if (left < need) { out.stop = 'tempo'; break; }
     const tw = simWave(n); if (!tw) { out.stop = 'forte'; break; }
     left -= need + tw + 8; const lvl = n + 2 * hordeFi(), cnt = waveCount(n) + 2 * pactLvl('multidao') + (n % 5 === 0 ? 1 : 0), lm = lootMult() * pactMul.loot();
     const sh = Math.ceil(shardPer(lvl) * lm) * cnt + (n % 5 === 0 ? Math.ceil(shardPer(lvl) * 7 * lm) : 0) + Math.ceil(shardPer(lvl) * 3 * lm);
-    S.shards += sh; out.sh += sh; S.kills = (S.kills || 0) + cnt; S.bestWave = Math.max(S.bestWave, n); S.wave = n + 1; S.serie = (S.serie || 0) + 1; out.won++;
+    S.shards += sh; out.sh += sh; S.kills = (S.kills || 0) + cnt; S.bestWave = Math.max(S.bestWave, n); S.wave = n + 1; desVence(n); S.serie = (S.serie || 0) + 1; out.won++;
   }
   out.to = S.wave; return out;
 }

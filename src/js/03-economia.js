@@ -327,6 +327,7 @@ const SKINS = {
     { id: 'abobora',   name: 'Manto Bruxo Abóbora', c: ['#4a3486', '#1c1236', '#f07a1c', '#ff9a2a'], fest: 'bruxas', req: s => festaMax(s, 'bruxas') >= 30, rt: 'Dia das Bruxas: pegue 30 doces' },
     { id: 'velhinho',  name: 'Manto Bom Velhinho', c: ['#d0202c', '#8f1420', '#1f7a3c', '#f4c95a'], fest: 'natal', req: s => festaMax(s, 'natal') >= 30, rt: 'Natal: pendure 30 bolas' },
     { id: 'alvorada',  name: 'Manto da Alvorada',  c: ['#f4f0ff', '#cdbcf2', '#6a3fc0', '#ffd36a'], fest: 'alvorada', req: s => ((s.reino && s.reino.fort) || 0) >= 5, rt: 'Vença a Fortaleza Sombria' },
+    { id: 'provas',    name: 'Manto das Provações', c: ['#3b3f58', '#262a40', '#8f2a30', '#ff9a4a'], fest: 'provas', req: s => desN(s) >= DES.length, rt: 'Vença os seis Desafios do Despertar' }, // v289
   ],
   hat: [
     { id: 'none',     name: 'Sem acessório',     col: ['#3a4060'] },
@@ -351,6 +352,7 @@ const SKINS = {
     { id: 'sombra',  name: 'Raposa Sombria',   c: { fur: '#3c3454', cream: '#8f7fb8', dark: '#120e1c', sock: '#241e34', glow: '#c48cff' }, req: s => (s.kills || 0) >= 2000, rt: 'Derrote 2.000 inimigos' },
     { id: 'flor',    name: 'Raposa Cerejeira', c: { fur: '#ff9ccf', cream: '#fff1fa', dark: '#6a2a5a', sock: '#b05a90', glow: '#ffd6ee' }, req: s => ((s.pet && s.pet.finds) || 0) >= 40, rt: 'Pegue 40 bolhas de mana da raposa' },
     { id: 'dourada', name: 'Raposa Dourada',   c: { fur: '#f2c45a', cream: '#fff4cf', dark: '#6a4a10', sock: '#a8782a', glow: '#fff1a8' }, req: s => petLvOf(s) >= 50, rt: 'Leve a raposa ao nível 50' },
+    { id: 'provas',  name: 'Raposa das Provações', c: { fur: '#5a6288', cream: '#e6ebff', dark: '#1a1e30', sock: '#8f2a30', glow: '#ff7a4a' }, req: s => desN(s) >= DES.length, rt: 'Vença os seis Desafios do Despertar' }, // v289
   ],
 };
 const ACHS = [
@@ -729,7 +731,7 @@ const CASTLE_MAX = CASTLE_LV.length - 1;
 const GEN_CASTLE = { faisca: 1, vela: 1, coruja: 1, golem: 1, sala: 2, fantasma: 2, wyrm: 3, estrela: 3, fenix: 3, grifo: 4, ent: 4, tita: 5, kraken: 5, dragao: 5 };
 const castleLv = () => Math.max(1, Math.min(CASTLE_MAX, S.castle || 1));
 const castleOk = id => castleLv() >= (GEN_CASTLE[id] || 1);
-const genOpen = gi => unlockedGen(gi) && castleOk(GENS[gi].id); // pode comprar: descoberto e cabe no castelo
+const genOpen = gi => unlockedGen(gi) && castleOk(GENS[gi].id) && S.gens[GENS[gi].id] < famCap(); // pode comprar: descoberto e cabe no castelo
 const gardenOpen = () => castleLv() >= 2, wellOpen = () => castleLv() >= 3, pondOpen = () => castleLv() >= 4;
 const castleCost = l => 1.5 * G[CASTLE_LV[l].gen].base;
 const castleNeedFor = () => { const l = castleLv(); return l < CASTLE_MAX && GENS.some((g, gi) => unlockedGen(gi) && !castleOk(g.id)); }; // algum familiar já descoberto espera a muralha
@@ -830,7 +832,7 @@ const partsTxt = L => L.filter(p => Math.abs(p[1] - 1) > 1e-6).map(p => `${p[0]}
 function genRate(g) { return g.rate * genMult(g.id) * manaMult(); }
 function mps() { let t = 0; for (const g of GENS) t += (S.gens[g.id] || 0) * genRate(g); return t; }
 function mpc() {
-  let c = 1, reso = 0, mult = 1;
+  if (desOn('maos')) return 1; let c = 1, reso = 0, mult = 1; // v289: desafio Mãos Atadas
   for (const u of UPGRADES) if (owns(u.id)) { if (u.kind === 'click') mult *= u.mult; if (u.kind === 'reso') reso += u.add; }
   mult *= (1 + 0.4 * enchOn('d_sombra')) * (1 + enchOn('d_lua')) * (1 + enchLvl('tempest')) * (enchLvl('cajastral') ? 2 : 1) * (1 + enchLvl('cometoque')) * marcoMul('click')
     * (1 + 0.4 * enchLvl('supernova')) * (enchLvl('cajinf') ? 2 : 1) * (enchLvl('selomarco') ? 1 + 0.1 * marco() : 1) * (1 + 0.2 * (CYC.phase === 'night' ? enchOn('d_ceifa') : enchOn('l_luz'))) * efM('click'); // v260, v272
@@ -839,7 +841,7 @@ function mpc() {
 }
 const famDisc = () => (1 - 0.02 * enchLvl('sangueant') - 0.02 * enchLvl('pechincha')) * (1 - 0.01 * resLv('economia')); // Sangue Antigo
 function costOf(g, n) { const o = S.gens[g.id]; return famDisc() * g.base * Math.pow(GROW, o) * (Math.pow(GROW, n) - 1) / (GROW - 1); }
-function maxAfford(g) { const c0 = famDisc() * g.base * Math.pow(GROW, S.gens[g.id]); return Math.max(0, Math.floor(Math.log(S.mana * (GROW - 1) / c0 + 1) / Math.log(GROW))); }
+function maxAfford(g) { const c0 = famDisc() * g.base * Math.pow(GROW, S.gens[g.id]); return Math.max(0, Math.min(famCap() - S.gens[g.id], Math.floor(Math.log(S.mana * (GROW - 1) / c0 + 1) / Math.log(GROW)))); }
 const runeGainMult = () => (1 + 0.1 * enchLvl('bolsa') + 0.1 * enchLvl('fortuna') + 0.2 * enchLvl('heranca')) * (enchLvl('ciclo') ? 2 : 1) * marcoMul('rune') * efM('rune'); // v247: Herança e Ciclo Eterno; v249: prêmios dos marcos
 // v253: as runas do Despertar crescem com o NÚMERO DE DÍGITOS da mana (log), não com a raiz: assim um bônus grande não vira uma avalanche de runas
 const runeBaseOf = life => { const x = Math.log10(Math.max(1, life)) - RUNE_LOG0; return x <= 0 ? 0 : Math.pow(x, RUNE_POW); };
@@ -853,7 +855,7 @@ const unlockedGen = gi => gi === 0 || S.gens[GENS[gi-1].id] > 0 || S.lifeMana >=
 function towerDps() {
   let d = 3; for (const g of GENS) d += S.gens[g.id] * g.atk;
   let m = 1; for (const u of UPGRADES) if (u.kind === 'dmg' && owns(u.id)) m *= u.mult;
-  return d * m * (1 + 0.1 * resLv('cerco')) * bestMult() * (1 + 0.3 * enchOn('d_sangue')) * blessMul('dmg') * (1 + armVal('dano')) * (1 + relicVal('dmg')) * (1 + 0.2 * enchLvl('furia')) * (1 + 0.3 * enchLvl('furiaant')) * trnMul('esp') * (enchLvl('colosso') ? 2 : 1) * (1 + enchLvl('avatar')) * (1 + 0.25 * enchLvl('canhao')) * (enchLvl('titas') ? 3 : 1) * marcoMul('dmg') * runeDmg() * fluzMult() * efM('dmg');
+  return d * m * (1 + 0.1 * resLv('cerco')) * bestMult() * (1 + 0.3 * enchOn('d_sangue')) * blessMul('dmg') * (1 + armVal('dano')) * (1 + relicVal('dmg')) * (1 + 0.2 * enchLvl('furia')) * (1 + 0.3 * enchLvl('furiaant')) * trnMul('esp') * (enchLvl('colosso') ? 2 : 1) * (1 + enchLvl('avatar')) * (1 + 0.25 * enchLvl('canhao')) * (enchLvl('titas') ? 3 : 1) * marcoMul('dmg') * runeDmg() * fluzMult() * efM('dmg') * desDmg();
 }
 const cadMul = () => (1 + armVal('cad')) * (1 + relicVal('rate')), fireRate = () => Math.min(8, 1.2 * cadMul()); // v282: no máximo 8 disparos por segundo; o que passa disso vira dano em cada disparo (antes, acima de 1 disparo por quadro, o dano se perdia)
 const shotDps = () => towerDps() * cadMul(); // v281 (pedido do Vander): atirar mais rápido também dá mais dano por segundo (antes cada tiro enfraquecia na mesma medida)

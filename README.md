@@ -31,5 +31,6 @@ O jogo publicado é um arquivo só, `index.html`, mas ele é **montado** a parti
 6. `node testes/copia.js`: guarda o progresso (código e arquivo), restaura em um aparelho novo, volta ao anterior e confere que código cortado, alterado ou estranho é recusado.
 7. `node testes/festas.js`: abre o jogo na data de cada festa do ano, joga a atividade até o fim com toques na cena, confere contagem, prêmios, cartão e limpeza depois da festa, e tira prints em `testes/festas/`.
 8. `node testes/reino.js`: Reino Vivo. Restaura e faz crescer os vilarejos, recebe carroças com toques na cena, atende pedidos, usa as flechas na horda, faz amizade com os reinos, joga as 5 batalhas da Fortaleza Sombria, confere que nada volta atrás no Despertar e tira prints em `testes/reino/`.
+9. `node testes/desafios.js`: Desafios do Despertar. Escolhe e desperta pelos botões, confere a regra, a meta e o prêmio dos seis, a desistência, o tempo fora e tira prints em `testes/desafios/`.
 
 Precisa de Node com Playwright e Chromium, e Python 3. O three.js dos testes vem do npm e fica em `testes/.cache/`.

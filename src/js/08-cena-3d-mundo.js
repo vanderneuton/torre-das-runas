@@ -224,7 +224,7 @@ function buildKingdoms() {
   const occupied = [[0.7, 165], [2.55, 190], [4.15, 178], [5.45, 200], [3.2, 174], ...VILLAGE_A.map(a => [a, 128]), [LAKE.a, LAKE.r]].map(([a, r]) => [Math.sin(a) * r, Math.cos(a) * r]); // v197: [3.2, 174] = cachoeira e rio (sem morros por cima)
   const free = (x, z, d) => occupied.every(([ox, oz]) => Math.hypot(x - ox, z - oz) > d);
   for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, r = 110 + Math.random() * 135, x = Math.sin(a) * r, z = Math.cos(a) * r; if (!free(x, z, 45)) continue; const s = 14 + Math.random() * 18; if (i >= 0) continue; /* v231: morros soltos tirados (viravam manchas cortadas no chão novo, que já tem relevo) */ S_(ico, ['#3f6a3e', '#4b7a44', '#36603a'][i % 3], x, -s * 0.35, z, Math.random() * 3, s, s * (0.45 + Math.random() * 0.3), s * 0.9); }
-  for (const a of VILLAGE_A) { const r = 128, x = Math.sin(a) * r, z = Math.cos(a) * r; K = { x, z, a }; village(0, 0, 7, '#efe2c4', ['#a8592f', '#7a5a8a', '#c4384a'], 14); field(0, 14, 4, ['#d8c25a', '#9cc05a']); K = { x: 0, z: 0, a: 0 }; }
+  // v287: os 3 vilarejos soltos agora fazem parte do jogo (15-reino.js)
   { const lx = Math.sin(LAKE.a) * LAKE.r, lz = Math.cos(LAKE.a) * LAKE.r; F_(disc, '#4a8fc4', lx, 0.3, lz, LAKE.a, 17, 15, 1, -Math.PI / 2); F_(disc, '#7fb8e0', lx, 0.4, lz, LAKE.a, 11, 9.5, 1, -Math.PI / 2); } // v231: lago no fim do rio, em chão plano
   for (const [a, r] of [[0.7, 165], [2.55, 190], [4.15, 178], [5.45, 200]]) { const L = r - 90; K = { x: Math.sin(a) * (90 + L / 2), z: Math.cos(a) * (90 + L / 2), a }; F_(plane, '#8a7456', 0, 0.16, 0, 0, 3.2, L, 1, -Math.PI / 2); }
   K = { x: 0, z: 0, a: 0 };
@@ -338,27 +338,6 @@ function buildWorldLife() {
     [envM, basM].forEach(m => { m.frustumCulled = false; m.material.userData.keep = true; outline(m); scene.add(m); });
     WL.env = envM; WL.bas = basM;
   }
-  { // moinhos nos 3 vilarejos soltos (corpo juntado + pás em InstancedMesh)
-    const body = new THREE.Group(), wall = std('#efe2c4'), roof = std('#a8592f');
-    const bladeG = new THREE.Group(), bw = std('#e9e2cf');
-    for (let k = 0; k < 4; k++) { const piv = new THREE.Group(); piv.rotation.z = k * Math.PI / 2; const arm = mesh(new THREE.BoxGeometry(0.22, 4.6, 0.16), bw, 0, 2.3, 0); const sail = mesh(new THREE.BoxGeometry(1.1, 3.2, 0.08), bw, 0.62, 2.8, 0); piv.add(arm, sail); bladeG.add(piv); }
-    bladeG.add(mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.5, 8).rotateX(Math.PI / 2), bw, 0, 0, 0));
-    bladeG.updateMatrixWorld(true);
-    const bl = []; bladeG.traverse(m => { if (m.isMesh) bl.push(m); });
-    const n = bl.reduce((t, m) => t + (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count), 0), Pp = new Float32Array(n * 3), Nn = new Float32Array(n * 3); let o = 0;
-    for (const m of bl) { const q = (m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()); q.applyMatrix4(m.matrixWorld); Pp.set(q.attributes.position.array, o * 3); Nn.set(q.attributes.normal.array, o * 3); o += q.attributes.position.count; q.dispose(); m.geometry.dispose(); }
-    const bgeo = new THREE.BufferGeometry(); bgeo.setAttribute('position', new THREE.BufferAttribute(Pp, 3)); bgeo.setAttribute('normal', new THREE.BufferAttribute(Nn, 3));
-    const blades = new THREE.InstancedMesh(bgeo, bw, 3);
-    VILLAGE_A.forEach((a, i) => {
-      const lx = -22, lz = -6, ca = Math.cos(a), sa = Math.sin(a), cx = Math.sin(a) * 128, cz = Math.cos(a) * 128, x = cx + lx * ca + lz * sa, z = cz - lx * sa + lz * ca, y = terrY(x, z);
-      const face = Math.atan2(-x, -z); // pás viradas para a torre
-      body.add(mesh(new THREE.CylinderGeometry(1.5, 2.3, 7, 8), wall, x, y + 3.5, z)); const rf = mesh(new THREE.ConeGeometry(2, 2.6, 8), roof, x, y + 8.3, z); body.add(rf);
-      const door = mesh(new THREE.BoxGeometry(1, 1.6, 0.3), roof, x + Math.sin(face) * 2.05, y + 0.8, z + Math.cos(face) * 2.05); door.rotation.y = face; body.add(door);
-      WL.mills.push({ x: x + Math.sin(face) * 2.1, y: y + 7.2, z: z + Math.cos(face) * 2.1, face, sp: 0.7 + i * 0.15, ph: i });
-    });
-    const bm = mergeByMat(body); bm.traverse(m => { if (m.material) m.material.userData.keep = true; }); scene.add(bm); WL.millBody = bm;
-    bw.userData.keep = true; blades.frustumCulled = false; outline(blades); scene.add(blades); WL.blades = blades;
-  }
   { // luzes das janelas (acendem ao anoitecer): um Points só
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(WL.lit, 3));
     const m = new THREE.PointsMaterial({ map: spriteTex('rgba(255,236,170,1)', 'rgba(255,180,80,.45)'), size: 3.2, sizeAttenuation: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 });
@@ -408,7 +387,7 @@ function buildWorldLife() {
 }
 function worldLifeTick(dt, t, n, war) {
   if (!WL.env) return; const vis = !war;
-  WL.env.visible = WL.bas.visible = WL.blades.visible = WL.dr.g.visible = vis; if (WL.flagM) WL.flagM.visible = vis; if (WL.smoke) { WL.smoke.visible = vis; WL.smU.t.value = t; WL.smU.n.value = n; } if (WL.millBody) WL.millBody.visible = vis;
+  WL.env.visible = WL.bas.visible = WL.dr.g.visible = vis; if (WL.flagM) WL.flagM.visible = vis; if (WL.smoke) { WL.smoke.visible = vis; WL.smU.t.value = t; WL.smU.n.value = n; }
   WL.lights.visible = vis && n > 0.05; WL.lights.material.opacity = Math.min(1, n * 2.2) * (0.85 + Math.sin(t * 3) * 0.08);
   if (!vis) return;
   if (!WL.m) WL.m = [new THREE.Matrix4(), new THREE.Quaternion(), new THREE.Euler(), new THREE.Vector3(), new THREE.Vector3()]; const [m, q, e, p, s] = WL.m;
@@ -416,9 +395,6 @@ function worldLifeTick(dt, t, n, war) {
     p.set(Math.sin(b.a) * b.r, y, Math.cos(b.a) * b.r); q.setFromEuler(e.set(Math.sin(t * 0.5 + b.ph) * 0.04, t * 0.05 + b.ph, Math.cos(t * 0.4 + b.ph) * 0.04)); s.setScalar(b.s);
     m.compose(p, q, s); WL.env.setMatrixAt(i, m); WL.bas.setMatrixAt(i, m); });
   WL.env.instanceMatrix.needsUpdate = WL.bas.instanceMatrix.needsUpdate = true;
-  const gust = 1 + (SWAY.g.value || 0) * 1.5;
-  WL.mills.forEach((w, i) => { w.ph += dt * w.sp * gust; p.set(w.x, w.y, w.z); q.setFromEuler(e.set(0, w.face, w.ph, 'YXZ')); s.setScalar(1); m.compose(p, q, s); WL.blades.setMatrixAt(i, m); });
-  WL.blades.instanceMatrix.needsUpdate = true;
   const D = WL.dr; D.a += dt * 0.12; const R = 38; const x = D.cx + Math.cos(D.a) * R, z = D.cz + Math.sin(D.a) * R, y = D.y + Math.sin(t * 0.6) * 4;
   D.g.position.set(x, y, z); D.g.rotation.set(Math.sin(t * 0.6 + 1) * 0.12, Math.atan2(-Math.sin(D.a), Math.cos(D.a)), -0.35);
   const f = Math.sin(t * 3.2); D.wings[0].rotation.z = -f * 0.7; D.wings[1].rotation.z = f * 0.7;

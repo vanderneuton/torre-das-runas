@@ -164,6 +164,7 @@ function handleClick(x, y) {
     for (const en of H_.enemies) { if (en.hp <= 0) continue; const sc = toScreen(_fp.copy(foePos(en)).setY(en.f.boss ? 2.4 : 1.2)); const d = Math.hypot(sc.x - x, sc.y - y); if (d < (en.f.boss ? 70 : 46) && d < bd) { bd = d; hitFoe = en; } }
     if (hitFoe) { const dmg = hitFoe.small && has('dissolver') ? hitFoe.hp + 1 : clickDmg() * (hitFoe.f.armor && has('martelo') ? 3 : 1); SND.play('golpe'); damage(hitFoe, dmg); floatText(fmt(dmg), x, y - 10, '#ffffff', true); return; }
   }
+  if (!H_.active && REI.foc && reinoHit(x, y)) return;
   if (!H_.active && cstHit(x, y)) return;
   if (!H_.active && meteoHit(x, y)) return;
   if (!H_.active && leyHit(x, y)) return;
@@ -179,6 +180,7 @@ function handleClick(x, y) {
   if (!H_.active && snowHit(x, y)) return;
   if (!H_.active && gardenHit(x, y)) return;
   if (!H_.active && wellHit(x, y)) return;
+  if (!H_.active && reinoHit(x, y)) return;
   channel(x, y);
 }
 sky.addEventListener('wheel', e => { e.preventDefault(); setZoom(camZoomT * (1 + Math.sign(e.deltaY) * 0.1)); }, { passive: false });

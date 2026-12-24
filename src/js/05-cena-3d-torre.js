@@ -1274,7 +1274,7 @@ function chestHit(x, y) {
   return true;
 }
 function snowTick(dt, t, n, war) {
-  umbrellaTick(dt, t, war); chestTick(dt, t, war); balloonTick(dt, t, war); xmasTick(dt, t, n, war); festaTick(dt, t, n, war); fireflyTick(dt, t, n, war);
+  umbrellaTick(dt, t, war); chestTick(dt, t, war); balloonTick(dt, t, war); xmasTick(dt, t, n, war); festaTick(dt, t, n, war); reinoTick(dt, t, n, war); fireflyTick(dt, t, n, war);
   if (SNOW.fall > 0.5 && !war && typeof PET !== 'undefined' && PET.hop <= 0 && PET.happy <= 0 && Math.random() < dt * 0.35) PET.hop = 0.45;
   const want = WX.st === 'neve' && !war ? 1 : 0; SNOW.fall += (want - SNOW.fall) * Math.min(1, dt * 0.5);
   // cobertura: junta devagar enquanto neva, derrete mais devagar ainda
@@ -1315,7 +1315,7 @@ function snowHit(x, y) {
 }
 function updateSkyFx(dt, t, n, war) {
   if (!clouds) return;
-  clouds.visible = !war; clouds.userData.mat.color.setRGB(1 - n * 0.55, 1 - n * 0.55, 1 - n * 0.4); // à noite ficam azuladas
+  clouds.visible = !war && REI.fk < 0.2; /* v287: sem nuvem na frente do vilarejo que se está vendo */ clouds.userData.mat.color.setRGB(1 - n * 0.55, 1 - n * 0.55, 1 - n * 0.4); // à noite ficam azuladas
   if (!war) { let j = 0; const [wx, wz] = WIND;
     for (const c of clouds.userData.list) {
       c.u += c.sp * dt; if (c.u > CLOUD_SPAN) c.u -= CLOUD_SPAN * 2; // passou do fim: volta pelo outro lado, atrás da barreira

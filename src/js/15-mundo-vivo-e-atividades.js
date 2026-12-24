@@ -180,6 +180,7 @@ function cardOpen(tab, v) {
   if (tab === 'lib') { RESV.sig = ''; CONTRV.sig = ''; COFREV.sig = ''; dailyKey = ''; renderLib(); renderAlq(); renderDaily(); renderContr(); renderCofre(); if (v === 'exp') { $('expList').dataset.sig = ''; renderExps(); } if (v === 'gar') { GARV.sig = ''; renderGarden(); } }
   if (tab === 'tre') { MEMV.sig = ''; TRNV.sig = {}; CPSV.sig = ''; TRNUPV.sig = ''; renderMem(); renderTrn(); renderCps(); renderTrnUp(); }
   if (tab === 'lib' && v === 'fest') { FESTV.sig = ''; renderFest(); }
+  if (tab === 'lib' && v === 'reino') { REI.sig = ''; reinoConta(); renderReino(); }
   if (tab === 'cos') renderWardrobe();
   if (tab === 'rel') renderAtlas();
 }
@@ -214,6 +215,7 @@ function renderCards() {
       const D = ensureDaily(), done = D.list.filter(t => t.got).length, ready = D.list.some(t => !t.got && t.prog >= t.goal); ccSet('ccDaily', ready ? 'Prêmio para receber!' : `${done} de ${D.list.length} feitas`, ready);
       const C = S.contr || {}; ccSet('ccContr', C.cur ? 'Contrato em andamento' : C.offer >= 0 ? 'Proposta nova!' : 'Aguardando o Conselho', !C.cur && C.offer >= 0);
       { const f = festaAgora(), F = festaDe(f || festaProx().id); ccSet('ccFest', f ? `${F.nome} · ${festaN(f)}/${F.meta}` : `${F.nome} ${festaFalta(festaProx().dias)}`, !!f && !festaN(f)); }
+      { const nv = VILAS.reduce((a, V) => a + vilaS(V.id).lv, 0), nc = VILAS.reduce((a, V) => a + vilaS(V.id).n, 0); ccSet('ccReino', !reinoOpen() ? `Círculo Estelar ${REINO_CIRC}` : nc ? `${nc} carroça${nc > 1 ? 's' : ''} esperando` : nv ? `Vilarejos ${nv}/${VILAS.length * VILA_MAX}` : 'Vilarejos na névoa', reinoAviso() || (reinoOpen() && !nv)); }
       const K = S.cofre || {}; ccSet('ccCofre', K.amt > 0 ? `Rendendo +${Math.round(cofreBonus() * 100)}%` : 'Cofre vazio', !!COFREV.ripe);
       ccSet('ccExp', expDone() ? 'Voltou com uma bolsa!' : petAway() ? `Volta em ${fmtTime(Math.max(0, (S.pet.exp.end - Date.now()) / 1000))}` : 'Pronta para explorar', expDone());
       { const gc = document.querySelector('[data-cv="lib:gar"]'); if (gc && gc.hidden === gardenOpen()) gc.hidden = !gardenOpen(); } // v259: o jardim só aparece com a Expansão 2
@@ -358,7 +360,7 @@ function awayShow(away, earned, ow) {
   const extra = []; if (S.pet && S.pet.exp && expDone()) extra.push(`${S.pet.name || 'A raposa'} voltou da expedição com uma bolsa.`);
   if (ow && (ow.won || ow.stop === 'forte')) extra.push(offWaveTxt(ow));
   if (giftReady()) extra.push('Há um presente do dia esperando por você.');
-  try { const now_ = Date.now(), gr = gardenReadyN(); if (gr > 0) extra.push(`${gr} planta${gr > 1 ? 's' : ''} do jardim pronta${gr > 1 ? 's' : ''} para colher.`); if (S.alq && S.alq.cur && now_ >= S.alq.end) extra.push('O caldeirão terminou um elixir.'); if (S.res && S.res.cur && now_ >= S.res.end) extra.push('A pesquisa da Biblioteca terminou.'); if (COFREV.ripe) extra.push('O Cofre Rúnico está pronto para abrir.'); } catch (e) {}
+  try { const now_ = Date.now(), gr = gardenReadyN(); if (gr > 0) extra.push(`${gr} planta${gr > 1 ? 's' : ''} do jardim pronta${gr > 1 ? 's' : ''} para colher.`); if (S.alq && S.alq.cur && now_ >= S.alq.end) extra.push('O caldeirão terminou um elixir.'); reinoConta(); { const nc = VILAS.reduce((a, V) => a + vilaS(V.id).n, 0); if (nc) extra.push(`${nc} carroça${nc > 1 ? 's' : ''} dos vilarejos esperando você.`); } if (S.res && S.res.cur && now_ >= S.res.end) extra.push('A pesquisa da Biblioteca terminou.'); if (COFREV.ripe) extra.push('O Cofre Rúnico está pronto para abrir.'); } catch (e) {}
   if (!(S.auto && ((S.auto.upg && autoUpgOk()) || (S.auto.gen && autoGenOk())))) { const n = buyAllPlan().length; if (n) extra.push(`Dá para comprar ${n} melhoria${n > 1 ? 's' : ''} agora na aba Melhorias.`); } if (petAwayMult() > 1) extra.push(`A raposa ajudou: +${Math.round((petAwayMult() - 1) * 100)}% no ganho fora.`);
   $('awayExtra').innerHTML = ''; extra.forEach(t => { const li = document.createElement('li'); li.textContent = t; $('awayExtra').appendChild(li); });
   const t0 = performance.now(), dur = 1400; const step = () => { const k = Math.min(1, (performance.now() - t0) / dur), e = 1 - Math.pow(1 - k, 3); $('awayAmt').textContent = '+' + fmt(earned * e); if (k < 1 && !AWAY.done) requestAnimationFrame(step); }; requestAnimationFrame(step);
@@ -390,8 +392,8 @@ function plotGrowth(p, now = Date.now()) { return p ? Math.max(0, Math.min(1, (n
 function gardenReadyN() { if (!S.garden) return 0; let n = 0; const k = gardenSlots(); for (let i = 0; i < k; i++) { const p = S.garden.plots[i]; if (p && plotGrowth(p) >= 1) n++; } return n; }
 const seedCost = sd => Math.max(50, (mps() + mpc()) * sd.cost);
 function gardenPlant(i, id) {
-  const sd = SEEDS.find(s => s.id === id); if (!sd || !sd.ok() || i >= gardenSlots() || gardenPlot(i)) return; const c = seedCost(sd); if (S.mana < c) return;
-  S.mana -= c; S.garden.plots[i] = { s: id, t0: Date.now(), dur: Math.round(sd.dur * (has('regador') ? 0.75 : 1)) }; SND.play('melhoria'); GARV.sig = ''; renderGarden();
+  const sd = SEEDS.find(s => s.id === id); if (!sd || !sd.ok() || i >= gardenSlots() || gardenPlot(i)) return; const gr = reinoS().sem > 0, c = gr ? 0 : seedCost(sd); if (S.mana < c) return;
+  S.mana -= c; if (gr) S.reino.sem--; /* v287: semente da Vila do Moinho */ S.garden.plots[i] = { s: id, t0: Date.now(), dur: Math.round(sd.dur * (has('regador') ? 0.75 : 1)) }; SND.play('melhoria'); GARV.sig = ''; renderGarden();
   if (THREEOK) { const P = GARV.plots[i]; if (P) burst3(P.clone().setY(0.8), 14, '#8adf6a'); }
 }
 function gardenHarvest(i, quiet) {
@@ -431,7 +433,7 @@ function renderGarden() {
     }
   }
   GARV.sig = sig;
-  [...L.children].forEach((d, i) => { const p = S.garden.plots[i]; if (!p || i >= k) { d.querySelectorAll('.gseed').forEach(b => { const sd = SEEDS.find(s => s.id === b.dataset.seed); if (sd.ok()) { const c = seedCost(sd); b.classList.toggle('poor', S.mana < c); { const h = `${priceH('mana', c)} · ${fmtTime(Math.round(sd.dur * (has('regador') ? 0.75 : 1)))}`, em = b.querySelector('em'); if (em.dataset.h !== h) { em.dataset.h = h; em.innerHTML = h; } } } }); return; }
+  [...L.children].forEach((d, i) => { const p = S.garden.plots[i]; if (!p || i >= k) { d.querySelectorAll('.gseed').forEach(b => { const sd = SEEDS.find(s => s.id === b.dataset.seed); if (sd.ok()) { const gr = reinoS().sem > 0, c = gr ? 0 : seedCost(sd); b.classList.toggle('poor', S.mana < c); { const h = `${gr ? 'Grátis' : priceH('mana', c)} · ${fmtTime(Math.round(sd.dur * (has('regador') ? 0.75 : 1)))}`, em = b.querySelector('em'); if (em.dataset.h !== h) { em.dataset.h = h; em.innerHTML = h; } } } }); return; }
     const g = plotGrowth(p, now), m = d.querySelector('.meter > i'), t = d.querySelector('.gtxt'); if (m) m.style.width = (g * 100).toFixed(1) + '%';
     if (t) t.textContent = g >= 1 ? SEEDS.find(s => s.id === p.s).txt : `Pronta em ${fmtTime(Math.ceil((p.t0 + p.dur * 1000 - now) / 1000))}`; });
   const rn = gardenReadyN(); $('garAll').hidden = rn < 2;

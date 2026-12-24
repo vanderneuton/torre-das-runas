@@ -4,18 +4,20 @@
 #   bash testes/antes-de-publicar.sh --igual    (versão de arrumação: nenhuma tela pode mudar)
 set -e
 cd "$(dirname "$0")/.."
-echo "== 1/7 index.html montado a partir de src/"
+echo "== 1/8 index.html montado a partir de src/"
 python3 build.py --conferir
-echo "== 2/7 ritmo da economia (uns 5 minutos)"
+echo "== 2/8 ritmo da economia (uns 5 minutos)"
 node testes/ritmo.js
-echo "== 3/7 prints fixos, comparados com a versão da main"
+echo "== 3/8 prints fixos, comparados com a versão da main"
 node testes/prints.js "$@"
-echo "== 4/7 desempenho no PC e no celular, e checagem de memória (uns 5 minutos)"
+echo "== 4/8 desempenho no PC e no celular, e checagem de memória (uns 5 minutos)"
 node testes/desempenho.js
-echo "== 5/7 toques com vários dedos, zoom e limite por segundo"
+echo "== 5/8 toques com vários dedos, zoom e limite por segundo"
 node testes/toques.js
-echo "== 6/7 cópia de segurança do progresso"
+echo "== 6/8 cópia de segurança do progresso"
 node testes/copia.js
-echo "== 7/7 festas do ano, cada uma na sua data"
+echo "== 7/8 festas do ano, cada uma na sua data"
 node testes/festas.js
+echo "== 8/8 Reino Vivo: vilarejos, carroças, pedidos e flechas"
+node testes/reino.js
 echo "Tudo certo para publicar."

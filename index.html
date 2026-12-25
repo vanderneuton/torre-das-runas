@@ -2975,7 +2975,8 @@ function renderContr() {
 const COFRE = { get rate() { return has('juros') ? 0.015 : 0.01; }, get max() { return has('tesouraria') ? 1 : 0.6; }, get hrs() { return has('tesouraria') ? 2 : 1; } }, COFREV = { sig: '', ripe: false };
 /* ===== FUSÃO DE RUNAS (R151): a cada FUS.every toques cai uma pedra rúnica; duas iguais fundem na seguinte ===== */
 const FUS = { get slots() { return has('bancada') ? 16 : 12; } /* v262: +1 fileira de 4 (pedido do Vander) */, get every() { return has('cinzel') ? 80 : 120; }, max: 8, sel: -1, pop: -1, COR: ['', '#a9b4c4', '#7fe3d4', '#7fb6ff', '#b59cff', '#ff9ad5', '#ffb86b', '#ffd36a', '#fff6d8'], ROM: ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'] }, FUSV = { sig: '', bound: false };
-const fusVal = lv => lv > 0 ? 0.005 * lv * lv : 0;
+// v294: cada nível vale mais que o dobro do anterior, então fundir sempre aumenta o bônus (antes era 0,5% × nível², e duas pedras III, 9%, viravam uma IV de 8%). Nenhum nível vale menos que antes
+const FUS_VAL = [0, 0.005, 0.02, 0.045, 0.1, 0.21, 0.43, 0.87, 1.75], fusVal = lv => FUS_VAL[lv] || 0;
 const fusSum = () => { const g = S.fus && S.fus.g; if (!g) return 0; let t = 0; for (const lv of g) t += fusVal(lv); return t; };
 const fusMult = () => 1 + fusSum();
 function fusFit() { const g = S.fus && S.fus.g; if (!g) return; while (g.length < FUS.slots) g.push(0); while (g.length > FUS.slots && g[g.length - 1] === 0) g.pop(); }
@@ -9810,7 +9811,7 @@ const HELP = {
   relics: () => HL('Caem dos monstros (chefes sempre deixam uma).', 'Cada relíquia dá um bônus para sempre.', 'Repetidas sobem de nível: comum +1, rara +2, épica +4, lendária +8.', 'Continuam depois do Despertar.'),
   path: () => HL('Escolha um caminho quando a torre chegar ao <b>Círculo Estelar 10</b>.', '<b>Aurora</b> (luz): produção constante, dia mais forte, escudo que se cura.', '<b>Eclipse</b> (sombra): toques fortes, noite mais forte, combo dobrado.', 'Cada caminho libera melhorias e um ramo da Árvore Rúnica só dele.', 'O Despertar zera a escolha: na torre nova você escolhe de novo, de graça, no Círculo Estelar 10. Os nós já comprados do ramo ficam guardados.', 'Trocar no meio da torre custa runas.'),
   bestiary: () => HL('Cada monstro derrotado entra no Bestiário.', 'Derrotando muitos do mesmo tipo ele ganha <b>estrelas</b> (até 4).', 'Cada estrela dá +1% de dano da torre e +1% de Fragmentos.', 'Monstros que você ainda não enfrentou aparecem só como sombra.'),
-  fus: () => HL(`A cada <b>${FUS.every} toques</b> no cristal cai uma Pedra Rúnica na mesa.`, 'Toque numa pedra e depois em outra <b>igual</b> para juntar as duas numa pedra mais forte.', 'Cada pedra aumenta a produção para sempre: nível I = +0,5%, IV = +8%, VIII = +32%.', '<b>Fundir tudo</b> junta todos os pares de uma vez.', 'As pedras continuam depois do Despertar.'),
+  fus: () => HL(`A cada <b>${FUS.every} toques</b> no cristal cai uma Pedra Rúnica na mesa.`, 'Toque numa pedra e depois em outra <b>igual</b> para juntar as duas numa pedra mais forte.', 'Cada pedra aumenta a produção para sempre: nível I = +0,5%, IV = +10%, VIII = +175%. Fundir sempre rende mais que deixar as duas separadas.', '<b>Fundir tudo</b> junta todos os pares de uma vez.', 'As pedras continuam depois do Despertar.'),
   cofre: () => HL(`Guarda metade da sua mana (até ${COFRE.hrs || 1} hora${(COFRE.hrs || 1) > 1 ? 's' : ''} de produção).`, `Ela rende <b>${fmtPct(COFRE.rate)} por minuto</b>, até +${Math.round(COFRE.max * 100)}%, mesmo com o jogo fechado.`, 'Retire quando quiser: volta tudo mais o rendimento.', 'Retire antes de Despertar, porque o Despertar esvazia o cofre.'),
   contr: () => HL('De tempos em tempos o Conselho dos Magos propõe um <b>desafio com prazo</b>.', 'Aceite e cumpra a tempo para ganhar <b>vários minutos de produção</b> de uma vez.', 'Se recusar ou não der tempo, outro chega mais tarde.'),
   castelo: () => HL('O castelo começa pequeno: só o pátio de pedra e as casas do Aprendiz, da Coruja e do Golem.', 'Cada <b>expansão</b> afasta a muralha e o escudo e libera familiares e lugares mais longe da torre: jardim, poço, lago e as casas dos familiares grandes.', 'Um familiar que precisa de mais espaço mostra <b>Precisa da Expansão N</b>.', 'A autocompra de familiares também expande o castelo quando precisa.', 'O <b>Despertar</b> volta o castelo para o pátio, junto com os familiares.'),
@@ -12235,7 +12236,7 @@ window.__torre = { REI, VILAS, REINOS, CERCO, GUE, FEST, FESTAS, festaAgora, fes
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol) || /claude|anthropic/.test(location.hostname)) return; // só no app
-  var VER = 'v293-moinho-e-avisos', NAME = 'v293', shown = false;
+  var VER = 'v294-fusao-compensa', NAME = 'v294', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

@@ -592,7 +592,8 @@ function renderContr() {
 const COFRE = { get rate() { return has('juros') ? 0.015 : 0.01; }, get max() { return has('tesouraria') ? 1 : 0.6; }, get hrs() { return has('tesouraria') ? 2 : 1; } }, COFREV = { sig: '', ripe: false };
 /* ===== FUSÃO DE RUNAS (R151): a cada FUS.every toques cai uma pedra rúnica; duas iguais fundem na seguinte ===== */
 const FUS = { get slots() { return has('bancada') ? 16 : 12; } /* v262: +1 fileira de 4 (pedido do Vander) */, get every() { return has('cinzel') ? 80 : 120; }, max: 8, sel: -1, pop: -1, COR: ['', '#a9b4c4', '#7fe3d4', '#7fb6ff', '#b59cff', '#ff9ad5', '#ffb86b', '#ffd36a', '#fff6d8'], ROM: ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'] }, FUSV = { sig: '', bound: false };
-const fusVal = lv => lv > 0 ? 0.005 * lv * lv : 0;
+// v294: cada nível vale mais que o dobro do anterior, então fundir sempre aumenta o bônus (antes era 0,5% × nível², e duas pedras III, 9%, viravam uma IV de 8%). Nenhum nível vale menos que antes
+const FUS_VAL = [0, 0.005, 0.02, 0.045, 0.1, 0.21, 0.43, 0.87, 1.75], fusVal = lv => FUS_VAL[lv] || 0;
 const fusSum = () => { const g = S.fus && S.fus.g; if (!g) return 0; let t = 0; for (const lv of g) t += fusVal(lv); return t; };
 const fusMult = () => 1 + fusSum();
 function fusFit() { const g = S.fus && S.fus.g; if (!g) return; while (g.length < FUS.slots) g.push(0); while (g.length > FUS.slots && g[g.length - 1] === 0) g.pop(); }

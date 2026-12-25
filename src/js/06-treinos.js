@@ -470,9 +470,8 @@ function duelEnd(win) {
   DUEL.st = 'end'; DUEL.t = 1.6; DUEL.win = !!win; DUEL.gy = DUEL.g.position.y; DUEL.next = duelNext(); duelUI(false);
   const at = DUEL._c, s = toScreen(at);
   if (win) { const lv = S.duelLv || 0, v = Math.max(50, (mps() + mpc()) * 25 * (1 + 0.05 * lv) * (has('campeao') ? 2 : 1)); gain(v); S.duels = (S.duels || 0) + 1; S.duelLv = lv + 1;
-    SND.play('reliquia'); burst3(DUEL.g.position.clone().setY(DUEL.g.position.y + 2), 50, '#ffd36a'); floatText(`Duelo vencido! +${fmt(v)}`, s.x, s.y - 30, '#ffe9a8'); flyGems(s.x, s.y, 'mana', 12);
-    toast(`Você venceu o Duelo Arcano: +${fmt(v)} de mana! O rival vai voltar mais forte.`, 4500); }
-  else { S.duelLoss = (S.duelLoss || 0) + 1; SND.play('golpe'); burst3(staffTip(), 20, '#ff5a4a'); toast('O rival venceu o duelo desta vez. Ele volta daqui a alguns minutos.', 3500); }
+    SND.play('reliquia'); burst3(DUEL.g.position.clone().setY(DUEL.g.position.y + 2), 50, '#ffd36a'); floatText(`Duelo vencido! +${fmt(v)}`, s.x, s.y - 30, '#ffe9a8'); flyGems(s.x, s.y, 'mana', 12); } // v293 (pedido do Vander): sem aviso depois do duelo; o prêmio sobe na tela
+  else { S.duelLoss = (S.duelLoss || 0) + 1; SND.play('golpe'); burst3(staffTip(), 20, '#ff5a4a'); }
   if (typeof checkAchs === 'function') checkAchs();
 }
 function duelTap() { if (DUEL.st !== 'fight') return; DUEL.kick = 1; DUEL.pos = Math.min(1, DUEL.pos + duelPush()); if (DUEL.pos >= 1) duelEnd(true); }

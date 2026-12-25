@@ -398,7 +398,7 @@ function sinfonia(id) {
   const dmg = towerDps() * 8 * (has('acorde') ? 3 : 1), alive = H_.enemies.filter(e => e.hp > 0); alive.forEach(e => damage(e, dmg));
   const sh = shardPer(hordeLvl()) * 3 * (has('acorde') ? 2 : 1); S.shards += sh;
   if (THREEOK) { ringFx(new THREE.Vector3(0, 0, 0), SR + 1, '#f2b45a'); ringFx(new THREE.Vector3(0, 0, 0), FOREST_R - 4, '#b59cff'); pulse = Math.max(pulse, 2.2); sinfoniaFx(trio); }
-  toast(`Sinfonia Arcana! 3 feitiços em sequência: dano em todos e +${fmt(sh)} fragmentos.`, 2400); return true;
+  return true; // v293 (pedido do Vander): feitiço não mostra aviso na batalha, só o efeito
 }
 function sinfoniaFx(trio) { // v97: 12 notas de mana nas cores dos 3 feitiços saem do cajado em leque e caem em volta da torre
   const cols = trio.map(id => SPELL_FX[id] || '#f2b45a'), R0 = (SR + FOREST_R) / 2;
@@ -423,20 +423,18 @@ function spellHit(sp, at) {
   const pow = spellPow(sp), base = towerDps();
   const alive = H_.enemies.filter(e => e.hp > 0);
   if (sp.id === 'fogo') {
-    const R = has('fogo2') ? 9 : 6; let n = 0;
-    for (const e of alive) if (foePos(e).distanceTo(at) < R + (e.f.boss ? 1.5 : 0)) { damage(e, base * 5 * pow); n++; }
+    const R = has('fogo2') ? 9 : 6;
+    for (const e of alive) if (foePos(e).distanceTo(at) < R + (e.f.boss ? 1.5 : 0)) damage(e, base * 5 * pow);
     ringFx(at, R * 1.3, '#ff8a5b', 0.6); ringFx(at, R * 0.7, '#f2d35a', 0.6); burst3(at.clone().setY(0.6), 50, '#ff8a5b'); burst3(at.clone().setY(0.6), 26, '#f2d35a');
     if (THREEOK) { flashFx(at.clone().setY(1.5), R * 5, '#ff9a5b', 0.7); flashFx(at.clone().setY(1.8), R * 2.8, '#ffe08a', 0.45); columnFx(at, '#ff8a5b', 7); fxShake(0.7); } // v259: explosão bem maior
-    const sc = toScreen(at); floatText(n ? `Bola de Fogo! ${n} atingido${n > 1 ? 's' : ''}` : 'Bola de Fogo', sc.x, sc.y - 20, '#ff8a5b');
   } else if (sp.id === 'raio') {
     if (!alive.length) return; const tgt = alive.reduce((a, b) => a.hp > b.hp ? a : b); const p = foePos(tgt);
     damage(tgt, base * 14 * pow); boltFx(p, '#d9ccff'); burst3(p.clone().setY(1), 36, '#d9ccff'); ringFx(p, 5, '#b59cff', 0.6); fxShake(0.6);
     if (has('raio2')) { const rest = alive.filter(e => e !== tgt && e.hp > 0); if (rest.length) { const t2 = rest.reduce((a, b) => a.hp > b.hp ? a : b), p2 = foePos(t2); damage(t2, base * 14 * pow); boltFx(p2, '#d9ccff'); burst3(p2.clone().setY(1), 20, '#d9ccff'); } }
-    const sc = toScreen(p); floatText('Raio Arcano!', sc.x, sc.y - 30, '#b59cff');
   } else if (sp.id === 'gelo') {
     let nf = 0; for (const e of alive) { e.slowT = has('gelo2') ? 10 : 6; damage(e, base * 1.2 * pow); if (THREEOK) { const q = foePos(e).setY(1); burst3(q, 8, '#bfeaff'); if (nf++ < 14) flashFx(q, 6, '#9fe2ff', 0.6); } }
     ringFx(new THREE.Vector3(0, 0, 0), FOREST_R + 2, '#5fd0ff', 0.75); ringFx(new THREE.Vector3(0, 0, 0), (SR + FOREST_R) / 2, '#bfeaff', 0.75); ringFx(new THREE.Vector3(0, 0, 0), SR + 1, '#5fd0ff', 0.6);
-    if (THREEOK) { columnFx(new THREE.Vector3(0, 0, 0), '#9fe2ff', TH + 14); fxShake(0.35); } // v259: onda de gelo bem visível toast('Nevasca! Os inimigos estão congelando.', 1800);
+    if (THREEOK) { columnFx(new THREE.Vector3(0, 0, 0), '#9fe2ff', TH + 14); fxShake(0.35); } // v259: onda de gelo bem visível
   } else if (sp.id === 'cadeia') {
     if (!alive.length) return;
     const hops = 5 + Math.floor((spellLvl(sp.id) - 1) / 2) + (has('tempestade') ? 3 : 0), left = alive.slice(); let cur = null, n = 0, dmg = base * 6 * pow;
@@ -448,18 +446,16 @@ function spellHit(sp, at) {
         if (n === 1) boltFx(p, '#f2d35a'); else { jagFx(from.clone().setY(1.2), p.clone().setY(1.2), '#f2d35a', 0.5, 0.45 + n * 0.04); flashFx(p.clone().setY(1.2), 6, '#fff0a0', 0.35); }
         burst3(p.clone().setY(1), 12, '#f2d35a'); }
     }
-    fxShake(0.45); const sc = toScreen(foePos(cur)); floatText(`Corrente Trovejante! ${n} salto${n > 1 ? 's' : ''}`, sc.x, sc.y - 30, '#f2d35a');
+    fxShake(0.45);
   } else if (sp.id === 'vento') {
-    const cic = has('ciclone'), push = (0.18 + 0.02 * (spellLvl(sp.id) - 1)) * (cic ? 1.5 : 1) * (1 + relicVal('gust')); let n = 0;
-    for (const e of alive) { e.d = Math.min(1, e.d + push * (e.f.boss ? 0.3 : 1)); if (has('furacao')) e.slowT = Math.max(e.slowT || 0, 4); damage(e, base * 2 * pow * (cic ? 3 : 1)); n++; if (THREEOK) burst3(foePos(e).setY(1), 6, '#bff7e3'); }
+    const cic = has('ciclone'), push = (0.18 + 0.02 * (spellLvl(sp.id) - 1)) * (cic ? 1.5 : 1) * (1 + relicVal('gust'));
+    for (const e of alive) { e.d = Math.min(1, e.d + push * (e.f.boss ? 0.3 : 1)); if (has('furacao')) e.slowT = Math.max(e.slowT || 0, 4); damage(e, base * 2 * pow * (cic ? 3 : 1)); if (THREEOK) burst3(foePos(e).setY(1), 6, '#bff7e3'); }
     if (THREEOK) { gustFx(FOREST_R + 4, '#8ff0cf'); ringFx(new THREE.Vector3(0, 0, 0), SR + 2, '#8ff0cf', 0.75); ringFx(new THREE.Vector3(0, 0, 0), FOREST_R, '#bff7e3', 0.75); fxShake(0.4); }
-    toast(n ? `Vendaval Arcano! ${n} inimigo${n > 1 ? 's' : ''} empurrado${n > 1 ? 's' : ''} para trás.` : 'Vendaval Arcano!', 1800);
   } else if (sp.id === 'cura') {
     const heal = wallMax() * Math.min((has('cura2') ? 0.5 : 0.3) * pow, 0.9); wall = Math.min(wallMax(), wall + heal); shieldHit = 0.6;
     ringFx(new THREE.Vector3(0, 0, 0), SR, '#7fe3d4', 0.7);
     if (THREEOK) { columnFx(new THREE.Vector3(0, 0, 0), '#7fe3d4', TH + 16); burst3(crystal.position, 40, '#7fe3d4'); // v259: o selo sobe pela torre e se espalha no escudo
       [250, 500].forEach((d, i) => setTimeout(() => ringFx(new THREE.Vector3(0, 0, 0), SR * (0.55 + 0.25 * i), i ? '#bff7ef' : '#7fe3d4', 0.7), d)); }
-    toast(`Selo Restaurador: +${fmt(heal)} de escudo.`, 1800);
   }
   renderSpellBar();
 }

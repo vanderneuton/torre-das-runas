@@ -10,12 +10,12 @@ function frame(now) {
   if (comet) moveComet(dt);
   transTick(); focoTick(); constTick(dt); autoTick(dt); if (HEAT.h > 0) HEAT.h = Math.max(0, HEAT.h - heatDec() * dt);
   updateMerchant(dt, t); updateRain(dt);
-  updateCycle(dt); desTick(dt);
+  updateCycle(dt); desTick(dt); abaTick(dt);
   updateHorde(dt, t); reinoHorda(dt);
   if (TRNG.cur) trnTick(dt);
   if (THREEOK) {
     const sig = GENS.map(g => Math.min(S.gens[g.id], SHOW_MAX) + (has('look_' + g.id) ? 'f' : '')).join(','); if (sig !== famCount) { famCount = sig; layoutFamiliars(); }
-    updateWorld(dt, t); updateParts(dt); updateFx(dt); updateSummons(dt); hullTick(dt); autoQTick(rawDt);
+    updateWorld(dt, t); ceuTick(dt, t); updateParts(dt); updateFx(dt); updateSummons(dt); hullTick(dt); autoQTick(rawDt);
     // desempenho (v268): com uma tela cheia aberta por cima (Árvore Rúnica, treino, presente, resumo, fontes de mana), a torre quase não aparece: desenha 12 vezes por segundo em vez de 60
     if (!coverOpen() || (coverAcc += dt) >= 0.083) { coverAcc = 0; foeDraw(); renderer.render(scene, camera); }
   }
@@ -34,7 +34,7 @@ function start() {
   if (had) {
     const rawAway = Math.max(0, (Date.now() - (S.lastSave || Date.now())) / 1000), away = Math.min(rawAway, (8 + 2 * enchLvl('sonho') + efA('awayH')) * 3600); S.buff = null;
     let ow = null; try { hordaAjuste(); if (rawAway > 60) ow = offlineWaves(rawAway); } catch (e) { console.warn('hordas fora', e); }
-    const earned = mps() * away * (0.5 + 0.1 * enchLvl('eco') + 0.1 * enchLvl('eco2') + efA('away')) * efM('awayX') * (owns('luz5') ? 1.25 : 1) * petAwayMult() * (1 + upAdd('awayloot'));
+    const earned = mps() * away * (0.5 + 0.1 * enchLvl('eco') + 0.1 * enchLvl('eco2') + efA('away')) * efM('awayX') * ceuMul('away') * (owns('luz5') ? 1.25 : 1) * petAwayMult() * (1 + upAdd('awayloot'));
     if (away > 300 && earned > 0) { AWAYN.hold = true; AWAY.sum = awaySim(earned); setTimeout(() => opened(() => { try { awayShow(away, earned, ow); } catch (e) { console.warn('resumo fora', e); AWAYN.hold = false; $('awayView').hidden = true; } }), 600); }
     else if (away > 30 && earned > 0) { gain(earned); setTimeout(() => opened(() => toast(`Enquanto você estava fora (${fmtTime(away)}), seus familiares juntaram ${fmt(earned)} de mana.${ow && ow.won ? ' ' + offWaveTxt(ow) : ''}`, 6000)), 400); }
   }
@@ -42,7 +42,7 @@ function start() {
   UPGRADES.forEach(u => { if (u.req(S)) knownUnlocks.add(u.id); });
   renderShop(true); renderRelics(); scheduleComet(); nextComet = Date.now() + 35000; toDay(); CYC.left = 60;
   try { makeThumbnails(); renderShop(true); } catch (e) {}
-  skinCheck(); renderUI(); booted = true; window.__booted = true;
+  skinCheck(); renderUI(); abaZera(); booted = true; window.__booted = true;
   const gTry = () => { if (INTRO.on || OPEN.on) { setTimeout(gTry, 3000); return; } if (giftReady() && $('awayView').hidden) giftOpen(true); }; if (giftCheck()) setTimeout(gTry, had ? 2500 : 60000);
   requestAnimationFrame(t => { last = t; frame(t); });
 }

@@ -137,7 +137,7 @@ function buildForest() {
   const SECT = 8, secOf = pts.map(([x, z]) => Math.min(SECT - 1, Math.floor((Math.atan2(z, x) + Math.PI) / (Math.PI * 2) * SECT))), slot = [], cnt = new Array(SECT).fill(0);
   pts.forEach((_, i) => { slot[i] = cnt[secOf[i]]++; });
   const cl = g => { const c = g.clone(); c.userData = {}; return c; }; // clone() do three divide o userData: cada fatia precisa do seu contorno
-  const SEC = cnt.map(n => [new THREE.InstancedMesh(cl(trunkG), trunkM, n), new THREE.InstancedMesh(cl(coneG), leafA, n), new THREE.InstancedMesh(cl(coneG), leafB, n), new THREE.InstancedMesh(cl(coneG), leafC, n)]);
+  const SEC = cnt.map(n => { const copa = cl(coneG); return [new THREE.InstancedMesh(cl(trunkG), trunkM, n), new THREE.InstancedMesh(copa, leafA, n), new THREE.InstancedMesh(copa, leafB, n), new THREE.InstancedMesh(copa, leafC, n)]; }); // v292: as 3 copas da fatia usam a mesma forma (menos 32 geometrias)
   const d = new THREE.Object3D();
   pts.forEach(([x, z], pi) => {
     const [trunks, c1, c2, c3] = SEC[secOf[pi]], i = slot[pi];

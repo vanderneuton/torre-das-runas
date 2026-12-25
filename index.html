@@ -1697,6 +1697,10 @@ body.cerco .floorbar, body.cerco #hint { visibility: hidden; }
 .giftbox h3, .cfgpanel h3, .mshop h3, .tvbox h3, .membox h3 { color: #fff1c8; }
 .giftbox .btn, .cfgpanel .btn { background-image: none; background-color: #ffc93c; color: #2a1606; border: 2.5px solid var(--ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ink); text-shadow: none; } .giftbox .btn:is(.small, .ghost), .cfgpanel .btn.small { background-color: color-mix(in srgb, var(--s1) 78%, #fff 12%); color: #fff; } .cfgpanel .btn.danger { background-color: #d9485a; }
 .giftbox :is(.gday, .awst, .mblist li, .bkcmp > div), .mshop .moffer { background: var(--s3); border: 2.5px solid var(--ink); border-radius: 12px; box-shadow: none; } .mshop .moffer { box-shadow: 0 3px 0 var(--ink); } .giftbox .gday:is(.now, .on, .cur) { border-color: #ffd36a; } .giftbox textarea, .mshop .mw, .moffer .price { background: var(--s4); }
+.membox { padding: 16px 14px 18px; } .trnv .membox { width: min(400px, 100%); }
+.book .item.cant .rt .cost { color: #1c2033 !important; } /* sem mana: cinza com letra escura, legível */
+.book #awakeBtn { background: #ffc93c; color: #2a1606; }
+.book #awakeBtn:disabled { background: #8d93ab !important; color: #1c2033 !important; opacity: 1; filter: none; }
 </style>
 <!-- v283: abertura do app (círculo de runas). Aparece antes de tudo; quem abre é js/16-abertura-do-app.js -->
 <div class="openv" id="openView" role="status" aria-label="Abrindo Torre das Runas">

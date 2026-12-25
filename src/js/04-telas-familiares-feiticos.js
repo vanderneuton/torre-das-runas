@@ -340,6 +340,7 @@ const autoGenOk = () => enchLvl('autofam') > 0, autoUpgOk = () => enchLvl('autou
 const AUTO = { t: 0, sum: 0, n: 0, shown: null };
 function autoTick(dt) {
   AUTO.t += dt; if (AUTO.t < (enchLvl('pressa') ? 0.3 : 0.6)) return; AUTO.t = 0; if (booted && marcoReady() && !S.marcoTold) { S.marcoTold = 1; toast(`Você já tem runas para o Marco ${marco() + 1} da Árvore Rúnica! Desperte para abri-lo.`, 7000, ['crown', '#ffd36a']); }
+  if (booted) ceuAvisa();
   const sig = (autoGenOk() ? 'g' : '') + (autoUpgOk() ? 'u' : '');
   if (sig !== AUTO.shown) { const old = AUTO.shown; AUTO.shown = sig; $('autoGen').hidden = !autoGenOk(); $('autoUpg').hidden = !autoUpgOk(); }
   $('autoGen').setAttribute('aria-pressed', !!S.auto.gen); $('autoUpg').setAttribute('aria-pressed', !!S.auto.upg);
@@ -903,7 +904,7 @@ const pactMul = { hp: () => desFoeHp() * (1 + 0.4 * pactLvl('carne')), dmg: () =
 const hordeFi = () => Math.min(fi(), HORDE_FI_MAX); // v253: o Círculo Estelar só pesa nas hordas até o Círculo 6; depois a horda depende só do número dela
 const hordeLvl = () => S.wave + 2 * hordeFi(); // a horda cresce com a horda atual e com o andar da torre
 const dropChance = () => 0.03 + Math.min(relicVal('drop'), 0.12) /* v282: tinha virado bola de neve (relíquia em todo abate) */ + 0.005 * pactLvl('multidao');
-const wallMax = () => desWall() * upMul('wallx') * (1 + 0.04 * amz('azul')) * (1 + 0.25 * enchLvl('escudo')) * (1 + 0.4 * enchLvl('muralha2')) * (enchLvl('bastiao') ? 3 : 1) * (1 + 0.3 * enchOn('l_cura')) * (owns('luz4') ? 2 : 1) * (120 + 60 * fi()) * (1 + armVal('muralha')) * (1 + relicVal('wall')) * trnMul('equ') * efM('wall');
+const wallMax = () => desWall() * ceuMul('wall') * upMul('wallx') * (1 + 0.04 * amz('azul')) * (1 + 0.25 * enchLvl('escudo')) * (1 + 0.4 * enchLvl('muralha2')) * (enchLvl('bastiao') ? 3 : 1) * (1 + 0.3 * enchOn('l_cura')) * (owns('luz4') ? 2 : 1) * (120 + 60 * fi()) * (1 + armVal('muralha')) * (1 + relicVal('wall')) * trnMul('equ') * efM('wall');
 const foeAtk = (f) => 2 * Math.pow(1.22, hordeLvl() - 1) * (f.atk || 1) * pactMul.dmg();
 const DAY_LEN = 90, QUIET_NIGHT = 25;
 const CYC = { phase: 'day', left: 60, night: 0 };

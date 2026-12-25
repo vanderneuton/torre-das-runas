@@ -236,7 +236,7 @@ const chcCanSwap = g => !S.chcAw || S.chcAw[g] !== (S.awakenings || 0);
 function chcSet(id) { const e = ENCH.find(x => x.id === id); if (!e || !e.choice || !enchLvl(id) || chcOf(e.choice) === id) return false; const had = !!chcOf(e.choice); if (had && !chcCanSwap(e.choice)) return false;
   S.chc = S.chc || {}; S.chcAw = S.chcAw || {}; S.chc[e.choice] = id; if (had) S.chcAw[e.choice] = S.awakenings || 0; S.chcV = (S.chcV || 0) + 1; _mc.v = -1; return true; } // nós de um caminho só valem nesse caminho
 const treeMult = () => (1 + 0.1 * enchLvl('raiz')) * (1 + 0.15 * enchLvl('lacos')) * (enchLvl('coroa') ? 2 : 1) * (enchLvl('eterna') ? 2 : 1) * (1 + 0.25 * enchLvl('raizes')) * (enchLvl('primordial') ? 2 : 1) * (enchLvl('pedramarco') ? 1 + 0.1 * marco() : 1)
-  * (1 + 0.2 * enchLvl('astral')) * (enchLvl('cosmos') ? 2 : 1) * (1 + 0.2 * enchLvl('estelar')) * (enchLvl('infinito') ? 3 : 1) * (enchLvl('coracmarco') ? 1 + 0.25 * marco() : 1) * marcoMul('prod') // v247, v249
+  * (1 + 0.2 * enchLvl('astral')) * (enchLvl('cosmos') ? 2 : 1) * (1 + 0.2 * enchLvl('estelar')) * (enchLvl('infinito') ? 3 : 1) * (enchLvl('coracmarco') ? 1 + 0.25 * marco() : 1) * marcoMul('prod') * ceuMul('prod') // v247, v249, v291
   * (enchLvl('coro') ? 1 + 0.01 * enchLvl('coro') * Math.min(6, Math.floor(famTotal() / 200)) : 1) * (1 + 0.1 * enchLvl('galaxia')) * efM('prod'); // v260, v272
 const runePct = () => 5 + enchLvl('runico') + enchLvl('runamestra') + 2 * enchLvl('runaprimeva');
 // v253: runas que contam no bônus (todas; o freio da bola de neve agora está em runesFor)
@@ -328,6 +328,7 @@ const SKINS = {
     { id: 'velhinho',  name: 'Manto Bom Velhinho', c: ['#d0202c', '#8f1420', '#1f7a3c', '#f4c95a'], fest: 'natal', req: s => festaMax(s, 'natal') >= 30, rt: 'Natal: pendure 30 bolas' },
     { id: 'alvorada',  name: 'Manto da Alvorada',  c: ['#f4f0ff', '#cdbcf2', '#6a3fc0', '#ffd36a'], fest: 'alvorada', req: s => ((s.reino && s.reino.fort) || 0) >= 5, rt: 'Vença a Fortaleza Sombria' },
     { id: 'provas',    name: 'Manto das Provações', c: ['#3b3f58', '#262a40', '#8f2a30', '#ff9a4a'], fest: 'provas', req: s => desN(s) >= DES.length, rt: 'Vença os seis Desafios do Despertar' }, // v289
+    { id: 'celeste',   name: 'Manto Celeste',     c: ['#1f2f86', '#121c56', '#3a1f6e', '#ffe08a'], fest: 'celeste', req: s => ceuN(s) >= CEU_FIM, rt: 'Acenda as 12 estrelas do Céu do Arquimago' }, // v291
   ],
   hat: [
     { id: 'none',     name: 'Sem acessório',     col: ['#3a4060'] },
@@ -353,6 +354,7 @@ const SKINS = {
     { id: 'flor',    name: 'Raposa Cerejeira', c: { fur: '#ff9ccf', cream: '#fff1fa', dark: '#6a2a5a', sock: '#b05a90', glow: '#ffd6ee' }, req: s => ((s.pet && s.pet.finds) || 0) >= 40, rt: 'Pegue 40 bolhas de mana da raposa' },
     { id: 'dourada', name: 'Raposa Dourada',   c: { fur: '#f2c45a', cream: '#fff4cf', dark: '#6a4a10', sock: '#a8782a', glow: '#fff1a8' }, req: s => petLvOf(s) >= 50, rt: 'Leve a raposa ao nível 50' },
     { id: 'provas',  name: 'Raposa das Provações', c: { fur: '#5a6288', cream: '#e6ebff', dark: '#1a1e30', sock: '#8f2a30', glow: '#ff7a4a' }, req: s => desN(s) >= DES.length, rt: 'Vença os seis Desafios do Despertar' }, // v289
+    { id: 'celeste', name: 'Raposa Celeste',   c: { fur: '#3a4fc0', cream: '#fff1c0', dark: '#141c4e', sock: '#7a4fd0', glow: '#ffe08a' }, req: s => ceuN(s) >= 6, rt: 'Acenda 6 estrelas do Céu do Arquimago' }, // v291
   ],
 };
 const ACHS = [
@@ -837,12 +839,12 @@ function mpc() {
   mult *= (1 + 0.4 * enchOn('d_sombra')) * (1 + enchOn('d_lua')) * (1 + enchLvl('tempest')) * (enchLvl('cajastral') ? 2 : 1) * (1 + enchLvl('cometoque')) * marcoMul('click')
     * (1 + 0.4 * enchLvl('supernova')) * (enchLvl('cajinf') ? 2 : 1) * (enchLvl('selomarco') ? 1 + 0.1 * marco() : 1) * (1 + 0.2 * (CYC.phase === 'night' ? enchOn('d_ceifa') : enchOn('l_luz'))) * efM('click'); // v260, v272
   if (has('enxame')) c += S.gens.faisca;
-  return c * mult * (1 + 0.1 * enchLvl('raiz')) * (1 + 0.5 * enchLvl('toque')) * (1 + enchLvl('maocristal')) * runeMult() * buffMult() * rainMult() * blessMul('click') * (1 + relicVal('click')) * afinMult() * petClickMult() * (1 + 0.1 * resLv('toque')) * forgeMult() * (alqOn('vigor') ? 3 : 1) * memMult() * trnMul('selo') + mps() * reso;
+  return ceuMul('click') * (c * mult * (1 + 0.1 * enchLvl('raiz')) * (1 + 0.5 * enchLvl('toque')) * (1 + enchLvl('maocristal')) * runeMult() * buffMult() * rainMult() * blessMul('click') * (1 + relicVal('click')) * afinMult() * petClickMult() * (1 + 0.1 * resLv('toque')) * forgeMult() * (alqOn('vigor') ? 3 : 1) * memMult() * trnMul('selo') + mps() * reso); // v291: a estrela dobra o toque inteiro, também a parte que vem da produção
 }
 const famDisc = () => (1 - 0.02 * enchLvl('sangueant') - 0.02 * enchLvl('pechincha')) * (1 - 0.01 * resLv('economia')); // Sangue Antigo
 function costOf(g, n) { const o = S.gens[g.id]; return famDisc() * g.base * Math.pow(GROW, o) * (Math.pow(GROW, n) - 1) / (GROW - 1); }
 function maxAfford(g) { const c0 = famDisc() * g.base * Math.pow(GROW, S.gens[g.id]); return Math.max(0, Math.min(famCap() - S.gens[g.id], Math.floor(Math.log(S.mana * (GROW - 1) / c0 + 1) / Math.log(GROW)))); }
-const runeGainMult = () => (1 + 0.1 * enchLvl('bolsa') + 0.1 * enchLvl('fortuna') + 0.2 * enchLvl('heranca')) * (enchLvl('ciclo') ? 2 : 1) * marcoMul('rune') * efM('rune'); // v247: Herança e Ciclo Eterno; v249: prêmios dos marcos
+const runeGainMult = () => (1 + 0.1 * enchLvl('bolsa') + 0.1 * enchLvl('fortuna') + 0.2 * enchLvl('heranca')) * (enchLvl('ciclo') ? 2 : 1) * marcoMul('rune') * ceuMul('rune') * efM('rune'); // v247: Herança e Ciclo Eterno; v249: prêmios dos marcos
 // v253: as runas do Despertar crescem com o NÚMERO DE DÍGITOS da mana (log), não com a raiz: assim um bônus grande não vira uma avalanche de runas
 const runeBaseOf = life => { const x = Math.log10(Math.max(1, life)) - RUNE_LOG0; return x <= 0 ? 0 : Math.pow(x, RUNE_POW); };
 const runesFor = life => Math.floor(runeBaseOf(life) * runeGainMult());
@@ -855,14 +857,14 @@ const unlockedGen = gi => gi === 0 || S.gens[GENS[gi-1].id] > 0 || S.lifeMana >=
 function towerDps() {
   let d = 3; for (const g of GENS) d += S.gens[g.id] * g.atk;
   let m = 1; for (const u of UPGRADES) if (u.kind === 'dmg' && owns(u.id)) m *= u.mult;
-  return d * m * (1 + 0.1 * resLv('cerco')) * bestMult() * (1 + 0.3 * enchOn('d_sangue')) * blessMul('dmg') * (1 + armVal('dano')) * (1 + relicVal('dmg')) * (1 + 0.2 * enchLvl('furia')) * (1 + 0.3 * enchLvl('furiaant')) * trnMul('esp') * (enchLvl('colosso') ? 2 : 1) * (1 + enchLvl('avatar')) * (1 + 0.25 * enchLvl('canhao')) * (enchLvl('titas') ? 3 : 1) * marcoMul('dmg') * runeDmg() * fluzMult() * efM('dmg') * desDmg();
+  return d * m * (1 + 0.1 * resLv('cerco')) * bestMult() * (1 + 0.3 * enchOn('d_sangue')) * blessMul('dmg') * (1 + armVal('dano')) * (1 + relicVal('dmg')) * (1 + 0.2 * enchLvl('furia')) * (1 + 0.3 * enchLvl('furiaant')) * trnMul('esp') * (enchLvl('colosso') ? 2 : 1) * (1 + enchLvl('avatar')) * (1 + 0.25 * enchLvl('canhao')) * (enchLvl('titas') ? 3 : 1) * marcoMul('dmg') * runeDmg() * fluzMult() * efM('dmg') * desDmg() * ceuMul('dmg');
 }
 const cadMul = () => (1 + armVal('cad')) * (1 + relicVal('rate')), fireRate = () => Math.min(8, 1.2 * cadMul()); // v282: no máximo 8 disparos por segundo; o que passa disso vira dano em cada disparo (antes, acima de 1 disparo por quadro, o dano se perdia)
 const shotDps = () => towerDps() * cadMul(); // v281 (pedido do Vander): atirar mais rápido também dá mais dano por segundo (antes cada tiro enfraquecia na mesma medida)
 const clickDmg = () => (5 + towerDps() * 0.4) * forgeMult() * (1 + armVal('toque')) * (1 + relicVal('cdmg')) * (owns('tre4') ? 2 : 1);
 const slowMult = () => Math.max(0.5, 1 - armVal('gelo') - Math.min(relicVal('slow'), 0.15)); // v282 (pedido do Vander): com tudo no máximo os inimigos andam na metade da velocidade (antes, a um quarto)
 const COLD_SPD = 0.35; // Nevasca e Furacão: velocidade de quem está congelado; não soma com o Fosso e o Sino (antes chegava a 9%)
-const lootMult = () => upMul('awayloot') * (fortN() >= 5 ? 1.1 : 1) * upMul('lootx') * marcoMul('loot') * bestMult() * (1 + 0.15 * enchLvl('saque')) * (1 + 0.2 * enchLvl('pilhagem')) * (enchLvl('tesouro') ? 1 + 0.1 * marco() : 1) * (1 + 0.2 * enchOn('d_alma')) * blessMul('loot') * (1 + armVal('saque')) * (1 + relicVal('loot')) * trnMul('alqr') * efM('loot');
+const lootMult = () => upMul('awayloot') * (fortN() >= 5 ? 1.1 : 1) * upMul('lootx') * marcoMul('loot') * ceuMul('loot') * bestMult() * (1 + 0.15 * enchLvl('saque')) * (1 + 0.2 * enchLvl('pilhagem')) * (enchLvl('tesouro') ? 1 + 0.1 * marco() : 1) * (1 + 0.2 * enchOn('d_alma')) * blessMul('loot') * (1 + armVal('saque')) * (1 + relicVal('loot')) * trnMul('alqr') * efM('loot');
 const waveHp = n => 15 * Math.pow(1.28, n - 1);
 const waveCount = n => Math.min(6 + Math.floor(n * 0.8), 30);
 const shardPer = n => Math.ceil(1 + n * 0.5);

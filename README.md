@@ -33,5 +33,7 @@ O jogo publicado é um arquivo só, `index.html`, mas ele é **montado** a parti
 8. `node testes/reino.js`: Reino Vivo. Restaura e faz crescer os vilarejos, recebe carroças com toques na cena, atende pedidos, usa as flechas na horda, faz amizade com os reinos, joga as 5 batalhas da Fortaleza Sombria, confere que nada volta atrás no Despertar e tira prints em `testes/reino/`.
 9. `node testes/desafios.js`: Desafios do Despertar. Escolhe e desperta pelos botões, confere a regra, a meta e o prêmio dos seis, a desistência, o tempo fora e tira prints em `testes/desafios/`.
 10. `node testes/chefes.js`: golpes dos chefes. Defende e deixa passar cada golpe do Cavaleiro e do Lich, confere o dano, o chefe tonto e se o aviso fica ao alcance do dedo, e tira prints em `testes/chefes/`.
+11. `node testes/ceu.js`: Céu do Arquimago. Acende as 12 estrelas, confere runas, missões, prêmios, as Estrelas Eternas e o Despertar. Tira prints em `testes/ceu/`.
+12. `node testes/abas.js`: abas que abrem aos poucos. Num jogo novo, confere a ordem em que abas e cartões aparecem, as histórias, o Despertar e que quem já jogava não perde nada. Tira prints em `testes/abas/`.
 
 Precisa de Node com Playwright e Chromium, e Python 3. O three.js dos testes vem do npm e fica em `testes/.cache/`.

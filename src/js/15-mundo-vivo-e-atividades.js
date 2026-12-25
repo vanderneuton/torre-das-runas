@@ -173,7 +173,7 @@ const CV = { upg: null, rel: null, lib: null, tre: null, cos: null };
 function cardOpen(tab, v) {
   const P = $('panel-' + tab); if (!P) return; CV[tab] = v || null;
   const view = !v ? '' : tab + ':' + v;
-  P.querySelector('[data-cards]').hidden = !!v; P.querySelectorAll('.cview').forEach(e => e.hidden = e.dataset.view !== view); P.scrollTop = 0;
+  P.querySelector('[data-cards]').hidden = !!v; P.querySelectorAll('.cview').forEach(e => e.hidden = e.dataset.view !== view); P.scrollTop = 0; queueMicrotask(salaPinta);
   if (!v) { playCards(tab); return; }
   if (tab === 'upg') { FORGEV.sig = ''; FUSV.sig = ''; CASTLEV.sig = ''; renderShop(true); }
   GARV.on = tab === 'lib' && v === 'gar';
@@ -192,7 +192,7 @@ function playCards(tab) { if (matchMedia('(hover: hover) and (pointer: fine)').m
 const _cc = {};
 function ccSet(id, tx, dot) { if (_cc[id] !== tx) { _cc[id] = tx; const e = $(id); if (e) e.textContent = tx; } const d = $(id + 'D'); if (d && d.hidden === !!dot) d.hidden = !dot; }
 function renderCards() {
-  const tab = curTab; if (!(tab in CV) || CV[tab]) return;
+  const tab = curTab; if (!(tab in CV)) return; // v295: também com uma tela de dentro aberta, porque a etiqueta da sala usa o mesmo texto do cartão
   try {
     if (tab === 'upg') {
       const bn = $('buyAll').hidden ? '' : $('buyAllN').textContent; ccSet('ccUpg', bn ? `Dá para comprar ${bn.replace(/[()]/g, '')}` : 'Comprar melhorias', !!bn);

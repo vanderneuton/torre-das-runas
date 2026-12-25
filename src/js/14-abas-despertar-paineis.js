@@ -66,7 +66,7 @@ let _wcT = 0;
 function playWarCards() { if (matchMedia('(hover: hover) and (pointer: fine)').matches) return; const cs = document.querySelectorAll('#warCards .wcard'); cs.forEach(c => c.classList.add('play')); clearTimeout(_wcT); _wcT = setTimeout(() => cs.forEach(c => animSettle(c, 'play')), 2200); }
 const TOQUE_TXT = matchMedia('(pointer: coarse)').matches ? 'Toque' : 'Clique'; // v265: no celular o aviso da horda diz "Toque"
 function waitNight() { if (CYC.phase === 'day') { if (truceOn()) CYC.call = true; CYC.left = Math.min(CYC.left, 3); } }
-function warView(v) { $('warCards').hidden = !!v; $('warInfo').hidden = !!v; $('panel-war').classList.toggle('inview', !!v); ['spells', 'arm', 'pact'].forEach(k => $('wv-' + k).hidden = k !== v); $('panel-war').scrollTop = 0; }
+function warView(v) { $('warCards').hidden = !!v; $('warInfo').hidden = !!v; $('panel-war').classList.toggle('inview', !!v); ['spells', 'arm', 'pact'].forEach(k => $('wv-' + k).hidden = k !== v); $('panel-war').scrollTop = 0; queueMicrotask(salaPinta); }
 document.querySelectorAll('[data-wv]').forEach(b => b.addEventListener('click', () => warView(b.dataset.wv)));
 document.querySelectorAll('[data-wback]').forEach(b => b.addEventListener('click', () => warView(null)));
 $('waitBtn').addEventListener('click', waitNight); $('waitBtn2').addEventListener('click', waitNight); $('truceBtn').addEventListener('click', () => truceSet(!S.truce));

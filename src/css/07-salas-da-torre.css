@@ -1,0 +1,95 @@
+/* ================= SALAS DA TORRE (v295, estilo escolhido pelo Vander) =================
+   Cada tela é um lugar da torre. --s1 é a cor da sala (posta pelo js/16-salas-da-torre.js); o fundo e os cartões saem dela.
+   Cores chapadas, contorno preto e degrau embaixo; sem textura, sem brilho e sem desfoque. */
+.book { --s1: #2b6f9e; --s2: color-mix(in srgb, var(--s1) 40%, #090b18); --s3: color-mix(in srgb, var(--s1) 68%, #0a0c1a); --s4: color-mix(in srgb, var(--s1) 26%, #070812); --slate: var(--s3); --night-2: var(--s4); --line: var(--ink); --muted: #cfd4ec; --rm: 12px;
+  background: var(--s2); border: 3px solid var(--ink); border-radius: 16px; overflow: hidden; -webkit-backdrop-filter: none; backdrop-filter: none; transition: background-color .25s, height .22s ease-out; }
+.book::before, .book::after { display: none; }
+
+/* ---------- abas: uma linha só, desenho em todas, nome só na aberta ---------- */
+.book .tabs { flex-wrap: nowrap; align-items: flex-end; gap: 1px; padding: 6px 6px 0; background: #11162c; border-bottom: 3px solid var(--ink); overflow: visible; }
+.tabs .tbrk { display: none; }
+.book .tabs button { flex: 1 1 0; min-width: 0; height: 42px; padding: 0; display: flex; align-items: center; justify-content: center; gap: 5px; border: 3px solid transparent; border-bottom: 0; border-radius: 12px 12px 0 0; margin-bottom: -3px; background: none; box-shadow: none; }
+.tabs .ti { width: 28px; height: 28px; flex: none; overflow: visible; opacity: .72; transition: transform .15s, opacity .15s; } .tabs button:hover .ti { opacity: 1; transform: translateY(-2px); }
+.tabs .tn { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.book .tabs button[aria-selected="true"] { flex: 0 0 auto; height: 46px; padding: 0 10px; background: var(--s1); border-color: var(--ink); box-shadow: none; color: #fff1c8; }
+.tabs button[aria-selected="true"] .ti { opacity: 1; transform: none; } .tabs button[aria-selected="true"] .tn { position: static; width: auto; height: auto; clip-path: none; font: 400 18px/1 var(--f-fantasy); white-space: nowrap; }
+.tabs .dot { top: 3px; right: 2px; width: 10px; height: 10px; border: 2px solid var(--ink); box-sizing: content-box; width: 8px; height: 8px; }
+.book .tabs button.abanova .ti { opacity: 1; animation: ciWig 1.5s ease-in-out infinite; }
+
+/* ---------- o alto da sala ---------- */
+.book .panel { padding: 0 var(--rm) var(--rm); gap: 10px; } .cview, .wview { gap: 10px; } .wview:not([hidden]) { display: grid; }
+.sala { position: relative; display: flex; flex-wrap: nowrap !important; align-items: flex-start; gap: 9px; height: 132px; box-sizing: border-box; margin: 0 calc(-1 * var(--rm)); padding: 9px 10px; border-bottom: 3px solid var(--ink); background: var(--s1); }
+.sala .cena { position: absolute; inset: 0; overflow: hidden; } .sala .cena svg { display: block; width: 100%; height: 100%; }
+.sala .sub { position: relative; flex: 1; min-width: 0; min-height: 42px; margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; font: 400 25px/1.02 var(--f-fantasy); letter-spacing: .01em; color: #fff1c8; text-shadow: -2px 0 var(--ink), 2px 0 var(--ink), 0 -2px var(--ink), 0 2px var(--ink), 1.5px 1.5px var(--ink), -1.5px 1.5px var(--ink), 1.5px -1.5px var(--ink), -1.5px -1.5px var(--ink), 0 4px var(--ink); }
+.sala .sub .atlb { display: none; }
+.book .sala :is(.back, .help) { flex: none; width: 42px; height: 42px; min-width: 0; min-height: 0; padding: 0; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 50%; background: #11162c; color: #fff1c8; box-shadow: 0 3px 0 var(--ink); text-shadow: none; }
+.book .sala .back { position: relative; font: 800 28px/1 var(--f-val); } .sala .back span { margin: -5px 3px 0 0; } .sala .help { margin-left: auto; font: 400 20px/1 var(--f-fantasy); }
+.salast { position: absolute; left: 10px; bottom: 9px; max-width: calc(100% - 20px); padding: 4px 11px; border-radius: 9px; background: #05060cd9; color: #fff1c8; font: 700 14px/1.25 var(--f-val); } .salast:empty, .salast[hidden] { display: none; }
+.panel:has(> .cview:not([hidden])) > .sala.topo, .panel.inview > .sala.topo { display: none; }
+@media (max-width: 860px) { .sala { height: 90px; padding-top: 6px; } .salast { bottom: 6px; font-size: 13px; padding: 3px 10px; } .book { border-radius: 16px 16px 0 0; border-bottom: 0; } .sala .sub { font-size: 23px; } }
+
+/* ---------- cartões: chapados, com contorno e degrau ---------- */
+.book :is(.item, .arm, .daily, .ach, .atl, .rescard, .exp, .wr, .petcard, .cstl, .ftrack, .fart, .wcard, .treeopen, .petstg, .vila, .descard, .ceucard, .festcard, .festrow, .pcard, .foec) { border: 2.5px solid var(--ink); border-radius: 14px; background-image: none; box-shadow: 0 3px 0 var(--ink); }
+.book :is(.item, .arm, .daily, .ach, .atl, .rescard, .exp, .wr, .petcard, .cstl, .ftrack, .fart, .petstg, .wcard.info, .festrow) { background-color: var(--s3); }
+.book :is(.ds, .rd, small, .drw, .dt) { color: #dfe3f6; }
+.book :is(.item, .arm, .exp) .ico { background: color-mix(in srgb, var(--s1) 80%, #fff 12%); border: 2.5px solid var(--ink); border-radius: 12px; box-shadow: none; }
+.book .sub:not(.sala .sub) { font-size: 20px; color: #fff1c8; }
+/* botões: chapados */
+.book .btn, .book .arm .act button, .book .qty button, .book .item .rt .cost, .book .daily button { border: 2.5px solid var(--ink); border-radius: 12px; background-image: none; box-shadow: 0 3px 0 var(--ink); text-shadow: none; }
+.book .btn, .book .daily button { background-color: #ffc93c; color: #2a1606; }
+.book .btn:is(.small, .ghost, .sec) { background-color: color-mix(in srgb, var(--s1) 74%, #fff 10%); color: #fff; }
+.book .btn.rune { background-color: #b9a2ff; color: #170c36; } .book .btn.war { background-color: #ff7a8c; color: #2a0612; }
+.book .btn:has(.pz-mana) { background-color: #5fd9c6; color: #05231f; } .book .btn:has(.pz-shard), .book .arm .act button.buy { background-color: #ff8aa8; color: #2a0612; } .book .btn:has(.pz-rune) { background-color: #b9a2ff; color: #170c36; }
+.book .arm .act button.minus { background-color: #11162c; color: #fff; }
+.book :is(.btn, .daily button, .arm .act button):disabled:not(.selo) { background-color: #8d93ab; color: #1c2033; opacity: 1; filter: none; }
+.book .selo, .book .btn.selo, .book .arm .act button.buy.selo { background: #05060c70 !important; border: 2px dashed #ffd36a !important; color: #ffd36a !important; box-shadow: none !important; }
+.book .qty button { min-width: 50px; min-height: 36px; background-color: color-mix(in srgb, var(--s1) 74%, #fff 6%); color: #fff; font: 800 15px/1 var(--f-val); } .book .qty button[aria-pressed="true"] { background-color: #ffc93c; color: #2a1606; } .qty { align-items: center; padding-top: 2px; font-weight: 700; font-size: 15px; color: #dfe3f6; }
+
+/* cartões que abrem as telas: cada um na cor da sala dele */
+.book .wcards { gap: 10px; } .book .wcard { background-color: var(--cs, var(--s3)); padding: 12px 6px 11px; } .book .wcard svg, .ccard .ci { filter: none; } .book .wcard b { font-size: 18px; color: #fff; } .book .wcard small { font-size: 13px; color: #f1f3ff; }
+.book .wcard.info { background-color: var(--s3); padding: 12px; } .book .wcard.info h3 { color: #fff1c8; }
+.cdot { border: 2px solid var(--ink); }
+
+/* Batalha: descrição na largura toda, barrinhas e botão embaixo */
+.book .arm { grid-template-columns: 46px minmax(0, 1fr) auto auto; grid-template-areas: "ico nm nm lv" "ico ds ds ds" "cd cd cd cd" "seg seg menos buy"; gap: 3px 10px; padding: 10px; } .book .arm .act { display: contents; } .arm .lv { grid-area: lv; font-size: 17px; text-align: right; } .arm .buy { grid-area: buy; } .arm .minus { grid-area: menos; } .arm .spcd { grid-area: cd; margin-left: 56px; } .book .arm :is(.seg, .armnow) { align-self: center; margin-top: 4px; } .book .arm .buy, .book .arm .minus { margin-top: 4px; min-height: 40px; }
+/* Familiares: o retrato ocupa o lado do cartão */
+#famList .item { grid-template-columns: 74px minmax(0, 1fr) 96px auto; grid-template-areas: "ico nm nm own" "ico ds cost cost"; padding: 8px 10px 9px 0; min-height: 88px; overflow: hidden; column-gap: 11px; } #famList .item .ico { grid-area: ico; align-self: stretch; width: 74px; height: auto; margin: -8px 0 -9px; border-width: 0 2.5px 0 0; border-radius: 0; background: var(--fc, #3f86b5); }
+#famList .item .ico :is(img.th, canvas) { width: 62px; height: 62px; } #famList .dtx { display: none; } #famList .item .ds .drate { color: #9ff3e6; font-weight: 700; } #famList .item .own { font-size: 20px !important; color: #fff; }
+.book .item .rt .cost { min-height: 40px; background-color: #5fd9c6; color: #05231f; } .book .item:is(:disabled, .cant) .rt .cost { background-color: #8d93ab; color: #1c2033; } .book .item:is(:disabled, .cant) { opacity: 1; filter: none; }
+/* Poderes Arcanos: duas colunas e "Comprar tudo" no pé */
+#upgList, #lockList { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } :is(#upgList, #lockList) .item { grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: "ico nm" "ds ds" "cost cost"; grid-template-rows: auto 1fr auto; gap: 6px 8px; padding: 9px; align-items: center; } :is(#upgList, #lockList) .item .nm { font-size: 18px; line-height: 1.05; align-self: center; } :is(#upgList, #lockList) .item .rt .cost { width: 100% !important; min-width: 0; justify-self: stretch; } :is(#upgList, #lockList) .empty { grid-column: 1 / -1; }
+:is(#upgList, #lockList) .item .tag { grid-row: 1; grid-column: 1 / -1; justify-self: end; align-self: start; margin: -15px -4px 0 0; border: 2px solid var(--ink); border-radius: 8px; padding: 0 6px; font-size: 12px; }
+#lockList .item { background-color: var(--s4); } #lockList .item .rt .cost { display: none; }
+.salape { position: sticky; bottom: calc(-1 * var(--rm)); z-index: 3; order: 9; display: flex; gap: 8px; align-items: center; margin: 0 calc(-1 * var(--rm)) calc(-1 * var(--rm)); padding: 10px var(--rm) 13px; background: var(--s4); border-top: 3px solid var(--ink); } .book .salape .buyall { flex: 1; min-height: 46px; font-size: 20px !important; background-color: #ffc93c; color: #2a1606; } .salape:not(:has(> :not([hidden]))) { display: none; }
+
+/* Forja, Fusão, Castelo e Caminho */
+.fusgrid { gap: 8px; padding: 10px; border: 3px solid var(--ink); border-radius: 18px; background: var(--s3); } .book .fslot { height: auto; aspect-ratio: 1.12; border: 2.5px solid var(--ink); border-radius: 13px; background: var(--s4); } .book .fslot:has(i) { background: color-mix(in srgb, var(--s1) 86%, #fff 6%); box-shadow: 0 3px 0 var(--ink); } .fslot i { width: 34px; height: 34px; border: 2.5px solid var(--ink); border-radius: 7px; background: var(--c); box-shadow: inset 5px 5px 0 #ffffff80, inset -5px -5px 0 #00000030; } .fslot b { font-size: 15px !important; right: 7px; bottom: 4px; color: #fff; } .book .fslot.sel { border-color: #ffd36a; } .book .fslot.can { border-color: #7fe3d4; }
+.fusinfo { font-size: 15px; } .book #fusAll { min-height: 44px; font-size: 18px; white-space: nowrap; background-color: #ffc93c; color: #2a1606; } .book #fusAll:disabled { background-color: #8d93ab; }
+.fusesc { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; padding-top: 4px; } .fusesc div { display: grid; justify-items: center; gap: 6px; font: 700 13px/1 var(--f-val); color: #ecd8ff; } .fusesc i { width: 20px; height: 20px; transform: rotate(45deg); border: 2.5px solid var(--ink); border-radius: 5px; background: var(--c); } .fusesc .no { opacity: .5; }
+.book .cstl.next { border-color: #ffd36a; } .book .cstl.lock { background-color: var(--s4); opacity: 1; } .cstl > i { background: #11162c; } .cstl.ok > i { background: #5fd9c6; color: #05231f; }
+.book .ftrack { border-left-width: 2.5px; } .book .pcard.luz { background: #a8761c; } .book .pcard.trevas { background: #4f2d82; } .book .pcard { padding: 14px 10px; opacity: 1; filter: none; } .fpips i { border-color: var(--ink) !important; }
+
+/* Coleções, treinos, atividades e o resto */
+.book .ach { opacity: 1; color: #dfe3f6; } .book .ach:not(.on) { background-color: var(--s4); } .book .ach.on b { color: #ffe08a; }
+.book .atl.on { border-color: #ffd36a; } .book .atl:not(.on) { background-color: var(--s4); }
+.book .wr.on { border-color: #ffd36a; box-shadow: 0 3px 0 var(--ink); } .book .wr.lock { background-color: var(--s4); opacity: 1; }
+.book .seg i { border: 2px solid var(--ink); border-radius: 4px; height: 10px; box-shadow: none; } .book .seg i.on { background: #ff8aa8; border-color: var(--ink); box-shadow: none; }
+.book :is(.dp, .meter, .rb, .runeBar) { height: 12px; border: 2px solid var(--ink); border-radius: 8px; background: var(--s4); box-sizing: border-box; }
+.book .treeopen { background-color: #8a6ae8; } .awake .hrow h3 { font-size: 22px; color: #fff1c8; }
+.book .gplot { border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 0 3px 0 var(--ink); }
+.book .vila, .book .descard, .book .festcard { background: var(--f1); } .book .festrow { border-left: 10px solid var(--f1); } .book .vila.apag { background: var(--s4); }
+.book .rtabs .btn.on { background-color: #ffc93c; color: #2a1606; box-shadow: 0 3px 0 var(--ink); }
+.book .empty { color: #dfe3f6; }
+
+/* barrinhas de 20 ou mais níveis: sem contorno em cada uma, senão some a cor */
+.book .seg:has(> :nth-child(20)) { gap: 1.5px !important; padding: 2px; border-radius: 5px; background: var(--ink); } .book .seg:has(> :nth-child(20)) i { height: 9px; border: 0; border-radius: 1.5px; background: color-mix(in srgb, var(--s1) 55%, #222a44); } .book .seg:has(> :nth-child(20)) i.on { background: #ff8aa8; }
+.book .arm.pact .act button.buy, .book #awakeBtn, .wr:not(.on):not(.lock) small { background-image: none; } .book .wr:not(.on):not(.lock) small { background-color: #ffc93c; color: #2a1606; } .book #awakeBtn { min-width: 190px; min-height: 48px; font-size: 21px; }
+.book .bst { background: var(--s4); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); } .book .bst.on { background: color-mix(in srgb, var(--fc) 45%, #14182c); }
+.book .gseed em { color: #ffc2c2; }
+
+/* ---------- janelas soltas: mesma placa chapada, cada uma com a sua cor ---------- */
+.giftbox, .cfgpanel, .mshop .mbox, .tvbox, .membox { --s1: #3a4a80; --s3: color-mix(in srgb, var(--s1) 72%, #0a0c1a); --s4: color-mix(in srgb, var(--s1) 26%, #070812); --muted: #cfd4ec; --line: var(--ink); background: color-mix(in srgb, var(--s1) 50%, #090b18); border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 6px 0 var(--ink); }
+#giftView .giftbox { --s1: #a8343f; } #awayView .giftbox { --s1: #3f4fb0; } #mbView .giftbox { --s1: #1f7f88; } .mshop .mbox { --s1: #9a5f24; } .tvbox { --s1: #5b44a8; } #trnView .membox, #memView .membox { --s1: #2f8060; }
+.giftbox h3, .cfgpanel h3, .mshop h3, .tvbox h3, .membox h3 { color: #fff1c8; }
+.giftbox .btn, .cfgpanel .btn { background-image: none; background-color: #ffc93c; color: #2a1606; border: 2.5px solid var(--ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ink); text-shadow: none; } .giftbox .btn:is(.small, .ghost), .cfgpanel .btn.small { background-color: color-mix(in srgb, var(--s1) 78%, #fff 12%); color: #fff; } .cfgpanel .btn.danger { background-color: #d9485a; }
+.giftbox :is(.gday, .awst, .mblist li, .bkcmp > div), .mshop .moffer { background: var(--s3); border: 2.5px solid var(--ink); border-radius: 12px; box-shadow: none; } .mshop .moffer { box-shadow: 0 3px 0 var(--ink); } .giftbox .gday:is(.now, .on, .cur) { border-color: #ffd36a; } .giftbox textarea, .mshop .mw, .moffer .price { background: var(--s4); }

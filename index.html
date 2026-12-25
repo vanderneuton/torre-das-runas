@@ -1602,6 +1602,101 @@ body.cerco .floorbar, body.cerco #hint { visibility: hidden; }
 .cardhist { margin: 0 0 10px; background: #f1e2bd; color: #2a1c10; border: 2.5px solid #05060c; border-radius: 12px; padding: 9px 13px; font-size: 14.5px; line-height: 1.35; font-style: italic; }
 .abamais { grid-column: 1 / -1; margin: 4px 0 0; text-align: center; color: var(--muted); font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .book .tabs button.abanova, .abahist { animation: none; } }
+/* ================= SALAS DA TORRE (v295, estilo escolhido pelo Vander) =================
+   Cada tela é um lugar da torre. --s1 é a cor da sala (posta pelo js/16-salas-da-torre.js); o fundo e os cartões saem dela.
+   Cores chapadas, contorno preto e degrau embaixo; sem textura, sem brilho e sem desfoque. */
+.book { --s1: #2b6f9e; --s2: color-mix(in srgb, var(--s1) 40%, #090b18); --s3: color-mix(in srgb, var(--s1) 68%, #0a0c1a); --s4: color-mix(in srgb, var(--s1) 26%, #070812); --slate: var(--s3); --night-2: var(--s4); --line: var(--ink); --muted: #cfd4ec; --rm: 12px;
+  background: var(--s2); border: 3px solid var(--ink); border-radius: 16px; overflow: hidden; -webkit-backdrop-filter: none; backdrop-filter: none; transition: background-color .25s, height .22s ease-out; }
+.book::before, .book::after { display: none; }
+
+/* ---------- abas: uma linha só, desenho em todas, nome só na aberta ---------- */
+.book .tabs { flex-wrap: nowrap; align-items: flex-end; gap: 1px; padding: 6px 6px 0; background: #11162c; border-bottom: 3px solid var(--ink); overflow: visible; }
+.tabs .tbrk { display: none; }
+.book .tabs button { flex: 1 1 0; min-width: 0; height: 42px; padding: 0; display: flex; align-items: center; justify-content: center; gap: 5px; border: 3px solid transparent; border-bottom: 0; border-radius: 12px 12px 0 0; margin-bottom: -3px; background: none; box-shadow: none; }
+.tabs .ti { width: 28px; height: 28px; flex: none; overflow: visible; opacity: .72; transition: transform .15s, opacity .15s; } .tabs button:hover .ti { opacity: 1; transform: translateY(-2px); }
+.tabs .tn { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.book .tabs button[aria-selected="true"] { flex: 0 0 auto; height: 46px; padding: 0 10px; background: var(--s1); border-color: var(--ink); box-shadow: none; color: #fff1c8; }
+.tabs button[aria-selected="true"] .ti { opacity: 1; transform: none; } .tabs button[aria-selected="true"] .tn { position: static; width: auto; height: auto; clip-path: none; font: 400 18px/1 var(--f-fantasy); white-space: nowrap; }
+.tabs .dot { top: 3px; right: 2px; width: 10px; height: 10px; border: 2px solid var(--ink); box-sizing: content-box; width: 8px; height: 8px; }
+.book .tabs button.abanova .ti { opacity: 1; animation: ciWig 1.5s ease-in-out infinite; }
+
+/* ---------- o alto da sala ---------- */
+.book .panel { padding: 0 var(--rm) var(--rm); gap: 10px; } .cview, .wview { gap: 10px; } .wview:not([hidden]) { display: grid; }
+.sala { position: relative; display: flex; flex-wrap: nowrap !important; align-items: flex-start; gap: 9px; height: 132px; box-sizing: border-box; margin: 0 calc(-1 * var(--rm)); padding: 9px 10px; border-bottom: 3px solid var(--ink); background: var(--s1); }
+.sala .cena { position: absolute; inset: 0; overflow: hidden; } .sala .cena svg { display: block; width: 100%; height: 100%; }
+.sala .sub { position: relative; flex: 1; min-width: 0; min-height: 42px; margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; font: 400 25px/1.02 var(--f-fantasy); letter-spacing: .01em; color: #fff1c8; text-shadow: -2px 0 var(--ink), 2px 0 var(--ink), 0 -2px var(--ink), 0 2px var(--ink), 1.5px 1.5px var(--ink), -1.5px 1.5px var(--ink), 1.5px -1.5px var(--ink), -1.5px -1.5px var(--ink), 0 4px var(--ink); }
+.sala .sub .atlb { display: none; }
+.book .sala :is(.back, .help) { flex: none; width: 42px; height: 42px; min-width: 0; min-height: 0; padding: 0; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 50%; background: #11162c; color: #fff1c8; box-shadow: 0 3px 0 var(--ink); text-shadow: none; }
+.book .sala .back { position: relative; font: 800 28px/1 var(--f-val); } .sala .back span { margin: -5px 3px 0 0; } .sala .help { margin-left: auto; font: 400 20px/1 var(--f-fantasy); }
+.salast { position: absolute; left: 10px; bottom: 9px; max-width: calc(100% - 20px); padding: 4px 11px; border-radius: 9px; background: #05060cd9; color: #fff1c8; font: 700 14px/1.25 var(--f-val); } .salast:empty, .salast[hidden] { display: none; }
+.panel:has(> .cview:not([hidden])) > .sala.topo, .panel.inview > .sala.topo { display: none; }
+@media (max-width: 860px) { .sala { height: 90px; padding-top: 6px; } .salast { bottom: 6px; font-size: 13px; padding: 3px 10px; } .book { border-radius: 16px 16px 0 0; border-bottom: 0; } .sala .sub { font-size: 23px; } }
+
+/* ---------- cartões: chapados, com contorno e degrau ---------- */
+.book :is(.item, .arm, .daily, .ach, .atl, .rescard, .exp, .wr, .petcard, .cstl, .ftrack, .fart, .wcard, .treeopen, .petstg, .vila, .descard, .ceucard, .festcard, .festrow, .pcard, .foec) { border: 2.5px solid var(--ink); border-radius: 14px; background-image: none; box-shadow: 0 3px 0 var(--ink); }
+.book :is(.item, .arm, .daily, .ach, .atl, .rescard, .exp, .wr, .petcard, .cstl, .ftrack, .fart, .petstg, .wcard.info, .festrow) { background-color: var(--s3); }
+.book :is(.ds, .rd, small, .drw, .dt) { color: #dfe3f6; }
+.book :is(.item, .arm, .exp) .ico { background: color-mix(in srgb, var(--s1) 80%, #fff 12%); border: 2.5px solid var(--ink); border-radius: 12px; box-shadow: none; }
+.book .sub:not(.sala .sub) { font-size: 20px; color: #fff1c8; }
+/* botões: chapados */
+.book .btn, .book .arm .act button, .book .qty button, .book .item .rt .cost, .book .daily button { border: 2.5px solid var(--ink); border-radius: 12px; background-image: none; box-shadow: 0 3px 0 var(--ink); text-shadow: none; }
+.book .btn, .book .daily button { background-color: #ffc93c; color: #2a1606; }
+.book .btn:is(.small, .ghost, .sec) { background-color: color-mix(in srgb, var(--s1) 74%, #fff 10%); color: #fff; }
+.book .btn.rune { background-color: #b9a2ff; color: #170c36; } .book .btn.war { background-color: #ff7a8c; color: #2a0612; }
+.book .btn:has(.pz-mana) { background-color: #5fd9c6; color: #05231f; } .book .btn:has(.pz-shard), .book .arm .act button.buy { background-color: #ff8aa8; color: #2a0612; } .book .btn:has(.pz-rune) { background-color: #b9a2ff; color: #170c36; }
+.book .arm .act button.minus { background-color: #11162c; color: #fff; }
+.book :is(.btn, .daily button, .arm .act button):disabled:not(.selo) { background-color: #8d93ab; color: #1c2033; opacity: 1; filter: none; }
+.book .selo, .book .btn.selo, .book .arm .act button.buy.selo { background: #05060c70 !important; border: 2px dashed #ffd36a !important; color: #ffd36a !important; box-shadow: none !important; }
+.book .qty button { min-width: 50px; min-height: 36px; background-color: color-mix(in srgb, var(--s1) 74%, #fff 6%); color: #fff; font: 800 15px/1 var(--f-val); } .book .qty button[aria-pressed="true"] { background-color: #ffc93c; color: #2a1606; } .qty { align-items: center; padding-top: 2px; font-weight: 700; font-size: 15px; color: #dfe3f6; }
+
+/* cartões que abrem as telas: cada um na cor da sala dele */
+.book .wcards { gap: 10px; } .book .wcard { background-color: var(--cs, var(--s3)); padding: 12px 6px 11px; } .book .wcard svg, .ccard .ci { filter: none; } .book .wcard b { font-size: 18px; color: #fff; } .book .wcard small { font-size: 13px; color: #f1f3ff; }
+.book .wcard.info { background-color: var(--s3); padding: 12px; } .book .wcard.info h3 { color: #fff1c8; }
+.cdot { border: 2px solid var(--ink); }
+
+/* Batalha: descrição na largura toda, barrinhas e botão embaixo */
+.book .arm { grid-template-columns: 46px minmax(0, 1fr) auto auto; grid-template-areas: "ico nm nm lv" "ico ds ds ds" "cd cd cd cd" "seg seg menos buy"; gap: 3px 10px; padding: 10px; } .book .arm .act { display: contents; } .arm .lv { grid-area: lv; font-size: 17px; text-align: right; } .arm .buy { grid-area: buy; } .arm .minus { grid-area: menos; } .arm .spcd { grid-area: cd; margin-left: 56px; } .book .arm :is(.seg, .armnow) { align-self: center; margin-top: 4px; } .book .arm .buy, .book .arm .minus { margin-top: 4px; min-height: 40px; }
+/* Familiares: o retrato ocupa o lado do cartão */
+#famList .item { grid-template-columns: 74px minmax(0, 1fr) 96px auto; grid-template-areas: "ico nm nm own" "ico ds cost cost"; padding: 8px 10px 9px 0; min-height: 88px; overflow: hidden; column-gap: 11px; } #famList .item .ico { grid-area: ico; align-self: stretch; width: 74px; height: auto; margin: -8px 0 -9px; border-width: 0 2.5px 0 0; border-radius: 0; background: var(--fc, #3f86b5); }
+#famList .item .ico :is(img.th, canvas) { width: 62px; height: 62px; } #famList .dtx { display: none; } #famList .item .ds .drate { color: #9ff3e6; font-weight: 700; } #famList .item .own { font-size: 20px !important; color: #fff; }
+.book .item .rt .cost { min-height: 40px; background-color: #5fd9c6; color: #05231f; } .book .item:is(:disabled, .cant) .rt .cost { background-color: #8d93ab; color: #1c2033; } .book .item:is(:disabled, .cant) { opacity: 1; filter: none; }
+/* Poderes Arcanos: duas colunas e "Comprar tudo" no pé */
+#upgList, #lockList { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } :is(#upgList, #lockList) .item { grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: "ico nm" "ds ds" "cost cost"; grid-template-rows: auto 1fr auto; gap: 6px 8px; padding: 9px; align-items: center; } :is(#upgList, #lockList) .item .nm { font-size: 18px; line-height: 1.05; align-self: center; } :is(#upgList, #lockList) .item .rt .cost { width: 100% !important; min-width: 0; justify-self: stretch; } :is(#upgList, #lockList) .empty { grid-column: 1 / -1; }
+:is(#upgList, #lockList) .item .tag { grid-row: 1; grid-column: 1 / -1; justify-self: end; align-self: start; margin: -15px -4px 0 0; border: 2px solid var(--ink); border-radius: 8px; padding: 0 6px; font-size: 12px; }
+#lockList .item { background-color: var(--s4); } #lockList .item .rt .cost { display: none; }
+.salape { position: sticky; bottom: calc(-1 * var(--rm)); z-index: 3; order: 9; display: flex; gap: 8px; align-items: center; margin: 0 calc(-1 * var(--rm)) calc(-1 * var(--rm)); padding: 10px var(--rm) 13px; background: var(--s4); border-top: 3px solid var(--ink); } .book .salape .buyall { flex: 1; min-height: 46px; font-size: 20px !important; background-color: #ffc93c; color: #2a1606; } .salape:not(:has(> :not([hidden]))) { display: none; }
+
+/* Forja, Fusão, Castelo e Caminho */
+.fusgrid { gap: 8px; padding: 10px; border: 3px solid var(--ink); border-radius: 18px; background: var(--s3); } .book .fslot { height: auto; aspect-ratio: 1.12; border: 2.5px solid var(--ink); border-radius: 13px; background: var(--s4); } .book .fslot:has(i) { background: color-mix(in srgb, var(--s1) 86%, #fff 6%); box-shadow: 0 3px 0 var(--ink); } .fslot i { width: 34px; height: 34px; border: 2.5px solid var(--ink); border-radius: 7px; background: var(--c); box-shadow: inset 5px 5px 0 #ffffff80, inset -5px -5px 0 #00000030; } .fslot b { font-size: 15px !important; right: 7px; bottom: 4px; color: #fff; } .book .fslot.sel { border-color: #ffd36a; } .book .fslot.can { border-color: #7fe3d4; }
+.fusinfo { font-size: 15px; } .book #fusAll { min-height: 44px; font-size: 18px; white-space: nowrap; background-color: #ffc93c; color: #2a1606; } .book #fusAll:disabled { background-color: #8d93ab; }
+.fusesc { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; padding-top: 4px; } .fusesc div { display: grid; justify-items: center; gap: 6px; font: 700 13px/1 var(--f-val); color: #ecd8ff; } .fusesc i { width: 20px; height: 20px; transform: rotate(45deg); border: 2.5px solid var(--ink); border-radius: 5px; background: var(--c); } .fusesc .no { opacity: .5; }
+.book .cstl.next { border-color: #ffd36a; } .book .cstl.lock { background-color: var(--s4); opacity: 1; } .cstl > i { background: #11162c; } .cstl.ok > i { background: #5fd9c6; color: #05231f; }
+.book .ftrack { border-left-width: 2.5px; } .book .pcard.luz { background: #a8761c; } .book .pcard.trevas { background: #4f2d82; } .book .pcard { padding: 14px 10px; opacity: 1; filter: none; } .fpips i { border-color: var(--ink) !important; }
+
+/* Coleções, treinos, atividades e o resto */
+.book .ach { opacity: 1; color: #dfe3f6; } .book .ach:not(.on) { background-color: var(--s4); } .book .ach.on b { color: #ffe08a; }
+.book .atl.on { border-color: #ffd36a; } .book .atl:not(.on) { background-color: var(--s4); }
+.book .wr.on { border-color: #ffd36a; box-shadow: 0 3px 0 var(--ink); } .book .wr.lock { background-color: var(--s4); opacity: 1; }
+.book .seg i { border: 2px solid var(--ink); border-radius: 4px; height: 10px; box-shadow: none; } .book .seg i.on { background: #ff8aa8; border-color: var(--ink); box-shadow: none; }
+.book :is(.dp, .meter, .rb, .runeBar) { height: 12px; border: 2px solid var(--ink); border-radius: 8px; background: var(--s4); box-sizing: border-box; }
+.book .treeopen { background-color: #8a6ae8; } .awake .hrow h3 { font-size: 22px; color: #fff1c8; }
+.book .gplot { border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 0 3px 0 var(--ink); }
+.book .vila, .book .descard, .book .festcard { background: var(--f1); } .book .festrow { border-left: 10px solid var(--f1); } .book .vila.apag { background: var(--s4); }
+.book .rtabs .btn.on { background-color: #ffc93c; color: #2a1606; box-shadow: 0 3px 0 var(--ink); }
+.book .empty { color: #dfe3f6; }
+
+/* barrinhas de 20 ou mais níveis: sem contorno em cada uma, senão some a cor */
+.book .seg:has(> :nth-child(20)) { gap: 1.5px !important; padding: 2px; border-radius: 5px; background: var(--ink); } .book .seg:has(> :nth-child(20)) i { height: 9px; border: 0; border-radius: 1.5px; background: color-mix(in srgb, var(--s1) 55%, #222a44); } .book .seg:has(> :nth-child(20)) i.on { background: #ff8aa8; }
+.book .arm.pact .act button.buy, .book #awakeBtn, .wr:not(.on):not(.lock) small { background-image: none; } .book .wr:not(.on):not(.lock) small { background-color: #ffc93c; color: #2a1606; } .book #awakeBtn { min-width: 190px; min-height: 48px; font-size: 21px; }
+.book .bst { background: var(--s4); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); } .book .bst.on { background: color-mix(in srgb, var(--fc) 45%, #14182c); }
+.book .gseed em { color: #ffc2c2; }
+
+/* ---------- janelas soltas: mesma placa chapada, cada uma com a sua cor ---------- */
+.giftbox, .cfgpanel, .mshop .mbox, .tvbox, .membox { --s1: #3a4a80; --s3: color-mix(in srgb, var(--s1) 72%, #0a0c1a); --s4: color-mix(in srgb, var(--s1) 26%, #070812); --muted: #cfd4ec; --line: var(--ink); background: color-mix(in srgb, var(--s1) 50%, #090b18); border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 6px 0 var(--ink); }
+#giftView .giftbox { --s1: #a8343f; } #awayView .giftbox { --s1: #3f4fb0; } #mbView .giftbox { --s1: #1f7f88; } .mshop .mbox { --s1: #9a5f24; } .tvbox { --s1: #5b44a8; } #trnView .membox, #memView .membox { --s1: #2f8060; }
+.giftbox h3, .cfgpanel h3, .mshop h3, .tvbox h3, .membox h3 { color: #fff1c8; }
+.giftbox .btn, .cfgpanel .btn { background-image: none; background-color: #ffc93c; color: #2a1606; border: 2.5px solid var(--ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ink); text-shadow: none; } .giftbox .btn:is(.small, .ghost), .cfgpanel .btn.small { background-color: color-mix(in srgb, var(--s1) 78%, #fff 12%); color: #fff; } .cfgpanel .btn.danger { background-color: #d9485a; }
+.giftbox :is(.gday, .awst, .mblist li, .bkcmp > div), .mshop .moffer { background: var(--s3); border: 2.5px solid var(--ink); border-radius: 12px; box-shadow: none; } .mshop .moffer { box-shadow: 0 3px 0 var(--ink); } .giftbox .gday:is(.now, .on, .cur) { border-color: #ffd36a; } .giftbox textarea, .mshop .mw, .moffer .price { background: var(--s4); }
 </style>
 <!-- v283: abertura do app (círculo de runas). Aparece antes de tudo; quem abre é js/16-abertura-do-app.js -->
 <div class="openv" id="openView" role="status" aria-label="Abrindo Torre das Runas">
@@ -3001,9 +3096,9 @@ function renderFus() {
   if (!FUSV.bound) { FUSV.bound = true; box.addEventListener('click', e => { const b = e.target.closest('.fslot'); if (b) fusPick(+b.dataset.i); else if (e.target.closest('#fusAll')) fusAll(); }); }
   const sig = F.g.join(',') + '|' + FUS.sel + '|' + FUS.pop;
   if (sig !== FUSV.sig) { FUSV.sig = sig; const sl = FUS.sel >= 0 ? F.g[FUS.sel] : 0;
-    box.innerHTML = `<div class="fusgrid">${F.g.map((lv, i) => `<button type="button" class="fslot${i === FUS.sel ? ' sel' : ''}${sl && i !== FUS.sel && F.g[i] === sl && sl < FUS.max ? ' can' : ''}${i === FUS.pop ? ' pop' : ''}" data-i="${i}" aria-label="${lv ? 'Pedra nível ' + lv : 'Espaço vazio'}"${lv ? ` style="--c:${FUS.COR[lv]}"` : ''}>${lv ? `<i></i><b>${FUS.ROM[lv]}</b>` : ''}</button>`).join('')}</div><div class="fusinfo"><span id="fusInfo"></span><button class="btn small" id="fusAll" type="button"${fusCanAll() ? '' : ' disabled'}>Fundir tudo</button></div>`;
+    box.innerHTML = `<div class="fusgrid">${F.g.map((lv, i) => `<button type="button" class="fslot${i === FUS.sel ? ' sel' : ''}${sl && i !== FUS.sel && F.g[i] === sl && sl < FUS.max ? ' can' : ''}${i === FUS.pop ? ' pop' : ''}" data-i="${i}" aria-label="${lv ? 'Pedra nível ' + lv : 'Espaço vazio'}"${lv ? ` style="--c:${FUS.COR[lv]}"` : ''}>${lv ? `<i></i><b>${FUS.ROM[lv]}</b>` : ''}</button>`).join('')}</div><div class="fusinfo"><span id="fusInfo"></span><button class="btn small" id="fusAll" type="button"${fusCanAll() ? '' : ' disabled'}>Fundir tudo</button></div><div class="fusesc" aria-label="Quanto vale cada pedra">${FUS_VAL.slice(1).map((v, i) => `<div${F.best && F.best > i ? '' : ' class="no"'} style="--c:${FUS.COR[i + 1]}"><i></i>+${nfmt(v * 100, 1)}%</div>`).join('')}</div>`;
     FUS.pop = -1; }
-  const inf = $('fusInfo'); if (inf) { const cheio = F.g.slice(0, FUS.slots).indexOf(0) < 0; inf.innerHTML = `<b>+${+(fusSum() * 100).toFixed(1)}%</b> de produção · ` + (cheio ? 'mesa cheia: funda pedras' : `próxima pedra em ${FUS.every - (F.c || 0)} toques`); } }
+  const inf = $('fusInfo'); if (inf) { const cheio = F.g.slice(0, FUS.slots).indexOf(0) < 0; inf.innerHTML = `<b>+${nfmt(fusSum() * 100, 1)}%</b> de produção · ` + (cheio ? 'mesa cheia: funda pedras' : `próxima pedra em ${FUS.every - (F.c || 0)} toques`); } }
 const cofreCap = () => Math.max(1000, mps() * 3600 * COFRE.hrs), cofreMin = () => S.cofre && S.cofre.amt > 0 ? Math.max(0, (Date.now() - S.cofre.t0) / 60000) : 0;
 const cofreBonus = () => Math.min(COFRE.max, cofreMin() * COFRE.rate), cofreVal = () => S.cofre && S.cofre.amt > 0 ? S.cofre.amt * (1 + cofreBonus()) : 0;
 function cofrePut() { const K = S.cofre; if (!K || K.amt > 0) return false; const v = Math.min(S.mana * 0.5, cofreCap()); if (!(v >= 100)) return false;
@@ -4143,7 +4238,7 @@ function checkAchs() {
   achBoot = false;
 }
 function renderAchs() {
-  const n = achN(); $('achHead').firstChild.textContent = `Conquistas ${n}/${ACHS.length} (+${n * 2}% de produção)`;
+  $('achHead').firstChild.textContent = 'Conquistas';
   ACHS.forEach(([id]) => achEls[id].classList.toggle('on', !!S.ach[id]));
 }
 const relEls = {};
@@ -9751,7 +9846,7 @@ let _wcT = 0;
 function playWarCards() { if (matchMedia('(hover: hover) and (pointer: fine)').matches) return; const cs = document.querySelectorAll('#warCards .wcard'); cs.forEach(c => c.classList.add('play')); clearTimeout(_wcT); _wcT = setTimeout(() => cs.forEach(c => animSettle(c, 'play')), 2200); }
 const TOQUE_TXT = matchMedia('(pointer: coarse)').matches ? 'Toque' : 'Clique'; // v265: no celular o aviso da horda diz "Toque"
 function waitNight() { if (CYC.phase === 'day') { if (truceOn()) CYC.call = true; CYC.left = Math.min(CYC.left, 3); } }
-function warView(v) { $('warCards').hidden = !!v; $('warInfo').hidden = !!v; $('panel-war').classList.toggle('inview', !!v); ['spells', 'arm', 'pact'].forEach(k => $('wv-' + k).hidden = k !== v); $('panel-war').scrollTop = 0; }
+function warView(v) { $('warCards').hidden = !!v; $('warInfo').hidden = !!v; $('panel-war').classList.toggle('inview', !!v); ['spells', 'arm', 'pact'].forEach(k => $('wv-' + k).hidden = k !== v); $('panel-war').scrollTop = 0; queueMicrotask(salaPinta); }
 document.querySelectorAll('[data-wv]').forEach(b => b.addEventListener('click', () => warView(b.dataset.wv)));
 document.querySelectorAll('[data-wback]').forEach(b => b.addEventListener('click', () => warView(null)));
 $('waitBtn').addEventListener('click', waitNight); $('waitBtn2').addEventListener('click', waitNight); $('truceBtn').addEventListener('click', () => truceSet(!S.truce));
@@ -10163,7 +10258,7 @@ const CV = { upg: null, rel: null, lib: null, tre: null, cos: null };
 function cardOpen(tab, v) {
   const P = $('panel-' + tab); if (!P) return; CV[tab] = v || null;
   const view = !v ? '' : tab + ':' + v;
-  P.querySelector('[data-cards]').hidden = !!v; P.querySelectorAll('.cview').forEach(e => e.hidden = e.dataset.view !== view); P.scrollTop = 0;
+  P.querySelector('[data-cards]').hidden = !!v; P.querySelectorAll('.cview').forEach(e => e.hidden = e.dataset.view !== view); P.scrollTop = 0; queueMicrotask(salaPinta);
   if (!v) { playCards(tab); return; }
   if (tab === 'upg') { FORGEV.sig = ''; FUSV.sig = ''; CASTLEV.sig = ''; renderShop(true); }
   GARV.on = tab === 'lib' && v === 'gar';
@@ -10182,7 +10277,7 @@ function playCards(tab) { if (matchMedia('(hover: hover) and (pointer: fine)').m
 const _cc = {};
 function ccSet(id, tx, dot) { if (_cc[id] !== tx) { _cc[id] = tx; const e = $(id); if (e) e.textContent = tx; } const d = $(id + 'D'); if (d && d.hidden === !!dot) d.hidden = !dot; }
 function renderCards() {
-  const tab = curTab; if (!(tab in CV) || CV[tab]) return;
+  const tab = curTab; if (!(tab in CV)) return; // v295: também com uma tela de dentro aberta, porque a etiqueta da sala usa o mesmo texto do cartão
   try {
     if (tab === 'upg') {
       const bn = $('buyAll').hidden ? '' : $('buyAllN').textContent; ccSet('ccUpg', bn ? `Dá para comprar ${bn.replace(/[()]/g, '')}` : 'Comprar melhorias', !!bn);
@@ -12044,6 +12139,108 @@ document.addEventListener('click', e => {
 });
 function abaZera() { ABAV.fila = []; ABAV.prox = 0; if (ABAV.el) abaFecha(); ABAV.prox = 0; if (!abaAberta(curTab) && curTab !== 'fam') abaBt('fam').click(); abaPinta(); $('abasBox').hidden = !!abasS().tudo; }
 $('abasTudo').addEventListener('click', () => { S.abas = { tudo: 1, a: {}, v: {} }; abaZera(); save(); toast('Todas as abas e cartões estão abertos.', 3000); });
+/* ================= SALAS DA TORRE (v295, estilo escolhido pelo Vander) =================
+   Cada aba e cada tela de dentro é um lugar da torre: cor própria (SALAS[k].c) e uma cena desenhada no alto (SALAS[k].d).
+   A cena é um SVG parado de 414×130: não gasta nada por quadro e só é montada na primeira vez que a tela abre. */
+const SALA = { k: '', h: 130 };
+const SI = '#05060c';
+const sR = (x, y, w, h, f, r = 0, s = 3) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"${s ? ` stroke="${SI}" stroke-width="${s}"` : ''}/>`;
+const sC = (x, y, r, f, s = 3) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"${s ? ` stroke="${SI}" stroke-width="${s}"` : ''}/>`;
+const sP = (d, f, s = 3, c = SI) => `<path d="${d}" fill="${f}"${s ? ` stroke="${c}" stroke-width="${s}" stroke-linejoin="round" stroke-linecap="round"` : ''}/>`;
+const sFundo = (c, t) => `<rect width="414" height="130" fill="${c}"/>` + (t ? [[8, 6], [128, 14], [300, 4], [366, 40], [60, 50], [216, 48], [330, 84], [150, 88], [20, 92]].map(([x, y]) => sR(x, y, 48, 26, t, 5, 0)).join('') : '');
+const sChao = (c, y = 108) => sP(`M-4 ${y}H418V134H-4Z`, c);
+const sMorros = (a, b) => sP('M-4 104 52 66 104 98 168 58 238 100 312 64 418 104V134H-4Z', a, 0) + sP('M-4 112Q90 88 200 108T418 100V134H-4Z', b);
+const sEstrelas = (c = '#fff1c8') => [[30, 60], [88, 34], [140, 72], [196, 22], [262, 60], [318, 18], [372, 66], [394, 26]].map(([x, y], i) => `<path d="M${x} ${y - 4 - i % 3}l1.6 ${3 + i % 3} ${3 + i % 3} 1.6-${3 + i % 3} 1.6-1.6 ${3 + i % 3}-1.6-${3 + i % 3}-${3 + i % 3}-1.6 ${3 + i % 3}-1.6Z" fill="${c}"/>`).join('');
+const sJanela = (x, y, ceu) => sP(`M${x} ${y + 62}V${y + 24}a22 22 0 0 1 44 0v38Z`, ceu) + sC(x + 28, y + 20, 5, '#fff1c8', 0) + sP(`M${x + 22} ${y + 3}v59M${x} ${y + 34}h44`, 'none', 2.5);
+const sEstante = (x, y, w, cs) => sR(x, y, w, 72, '#5a3418') + [0, 1].map(l => { let r = '', a = x + 6; for (let i = 0; a < x + w - 12; i++) { const q = 7 + (i * 5 + l * 3) % 6, hh = 20 + (i * 7 + l * 4) % 8; r += sR(a, y + 32 + l * 34 - hh, q, hh, cs[(i + l) % cs.length], 1, 2); a += q + 1; } return r + sR(x, y + 32 + l * 34, w, 5, '#7a4a24', 0, 2); }).join('');
+const sVela = (x, y) => sR(x - 5, y - 20, 10, 20, '#f1e6c8', 2, 2.5) + sP(`M${x} ${y - 36}q9 9 0 15q-9-6 0-15Z`, '#ffb347', 2);
+const sArvore = (x, y, s = 1, c = '#3f8f45') => sR(x - 4 * s, y - 16 * s, 8 * s, 18 * s, '#7a4a24', 0, 2.5) + sP(`M${x} ${y - 62 * s}l${22 * s} ${48 * s}h${-44 * s}Z`, c);
+const sTorre = (x, y, s = 1, c = '#8f98c0', t = '#6a4fd0') => sR(x - 15 * s, y - 52 * s, 30 * s, 54 * s, c) + sP(`M${x - 21 * s} ${y - 52 * s}h${42 * s}L${x} ${y - 88 * s}Z`, t) + sR(x - 5 * s, y - 38 * s, 10 * s, 14 * s, '#ffe08a', 4 * s, 2.5);
+const sMastro = (x, c) => sR(x, 22, 5, 88, '#7a4a24', 2, 2.5) + sP(`M${x + 5} 26h34l-9 12 9 12H${x + 5}Z`, c);
+const sRunas = (x, y, r, c) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .22}" fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="10 7"/><ellipse cx="${x}" cy="${y}" rx="${r * .7}" ry="${r * .15}" fill="${c}" opacity=".35"/>`;
+const sMesa = (x, w, c = '#7a4f2a', y = 92) => sR(x + 10, y + 6, 9, 34, '#5a3418', 0, 2.5) + sR(x + w - 19, y + 6, 9, 34, '#5a3418', 0, 2.5) + sR(x, y - 3, w, 12, c, 3);
+/* o desenho do próprio cartão, grande, no meio da cena */
+let _salaN = 0; const sCopia = s => { const n = '_s' + _salaN++; return s.innerHTML.replace(/id="([^"]+)"/g, `id="$1${n}"`).replace(/url\((&quot;|"|')?#([^)"'&]+)(&quot;|"|')?\)/g, `url(#$2${n})`); }; // recortes com nome próprio: os do original não valem enquanto o cartão está escondido
+const sIcone = (sel, x, y, w) => { const s = document.querySelector(sel); return s ? `<svg x="${x}" y="${y}" width="${w}" height="${w}" viewBox="0 0 64 64" overflow="visible">${sCopia(s)}</svg>` : ''; };
+const sCart = (k, x, y, w) => sIcone(`[data-cv="${k}"] svg`, x, y, w), sLuta = (k, x, y, w) => sIcone(`[data-wv="${k}"] svg`, x, y, w);
+const sFam = (id, x, y, w) => THUMB[id] ? `<image href="${THUMB[id]}" x="${x}" y="${y}" width="${w}" height="${w}"/>` : '';
+/* o castelo cresce no desenho junto com a expansão */
+const sCastelo = l => { const w = 50 + l * 26, cx = 250; return `<rect width="414" height="130" fill="#8fd0ea"/>` + sMorros('#6fb27a', '#5c9a45') + sTorre(cx, 100, 1, '#9aa3c8') + (l > 1 ? sTorre(cx - 44, 104, .55, '#c9a878', '#c94a4a') : '') + (l > 2 ? sTorre(cx + 46, 104, .55, '#c9a878', '#3f8fc0') : '') + (l > 3 ? `<ellipse cx="${cx + 84}" cy="106" rx="20" ry="5" fill="#4aa8ff" stroke="${SI}" stroke-width="2.5"/>` : '') + (l > 4 ? sTorre(cx - 88, 104, .6, '#c9a878', '#e0a93c') : '')
+  + sP(`M${cx - w} 122v-18h8v5h7v-5h8v5h7v-5h8v5H${cx + w - 38}v-5h8v5h7v-5h8v5h7v-5h8v18Z`, '#7d86ad') + sTorre(cx - w, 122, .42, '#8f98c0', '#5a6390') + sTorre(cx + w, 122, .42, '#8f98c0', '#5a6390'); };
+const sFogo = (x, y, s = 1) => sP(`M${x} ${y}c${-26 * s} 0 ${-24 * s} ${-26 * s} ${-12 * s} ${-40 * s}c0 ${10 * s} ${6 * s} ${12 * s} ${8 * s} ${14 * s}c0 ${-18 * s} ${8 * s} ${-26 * s} ${10 * s} ${-36 * s}c${8 * s} ${20 * s} ${28 * s} ${62 * s} ${-6 * s} ${62 * s}Z`, '#ff8a3d') + sP(`M${x} ${y}c${-12 * s} 0 ${-12 * s} ${-14 * s} ${-2 * s} ${-26 * s}c${4 * s} ${10 * s} ${14 * s} ${26 * s} ${2 * s} ${26 * s}Z`, '#ffe08a', 0);
+const sPalco = (c1, c2, chao) => sFundo(c1, c2) + sChao(chao);
+const SALAS = {
+  fam: { c: '#2b6f9e', t: 'Familiares', s: () => `${nfmt(GENS.reduce((a, g) => a + (S.gens[g.id] || 0), 0))} familiares · ${fmt(mps())}/s`,
+    d: () => `<rect width="414" height="130" fill="#2b6f9e"/>` + sC(352, 40, 22, '#ffe9a8') + sP('M-4 104 60 70 120 100 190 62 270 102 340 74 418 100V134H-4Z', '#1f5479', 0) + sP('M-4 112H18V102H48V112H88V102H118V112H158V102H188V112H228V102H258V112H298V102H328V112H368V102H398V112H418V134H-4Z', '#8f98c0') + sFam('vela', 150, 50, 62) + sFam('golem', 204, 40, 74) + sFam('coruja', 276, 52, 58) + sFam('ent', 330, 40, 74) },
+  upg: { c: '#5b44a8', t: 'Melhorias', s: () => _cc.ccUpg || 'Escolha um lugar da torre', d: () => sPalco('#5b44a8', '#6a52ba', '#3a2a78') + sJanela(150, 22, '#1d1546') + sEstante(316, 36, 84, ['#c94a4a', '#3f8fc0', '#e0a93c', '#5fa04a']) + sCart('upg:forja', 220, 34, 78) },
+  'upg:list': { c: '#5b44a8', s: () => _cc.ccUpg, d: () => sPalco('#5b44a8', '#6a52ba', '#7a4f2a') + sEstante(4, 36, 74, ['#c94a4a', '#3f8fc0', '#e0a93c']) + sJanela(196, 22, '#1d1546') + sEstante(322, 36, 84, ['#5fa04a', '#c94a4a', '#3f8fc0', '#e0a93c']) + sCart('upg:list', 246, 40, 70) + sVela(180, 108) },
+  'upg:forja': { c: '#8a4222', s: () => _cc.ccForja, d: () => sPalco('#6b3018', '#7d3b20', '#3a1a10') + sP('M296 110V62a44 44 0 0 1 88 0v48Z', '#2a100a') + sFogo(340, 108, .95) + sCart('upg:forja', 186, 32, 84) + sR(120, 56, 34, 6, '#b8c2d4', 2, 2.5) + sR(134, 40, 6, 56, '#7a4a24', 2, 2.5) },
+  'upg:fus': { c: '#7a3fae', s: () => _cc.ccFus, d: () => sPalco('#6a3a94', '#7a47a6', '#3d1d58') + sRunas(262, 112, 110, '#c9b3ff') + sCart('upg:fus', 210, 20, 98) + sVela(142, 108) + sVela(384, 108) },
+  'upg:castelo': { c: '#4a8a3c', s: () => _cc.ccCastle, v: () => castleLv(), d: () => sCastelo(castleLv()) },
+  'upg:path': { c: '#6a4a9a', s: () => _cc.ccPath, d: () => `<rect width="414" height="130" fill="#4a2a78"/>` + sP('M-4-4H226L190 134H-4Z', '#d99a34', 0) + sEstrelas() + sC(150, 58, 24, '#ffe08a') + sC(296, 58, 24, '#c9b3ff') + sC(307, 50, 20, '#4a2a78', 0) + sP('M150 134 196 96h24l46 38Z', '#e9d8ae') + sTorre(208, 100, .8) },
+  war: { c: '#9a3442', t: 'Batalha', s: () => hordesOpen() ? `Horda ${S.wave || 1} · recorde ${S.bestWave || 0}` : 'As hordas ainda não vieram', d: () => `<rect width="414" height="130" fill="#4a1a34"/>` + sC(344, 38, 22, '#ffd9c8') + sP('M-4 100 40 60 70 96 116 52 160 98 226 66 280 100 340 70 418 100V134H-4Z', '#2e0f24', 0) + sMastro(150, '#e0483e') + sChao('#6b2433') + sLuta('pact', 214, 34, 78) + sMastro(330, '#e0483e') },
+  'war:spells': { c: '#a8472a', s: () => $('wcSpells').textContent, d: () => sPalco('#8f3b22', '#a0482c', '#4a1c10') + sRunas(258, 114, 100, '#ffb86b') + sLuta('spells', 210, 26, 92) + sFogo(146, 108, .6) + sFogo(370, 108, .6) },
+  'war:arm': { c: '#2c7480', s: () => $('wcArm').textContent, d: () => `<rect width="414" height="130" fill="#2c7480"/>` + sP('M-4 104 60 70 120 100 190 62 270 102 340 74 418 100V134H-4Z', '#1d5560', 0) + sP('M-4 112H18V102H48V112H88V102H118V112H158V102H188V112H228V102H258V112H298V102H328V112H368V102H398V112H418V134H-4Z', '#7d86ad') + sLuta('arm', 206, 14, 98) + sP('M132 104V64M118 74h28', 'none', 5, '#b8c2d4') + sP('M352 104V60M352 60l-9 14h18Z', '#ff7a9c') },
+  'war:pact': { c: '#7d2f66', s: () => $('wcPact').textContent, d: () => sPalco('#5c2250', '#6d2b5f', '#2c1028') + sP('M130 24h52v60l-26-14-26 14ZM330 24h52v60l-26-14-26 14Z', '#a8323f') + sLuta('pact', 232, 34, 80) + sVela(206, 108) + sVela(338, 108) },
+  rel: { c: '#9a6a24', t: 'Colecionáveis', s: () => 'O museu da torre', d: () => sPalco('#8a5f1f', '#9a6c28', '#4a3010') + [[136, 'rel:relic'], [214, 'rel:achs'], [292, 'rel:fish']].map(([x, k]) => sR(x + 6, 88, 52, 24, '#c9b38a', 3) + sCart(k, x + 2, 26, 60)).join('') + sP('M366 14h34v52h-34Z', '#1d2a6e') + [[374, 28], [390, 40], [380, 56]].map(([x, y]) => sC(x, y, 2.5, '#ffe08a', 0)).join('') },
+  'rel:relic': { c: '#8a3560', s: () => _cc.ccRelic, d: () => sPalco('#7d2f55', '#8c3a63', '#35122a') + sR(222, 90, 80, 24, '#c9b38a', 3) + sCart('rel:relic', 222, 14, 80) + sP('M136 110V54a24 24 0 0 1 48 0v56ZM338 110V54a24 24 0 0 1 48 0v56Z', '#4d1836') + sP('M160 56l12 18-12 18-12-18ZM362 56l12 18-12 18-12-18Z', '#7fe3d4') },
+  'rel:achs': { c: '#a07c20', s: () => `${_cc.ccAchs} · +${achN() * 2}% de produção`, d: () => sPalco('#8a6a1c', '#9a7826', '#4a380c') + sR(210, 84, 100, 30, '#e9d8ae', 3) + sR(140, 96, 70, 18, '#d6c08c', 3) + sR(310, 96, 70, 18, '#d6c08c', 3) + sCart('rel:achs', 222, 14, 76) + sP('M160 62h30l-15 34Z', '#ffd36a') + sP('M330 62h30l-15 34Z', '#e39a5a') },
+  'rel:atlas': { c: '#3346a8', s: () => `${_cc.ccAtlas} · +${2 * constFound()}% de produção`, d: () => `<rect width="414" height="130" fill="#141c5a"/>` + sEstrelas() + sP('M150 74 196 40 244 66 290 34 346 60', 'none', 2.5, '#8fa8ff') + [[150, 74], [196, 40], [244, 66], [290, 34], [346, 60]].map(([x, y]) => sC(x, y, 6, '#ffe08a', 2.5)).join('') + sChao('#2a2350') + sP('M206 112 220 84M236 112 226 84', 'none', 6, '#7a4a24') + sP('M196 92 246 62l8 13-50 30Z', '#e0a93c') },
+  'rel:fish': { c: '#238299', s: () => `${_cc.ccFish} · ${$('fishBonus').textContent}`, d: () => `<rect width="414" height="130" fill="#8fd6e8"/>` + sMorros('#6fb27a', '#5c9a45') + sP('M-4 84Q50 74 104 84T212 84T320 84T418 84V134H-4Z', '#2a93b8') + sR(296, 78, 122, 9, '#8a5a2a', 2) + sR(310, 86, 8, 46, '#6b431f', 0) + sR(378, 86, 8, 46, '#6b431f', 0) + sCart('rel:fish', 190, 46, 84) + sP('M356 78 300 26v44', 'none', 3, '#5a3418') },
+  awk: { c: '#6b4fc0', t: 'Despertar', s: () => `Marco ${marco()} · ${fmt(S.runes || 0)} runas`, d: () => `<rect width="414" height="130" fill="#3a2a86"/>` + sEstrelas('#d9ccff') + sP('M212 134 244-4h46l32 138Z', '#8a6ae8', 0) + sP('M236 134 256-4h22l20 138Z', '#c9b3ff', 0) + sChao('#241650') + sRunas(267, 116, 100, '#d9ccff') + sTorre(267, 112, .95, '#8f98c0', '#b59cff') + sP('M154 112V70l11-12 11 12v42ZM358 112V70l11-12 11 12v42Z', '#7d86ad') + sP('M165 76v24M159 84h12M369 76v24M363 92h12', 'none', 3, '#d9ccff') },
+  pet: { c: '#b0662a', t: 'Mascote', s: () => `${$('petStage').textContent || 'Raposa'} · nível ${$('petLv').textContent}`, d: () => sPalco('#a05a24', '#b0682e', '#5a2e10') + sJanela(142, 20, '#7fc6e8') + `<ellipse cx="272" cy="112" rx="76" ry="13" fill="#c94a4a" stroke="${SI}" stroke-width="3"/><ellipse cx="272" cy="106" rx="56" ry="9" fill="#ffb0a0"/>` + sCart('cos:pet', 238, 38, 68) + sR(352, 94, 40, 14, '#7fb6ff', 5) + sP('M356 94q16-14 32 0Z', '#8a4a24') },
+  tre: { c: '#2f8060', t: 'Treinos', s: () => `${TRN_IDS.length + 2} treinos do mago`, d: () => `<rect width="414" height="130" fill="#7fc6c0"/>` + sMorros('#4f9a78', '#3f8a5a') + sChao('#c9a870', 104) + sRunas(262, 114, 96, '#7a4f2a') + sR(150, 60, 9, 50, '#7a4a24', 2) + sP('M136 66h37v26q-18 14-37 0Z', '#e0b46a') + sC(154, 78, 8, '#e0483e', 2.5) + sCart('tre:equ', 222, 24, 82) + sMastro(350, '#2f8060') },
+  'tre:up': { c: '#9a5a34', s: () => 'Valem para todos os treinos', d: () => sPalco('#7d4526', '#8c5030', '#3f200f') + sMesa(180, 170) + sCart('tre:up', 220, 14, 76) + sP('M130 30v50M120 40h20', 'none', 5, '#b8c2d4') + sVela(330, 89) },
+  'tre:cps': { c: '#a8503a', s: () => _cc.ccCps, d: () => sPalco('#8f3f2c', '#a04a36', '#421a10') + sCart('tre:cps', 218, 14, 96) + ['M138 88q14-28 30 0', 'M354 88q14-28 30 0'].map(d => sP(d, 'none', 4, '#ffd36a')).join('') + sC(153, 96, 6, '#ffd36a', 2.5) + sC(369, 96, 6, '#ffd36a', 2.5) },
+  'tre:mem': { c: '#4350b8', s: () => _cc.ccMem, d: () => sPalco('#333e98', '#3f4bab', '#1a1f56') + sRunas(262, 114, 104, '#9ff3e6') + sCart('tre:mem', 216, 18, 92) + sP('M142 108V66l10-10 10 10v42ZM364 108V66l10-10 10 10v42Z', '#7fe3d4') },
+  'tre:selo': { c: '#7a3a94', s: () => _cc.ccSelo, d: () => sPalco('#64307c', '#733a8d', '#2f1240') + sMesa(150, 236, '#8a5a2a', 100) + sP('M196 24h132v66H196Z', '#efdcae') + sCart('tre:selo', 226, 20, 74) + sVela(172, 97) },
+  'tre:esf': { c: '#2377a8', s: () => _cc.ccEsf, d: () => `<rect width="414" height="130" fill="#1c5f8a"/>` + sEstrelas('#bfeaff') + sChao('#123f5e') + sCart('tre:esf', 214, 20, 92) + [[150, 70, 11, '#7fe3d4'], [186, 44, 7, '#ff9ad5'], [342, 40, 8, '#ffd36a'], [374, 78, 12, '#7fb6ff']].map(a => sC(...a)).join('') },
+  'tre:equ': { c: '#2f8a5a', s: () => _cc.ccEqu, d: () => `<rect width="414" height="130" fill="#8fd6c0"/>` + sMorros('#5aa878', '#3f8a5a') + sR(196, 98, 130, 16, '#7d86ad', 4) + sCart('tre:equ', 218, 10, 88) + sArvore(150, 112, .8) + sArvore(372, 114, .95) },
+  'tre:alqr': { c: '#a03a78', s: () => _cc.ccAlqr, d: () => sPalco('#862f64', '#963a72', '#3d102b') + sMesa(140, 246, '#7a4f2a', 98) + sCart('tre:alqr', 222, 18, 76) + sP('M160 95v-20h-5v-8h22v8h-5v20ZM346 95V65h-5v-8h22v8h-5v30Z', '#7fe3d4') },
+  'tre:esp': { c: '#4d549c', s: () => _cc.ccEsp, d: () => sPalco('#3c4284', '#484f96', '#1c1f48') + sP('M136 110V50a22 22 0 0 1 44 0v60ZM344 110V50a22 22 0 0 1 44 0v60Z', '#bfd8ff') + sP('M146 60l16-16M150 84l22-22M354 60l16-16M358 84l22-22', 'none', 4, '#fff') + sCart('tre:esp', 216, 14, 92) },
+  lib: { c: '#3a7f86', t: 'Atividades', s: () => _cc.ccDaily ? `Tarefas do dia: ${_cc.ccDaily.toLowerCase()}` : 'O que há para fazer', d: () => `<rect width="414" height="130" fill="#8fd0e0"/>` + sMorros('#5aa090', '#4f9a5a') + sTorre(178, 108, .72, '#c9a878', '#c94a4a') + sTorre(346, 110, .8, '#c9a878', '#3f8fc0') + sChao('#c9a870', 110) + sR(206, 66, 92, 46, '#a8703a') + sP('M196 66l14-24h84l14 24Z', '#e0483e') + sP('M224 42l-5 24M252 42v24M280 42l5 24', 'none', 9, '#fff1c8') + sR(196, 62, 112, 7, '#7a4a24', 2) },
+  'lib:daily': { c: '#a8842a', s: () => _cc.ccDaily, d: () => sPalco('#8f6e20', '#a07c2a', '#4a370c') + sR(186, 22, 154, 78, '#8a5a2a', 4) + sP('M200 34h36v48h-36ZM246 34h36v48h-36ZM292 34h36v48h-36Z', '#f1e6c8') + sP('M206 48h24M206 58h24M206 68h14M252 48h24M252 58h24M252 68h14M298 48h24M298 58h24M298 68h14', 'none', 2.5, '#a8957a') + sC(218, 34, 4, '#e0483e', 2) + sC(264, 34, 4, '#3f8fc0', 2) + sC(310, 34, 4, '#5fa04a', 2) + sR(196, 100, 8, 14, '#5a3418', 0, 2.5) + sR(322, 100, 8, 14, '#5a3418', 0, 2.5) },
+  'lib:contr': { c: '#93343a', s: () => _cc.ccContr, d: () => sPalco('#7a2a30', '#8a343a', '#380e12') + sP('M312 20h30v66l-15-10-15 10ZM356 20h30v66l-15-10-15 10Z', '#e0a93c') + sMesa(186, 156, '#7a4f2a', 98) + sCart('lib:contr', 222, 20, 78) + sVela(206, 95) },
+  'lib:cofre': { c: '#54658a', s: () => _cc.ccCofre, d: () => sPalco('#44547a', '#50618a', '#1e273f') + sP('M176 112a88 88 0 0 1 176 0Z', '#38466a') + sCart('lib:cofre', 220, 20, 88) + [[150, 104], [166, 104], [158, 96], [364, 104], [380, 104], [372, 96]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="10" ry="6" fill="#ffd36a" stroke="${SI}" stroke-width="2.5"/>`).join('') },
+  'lib:exp': { c: '#3f8a4a', s: () => _cc.ccExp, d: () => `<rect width="414" height="130" fill="#a8dcea"/>` + sP('M130 100 186 34l30 32 30-40 62 74Z', '#7d86ad') + sP('M186 34l-14 17 10 5 8-6 9 5ZM246 26l-15 20 11 5 8-7 12 6Z', '#fff', 2.5) + sMorros('#5aa878', '#4a9a4a') + sP('M250 134Q300 116 262 106T300 90', 'none', 9, '#e9d8ae') + sArvore(152, 114, .8) + sArvore(376, 114, 1) + sCart('cos:pet', 278, 62, 54) },
+  'lib:gar': { c: '#5a8a2a', s: () => _cc.ccGar, d: () => `<rect width="414" height="130" fill="#b8e0c0"/>` + sP('M150 112V52a112 60 0 0 1 224 0v60Z', '#d6f3ea') + sP('M206 112V14M262 112V-4M318 112V14M150 60h224', 'none', 3) + sChao('#6b431f', 106) + [[180, '#ffd36a'], [226, '#ff8a9c'], [298, '#b59cff'], [344, '#ffd36a']].map(([x, c]) => sP(`M${x} 108V84q-14-2-14-12 14 0 14 12 0-10 14-12 0 10-14 12`, '#5fa04a', 2.5) + sC(x, 68, 8, c, 2.5)).join('') + sCart('lib:gar', 230, 38, 66) },
+  'lib:lib': { c: '#8a5628', s: () => _cc.ccLib, d: () => sPalco('#6b3f1c', '#7a4a24', '#3a1f0c') + sEstante(4, 38, 124, ['#c94a4a', '#3f8fc0', '#e0a93c', '#5fa04a']) + sEstante(322, 38, 92, ['#5fa04a', '#b59cff', '#c94a4a', '#e0a93c']) + sMesa(146, 160, '#8a5a2a', 98) + sCart('lib:lib', 190, 30, 70) + sVela(282, 95) },
+  'lib:alq': { c: '#4f8038', s: () => _cc.ccAlq, d: () => sPalco('#3b622a', '#477334', '#1c3012') + sR(128, 40, 62, 6, '#7a4a24', 0, 2.5) + sP('M138 40V24h12v16ZM158 40V18h8v22ZM172 40V26h12v14Z', '#ff9ad5', 2.5) + sR(336, 40, 62, 6, '#7a4a24', 0, 2.5) + sP('M346 40V20h12v20ZM366 40V26h16v14Z', '#7fe3d4', 2.5) + sFogo(262, 116, .5) + sCart('lib:alq', 212, 14, 98) },
+  'lib:reino': { c: '#4f8f3a', s: () => _cc.ccReino, d: () => `<rect width="414" height="130" fill="#8fd0ea"/>` + sMorros('#7fc06a', '#5c9a45') + sP('M120 134Q210 112 250 114T418 110', 'none', 10, '#e9d8ae') + sTorre(188, 104, .5, '#c9a878', '#e0a93c') + sCart('lib:reino', 214, 34, 78) + sTorre(322, 104, .6, '#c9a878', '#3f8fc0') + sTorre(376, 108, .75, '#5a4a78', '#2a1a48') },
+  'lib:fest': { c: '#8f3a8a', s: () => _cc.ccFest, d: () => `<rect width="414" height="130" fill="#3a1a5a"/>` + sEstrelas() + sP('M-4 12Q104 46 207 16T418 14', 'none', 3) + [[60, 27, '#e0483e'], [104, 27, '#ffd36a'], [150, 23, '#5fd9c6'], [250, 16, '#ff9ad5'], [296, 19, '#ffd36a'], [340, 19, '#5fd9c6'], [382, 16, '#e0483e']].map(([x, y, c]) => sP(`M${x - 9} ${y}h18l-9 18Z`, c, 2.5)).join('') + sChao('#5a2a5a') + sFogo(160, 112, .7) + sCart('lib:fest', 220, 36, 78) + sTorre(360, 112, .7, '#c9a878', '#c94a4a') },
+  cos: { c: '#a03a6a', t: 'Cosméticos', s: () => 'Só muda a aparência', d: () => sPalco('#8a2f5a', '#9a3a68', '#42122a') + sR(150, 20, 236, 6, '#e0a93c', 3) + sCart('cos:mage', 160, 30, 70) + sCart('cos:hat', 240, 32, 62) + sCart('cos:pet', 316, 40, 60) },
+  'cos:mage': { c: '#4a48b8', s: () => _cc.ccCMage + ' mantos', d: () => sPalco('#3a3898', '#4644aa', '#1b1a50') + sR(146, 22, 236, 6, '#e0a93c', 3) + ['#c94a4a', '#3f8a4a', '#e0a93c'].map((c, i) => sP(`M${[190, 320, 356][i]} 28l-15 70h30Z`, c)).join('') + sCart('cos:mage', 220, 32, 76) },
+  'cos:pet': { c: '#a8622a', s: () => _cc.ccCPet + ' pelagens', d: () => sPalco('#8a4e1e', '#9a5a28', '#46240a') + `<ellipse cx="262" cy="112" rx="84" ry="12" fill="#c94a4a" stroke="${SI}" stroke-width="3"/>` + sCart('cos:pet', 218, 18, 90) + ['#eaf4ff', '#5a3a78', '#ffb0d0', '#ffd36a'].map((c, i) => sC([148, 174, 350, 376][i], 94, 13, c)).join('') },
+  'cos:hat': { c: '#a8343f', s: () => _cc.ccCHat + ' acessórios', d: () => sPalco('#8f2a35', '#a03640', '#450f16') + sR(136, 84, 254, 8, '#7a4a24', 2) + sP('M150 84q16-46 32 0ZM330 84V58h34v26Z', '#3f8fc0') + sP('M322 84h50', 'none', 5, '#1f4f70') + sCart('cos:hat', 218, 8, 80) },
+};
+function salaChave() { if (curTab in CV) return CV[curTab] ? curTab + ':' + CV[curTab] : curTab;
+  if (curTab === 'war') for (const k of ['spells', 'arm', 'pact']) if (!$('wv-' + k).hidden) return 'war:' + k; return curTab; }
+const _salaEl = {};
+// chamada ao trocar de tela e duas vezes por segundo: troca a cor da sala, monta a cena e atualiza a etiqueta
+function salaPinta() {
+  const k = salaChave(), L = SALAS[k]; if (!L) return; const e = _salaEl[k] || (_salaEl[k] = document.querySelector(`.sala[data-sala="${k}"]`)); if (!e) return;
+  if (SALA.k !== k) { SALA.k = k; renderCards(); document.querySelector('.book').style.setProperty('--s1', L.c); }
+  const v = L.v ? L.v() : k === 'fam' ? Object.keys(THUMB).length : 1; // a cena só é refeita quando algo nela muda
+  if (e.dataset.v !== String(v)) { e.dataset.v = v; e.querySelector('.cena').innerHTML = `<svg viewBox="0 0 414 130" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">${L.d()}</svg>`; }
+  let s = ''; try { s = L.s() || ''; } catch (x) {} const b = e.querySelector('.salast'); if (b.textContent !== s) b.textContent = s; b.hidden = !s;
+}
+(function salaMonta() {
+  const cena = '<i class="cena" aria-hidden="true"></i>', et = '<span class="salast"></span>';
+  for (const t of ['fam', 'upg', 'war', 'rel', 'awk', 'pet', 'tre', 'lib', 'cos']) { // entrada de cada aba
+    const h = document.createElement('div'); h.className = 'wvhead sala topo'; h.dataset.sala = t; h.innerHTML = `${cena}<div class="sub hrow">${SALAS[t].t}</div>${et}`; $('panel-' + t).prepend(h); }
+  document.querySelectorAll('.cview, .wview').forEach(v => { const k = v.dataset.view || 'war:' + v.id.slice(3), h = v.querySelector('.wvhead'); if (!SALAS[k]) return; // telas de dentro: o cabeçalho que já existe vira a sala
+    h.classList.add('sala'); h.dataset.sala = k; h.insertAdjacentHTML('afterbegin', cena); h.insertAdjacentHTML('beforeend', et); const b = h.querySelector('.back'); b.innerHTML = '<span aria-hidden="true">‹</span>'; b.setAttribute('aria-label', 'Voltar'); });
+  // abas numa linha só: desenho em todas, nome só na aberta
+  const ic = { fam: ['0 0 64 64', `<path d="M14 24 12 8l12 7h16l12-7-2 16c5 20-4 34-18 34S9 44 14 24Z" fill="#8a6ad0" stroke="${SI}" stroke-width="3" stroke-linejoin="round"/><path d="M22 40c2 12 18 12 20 0Z" fill="#d9ccff"/><circle cx="24" cy="27" r="8" fill="#fff" stroke="${SI}" stroke-width="2.5"/><circle cx="40" cy="27" r="8" fill="#fff" stroke="${SI}" stroke-width="2.5"/><circle cx="25" cy="28" r="3.5" fill="${SI}"/><circle cx="39" cy="28" r="3.5" fill="${SI}"/><path d="M28 34h8l-4 7Z" fill="#ffb347" stroke="${SI}" stroke-width="2.5" stroke-linejoin="round"/>`], upg: '[data-cv="upg:list"] svg', war: '[data-wv="pact"] svg', rel: '[data-cv="rel:achs"] svg', awk: '#treeOpen svg', pet: '[data-cv="cos:pet"] svg', tre: '[data-cv="tre:up"] svg', lib: '[data-cv="lib:daily"] svg', cos: '[data-cv="cos:mage"] svg' };
+  document.querySelectorAll('.tabs button').forEach(b => { const d = ic[b.dataset.tab], s = typeof d === 'string' ? document.querySelector(d) : null, tx = b.firstChild, n = document.createElement('span'); n.className = 'tn'; n.textContent = tx.textContent; b.title = n.textContent; tx.replaceWith(n);
+    n.insertAdjacentHTML('beforebegin', `<svg class="ti" viewBox="${s ? s.getAttribute('viewBox') : d[0]}" aria-hidden="true">${s ? sCopia(s) : d[1]}</svg>`); });
+  // cada cartão tem a cor da sala que ele abre, e cada familiar tem a sua cor no retrato
+  document.querySelectorAll('[data-cv]').forEach(b => SALAS[b.dataset.cv] && b.style.setProperty('--cs', SALAS[b.dataset.cv].c)); document.querySelectorAll('[data-wv]').forEach(b => b.style.setProperty('--cs', SALAS['war:' + b.dataset.wv].c));
+  const fc = ['#c98a2c', '#8a5cc0', '#3f7fc0', '#7d86ad', '#c2512c', '#5c6ab8', '#2f97a8', '#3a48a0', '#b8453a', '#b8893a', '#5a9440', '#5b7f8a', '#7a3f92', '#a83a50']; GENS.forEach((g, i) => famEls[g.id].style.setProperty('--fc', fc[i % fc.length]));
+  // Poderes Arcanos: "Comprar tudo" sai do cabeçalho e vira uma barra no pé da tela
+  const f = document.createElement('div'); f.className = 'salape'; f.append($('autoUpg'), $('buyAll')); document.querySelector('[data-view="upg:list"]').append(f);
+  document.querySelector('.book').addEventListener('click', () => queueMicrotask(salaPinta)); setInterval(() => { if (!document.hidden && !SHEET.min) salaPinta(); }, 500);
+})();
 /* ================= CÓPIA DE SEGURANÇA (v285, pedido do Vander) =================
    O progresso fica guardado só no navegador do aparelho. Aqui ele vira um código (ou um arquivo de texto com o mesmo código) que dá para guardar
    e usar em qualquer aparelho. Formato: TORRE1.<conferência>.<progresso em base64>. A conferência descobre código cortado ou trocado. */

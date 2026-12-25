@@ -875,7 +875,7 @@ function checkAchs() {
   achBoot = false;
 }
 function renderAchs() {
-  const n = achN(); $('achHead').firstChild.textContent = `Conquistas ${n}/${ACHS.length} (+${n * 2}% de produção)`;
+  $('achHead').firstChild.textContent = 'Conquistas';
   ACHS.forEach(([id]) => achEls[id].classList.toggle('on', !!S.ach[id]));
 }
 const relEls = {};

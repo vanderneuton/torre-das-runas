@@ -35,5 +35,6 @@ O jogo publicado é um arquivo só, `index.html`, mas ele é **montado** a parti
 10. `node testes/chefes.js`: golpes dos chefes. Defende e deixa passar cada golpe do Cavaleiro e do Lich, confere o dano, o chefe tonto e se o aviso fica ao alcance do dedo, e tira prints em `testes/chefes/`.
 11. `node testes/ceu.js`: Céu do Arquimago. Acende as 12 estrelas, confere runas, missões, prêmios, as Estrelas Eternas e o Despertar. Tira prints em `testes/ceu/`.
 12. `node testes/abas.js`: abas que abrem aos poucos. Num jogo novo, confere a ordem em que abas e cartões aparecem, as histórias, o Despertar e que quem já jogava não perde nada. Tira prints em `testes/abas/`.
+13. `node testes/avisos.js`: lança os seis feitiços, a Sinfonia Arcana e termina duelos ganhando e perdendo, e confere que nenhum aviso aparece. Confere também que, no ícone do Reino Vivo, as pás giram no próprio eixo. Tira prints em `testes/avisos/`.
 
 Precisa de Node com Playwright e Chromium, e Python 3. O three.js dos testes vem do npm e fica em `testes/.cache/`.

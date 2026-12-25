@@ -103,6 +103,7 @@ body.gq-media :is(.floorbar, .book, .debug, .spellbar, .grip), body.gq-leve :is(
 
 /* v287: Reino Vivo */
 .c-reino { background: linear-gradient(#3f6a3a, #1a3018); }
+.c-reino .ci .a-spin { transform-box: view-box; transform-origin: 44.5px 26px; } /* v293: as pás giram no próprio eixo; o resto do ícone fica parado */
 .reinobox { display: grid; gap: 10px; }
 .vila { background: linear-gradient(var(--f1), var(--f2)); border: 2.5px solid #05060c; border-radius: 14px; padding: 11px 12px; display: grid; gap: 8px; color: #fff; }
 .vila.apag { background: linear-gradient(#4a4658, #262334); } .vila.foco { box-shadow: 0 0 0 2.5px #ffd36a; }

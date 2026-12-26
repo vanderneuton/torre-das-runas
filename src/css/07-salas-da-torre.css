@@ -113,7 +113,7 @@
 @keyframes csLuz { 0%, 30%, 100% { opacity: 0; } 45%, 80% { opacity: 1; } }
 @keyframes ecLua { 0% { transform: translate(30px, -22px); opacity: 0; } 8% { opacity: 1; } 38%, 62% { transform: translate(0, 0); opacity: 1; } 92% { opacity: 1; } 100% { transform: translate(-30px, 22px); opacity: 0; } }
 @keyframes ecLuz { 0%, 16%, 86%, 100% { opacity: 1; } 34%, 66% { opacity: 0; } }
-@keyframes ecBrilho { 50% { transform: scale(1.14); opacity: .42; } }
+@keyframes ecBrilho { 50% { transform: scale(1.1); } }
 
 /* fusão: órbita deitada em volta do cristal do meio; a metade de cima passa por trás (menor), a de baixo pela frente (maior) */
 .ccard:is(:hover, :focus-visible, .play) .fu-frente.fu-e { animation: fuVoltaE 2.4s linear infinite, fuSegunda 2.4s step-end infinite; }

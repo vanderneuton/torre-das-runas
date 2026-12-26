@@ -17,6 +17,7 @@ const ARTE_PAL = {
   mel_sol: ['#ffc93c', '#fff1c8'], mel_raios: ['#ff9b3d'], mel_lua: ['#4a2e8c', '#b59cff', '#33206a'],
 };
 const ARTE_VISTA = { mel_livro: [-0.4, 0.14], mel_seta: [-0.4, 0.14], mel_bigorna: [0.35, 0.3], mel_martelo: [0.3, 0.2], mel_muro_tras: [0, 0.42], mel_torre: [0, 0.42], mel_muro_frente: [0, 0.42], mel_sol: [0, 0.08], mel_raios: [0, 0.08], mel_lua: [0, 0.08] }; // giro [para o lado, de cima]
+const ARTE_ZOOM = { mel_muro_tras: 0.84, mel_torre: 0.84, mel_muro_frente: 0.84 }; // o castelo é largo e alto: menor na foto para nada sair cortado
 /* linha preta em volta, sem recortar: as partes de uma mesma arte precisam continuar no mesmo lugar */
 function arteLinha(src) {
   const N = 192, tela = () => { const e = document.createElement('canvas'); e.width = e.height = N; return e; };
@@ -31,7 +32,7 @@ function arteLinha(src) {
 function artesMelhorias() {
   if (!THREEOK) return;
   const nomes = Object.keys(ARTE_PAL);
-  let h = 5381; const t = artesMelhorias.toString() + nomes.map(n => BLENDER[n].join() + ARTE_PAL[n] + ARTE_VISTA[n]).join(); for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0;
+  let h = 5381; const t = artesMelhorias.toString() + nomes.map(n => BLENDER[n].join() + ARTE_PAL[n] + ARTE_VISTA[n] + ARTE_ZOOM[n]).join(); for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0;
   let c = {}; try { c = JSON.parse(localStorage.getItem(ARTE_KEY) || '{}') || {}; } catch (e) { c = {}; }
   if (c.h !== h) {
     if (!thumbInit()) return; thumbR.setSize(384, 384); const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.0065;
@@ -40,7 +41,7 @@ function artesMelhorias() {
     const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight('#d8e4ff', '#2a2440', 0.55)); const sol = new THREE.DirectionalLight('#fff', 0.75); sol.position.set(-2, 3, 4); cena.add(sol); // luz própria, mais baixa: com a das fotos as cores claras estouravam
     for (const n of nomes) {
       const mat = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), g = new THREE.Group(); g.add(new THREE.Mesh(blenderGeo(n, ARTE_PAL[n]), mat));
-      const [ry, rx] = ARTE_VISTA[n] || [0, 0.12]; g.rotation.set(rx, ry, 0); outline(g);
+      const [ry, rx] = ARTE_VISTA[n] || [0, 0.12]; g.rotation.set(rx, ry, 0); g.scale.setScalar(ARTE_ZOOM[n] || 1); outline(g);
       cena.add(g); g.updateMatrixWorld(true); thumbR.render(cena, cam); c[n] = arteLinha(thumbR.domElement); cena.remove(g); mat.dispose();
     }
     lin.value = lin0; thumbR.setSize(96, 96); thumbFree();
@@ -56,7 +57,8 @@ function artesMelhorias() {
   poe('upg:fus', `${img('mel_altar')}${pedra('mel_pedra_e', 'e', 'atras')}${pedra('mel_pedra_d', 'd', 'atras')}<g class="fu-mid" style="transform-box:view-box;transform-origin:32px 30px">${img('mel_cristal')}</g>${pedra('mel_pedra_e', 'e', 'frente')}${pedra('mel_pedra_d', 'd', 'frente')}`);
   // castelo: a muralha se abre para os lados, por trás e pela frente da torre, uma vez só
   const eixo = (y) => `style="transform-box:view-box;transform-origin:32px ${y}px"`;
-  poe('upg:castelo', `<g transform="translate(-6.4 -6.4) scale(1.2)"><g class="cs-muro" ${eixo(45)}>${img('mel_muro_tras')}</g>${img('mel_torre')}<g class="cs-muro" ${eixo(45)}>${img('mel_muro_frente')}</g></g><g class="cs-luz">${luz(4, 34)}${luz(60, 34)}${luz(10, 12)}${luz(55, 10)}</g>`);
+  poe('upg:castelo', `<g transform="translate(-4.5 -4.5) scale(1.14)"><g class="cs-muro" ${eixo(45)}>${img('mel_muro_tras')}</g>${img('mel_torre')}<g class="cs-muro" ${eixo(45)}>${img('mel_muro_frente')}</g></g><g class="cs-luz">${luz(4, 34)}${luz(60, 34)}${luz(10, 12)}${luz(55, 10)}</g>`);
   // caminho: o sol parado, irradiando; a lua roxa chega, tampa o sol inteiro e vai embora
-  poe('upg:path', `<g class="ec-luz"><circle class="ec-brilho" cx="32" cy="32" r="27" fill="#ffd36a" opacity=".22" ${eixo(32)}/>${img('mel_raios')}</g>${img('mel_sol')}<g class="ec-lua">${img('mel_lua')}</g>`);
+  const halo = [[30, '.2'], [26, '.34'], [22, '.6']].map(([r, o]) => `<circle cx="32" cy="32" r="${r}" fill="#ffd36a" opacity="${o}"/>`).join(''); // o brilho fica sempre: com a lua na frente, o sol continua aparecendo em volta
+  poe('upg:path', `<g class="ec-brilho" ${eixo(32)}>${halo}</g><g class="ec-luz">${img('mel_raios')}</g>${img('mel_sol')}<g class="ec-lua">${img('mel_lua')}</g>`);
 }

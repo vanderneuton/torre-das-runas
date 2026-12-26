@@ -17,7 +17,7 @@ const ARTE_PAL = {
   mel_sol: ['#ffc93c', '#fff1c8'], mel_raios: ['#ff9b3d'], mel_lua: ['#4a2e8c', '#b59cff', '#33206a'],
 };
 const ARTE_VISTA = { mel_livro: [-0.4, 0.14], mel_seta: [-0.4, 0.14], mel_bigorna: [0.35, 0.3], mel_martelo: [0.3, 0.2], mel_muro_tras: [0, 0.42], mel_torre: [0, 0.42], mel_muro_frente: [0, 0.42], mel_sol: [0, 0.08], mel_raios: [0, 0.08], mel_lua: [0, 0.08] }; // giro [para o lado, de cima]
-const ARTE_ZOOM = { mel_muro_tras: 0.84, mel_torre: 0.84, mel_muro_frente: 0.84 }; // o castelo é largo e alto: menor na foto para nada sair cortado
+const ARTE_ZOOM = { mel_muro_tras: 0.84, mel_torre: 0.84, mel_muro_frente: 0.84, mel_sol: 0.8, mel_raios: 0.8 }; // o castelo é largo e alto: menor na foto para nada sair cortado
 /* linha preta em volta, sem recortar: as partes de uma mesma arte precisam continuar no mesmo lugar */
 function arteLinha(src) {
   const N = 192, tela = () => { const e = document.createElement('canvas'); e.width = e.height = N; return e; };
@@ -59,6 +59,6 @@ function artesMelhorias() {
   const eixo = (y) => `style="transform-box:view-box;transform-origin:32px ${y}px"`;
   poe('upg:castelo', `<g transform="translate(-4.5 -4.5) scale(1.14)"><g class="cs-muro" ${eixo(45)}>${img('mel_muro_tras')}</g>${img('mel_torre')}<g class="cs-muro" ${eixo(45)}>${img('mel_muro_frente')}</g></g><g class="cs-luz">${luz(4, 34)}${luz(60, 34)}${luz(10, 12)}${luz(55, 10)}</g>`);
   // caminho: o sol parado, irradiando; a lua roxa chega, tampa o sol inteiro e vai embora
-  const halo = [[30, '.2'], [26, '.34'], [22, '.6']].map(([r, o]) => `<circle cx="32" cy="32" r="${r}" fill="#ffd36a" opacity="${o}"/>`).join(''); // o brilho fica sempre: com a lua na frente, o sol continua aparecendo em volta
-  poe('upg:path', `<g class="ec-brilho" ${eixo(32)}>${halo}</g><g class="ec-luz">${img('mel_raios')}</g>${img('mel_sol')}<g class="ec-lua">${img('mel_lua')}</g>`);
+  const halo = [[30, '.2'], [26, '.34'], [22, '.6']].map(([r, o]) => `<circle cx="32" cy="32" r="${r}" fill="#ffd36a" opacity="${o}"/>`).join(''); // o sol não apaga nem some: a lua, maior que ele, é que passa na frente
+  poe('upg:path', `<g class="ec-brilho" ${eixo(32)}>${halo}</g>${img('mel_raios')}${img('mel_sol')}<g class="ec-lua">${img('mel_lua')}</g>`);
 }

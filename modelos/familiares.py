@@ -1244,8 +1244,8 @@ def melhorias():
         r = 0.98 if i % 2 == 0 else 0.86
         prisma(c, [(dx * 0.62 + dy * 0.13, dy * 0.62 - dx * 0.13), (dx * r, dy * r), (dx * 0.62 - dy * 0.13, dy * 0.62 + dx * 0.13)], 0.1, 0, -0.05, 0.015)
     c = parte('mel_lua')  # maior que o sol: quando passa na frente, tampa tudo
-    prisma(c, [(math.cos(a) * 0.7, math.sin(a) * 0.7) for a in (i / 32 * math.tau for i in range(32))], 0.16, 0, 0.42, 0.11, 1)
-    for x, y, r in ((-0.25, 0.14, 0.15), (0.2, -0.22, 0.12), (0.17, 0.28, 0.08)):
+    prisma(c, [(math.cos(a) * 0.88, math.sin(a) * 0.88) for a in (i / 36 * math.tau for i in range(36))], 0.16, 0, 0.42, 0.11, 1)
+    for x, y, r in ((-0.31, 0.18, 0.18), (0.25, -0.28, 0.15), (0.21, 0.35, 0.1)):
         bola(c, (x, y, 0.51), (r, r, 0.03), 2, seg=10, aneis=6)
 
 

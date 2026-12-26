@@ -106,13 +106,11 @@
 .ccard:is(:hover, :focus-visible, .play) .cs-muro { animation: csMuro 2.2s ease-in-out 1; }
 .ccard:is(:hover, :focus-visible, .play) .cs-luz { animation: csLuz 2.2s linear 1; }
 .ccard:is(:hover, :focus-visible, .play) .ec-lua { animation: ecLua 3.2s ease-in-out 1; }
-.ccard:is(:hover, :focus-visible, .play) .ec-luz { animation: ecLuz 3.2s ease-in-out 1; }
 .ccard:is(:hover, :focus-visible, .play) .ec-brilho { animation: ecBrilho 1.6s ease-in-out 2; }
 .cs-luz, .ec-lua { opacity: 0; }
 @keyframes csMuro { 0%, 100% { transform: scale(1); } 14% { transform: scale(.5, .66); } 30% { transform: scale(.5, .66); } 82% { transform: scale(1.04, 1.02); } }
 @keyframes csLuz { 0%, 30%, 100% { opacity: 0; } 45%, 80% { opacity: 1; } }
-@keyframes ecLua { 0% { transform: translate(30px, -22px); opacity: 0; } 8% { opacity: 1; } 38%, 62% { transform: translate(0, 0); opacity: 1; } 92% { opacity: 1; } 100% { transform: translate(-30px, 22px); opacity: 0; } }
-@keyframes ecLuz { 0%, 16%, 86%, 100% { opacity: 1; } 34%, 66% { opacity: 0; } }
+@keyframes ecLua { 0% { transform: translate(40px, -28px); opacity: 0; } 8% { opacity: 1; } 38%, 62% { transform: translate(0, 0); opacity: 1; } 92% { opacity: 1; } 100% { transform: translate(-40px, 28px); opacity: 0; } }
 @keyframes ecBrilho { 50% { transform: scale(1.1); } }
 
 /* fusão: órbita deitada em volta do cristal do meio; a metade de cima passa por trás (menor), a de baixo pela frente (maior) */

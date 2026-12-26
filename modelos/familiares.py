@@ -1233,19 +1233,13 @@ def melhorias():
         cone(c, (x, -0.02, 0), 0.25, 0, 0.34, 3, lados=10, borda=0.015, borda_cor=4)
     prisma(c, [(-0.17, -0.73), (0.17, -0.73), (0.17, -0.52), (0.11, -0.43), (0, -0.39), (-0.11, -0.43), (-0.17, -0.52)], 0.08, 5, 1.02, 0.015, 8)
 
-    # caminho: um eclipse. sol: 0 sol · 1 sol claro; raios: 0 raio; lua: 0 lua · 1 borda da lua · 2 cratera
+    # caminho: um eclipse. sol: 0 sol · 1 sol claro; lua: 0 lua · 1 borda da lua · 2 cratera
     c = parte('mel_sol')
     bola(c, (0, 0, 0), (0.56, 0.56, 0.26), 0, seg=20, aneis=12)
     bola(c, (-0.2, 0.22, 0.24), (0.15, 0.13, 0.05), 1, seg=10, aneis=6)
-    c = parte('mel_raios')
-    for i in range(10):
-        a = i / 10 * math.tau
-        dx, dy = math.cos(a), math.sin(a)
-        r = 0.98 if i % 2 == 0 else 0.86
-        prisma(c, [(dx * 0.62 + dy * 0.13, dy * 0.62 - dx * 0.13), (dx * r, dy * r), (dx * 0.62 - dy * 0.13, dy * 0.62 + dx * 0.13)], 0.1, 0, -0.05, 0.015)
-    c = parte('mel_lua')  # maior que o sol: quando passa na frente, tampa tudo
-    prisma(c, [(math.cos(a) * 0.88, math.sin(a) * 0.88) for a in (i / 36 * math.tau for i in range(36))], 0.16, 0, 0.42, 0.11, 1)
-    for x, y, r in ((-0.31, 0.18, 0.18), (0.25, -0.28, 0.15), (0.21, 0.35, 0.1)):
+    c = parte('mel_lua')  # um pouco maior que o sol: quando passa na frente, tampa tudo
+    prisma(c, [(math.cos(a) * 0.63, math.sin(a) * 0.63) for a in (i / 36 * math.tau for i in range(36))], 0.16, 0, 0.42, 0.11, 1)
+    for x, y, r in ((-0.22, 0.13, 0.13), (0.18, -0.2, 0.11), (0.15, 0.25, 0.07)):
         bola(c, (x, y, 0.51), (r, r, 0.03), 2, seg=10, aneis=6)
 
 

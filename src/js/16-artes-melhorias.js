@@ -14,10 +14,10 @@ const ARTE_PAL = {
   mel_pedra_d: ['#ffc4e6', '#ff86c8', '#d25a9c'],
   mel_altar: ['#6b7290', '#a9b1d0', '#9ff3e6'],
   mel_muro_tras: PEDRAS, mel_torre: PEDRAS, mel_muro_frente: PEDRAS,
-  mel_sol: ['#ffc93c', '#fff1c8'], mel_raios: ['#ff9b3d'], mel_lua: ['#4a2e8c', '#b59cff', '#33206a'],
+  mel_sol: ['#ffc93c', '#fff1c8'], mel_lua: ['#4a2e8c', '#b59cff', '#33206a'],
 };
-const ARTE_VISTA = { mel_livro: [-0.4, 0.14], mel_seta: [-0.4, 0.14], mel_bigorna: [0.35, 0.3], mel_martelo: [0.3, 0.2], mel_muro_tras: [0, 0.42], mel_torre: [0, 0.42], mel_muro_frente: [0, 0.42], mel_sol: [0, 0.08], mel_raios: [0, 0.08], mel_lua: [0, 0.08] }; // giro [para o lado, de cima]
-const ARTE_ZOOM = { mel_muro_tras: 0.84, mel_torre: 0.84, mel_muro_frente: 0.84, mel_sol: 0.8, mel_raios: 0.8 }; // o castelo é largo e alto: menor na foto para nada sair cortado
+const ARTE_VISTA = { mel_livro: [-0.4, 0.14], mel_seta: [-0.4, 0.14], mel_bigorna: [0.35, 0.3], mel_martelo: [0.3, 0.2], mel_muro_tras: [0, 0.42], mel_torre: [0, 0.42], mel_muro_frente: [0, 0.42], mel_sol: [0, 0.08], mel_lua: [0, 0.08] }; // giro [para o lado, de cima]
+const ARTE_ZOOM = { mel_muro_tras: 0.84, mel_torre: 0.84, mel_muro_frente: 0.84, mel_sol: 1 }; // o castelo é largo e alto: menor na foto para nada sair cortado
 /* linha preta em volta, sem recortar: as partes de uma mesma arte precisam continuar no mesmo lugar */
 function arteLinha(src) {
   const N = 192, tela = () => { const e = document.createElement('canvas'); e.width = e.height = N; return e; };
@@ -59,6 +59,7 @@ function artesMelhorias() {
   const eixo = (y) => `style="transform-box:view-box;transform-origin:32px ${y}px"`;
   poe('upg:castelo', `<g transform="translate(-4.5 -4.5) scale(1.14)"><g class="cs-muro" ${eixo(45)}>${img('mel_muro_tras')}</g>${img('mel_torre')}<g class="cs-muro" ${eixo(45)}>${img('mel_muro_frente')}</g></g><g class="cs-luz">${luz(4, 34)}${luz(60, 34)}${luz(10, 12)}${luz(55, 10)}</g>`);
   // caminho: o sol parado, irradiando; a lua roxa chega, tampa o sol inteiro e vai embora
-  const halo = [[30, '.2'], [26, '.34'], [22, '.6']].map(([r, o]) => `<circle cx="32" cy="32" r="${r}" fill="#ffd36a" opacity="${o}"/>`).join(''); // o sol não apaga nem some: a lua, maior que ele, é que passa na frente
-  poe('upg:path', `<g class="ec-brilho" ${eixo(32)}>${halo}</g>${img('mel_raios')}${img('mel_sol')}<g class="ec-lua">${img('mel_lua')}</g>`);
+  // o brilho amarelo do sol, sem pontas: um clarão suave que pulsa e continua aparecendo em volta da lua
+  const halo = '<defs><radialGradient id="ecG"><stop offset=".45" stop-color="#fff1a8" stop-opacity=".95"/><stop offset=".7" stop-color="#ffd36a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd36a" stop-opacity="0"/></radialGradient></defs><circle cx="32" cy="32" r="31" fill="url(#ecG)"/>';
+  poe('upg:path', `<g class="ec-brilho" ${eixo(32)}>${halo}</g>${img('mel_sol')}<g class="ec-lua">${img('mel_lua')}</g>`);
 }

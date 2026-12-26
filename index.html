@@ -17,7 +17,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700;800&family=Fondamento&family=Homemade+Apple&family=Rock+Salt&family=Kalam&family=Pirata+One&family=Alegreya+Sans:wght@400;500;700;800&family=Spline+Sans+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700;800&family=Fondamento&family=Homemade+Apple&family=Rock+Salt&family=Kalam&family=Gloria+Hallelujah&family=Pirata+One&family=Alegreya+Sans:wght@400;500;700;800&family=Spline+Sans+Mono:wght@400;600&display=swap">
 <style>
 /* Layout: torre noturna em canvas à esquerda (área de clique e de batalha), grimório de compras à direita; empilha no celular. Visual único (noite), escolhido de propósito. */
 :root {
@@ -1624,10 +1624,11 @@ body.cerco .floorbar, body.cerco #hint { visibility: hidden; }
 /* cada um com a sua mão e a sua tinta: Ilvara redonda e emendada (sépia), Morvan riscada e apressada (verde-escuro), o mago de forma e inclinada (azul) */
 .morvan .htx { --ink: 12,74,66; font-family: "Rock Salt", cursive; font-size: calc(var(--hz, 18px) * .86); line-height: 2.3; text-shadow: none; } .morvan .hcapit { color: #0c4a42; } .morvan cite { font-family: "Rock Salt", cursive; color: #0c4a42; font-size: 14px; }
 .mago .htx { --ink: 30,52,140; font-family: "Kalam", cursive; font-size: calc(var(--hz, 18px) * 1.12); line-height: 1.7; text-shadow: none; } .mago .hcapit { color: #1e348c; } .mago cite { font-family: "Kalam", cursive; color: #1e348c; }
+.cavaleiro .htx { --ink: 74,74,82; font-family: "Gloria Hallelujah", cursive; font-size: calc(var(--hz, 18px) * .95); line-height: 2; text-shadow: none; }
+.cavaleiro .htx i { display: inline-block; font-style: normal; transform: translateY(var(--b)) rotate(var(--a)); opacity: var(--c); }
 .hpg.apagada .hapag { opacity: .2; filter: none; } .hpg.apagada .hapag:nth-child(3n) { opacity: .09; } .hpg.apagada .hapag:nth-child(5n+1) { opacity: .28; } .hpg.apagada .hvolta { opacity: .72; } .hpg.apagada .hborrao { opacity: .16; }
 .hnota { margin: 20px auto 0; width: fit-content; padding: 7px 16px; background: #fff3d2; border: 2.5px solid #05060c; border-radius: 10px; font: 700 15px/1.3 var(--f-body); }
-.hpg.nova .htx > * { animation: hescreve .16s linear backwards; animation-delay: calc(var(--i) * 70ms + var(--d, 0s) + .9s); }
-.hpg.nova .htx > :first-child { animation-duration: 1s; animation-delay: var(--d, 0s); } @keyframes hescreve { from { clip-path: inset(-100% 130% -100% -30%); } to { clip-path: inset(-100% -40% -100% -30%); } }
+.hpg.nova .htx > * { animation: hescreve var(--u, .1s) linear var(--t, 0s) backwards, hespera 1ms linear var(--t, 0s) backwards; } @keyframes hespera { from, to { visibility: hidden; } } @keyframes hescreve { from { clip-path: inset(-100% 100% -100% -30%); } to { clip-path: inset(-100% 0% -100% -30%); } }
 .hborrao { display: inline-block; width: 3.4em; height: .78em; vertical-align: -.08em; background: var(--tinta); border-radius: 46% 54% 40% 60% / 60% 42% 58% 40%; transform: rotate(-1.5deg); } .hnome { color: #a3341f; font-weight: 400; }
 .hnum { position: absolute; left: 0; right: 0; bottom: 12px; font: 400 17px/1 var(--f-livro); color: #7a4a1c; } .hpg { min-height: 100%; } 
 /* a folha em tiras */
@@ -1637,7 +1638,7 @@ body.cerco .floorbar, body.cerco #hint { visibility: hidden; }
 .htira > .face > .hfolha { position: absolute; top: 0; height: 100%; overflow: hidden; box-shadow: none; } .htira > .face > i, .htira > .face > b { position: absolute; inset: 0; background: linear-gradient(90deg, #3a2208, transparent); opacity: 0; } .htira > .face > b { background: linear-gradient(270deg, #3a2208, transparent); }
 .hpg.molhada .htx > *, .hpg.molhada cite { visibility: hidden; }
 .hpg.nova cite { animation: hescreve .5s linear backwards; animation-delay: var(--f, 0s); }
-.hpena { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2; pointer-events: none; } .hpena svg { position: absolute; left: -2px; bottom: -3px; width: 38px; } .htira .hpena { display: none; }
+.hpena { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2; pointer-events: none; } .hpena svg { position: absolute; left: -2px; top: -46px; width: 38px; height: 48px; filter: drop-shadow(3px 4px 0 rgba(43,26,14,.22)); } .htira .hpena { display: none; }
 .hsombra { position: absolute; z-index: 2; width: 46px; margin-left: -23px; background: linear-gradient(90deg, transparent, rgba(40,22,6,.5), transparent); pointer-events: none; opacity: 0; }
 /* o livro fechado e a capa */
 .hlivro.fechado::before { left: 50%; border-radius: 6px 16px 16px 6px; } .hlivro.fechado > .hfolha.esq { visibility: hidden; }
@@ -12125,7 +12126,7 @@ $('abasTudo').addEventListener('click', () => { S.abas = { tudo: 1, a: {}, v: {}
 // Quem já joga há muito tempo também recebe uma por vez. Ler um capítulo inteiro dá Fragmentos, e o livro todo dá o Manto de Aldren.
 // Estado em S.hist, guardado no Despertar: n = páginas achadas, v = páginas lidas { índice: 1 }
 // {N} no texto é o nome que o cristal levou: aparece borrado em todas as páginas até a pessoa ler a página HIST_NOME.
-const HIST_CAP = 4, HIST_NOME = 15;
+const HIST_NOME = 16; // a página em que o mago escuta o nome do cavaleiro
 const hH = n => [`Vença a horda ${n}`, () => (S.bestWave || 0) >= n, () => (S.bestWave || 0) / n], hM = n => [`Abra o Marco ${n} da Árvore Rúnica`, () => marco() >= n, () => marco() / n];
 const HIST = [
   { t: 'A Primeira Torre', quem: 'Ilvara', p: [
@@ -12147,6 +12148,7 @@ const HIST = [
     [hM(5), 'Estou velha, e a torre também. Quando ela não aguenta mais, o cristal a desfaz e começa outra, do primeiro degrau. Chamei isso de Despertar. Da torre que some ficam umas pedrinhas gravadas, as Runas Ancestrais. Elas são tudo o que a torre viveu e não quis esquecer.'],
     [hH(40), 'Vou deixar o cristal dormindo até que chegue alguém de mão leve e muita paciência. Você, que está lendo: se a torre acordou com o seu toque, ela escolheu você. Perdoe a goteira. Ela volta em toda torre, e nunca descobri por quê.'],
     [hM(6), 'Agora quem escreve sou eu, o mago que acordou a torre. Achei o livro de Ilvara com a tinta apagada, e ela volta um pouco a cada horda que a torre vence. Esta noite o Cavaleiro Sem Rosto chegou perto da muralha, e a minha raposa correu até ele, abanando o rabo. Ele baixou a espada, só por um instante. Quantos anos tem esta raposa?', 'O mago'],
+    [hH(42), 'Não sei quem sou. A moça deste livro parece que me conhecia. Guardo a porta porque a minha mão lembra. Quando a raposa chega, me dá vontade de dividir o jantar, e eu nem janto. Se alguém ler isto, me diga o meu nome.', 'O cavaleiro'],
     [hH(45), 'Encostei o ouvido no cristal, como Ilvara ensinou, e esperei a noite inteira. Perto do amanhecer escutei alguém rindo e martelando uma goteira. Depois a voz dela, longe, chamando todo mundo para jantar. Chamando pelo nome. Aldren. O nome dele é Aldren.', 'O mago'] ] },
   { t: 'A Porta Aberta', quem: 'O mago', p: [
     [hH(50), 'Folheei o livro desde o começo. Os borrões sumiram, e em cada mancha agora está escrito Aldren. A Névoa só consegue guardar o que ninguém lembra. Tanto fogo, tanto raio, e o que ela mais teme é que alguém diga um nome.'],
@@ -12154,11 +12156,12 @@ const HIST = [
     [hH(55), 'Contei tudo a ele no terceiro degrau, com a raposa no colo. A Névoa perdeu o homem, mas ficou com a armadura, e vai mandá-la de volta noite após noite. Agora ela vem vazia, então pode bater sem dó. Aldren diz que ela sempre apertou nos ombros.'],
     [hH(60), 'Falta Morvan. Aldren acha que ainda dá tempo: no fundo da Névoa, numa manga rasgada, há um nome escrito muitas vezes. Até lá, a torre fica acesa. Aldren consertou a goteira, e ela já voltou. Deixo o resto do livro em branco, porque daqui em diante a história é nossa.'] ] },
 ];
+const HIST_INI = HIST.map((_, c) => HIST.slice(0, c).reduce((t, C) => t + C.p.length, 0)); // primeira página de cada capítulo
 const HIST_PG = HIST.flatMap((C, c) => C.p.map((p, i) => ({ c, i, req: p[0], tx: p[1], quem: p[2] || C.quem })));
 const histS = () => S.hist || (S.hist = { n: 0, v: {} });
 const histN = (s = S) => (s.hist && s.hist.n) || 0;
 const histLidas = (s = S) => Object.keys((s.hist && s.hist.v) || {}).length;
-const histCapLido = c => { const v = histS().v; for (let i = 0; i < HIST_CAP; i++) if (!v[c * HIST_CAP + i]) return false; return true; };
+const histCapLido = c => { const v = histS().v; return HIST[c].p.every((_, i) => v[HIST_INI[c] + i]); };
 const histPremio = () => Math.ceil(shardPer(hordeLvl()) * 15 * lootMult());
 const HISTV = { termina: null, capa: 0, sig: '', f: -1, pop: null, novo: -1, fim: 0, foco: null, vira: 0 };
 
@@ -12244,7 +12247,7 @@ function histArtes() {
 }
 
 /* ---------- o livro: frente, e em cada capítulo uma folha com o desenho e quatro de texto (26 folhas) ---------- */
-const HIST_FOLHAS = [{ k: 'frente' }]; HIST.forEach((C, c) => { HIST_FOLHAS.push({ k: 'cap', c }); C.p.forEach((_, i) => HIST_FOLHAS.push({ k: 'pg', c, n: c * HIST_CAP + i })); });
+const HIST_FOLHAS = [{ k: 'frente' }]; HIST.forEach((C, c) => { HIST_FOLHAS.push({ k: 'cap', c }); C.p.forEach((_, i) => HIST_FOLHAS.push({ k: 'pg', c, n: HIST_INI[c] + i })); });
 const histFolhaDe = n => HIST_FOLHAS.findIndex(f => f.n === n), histDupla = () => innerWidth > 860 && innerHeight > 480;
 const HV = 'aeiou', HA = 'áéíóúâêôãõà', HCS = 'bcdfglmnprstvz';
 // troca as letras sempre do mesmo jeito: parece escrita, mas não dá para ler (e não entrega a história)
@@ -12254,6 +12257,7 @@ function histTexto(n) {
   return P.tx.split(' ').map((w, i) => {
     const d = ` style="--i:${i};--r:${((i * 53 + n * 7) % 7 - 3) * .4}deg;--y:${((i * 29 + n) % 5 - 2) * .6}px;--o:${1 - (i * 31 + n * 3) % 6 * .035}"`; // mão de gente: cada palavra sai um pouco diferente
     if (w.includes('{N}')) return nome ? `<b class="hnome"${d}>${w.replace('{N}', 'Aldren')}</b>` : `<span class="hborrao"${d}${lida ? ' role="img" aria-label="nome borrado"' : ''}></span>`;
+    if (P.quem === 'O cavaleiro' && lida) return `<span${d}>${[...w].map((l, k) => `<i style="--a:${((i * 13 + k * 29) % 9 - 4) * 1.6}deg;--b:${((i * 7 + k * 17) % 5 - 2) * .8}px;--c:${1 - (i + k * 3) % 5 * .06}">${l}</i>`).join('')}</span>`;
     if (lida) return `<span${d}>${i ? w : `<em class="hcapit">${w[0]}</em>${w.slice(1)}`}</span>`;
     return (i * 37 + n * 11) % 100 < perto * 100 ? `<span class="hvolta">${w}</span>` : `<span class="hapag">${histEmbaralha(w, i + n)}</span>`;
   }).join(' ');
@@ -12263,9 +12267,9 @@ function histFolha(f, nova) { // o miolo de uma folha
   const F = HIST_FOLHAS[f]; if (!F) return '';
   if (F.k === 'frente') return `<div class="hfrente"><small>O livro de Ilvara</small><h3>História da Torre</h3>${histCena(HIST_CENA.length - 1)}<p>${histN() >= HIST_PG.length ? 'Toda a tinta voltou. O livro está completo.' : 'A Névoa apagou estas páginas. Cada horda vencida faz a tinta voltar.'}</p></div>`;
   const C = HIST[F.c];
-  if (F.k === 'cap') { const on = histN() > F.c * HIST_CAP; return `<div class="hplaca${on ? '' : ' apagada'}"><small>Capítulo ${F.c + 1}</small><h3>${on ? C.t : `<span aria-label="título apagado">${C.t.split(' ').map((w, i) => histEmbaralha(w, i + F.c)).join(' ')}</span>`}</h3>${HORN}${histCena(F.c)}${on ? `<cite>${C.quem === 'O mago' ? 'pelo mago' : 'por ' + C.quem}</cite>` : ''}</div>`; }
+  if (F.k === 'cap') { const on = histN() > HIST_INI[F.c]; return `<div class="hplaca${on ? '' : ' apagada'}"><small>Capítulo ${F.c + 1}</small><h3>${on ? C.t : `<span aria-label="título apagado">${C.t.split(' ').map((w, i) => histEmbaralha(w, i + F.c)).join(' ')}</span>`}</h3>${HORN}${histCena(F.c)}${on ? `<cite>${C.quem === 'O mago' ? 'pelo mago' : 'por ' + C.quem}</cite>` : ''}</div>`; }
   const P = HIST_PG[F.n], lida = F.n < histN(), nota = lida ? '' : F.n > histN() ? 'A Névoa apagou esta página.' : P.req[1]() ? 'A tinta volta na próxima horda vencida ou no Despertar.' : `${P.req[0]} para a tinta voltar.`;
-  return `<div class="hpg${lida ? '' : ' apagada'}${nova && lida && !reducedMo() ? ' molhada' : ''}${P.quem === 'Morvan' ? ' morvan' : P.quem === 'Ilvara' ? '' : ' mago'}"><p class="htx"${lida ? '' : ' aria-hidden="true"'}>${histTexto(F.n)}</p>${lida ? `<cite>${P.quem}</cite>` : `<p class="hnota">${nota}</p>`}</div><i class="hnum">${F.n + 1}</i>`;
+  return `<div class="hpg${lida ? '' : ' apagada'}${nova && lida && !reducedMo() ? ' molhada' : ''}${P.quem === 'Morvan' ? ' morvan' : P.quem === 'Ilvara' ? '' : P.quem === 'O cavaleiro' ? ' cavaleiro' : ' mago'}"><p class="htx"${lida ? '' : ' aria-hidden="true"'}>${histTexto(F.n)}</p>${lida ? (P.quem === 'O cavaleiro' ? '' : `<cite>${P.quem}</cite>`) : `<p class="hnota">${nota}</p>`}</div><i class="hnum">${F.n + 1}</i>`;
 }
 /* ---------- o livro que se mexe: capa que abre e folha que curva. Tudo em quadros prontos (animate), sem conta a cada quadro ---------- */
 const HIST_GEMA = '<svg class="hselo" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 50 26 32 60 14 26Z" fill="#7fe3d4" stroke="#05060c" stroke-width="3" stroke-linejoin="round"/><path d="M14 26h36M32 4l-7 22 7 34 7-34Z" fill="none" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/></svg>';
@@ -12312,7 +12316,7 @@ function histCurva(L, R, frente, verso, vai) {
   return () => { x.remove(); sombra.remove(); };
 }
 
-const HIST_PENA = '<svg viewBox="0 0 60 70" aria-hidden="true"><path d="M3 68C10 40 24 12 57 2 55 30 40 50 14 54Z" fill="#fff6dc" stroke="#2b1a0e" stroke-width="2.4" stroke-linejoin="round"/><path d="M3 68C18 44 32 26 52 8M20 44l-8-2M27 35l-7-5M36 25l-5-6M24 46l14 1M33 34l13-1" fill="none" stroke="#2b1a0e" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const HIST_PENA = '<svg viewBox="0 0 80 100" aria-hidden="true"><path d="M22 70C18 40 40 12 76 2 78 24 70 42 58 52L66 53C58 64 46 70 34 70Z" fill="#f6efe0" stroke="#05060c" stroke-width="3" stroke-linejoin="round"/><path d="M34 70C46 70 58 64 66 53L58 52C70 42 78 24 76 2 62 30 46 52 28 70Z" fill="#cfc3a6"/><path d="M76 2C52 24 32 52 4 96" fill="none" stroke="#05060c" stroke-width="3.4" stroke-linecap="round"/><path d="M38 47l-13-4M47 35l-12-8M57 24l-8-11M42 52l18 0M52 39l19-4" fill="none" stroke="#05060c" stroke-width="1.8" stroke-linecap="round"/><path d="M4 96l5-17 9 8Z" fill="#2b1a0e" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/></svg>';
 function histAjusta(folha) { // a letra à mão é larga: diminui até a página caber sem rolar
   const p = folha.querySelector('.htx'); if (!p) return; let z = histDupla() ? 19 : 17; p.style.setProperty('--hz', z + 'px');
   while (z > 11 && folha.scrollHeight > folha.clientHeight + 1) p.style.setProperty('--hz', --z + 'px');
@@ -12321,17 +12325,24 @@ function histEscreve() { // as páginas recém-chegadas são escritas pela pena,
   let espera = .15;
   for (const folha of [$('histE'), $('histD')]) {
     const q = folha.querySelector('.hpg.molhada'); if (!q) continue;
-    const ws = [...q.querySelectorAll('.htx > *')], passo = .07, cap = 1, pena = histDiv('hpena', HIST_PENA), total = cap + ws.length * passo; // a primeira palavra, com a letra grande, leva mais tempo
-    const em = (w, x, alt = .65) => `translate(${w.offsetLeft + w.offsetWidth * x}px, ${w.offsetTop + w.offsetHeight * alt}px)`, pri = ws[0];
-    const ks = [[0, 0, .8], [.1, .06, .1], [.2, .12, .8], [.3, .18, .25], [.4, .25, .8], [.6, .3, .6]].map(([t, x, y]) => ({ offset: t * cap / total, transform: em(pri, x, y) })); // o sobe e desce do M
-    ks.push({ offset: cap * .9 / total, transform: em(pri, 1) });
-    ws.slice(1).forEach((w, i) => ks.push({ offset: (cap + (i + 1) * passo) / total, transform: em(w, 0) }));
-    ks.push({ offset: 1, transform: em(ws[ws.length - 1], 1) });
-    q.style.setProperty('--d', espera + 's'); q.style.setProperty('--f', espera + total + 's'); // a assinatura vem no fim
-    pena.animate([{ opacity: 0 }, { opacity: 0 }], { duration: espera * 1000 }); // a pena da segunda folha só aparece na vez dela
+    // a tinta aparece da esquerda para a direita, sem parar, e o bico da pena vai junto, subindo e descendo como quem escreve
+    const ws = [...q.querySelectorAll('.htx > *')], vel = folha.clientWidth * 1.15, pena = histDiv('hpena', HIST_PENA), marcas = []; let t = 0, linha = null;
+    const marca = (quando, x, y, giro = 0) => marcas.push([quando, x, y, giro]);
+    ws.forEach((w, i) => {
+      const x = w.offsetLeft, alt = w.offsetHeight, base = w.offsetTop + alt * .68, larg = w.offsetWidth, dur = Math.max(.07, larg / vel) + (i ? 0 : .8), n = Math.max(2, Math.round(larg / 8) + (i ? 0 : 6));
+      if (linha !== null && base - linha > alt * .5) { marca(t + .09, x + 30, base - alt * .8, 8); t += .2; } // levanta a pena para mudar de linha
+      linha = base; w.style.setProperty('--t', espera + t + 's'); w.style.setProperty('--u', dur + 's');
+      for (let k = 0; k <= n; k++) marca(t + dur * k / n, x + larg * k / n, base - (k % 2 ? (i ? 6 : 16) : 0), k % 2 ? -5 : 3);
+      t += dur + 7 / vel;
+    });
+    const total = t + .35, fim = marcas[marcas.length - 1];
+    marca(total, fim[1] + 40, fim[2] - 50, 14); // no fim ela sai da folha
+    const ks = marcas.map(([quando, x, y, giro]) => ({ offset: Math.min(1, quando / total), transform: `translate(${x}px, ${y}px) rotate(${giro}deg)`, opacity: quando >= total ? 0 : 1 }));
+    q.style.setProperty('--f', espera + t + 's'); // a assinatura vem no fim
     q.classList.replace('molhada', 'nova'); folha.appendChild(pena);
-    pena.animate(ks, { duration: total * 1000, delay: espera * 1000, fill: 'both' }).onfinish = () => pena.remove();
-    espera += total + .2;
+    pena.animate(ks, { duration: total * 1000, delay: espera * 1000, fill: 'forwards' }).onfinish = () => pena.remove();
+    pena.style.opacity = 0; // a pena da segunda folha só aparece na vez dela
+    espera += total + .15;
   }
 }
 function histSeca() { document.querySelectorAll('#histLivro .hpena').forEach(x => x.remove()); document.querySelectorAll('#histLivro .hpg.nova, #histLivro .hpg.molhada').forEach(x => x.classList.remove('nova', 'molhada')); } // um toque: a página aparece toda de uma vez
@@ -12340,7 +12351,7 @@ function histMostra(f, vira = 0) { // abre o livro na folha f; vira = 1 ou -1 an
   histArtes(); if (HISTV.termina) HISTV.termina(); // um toque no meio da virada: assenta a folha anterior antes, senão a próxima leva a página velha
   const V = HISTV, H = histS(), B = $('histView'), D = histDupla(), abriu = B.hidden; f = Math.max(0, Math.min(HIST_FOLHAS.length - 1, f)); if (D) f -= f % 2;
   if (abriu) V.foco = document.activeElement; const de = V.f, vis = D ? [f, f + 1] : [f], novas = new Set(); let pr = '';
-  for (const x of vis) { const F = HIST_FOLHAS[x]; if (F.k !== 'pg' || F.n >= histN() || H.v[F.n]) continue; H.v[F.n] = 1; novas.add(x);
+  for (const x of vis) { const F = HIST_FOLHAS[x]; if (!F || F.k !== 'pg' || F.n >= histN() || H.v[F.n]) continue; H.v[F.n] = 1; novas.add(x);
     if (histCapLido(F.c)) { const v = histPremio(); S.shards += v; pr = `Capítulo ${F.c + 1} completo: +${fmt(v)} Fragmentos.`; if (histLidas() >= HIST_PG.length) { skinCheck(); pr += ' O Manto de Aldren está em Cosméticos.'; } } } // cada página só é lida pela primeira vez uma vez, então o prêmio também
   SND.play(pr ? 'melhoria' : 'toque'); V.f = f; V.sig = '';
   const E = $('histE'), R = $('histD'), L = $('histLivro'), velhaE = E.innerHTML.replace(/ nova\b/, ''), velhaD = R.innerHTML.replace(/ nova\b/, ''); L.classList.toggle('uma', !D); L.querySelectorAll('.hvira, .hsombra, .hpena').forEach(x => x.remove()); B.hidden = false;
@@ -12374,7 +12385,7 @@ addEventListener('resize', () => { if (!$('histView').hidden && $('histLivro').c
 function renderHist() {
   if (curTab !== 'rel' || CV.rel !== 'hist') return; histArtes(); const n = histN(), H = histS(), pr = HIST_PG[n], ok = pr && pr.req[1](), sig = [n, histLidas(), ok].join('|'); if (sig === HISTV.sig) return; HISTV.sig = sig;
   const nl = HIST_PG.findIndex((_, k) => k < n && !H.v[k]);
-  $('histList').innerHTML = `<button class="hcapa" type="button" data-hf="${nl >= 0 ? histFolhaDe(nl) : 0}"><span class="hcapat">História da Torre</span><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 50 26 32 60 14 26Z" fill="#7fe3d4" stroke="#05060c" stroke-width="3" stroke-linejoin="round"/><path d="M14 26h36M32 4l-7 22 7 34 7-34Z" fill="none" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/></svg><span class="btn">${nl >= 0 ? 'Ler a página nova' : 'Abrir o livro'}</span></button><div class="hindice">${HIST.map((C, c) => { const a = c * HIST_CAP, on = n > a; let p = ''; for (let i = a; i < a + HIST_CAP; i++) p += `<i class="${i >= n ? '' : H.v[i] ? 'on' : 'nv'}"></i>`; return `<button type="button" data-hf="${1 + c * 5}" class="${on ? '' : 'apagada'}"><b>${c + 1}. ${on ? C.t : 'Capítulo apagado'}</b><span aria-label="${Math.max(0, Math.min(HIST_CAP, n - a))} de ${HIST_CAP} páginas">${p}</span></button>`; }).join('')}</div>`;
+  $('histList').innerHTML = `<button class="hcapa" type="button" data-hf="${nl >= 0 ? histFolhaDe(nl) : 0}"><span class="hcapat">História da Torre</span><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 50 26 32 60 14 26Z" fill="#7fe3d4" stroke="#05060c" stroke-width="3" stroke-linejoin="round"/><path d="M14 26h36M32 4l-7 22 7 34 7-34Z" fill="none" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/></svg><span class="btn">${nl >= 0 ? 'Ler a página nova' : 'Abrir o livro'}</span></button><div class="hindice">${HIST.map((C, c) => { const a = HIST_INI[c], tam = C.p.length, on = n > a; let p = ''; for (let i = a; i < a + tam; i++) p += `<i class="${i >= n ? '' : H.v[i] ? 'on' : 'nv'}"></i>`; return `<button type="button" data-hf="${HIST_FOLHAS.findIndex(f => f.k === 'cap' && f.c === c)}" class="${on ? '' : 'apagada'}"><b>${c + 1}. ${on ? C.t : 'Capítulo apagado'}</b><span aria-label="${Math.max(0, Math.min(tam, n - a))} de ${tam} páginas">${p}</span></button>`; }).join('')}</div>`;
   $('histDica').innerHTML = pr ? `<b>Próxima página:</b> ${ok ? 'a tinta volta na próxima horda vencida ou no Despertar.' : pr.req[0] + '.'}` : 'Toda a tinta voltou. O livro está completo.';
 }
 $('histList').addEventListener('click', e => { const b = e.target.closest('[data-hf]'); if (b) histMostra(+b.dataset.hf); });

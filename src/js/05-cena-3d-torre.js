@@ -433,7 +433,7 @@ void groundPaint(inout vec3 c, vec2 p) {
 }`;
 const GTR = { value: THREEOK ? new THREE.Vector3(1, 1, 1) : null }; // v259: quais trilhas de terra aparecem
 function grassMat(hex, span) {
-  const t = _tex(grassCanvas(), span / 12, span / 12); t.anisotropy = 2; const col = new THREE.Color(hex);
+  const t = _tex(grassCanvas(), span / 12, span / 12); t.anisotropy = 8; const col = new THREE.Color(hex);
   col.setRGB(Math.min(1, col.r * 255 / GRASS_AVG[0] / 0.86), Math.min(1, col.g * 255 / GRASS_AVG[1] / 0.86), Math.min(1, col.b * 255 / GRASS_AVG[2] / 0.86));
   const m = std(col, { map: t, flatShading: false });
   m.onBeforeCompile = sh => { sh.uniforms.snK = SNOW.k; sh.uniforms.gTr = GTR;
@@ -444,7 +444,7 @@ function grassMat(hex, span) {
     if (snK > 0.001) { float snL = dot(diffuseColor.rgb, vec3(0.333)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8, 0.86, 0.96) * (0.82 + 0.9 * snL), snK * 0.85); }`); };
   m.customProgramCacheKey = () => 'grasssnow2'; return m;
 }
-function _tex(cv, rx, ry, srgb) { const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; if (srgb === false) t.encoding = THREE.LinearEncoding; return t; }
+function _tex(cv, rx, ry, srgb) { const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; if (srgb === false) t.encoding = THREE.LinearEncoding; return t; }
 // devolve as texturas de um nível (2 a 4) e quanto tempo levou para desenhar
 function towerTexLevel(L) {
   const cf = TEXLV.cfg[L]; if (!cf) return null; const t0 = performance.now();

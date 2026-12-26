@@ -85,48 +85,30 @@ const MODELS = {
     };
     return g;
   },
-  coruja(fancy) {
-    const g = new THREE.Group(); const brown = std(fancy ? '#6d5a8a' : '#8a6a48'), light = std(fancy ? '#d8d0f0' : '#d8c3a0');
-    const body = mesh(new THREE.SphereGeometry(0.32, 10, 8), brown, 0, 0, 0); body.scale.set(1, 1.2, 0.95); g.add(body);
-    const belly = mesh(new THREE.SphereGeometry(0.24, 10, 8), light, 0, -0.04, 0.14); belly.scale.set(1, 1.2, 0.7); g.add(belly);
-    const head = new THREE.Group(); head.position.y = 0.42; g.add(head);
-    const hm = mesh(new THREE.SphereGeometry(0.26, 10, 8), brown); hm.scale.set(1.1, 0.9, 1); head.add(hm);
-    for (const s of [-1, 1]) {
-      head.add(mesh(new THREE.SphereGeometry(0.1, 10, 8), std('#f4efe0'), s * 0.11, 0.02, 0.2));
-      head.add(mesh(new THREE.SphereGeometry(0.055, 8, 6), glow(fancy ? '#7fe3d4' : '#f2b45a', 1), s * 0.11, 0.02, 0.28));
-      if (!fancy) { const ear = mesh(new THREE.ConeGeometry(0.06, 0.2, 5), brown, s * 0.17, 0.24, 0); ear.rotation.z = -s * 0.4; head.add(ear); }
-    }
-    const beak = mesh(new THREE.ConeGeometry(0.04, 0.1, 5), std('#e0a040'), 0, -0.07, 0.27); beak.rotation.x = Math.PI / 2 + 0.4; head.add(beak);
-    if (fancy) { // elmo dourado com crista
-      const gold = std('#f2c45a', { metalness: 0.7, roughness: 0.3 });
-      const helm = mesh(new THREE.SphereGeometry(0.28, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), gold, 0, 0.05, 0); helm.scale.set(1.1, 0.8, 1.05); head.add(helm);
-      const crest = mesh(new THREE.ConeGeometry(0.05, 0.3, 4), std('#c8344a'), 0, 0.3, -0.05); head.add(crest);
-      for (const s of [-1, 1]) { const w = mesh(new THREE.ConeGeometry(0.05, 0.22, 4), gold, s * 0.26, 0.15, 0); w.rotation.z = -s * 1.1; head.add(w); }
-    }
-    const wings = [-1, 1].map(s => {
-      const w = new THREE.Group(); w.position.set(s * 0.3, 0.05, -0.02); g.add(w);
-      const wm = mesh(new THREE.SphereGeometry(0.28, 8, 6), std(fancy ? '#4f3f70' : '#6e5238')); wm.scale.set(0.3, 1, 0.8); wm.position.y = -0.03; w.add(wm);
-      if (fancy) for (let i = 0; i < 3; i++) w.add(mesh(new THREE.BoxGeometry(0.02, 0.05, 0.12), glow('#7fe3d4', 2.2), s * 0.08, 0.12 - i * 0.1, 0.05));
-      return w;
-    });
-    for (const s of [-1, 1]) g.add(mesh(new THREE.ConeGeometry(0.04, 0.1, 4), std('#e0a040'), s * 0.1, -0.4, 0.08));
-    g.userData.anim = (t, k) => { const f = Math.sin(t * 12 + k) * 0.7; wings[0].rotation.z = 0.2 + f; wings[1].rotation.z = -0.2 - f; head.rotation.y = Math.sin(t * 0.9 + k) * 0.5; };
+  coruja(fancy) { // v295: modelada no Blender (modelos/familiares.py)
+    const g = new THREE.Group(), pele = std('#ffffff', { vertexColors: true }), luz = glow(fancy ? '#22c4e8' : '#ff9d12', 0.4);
+    //           corpo      claro      pena       bico       preto      branco     marca      ouro       ouro 2     pluma      runa
+    const cor = fancy ? ['#6a4cae', '#dccff5', '#432d78', '#e8901c', '#17131f', '#ffffff', '#9d84d6', '#f0b020', '#a8690f', '#e2384f', '#7ff0ff']
+      : ['#8f5a2e', '#e8cfa0', '#5a341b', '#e8901c', '#17131f', '#ffffff', '#b98650', '#ffc93c', '#c98a1e', '#e2384f', '#7fe3d4'];
+    const peca = (nome, espelho) => mesh(blenderGeo(nome, cor, espelho), pele);
+    g.add(peca('coruja_corpo'));
+    const head = new THREE.Group(); head.position.y = 0.3; g.add(head);
+    head.add(peca('coruja_cabeca'), peca(fancy ? 'coruja_elmo' : 'coruja_orelhas'), mesh(blenderGeo('coruja_brilho', ['#ffffff']), luz));
+    const wings = [-1, 1].map(s => { const w = peca('coruja_asa', s < 0); w.position.set(s * 0.31, 0.13, 0.02); g.add(w); return w; });
+    g.userData.anim = (t, k) => { const f = 0.42 + Math.sin(t * 12 + k) * 0.42; wings[0].rotation.z = -0.12 - f; wings[1].rotation.z = 0.12 + f; head.rotation.y = Math.sin(t * 0.9 + k) * 0.5; };
     return g;
   },
-  golem(fancy) {
-    const g = new THREE.Group(); const rock = std(fancy ? '#6f7898' : '#7d869f'), dark = std('#5a6078'); const runeC = fancy ? '#b59cff' : '#7fe3d4';
-    const torso = mesh(new THREE.BoxGeometry(0.9, 0.8, 0.6), rock, 0, 1.0, 0); torso.rotation.y = 0.05; g.add(torso);
-    g.add(mesh(new THREE.BoxGeometry(0.5, 0.42, 0.45), rock, 0, 1.62, 0.04));
-    for (const s of [-1, 1]) g.add(mesh(new THREE.BoxGeometry(0.08, 0.06, 0.02), glow(runeC, 2.6), s * 0.12, 1.66, 0.27));
-    const rune = mesh(new THREE.OctahedronGeometry(0.12, 0), glow(runeC, 2), 0, 1.05, 0.32); g.add(rune);
-    g.add(mesh(new THREE.DodecahedronGeometry(0.25, 0), dark, -0.55, 1.35, 0)); g.add(mesh(new THREE.DodecahedronGeometry(0.25, 0), dark, 0.55, 1.35, 0));
-    if (fancy) { // cristais brotando dos ombros e das costas
-      const cm = toonMat({ color: '#c9b8ff', emissive: '#7a5fd6', emissiveIntensity: 1.1, roughness: 0.15, metalness: 0.2, flatShading: true });
-      [[-0.55, 1.62, 0, -0.4], [-0.62, 1.55, 0.1, -0.9], [0.55, 1.62, 0, 0.4], [0.66, 1.5, -0.05, 0.9], [0, 1.25, -0.36, 0], [0.18, 1.1, -0.34, 0.3], [-0.2, 1.0, -0.33, -0.3]].forEach(([x, y, z, r]) => { const c = mesh(new THREE.OctahedronGeometry(0.12, 0), cm, x, y, z); c.scale.y = 2.2; c.rotation.z = r; g.add(c); });
-    }
-    const arms = [-1, 1].map(s => { const a = new THREE.Group(); a.position.set(s * 0.62, 1.3, 0); a.add(mesh(new THREE.BoxGeometry(0.28, 0.75, 0.3), rock, 0, -0.4, 0)); a.add(mesh(new THREE.BoxGeometry(0.34, 0.3, 0.36), dark, 0, -0.85, 0)); g.add(a); return a; });
-    const legs = [-1, 1].map(s => { const l = new THREE.Group(); l.position.set(s * 0.25, 0.6, 0); l.add(mesh(new THREE.BoxGeometry(0.3, 0.6, 0.34), dark, 0, -0.3, 0)); g.add(l); return l; });
-    g.userData.anim = (t, k) => { const w = Math.sin(t * 3 + k) * 0.45; legs[0].rotation.x = w; legs[1].rotation.x = -w; arms[0].rotation.x = -w * 0.7; arms[1].rotation.x = w * 0.7; rune.rotation.y = t * 2; };
+  golem(fancy) { // v295: modelado no Blender (modelos/familiares.py)
+    const g = new THREE.Group(), pele = std('#ffffff', { vertexColors: true }), luz = glow(fancy ? '#8f2dff' : '#19d3c0', 0.6);
+    //           pedra      borda      escura     borda 2    placa      borda 3    musgo      musgo 2    preto      runa       cristais
+    const cor = fancy ? ['#4d5478', '#7f89b4', '#2f3350', '#4d5478', '#626b98', '#98a3d2', '#4f9a34', '#74bd45', '#14121f', '#a94dff', '#8a3ff0', '#c08aff', '#5f22c4']
+      : ['#566076', '#8893ab', '#363e52', '#59647c', '#6d7990', '#a5b1c6', '#4f9a34', '#74bd45', '#14161f', '#4ff0de', '#8a3ff0', '#c08aff', '#5f22c4'];
+    const peca = (nome, espelho) => mesh(blenderGeo(nome, cor, espelho), pele);
+    g.add(peca('golem_corpo'), peca(fancy ? 'golem_geodo' : 'golem_peito'), mesh(blenderGeo('golem_olhos', ['#ffffff']), luz));
+    if (!fancy) g.add(mesh(blenderGeo('golem_nucleo', ['#ffffff']), luz));
+    const arms = [-1, 1].map(s => { const a = peca('golem_braco', s < 0); a.position.set(s * 0.72, 1.34, 0); g.add(a); return a; });
+    const legs = [-1, 1].map(s => { const l = peca('golem_perna', s < 0); l.position.set(s * 0.25, 0.62, 0); g.add(l); return l; });
+    g.userData.anim = (t, k) => { const w = Math.sin(t * 3 + k) * 0.45; legs[0].rotation.x = w; legs[1].rotation.x = -w; arms[0].rotation.x = -w * 0.7; arms[1].rotation.x = w * 0.7; luz.emissiveIntensity = 0.6 + Math.sin(t * 2.4 + k) * 0.25; };
     return g;
   },
   sala(fancy) {
@@ -529,7 +511,7 @@ function thumbInit() { // 3D pequeno só para tirar fotos (familiares e bestiár
 function thumbFree() { clearTimeout(_thumbT); _thumbT = setTimeout(() => { if (thumbR) { thumbR.dispose(); thumbR.forceContextLoss(); thumbR = null; } }, 3000); }
 // v295 (pedido do Vander): o familiar enche o retrato (192×192) e ganha uma linha preta em volta, como os outros ícones do jogo.
 // Ordem do desenho: brilho atrás, linha preta no meio, familiar na frente.
-const THUMB_LINHA = 6, THUMB_POSE = { wyrm: 0.9, sala: 1.1, grifo: 0.9, estrela: -0.45, coruja: -0.2 }; // de que lado cada um aparece no retrato
+const THUMB_LINHA = 6, THUMB_POSE = { wyrm: 0.9, sala: 1.1, grifo: 0.9, estrela: -0.45, coruja: -0.2, golem: 0.3 }; // de que lado cada um aparece no retrato
 function thumbRecorta(src) {
   const N = 192, n = src.width, tela = k => { const e = document.createElement('canvas'); e.width = e.height = k; return e; };
   const a = tela(n), c = a.getContext('2d', { willReadFrequently: true }); c.drawImage(src, 0, 0);

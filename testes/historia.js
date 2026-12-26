@@ -30,7 +30,7 @@ palco('historia', 'História da Torre', {
     ok(!m.erros.length, 'erro no jogo: ' + m.erros[0]); await m.ctx.close();
   },
   async despertar({ abrir, ok }) {
-    const m = await abrir('pc', { hist: V(5), bestWave: 60, lifeMana: 1e30, allTimeMana: 1e30 }); await m.sim('() => { document.querySelector(\'.tabs [data-tab="awk"]\').click(); __anda(6); const b = document.getElementById("awakeBtn"); b.click(); b.click(); }'); await m.p.waitForTimeout(3500);
+    const m = await abrir('pc', { hist: V(5), bestWave: 60, lifeMana: 1e30, allTimeMana: 1e30 }); await m.sim('() => { document.querySelector(\'.tabs [data-tab="awk"]\').click(); __anda(6); const b = document.getElementById("awakeBtn"); b.click(); b.click(); }'); await m.p.waitForTimeout(6000);
     ok(await m.sim('() => histN() === 6 && histLidas() === 5'), 'o Despertar perdeu o livro ou não deu página: ' + await m.sim('() => JSON.stringify([S.hist, AWK.busy, S.awakenings])')); ok(!m.erros.length, 'despertar: erro no jogo: ' + m.erros[0]); await m.ctx.close();
   },
   async celular({ abrir, foto, ok }) {

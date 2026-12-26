@@ -181,7 +181,7 @@ body.cerco .floorbar, body.cerco #hint { visibility: hidden; }
 .hfolha small { font: italic 400 19px/1.2 var(--f-livro); color: #7a4a1c; } .hfolha h3 { margin: 6px 0 8px; font: 400 40px/1.05 var(--f-fantasy); color: var(--tinta); } .horn { width: 200px; height: 16px; }
 .hfolha cite { display: block; margin-top: 12px; font: italic 400 21px/1.2 var(--f-livro); color: #7a4a1c; text-align: right; } .hplaca cite { text-align: center; }
 .hfrente, .hplaca { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; } .hfrente h3 { font-size: 52px; } .hselo { width: 92px; margin: 26px 0 18px; } .hfrente p { margin: 0; max-width: 17em; font-size: 20px; line-height: 1.4; }
-.hcena { display: block; width: 100%; } .hdefs { position: absolute; } .hplaca .hcena { max-width: 430px; margin: 8px 0 0; mix-blend-mode: multiply; }
+.hcena { display: block; width: 100%; } .hdefs { position: absolute; } .hplaca .hcena { max-width: 430px; height: auto; margin: 8px 0 0; } .hplaca svg.hcena { mix-blend-mode: multiply; }
 .hplaca.apagada h3, .hplaca.apagada .horn { opacity: .2; } .hplaca.apagada .hcena { filter: grayscale(1); opacity: .15; }
 .htx { margin: 0; text-align: left; font-size: 22.5px; line-height: 1.46; hyphens: none; } .hcapit { float: left; font-style: normal; font: 400 66px/.8 var(--f-fantasy); color: #a3341f; padding: 6px 9px 0 0; } .morvan .htx { font-style: italic; } .morvan .hcapit { color: #2c6f78; }
 .hpg.apagada .hapag { opacity: .2; filter: none; } .hpg.apagada .hapag:nth-child(3n) { opacity: .09; } .hpg.apagada .hapag:nth-child(5n+1) { opacity: .28; } .hpg.apagada .hvolta { opacity: .72; } .hpg.apagada .hborrao { opacity: .16; }
@@ -195,7 +195,6 @@ body.cerco .floorbar, body.cerco #hint { visibility: hidden; }
 .htira > .face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; } .htira > .face.verso { transform: rotateY(180deg); }
 .htira > .face > .hfolha { position: absolute; top: 0; height: 100%; overflow: hidden; box-shadow: none; } .htira > .face > i, .htira > .face > b { position: absolute; inset: 0; background: linear-gradient(90deg, #3a2208, transparent); opacity: 0; } .htira > .face > b { background: linear-gradient(270deg, #3a2208, transparent); }
 .hpg.molhada .htx > * { opacity: .08; }
-.htira .hcena { mix-blend-mode: normal; }
 .hsombra { position: absolute; z-index: 2; width: 46px; margin-left: -23px; background: linear-gradient(90deg, transparent, rgba(40,22,6,.5), transparent); pointer-events: none; opacity: 0; }
 /* o livro fechado e a capa */
 .hlivro.fechado::before { left: 50%; border-radius: 6px 16px 16px 6px; } .hlivro.fechado > .hfolha.esq { visibility: hidden; }

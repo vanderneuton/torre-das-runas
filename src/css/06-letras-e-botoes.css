@@ -186,10 +186,10 @@ body.cerco .floorbar, body.cerco #hint { visibility: hidden; }
 .htx { margin: 0; text-align: left; font-size: var(--hz, 18px); line-height: 2.1; hyphens: none; text-shadow: 0 0 .7px rgba(42,22,8,.6); }
 .htx > span, .htx > b { display: inline-block; transform: translateY(var(--y)) rotate(var(--r)); color: rgba(var(--ink, 42,22,8),var(--o)); } .htx > b.hnome { color: #a3341f; }
 .hfolha:has(.htx) { padding-top: 46px; } .uma .hfolha.dir:has(.htx) { padding-top: 40px; }
-.hcapit { font-style: normal; font-size: 1.75em; line-height: .8; color: #a3341f; margin-right: 1px; }
+.hcapit { font-style: normal; font-size: 1.75em; line-height: .8; margin-right: 1px; }
 /* cada um com a sua mão e a sua tinta: Ilvara redonda e emendada (sépia), Morvan riscada e apressada (verde-escuro), o mago de forma e inclinada (azul) */
-.morvan .htx { --ink: 12,74,66; font-family: "Rock Salt", cursive; font-size: calc(var(--hz, 18px) * .86); line-height: 2.3; text-shadow: none; } .morvan .hcapit { color: #0c4a42; } .morvan cite { font-family: "Rock Salt", cursive; color: #0c4a42; font-size: 14px; }
-.mago .htx { --ink: 30,52,140; font-family: "Kalam", cursive; font-size: calc(var(--hz, 18px) * 1.12); line-height: 1.7; text-shadow: none; } .mago .hcapit { color: #1e348c; } .mago cite { font-family: "Kalam", cursive; color: #1e348c; }
+.morvan .htx { --ink: 12,74,66; font-family: "Rock Salt", cursive; font-size: calc(var(--hz, 18px) * .86); line-height: 2.3; text-shadow: none; } .morvan cite { font-family: "Rock Salt", cursive; color: #0c4a42; font-size: 14px; }
+.mago .htx { --ink: 30,52,140; font-family: "Kalam", cursive; font-size: calc(var(--hz, 18px) * 1.12); line-height: 1.7; text-shadow: none; } .mago cite { font-family: "Kalam", cursive; color: #1e348c; }
 .cavaleiro .htx { --ink: 74,74,82; font-family: "Gloria Hallelujah", cursive; font-size: calc(var(--hz, 18px) * .95); line-height: 2; text-shadow: none; }
 .cavaleiro .htx i { display: inline-block; font-style: normal; transform: translateY(var(--b)) rotate(var(--a)); opacity: var(--c); }
 .hpg.apagada .hapag { opacity: .2; filter: none; } .hpg.apagada .hapag:nth-child(3n) { opacity: .09; } .hpg.apagada .hapag:nth-child(5n+1) { opacity: .28; } .hpg.apagada .hvolta { opacity: .72; } .hpg.apagada .hborrao { opacity: .16; }

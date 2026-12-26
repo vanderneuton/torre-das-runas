@@ -29,10 +29,29 @@ function arteLinha(src) {
   for (let k = 0; k < 24; k++) oc.drawImage(s, Math.cos(k * Math.PI / 12) * 6, Math.sin(k * Math.PI / 12) * 6);
   oc.drawImage(a, 0, 0); return o.toDataURL();
 }
+/* a sala do alto da aba, em 3D: paredes, chão, janela, estante e velas, com a forja acesa e a bigorna com o cajado */
+const SALA_PAL = {
+  sala_parede: ['#4a3796', '#6a52ba', '#32246e'], sala_chao: ['#7a4f2a', '#9a6a38', '#a8323f', '#e0a93c'], sala_janela: ['#6b7290', '#1d1546', '#fff1c8', '#a9b1d0'],
+  sala_estante: ['#6b3f1c', '#9a6432', '#2e1a0c', '#9a3048', '#3a6fb0', '#a86a30', '#3f7f52', '#e8b84a', '#bfeee6', '#5fd6c4'], sala_toco: ['#5a3418', '#c9975a', '#6b7290'],
+  sala_oficina: ['#5b6180', '#9aa1c2', '#7a4a22', '#b07a3e', '#e8b84a', '#4fb8d8', '#d9c4ff', '#9a68f0'],
+  sala_forja: ['#8b90ab', '#b6bbd2', '#5c6080', '#1a0c10', '#d8452a', '#ff8a3d', '#ffe08a', '#4a4f68'], sala_vela: ['#5b6180', '#f1e6c8', '#ff9b3d', '#ffe08a'],
+};
+/* [parte, x, y, z, tamanho]: a bigorna apoiada no toco; o resto já vem no lugar do Blender */
+const SALA_OBJ = [['mel_bigorna', .75, 1.09, -.05, .75]];
+let ARTE_SALA = '';
+function salaFoto() {
+  const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight('#d8e4ff', '#2a2440', 0.6)); const sol = new THREE.DirectionalLight('#fff', 0.7); sol.position.set(-3, 4, 4); cena.add(sol);
+  const mat = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), g = new THREE.Group();
+  for (const n in SALA_PAL) g.add(new THREE.Mesh(blenderGeo(n, SALA_PAL[n]), mat));
+  for (const [n, x, y, z, k] of SALA_OBJ) { const m = new THREE.Mesh(blenderGeo(n, ARTE_PAL[n]), mat); m.position.set(x, y, z); m.scale.setScalar(k); if (n === 'mel_bigorna') m.rotation.y = .08; g.add(m); }
+  outline(g); cena.add(g); g.updateMatrixWorld(true);
+  const cam = new THREE.PerspectiveCamera(22, 414 / 130, 0.1, 60); cam.position.set(0, 2.55, 6.6); cam.lookAt(0, 1.08, 0);
+  thumbR.setSize(828, 260); thumbR.render(cena, cam); const url = thumbR.domElement.toDataURL('image/jpeg', 0.9); mat.dispose(); return url;
+}
 function artesMelhorias() {
   if (!THREEOK) return;
   const nomes = Object.keys(ARTE_PAL);
-  let h = 5381; const t = artesMelhorias.toString() + nomes.map(n => BLENDER[n].join() + ARTE_PAL[n] + ARTE_VISTA[n] + ARTE_ZOOM[n]).join(); for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0;
+  let h = 5381; const t = artesMelhorias.toString() + salaFoto.toString() + JSON.stringify([SALA_PAL, SALA_OBJ]) + Object.keys(SALA_PAL).map(n => BLENDER[n].join()).join() + nomes.map(n => BLENDER[n].join() + ARTE_PAL[n] + ARTE_VISTA[n] + ARTE_ZOOM[n]).join(); for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0;
   let c = {}; try { c = JSON.parse(localStorage.getItem(ARTE_KEY) || '{}') || {}; } catch (e) { c = {}; }
   if (c.h !== h) {
     if (!thumbInit()) return; thumbR.setSize(384, 384); const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.0065;
@@ -44,9 +63,11 @@ function artesMelhorias() {
       const [ry, rx] = ARTE_VISTA[n] || [0, 0.12]; g.rotation.set(rx, ry, 0); g.scale.setScalar(ARTE_ZOOM[n] || 1); outline(g);
       cena.add(g); g.updateMatrixWorld(true); thumbR.render(cena, cam); c[n] = arteLinha(thumbR.domElement); cena.remove(g); mat.dispose();
     }
+    lin.value = 0.0042; c.sala = salaFoto();
     lin.value = lin0; thumbR.setSize(96, 96); thumbFree();
     try { localStorage.setItem(ARTE_KEY, JSON.stringify(c)); } catch (e) {}
   }
+  ARTE_SALA = c.sala || '';
   const img = n => `<image href="${c[n]}" width="64" height="64"/>`;
   const poe = (cv, html) => { const s = document.querySelector(`[data-cv="${cv}"] svg`); if (s) s.innerHTML = html; };
   const luz = (x, y) => `<path d="M${x} ${y - 3}v6M${x - 3} ${y}h6" stroke="#fff1a8" stroke-width="2.2" stroke-linecap="round"/>`;

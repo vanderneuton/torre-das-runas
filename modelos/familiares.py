@@ -1243,6 +1243,135 @@ def melhorias():
         bola(c, (x, y, 0.51), (r, r, 0.03), 2, seg=10, aneis=6)
 
 
+# ---------- A sala do alto da aba Melhorias, em 3D (pedido do Vander) ----------
+# Medidas da cena: x de -4,14 a 4,14 (esquerda para a direita), chão em y = 0, parede no fundo em z = -0,9.
+def sala_melhorias():
+    r = random.Random(7)
+    # parede: 0 roxo · 1 pedra mais clara · 2 rodapé
+    c = parte('sala_parede')
+    bloco(c, (0, 1.5, -1.0), (9.4, 3.6, 0.1), 0, borda=0)
+    for linha in range(8):
+        y = 0.3 + linha * 0.34
+        x = -4.4 + (linha % 2) * 0.33
+        while x < 4.4:
+            if r.random() < 0.3:
+                bloco(c, (x, y, -0.95), (0.56, 0.26, 0.07), 1, borda=0.04)
+            x += 0.66
+    bloco(c, (0, 0.2, -0.9), (9.4, 0.14, 0.12), 2, borda=0.03, borda_cor=1)
+    # chão de tábuas: 0 madeira · 1 madeira clara; tapete: 2 vermelho · 3 ouro
+    c = parte('sala_chao')
+    for i in range(6):
+        x = -4.6 + (i % 2) * 0.7
+        while x < 4.6:
+            bloco(c, (x, -0.06, -0.85 + i * 0.36), (1.38, 0.12, 0.34), i % 2, borda=0.025, borda_cor=1)
+            x += 1.4
+    cone(c, (0.3, 0.012, 0.05), 0.95, 0.95, 0.03, 3, lados=28)
+    cone(c, (0.3, 0.03, 0.05), 0.82, 0.82, 0.03, 2, lados=28)
+    # janela em arco: 0 pedra · 1 céu · 2 lua · 3 pedra clara
+    c = parte('sala_janela')
+    arco = [(-0.34, 0), (0.34, 0), (0.34, 0.62)] + [(math.cos(a) * 0.34, 0.62 + math.sin(a) * 0.34) for a in (i / 12 * math.pi for i in range(1, 12))] + [(-0.34, 0.62)]
+    prisma(c, [(x - 1.3, y + 0.78) for x, y in arco], 0.1, 1, -0.92, 0.0)
+    for i in range(len(arco)):
+        a, b = arco[i], arco[(i + 1) % len(arco)]
+        tubo(c, [(a[0] - 1.3, a[1] + 0.78, -0.84), (b[0] - 1.3, b[1] + 0.78, -0.84)], [0.07], 0, 8, 2)
+    bloco(c, (-1.3, 0.74, -0.8), (0.94, 0.12, 0.24), 3, borda=0.03)
+    bloco(c, (-1.3, 1.28, -0.85), (0.05, 1.05, 0.05), 0, borda=0.01)
+    bloco(c, (-1.3, 1.27, -0.85), (0.66, 0.05, 0.05), 0, borda=0.01)
+    bola(c, (-1.15, 1.53, -0.86), (0.09, 0.09, 0.03), 2)
+    # estante: 0 madeira · 1 madeira clara · 2 fundo · 3 vinho · 4 azul · 5 couro · 6 verde · 7 ouro · 8 vidro · 9 poção
+    c = parte('sala_estante')
+    cx = 3.62
+    prisma(c, [(cx - 0.5, 0.05), (cx + 0.5, 0.05), (cx + 0.5, 1.72)] + [(cx + math.cos(a) * 0.5, 1.72 + math.sin(a) * 0.26) for a in (i / 10 * math.pi for i in range(1, 10))] + [(cx - 0.5, 1.72)], 0.06, 2, -0.86, 0.0)
+    tubo(c, [(cx - 0.52, 1.72, -0.66)] + [(cx - math.cos(a) * 0.52, 1.72 + math.sin(a) * 0.28, -0.66) for a in (i / 8 * math.pi for i in range(1, 8))] + [(cx + 0.52, 1.72, -0.66)], [0.075], 0, 8, 2)
+    for x in (-0.52, 0.52):
+        bloco(c, (cx + x, 0.9, -0.68), (0.14, 1.72, 0.36), 0, borda=0.035, borda_cor=1)
+        bola(c, (cx + x, 1.77, -0.64), (0.09, 0.09, 0.09), 7, seg=10, aneis=6)
+    for y in (0.1, 0.66, 1.22):
+        bloco(c, (cx, y, -0.64), (1.16, 0.09, 0.44), 0, borda=0.025, borda_cor=1)
+
+    def livro(x, y, w, h, cor, giro=0):
+        g = math.radians(giro)
+        mx, my = x - math.sin(g) * h / 2, y + math.cos(g) * h / 2
+        bloco(c, (mx, my, -0.62), (w, h, 0.28), cor, (0, 0, giro), 0.028)
+        for f in (0.28, -0.3):
+            bloco(c, (mx - math.sin(g) * h * f, my + math.cos(g) * h * f, -0.475), (w * 0.8, 0.028, 0.012), 7, (0, 0, giro), 0)
+    # de baixo: três livros grossos em pé e uma pilha deitada
+    for k, (w, h, cor) in enumerate(((0.16, 0.44, 3), (0.13, 0.38, 4), (0.17, 0.46, 5))):
+        livro(cx - 0.34 + k * 0.17, 0.145, w, h, cor)
+    for k, (w, cor) in enumerate(((0.36, 6), (0.32, 3), (0.26, 4))):
+        bloco(c, (cx + 0.24, 0.2 + k * 0.105, -0.6), (w, 0.1, 0.28), cor, borda=0.025)
+    # do meio: um livro encostado e uma poção redonda
+    for k, (h, cor) in enumerate(((0.42, 4), (0.36, 6), (0.44, 3))):
+        livro(cx - 0.36 + k * 0.125, 0.705, 0.11, h, cor)
+    livro(cx + 0.1, 0.71, 0.11, 0.4, 5, 24)
+    bola(c, (cx + 0.29, 0.86, -0.55), (0.15, 0.15, 0.13), 9, seg=12, aneis=8)
+    cone(c, (cx + 0.29, 1.03, -0.55), 0.05, 0.05, 0.1, 8, lados=8)
+    cone(c, (cx + 0.29, 1.1, -0.55), 0.065, 0.065, 0.05, 5, lados=8)
+    bola(c, (cx + 0.25, 0.9, -0.44), (0.035, 0.05, 0.015), 8, seg=8, aneis=5)
+    # de cima: um cristal e dois livros
+    cristal(c, (cx - 0.24, 1.265, -0.55), 0.36, 0.11, (4, 8, 4))
+    cristal(c, (cx - 0.09, 1.265, -0.53), 0.23, 0.07, (8, 4, 8), (0, 0, -18))
+    livro(cx + 0.18, 1.265, 0.12, 0.38, 3)
+    livro(cx + 0.33, 1.265, 0.13, 0.33, 6)
+    # forja: 0 pedra · 1 pedra clara · 2 pedra escura · 3 boca · 4 brasa · 5 chama · 6 chama clara · 7 ferro
+    c = parte('sala_forja')
+    fx = 2.22
+    bloco(c, (fx, 0.14, -0.58), (1.22, 0.26, 0.66), 2, borda=0.05, borda_cor=0)
+    for lado in (-1, 1):
+        for k in range(3):
+            bloco(c, (fx + lado * (0.45 + (k % 2) * 0.02), 0.4 + k * 0.23, -0.58), (0.3, 0.22, 0.6), k % 2 and 1 or 0, borda=0.05, borda_cor=1)
+    bloco(c, (fx, 0.62, -0.84), (0.66, 0.75, 0.1), 3, borda=0)
+    for k in range(5):  # arco de pedras
+        a = math.radians(22 + k * 34)
+        bloco(c, (fx - math.cos(a) * 0.37, 0.74 + math.sin(a) * 0.27, -0.33), (0.24, 0.17, 0.14), 1 if k % 2 else 0, (0, 0, 90 - math.degrees(a)), 0.04, 1)
+    bloco(c, (fx, 1.13, -0.56), (1.36, 0.14, 0.72), 2, borda=0.045, borda_cor=1)
+    prisma(c, [(fx - 0.56, 1.2), (fx + 0.56, 1.2), (fx + 0.27, 1.75), (fx - 0.27, 1.75)], 0.52, 0, -0.62, 0.05, 1)
+    bloco(c, (fx, 2.1, -0.66), (0.48, 0.76, 0.42), 0, borda=0.05, borda_cor=1)
+    bloco(c, (fx, 1.76, -0.62), (0.62, 0.09, 0.56), 7, borda=0.025)
+    for k in range(7):
+        bola(c, (fx - 0.22 + k * 0.074, 0.31 + (k % 3) * 0.015, -0.42 + (k % 2) * 0.06), (0.07, 0.055, 0.06), 4 if k % 2 else 2, seg=7, aneis=5)
+    for dx, alto, larg in ((-0.14, 0.36, 0.11), (0.02, 0.55, 0.16), (0.17, 0.3, 0.09)):
+        chama(c, (fx + dx, 0.3, -0.48), alto, larg, 5)
+        chama(c, (fx + dx, 0.31, -0.37), alto * 0.55, larg * 0.5, 6)
+
+    # toco da bigorna: 0 casca · 1 miolo · 2 ferro da cinta
+    c = parte('sala_toco')
+    cone(c, (0.75, 0.2, -0.05), 0.4, 0.34, 0.4, 0, lados=10, borda=0.02)
+    cone(c, (0.75, 0.41, -0.05), 0.32, 0.32, 0.03, 1, lados=10)
+    cone(c, (0.75, 0.27, -0.05), 0.4, 0.39, 0.07, 2, lados=10)
+    # vela em pé: 0 ferro · 1 cera · 2 chama · 3 chama clara
+    c = parte('sala_vela')
+    for x in (-2.05,):
+        cone(c, (x, 0.05, -0.5), 0.17, 0.12, 0.08, 0, lados=10)
+        cone(c, (x, 0.42, -0.5), 0.035, 0.035, 0.7, 0, lados=8)
+        cone(c, (x, 0.78, -0.5), 0.13, 0.13, 0.05, 0, lados=10)
+        cone(c, (x, 0.92, -0.5), 0.065, 0.065, 0.24, 1, lados=10, borda=0.012)
+        chama(c, (x, 1.05, -0.5), 0.22, 0.065, 2)
+        chama(c, (x, 1.07, -0.47), 0.12, 0.033, 3)
+
+    # oficina: o cajado em cima da bigorna, o martelo encostado no toco, o barril e as ferramentas na parede
+    # 0 ferro · 1 ferro claro · 2 madeira · 3 madeira clara · 4 ouro · 5 água · 6 cristal claro · 7 cristal
+    c = parte('sala_oficina')
+    tubo(c, [(0.3, 1.21, 0.04), (0.8, 1.22, 0.05), (1.5, 1.2, 0.06)], [0.045, 0.052, 0.038], 2, 8)
+    for x in (0.34, 1.12, 1.46):
+        cone(c, (x, 1.21, 0.047), 0.064, 0.064, 0.06, 4, (0, 0, 90), 8)
+    cristal(c, (0.2, 1.07, 0.04), 0.3, 0.12, (7, 6, 7))
+    tubo(c, [(1.26, 0.1, 0.36), (1.12, 0.62, 0.27)], [0.035, 0.035], 2, 8)
+    bloco(c, (1.27, 0.09, 0.37), (0.32, 0.17, 0.2), 0, (0, 0, 8), 0.045, 1)
+    cone(c, (-0.3, 0.27, -0.35), 0.29, 0.27, 0.54, 2, lados=12, borda=0.02, borda_cor=3)
+    for y in (0.1, 0.42):
+        cone(c, (-0.3, y, -0.35), 0.305, 0.3, 0.06, 0, lados=12)
+    cone(c, (-0.3, 0.55, -0.35), 0.23, 0.23, 0.02, 5, lados=12)
+    bloco(c, (-0.16, 1.62, -0.86), (1.1, 0.11, 0.09), 2, borda=0.025, borda_cor=3)
+    for lado in (-1, 1):  # tenaz
+        tubo(c, [(-0.55 + lado * 0.09, 1.02, -0.8), (-0.55 - lado * 0.035, 1.4, -0.8), (-0.55 + lado * 0.05, 1.6, -0.8)], [0.028, 0.028, 0.028], 0, 8)
+    bola(c, (-0.55, 1.4, -0.77), (0.04, 0.04, 0.03), 1, seg=8, aneis=5)
+    tubo(c, [(-0.14, 1.6, -0.8), (-0.14, 1.05, -0.8)], [0.033, 0.033], 3, 8)
+    bloco(c, (-0.14, 1.06, -0.78), (0.3, 0.17, 0.14), 0, borda=0.04, borda_cor=1)
+    tubo(c, [(0.3 + math.cos(a) * 0.15, 1.45 + math.sin(a) * 0.17, -0.8) for a in (math.radians(-55 + i * 36.25) for i in range(9))], [0.042], 1, 8)
+
+
+
 def letras(v):
     """Número inteiro em letras: até 56 numa letra só; acima disso, letras de continuação (31 valores cada)."""
     r = ''
@@ -1308,6 +1437,7 @@ def main():
     golem()
     mago()
     melhorias()
+    sala_melhorias()
     for f in (faisca, vela, sala, fantasma, wyrm, estrela, fenix, grifo, ent, tita, kraken, dragao):
         f()
     linhas = []

@@ -101,3 +101,27 @@
 .book #awakeBtn { background: #ffc93c; color: #2a1606; }
 .book #awakeBtn:disabled { background: #8d93ab !important; color: #1c2033 !important; opacity: 1; filter: none; }
 .item .ico img.th { filter: none; } /* a linha preta já vem no desenho do familiar */
+
+/* artes da entrada de Melhorias: o castelo cresce e o eclipse acontece. O começo e o fim são o desenho parado. */
+.ccard:is(:hover, :focus-visible, .play) .cs-e { animation: csAbreE 2.4s ease-in-out infinite; }
+.ccard:is(:hover, :focus-visible, .play) .cs-d { animation: csAbreD 2.4s ease-in-out infinite; }
+.ccard:is(:hover, :focus-visible, .play) .cs-luz { animation: csLuz 2.4s linear infinite; }
+.ccard:is(:hover, :focus-visible, .play) .ec-lua { animation: ecLua 3.2s ease-in-out infinite; }
+.ccard:is(:hover, :focus-visible, .play) .ec-raios { animation: ecRaios 3.2s ease-in-out infinite; }
+.cs-luz { opacity: 0; }
+@keyframes csAbreE { 0%, 100% { transform: translate(0, 0); } 18%, 32% { transform: translate(7px, 0); } 70% { transform: translate(-1.5px, 0); } 82% { transform: translate(0, 0); } }
+@keyframes csAbreD { 0%, 100% { transform: translate(0, 0); } 18%, 32% { transform: translate(-7px, 0); } 70% { transform: translate(1.5px, 0); } 82% { transform: translate(0, 0); } }
+@keyframes csLuz { 0%, 32%, 92%, 100% { opacity: 0; } 45%, 75% { opacity: 1; } }
+@keyframes ecLua { 0%, 100% { transform: translate(0, 0); opacity: 1; } 25%, 40% { transform: translate(-8px, 6.4px); opacity: 1; } 62%, 78% { transform: translate(15px, -13px); opacity: 0; } }
+@keyframes ecRaios { 0%, 100% { transform: rotate(0deg) scale(1); } 25%, 40% { transform: rotate(0deg) scale(.82); } 70% { transform: rotate(36deg) scale(1.12); } }
+
+/* fusão: órbita deitada em volta do cristal do meio; a metade de cima passa por trás (menor), a de baixo pela frente (maior) */
+.ccard:is(:hover, :focus-visible, .play) .fu-frente.fu-e { animation: fuVoltaE 2.4s linear infinite, fuSegunda 2.4s step-end infinite; }
+.ccard:is(:hover, :focus-visible, .play) .fu-atras.fu-e { animation: fuVoltaE 2.4s linear infinite, fuPrimeira 2.4s step-end infinite; }
+@keyframes fuVoltaE { 0% { transform: translate(0.00px, 0.00px) scale(1.000); } 6.25% { transform: translate(1.45px, -2.30px) scale(0.923); } 12.5% { transform: translate(5.56px, -4.24px) scale(0.859); } 18.75% { transform: translate(11.73px, -5.54px) scale(0.815); } 25% { transform: translate(19.00px, -6.00px) scale(0.800); } 31.25% { transform: translate(26.27px, -5.54px) scale(0.815); } 37.5% { transform: translate(32.44px, -4.24px) scale(0.859); } 43.75% { transform: translate(36.55px, -2.30px) scale(0.923); } 50% { transform: translate(38.00px, -0.00px) scale(1.000); } 56.25% { transform: translate(36.55px, 2.30px) scale(1.077); } 62.5% { transform: translate(32.44px, 4.24px) scale(1.141); } 68.75% { transform: translate(26.27px, 5.54px) scale(1.185); } 75% { transform: translate(19.00px, 6.00px) scale(1.200); } 81.25% { transform: translate(11.73px, 5.54px) scale(1.185); } 87.5% { transform: translate(5.56px, 4.24px) scale(1.141); } 93.75% { transform: translate(1.45px, 2.30px) scale(1.077); } 100% { transform: translate(0.00px, 0.00px) scale(1.000); } }
+.ccard:is(:hover, :focus-visible, .play) .fu-frente.fu-d { animation: fuVoltaD 2.4s linear infinite, fuPrimeira 2.4s step-end infinite; }
+.ccard:is(:hover, :focus-visible, .play) .fu-atras.fu-d { animation: fuVoltaD 2.4s linear infinite, fuSegunda 2.4s step-end infinite; }
+@keyframes fuVoltaD { 0% { transform: translate(0.00px, 0.00px) scale(1.000); } 6.25% { transform: translate(-1.45px, 2.30px) scale(1.077); } 12.5% { transform: translate(-5.56px, 4.24px) scale(1.141); } 18.75% { transform: translate(-11.73px, 5.54px) scale(1.185); } 25% { transform: translate(-19.00px, 6.00px) scale(1.200); } 31.25% { transform: translate(-26.27px, 5.54px) scale(1.185); } 37.5% { transform: translate(-32.44px, 4.24px) scale(1.141); } 43.75% { transform: translate(-36.55px, 2.30px) scale(1.077); } 50% { transform: translate(-38.00px, 0.00px) scale(1.000); } 56.25% { transform: translate(-36.55px, -2.30px) scale(0.923); } 62.5% { transform: translate(-32.44px, -4.24px) scale(0.859); } 68.75% { transform: translate(-26.27px, -5.54px) scale(0.815); } 75% { transform: translate(-19.00px, -6.00px) scale(0.800); } 81.25% { transform: translate(-11.73px, -5.54px) scale(0.815); } 87.5% { transform: translate(-5.56px, -4.24px) scale(0.859); } 93.75% { transform: translate(-1.45px, -2.30px) scale(0.923); } 100% { transform: translate(0.00px, -0.00px) scale(1.000); } }
+.fu-atras { opacity: 0; }
+@keyframes fuPrimeira { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes fuSegunda { 0% { opacity: 0; } 50%, 100% { opacity: 1; } }

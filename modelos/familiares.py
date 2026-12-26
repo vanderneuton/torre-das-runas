@@ -1209,40 +1209,41 @@ def melhorias():
     for x in (-0.28, 0, 0.28):
         bloco(c, (x, -0.82, 0.555), (0.08, 0.09, 0.04), 2, (0, 0, 45), 0.01)
     # castelo: 0 pedra · 1 pedra clara · 2 pedra escura · 3 telhado · 4 telhado claro · 5 porta · 6 luz · 7 bandeira · 8 madeira
+    # O meio e as duas torres são fotos separadas: na animação as torres se afastam e o castelo cresce.
     c = parte('mel_castelo')
-    bloco(c, (0, -0.48, -0.05), (1.2, 0.72, 0.4), 0, borda_cor=1)
-    for x in (-0.36, -0.12, 0.12, 0.36):
-        bloco(c, (x, -0.05, 0.07), (0.14, 0.2, 0.16), 0, borda=0.025, borda_cor=1)
+    bloco(c, (0, -0.48, -0.03), (0.86, 0.72, 0.42), 0, borda_cor=1)
+    for x in (-0.28, 0, 0.28):
+        bloco(c, (x, -0.05, 0.09), (0.15, 0.2, 0.16), 0, borda=0.025, borda_cor=1)
     bloco(c, (0, -0.02, -0.3), (0.52, 0.76, 0.32), 2, borda_cor=0)
     cone(c, (0, 0.56, -0.3), 0.42, 0, 0.5, 3, lados=10)
-    for x in (-0.68, 0.68):
+    prisma(c, [(-0.22, -0.84), (0.22, -0.84), (0.22, -0.52), (0.15, -0.4), (0, -0.33), (-0.15, -0.4), (-0.22, -0.52)], 0.08, 5, 0.19, 0.015, 8)
+    bloco(c, (0, 0.12, -0.12), (0.14, 0.2, 0.05), 6, borda=0.02)
+    tubo(c, [(0, 0.76, -0.3), (0, 1.05, -0.3)], [0.022], 8)
+    prisma(c, [(0.02, 0.84), (0.36, 0.94), (0.02, 1.04)], 0.04, 7, -0.3, 0.01)
+    for nome, lado in (('mel_torre_e', -1), ('mel_torre_d', 1)):
+        c = parte(nome)
+        bloco(c, (lado * 0.46, -0.52, -0.08), (0.5, 0.64, 0.34), 0, borda_cor=1)
+        bloco(c, (lado * 0.43, -0.13, 0.0), (0.13, 0.18, 0.14), 0, borda=0.025, borda_cor=1)
+        x = lado * 0.72
         cone(c, (x, -0.34, 0.08), 0.26, 0.24, 1.02, 0, lados=10, borda=0.03, borda_cor=1)
         cone(c, (x, 0.18, 0.08), 0.31, 0.31, 0.12, 2, lados=10, borda=0.02)
         cone(c, (x, 0.52, 0.08), 0.33, 0, 0.56, 3, lados=10, borda=0.02, borda_cor=4)
         bloco(c, (x, -0.2, 0.33), (0.1, 0.22, 0.05), 6, borda=0.02)
-    prisma(c, [(-0.22, -0.84), (0.22, -0.84), (0.22, -0.52), (0.15, -0.4), (0, -0.33), (-0.15, -0.4), (-0.22, -0.52)], 0.08, 5, 0.17, 0.015, 8)
-    bloco(c, (0, 0.12, -0.12), (0.14, 0.2, 0.05), 6, borda=0.02)
-    tubo(c, [(0, 0.76, -0.3), (0, 1.05, -0.3)], [0.022], 8)
-    prisma(c, [(0.02, 0.84), (0.36, 0.94), (0.02, 1.04)], 0.04, 7, -0.3, 0.01)
-    # caminho: lua: 0 lua · 1 lua clara · 2 cratera; sol: 0 sol · 1 sol claro · 2 raio
-    c = parte('mel_lua')
-    fora = [(math.cos(a) * 0.82, math.sin(a) * 0.82) for a in (math.radians(75 + i * 255 / 18) for i in range(19))]
-    dentro = []
-    x0, y0, x1, y1 = *fora[-1], *fora[0]
-    mx, my = 0.2, 0.2
-    for i in range(1, 12):
-        f = i / 12
-        dentro.append(((1 - f) ** 2 * x0 + 2 * f * (1 - f) * (mx - 0.36) + f * f * x1, (1 - f) ** 2 * y0 + 2 * f * (1 - f) * (my - 0.42) + f * f * y1))
-    prisma(c, fora + dentro, 0.3, 0, 0, 0.07, 1)
-    for x, y, r in ((-0.52, -0.1, 0.11), (-0.3, -0.52, 0.09), (-0.45, 0.32, 0.07)):
-        bola(c, (x, y, 0.15), (r, r, 0.035), 2, seg=10, aneis=6)
+    # caminho: um eclipse. sol: 0 sol · 1 sol claro; raios: 0 raio; lua: 0 lua · 1 borda da lua · 2 cratera
     c = parte('mel_sol')
-    bola(c, (0.46, 0.36, 0), (0.25, 0.25, 0.18), 0, seg=16, aneis=10)
-    bola(c, (0.39, 0.44, 0.15), (0.08, 0.08, 0.04), 1, seg=8, aneis=6)
-    for i in range(8):
-        a = i / 8 * math.tau
-        cx, cy, dx, dy = 0.46, 0.36, math.cos(a), math.sin(a)
-        prisma(c, [(cx + dx * 0.31 + dy * 0.085, cy + dy * 0.31 - dx * 0.085), (cx + dx * 0.5, cy + dy * 0.5), (cx + dx * 0.31 - dy * 0.085, cy + dy * 0.31 + dx * 0.085)], 0.1, 2, 0, 0.015)
+    bola(c, (0, 0, 0), (0.56, 0.56, 0.26), 0, seg=20, aneis=12)
+    bola(c, (-0.2, 0.22, 0.24), (0.15, 0.13, 0.05), 1, seg=10, aneis=6)
+    c = parte('mel_raios')
+    for i in range(10):
+        a = i / 10 * math.tau
+        dx, dy = math.cos(a), math.sin(a)
+        r = 0.98 if i % 2 == 0 else 0.86
+        prisma(c, [(dx * 0.62 + dy * 0.13, dy * 0.62 - dx * 0.13), (dx * r, dy * r), (dx * 0.62 - dy * 0.13, dy * 0.62 + dx * 0.13)], 0.1, 0, -0.05, 0.015)
+    c = parte('mel_lua')
+    mx, my = 0.3, 0.24
+    prisma(c, [(mx + math.cos(a) * 0.5, my + math.sin(a) * 0.5) for a in (i / 28 * math.tau for i in range(28))], 0.16, 0, 0.42, 0.09, 1)
+    for x, y, r in ((-0.16, 0.1, 0.11), (0.14, -0.16, 0.09), (0.12, 0.2, 0.06)):
+        bola(c, (mx + x, my + y, 0.51), (r, r, 0.03), 2, seg=10, aneis=6)
 
 
 def letras(v):

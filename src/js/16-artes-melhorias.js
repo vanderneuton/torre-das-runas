@@ -68,15 +68,15 @@ function icones3d() {
   let c = null; try { c = JSON.parse(localStorage.getItem('torre-icones-3d')); } catch (e) {}
   const pronto = () => { Object.assign(ICO3D_IMG, c.f); document.querySelectorAll('.item[data-ic3]').forEach(b => ico3d(b, b.dataset.ic3)); };
   if (c && c.h === h) return pronto();
-  thumbInit(); const lin = outlineMat.uniforms.th, lin0 = lin.value; lin.value = 0.01; thumbR.setSize(256, 256);
+  if (!thumbInit()) return; const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.01; thumbR.setSize(256, 256);
   const cam = new THREE.OrthographicCamera(-1.2, 1.2, 1.2, -1.2, .1, 20); cam.position.set(0, 0, 6);
   const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight('#d8e4ff', '#2a2440', 0.6)); const sol = new THREE.DirectionalLight('#fff', 0.72); sol.position.set(-2, 2.6, 3); cena.add(sol);
   const mat = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), fotos = nomes.map(n => {
     const m = new THREE.Mesh(blenderGeo('ic_' + n, ICO3D[n]), mat), g = new THREE.Group(); g.add(m); g.rotation.set(0.22, -0.36, 0); outline(g); cena.add(g); thumbR.render(cena, cam);
-    const src = thumbR.domElement.toDataURL(); cena.remove(g); return arteLinha(src).then(u => [n, u]);
+    const u = arteLinha(thumbR.domElement); cena.remove(g); return [n, u];
   });
-  lin.value = lin0; thumbR.setSize(96, 96); mat.dispose(); thumbFree();
-  return Promise.all(fotos).then(f => { c = { h, f: Object.fromEntries(f) }; try { localStorage.setItem('torre-icones-3d', JSON.stringify(c)); } catch (e) {} pronto(); });
+  lin.value = lin0; thumbR.setSize(96, 96); thumbFree(); mat.dispose();
+  c = { h, f: Object.fromEntries(fotos) }; try { localStorage.setItem('torre-icones-3d', JSON.stringify(c)); } catch (e) {} pronto();
 }
 function ico3d(b, forma) {
   b.dataset.ic3 = forma; const src = ICO3D_IMG[forma], ico = b.querySelector('.ico'); if (!src || !ico || ico.querySelector('.th')) return;

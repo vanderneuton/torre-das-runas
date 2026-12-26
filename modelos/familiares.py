@@ -1249,20 +1249,20 @@ def sala_melhorias():
     r = random.Random(7)
     # parede: 0 roxo · 1 pedra mais clara · 2 rodapé
     c = parte('sala_parede')
-    bloco(c, (0, 1.5, -1.0), (9.4, 3.6, 0.1), 0, borda=0)
+    bloco(c, (0, 1.5, -1.0), (12, 4.4, 0.1), 0, borda=0)
     for linha in range(8):
         y = 0.3 + linha * 0.34
-        x = -4.4 + (linha % 2) * 0.33
-        while x < 4.4:
+        x = -5.72 + (linha % 2) * 0.33
+        while x < 5.8:
             if r.random() < 0.3:
                 bloco(c, (x, y, -0.95), (0.56, 0.26, 0.07), 1, borda=0.04)
             x += 0.66
-    bloco(c, (0, 0.2, -0.9), (9.4, 0.14, 0.12), 2, borda=0.03, borda_cor=1)
+    bloco(c, (0, 0.2, -0.9), (12, 0.14, 0.12), 2, borda=0.03, borda_cor=1)
     # chão de tábuas: 0 madeira · 1 madeira clara; tapete: 2 vermelho · 3 ouro
     c = parte('sala_chao')
     for i in range(6):
-        x = -4.6 + (i % 2) * 0.7
-        while x < 4.6:
+        x = -6 + (i % 2) * 0.7
+        while x < 6:
             bloco(c, (x, -0.06, -0.85 + i * 0.36), (1.38, 0.12, 0.34), i % 2, borda=0.025, borda_cor=1)
             x += 1.4
     cone(c, (0.3, 0.012, 0.05), 0.95, 0.95, 0.03, 3, lados=28)

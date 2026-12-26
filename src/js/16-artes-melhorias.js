@@ -40,7 +40,7 @@ const SALA_PAL = {
 const SALA_OBJ = [['mel_bigorna', .75, 1.09, -.05, .75]];
 let ARTE_SALA = '';
 function salaFoto() {
-  const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight('#d8e4ff', '#2a2440', 0.6)); const sol = new THREE.DirectionalLight('#fff', 0.7); sol.position.set(-3, 4, 4); cena.add(sol);
+  const cena = new THREE.Scene(); cena.background = new THREE.Color(SALA_PAL.sala_parede[0]); cena.add(new THREE.HemisphereLight('#d8e4ff', '#2a2440', 0.6)); const sol = new THREE.DirectionalLight('#fff', 0.7); sol.position.set(-3, 4, 4); cena.add(sol);
   const mat = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), g = new THREE.Group();
   for (const n in SALA_PAL) g.add(new THREE.Mesh(blenderGeo(n, SALA_PAL[n]), mat));
   for (const [n, x, y, z, k] of SALA_OBJ) { const m = new THREE.Mesh(blenderGeo(n, ARTE_PAL[n]), mat); m.position.set(x, y, z); m.scale.setScalar(k); if (n === 'mel_bigorna') m.rotation.y = .08; g.add(m); }

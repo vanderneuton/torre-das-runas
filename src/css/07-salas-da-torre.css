@@ -22,6 +22,9 @@
 .sala .cena { position: absolute; inset: 0; overflow: hidden; } .sala .cena svg { display: block; width: 100%; height: 100%; }
 .sala .sub { position: relative; flex: 1; min-width: 0; min-height: 42px; margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; font: 400 25px/1.02 var(--f-fantasy); letter-spacing: .01em; color: #fff1c8; text-shadow: -2px 0 var(--ink), 2px 0 var(--ink), 0 -2px var(--ink), 0 2px var(--ink), 1.5px 1.5px var(--ink), -1.5px 1.5px var(--ink), 1.5px -1.5px var(--ink), -1.5px -1.5px var(--ink), 0 4px var(--ink); }
 .sala .sub .atlb { display: none; }
+/* tela de dentro: placa atrás do título, para o desenho não passar por cima das letras */
+.sala:has(.back) .sub { flex: 0 1 auto; min-height: 36px; margin-top: 3px; padding: 0 12px; border-radius: 12px; background: #05060cd9; }
+.book .rescard.castle h4 small { display: block; margin: 0; white-space: nowrap; }
 .book .sala :is(.back, .help) { flex: none; width: 42px; height: 42px; min-width: 0; min-height: 0; padding: 0; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 50%; background: #11162c; color: #fff1c8; box-shadow: 0 3px 0 var(--ink); text-shadow: none; }
 .book .sala .back { position: relative; font: 800 28px/1 var(--f-val); } .sala .back span { margin: -5px 3px 0 0; } .sala .help { margin-left: auto; font: 400 20px/1 var(--f-fantasy); }
 .salast { position: absolute; left: 10px; bottom: 9px; max-width: calc(100% - 20px); padding: 4px 11px; border-radius: 9px; background: #05060cd9; color: #fff1c8; font: 700 14px/1.25 var(--f-val); } .salast:empty, .salast[hidden] { display: none; }

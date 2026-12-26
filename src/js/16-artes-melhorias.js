@@ -59,7 +59,7 @@ function artesMelhorias() {
   const eixo = (y) => `style="transform-box:view-box;transform-origin:32px ${y}px"`;
   poe('upg:castelo', `<g transform="translate(-4.5 -4.5) scale(1.14)"><g class="cs-muro" ${eixo(45)}>${img('mel_muro_tras')}</g>${img('mel_torre')}<g class="cs-muro" ${eixo(45)}>${img('mel_muro_frente')}</g></g><g class="cs-luz">${luz(4, 34)}${luz(60, 34)}${luz(10, 12)}${luz(55, 10)}</g>`);
   // caminho: o sol parado, irradiando; a lua roxa chega, tampa o sol inteiro e vai embora
-  // o brilho amarelo do sol, sem pontas: um clarão suave que pulsa e continua aparecendo em volta da lua
-  const halo = '<defs><radialGradient id="ecG"><stop offset=".45" stop-color="#fff1a8" stop-opacity=".95"/><stop offset=".7" stop-color="#ffd36a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd36a" stop-opacity="0"/></radialGradient></defs><circle cx="32" cy="32" r="31" fill="url(#ecG)"/>';
+  // o brilho amarelo do sol, sem pontas: um clarão suave que pulsa e apaga quando a lua cobre o sol
+  const halo = '<defs><radialGradient id="ecG"><stop offset=".45" stop-color="#fff1a8" stop-opacity=".95"/><stop offset=".7" stop-color="#ffd36a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd36a" stop-opacity="0"/></radialGradient></defs><circle class="ec-halo" cx="32" cy="32" r="31" fill="url(#ecG)"/>';
   poe('upg:path', `<g class="ec-brilho" ${eixo(32)}>${halo}</g>${img('mel_sol')}<g class="ec-lua">${img('mel_lua')}</g>`);
 }

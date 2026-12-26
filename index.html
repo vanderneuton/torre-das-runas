@@ -1715,6 +1715,8 @@ body.cerco .floorbar, body.cerco #hint { visibility: hidden; }
 @keyframes csMuro { 0%, 100% { transform: scale(1); } 14% { transform: scale(.5, .66); } 30% { transform: scale(.5, .66); } 82% { transform: scale(1.04, 1.02); } }
 @keyframes csLuz { 0%, 30%, 100% { opacity: 0; } 45%, 80% { opacity: 1; } }
 @keyframes ecLua { 0% { transform: translate(34px, -24px); opacity: 0; } 8% { opacity: 1; } 38%, 62% { transform: translate(0, 0); opacity: 1; } 92% { opacity: 1; } 100% { transform: translate(-34px, 24px); opacity: 0; } }
+.ccard:is(:hover, :focus-visible, .play) .ec-halo { animation: ecHalo 3.2s ease-in-out 1; }
+@keyframes ecHalo { 0%, 16%, 86%, 100% { opacity: 1; } 36%, 64% { opacity: 0; } }
 @keyframes ecBrilho { 50% { transform: scale(1.1); } }
 
 /* fusão: órbita deitada em volta do cristal do meio; a metade de cima passa por trás (menor), a de baixo pela frente (maior) */
@@ -12091,8 +12093,8 @@ function artesMelhorias() {
   const eixo = (y) => `style="transform-box:view-box;transform-origin:32px ${y}px"`;
   poe('upg:castelo', `<g transform="translate(-4.5 -4.5) scale(1.14)"><g class="cs-muro" ${eixo(45)}>${img('mel_muro_tras')}</g>${img('mel_torre')}<g class="cs-muro" ${eixo(45)}>${img('mel_muro_frente')}</g></g><g class="cs-luz">${luz(4, 34)}${luz(60, 34)}${luz(10, 12)}${luz(55, 10)}</g>`);
   // caminho: o sol parado, irradiando; a lua roxa chega, tampa o sol inteiro e vai embora
-  // o brilho amarelo do sol, sem pontas: um clarão suave que pulsa e continua aparecendo em volta da lua
-  const halo = '<defs><radialGradient id="ecG"><stop offset=".45" stop-color="#fff1a8" stop-opacity=".95"/><stop offset=".7" stop-color="#ffd36a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd36a" stop-opacity="0"/></radialGradient></defs><circle cx="32" cy="32" r="31" fill="url(#ecG)"/>';
+  // o brilho amarelo do sol, sem pontas: um clarão suave que pulsa e apaga quando a lua cobre o sol
+  const halo = '<defs><radialGradient id="ecG"><stop offset=".45" stop-color="#fff1a8" stop-opacity=".95"/><stop offset=".7" stop-color="#ffd36a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd36a" stop-opacity="0"/></radialGradient></defs><circle class="ec-halo" cx="32" cy="32" r="31" fill="url(#ecG)"/>';
   poe('upg:path', `<g class="ec-brilho" ${eixo(32)}>${halo}</g>${img('mel_sol')}<g class="ec-lua">${img('mel_lua')}</g>`);
 }
 /* ================= SALAS DA TORRE (v295, estilo escolhido pelo Vander) =================

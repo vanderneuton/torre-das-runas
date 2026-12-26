@@ -97,3 +97,4 @@
 .book .item.cant .rt .cost { color: #1c2033 !important; } /* sem mana: cinza com letra escura, legível */
 .book #awakeBtn { background: #ffc93c; color: #2a1606; }
 .book #awakeBtn:disabled { background: #8d93ab !important; color: #1c2033 !important; opacity: 1; filter: none; }
+.item .ico img.th { filter: none; } /* a linha preta já vem no desenho do familiar */

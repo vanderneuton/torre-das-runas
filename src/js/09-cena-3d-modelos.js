@@ -510,7 +510,7 @@ let thumbR = null, thumbS = null, thumbCam = null;
 // desenho do familiar muda no código (a chave leva uma soma do código do modelo) ou o visual novo é comprado.
 // O 3D extra das fotos é desligado logo depois, para não ficar ocupando memória de vídeo.
 const THUMB_KEY = 'torre-fotos';
-const thumbSig = (g, look) => { const t = MODELS[g.id].toString(); let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0; return 'g' + g.id + (look ? 'f' : '') + ':' + (h >>> 0).toString(36); };
+const thumbSig = (g, look) => { const t = MODELS[g.id].toString(); let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0; return 'i' + g.id + (look ? 'f' : '') + ':' + (h >>> 0).toString(36); };
 function thumbShow(g, url) {
   THUMB[g.id] = url;
   const ico = famEls[g.id].querySelector('.ico'); ico.innerHTML = ''; const img = new Image(); img.src = url; img.alt = ''; img.width = 44; img.height = 44; ico.appendChild(img);
@@ -527,17 +527,26 @@ function thumbInit() { // 3D pequeno só para tirar fotos (familiares e bestiár
   return true;
 }
 function thumbFree() { clearTimeout(_thumbT); _thumbT = setTimeout(() => { if (thumbR) { thumbR.dispose(); thumbR.forceContextLoss(); thumbR = null; } }, 3000); }
-// tira a sobra em volta do familiar para ele encher o retrato (192×192)
+// v295 (pedido do Vander): o familiar enche o retrato (192×192) e ganha uma linha preta em volta, como os outros ícones do jogo.
+// Ordem do desenho: brilho atrás, linha preta no meio, familiar na frente.
+const THUMB_LINHA = 6, THUMB_POSE = { wyrm: 0.9, sala: 1.1, grifo: 0.9, estrela: -0.45, coruja: -0.2 }; // de que lado cada um aparece no retrato
 function thumbRecorta(src) {
-  const n = src.width, a = document.createElement('canvas'); a.width = a.height = n; const c = a.getContext('2d', { willReadFrequently: true }); c.drawImage(src, 0, 0);
+  const N = 192, n = src.width, tela = k => { const e = document.createElement('canvas'); e.width = e.height = k; return e; };
+  const a = tela(n), c = a.getContext('2d', { willReadFrequently: true }); c.drawImage(src, 0, 0);
   const d = c.getImageData(0, 0, n, n).data; let x0 = n, y0 = n, x1 = 0, y1 = 0;
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (d[(y * n + x) * 4 + 3] > 60) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-  if (x1 <= x0) return src.toDataURL(); const w = Math.max(x1 - x0, y1 - y0) + 8, o = document.createElement('canvas'); o.width = o.height = 192;
-  o.getContext('2d', { willReadFrequently: true }).drawImage(a, (x0 + x1) / 2 - w / 2, (y0 + y1) / 2 - w / 2, w, w, 0, 0, 192, 192);
-  // o brilho some aos poucos na borda, para não aparecer um quadrado cortado
-  const oc = o.getContext('2d'), I = oc.getImageData(0, 0, 192, 192), D = I.data;
-  for (let i = 3; i < D.length; i += 4) if (D[i] && D[i] < 170) { const q = i >> 2, r = Math.hypot(q % 192 - 95.5, (q / 192 | 0) - 95.5) / 96; D[i] *= Math.min(1, Math.max(0, (0.98 - r) / 0.4)); }
-  oc.putImageData(I, 0, 0); return o.toDataURL();
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (d[(y * n + x) * 4 + 3] > 150) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 <= x0) return src.toDataURL();
+  const w = Math.max(x1 - x0, y1 - y0) * N / (N - 2 * THUMB_LINHA - 6), o = tela(N), oc = o.getContext('2d', { willReadFrequently: true });
+  oc.drawImage(a, (x0 + x1) / 2 - w / 2, (y0 + y1) / 2 - w / 2, w, w, 0, 0, N, N);
+  const corpo = oc.getImageData(0, 0, N, N), brilho = oc.createImageData(N, N), preto = oc.createImageData(N, N), C = corpo.data, B = brilho.data, P = preto.data;
+  for (let i = 0; i < C.length; i += 4) {
+    if (C[i + 3] > 150) { P[i] = 5; P[i + 1] = 6; P[i + 2] = 12; P[i + 3] = 255; continue; }
+    const q = i >> 2, r = Math.hypot(q % N - 95.5, (q / N | 0) - 95.5) / 96; // o brilho some aos poucos na borda, para não aparecer um quadrado cortado
+    B[i] = C[i]; B[i + 1] = C[i + 1]; B[i + 2] = C[i + 2]; B[i + 3] = C[i + 3] * Math.min(1, Math.max(0, (0.98 - r) / 0.4)); C[i + 3] = 0;
+  }
+  const s = tela(N); s.getContext('2d').putImageData(preto, 0, 0); a.width = a.height = N; c.putImageData(corpo, 0, 0);
+  oc.putImageData(brilho, 0, 0); for (const l of [THUMB_LINHA / 2, THUMB_LINHA]) for (let k = 0; k < 24; k++) oc.drawImage(s, Math.cos(k * Math.PI / 12) * l, Math.sin(k * Math.PI / 12) * l);
+  oc.drawImage(s, 0, 0); oc.drawImage(a, 0, 0); return o.toDataURL();
 }
 function makeThumbnails(only) {
   if (!THREEOK) return;
@@ -545,17 +554,19 @@ function makeThumbnails(only) {
   const keep = {}, todo = [];
   GENS.forEach(g => { const k = thumbSig(g, has('look_' + g.id)); if (cache[k] && (!only || g.id !== only)) { keep[k] = cache[k]; thumbShow(g, cache[k]); } else if (!only || g.id === only || !cache[k]) todo.push([g, k]); });
   if (todo.length) {
-    if (!thumbInit()) return; thumbR.setSize(288, 288); // v295: retrato grande e nítido na aba Familiares
+    if (!thumbInit()) return; thumbR.setSize(384, 384); const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.0085; // v295: retrato nítido, com as linhas de dentro mais grossas
     todo.forEach(([g, key]) => {
       const m = outline(MODELS[g.id](has('look_' + g.id))); if (m.userData.anim) m.userData.anim(1.3, 0);
-      m.rotation.y = g.id === 'wyrm' ? 0.9 : g.id === 'sala' ? 1.1 : 0.45; thumbS.add(m); m.updateMatrixWorld(true);
+      m.rotation.y = THUMB_POSE[g.id] === undefined ? 0.45 : THUMB_POSE[g.id];
+      if (g.id === 'faisca' || g.id === 'estrela') m.traverse(o => { const q = o.material; if (q && q.emissiveIntensity) { o.material = q.clone(); o.material.emissiveIntensity *= 0.12; } }); // sem isto o brilho estoura e fica tudo branco
+      thumbS.add(m); m.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(m); const c = box.getCenter(new THREE.Vector3()); const sz = box.getSize(new THREE.Vector3()).length();
       thumbCam.position.set(c.x, c.y + sz * 0.2, c.z + sz * 1.35); thumbCam.lookAt(c);
       thumbR.render(thumbS, thumbCam);
       const url = thumbRecorta(thumbR.domElement); keep[key] = url; thumbShow(g, url);
       thumbS.remove(m); disposeTree(m);
     });
-    thumbR.setSize(96, 96); thumbFree(); // libera o 3D das fotos logo depois
+    lin.value = lin0; thumbR.setSize(96, 96); thumbFree(); // libera o 3D das fotos logo depois
   }
   // guarda só as fotos atuais (as velhas saem); sem espaço no aparelho, segue sem guardar
   try { localStorage.setItem(THUMB_KEY, JSON.stringify(keep)); } catch (e) {}

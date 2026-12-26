@@ -102,18 +102,18 @@
 .book #awakeBtn:disabled { background: #8d93ab !important; color: #1c2033 !important; opacity: 1; filter: none; }
 .item .ico img.th { filter: none; } /* a linha preta já vem no desenho do familiar */
 
-/* artes da entrada de Melhorias: o castelo cresce e o eclipse acontece. O começo e o fim são o desenho parado. */
-.ccard:is(:hover, :focus-visible, .play) .cs-e { animation: csAbreE 2.4s ease-in-out infinite; }
-.ccard:is(:hover, :focus-visible, .play) .cs-d { animation: csAbreD 2.4s ease-in-out infinite; }
-.ccard:is(:hover, :focus-visible, .play) .cs-luz { animation: csLuz 2.4s linear infinite; }
-.ccard:is(:hover, :focus-visible, .play) .ec-lua { animation: ecLua 3.2s ease-in-out infinite; }
-.ccard:is(:hover, :focus-visible, .play) .ec-raios { animation: ecRaios 3.2s ease-in-out infinite; }
-.cs-luz { opacity: 0; }
-@keyframes csAbreE { 0%, 100% { transform: translate(0, 0); } 18%, 32% { transform: translate(7px, 0); } 70% { transform: translate(-1.5px, 0); } 82% { transform: translate(0, 0); } }
-@keyframes csAbreD { 0%, 100% { transform: translate(0, 0); } 18%, 32% { transform: translate(-7px, 0); } 70% { transform: translate(1.5px, 0); } 82% { transform: translate(0, 0); } }
-@keyframes csLuz { 0%, 32%, 92%, 100% { opacity: 0; } 45%, 75% { opacity: 1; } }
-@keyframes ecLua { 0%, 100% { transform: translate(0, 0); opacity: 1; } 25%, 40% { transform: translate(-8px, 6.4px); opacity: 1; } 62%, 78% { transform: translate(15px, -13px); opacity: 0; } }
-@keyframes ecRaios { 0%, 100% { transform: rotate(0deg) scale(1); } 25%, 40% { transform: rotate(0deg) scale(.82); } 70% { transform: rotate(36deg) scale(1.12); } }
+/* artes da entrada de Melhorias: a muralha se abre e o eclipse acontece, uma vez a cada toque. Parado é o desenho completo. */
+.ccard:is(:hover, :focus-visible, .play) .cs-muro { animation: csMuro 2.2s ease-in-out 1; }
+.ccard:is(:hover, :focus-visible, .play) .cs-luz { animation: csLuz 2.2s linear 1; }
+.ccard:is(:hover, :focus-visible, .play) .ec-lua { animation: ecLua 3.2s ease-in-out 1; }
+.ccard:is(:hover, :focus-visible, .play) .ec-luz { animation: ecLuz 3.2s ease-in-out 1; }
+.ccard:is(:hover, :focus-visible, .play) .ec-brilho { animation: ecBrilho 1.6s ease-in-out 2; }
+.cs-luz, .ec-lua { opacity: 0; }
+@keyframes csMuro { 0%, 100% { transform: scale(1); } 14% { transform: scale(.5, .66); } 30% { transform: scale(.5, .66); } 82% { transform: scale(1.04, 1.02); } }
+@keyframes csLuz { 0%, 30%, 100% { opacity: 0; } 45%, 80% { opacity: 1; } }
+@keyframes ecLua { 0% { transform: translate(30px, -22px); opacity: 0; } 8% { opacity: 1; } 38%, 62% { transform: translate(0, 0); opacity: 1; } 92% { opacity: 1; } 100% { transform: translate(-30px, 22px); opacity: 0; } }
+@keyframes ecLuz { 0%, 16%, 86%, 100% { opacity: 1; } 34%, 66% { opacity: 0; } }
+@keyframes ecBrilho { 50% { transform: scale(1.14); opacity: .42; } }
 
 /* fusão: órbita deitada em volta do cristal do meio; a metade de cima passa por trás (menor), a de baixo pela frente (maior) */
 .ccard:is(:hover, :focus-visible, .play) .fu-frente.fu-e { animation: fuVoltaE 2.4s linear infinite, fuSegunda 2.4s step-end infinite; }

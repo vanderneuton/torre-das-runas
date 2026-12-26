@@ -1209,26 +1209,30 @@ def melhorias():
     for x in (-0.28, 0, 0.28):
         bloco(c, (x, -0.82, 0.555), (0.08, 0.09, 0.04), 2, (0, 0, 45), 0.01)
     # castelo: 0 pedra · 1 pedra clara · 2 pedra escura · 3 telhado · 4 telhado claro · 5 porta · 6 luz · 7 bandeira · 8 madeira
-    # O meio e as duas torres são fotos separadas: na animação as torres se afastam e o castelo cresce.
-    c = parte('mel_castelo')
-    bloco(c, (0, -0.48, -0.03), (0.86, 0.72, 0.42), 0, borda_cor=1)
-    for x in (-0.28, 0, 0.28):
-        bloco(c, (x, -0.05, 0.09), (0.15, 0.2, 0.16), 0, borda=0.025, borda_cor=1)
-    bloco(c, (0, -0.02, -0.3), (0.52, 0.76, 0.32), 2, borda_cor=0)
-    cone(c, (0, 0.56, -0.3), 0.42, 0, 0.5, 3, lados=10)
-    prisma(c, [(-0.22, -0.84), (0.22, -0.84), (0.22, -0.52), (0.15, -0.4), (0, -0.33), (-0.15, -0.4), (-0.22, -0.52)], 0.08, 5, 0.19, 0.015, 8)
-    bloco(c, (0, 0.12, -0.12), (0.14, 0.2, 0.05), 6, borda=0.02)
-    tubo(c, [(0, 0.76, -0.3), (0, 1.05, -0.3)], [0.022], 8)
-    prisma(c, [(0.02, 0.84), (0.36, 0.94), (0.02, 1.04)], 0.04, 7, -0.3, 0.01)
-    for nome, lado in (('mel_torre_e', -1), ('mel_torre_d', 1)):
+    # Uma torre no meio e a muralha redonda em volta. A metade de trás, a torre e a metade da frente são fotos separadas:
+    # assim a muralha passa por trás e pela frente da torre, e na animação ela se abre para os lados.
+    c = parte('mel_torre')
+    cone(c, (0, -0.12, 0), 0.36, 0.31, 1.26, 0, lados=12, borda=0.03, borda_cor=1)
+    cone(c, (0, 0.55, 0), 0.42, 0.42, 0.14, 2, lados=12, borda=0.02)
+    cone(c, (0, 0.88, 0), 0.47, 0, 0.56, 3, lados=12, borda=0.02, borda_cor=4)
+    tubo(c, [(0, 1.1, 0), (0, 1.36, 0)], [0.024], 8)
+    prisma(c, [(0.02, 1.16), (0.4, 1.26), (0.02, 1.36)], 0.04, 7, 0, 0.01)
+    for x, y in ((0, 0.2), (-0.14, -0.14)):
+        bloco(c, (x, y, 0.33), (0.12, 0.22, 0.08), 6, borda=0.02)
+    for nome, angulos in (('mel_muro_tras', (112.5, 157.5, 202.5, 247.5)), ('mel_muro_frente', (-67.5, -22.5, 22.5, 67.5))):
         c = parte(nome)
-        bloco(c, (lado * 0.46, -0.52, -0.08), (0.5, 0.64, 0.34), 0, borda_cor=1)
-        bloco(c, (lado * 0.43, -0.13, 0.0), (0.13, 0.18, 0.14), 0, borda=0.025, borda_cor=1)
-        x = lado * 0.72
-        cone(c, (x, -0.34, 0.08), 0.26, 0.24, 1.02, 0, lados=10, borda=0.03, borda_cor=1)
-        cone(c, (x, 0.18, 0.08), 0.31, 0.31, 0.12, 2, lados=10, borda=0.02)
-        cone(c, (x, 0.52, 0.08), 0.33, 0, 0.56, 3, lados=10, borda=0.02, borda_cor=4)
-        bloco(c, (x, -0.2, 0.33), (0.1, 0.22, 0.05), 6, borda=0.02)
+        for a in angulos:  # 0 = bem na frente; poucos blocos grandes, para ler bem no tamanho do cartão
+            r = math.radians(a)
+            x, z = math.sin(r) * 0.9, math.cos(r) * 0.9
+            bloco(c, (x, -0.55, z), (0.72, 0.38, 0.18), 0, (0, a, 0), 0.035, 1)
+            for d in (-0.19, 0.19):
+                bloco(c, (x + math.cos(r) * d, -0.3, z - math.sin(r) * d), (0.19, 0.17, 0.18), 1, (0, a, 0), 0.025, 0)
+    c = parte('mel_muro_frente')
+    for x in (-0.95, 0.95):
+        cone(c, (x, -0.42, 0), 0.19, 0.18, 0.62, 0, lados=10, borda=0.025, borda_cor=1)
+        cone(c, (x, -0.02, 0), 0.25, 0, 0.34, 3, lados=10, borda=0.015, borda_cor=4)
+    prisma(c, [(-0.17, -0.73), (0.17, -0.73), (0.17, -0.52), (0.11, -0.43), (0, -0.39), (-0.11, -0.43), (-0.17, -0.52)], 0.08, 5, 1.02, 0.015, 8)
+
     # caminho: um eclipse. sol: 0 sol · 1 sol claro; raios: 0 raio; lua: 0 lua · 1 borda da lua · 2 cratera
     c = parte('mel_sol')
     bola(c, (0, 0, 0), (0.56, 0.56, 0.26), 0, seg=20, aneis=12)
@@ -1239,11 +1243,10 @@ def melhorias():
         dx, dy = math.cos(a), math.sin(a)
         r = 0.98 if i % 2 == 0 else 0.86
         prisma(c, [(dx * 0.62 + dy * 0.13, dy * 0.62 - dx * 0.13), (dx * r, dy * r), (dx * 0.62 - dy * 0.13, dy * 0.62 + dx * 0.13)], 0.1, 0, -0.05, 0.015)
-    c = parte('mel_lua')
-    mx, my = 0.3, 0.24
-    prisma(c, [(mx + math.cos(a) * 0.5, my + math.sin(a) * 0.5) for a in (i / 28 * math.tau for i in range(28))], 0.16, 0, 0.42, 0.09, 1)
-    for x, y, r in ((-0.16, 0.1, 0.11), (0.14, -0.16, 0.09), (0.12, 0.2, 0.06)):
-        bola(c, (mx + x, my + y, 0.51), (r, r, 0.03), 2, seg=10, aneis=6)
+    c = parte('mel_lua')  # maior que o sol: quando passa na frente, tampa tudo
+    prisma(c, [(math.cos(a) * 0.7, math.sin(a) * 0.7) for a in (i / 32 * math.tau for i in range(32))], 0.16, 0, 0.42, 0.11, 1)
+    for x, y, r in ((-0.25, 0.14, 0.15), (0.2, -0.22, 0.12), (0.17, 0.28, 0.08)):
+        bola(c, (x, y, 0.51), (r, r, 0.03), 2, seg=10, aneis=6)
 
 
 def letras(v):

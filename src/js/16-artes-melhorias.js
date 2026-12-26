@@ -13,10 +13,10 @@ const ARTE_PAL = {
   mel_pedra_e: ['#b6f5ea', '#5fd6c4', '#35a898'],
   mel_pedra_d: ['#ffc4e6', '#ff86c8', '#d25a9c'],
   mel_altar: ['#6b7290', '#a9b1d0', '#9ff3e6'],
-  mel_castelo: PEDRAS, mel_torre_e: PEDRAS, mel_torre_d: PEDRAS,
+  mel_muro_tras: PEDRAS, mel_torre: PEDRAS, mel_muro_frente: PEDRAS,
   mel_sol: ['#ffc93c', '#fff1c8'], mel_raios: ['#ff9b3d'], mel_lua: ['#4a2e8c', '#b59cff', '#33206a'],
 };
-const ARTE_VISTA = { mel_livro: [-0.4, 0.14], mel_seta: [-0.4, 0.14], mel_bigorna: [0.35, 0.3], mel_martelo: [0.3, 0.2], mel_castelo: [0.28, 0.22], mel_torre_e: [0.28, 0.22], mel_torre_d: [0.28, 0.22], mel_sol: [0, 0.08], mel_raios: [0, 0.08], mel_lua: [0, 0.08] }; // giro [para o lado, de cima]
+const ARTE_VISTA = { mel_livro: [-0.4, 0.14], mel_seta: [-0.4, 0.14], mel_bigorna: [0.35, 0.3], mel_martelo: [0.3, 0.2], mel_muro_tras: [0, 0.42], mel_torre: [0, 0.42], mel_muro_frente: [0, 0.42], mel_sol: [0, 0.08], mel_raios: [0, 0.08], mel_lua: [0, 0.08] }; // giro [para o lado, de cima]
 /* linha preta em volta, sem recortar: as partes de uma mesma arte precisam continuar no mesmo lugar */
 function arteLinha(src) {
   const N = 192, tela = () => { const e = document.createElement('canvas'); e.width = e.height = N; return e; };
@@ -54,9 +54,9 @@ function artesMelhorias() {
   // fusão: as duas pedras giram como num carrossel. Cada uma tem uma cópia atrás e outra na frente do cristal do meio; aparece uma de cada vez.
   const pedra = (n, lado, onde) => `<g class="fu-${onde} fu-${lado}" style="transform-box:view-box;transform-origin:${lado === 'e' ? 13 : 51}px 29px">${img(n)}</g>`;
   poe('upg:fus', `${img('mel_altar')}${pedra('mel_pedra_e', 'e', 'atras')}${pedra('mel_pedra_d', 'd', 'atras')}<g class="fu-mid" style="transform-box:view-box;transform-origin:32px 30px">${img('mel_cristal')}</g>${pedra('mel_pedra_e', 'e', 'frente')}${pedra('mel_pedra_d', 'd', 'frente')}`);
-  // castelo: as torres se afastam e ele cresce, com faíscas de magia
-  const eixo = 'style="transform-box:view-box;transform-origin:32px 32px"';
-  poe('upg:castelo', `<g class="cs-e">${img('mel_torre_e')}</g><g class="cs-d">${img('mel_torre_d')}</g>${img('mel_castelo')}<g class="cs-luz">${luz(6, 50)}${luz(58, 50)}${luz(10, 12)}${luz(55, 10)}</g>`);
-  // caminho: a lua passa na frente do sol (Eclipse) e vai embora (Aurora)
-  poe('upg:path', `<g class="ec-raios" ${eixo}>${img('mel_raios')}</g>${img('mel_sol')}<g class="ec-lua">${img('mel_lua')}</g>`);
+  // castelo: a muralha se abre para os lados, por trás e pela frente da torre, uma vez só
+  const eixo = (y) => `style="transform-box:view-box;transform-origin:32px ${y}px"`;
+  poe('upg:castelo', `<g transform="translate(-6.4 -6.4) scale(1.2)"><g class="cs-muro" ${eixo(45)}>${img('mel_muro_tras')}</g>${img('mel_torre')}<g class="cs-muro" ${eixo(45)}>${img('mel_muro_frente')}</g></g><g class="cs-luz">${luz(4, 34)}${luz(60, 34)}${luz(10, 12)}${luz(55, 10)}</g>`);
+  // caminho: o sol parado, irradiando; a lua roxa chega, tampa o sol inteiro e vai embora
+  poe('upg:path', `<g class="ec-luz"><circle class="ec-brilho" cx="32" cy="32" r="27" fill="#ffd36a" opacity=".22" ${eixo(32)}/>${img('mel_raios')}</g>${img('mel_sol')}<g class="ec-lua">${img('mel_lua')}</g>`);
 }

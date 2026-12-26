@@ -1137,6 +1137,114 @@ def dragao():
 LETRAS = ''.join(chr(c) for c in range(35, 127) if chr(c) not in "'\\\\<`$")[:87]
 
 
+# ---------- Artes da aba Melhorias (pedido do Vander: no mesmo jeito dos familiares) ----------
+# Cada arte cabe num quadro de -1,1 a 1,1 visto de frente; as partes que se mexem no cartão são peças separadas.
+def bloco(p, onde, tam, cor, rot=(0, 0, 0), borda=0.05, borda_cor=None):
+    """Caixa com as quinas chanfradas; o chanfro pode ter um tom mais claro, como brilho de desenho."""
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1)
+    for v in bm.verts:
+        v.co = (v.co.x * tam[0], v.co.y * tam[1], v.co.z * tam[2])
+    guardar(p, bm, onde, rot, False, borda, cor, borda_cor)
+
+
+def prisma(p, pts, esp, cor, z=0.0, borda=0.03, borda_cor=None, rot=(0, 0, 0)):
+    """Figura recortada (pontos x, y no sentido anti-horário) com espessura para a frente."""
+    bm = bmesh.new()
+    a = [bm.verts.new((x, y, esp / 2)) for x, y in pts]
+    b = [bm.verts.new((x, y, -esp / 2)) for x, y in pts]
+    bm.faces.new(a)
+    bm.faces.new(b[::-1])
+    for i in range(len(pts)):
+        j = (i + 1) % len(pts)
+        bm.faces.new((a[i], b[i], b[j], a[j]))
+    guardar(p, bm, (0, 0, z), rot, False, borda, cor, borda_cor)
+
+
+def cone(p, onde, r1, r2, alto, cor, rot=(0, 0, 0), lados=12, borda=0.0, borda_cor=None):
+    """Cone ou cilindro em pé; a origem é o meio."""
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=lados, radius1=r1, radius2=max(r2, 0.004), depth=alto)
+    bmesh.ops.rotate(bm, verts=bm.verts, matrix=Matrix.Rotation(math.radians(-90), 3, 'X'))
+    guardar(p, bm, onde, rot, False, borda, cor, borda_cor)
+
+
+def melhorias():
+    # livro: 0 capa · 1 capa clara · 2 folhas · 3 ouro · 4 ouro claro · 5 lombada
+    c = parte('mel_livro')
+    bloco(c, (0, -0.05, -0.2), (1.44, 1.76, 0.12), 0, borda_cor=1)
+    bloco(c, (0.05, -0.05, 0.0), (1.32, 1.62, 0.3), 2, borda=0.02)
+    bloco(c, (0, -0.05, 0.2), (1.44, 1.76, 0.12), 0, borda_cor=1)
+    bloco(c, (-0.68, -0.05, 0.0), (0.16, 1.76, 0.52), 5, borda=0.07, borda_cor=1)
+    for y in (-0.82, 0.72):
+        for x in (-0.5, 0.6):
+            bloco(c, (x, y, 0.28), (0.2, 0.2, 0.06), 3, borda_cor=4)
+    for y in (0.35, -0.5):
+        bloco(c, (-0.68, y, 0.0), (0.2, 0.1, 0.56), 3, borda=0.02, borda_cor=4)
+    # seta: 0 ouro · 1 ouro claro
+    c = parte('mel_seta')
+    prisma(c, [(-0.2, -0.55), (0.3, -0.55), (0.3, -0.05), (0.62, -0.05), (0.05, 0.62), (-0.52, -0.05), (-0.2, -0.05)], 0.2, 0, 0.42, 0.06, 1)
+    # bigorna: 0 ferro · 1 ferro claro · 2 ferro escuro · 3 brasa · 4 brasa clara
+    c = parte('mel_bigorna')
+    bloco(c, (0.12, -0.2, 0), (1.3, 0.36, 0.7), 0, borda=0.08, borda_cor=1)
+    cone(c, (-0.75, -0.19, 0), 0.02, 0.19, 0.55, 0, (0, 0, -90), 10)
+    bloco(c, (0.12, -0.5, 0), (0.6, 0.3, 0.46), 2, borda=0.05, borda_cor=0)
+    bloco(c, (0.12, -0.76, 0), (1.12, 0.26, 0.74), 0, borda=0.08, borda_cor=1)
+    bloco(c, (-0.02, 0.05, 0.05), (0.72, 0.15, 0.3), 3, borda=0.05, borda_cor=4)
+    # martelo: 0 ferro · 1 ferro claro · 2 cabo · 3 cabo claro · 4 ouro
+    c = parte('mel_martelo')
+    tubo(c, [(-0.02, 0.42, 0.1), (0.92, 0.42, 0.1)], [0.085, 0.095], 2)
+    bloco(c, (0.86, 0.42, 0.1), (0.16, 0.24, 0.24), 4, borda=0.03)
+    bloco(c, (-0.14, 0.44, 0.1), (0.4, 0.66, 0.44), 0, borda=0.09, borda_cor=1)
+    bloco(c, (-0.14, 0.44, 0.1), (0.46, 0.14, 0.5), 4, borda=0.02)
+    # fusão: cristal do meio e os dois pequenos: 0, 1, 2 tons do cristal; base: 0 pedra · 1 pedra clara · 2 runa
+    cristal(parte('mel_cristal'), (0, -0.05, 0), 0.95, 0.36, (0, 1, 2))
+    cone(parte('mel_cristal'), (0, -0.32, 0), 0.02, 0.27, 0.54, 1, lados=6)
+    for nome, x in (('mel_pedra_e', -0.72), ('mel_pedra_d', 0.72)):
+        cristal(parte(nome), (x, 0.02, 0), 0.5, 0.21, (0, 1, 2))
+        cone(parte(nome), (x, -0.13, 0), 0.01, 0.155, 0.3, 1, lados=6)
+    c = parte('mel_altar')
+    cone(c, (0, -0.82, 0), 0.62, 0.5, 0.2, 0, lados=10, borda=0.04, borda_cor=1)
+    cone(c, (0, -0.68, 0), 0.34, 0.28, 0.1, 1, lados=10, borda=0.02)
+    for x in (-0.28, 0, 0.28):
+        bloco(c, (x, -0.82, 0.555), (0.08, 0.09, 0.04), 2, (0, 0, 45), 0.01)
+    # castelo: 0 pedra · 1 pedra clara · 2 pedra escura · 3 telhado · 4 telhado claro · 5 porta · 6 luz · 7 bandeira · 8 madeira
+    c = parte('mel_castelo')
+    bloco(c, (0, -0.48, -0.05), (1.2, 0.72, 0.4), 0, borda_cor=1)
+    for x in (-0.36, -0.12, 0.12, 0.36):
+        bloco(c, (x, -0.05, 0.07), (0.14, 0.2, 0.16), 0, borda=0.025, borda_cor=1)
+    bloco(c, (0, -0.02, -0.3), (0.52, 0.76, 0.32), 2, borda_cor=0)
+    cone(c, (0, 0.56, -0.3), 0.42, 0, 0.5, 3, lados=10)
+    for x in (-0.68, 0.68):
+        cone(c, (x, -0.34, 0.08), 0.26, 0.24, 1.02, 0, lados=10, borda=0.03, borda_cor=1)
+        cone(c, (x, 0.18, 0.08), 0.31, 0.31, 0.12, 2, lados=10, borda=0.02)
+        cone(c, (x, 0.52, 0.08), 0.33, 0, 0.56, 3, lados=10, borda=0.02, borda_cor=4)
+        bloco(c, (x, -0.2, 0.33), (0.1, 0.22, 0.05), 6, borda=0.02)
+    prisma(c, [(-0.22, -0.84), (0.22, -0.84), (0.22, -0.52), (0.15, -0.4), (0, -0.33), (-0.15, -0.4), (-0.22, -0.52)], 0.08, 5, 0.17, 0.015, 8)
+    bloco(c, (0, 0.12, -0.12), (0.14, 0.2, 0.05), 6, borda=0.02)
+    tubo(c, [(0, 0.76, -0.3), (0, 1.05, -0.3)], [0.022], 8)
+    prisma(c, [(0.02, 0.84), (0.36, 0.94), (0.02, 1.04)], 0.04, 7, -0.3, 0.01)
+    # caminho: lua: 0 lua · 1 lua clara · 2 cratera; sol: 0 sol · 1 sol claro · 2 raio
+    c = parte('mel_lua')
+    fora = [(math.cos(a) * 0.82, math.sin(a) * 0.82) for a in (math.radians(75 + i * 255 / 18) for i in range(19))]
+    dentro = []
+    x0, y0, x1, y1 = *fora[-1], *fora[0]
+    mx, my = 0.2, 0.2
+    for i in range(1, 12):
+        f = i / 12
+        dentro.append(((1 - f) ** 2 * x0 + 2 * f * (1 - f) * (mx - 0.36) + f * f * x1, (1 - f) ** 2 * y0 + 2 * f * (1 - f) * (my - 0.42) + f * f * y1))
+    prisma(c, fora + dentro, 0.3, 0, 0, 0.07, 1)
+    for x, y, r in ((-0.52, -0.1, 0.11), (-0.3, -0.52, 0.09), (-0.45, 0.32, 0.07)):
+        bola(c, (x, y, 0.15), (r, r, 0.035), 2, seg=10, aneis=6)
+    c = parte('mel_sol')
+    bola(c, (0.46, 0.36, 0), (0.25, 0.25, 0.18), 0, seg=16, aneis=10)
+    bola(c, (0.39, 0.44, 0.15), (0.08, 0.08, 0.04), 1, seg=8, aneis=6)
+    for i in range(8):
+        a = i / 8 * math.tau
+        cx, cy, dx, dy = 0.46, 0.36, math.cos(a), math.sin(a)
+        prisma(c, [(cx + dx * 0.31 + dy * 0.085, cy + dy * 0.31 - dx * 0.085), (cx + dx * 0.5, cy + dy * 0.5), (cx + dx * 0.31 - dy * 0.085, cy + dy * 0.31 + dx * 0.085)], 0.1, 2, 0, 0.015)
+
+
 def letras(v):
     """Número inteiro em letras: até 56 numa letra só; acima disso, letras de continuação (31 valores cada)."""
     r = ''
@@ -1201,6 +1309,7 @@ def main():
     coruja()
     golem()
     mago()
+    melhorias()
     for f in (faisca, vela, sala, fantasma, wyrm, estrela, fenix, grifo, ent, tita, kraken, dragao):
         f()
     linhas = []

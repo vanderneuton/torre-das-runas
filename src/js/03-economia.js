@@ -328,6 +328,7 @@ const SKINS = {
     { id: 'velhinho',  name: 'Manto Bom Velhinho', c: ['#d0202c', '#8f1420', '#1f7a3c', '#f4c95a'], fest: 'natal', req: s => festaMax(s, 'natal') >= 30, rt: 'Natal: pendure 30 bolas' },
     { id: 'alvorada',  name: 'Manto da Alvorada',  c: ['#f4f0ff', '#cdbcf2', '#6a3fc0', '#ffd36a'], fest: 'alvorada', req: s => ((s.reino && s.reino.fort) || 0) >= 5, rt: 'Vença a Fortaleza Sombria' },
     { id: 'provas',    name: 'Manto das Provações', c: ['#3b3f58', '#262a40', '#8f2a30', '#ff9a4a'], fest: 'provas', req: s => desN(s) >= DES.length, rt: 'Vença os seis Desafios do Despertar' }, // v289
+    { id: 'aldren',    name: 'Manto de Aldren',   c: ['#4a5470', '#343c54', '#8a2230', '#c9d0e2'], req: s => histLidas(s) >= HIST_PG.length, rt: 'Leia o livro inteiro da História da Torre' }, // v296
     { id: 'celeste',   name: 'Manto Celeste',     c: ['#1f2f86', '#121c56', '#3a1f6e', '#ffe08a'], fest: 'celeste', req: s => ceuN(s) >= CEU_FIM, rt: 'Acenda as 12 estrelas do Céu do Arquimago' }, // v291
   ],
   hat: [

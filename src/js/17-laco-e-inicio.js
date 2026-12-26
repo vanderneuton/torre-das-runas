@@ -1,5 +1,5 @@
 let coverAcc = 0, _covers = null;
-const coverOpen = () => { if (!_covers) _covers = ['treeView', 'trnView', 'giftView', 'awayView', 'mbView', 'bkView'].map(id => $(id)).filter(Boolean); for (const e of _covers) if (!e.hidden) return true; return false; };
+const coverOpen = () => { if (!_covers) _covers = ['treeView', 'trnView', 'giftView', 'awayView', 'mbView', 'bkView', 'histView'].map(id => $(id)).filter(Boolean); for (const e of _covers) if (!e.hidden) return true; return false; };
 function frame(now) {
   if (GFX.fps30 && now - last < 30) { requestAnimationFrame(frame); return; } // v231: limite de 30 quadros por segundo
   const rawDt = (now - last) / 1000, dt = Math.min(0.1, rawDt); last = now; const t = now / 1000;
@@ -10,7 +10,7 @@ function frame(now) {
   if (comet) moveComet(dt);
   transTick(); focoTick(); constTick(dt); autoTick(dt); if (HEAT.h > 0) HEAT.h = Math.max(0, HEAT.h - heatDec() * dt);
   updateMerchant(dt, t); updateRain(dt);
-  updateCycle(dt); desTick(dt); abaTick(dt);
+  updateCycle(dt); desTick(dt); abaTick(dt); histTick();
   updateHorde(dt, t); reinoHorda(dt);
   if (TRNG.cur) trnTick(dt);
   if (THREEOK) {

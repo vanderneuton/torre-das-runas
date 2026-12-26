@@ -1,0 +1,38 @@
+// História da Torre (v296): páginas em ordem, uma por horda vencida ou Despertar, leitura, nome borrado, prêmios, e nada se perde no Despertar.
+// Uso: node testes/historia.js     Prints em testes/historia/ (celular e PC).
+const { palco } = require('./palco');
+const V = n => ({ n, v: Object.fromEntries([...Array(n).keys()].map(i => [i, 1])) });
+const abre = '() => { document.querySelector(\'.tabs [data-tab="rel"]\').click(); __anda(6); cardOpen("rel", "hist"); __anda(8); }';
+palco('historia', 'História da Torre', {
+  async paginas({ abrir, foto, ok }) {
+    const m = await abrir('pc', { hist: null, bestWave: 0, wave: 1, marco: 1, shards: 0 }), { p, sim } = m;
+    ok(await sim('() => HIST_PG.length === 20 && !histChega() && histN() === 0'), 'caiu página sem vencer horda');
+    ok(await sim('() => { startHorde(); __anda(3); endHorde(false); return histN() === 1 && !document.querySelector(".abahist"); }'), 'a primeira horda vencida não deu a página');
+    await sim('() => __anda(12)'); ok(await p.locator('.abahist b').textContent() === 'A Primeira Torre', 'o pergaminho não apareceu'); await foto(p, 'pc-achou');
+    await p.evaluate(() => document.querySelector('.abahist [data-hp="0"]').click()); await sim('() => __anda(3)');
+    ok(await sim('() => !document.getElementById("histView").hidden && histLidas() === 1 && !document.querySelector(".abahist")'), 'o botão Ler não abriu a página'); await foto(p, 'pc-ler');
+    await p.keyboard.press('Escape'); ok(await sim('() => document.getElementById("histView").hidden'), 'Esc não fechou');
+    ok(await sim('() => { S.wave = 2; startHorde(); __anda(2); endHorde(false); return histN() === 1; }'), 'caiu página antes da condição');
+    ok(await sim('() => { startHorde(); __anda(2); endHorde(true); return histN() === 1; }'), 'horda perdida deu página');
+    // quem já jogou muito recebe uma por vez
+    ok(await sim('() => { S.bestWave = 99; S.marco = 10; histChega(); return histN() === 2; }'), 'devia cair uma página por vez');
+    // prêmio do capítulo só uma vez, e nome borrado até a página 16
+    const c = await sim('() => { S.hist = { n: 4, v: { 0: 1, 1: 1, 2: 1 } }; const a = S.shards; histLe(3); const b = S.shards; histLe(2); histLe(3); return [b > a, S.shards === b, !!document.querySelector("#histTx .hborrao")]; }'); ok(c.every(Boolean), 'prêmio ou borrão errado: ' + c); await foto(p, 'pc-capitulo-completo');
+    const r = await sim('() => { S.hist = { n: 20, v: ' + JSON.stringify(V(15).v) + ' }; histLe(15); histLe(1); const a = [!document.querySelector("#histTx .hborrao"), document.querySelector("#histTx .hnome").textContent, !S.skins.own["mage:aldren"]]; for (let i = 16; i < 20; i++) histLe(i); return a.concat(!!S.skins.own["mage:aldren"], !histChega()); }');
+    ok(r[0] && r[1] === 'Aldren' && r[2] && r[3] && r[4], 'nome ou manto errado: ' + r); await sim('() => histFecha()');
+    for (let i = 0; i < 5; i++) { await sim(`() => { histLe(${i * 4 + 3}); __anda(2); }`); await foto(p, 'cap' + (i + 1)); } await sim('() => histFecha()');
+    await sim(abre); await foto(p, 'pc-livro'); await sim('() => { wearSkin("mage", "aldren"); camYaw = 0; camPitch = 0.1; camZoom = camZoomT = 0.12; lastDrag = Date.now(); __anda(12); }'); await foto(p, 'manto');
+    ok(await sim('() => { save(); load(); return histN() === 20 && histLidas() === 20 && fresh({ hist: S.hist }).hist.n === 20; }'), 'o livro não foi guardado');
+    ok(!m.erros.length, 'erro no jogo: ' + m.erros[0]); await m.ctx.close();
+  },
+  async despertar({ abrir, ok }) {
+    const m = await abrir('pc', { hist: V(5), bestWave: 60, lifeMana: 1e30, allTimeMana: 1e30 }); await m.sim('() => { document.querySelector(\'.tabs [data-tab="awk"]\').click(); __anda(6); const b = document.getElementById("awakeBtn"); b.click(); b.click(); }'); await m.p.waitForTimeout(3500);
+    ok(await m.sim('() => histN() === 6 && histLidas() === 5'), 'o Despertar perdeu o livro ou não deu página: ' + await m.sim('() => JSON.stringify([S.hist, AWK.busy, S.awakenings])')); ok(!m.erros.length, 'despertar: erro no jogo: ' + m.erros[0]); await m.ctx.close();
+  },
+  async celular({ abrir, foto, ok }) {
+    const m = await abrir('celular', { hist: { n: 10, v: V(9).v }, bestWave: 20, marco: 3 }), { p, sim } = m; await sim('() => { document.querySelector(\'.tabs [data-tab="rel"]\').click(); if (SHEET.min) SHEET.set(false); __anda(8); }'); await foto(p, 'celular-cartoes');
+    await sim('() => { cardOpen("rel", "hist"); __anda(8); }'); await foto(p, 'celular-livro'); await sim('() => { histLe(6); __anda(2); }'); await foto(p, 'celular-ler');
+    ok(await p.evaluate(() => { const r = document.getElementById('histFecha').getBoundingClientRect(); return r.bottom <= innerHeight && document.documentElement.scrollWidth <= innerWidth; }), 'a página não cabe na tela do celular');
+    await sim('() => { histFecha(); S.bestWave = 25; HISTV.novo = 9; CYC.phase = "day"; __anda(3); }'); await foto(p, 'celular-achou'); ok(!m.erros.length, 'celular: erro no jogo: ' + m.erros[0]); await m.ctx.close();
+  },
+});

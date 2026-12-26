@@ -37,5 +37,6 @@ O jogo publicado é um arquivo só, `index.html`, mas ele é **montado** a parti
 12. `node testes/abas.js`: abas que abrem aos poucos. Num jogo novo, confere a ordem em que abas e cartões aparecem, as histórias, o Despertar e que quem já jogava não perde nada. Tira prints em `testes/abas/`.
 13. `node testes/avisos.js`: lança os seis feitiços, a Sinfonia Arcana e termina duelos ganhando e perdendo, e confere que nenhum aviso aparece. Confere também que, no ícone do Reino Vivo, as pás giram no próprio eixo. Tira prints em `testes/avisos/`.
 14. `node testes/fusao.js`: Fusão de Runas. Funde duas pedras de cada nível e usa o "Fundir tudo", e confere que o bônus sempre aumenta.
+15. `node testes/historia.js`: História da Torre. Confere que as páginas caem em ordem, uma por horda vencida ou Despertar, a leitura, o nome borrado, os prêmios e que o Despertar guarda o livro. Tira prints em `testes/historia/`.
 
 Precisa de Node com Playwright e Chromium, e Python 3. O three.js dos testes vem do npm e fica em `testes/.cache/`.

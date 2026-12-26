@@ -182,7 +182,7 @@ function cardOpen(tab, v) {
   if (tab === 'lib' && v === 'fest') { FESTV.sig = ''; renderFest(); }
   if (tab === 'lib' && v === 'reino') { REI.sig = ''; reinoConta(); renderReino(); }
   if (tab === 'cos') renderWardrobe();
-  if (tab === 'rel') renderAtlas();
+  if (tab === 'rel') { renderAtlas(); HISTV.sig = ''; renderHist(); }
 }
 document.querySelectorAll('[data-cv]').forEach(b => b.addEventListener('click', () => { const [t, v] = b.dataset.cv.split(':'); cardOpen(t, v); }));
 document.querySelectorAll('[data-cback]').forEach(b => b.addEventListener('click', () => cardOpen(b.closest('.panel').id.slice(6), null)));
@@ -205,6 +205,7 @@ function renderCards() {
       ccSet('ccAchs', `${ACHS.filter(([id]) => S.ach[id]).length} de ${ACHS.length}`, false);
       ccSet('ccAtlas', `${CONSTS.filter(c => S.consts && S.consts[c.id]).length} de ${CONSTS.length} descobertas`, false);
       ccSet('ccFish', `${FISH.filter(f => S.fish && S.fish[f.id]).length} de ${FISH.length} espécies`, false);
+      { const n = histN(), nv = n - histLidas(); ccSet('ccHist', nv ? `${nv} ${nv > 1 ? 'páginas novas' : 'página nova'}` : `${n} de ${HIST_PG.length} páginas`, nv > 0); }
     } else if (tab === 'tre') {
       ccSet('ccCps', `Máximo ${ritmoMax()} · recorde ${S.ritmoBest || 0}`, CPS_UP.some(u => cpsLv(u.id) < u.max && S.mana >= cpsCost(u)));
       for (const id of TRN_IDS) { const t = trnS(id), on = trnOn(id), rd = trnReady(id); ccSet('cc' + id[0].toUpperCase() + id.slice(1), `Nível ${t.lv} · ${on ? `+${on}% · ${fmtTime((t.until - Date.now()) / 1000)}` : rd ? 'Pronto!' : 'Descansando'}`, !on && rd && false); }

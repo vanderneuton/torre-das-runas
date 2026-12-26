@@ -12059,7 +12059,7 @@ function artesMelhorias() {
   const luz = (x, y) => `<path d="M${x} ${y - 3}v6M${x - 3} ${y}h6" stroke="#fff1a8" stroke-width="2.2" stroke-linecap="round"/>`;
   poe('upg:list', `${img('mel_livro')}<g class="a-bob">${img('mel_seta')}</g><g class="a-glow">${luz(57, 9)}${luz(7, 45)}</g>`);
   poe('upg:forja', `${img('mel_bigorna')}<g class="fg-sp"><path d="M22 28l-7-6M29 26l-1-9M36 27l5-8M42 30l8-4" stroke="#ffb347" stroke-width="2.6" stroke-linecap="round"/></g><g class="fg-ham" style="transform-box:view-box;transform-origin:55px 19px;transform:rotate(38deg)">${img('mel_martelo')}</g>`);
-  poe('upg:fus', `${img('mel_altar')}<g class="fu-mid" style="transform-box:view-box;transform-origin:32px 30px">${img('mel_cristal')}</g><g class="a-bob">${img('mel_pedra_e')}</g><g class="a-bob d2">${img('mel_pedra_d')}</g>`);
+  poe('upg:fus', `${img('mel_altar')}<g class="fu-mid" style="transform-box:view-box;transform-origin:32px 30px">${img('mel_cristal')}</g><g class="fu-orb" style="transform-box:view-box;transform-origin:32px 29px"><g class="fu-r" style="transform-box:view-box;transform-origin:13px 29px">${img('mel_pedra_e')}</g><g class="fu-r" style="transform-box:view-box;transform-origin:51px 29px">${img('mel_pedra_d')}</g></g>`); // as duas pedras dão a volta na do meio, sempre em pé
   poe('upg:castelo', `<g class="cs-rise" style="transform-box:view-box;transform-origin:32px 56px">${img('mel_castelo')}</g><g class="pa-st" style="transform-box:view-box;transform-origin:10px 9px">${luz(10, 9)}</g>`);
   poe('upg:path', `<g class="pa-all" style="transform-box:view-box;transform-origin:32px 32px">${img('mel_lua')}${img('mel_sol')}</g><g class="pa-st d2" style="transform-box:view-box;transform-origin:56px 54px">${luz(56, 54)}</g>`);
 }

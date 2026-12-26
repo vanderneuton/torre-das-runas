@@ -1613,7 +1613,7 @@ body.cerco .floorbar, body.cerco #hint { visibility: hidden; }
 .hfolha.esq { border-radius: 10px 0 0 10px; border-right-width: 1px; background: linear-gradient(270deg, #cdb27a, #e4cf9d 5%, var(--papel) 14%); box-shadow: -4px 3px 0 -1px #dcc593, -5px 4px 0 0 #05060c; }
 .hfolha.dir { border-radius: 0 10px 10px 0; border-left-width: 1px; background: linear-gradient(90deg, #cdb27a, #e4cf9d 5%, var(--papel) 14%); box-shadow: 4px 3px 0 -1px #dcc593, 5px 4px 0 0 #05060c; }
 .hfolha small { font: 400 15px/1.6 var(--f-livro); color: #7a4a1c; } .hfolha h3 { margin: 6px 0 8px; font: 400 40px/1.05 var(--f-pena); color: var(--tinta); } .horn { width: 200px; height: 16px; }
-.hfolha cite { display: block; margin-top: 12px; font: 400 21px/1.6 var(--f-livro); font-style: normal; color: #2b1a0e; text-align: right; } .hpg cite::before { content: "\2014  "; } .hplaca cite { text-align: center; font-size: 17px; }
+.hfolha cite { display: block; margin-top: 12px; font: 400 24px/1.7 var(--f-livro); font-style: normal; color: #2b1a0e; text-align: right; } .hpg cite { width: fit-content; margin-left: auto; padding: 0 8px; } .hpg cite::before { content: "\2014  "; } .hplaca cite { text-align: center; font-size: 17px; }
 .hfrente, .hplaca { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; } .hfrente h3 { font-size: 46px; } .hfrente .hcena { width: min(330px, 100%, (100vh - 440px) * 1.333); height: auto; aspect-ratio: 4 / 3; margin: 10px 0; } .hfrente svg.hcena, .hfrente img.hcena { flex: none; } .hfrente p { margin: 0; max-width: 24em; font-size: 14px; line-height: 2; }
 .hcena { display: block; width: 100%; } .hdefs { position: absolute; } .hplaca .hcena { width: min(430px, 100%, (100vh - 480px) * 1.333); height: auto; aspect-ratio: 4 / 3; flex: none; margin: 8px 0 0; } .hplaca svg.hcena { mix-blend-mode: multiply; }
 .hplaca.apagada h3, .hplaca.apagada .horn { opacity: .2; } .hplaca.apagada .hcena { filter: grayscale(1); opacity: .15; }
@@ -1622,7 +1622,7 @@ body.cerco .floorbar, body.cerco #hint { visibility: hidden; }
 .hfolha:has(.htx) { padding-top: 46px; } .uma .hfolha.dir:has(.htx) { padding-top: 40px; }
 .hcapit { font-style: normal; font-size: 1.75em; line-height: .8; margin-right: 1px; }
 /* cada um com a sua mão e a sua tinta: Ilvara redonda e emendada (sépia), Morvan riscada e apressada (verde-escuro), o mago de forma e inclinada (azul) */
-.morvan .htx { --ink: 12,74,66; font-family: "Rock Salt", cursive; font-size: calc(var(--hz, 18px) * .86); line-height: 2.3; text-shadow: none; } .morvan cite { font-family: "Rock Salt", cursive; color: #0c4a42; font-size: 14px; }
+.morvan .htx { --ink: 12,74,66; font-family: "Rock Salt", cursive; font-size: calc(var(--hz, 18px) * .86); line-height: 2.3; text-shadow: none; } .morvan cite { font-family: "Rock Salt", cursive; color: #0c4a42; font-size: 17px; }
 .mago .htx { --ink: 30,52,140; font-family: "Kalam", cursive; font-size: calc(var(--hz, 18px) * 1.12); line-height: 1.7; text-shadow: none; } .mago cite { font-family: "Kalam", cursive; color: #1e348c; }
 .cavaleiro .htx { --ink: 74,74,82; font-family: "Gloria Hallelujah", cursive; font-size: calc(var(--hz, 18px) * .95); line-height: 2; text-shadow: none; }
 .cavaleiro .htx i { display: inline-block; font-style: normal; transform: translateY(var(--b)) rotate(var(--a)); opacity: var(--c); }
@@ -1637,7 +1637,7 @@ body.cerco .floorbar, body.cerco #hint { visibility: hidden; }
 .htira > .face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; } .htira > .face.verso { transform: rotateY(180deg); }
 .htira > .face > .hfolha { position: absolute; top: 0; height: 100%; overflow: hidden; box-shadow: none; } .htira > .face > i, .htira > .face > b { position: absolute; inset: 0; background: linear-gradient(90deg, #3a2208, transparent); opacity: 0; } .htira > .face > b { background: linear-gradient(270deg, #3a2208, transparent); }
 .hpg.molhada .htx > *, .hpg.molhada cite { visibility: hidden; }
-.hpg.nova cite { animation: hescreve .5s linear backwards; animation-delay: var(--f, 0s); }
+.hpg.nova cite { animation: hescreve var(--u, 1s) linear var(--t, 0s) backwards, hespera 1ms linear var(--t, 0s) backwards; }
 .hpena { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2; pointer-events: none; } .hpena svg { position: absolute; left: -2px; top: -46px; width: 38px; height: 48px; filter: drop-shadow(3px 4px 0 rgba(43,26,14,.22)); } .htira .hpena { display: none; }
 .hsombra { position: absolute; z-index: 2; width: 46px; margin-left: -23px; background: linear-gradient(90deg, transparent, rgba(40,22,6,.5), transparent); pointer-events: none; opacity: 0; }
 /* o livro fechado e a capa */
@@ -12335,10 +12335,16 @@ function histEscreve() { // as páginas recém-chegadas são escritas pela pena,
       for (let k = 0; k <= n; k++) marca(t + dur * k / n, x + larg * k / n, base - (k % 2 ? (i ? 6 : 16) : 0), k % 2 ? -5 : 3);
       t += dur + 7 / vel;
     });
+    const ass = q.querySelector('cite');
+    if (ass) { // a assinatura é a última coisa que a pena escreve, devagar
+      const alt = ass.offsetHeight, base = ass.offsetTop + alt * .68, x = ass.offsetLeft, larg = ass.offsetWidth, dur = 1.1, n = 16;
+      marca(t + .2, x - 10, base - alt, 8); t += .45; ass.style.setProperty('--t', espera + t + 's'); ass.style.setProperty('--u', dur + 's');
+      for (let k = 0; k <= n; k++) marca(t + dur * k / n, x + larg * k / n, base - (k % 2 ? 10 : 0), k % 2 ? -6 : 4);
+      t += dur;
+    }
     const total = t + .35, fim = marcas[marcas.length - 1];
     marca(total, fim[1] + 40, fim[2] - 50, 14); // no fim ela sai da folha
     const ks = marcas.map(([quando, x, y, giro]) => ({ offset: Math.min(1, quando / total), transform: `translate(${x}px, ${y}px) rotate(${giro}deg)`, opacity: quando >= total ? 0 : 1 }));
-    q.style.setProperty('--f', espera + t + 's'); // a assinatura vem no fim
     q.classList.replace('molhada', 'nova'); folha.appendChild(pena);
     pena.animate(ks, { duration: total * 1000, delay: espera * 1000, fill: 'forwards' }).onfinish = () => pena.remove();
     pena.style.opacity = 0; // a pena da segunda folha só aparece na vez dela

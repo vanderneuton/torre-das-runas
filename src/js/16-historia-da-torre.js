@@ -213,10 +213,16 @@ function histEscreve() { // as páginas recém-chegadas são escritas pela pena,
       for (let k = 0; k <= n; k++) marca(t + dur * k / n, x + larg * k / n, base - (k % 2 ? (i ? 6 : 16) : 0), k % 2 ? -5 : 3);
       t += dur + 7 / vel;
     });
+    const ass = q.querySelector('cite');
+    if (ass) { // a assinatura é a última coisa que a pena escreve, devagar
+      const alt = ass.offsetHeight, base = ass.offsetTop + alt * .68, x = ass.offsetLeft, larg = ass.offsetWidth, dur = 1.1, n = 16;
+      marca(t + .2, x - 10, base - alt, 8); t += .45; ass.style.setProperty('--t', espera + t + 's'); ass.style.setProperty('--u', dur + 's');
+      for (let k = 0; k <= n; k++) marca(t + dur * k / n, x + larg * k / n, base - (k % 2 ? 10 : 0), k % 2 ? -6 : 4);
+      t += dur;
+    }
     const total = t + .35, fim = marcas[marcas.length - 1];
     marca(total, fim[1] + 40, fim[2] - 50, 14); // no fim ela sai da folha
     const ks = marcas.map(([quando, x, y, giro]) => ({ offset: Math.min(1, quando / total), transform: `translate(${x}px, ${y}px) rotate(${giro}deg)`, opacity: quando >= total ? 0 : 1 }));
-    q.style.setProperty('--f', espera + t + 's'); // a assinatura vem no fim
     q.classList.replace('molhada', 'nova'); folha.appendChild(pena);
     pena.animate(ks, { duration: total * 1000, delay: espera * 1000, fill: 'forwards' }).onfinish = () => pena.remove();
     pena.style.opacity = 0; // a pena da segunda folha só aparece na vez dela

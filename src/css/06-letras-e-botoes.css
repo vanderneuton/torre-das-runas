@@ -171,7 +171,9 @@ body.cerco .floorbar, body.cerco #hint { visibility: hidden; }
 /* v296: História da Torre, um livro aberto. No PC duas folhas, no celular uma */
 .histv { z-index: 70; background: rgba(5,6,12,.82); --papel: #f2e3bc; --tinta: #2b1a0e; --f-livro: "IM Fell English", "Palatino Linotype", Georgia, serif; }
 .histbox { width: min(1040px, 100%); max-height: 100%; display: grid; gap: 14px; justify-items: center; animation: awpop .4s cubic-bezier(.3, 1.5, .5, 1); } .histbox > small { font-size: 14px; color: #e9e1cc; }
-.hlivro { position: relative; width: 100%; height: min(610px, calc(100vh - 150px)); display: grid; grid-template-columns: 1fr 1fr; padding: 14px 18px 18px; box-sizing: border-box; background: linear-gradient(90deg, #7a3323 0 48.6%, #4e1f16 48.6% 51.4%, #7a3323 51.4%); border: 3.5px solid #05060c; border-radius: 16px; box-shadow: inset 0 0 0 3px #b98538, 0 8px 0 #05060c; perspective: 2400px; }
+.hlivro { position: relative; width: 100%; height: min(610px, calc(100vh - 150px)); display: grid; grid-template-columns: 1fr 1fr; padding: 17.5px 21.5px 21.5px; box-sizing: border-box; perspective: 2400px; }
+.hlivro::before { content: ""; position: absolute; inset: 0; z-index: -1; box-sizing: border-box; background: linear-gradient(90deg, #7a3323 0 48.6%, #4e1f16 48.6% 51.4%, #7a3323 51.4%); border: 3.5px solid #05060c; border-radius: 16px; box-shadow: inset 0 0 0 3px #b98538, 0 8px 0 #05060c; }
+.hlivro { isolation: isolate; }
 .hfolha { position: relative; min-width: 0; box-sizing: border-box; height: 100%; overflow: auto; scrollbar-width: none; background: var(--papel); color: var(--tinta); border: 2.5px solid #05060c; padding: 34px 44px 40px; font-family: var(--f-livro); text-align: center; }
 .hfolha::-webkit-scrollbar { display: none; }
 .hfolha.esq { border-radius: 10px 0 0 10px; border-right-width: 1px; background: linear-gradient(270deg, #cdb27a, #e4cf9d 5%, var(--papel) 14%); box-shadow: -4px 3px 0 -1px #dcc593, -5px 4px 0 0 #05060c; }
@@ -187,10 +189,26 @@ body.cerco .floorbar, body.cerco #hint { visibility: hidden; }
 .hpg.nova .htx > * { animation: htinta .9s ease-out both; animation-delay: calc(var(--i) * 28ms + .25s); } @keyframes htinta { from { opacity: .08; } }
 .hborrao { display: inline-block; width: 3.4em; height: .78em; vertical-align: -.08em; background: var(--tinta); border-radius: 46% 54% 40% 60% / 60% 42% 58% 40%; transform: rotate(-1.5deg); } .hnome { color: #a3341f; font-weight: 400; }
 .hnum { position: absolute; left: 0; right: 0; bottom: 12px; font: 400 17px/1 var(--f-livro); color: #7a4a1c; } .hpg { min-height: 100%; } 
-.hvira { position: absolute; top: 14px; bottom: 18px; width: calc(50% - 18px); transform-style: preserve-3d; z-index: 2; pointer-events: none; } .hvira .hfolha { position: absolute; inset: 0; backface-visibility: hidden; overflow: hidden; box-shadow: none; } .hvira .verso { transform: rotateY(180deg); }
-.hvira.vai { left: 50%; transform-origin: 0 50%; animation: hvai .52s ease-in-out both; } .hvira.volta { left: 18px; transform-origin: 100% 50%; animation: hvolta .52s ease-in-out both; } @keyframes hvai { to { transform: rotateY(-180deg); } } @keyframes hvolta { to { transform: rotateY(180deg); } }
-.hlivro.uma { grid-template-columns: 1fr; padding: 9px 13px 13px 20px; height: min(600px, calc(100vh - 150px)); background: linear-gradient(90deg, #4e1f16 0 13px, #7a3323 13px); } .uma .hfolha.esq { display: none; } .uma .hfolha.dir { padding: 26px 24px 36px; border-left-width: 2.5px; }
-.uma .hvira { left: 20px; right: 13px; top: 9px; bottom: 13px; width: auto; transform-origin: 0 50%; } .uma .hvira.vai { animation-name: hvai1; } .uma .hvira.volta { animation: hvai1 .52s ease-in-out reverse both; } @keyframes hvai1 { to { transform: rotateY(-100deg); } }
+/* a folha em tiras */
+.hvira { position: absolute; z-index: 3; transform-style: preserve-3d; pointer-events: none; }
+.htira { position: absolute; top: 0; height: 100%; transform-origin: 0 50%; transform-style: preserve-3d; will-change: transform; }
+.htira > .face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; } .htira > .face.verso { transform: rotateY(180deg); }
+.htira > .face > .hfolha { position: absolute; top: 0; height: 100%; overflow: hidden; box-shadow: none; } .htira > .face > i, .htira > .face > b { position: absolute; inset: 0; background: linear-gradient(90deg, #3a2208, transparent); opacity: 0; } .htira > .face > b { background: linear-gradient(270deg, #3a2208, transparent); }
+.hpg.molhada .htx > * { opacity: .08; }
+.htira .hcena { mix-blend-mode: normal; }
+.hsombra { position: absolute; z-index: 2; width: 46px; margin-left: -23px; background: linear-gradient(90deg, transparent, rgba(40,22,6,.5), transparent); pointer-events: none; opacity: 0; }
+/* o livro fechado e a capa */
+.hlivro.fechado::before { left: 50%; border-radius: 6px 16px 16px 6px; } .hlivro.fechado > .hfolha.esq { visibility: hidden; }
+.hcapav { position: absolute; z-index: 4; left: 50%; right: 0; top: 0; bottom: 0; transform-origin: 0 50%; transform-style: preserve-3d; }
+.hcapav .face { position: absolute; inset: 0; box-sizing: border-box; backface-visibility: hidden; border: 3.5px solid #05060c; box-shadow: inset 0 0 0 3px #b98538; }
+.hcapav .frente { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 30px; text-align: center; color: #ffe08a; border-radius: 6px 16px 16px 6px; background: linear-gradient(90deg, #4e1f16 0 22px, #05060c 22px 25px, #7a3323 25px); }
+.hcapav .frente::after { content: ""; position: absolute; inset: 20px 20px 20px 42px; border: 2px solid #b98538; border-radius: 4px 10px 10px 4px; }
+.hcapav .frente span { font: 400 58px/1.05 var(--f-fantasy); max-width: 6em; } .hcapav .frente small { font: italic 400 22px/1.2 var(--f-livro); color: #f2d9a0; } .hcapav .frente .hselo { width: 120px; margin: 0; }
+.hcapav .dentro { transform: rotateY(180deg); background: #7a3323; border-radius: 16px 6px 6px 16px; }
+.hcapav .dentro .hfolha { position: absolute; left: 18px; right: 0; top: 14px; bottom: 18px; height: auto; overflow: hidden; }
+.uma.fechado::before { left: 0; } .uma .hcapav { left: 0; } .uma .hcapav .frente span { font-size: 46px; }
+.histv.fechando .histnav, .histv.fechando #histPos, .histv.fechando #histPr { visibility: hidden; }
+.hlivro.uma { grid-template-columns: 1fr; padding: 12.5px 16.5px 16.5px 23.5px; height: min(600px, calc(100vh - 150px)); } .hlivro.uma::before { background: linear-gradient(90deg, #4e1f16 0 13px, #7a3323 13px); } .uma .hfolha.esq { display: none; } .uma .hfolha.dir { padding: 26px 24px 36px; border-left-width: 2.5px; }
 .uma .htx { font-size: 20px; line-height: 1.4; } .uma .hfolha h3 { font-size: 33px; } .uma .hfrente h3 { font-size: 44px; } .uma .hcapit { font-size: 58px; }
 .histpr { margin: 0; padding: 7px 16px; border: 2.5px solid #05060c; border-radius: 10px; background: #2f6f4a; color: #fff; font-size: 15px; font-weight: 700; text-align: center; }
 .histnav { display: flex; align-items: center; gap: 14px; } .histnav .btn.small { min-width: 58px; min-height: 44px; font-size: 26px; } #histFecha { min-width: 150px; }
@@ -199,4 +217,4 @@ body.cerco .floorbar, body.cerco #hint { visibility: hidden; }
 .hcapat { font: 400 31px/1 var(--f-fantasy); } .hcapa svg { width: 74px; } .hcapa .btn { justify-self: stretch; display: grid; place-items: center; }
 .hindice { width: 100%; display: grid; background: #f2e3bc; border: 2.5px solid #05060c; border-radius: 12px; overflow: hidden; } .hindice button { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 46px; padding: 6px 14px; background: none; border: 0; border-top: 1.5px solid #d3bb85; color: #2b1a0e; text-align: left; cursor: pointer; font: inherit; } .hindice button:first-child { border-top: 0; } .hindice button:hover { background: #fbeecb; }
 .hindice b { font: 400 20px/1.1 var(--f-fantasy); } .hindice .apagada b { color: #86704a; } .hindice span { display: flex; gap: 5px; } .hindice i { width: 13px; height: 13px; border-radius: 3px; border: 2px solid #8a6a3a; box-sizing: border-box; } .hindice i.on { background: #8a5a2a; border-color: #05060c; } .hindice i.nv { background: #ffb347; border-color: #05060c; }
-@media (prefers-reduced-motion: reduce) { .histbox, .hpg.nova .htx > *, .hvira { animation: none; } .hcapa { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .histbox, .hpg.nova .htx > * { animation: none; } .hcapa { transition: none; } }

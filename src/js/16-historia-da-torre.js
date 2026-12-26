@@ -39,7 +39,7 @@ const histN = (s = S) => (s.hist && s.hist.n) || 0;
 const histLidas = (s = S) => Object.keys((s.hist && s.hist.v) || {}).length;
 const histCapLido = c => { const v = histS().v; for (let i = 0; i < HIST_CAP; i++) if (!v[c * HIST_CAP + i]) return false; return true; };
 const histPremio = () => Math.ceil(shardPer(hordeLvl()) * 15 * lootMult());
-const HISTV = { sig: '', f: -1, pop: null, novo: -1, fim: 0, foco: null, vira: 0 };
+const HISTV = { capa: 0, sig: '', f: -1, pop: null, novo: -1, fim: 0, foco: null, vira: 0 };
 
 /* ---------- achar uma página: chamado ao vencer a horda e ao despertar ---------- */
 function histChega() {
@@ -124,30 +124,79 @@ function histFolha(f, nova) { // o miolo de uma folha
   const P = HIST_PG[F.n], lida = F.n < histN(), nota = lida ? '' : F.n > histN() ? 'A Névoa apagou esta página.' : P.req[1]() ? 'A tinta volta na próxima horda vencida ou no Despertar.' : `${P.req[0]} para a tinta voltar.`;
   return `<div class="hpg${lida ? '' : ' apagada'}${nova && lida ? ' nova' : ''}${P.quem === 'Morvan' ? ' morvan' : ''}"><p class="htx"${lida ? '' : ' aria-hidden="true"'}>${histTexto(F.n)}</p>${lida ? `<cite>${P.quem}</cite>` : `<p class="hnota">${nota}</p>`}</div><i class="hnum">${F.n + 1}</i>`;
 }
+/* ---------- o livro que se mexe: capa que abre e folha que curva. Tudo em quadros prontos (animate), sem conta a cada quadro ---------- */
+const HIST_GEMA = '<svg class="hselo" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 50 26 32 60 14 26Z" fill="#7fe3d4" stroke="#05060c" stroke-width="3" stroke-linejoin="round"/><path d="M14 26h36M32 4l-7 22 7 34 7-34Z" fill="none" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/></svg>';
+const histSuave = t => t < .5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2, histDiv = (cls, html = '') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; return d; };
+// abre = true: o livro fechado aparece, a capa gira na lombada e mostra as páginas; false: o caminho de volta
+function histCapa(abre, fim) {
+  const L = $('histLivro'), D = histDupla(), dur = abre ? 1500 : 620, t = ++HISTV.capa;
+  L.querySelectorAll('.hcapav, .hvira, .hsombra').forEach(x => x.remove()); L.getAnimations().forEach(a => a.cancel()); L.classList.add('fechado');
+  const c = histDiv('hcapav', `<div class="face frente"><span>História da Torre</span>${HIST_GEMA}<small>O livro de Ilvara</small></div><div class="face dentro">${D ? `<div class="hfolha esq">${$('histE').innerHTML}</div>` : ''}</div>`);
+  c.setAttribute('aria-hidden', 'true'); L.appendChild(c);
+  const ks = abre ? [{ t: 0, a: 0 }, { t: .3, a: 0 }, { t: 1, a: -180 }] : [{ t: 0, a: -180 }, { t: .8, a: 0 }, { t: 1, a: 0 }], op = { duration: dur, fill: 'both' };
+  c.animate(ks.map(k => ({ offset: k.t, transform: `rotateY(${k.a}deg)`, easing: 'cubic-bezier(.55, 0, .3, 1)' })), op);
+  if (D) L.animate(ks.map(k => ({ offset: k.t, transform: `translateX(${k.a ? 0 : -25}%)`, easing: 'cubic-bezier(.55, 0, .3, 1)' })), op); // fechado, o livro fica no meio da tela
+  setTimeout(() => { if (HISTV.capa !== t) return; c.remove(); L.getAnimations().forEach(a => a.cancel()); L.classList.remove('fechado'); if (fim) fim(); }, dur + 30);
+}
+// a folha é cortada em tiras encaixadas uma na outra: cada uma gira um pouco mais, e o papel curva enquanto passa
+const HIST_TIRAS = 6, HIST_DUR = 850;
+function histCurva(L, R, frente, verso, vai) {
+  const w = R.offsetWidth, sw = w / HIST_TIRAS, x = histDiv('hvira'), sombra = histDiv('hsombra'), tiras = [], N = 24; let pai = x;
+  x.setAttribute('aria-hidden', 'true'); Object.assign(x.style, { left: R.offsetLeft + 'px', top: R.offsetTop + 'px', width: w + 'px', height: R.offsetHeight + 'px' });
+  Object.assign(sombra.style, { left: R.offsetLeft + 'px', top: R.offsetTop + 'px', height: R.offsetHeight + 'px' });
+  for (let i = 0; i < HIST_TIRAS; i++) {
+    const s = histDiv('htira'); s.style.width = sw + 1 + 'px'; s.style.left = (i ? sw : 0) + 'px';
+    for (const [cls, html, pos] of [['dir', frente, -i * sw], ['esq verso', verso, -(HIST_TIRAS - 1 - i) * sw]]) {
+      const f = histDiv('face' + (cls === 'dir' ? '' : ' verso'), `<div class="hfolha ${cls.split(' ')[0]}">${html.replace(/ filter="url\(#hMao\)"/g, '').replace(/ nova\b/, ' molhada')}</div><i></i><b></b>`);
+      f.firstChild.style.width = w + 'px'; f.firstChild.style.left = pos + 'px'; s.appendChild(f);
+    }
+    pai.appendChild(s); pai = s; tiras.push(s);
+  }
+  const quadros = tiras.map(() => []), luz = tiras.map(() => [[], []]), chao = [];
+  for (let k = 0; k <= N; k++) {
+    const u = vai ? k / N : 1 - k / N, e = histSuave(u), dobra = 34 * Math.sin(Math.PI * e); // a ponta solta chega por último
+    let ang = -180 * e - dobra, tipo = 0;
+    for (let i = 0; i < HIST_TIRAS; i++) {
+      if (i) ang += 2 * dobra / (HIST_TIRAS - 1);
+      quadros[i].push({ transform: `rotateY(${i ? 2 * dobra / (HIST_TIRAS - 1) : -180 * e - dobra}deg)` });
+      for (const lado of [0, 1]) luz[i][lado].push({ opacity: .36 * Math.abs(Math.sin((ang + (lado ? 1 : -1) * dobra / (HIST_TIRAS - 1)) * Math.PI / 180)) * (1 - (i + lado) / HIST_TIRAS * .4) }); // sombra em cada beirada, para não aparecer a emenda
+      tipo += sw * Math.cos(ang * Math.PI / 180);
+    }
+    chao.push({ transform: `translateX(${tipo}px) scaleX(${tipo < 0 ? -1 : 1})`, opacity: Math.sin(Math.PI * e) * .8 });
+  }
+  const op = { duration: HIST_DUR, fill: 'both' };
+  L.append(sombra, x); tiras.forEach((s, i) => { s.animate(quadros[i], op); s.querySelectorAll(':scope > .face').forEach((face, verso) => face.querySelectorAll(':scope > i, :scope > b').forEach((v, lado) => v.animate(luz[i][verso ? 1 - lado : lado], op))); }); sombra.animate(chao, op);
+  return () => { x.remove(); sombra.remove(); };
+}
+
 function histMostra(f, vira = 0) { // abre o livro na folha f; vira = 1 ou -1 anima a folha passando
   const V = HISTV, H = histS(), B = $('histView'), D = histDupla(), abriu = B.hidden; f = Math.max(0, Math.min(HIST_FOLHAS.length - 1, f)); if (D) f -= f % 2;
   if (abriu) V.foco = document.activeElement; const de = V.f, vis = D ? [f, f + 1] : [f], novas = new Set(); let pr = '';
   for (const x of vis) { const F = HIST_FOLHAS[x]; if (F.k !== 'pg' || F.n >= histN() || H.v[F.n]) continue; H.v[F.n] = 1; novas.add(x);
     if (histCapLido(F.c)) { const v = histPremio(); S.shards += v; pr = `Capítulo ${F.c + 1} completo: +${fmt(v)} Fragmentos.`; if (histLidas() >= HIST_PG.length) { skinCheck(); pr += ' O Manto de Aldren está em Cosméticos.'; } } } // cada página só é lida pela primeira vez uma vez, então o prêmio também
   SND.play(pr ? 'melhoria' : 'toque'); V.f = f; V.sig = '';
-  const E = $('histE'), R = $('histD'), L = $('histLivro'), velhaE = E.innerHTML, velhaD = R.innerHTML; L.classList.toggle('uma', !D); L.querySelectorAll('.hvira').forEach(x => x.remove());
+  const E = $('histE'), R = $('histD'), L = $('histLivro'), velhaE = E.innerHTML, velhaD = R.innerHTML; L.classList.toggle('uma', !D); L.querySelectorAll('.hvira, .hsombra').forEach(x => x.remove());
   E.innerHTML = D ? histFolha(f, novas.has(f)) : ''; R.innerHTML = histFolha(D ? f + 1 : f, novas.has(D ? f + 1 : f)); E.scrollTop = R.scrollTop = 0;
   if (vira && !abriu && de !== f && !reducedMo()) { // a folha que passa: frente com o que estava, verso com o que chega; por baixo já fica o novo, menos o lado que ela ainda cobre
-    const x = document.createElement('div'), t = ++V.vira; x.className = 'hvira ' + (vira > 0 ? 'vai' : 'volta'); x.setAttribute('aria-hidden', 'true');
-    const novaE = E.innerHTML, novaD = R.innerHTML; x.innerHTML = D ? (vira > 0 ? `<div class="hfolha dir">${velhaD}</div><div class="hfolha esq verso">${novaE}</div>` : `<div class="hfolha esq">${velhaE}</div><div class="hfolha dir verso">${novaD}</div>`) : `<div class="hfolha dir">${vira > 0 ? velhaD : novaD}</div>`;
-    if (D) { if (vira > 0) E.innerHTML = velhaE; else R.innerHTML = velhaD; } else if (vira < 0) R.innerHTML = velhaD;
-    L.appendChild(x); setTimeout(() => { x.remove(); if (V.vira !== t || V.f !== f) return; if (D ? vira > 0 : false) E.innerHTML = novaE; else if (vira < 0) R.innerHTML = novaD; }, 520);
+    const t = ++V.vira, novaE = E.innerHTML, novaD = R.innerHTML, vai = vira > 0;
+    if (D) { if (vai) E.innerHTML = velhaE; else R.innerHTML = velhaD; } else if (!vai) R.innerHTML = velhaD;
+    const tira = histCurva(L, R, vai ? velhaD : novaD, D ? (vai ? novaE : velhaE) : '', vai);
+    setTimeout(() => { if (V.vira !== t || V.f !== f) return; if (vai) E.innerHTML = novaE; else R.innerHTML = novaD; tira(); }, HIST_DUR + 20);
   } else V.vira++;
   $('histPr').textContent = pr; $('histPr').hidden = !pr; $('histAnt').disabled = f === 0; $('histProx').disabled = f + (D ? 2 : 1) >= HIST_FOLHAS.length;
-  $('histPos').textContent = `${histN()} de ${HIST_PG.length} páginas com tinta`; B.hidden = false; if (abriu) $('histFecha').focus({ preventScroll: true }); if (novas.size) save(); renderHist();
+  $('histPos').textContent = `${histN()} de ${HIST_PG.length} páginas com tinta`; B.hidden = false; const volta = B.classList.contains('fechando'); B.classList.remove('fechando'); if (abriu || volta) { $('histFecha').focus({ preventScroll: true }); if (!reducedMo()) histCapa(true); } if (novas.size) save(); renderHist();
 }
 const histLe = n => histMostra(histFolhaDe(n)), histPassa = d => { const p = histDupla() ? 2 : 1, f = HISTV.f + d * p; if (f >= 0 && f < HIST_FOLHAS.length) histMostra(f, d); };
-function histFecha() { if ($('histView').hidden) return; $('histView').hidden = true; HISTV.f = -1; HISTV.vira++; const f = HISTV.foco; HISTV.foco = null; if (f && f.isConnected && f !== document.body) f.focus({ preventScroll: true }); }
+function histFecha() { // fecha a capa e só então some
+  const B = $('histView'); if (B.hidden || B.classList.contains('fechando')) return; HISTV.f = Math.max(0, HISTV.f); HISTV.vira++;
+  const some = () => { B.hidden = true; B.classList.remove('fechando'); HISTV.f = -1; const f = HISTV.foco; HISTV.foco = null; if (f && f.isConnected && f !== document.body) f.focus({ preventScroll: true }); };
+  if (reducedMo()) return some(); B.classList.add('fechando'); histCapa(false, some);
+}
 $('histAnt').addEventListener('click', () => histPassa(-1)); $('histProx').addEventListener('click', () => histPassa(1)); $('histFecha').addEventListener('click', histFecha);
 $('histView').addEventListener('click', e => { if (e.target === $('histView')) histFecha(); });
 { let x0 = null, y0 = 0; const L = $('histLivro'); L.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; }); // arrastar o dedo de lado também vira a página
   L.addEventListener('touchend', e => { const t = e.changedTouches[0]; if (x0 !== null && Math.abs(t.clientX - x0) > 45 && Math.abs(t.clientX - x0) > 1.5 * Math.abs(t.clientY - y0)) histPassa(t.clientX < x0 ? 1 : -1); x0 = null; }, { passive: true }); }
-document.addEventListener('keydown', e => { if ($('histView').hidden) return; if (e.key === 'Escape') histFecha(); else if (e.key === 'ArrowLeft') histPassa(-1); else if (e.key === 'ArrowRight') histPassa(1); });
+document.addEventListener('keydown', e => { if ($('histView').hidden || $('histView').classList.contains('fechando')) return; if (e.key === 'Escape') histFecha(); else if (e.key === 'ArrowLeft') histPassa(-1); else if (e.key === 'ArrowRight') histPassa(1); });
 addEventListener('resize', () => { if (!$('histView').hidden && $('histLivro').classList.contains('uma') === histDupla()) histMostra(HISTV.f); });
 
 /* ---------- cartão em Colecionáveis: o livro fechado, o que falta para a próxima página e o índice ---------- */

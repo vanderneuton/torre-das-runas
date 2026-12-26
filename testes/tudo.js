@@ -20,6 +20,7 @@ const TESTES = [
   ['avisos', 'feitiços e duelo sem avisos, e o moinho do ícone do Reino Vivo', 1],
   ['toques', 'toques com vários dedos, zoom e limite por segundo', 1],
   ['fusao', 'Fusão de Runas: fundir sempre aumenta o bônus', 1],
+  ['hordas', 'pulo das hordas fracas, Colheita da Noite e feitiços', 1],
 ];
 // arquivos de testes/ que não são testes
 const PECAS = ['tudo', 'palco'];

@@ -254,11 +254,12 @@ function endHorde(lost) {
   bloodEnd(!lost);
   H_.active = false; golpeLimpa(); setAim(null); const n = S.wave; SND.play(lost ? 'derrota' : 'vitoria'); SND.mood('noite'); if (!lost) setTimeout(victoryFx, 300);
   H_.enemies.forEach(removeFoe); H_.enemies = []; H_.toSpawn = []; H_.bolts.forEach(boltDrop); H_.bolts = []; H_.shots.forEach(b => { if (b.m) { boltLayer.remove(b.m); b.tr.forEach(sp => boltLayer.remove(sp)); } }); H_.shots = [];
+  CYC.lost = lost;
   if (!lost) {
     const bonus = Math.ceil(shardPer(hordeLvl()) * 3 * lootMult() * pactMul.loot());
-    S.shards += bonus; S.bestWave = Math.max(S.bestWave, n); S.wave++; desVence(n);
+    S.shards += bonus; const px = hordaProx(n); S.bestWave = Math.max(S.bestWave, n); S.wave = px; desVence(n);
     S.serie = (S.serie || 0) + 1; { const sr = S.serie; setTimeout(() => toast(`Série de vitórias: ${sr} seguida${sr > 1 ? 's' : ''}! Produção +${Math.min(10, sr) * (has('estandarte') ? 8 : 5)}%${sr >= 10 ? ' (máximo)' : ''}.`, 3500), 4200); }
-    toast(`Horda ${n} vencida! +${fmt(bonus)} fragmentos de bônus. Logo amanhece.`, 4000);
+    toast(`Horda ${n} vencida! +${fmt(bonus)} fragmentos de bônus.${px > n + 1 ? ` As mais fracas fugiram: a próxima é a horda ${px}!` : ' Logo amanhece.'}`, px > n + 1 ? 5000 : 4000);
     { const rl = enchLvl('reservatorio'), v = rl ? mps() * (H_.dur || 0) * 0.2 * rl : 0; // v87: Reservatório Noturno
       if (v > 0) { gain(v); /* v262: sem aviso rápido do Reservatório Noturno */ if (THREEOK) { burst3(crystal.position, 40, '#7fb8ff'); ringFx(new THREE.Vector3(), R0 + 5, '#7fb8ff'); } } }
   } else {
@@ -266,6 +267,16 @@ function endHorde(lost) {
     toast(`O escudo caiu! Os inimigos levaram ${fmt(steal)} de mana. Voltando para a horda ${S.wave}.${lostSerie > 1 ? (S.serie ? ` A série caiu de ${lostSerie} para ${S.serie}.` : ` A série de ${lostSerie} vitórias acabou.`) : ''}`, 5000);
   }
   CYC.left = 8; // a noite termina com calma e o dia nasce
+}
+// Colheita da Noite (pedido do Vander, 2026-12-26): a mana para durante a horda, então os bônus "à noite" quase não rendiam.
+// Quando amanhece, a noite paga tudo de uma vez: COLH.base segundos de produção + os bônus da noite contados sobre o dia que passou. Noite perdida não paga.
+const COLH = { base: 30, k: 1, v: 0 };
+const nightMult = () => (1 + 0.2 * enchLvl('lua')) * (1 + relicVal('night')) * efM('night') * (S.path === 'trevas' && owns('tre2') ? 3 : 1);
+function colheitaSecs() { return COLH.base + COLH.k * (nightMult() - 1) * Math.min(desDia(), CYC.dia || 0); } // em segundos de produção sem os bônus da noite
+function colheita() { // chamada ainda de noite: mps() já vem com os bônus da noite, por isso a divisão
+  const v = CYC.lost ? 0 : mps() / nightMult() * colheitaSecs(); CYC.lost = false; CYC.dia = 0; if (!(v > 0) || !Number.isFinite(v)) return 0;
+  gain(v); COLH.v = v; const sc = THREEOK ? toScreen(crystal.position) : { x: W / 2, y: H / 3 }; floatText('Colheita da Noite +' + fmt(v), sc.x, sc.y - 80, '#c9d4ff'); flyGems(sc.x, sc.y, 'mana', 8);
+  if (THREEOK) { burst3(crystal.position, 36, '#c9d4ff'); ringFx(new THREE.Vector3(), SR + 3, '#c9d4ff'); pulse = Math.max(pulse, 1.4); } return v;
 }
 function toDay() { SND.mood('dia'); CYC.phase = 'day'; CYC.left = desDia(); wall = wallMax(); }
 function toNight() {
@@ -276,8 +287,8 @@ function toNight() {
 }
 function updateCycle(dt) {
   if (!CERCO.on) CYC.left -= dt; // v288: a noite espera a batalha da fortaleza
-  if (CYC.phase === 'day') { if (CYC.left <= 0) toNight(); }
-  else if (!H_.active && CYC.left <= 0) toDay();
+  if (CYC.phase === 'day') { CYC.dia = (CYC.dia || 0) + dt; if (CYC.left <= 0) toNight(); }
+  else if (!H_.active && CYC.left <= 0) { colheita(); toDay(); }
 }
 const wallRegen = () => 0.005 * enchLvl('pedra') + 0.005 * enchOn('l_cura') + (owns('luz4') ? 0.02 : 0) + 0.01 * enchLvl('egide') + efA('regen') + desRegen();
 const VOLLEY = 4; // magias por disparo, no máximo
@@ -395,7 +406,7 @@ function sinfonia(id) {
   const now = performance.now(); SINF.list = SINF.list.filter(c => now - c.t < (has('regente') ? 10000 : SINF.win) && c.id !== id); SINF.list.push({ id, t: now });
   if (SINF.list.length < 3) return false;
   const trio = SINF.list.map(c => c.id); SINF.list = []; S.sinfonias = (S.sinfonias || 0) + 1;
-  const dmg = towerDps() * 8 * (has('acorde') ? 3 : 1), alive = H_.enemies.filter(e => e.hp > 0); alive.forEach(e => damage(e, dmg));
+  const dmg = spellDps() * 8 * (has('acorde') ? 3 : 1), alive = H_.enemies.filter(e => e.hp > 0); alive.forEach(e => damage(e, dmg));
   const sh = shardPer(hordeLvl()) * 3 * (has('acorde') ? 2 : 1); S.shards += sh;
   if (THREEOK) { ringFx(new THREE.Vector3(0, 0, 0), SR + 1, '#f2b45a'); ringFx(new THREE.Vector3(0, 0, 0), FOREST_R - 4, '#b59cff'); pulse = Math.max(pulse, 2.2); sinfoniaFx(trio); }
   return true; // v293 (pedido do Vander): feitiço não mostra aviso na batalha, só o efeito
@@ -420,7 +431,7 @@ function castSpell(sp, at) {
   renderSpellBar();
 }
 function spellHit(sp, at) {
-  const pow = spellPow(sp), base = towerDps();
+  const pow = spellPow(sp), base = spellDps();
   const alive = H_.enemies.filter(e => e.hp > 0);
   if (sp.id === 'fogo') {
     const R = has('fogo2') ? 9 : 6;

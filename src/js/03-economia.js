@@ -862,6 +862,7 @@ function towerDps() {
 }
 const cadMul = () => (1 + armVal('cad')) * (1 + relicVal('rate')), fireRate = () => Math.min(8, 1.2 * cadMul()); // v282: no máximo 8 disparos por segundo; o que passa disso vira dano em cada disparo (antes, acima de 1 disparo por quadro, o dano se perdia)
 const shotDps = () => towerDps() * cadMul(); // v281 (pedido do Vander): atirar mais rápido também dá mais dano por segundo (antes cada tiro enfraquecia na mesma medida)
+const spellDps = () => towerDps() * Math.sqrt(cadMul()); // pedido do Vander (2026-12-26): a cadência também fortalece os feitiços (raiz, para não apagarem a horda inteira); antes, no fim do jogo, um Raio no máximo valia só 4 s de tiros
 const clickDmg = () => (5 + towerDps() * 0.4) * forgeMult() * (1 + armVal('toque')) * (1 + relicVal('cdmg')) * (owns('tre4') ? 2 : 1);
 const slowMult = () => Math.max(0.5, 1 - armVal('gelo') - Math.min(relicVal('slow'), 0.15)); // v282 (pedido do Vander): com tudo no máximo os inimigos andam na metade da velocidade (antes, a um quarto)
 const COLD_SPD = 0.35; // Nevasca e Furacão: velocidade de quem está congelado; não soma com o Fosso e o Sino (antes chegava a 9%)

@@ -2319,7 +2319,7 @@ const RARITY = [ { name:'comum', pts:1, color:'#c9c3b0' }, { name:'rara', pts:2,
 // v280 (pedido do Vander): todas vão até o nível 25 e o Altar não tem limite. soft/per2: depois do nível soft, cada nível vale per2
 const ARSENAL = [
   { id:'dano',  name:'Pontas de Runa',      txt:'+25% de dano da torre',            base:10, grow:1.45, per:0.25, max:25, shape:'spark', color:'#ff7a9c' },
-  { id:'cad',   name:'Cristal Veloz',       txt:'+10% de velocidade de tiro e de dano da torre', base:25, grow:1.6,  per:0.10, max:25, shape:'gem', color:'#7fe3d4' },
+  { id:'cad',   name:'Cristal Veloz',       txt:'+10% de velocidade de tiro e de dano da torre; os feitiços também ficam mais fortes', base:25, grow:1.6,  per:0.10, max:25, shape:'gem', color:'#7fe3d4' },
   { id:'toque', name:'Punho Arcano',        txt:'+30% de dano do seu toque nos inimigos', base:15, grow:1.45, per:0.30, max:25, shape:'golem', color:'#c9b38a' },
   { id:'gelo',  name:'Fosso de Geada',      txt:'Inimigos 2% mais lentos (1% depois do nível 10)', base:40, grow:1.7, per:0.02, soft:10, per2:0.01, max:25, shape:'ghost', color:'#5fd0ff' },
   { id:'saque', name:'Bolsa Sem Fundo',     txt:'+15% de Fragmentos por inimigo',   base:30, grow:1.55, per:0.15, max:25, shape:'star', color:'#fff1a8' },
@@ -3245,6 +3245,7 @@ function towerDps() {
 }
 const cadMul = () => (1 + armVal('cad')) * (1 + relicVal('rate')), fireRate = () => Math.min(8, 1.2 * cadMul()); // v282: no máximo 8 disparos por segundo; o que passa disso vira dano em cada disparo (antes, acima de 1 disparo por quadro, o dano se perdia)
 const shotDps = () => towerDps() * cadMul(); // v281 (pedido do Vander): atirar mais rápido também dá mais dano por segundo (antes cada tiro enfraquecia na mesma medida)
+const spellDps = () => towerDps() * Math.sqrt(cadMul()); // pedido do Vander (2026-12-26): a cadência também fortalece os feitiços (raiz, para não apagarem a horda inteira); antes, no fim do jogo, um Raio no máximo valia só 4 s de tiros
 const clickDmg = () => (5 + towerDps() * 0.4) * forgeMult() * (1 + armVal('toque')) * (1 + relicVal('cdmg')) * (owns('tre4') ? 2 : 1);
 const slowMult = () => Math.max(0.5, 1 - armVal('gelo') - Math.min(relicVal('slow'), 0.15)); // v282 (pedido do Vander): com tudo no máximo os inimigos andam na metade da velocidade (antes, a um quarto)
 const COLD_SPD = 0.35; // Nevasca e Furacão: velocidade de quem está congelado; não soma com o Fosso e o Sino (antes chegava a 9%)
@@ -8837,11 +8838,12 @@ function endHorde(lost) {
   bloodEnd(!lost);
   H_.active = false; golpeLimpa(); setAim(null); const n = S.wave; SND.play(lost ? 'derrota' : 'vitoria'); SND.mood('noite'); if (!lost) setTimeout(victoryFx, 300);
   H_.enemies.forEach(removeFoe); H_.enemies = []; H_.toSpawn = []; H_.bolts.forEach(boltDrop); H_.bolts = []; H_.shots.forEach(b => { if (b.m) { boltLayer.remove(b.m); b.tr.forEach(sp => boltLayer.remove(sp)); } }); H_.shots = [];
+  CYC.lost = lost;
   if (!lost) {
     const bonus = Math.ceil(shardPer(hordeLvl()) * 3 * lootMult() * pactMul.loot());
-    S.shards += bonus; S.bestWave = Math.max(S.bestWave, n); S.wave++; desVence(n);
+    S.shards += bonus; const px = hordaProx(n); S.bestWave = Math.max(S.bestWave, n); S.wave = px; desVence(n);
     S.serie = (S.serie || 0) + 1; { const sr = S.serie; setTimeout(() => toast(`Série de vitórias: ${sr} seguida${sr > 1 ? 's' : ''}! Produção +${Math.min(10, sr) * (has('estandarte') ? 8 : 5)}%${sr >= 10 ? ' (máximo)' : ''}.`, 3500), 4200); }
-    toast(`Horda ${n} vencida! +${fmt(bonus)} fragmentos de bônus. Logo amanhece.`, 4000);
+    toast(`Horda ${n} vencida! +${fmt(bonus)} fragmentos de bônus.${px > n + 1 ? ` As mais fracas fugiram: a próxima é a horda ${px}!` : ' Logo amanhece.'}`, px > n + 1 ? 5000 : 4000);
     { const rl = enchLvl('reservatorio'), v = rl ? mps() * (H_.dur || 0) * 0.2 * rl : 0; // v87: Reservatório Noturno
       if (v > 0) { gain(v); /* v262: sem aviso rápido do Reservatório Noturno */ if (THREEOK) { burst3(crystal.position, 40, '#7fb8ff'); ringFx(new THREE.Vector3(), R0 + 5, '#7fb8ff'); } } }
   } else {
@@ -8849,6 +8851,16 @@ function endHorde(lost) {
     toast(`O escudo caiu! Os inimigos levaram ${fmt(steal)} de mana. Voltando para a horda ${S.wave}.${lostSerie > 1 ? (S.serie ? ` A série caiu de ${lostSerie} para ${S.serie}.` : ` A série de ${lostSerie} vitórias acabou.`) : ''}`, 5000);
   }
   CYC.left = 8; // a noite termina com calma e o dia nasce
+}
+// Colheita da Noite (pedido do Vander, 2026-12-26): a mana para durante a horda, então os bônus "à noite" quase não rendiam.
+// Quando amanhece, a noite paga tudo de uma vez: COLH.base segundos de produção + os bônus da noite contados sobre o dia que passou. Noite perdida não paga.
+const COLH = { base: 30, k: 1, v: 0 };
+const nightMult = () => (1 + 0.2 * enchLvl('lua')) * (1 + relicVal('night')) * efM('night') * (S.path === 'trevas' && owns('tre2') ? 3 : 1);
+function colheitaSecs() { return COLH.base + COLH.k * (nightMult() - 1) * Math.min(desDia(), CYC.dia || 0); } // em segundos de produção sem os bônus da noite
+function colheita() { // chamada ainda de noite: mps() já vem com os bônus da noite, por isso a divisão
+  const v = CYC.lost ? 0 : mps() / nightMult() * colheitaSecs(); CYC.lost = false; CYC.dia = 0; if (!(v > 0) || !Number.isFinite(v)) return 0;
+  gain(v); COLH.v = v; const sc = THREEOK ? toScreen(crystal.position) : { x: W / 2, y: H / 3 }; floatText('Colheita da Noite +' + fmt(v), sc.x, sc.y - 80, '#c9d4ff'); flyGems(sc.x, sc.y, 'mana', 8);
+  if (THREEOK) { burst3(crystal.position, 36, '#c9d4ff'); ringFx(new THREE.Vector3(), SR + 3, '#c9d4ff'); pulse = Math.max(pulse, 1.4); } return v;
 }
 function toDay() { SND.mood('dia'); CYC.phase = 'day'; CYC.left = desDia(); wall = wallMax(); }
 function toNight() {
@@ -8859,8 +8871,8 @@ function toNight() {
 }
 function updateCycle(dt) {
   if (!CERCO.on) CYC.left -= dt; // v288: a noite espera a batalha da fortaleza
-  if (CYC.phase === 'day') { if (CYC.left <= 0) toNight(); }
-  else if (!H_.active && CYC.left <= 0) toDay();
+  if (CYC.phase === 'day') { CYC.dia = (CYC.dia || 0) + dt; if (CYC.left <= 0) toNight(); }
+  else if (!H_.active && CYC.left <= 0) { colheita(); toDay(); }
 }
 const wallRegen = () => 0.005 * enchLvl('pedra') + 0.005 * enchOn('l_cura') + (owns('luz4') ? 0.02 : 0) + 0.01 * enchLvl('egide') + efA('regen') + desRegen();
 const VOLLEY = 4; // magias por disparo, no máximo
@@ -8978,7 +8990,7 @@ function sinfonia(id) {
   const now = performance.now(); SINF.list = SINF.list.filter(c => now - c.t < (has('regente') ? 10000 : SINF.win) && c.id !== id); SINF.list.push({ id, t: now });
   if (SINF.list.length < 3) return false;
   const trio = SINF.list.map(c => c.id); SINF.list = []; S.sinfonias = (S.sinfonias || 0) + 1;
-  const dmg = towerDps() * 8 * (has('acorde') ? 3 : 1), alive = H_.enemies.filter(e => e.hp > 0); alive.forEach(e => damage(e, dmg));
+  const dmg = spellDps() * 8 * (has('acorde') ? 3 : 1), alive = H_.enemies.filter(e => e.hp > 0); alive.forEach(e => damage(e, dmg));
   const sh = shardPer(hordeLvl()) * 3 * (has('acorde') ? 2 : 1); S.shards += sh;
   if (THREEOK) { ringFx(new THREE.Vector3(0, 0, 0), SR + 1, '#f2b45a'); ringFx(new THREE.Vector3(0, 0, 0), FOREST_R - 4, '#b59cff'); pulse = Math.max(pulse, 2.2); sinfoniaFx(trio); }
   return true; // v293 (pedido do Vander): feitiço não mostra aviso na batalha, só o efeito
@@ -9003,7 +9015,7 @@ function castSpell(sp, at) {
   renderSpellBar();
 }
 function spellHit(sp, at) {
-  const pow = spellPow(sp), base = towerDps();
+  const pow = spellPow(sp), base = spellDps();
   const alive = H_.enemies.filter(e => e.hp > 0);
   if (sp.id === 'fogo') {
     const R = has('fogo2') ? 9 : 6;
@@ -9873,7 +9885,7 @@ function renderWar() {
   const open = hordesOpen();
   $('warTitle').textContent = open ? `Horda ${S.wave} · nível ${hordeLvl()}` : 'Hordas da Névoa';
   $('warDesc').textContent = open
-    ? 'Toda noite as criaturas saem da floresta. A muralha mágica protege a torre e os familiares se escondem nas casas. Você, o arquimago no topo da torre, canaliza seu poder pelo cristal e dispara sozinho, e ainda pode clicar nos inimigos para golpes extras. Durante a horda não entra mana. Se o escudo cair, eles levam 10% da sua mana. O nível da horda sobe com cada vitória e com cada Círculo Estelar.'
+    ? 'Toda noite as criaturas saem da floresta. A muralha mágica protege a torre e os familiares se escondem nas casas. Você, o arquimago no topo da torre, canaliza seu poder pelo cristal e dispara sozinho, e ainda pode clicar nos inimigos para golpes extras. Durante a horda não entra mana. Se o escudo cair, eles levam 10% da sua mana. O nível da horda sobe com cada vitória e com cada Círculo Estelar, e a torre pula as hordas fracas demais para ela. Ao amanhecer de uma noite segura vem a Colheita da Noite: um tanto de mana de uma vez, maior com os bônus da noite.'
     : `As hordas despertam quando você chegar ao Círculo Estelar ${HORDE_FLOOR + 1}. Inimigos derrotados deixam Fragmentos Sombrios e Relíquias.`;
   const f0 = FOES[0];
   $('warStats').innerHTML = open ? [
@@ -10221,6 +10233,19 @@ const fmtPct = v => nfmt(v * 100, 1) + '%';
 // ali ela para e espera você. As Vigílias da Árvore Rúnica aumentam o tempo (Vigília Eterna: sem limite).
 const offWaveHrs = () => enchLvl('eternavig') ? Infinity : 1 + 2 * enchLvl('sentinela') + 6 * enchLvl('atalaia');
 function offPool(n) { const p = n < 3 ? [0] : n < 6 ? [0, 1] : n < 9 ? [0, 1, 2] : n < 14 ? [0, 1, 2, 4, 4] : n < 19 ? [0, 1, 2, 4, 4, 5] : n < 30 ? [0, 1, 2, 4, 4, 5, 6] : [0, 1, 2, 4, 4, 5, 6, 8]; if (n >= 7) p.push(9); if (n >= 12) p.push(10); if (n >= 24) p.push(11); return p; }
+// Pedido do Vander (2026-12-26): hordas mais difíceis. Depois de uma vitória a torre pula as hordas que derrubaria antes de alguém chegar perto (HFACIL segundos de tiros)
+// e vai direto às que dão trabalho. Nunca pula um chefe acima do recorde e, num Desafio do Despertar, só pula até a metade da meta.
+const HFACIL = 12;
+function hordaPeso(n) { // segundos de tiros que a horda n pede da torre
+  const lvl = n + 2 * hordeFi(), pool = offPool(n), cnt = waveCount(n) + 2 * pactLvl('multidao'), hp = waveHp(lvl) * pactMul.hp(); let t = 0;
+  const vida = f => f.hp * (f.boss ? 1 + 0.6 * pactLvl('coroa') : 1) * (f.split ? 1.6 : 1) * (f.summon ? 1.5 : 1) / (f.armor ? 1 - f.armor : 1);
+  for (let i = 0; i < cnt; i++) t += vida(FOES[pool[(i * 7 + n) % pool.length]]); if (n % 5 === 0) t += vida(n % 25 === 0 ? FOES[7] : FOES[3]);
+  return t * hp / shotDps();
+}
+function hordaProx(n) { // a horda que vem depois de vencer a n
+  let p = n + 1; const D = desDe(S.des && S.des.on), rec = Math.max(S.bestWave || 0, n), teto = Math.min((Math.floor(rec / 5) + 1) * 5, D ? Math.floor(desAlvo(D) / 2) : Infinity);
+  while (p < teto && hordaPeso(p) <= HFACIL) p++; return p;
+}
 function simWave(n) { // devolve os segundos que a torre levou para vencer a horda n sozinha, ou 0 se ela perde
   const lvl = n + 2 * hordeFi(), pool = offPool(n), cnt = waveCount(n) + 2 * pactLvl('multidao'), q = [];
   for (let i = 0; i < cnt; i++) q.push(FOES[pool[(i * 7 + n) % pool.length]]); if (n % 5 === 0) q.push(n % 25 === 0 ? FOES[7] : FOES[3]);
@@ -10258,13 +10283,13 @@ function offlineWaves(sec) {
     const tw = simWave(n); if (!tw) { out.stop = 'forte'; break; }
     left -= need + tw + 8; const lvl = n + 2 * hordeFi(), cnt = waveCount(n) + 2 * pactLvl('multidao') + (n % 5 === 0 ? 1 : 0), lm = lootMult() * pactMul.loot();
     const sh = Math.ceil(shardPer(lvl) * lm) * cnt + (n % 5 === 0 ? Math.ceil(shardPer(lvl) * 7 * lm) : 0) + Math.ceil(shardPer(lvl) * 3 * lm);
-    S.shards += sh; out.sh += sh; S.kills = (S.kills || 0) + cnt; S.bestWave = Math.max(S.bestWave, n); S.wave = n + 1; desVence(n); S.serie = (S.serie || 0) + 1; out.won++;
+    const px = hordaProx(n); S.shards += sh; out.sh += sh; S.kills = (S.kills || 0) + cnt; S.bestWave = Math.max(S.bestWave, n); S.wave = px; desVence(n); S.serie = (S.serie || 0) + 1; out.won++; out.last = n;
   }
   out.to = S.wave; return out;
 }
 function offWaveTxt(ow) {
   const st = ow.stop === 'forte' ? ` Ela parou na horda ${ow.to}, que é forte demais para ela sozinha.` : ow.stop === 'tempo' ? ` Ela parou porque o tempo de vigília acabou (${offWaveHrs()} h; a Árvore Rúnica aumenta).` : '';
-  return ow.won ? `A torre venceu ${ow.won} horda${ow.won > 1 ? 's' : ''} sozinha (até a horda ${ow.to - 1}) e juntou ${fmt(ow.sh)} Fragmentos.${st}` : `A torre não conseguiu vencer a horda ${ow.to} sozinha. Volte para ajudá-la com toques e feitiços!`;
+  return ow.won ? `A torre venceu ${ow.won} horda${ow.won > 1 ? 's' : ''} sozinha (até a horda ${ow.last}) e juntou ${fmt(ow.sh)} Fragmentos.${st}` : `A torre não conseguiu vencer a horda ${ow.to} sozinha. Volte para ajudá-la com toques e feitiços!`;
 }
 /* ================= BEM-VINDO DE VOLTA (v154) ================= */
 const AWAY = { v: 0, done: true, sum: null };
@@ -12236,7 +12261,7 @@ window.__torre = { REI, VILAS, REINOS, CERCO, GUE, FEST, FESTAS, festaAgora, fes
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol) || /claude|anthropic/.test(location.hostname)) return; // só no app
-  var VER = 'v294-fusao-compensa', NAME = 'v294', shown = false;
+  var VER = 'v295-hordas-colheita', NAME = 'v295', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

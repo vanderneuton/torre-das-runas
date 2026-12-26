@@ -188,7 +188,7 @@ function renderWar() {
   const open = hordesOpen();
   $('warTitle').textContent = open ? `Horda ${S.wave} · nível ${hordeLvl()}` : 'Hordas da Névoa';
   $('warDesc').textContent = open
-    ? 'Toda noite as criaturas saem da floresta. A muralha mágica protege a torre e os familiares se escondem nas casas. Você, o arquimago no topo da torre, canaliza seu poder pelo cristal e dispara sozinho, e ainda pode clicar nos inimigos para golpes extras. Durante a horda não entra mana. Se o escudo cair, eles levam 10% da sua mana. O nível da horda sobe com cada vitória e com cada Círculo Estelar.'
+    ? 'Toda noite as criaturas saem da floresta. A muralha mágica protege a torre e os familiares se escondem nas casas. Você, o arquimago no topo da torre, canaliza seu poder pelo cristal e dispara sozinho, e ainda pode clicar nos inimigos para golpes extras. Durante a horda não entra mana. Se o escudo cair, eles levam 10% da sua mana. O nível da horda sobe com cada vitória e com cada Círculo Estelar, e a torre pula as hordas fracas demais para ela. Ao amanhecer de uma noite segura vem a Colheita da Noite: um tanto de mana de uma vez, maior com os bônus da noite.'
     : `As hordas despertam quando você chegar ao Círculo Estelar ${HORDE_FLOOR + 1}. Inimigos derrotados deixam Fragmentos Sombrios e Relíquias.`;
   const f0 = FOES[0];
   $('warStats').innerHTML = open ? [

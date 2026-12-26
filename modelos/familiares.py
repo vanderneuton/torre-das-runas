@@ -1,13 +1,11 @@
-"""Modela a Coruja Rúnica, o Golem de Ardósia e o Mago no Blender e grava as formas prontas em src/js/08-modelos-blender.js.
+"""Modela os 14 familiares e o Mago no Blender e grava as formas prontas em src/js/08-modelos-blender.js.
 
 Uso (precisa do Blender como módulo: pip install bpy):  python modelos/familiares.py
 Eixos iguais aos do jogo: x para o lado, y para cima, z para a frente. A cor vai como um número por ponto; as cores
 de verdade ficam no jogo (09-cena-3d-modelos.js e buildMage), então o visual comum e o especial usam a mesma forma.
 """
-import base64
 import math
 import random
-import struct
 from pathlib import Path
 
 import bpy  # precisa vir antes do bmesh
@@ -15,7 +13,7 @@ import bmesh
 from mathutils import Euler, Matrix, Vector
 
 SAIDA = Path(__file__).resolve().parent.parent / 'src/js/08-modelos-blender.js'
-ESCALA = 8000  # posições em inteiros de 16 bits (até 4 unidades)
+ESCALA = 1000  # posições em milésimos
 PARTES = {}
 
 
@@ -500,19 +498,20 @@ def mago():
         k = (po - TOPO) / (BASE - TOPO)
         return ABRE * min(1, (k * 2.1)) ** 0.5 * (1 - 0.32 * max(0, k - 0.5))
 
-    def casca(po, az, k=1.0):
+    def casca(po, az, k=1.0, ponta=1):
         d = Vector((math.sin(az) * math.sin(po), math.cos(po), math.cos(az) * math.sin(po)))
         q = Vector((d.x * E.x, d.y * E.y, d.z * E.z)) * k
-        bico = max(0, d.dot(Vector((0, 0.62, -0.78)))) ** 9  # a ponta do capuz cai para trás
+        bico = max(0, d.dot(Vector((0, 0.62, -0.78)))) ** 9 * ponta  # a ponta do capuz cai para trás
         q += Vector((0, 0.1, -0.5)) * bico + Vector((0, -0.75, -0.02)) * max(0, bico - 0.3) ** 1.3
         q.z += 0.05 * max(0, d.z) * (1 - abs(d.y))
         return q
 
-    def capuz(u, v, k=1.0):
+    def capuz(u, v, k=1.0, ponta=1):
         po = 0.0001 + v * BASE
         a = folga(po)
-        return casca(po, a + u * (math.tau - 2 * a), k)
+        return casca(po, a + u * (math.tau - 2 * a), k, ponta)
     chapa(cm, capuz, 40, 26, 0.045, dentro=cf, fecha=True)
+    chapa(parte('mago_capuz_liso'), lambda u, v: capuz(u, v, ponta=0), 32, 18, 0)  # sem a ponta: para os mantos de festa com chapéu
     aro = []
     for lado in (1, -1):
         L = [casca(TOPO + (BASE - TOPO) * i / 16, lado * folga(TOPO + (BASE - TOPO) * i / 16), 1.0) for i in range(17)]
@@ -566,21 +565,623 @@ def mago():
     guardar(q, bm, (0, 0, 0), (0, 0, 0), False)
 
 
+# ---------- Peças comuns dos familiares ----------
+def olho(p, onde, r, giro, iris, preto, branco, alto=1.12, luz=1):
+    """Olho de desenho: contorno preto, íris, pupila e brilho, virado 'giro' graus para o lado."""
+    m = girar((0, giro, 0))
+    q = Vector(onde)
+    bola(p, q, (r, r * alto, r * 0.4), preto, (0, giro, 0), 12, 7)
+    bola(p, q + m @ Vector((0, 0, r * 0.17)), (r * 0.84, r * alto * 0.86, r * 0.34), iris, (0, giro, 0), 12, 7)
+    bola(p, q + m @ Vector((0, 0, r * 0.4)), (r * 0.5, r * 0.62, r * 0.2), preto, (0, giro, 0), 10, 6)
+    if luz:
+        bola(p, q + m @ Vector((-r * 0.24, r * 0.34, r * 0.55)), (r * 0.24, r * 0.26, r * 0.1), branco, (0, giro, 0), 7, 5)
+
+
+def deitada(d, cima=(0, 1, 0)):
+    """Rotação que aponta uma pena na direção d, com a face larga virada para 'cima'."""
+    d = Vector(d).normalized()
+    c = Vector(cima)
+    c = (c - d * c.dot(d)).normalized()
+    return Matrix(((-d).cross(c), -d, c)).transposed().to_4x4()
+
+
+def asa_penas(p, comp, cores, n=6, esp=0.03, larg=0.13):
+    """Asa direita aberta (+x), com três fileiras de penas e o osso na frente; a origem é o ombro."""
+    osso = curva([(0, 0, 0.02), (comp * 0.28, 0.05, 0.1), (comp * 0.55, 0.03, 0.05)], 12)
+    for fila, (cp, k, cor, y) in enumerate(((1.0, n, cores[0], 0), (0.62, n - 1, cores[1], 0.028), (0.34, n - 1, cores[2], 0.056))):
+        for i in range(k):
+            f = i / (k - 1)
+            q = osso[round((1 - f * 0.94) * 12)]
+            a = math.radians(-4 + 88 * f ** 0.85)
+            c = comp * cp * (0.62 - 0.27 * f) * (1.1 if i == 1 else 1)
+            pena(p, q + Vector((0, y - i * 0.004, 0)), c, larg * (1.0 - 0.12 * fila), cor, deitada((math.cos(a), -0.05, -math.sin(a))), esp, 7, 6)
+    tubo(p, [(0, 0.04, 0.02), (comp * 0.28, 0.09, 0.1), (comp * 0.57, 0.06, 0.05)], [0.085, 0.08, 0.045], cores[2], 7, 6)
+
+
+def placa(p, pts, esp, cor):
+    """Chapa reta com o contorno dado (membrana de asa)."""
+    bm = bmesh.new()
+    a = [bm.verts.new(Vector(q) + Vector((0, esp / 2, 0))) for q in pts]
+    b = [bm.verts.new(Vector(q) - Vector((0, esp / 2, 0))) for q in pts]
+    bm.faces.new(a)
+    bm.faces.new(b[::-1])
+    for i in range(len(pts)):
+        j = (i + 1) % len(pts)
+        bm.faces.new((a[i], b[i], b[j], a[j]))
+    guardar(p, bm, (0, 0, 0), (0, 0, 0), False, cor=cor)
+
+
+def chama(p, onde, alto, larg, cor, rot=(0, 0, 0), vira=0.25, seg=9):
+    """Labareda: gota com a ponta torcida."""
+    def f(x, y, z):
+        t = (y + 1) / 2
+        k = (1 - t) ** 0.62 * 1.25 if t > 0.28 else 1.02
+        k = min(1.05, k)
+        return x * k + vira * t ** 2 * math.sin(t * 5), y + 1, z * k
+    bola(p, onde, (larg, alto / 2, larg), cor, rot, seg, 9, f)
+
+
+def sorriso(p, onde, larg, cor, fundo=0.02, grosso=0.016):
+    x, y, z = onde
+    tubo(p, [(x - larg, y + larg * 0.35, z - fundo), (x, y - larg * 0.25, z + fundo * 0.3), (x + larg, y + larg * 0.35, z - fundo)], [grosso * 0.6, grosso, grosso * 0.6], cor, 5, 6)
+
+
+# ---------- Faísca: 0 chama · 1 chama clara · 2 preto · 3 branco · 4 bochecha · 5 ouro · 6 ouro escuro ----------
+def faisca():
+    c = parte('faisca_corpo')
+    chama(c, (0, -0.27, 0), 0.78, 0.27, 0, seg=14)
+    chama(c, (0.17, -0.12, -0.04), 0.4, 0.12, 0, (0, 0, -30))
+    chama(c, (-0.17, -0.12, -0.04), 0.4, 0.12, 0, (0, 180, -30))
+    bola(c, (0, -0.06, 0.1), (0.2, 0.19, 0.175), 1, seg=14, aneis=9)
+    for s in (-1, 1):
+        bola(c, (s * 0.085, -0.015, 0.258), (0.036, 0.055, 0.022), 2, (0, s * 18, 0), 9, 6)
+        bola(c, (s * 0.085 - 0.012, 0.008, 0.278), (0.013, 0.016, 0.008), 3, seg=6, aneis=4)
+        bola(c, (s * 0.145, -0.075, 0.225), (0.03, 0.018, 0.015), 4, (0, s * 30, 0), 7, 5)
+        bola(c, (s * 0.25, -0.13, 0.1), (0.055, 0.045, 0.05), 0, seg=7, aneis=5)
+    sorriso(c, (0, -0.08, 0.276), 0.04, 2, 0.012, 0.012)
+    bola(parte('faisca_lasca'), (0, 0, 0), (0.05, 0.085, 0.05), 1, seg=4, aneis=2)
+    k = parte('faisca_coroa')
+    tubo(k, [(math.sin(a) * 0.205, 0.15, math.cos(a) * 0.205) for a in (i / 18 * math.tau for i in range(18))], [0.034], 5, 6, fechado=True)
+    for i in range(6):
+        a = i / 6 * math.tau
+        chama(k, (math.sin(a) * 0.205, 0.15, math.cos(a) * 0.205), 0.24 if i % 2 == 0 else 0.18, 0.045, 5, (0, 0, 0), 0.05, 6)
+        bola(k, (math.sin(a + 0.52) * 0.235, 0.15, math.cos(a + 0.52) * 0.235), (0.022, 0.026, 0.022), 6, seg=4, aneis=2)
+
+
+# ---------- Aprendiz: 0 manto · 1 dobra · 2 debrum · 3 chapéu · 4 pele · 5 bochecha · 6 cabelo · 7 preto · 8 branco · 9 couro · 10 papel · 11 capa · 12 cristal · 13 vela ----------
+def vela():
+    c = parte('vela_corpo')
+    R = perfil([(1.0, 0.13), (0.8, 0.21), (0.5, 0.29), (0.2, 0.4), (0, 0.47)])
+
+    def saia(u, v):
+        th, y = u * math.tau, 1.0 - v * 0.98
+        r = R(y) * (1 + 0.07 * v * v * math.cos(9 * th))
+        return math.sin(th) * r, y, math.cos(th) * r
+    chapa(c, saia, 45, 9, 0, lambda u, v: 1 if v > 0.45 and math.cos(9 * u * math.tau) < -0.5 else 0)
+    chapa(c, lambda u, v: saia(u, 0.88 + v * 0.13), 45, 1, 0.03, lambda u, v: 2, recuo=0.02)
+    chapa(c, lambda u, v: (lambda q: (q[0], q[1], q[2]))(saia((u - 0.5) * 0.05, 0.12 + v * 0.8)), 2, 8, 0.03, lambda u, v: 2, recuo=0.014)
+    tubo(c, [(math.sin(a) * 0.285, 0.56, math.cos(a) * 0.285) for a in (i / 20 * math.tau for i in range(20))], [0.036], 9, 6, fechado=True)
+    pedra(c, (0, 0.56, 0.31), (0.12, 0.1, 0.05), 2, 2, 5, borda=0.01, torto=0, quina=0.3)
+    pedra(c, (0.24, 0.47, 0.2), (0.14, 0.17, 0.1), 9, 9, 6, (0, 45, 0), borda=0.015, torto=0.04)
+    for s in (-1, 1):
+        bola(c, (s * 0.15, 0.05, 0.42), (0.085, 0.065, 0.14), 9, (0, s * 10, 0), 9, 6)
+
+    h = parte('vela_cabeca')  # gira em y = 1,0
+    bola(h, (0, 0.2, 0), (0.285, 0.275, 0.26), 4, seg=16, aneis=10)
+    for s in (-1, 1):
+        bola(h, (s * 0.105, 0.185, 0.242), (0.047, 0.072, 0.02), 7, (0, s * 20, 0), 9, 6)
+        bola(h, (s * 0.105 - 0.014, 0.212, 0.262), (0.017, 0.022, 0.008), 8, seg=6, aneis=4)
+        bola(h, (s * 0.18, 0.105, 0.2), (0.035, 0.022, 0.015), 5, (0, s * 38, 0), 7, 5)
+        for j in range(3):  # cabelo saindo do chapéu
+            pena(h, (s * (0.25 - j * 0.03), 0.38, 0.03 - j * 0.1), 0.24 - j * 0.02, 0.07, 6, (8, 0, s * 14), 0.05, 7, 5)
+    for x in (-0.09, 0.0, 0.09):
+        pena(h, (x, 0.42, 0.2), 0.13, 0.05, 6, (-22, 0, x * 160), 0.03, 7, 5)
+    bola(h, (0, 0.13, 0.262), (0.03, 0.025, 0.028), 5, seg=7, aneis=5)
+    sorriso(h, (0, 0.065, 0.238), 0.045, 7, 0.012, 0.011)
+    chapa(h, lambda u, v: (lambda a, r: (math.sin(a) * r, 0.4 + 0.03 * math.sin(a * 2 + 0.6) * v - 0.02 * v + 0.13 * math.cos(a) * r, math.cos(a) * r))(u * math.tau, 0.14 + v * 0.28), 24, 2, 0.035, lambda u, v: 3)
+    tubo(h, [(0, 0.4, 0), (0, 0.55, -0.03), (0.03, 0.72, -0.08), (0.15, 0.85, -0.13), (0.29, 0.81, -0.15)], [0.262, 0.2, 0.125, 0.065, 0.012], 3, 12, 14)
+    tubo(h, [(math.sin(a) * 0.255, 0.435 + 0.03 * math.cos(a), math.cos(a) * 0.255) for a in (i / 20 * math.tau for i in range(20))], [0.034], 2, 6, fechado=True)
+    bola(h, (0.3, 0.77, -0.15), (0.05, 0.05, 0.05), 2, seg=8, aneis=6)
+    bola(h, (0, 0.465, 0.285), (0.05, 0.06, 0.025), 2, seg=4, aneis=2)
+
+    def braco(nome):
+        a = parte(nome)
+        tubo(a, [(-0.06, 0.02, -0.02), (0.04, -0.13, 0.08), (0.06, -0.2, 0.22)], [0.07, 0.085, 0.13], 0, 10, 6)
+        tubo(a, [(0.056, -0.194, 0.2), (0.06, -0.202, 0.235)], [0.137, 0.14], 2, 10, 1)
+        bola(a, (0.062, -0.2, 0.28), (0.058, 0.055, 0.065), 4, seg=9, aneis=6)
+        return a
+    a = braco('vela_braco_vela')  # braço direito, com o castiçal
+    X, Y, Z = 0.065, -0.15, 0.33
+    tubo(a, [(X, Y - 0.015, Z), (X, Y + 0.015, Z)], [0.09, 0.115], 2, 12, 1)
+    tubo(a, [(X, Y, Z), (X, Y + 0.24, Z)], [0.05, 0.045], 13, 9, 1)
+    bola(a, (X + 0.035, Y + 0.19, Z + 0.03), (0.022, 0.05, 0.022), 13, seg=6, aneis=5)
+    a = braco('vela_braco_livro')  # espelhado no jogo: vira o braço esquerdo
+    for x, k in ((-0.1, 1), (0.1, -1)):
+        pedra(a, (0.02 + x, -0.13, 0.36), (0.21, 0.03, 0.26), 9, 9, 8, (-24, 0, k * -14), borda=0.006, torto=0, quina=0.08)
+        pedra(a, (0.02 + x, -0.102, 0.365), (0.185, 0.035, 0.23), 10, 10, 8, (-24, 0, k * -14), borda=0.006, torto=0, quina=0.08)
+    a = braco('vela_braco_cajado')
+    tubo(a, [(X, -0.92, 0.32), (X, -0.2, 0.32), (X, 0.42, 0.32), (X + 0.02, 0.6, 0.32)], [0.026, 0.032, 0.03, 0.036], 9, 7, 6)
+    for s in (-1, 1):
+        tubo(a, [(X, 0.58, 0.32), (X + s * 0.12, 0.66, 0.32), (X + s * 0.1, 0.84, 0.32)], [0.035, 0.034, 0.006], 2, 6, 7)
+    cristal(a, (X, 0.62, 0.32), 0.26, 0.062, (12, 8, 12))
+    m = parte('vela_manto')  # visual especial: capa com gola alta e estrelas
+    chapa(m, lambda u, v: (lambda a, y, r: (math.sin(a) * r, y, math.cos(a) * r - 0.02))(math.radians(75 + u * 210), 1.02 - v * 0.96, 0.2 + 0.36 * v ** 0.8 + 0.02 * math.cos(u * 40) * v), 28, 8, 0.03, lambda u, v: 2 if v > 0.88 or u < 0.05 or u > 0.95 else 11)
+    chapa(m, lambda u, v: (lambda a, r: (math.sin(a) * r, 0.95 + v * 0.2 * (0.7 + 0.3 * abs(math.cos(a))), math.cos(a) * r - 0.02))(math.radians(60 + u * 240), 0.2 + 0.13 * v), 20, 2, 0.03, lambda u, v: 2 if v > 0.5 else 11)
+
+
+# ---------- Salamandra: 0 pele · 1 pele escura · 2 barriga · 3 preto · 4 branco · 5 mancha · 6 íris; o fogo tem parte própria ----------
+def sala():
+    c = parte('sala_corpo')
+    tubo(c, [(0, 0.24, 0.42), (0, 0.27, 0.15), (0, 0.26, -0.15), (0, 0.24, -0.42)], [0.17, 0.25, 0.25, 0.16], 0, 14, 10)
+    tubo(c, [(0, 0.2, 0.4), (0, 0.19, 0.12), (0, 0.18, -0.14), (0, 0.2, -0.38)], [0.13, 0.21, 0.21, 0.1], 2, 12, 9)
+    for s in (-1, 1):
+        for z, k in ((0.2, 1), (-0.24, -1)):
+            tubo(c, [(s * 0.17, 0.24, z), (s * 0.33, 0.2, z + 0.03 * k), (s * 0.38, 0.06, z + 0.07)], [0.09, 0.075, 0.06], 0, 8, 6)
+            for d in (-0.055, 0, 0.055):
+                bola(c, (s * 0.39 + d, 0.035, z + 0.13 - abs(d) * 0.5), (0.032, 0.03, 0.055), 1, (0, d * 400, 0), 6, 5)
+        for z, y, x in ((0.18, 0.44, 0.13), (-0.08, 0.45, 0.13), (-0.3, 0.38, 0.09)):
+            bola(c, (s * x, y, z), (0.055, 0.03, 0.065), 5, (0, 0, s * -30), 8, 5)
+    for i in range(4):
+        pena(c, (0, 0.62 - i * 0.035, 0.22 - i * 0.17), 0.2, 0.05, 1, (-150 + 180, 90, 0), 0.05, 6, 5)
+    h = parte('sala_cabeca')  # gira em (0; 0,3; 0,42)
+    bola(h, (0, 0.04, 0.17), (0.27, 0.19, 0.27), 0, seg=16, aneis=10, forma=lambda x, y, z: (x * (1 - 0.18 * max(0, z)), y, z))
+    bola(h, (0, -0.03, 0.17), (0.245, 0.135, 0.265), 2, seg=14, aneis=8, forma=lambda x, y, z: (x * (1 - 0.18 * max(0, z)), y, z))
+    tubo(h, [(-0.225, 0.02, 0.25), (-0.13, -0.045, 0.405), (0, -0.03, 0.452), (0.13, -0.045, 0.405), (0.225, 0.02, 0.25)], [0.008, 0.014, 0.014, 0.014, 0.008], 3, 5, 12)
+    for s in (-1, 1):
+        bola(h, (s * 0.15, 0.17, 0.2), (0.11, 0.115, 0.105), 0, seg=10, aneis=7)
+        olho(h, (s * 0.165, 0.185, 0.262), 0.092, s * 22, 6, 3, 4)
+        bola(h, (s * 0.055, 0.075, 0.425), (0.014, 0.012, 0.012), 3, seg=6, aneis=4)
+        for i, (y, l) in enumerate(((0.1, 0.24), (0.02, 0.26), (-0.05, 0.2))):  # penachos do lado da cabeça
+            pena(h, (s * 0.21, y, 0.04), l, 0.055, 5, deitada((s * 1, 0.55 - i * 0.55, -0.45), (0, 0.4, 1)), 0.035, 6, 6)
+    t = parte('sala_cauda')  # gira em (0; 0,24; -0,4)
+    tubo(t, [(0, 0, 0.05), (0, 0.0, -0.2), (0.02, 0.05, -0.42), (0.03, 0.2, -0.58), (0.0, 0.36, -0.58)], [0.17, 0.14, 0.105, 0.075, 0.05], 0, 10, 14)
+    for i, (y, z) in enumerate(((0.19, -0.1), (0.2, -0.28))):
+        pena(t, (0, y + 0.06, z), 0.16, 0.045, 1, (0, 90, 0), 0.045, 6, 5)
+    f = parte('sala_fogo')  # preso na ponta da cauda
+    chama(f, (0, 0, 0), 0.5, 0.135, 0, seg=10)
+    chama(f, (0.07, 0.02, 0), 0.28, 0.07, 0, (0, 0, -28))
+    chama(f, (-0.07, 0.02, 0), 0.28, 0.07, 0, (0, 180, -28))
+    chama(f, (0, 0.0, 0.055), 0.28, 0.09, 1, seg=8)
+
+
+# ---------- Fantasma: 0 lençol · 1 sombra · 2 preto · 3 branco · 4 bochecha · 5 ouro · 6 capa do livro · 7 papel · 8 metal · 9 luz · 10 capelo ----------
+def fantasma():
+    c = parte('fantasma_corpo')
+    R = perfil([(1.4, 0.02), (1.36, 0.17), (1.22, 0.32), (1.0, 0.4), (0.6, 0.43), (0.25, 0.5), (0.02, 0.58)])
+
+    def lencol(u, v):
+        th = u * math.tau + math.pi
+        y0 = 0.08 - 0.1 * math.cos(6 * th)
+        y = 1.4 - v ** 1.0 * (1.4 - y0)
+        r = R(y) * (1 + 0.1 * max(0, v - 0.45) * math.cos(6 * th))
+        return math.sin(th) * r, y, math.cos(th) * r - 0.12 * max(0, v - 0.5) ** 2
+    chapa(c, lencol, 48, 16, 0.03, lambda u, v: 1 if v > 0.6 and math.cos(6 * u * math.tau) < -0.2 else 0)
+    for s in (-1, 1):
+        bola(c, (s * 0.145, 1.02, 0.36), (0.07, 0.105, 0.035), 2, (-6, s * 20, 0), 11, 7)
+        bola(c, (s * 0.145 - 0.02, 1.065, 0.397), (0.024, 0.03, 0.012), 3, seg=7, aneis=5)
+        bola(c, (s * 0.255, 0.9, 0.31), (0.05, 0.03, 0.02), 4, (0, s * 38, 0), 8, 5)
+        m = girar((-6, s * 20, 0))  # óculos redondos
+        tubo(c, [Vector((s * 0.15, 1.02, 0.395)) + m @ Vector((math.sin(a) * 0.135, math.cos(a) * 0.135, 0)) for a in (i / 18 * math.tau for i in range(18))], [0.018], 5, 5, fechado=True)
+        tubo(c, [(s * 0.3, 0.86, 0.08), (s * 0.47, 0.76, 0.2), (s * 0.38, 0.68, 0.42)], [0.13, 0.115, 0.075], 0, 9, 7)
+    tubo(c, [(-0.03, 1.03, 0.435), (0.03, 1.03, 0.435)], [0.016], 5, 5, 1)
+    bola(c, (0, 0.87, 0.392), (0.035, 0.045, 0.02), 2, seg=8, aneis=5)
+    # capelo de estudioso, meio de lado
+    M = Matrix.Translation((0.05, 1.37, -0.02)) @ girar((-8, 24, -10))
+    tubo(c, [M @ Vector((0, -0.1, 0)), M @ Vector((0, 0.06, 0))], [0.235, 0.215], 10, 12, 1)
+    pedra(c, M @ Vector((0, 0.08, 0)), (0.66, 0.05, 0.66), 10, 5, 3, (-8, 24, -10), borda=0.014, torto=0, quina=0.05)
+    tubo(c, [M @ Vector((0, 0.11, 0)), M @ Vector((0.2, 0.12, 0.2)), M @ Vector((0.33, 0.06, 0.31)), M @ Vector((0.34, -0.12, 0.32))], [0.014], 5, 5, 8)
+    bola(c, M @ Vector((0.34, -0.16, 0.32)), (0.034, 0.06, 0.034), 5, seg=7, aneis=5)
+    v = parte('fantasma_livro')  # aberto, entre as mãos
+    for s in (-1, 1):
+        pedra(v, (s * 0.16, 0.0, 0), (0.33, 0.04, 0.42), 6, 5, 8, (24, 0, s * 13), borda=0.01, torto=0, quina=0.07)
+        pedra(v, (s * 0.15, 0.04, 0), (0.28, 0.05, 0.37), 7, 7, 8, (24, 0, s * 13), borda=0.01, torto=0, quina=0.07)
+    n = parte('fantasma_lanterna')
+    tubo(n, [(0, -0.24, 0), (0, -0.19, 0)], [0.17, 0.15], 8, 8, 1)
+    bola(n, (0, -0.04, 0), (0.125, 0.16, 0.125), 9, seg=10, aneis=7)
+    for i in range(4):
+        a = i / 4 * math.tau + 0.78
+        tubo(n, [(math.sin(a) * 0.14, -0.2, math.cos(a) * 0.14), (math.sin(a) * 0.155, -0.04, math.cos(a) * 0.155), (math.sin(a) * 0.12, 0.12, math.cos(a) * 0.12)], [0.02], 8, 5, 4)
+    tubo(n, [(0, 0.11, 0), (0, 0.16, 0), (0, 0.26, 0)], [0.16, 0.13, 0.03], 8, 8, 3)
+    tubo(n, [(math.sin(a) * 0.06, 0.31 + math.cos(a) * 0.06, 0) for a in (i / 12 * math.tau for i in range(12))], [0.016], 8, 5, fechado=True)
+
+
+# ---------- Wyrm: 0 escama · 1 escama clara · 2 cristal · 3 cristal claro · 4 cristal escuro · 5 preto · 6 branco · 7 íris · 8 chifre ----------
+def wyrm():
+    c = parte('wyrm_corpo')
+    tubo(c, [(0, 0, -0.75), (0, 0.02, -0.2), (0, 0.05, 0.35), (0, 0.3, 0.85), (0, 0.6, 1.15)], [0.24, 0.36, 0.35, 0.22, 0.17], 0, 14, 18)
+    tubo(c, [(0, -0.06, -0.7), (0, -0.07, -0.2), (0, -0.03, 0.4), (0, 0.22, 0.94), (0, 0.5, 1.23)], [0.17, 0.3, 0.28, 0.15, 0.1], 1, 12, 16)
+    bola(c, (0, 0.72, 1.3), (0.24, 0.215, 0.27), 0, seg=14, aneis=9)
+    bola(c, (0, 0.65, 1.56), (0.155, 0.12, 0.2), 0, seg=12, aneis=8)
+    bola(c, (0, 0.6, 1.52), (0.15, 0.085, 0.215), 1, seg=12, aneis=7)
+    for s in (-1, 1):
+        olho(c, (s * 0.165, 0.775, 1.47), 0.085, s * 32, 7, 5, 6)
+        bola(c, (s * 0.05, 0.7, 1.735), (0.018, 0.015, 0.014), 5, seg=6, aneis=4)
+        cristal(c, (s * 0.12, 0.86, 1.2), 0.46, 0.065, (8, 3, 8), (-48, 0, s * -20), 5)
+        cristal(c, (s * 0.2, 0.74, 1.14), 0.28, 0.05, (8, 3, 8), (-62, 0, s * -58), 5)
+        for z in (0.32, -0.42):  # patinhas dobradas
+            tubo(c, [(s * 0.22, -0.1, z), (s * 0.32, -0.25, z + 0.04), (s * 0.27, -0.36, z + 0.16)], [0.1, 0.075, 0.05], 0, 7, 6)
+            bola(c, (s * 0.27, -0.38, z + 0.2), (0.06, 0.04, 0.08), 4, seg=6, aneis=4)
+    for i, (y, z, l) in enumerate(((0.62, 0.92, 0.26), (0.42, 0.62, 0.34), (0.36, 0.3, 0.4), (0.35, -0.02, 0.38), (0.31, -0.32, 0.32), (0.25, -0.58, 0.26))):
+        cristal(c, (0, y - 0.06, z), l, 0.085, (2, 3, 4), (-24, 0, 0), 5)
+    t = parte('wyrm_cauda')  # gira em (0; 0; -0,7)
+    tubo(t, [(0, 0, 0.06), (0.0, 0.0, -0.4), (0.1, 0.05, -0.85), (0.02, 0.14, -1.25), (-0.1, 0.24, -1.5)], [0.24, 0.18, 0.12, 0.07, 0.035], 0, 11, 14)
+    for z, x, y, l in ((-0.18, 0.0, 0.17, 0.24), (-0.5, 0.04, 0.14, 0.2), (-0.8, 0.09, 0.13, 0.16)):
+        cristal(t, (x, y - 0.03, z), l, 0.06, (2, 3, 4), (-30, 0, 0), 5)
+    for r in ((-70, 0, 0), (-92, 34, 0), (-92, -34, 0)):
+        cristal(t, (-0.1, 0.24, -1.46), 0.36, 0.075, (2, 3, 4), r, 5)
+    a = parte('wyrm_asa')  # asa direita de cristal: dedos e lascas
+    tubo(a, [(0, 0, 0.02), (0.45, 0.12, 0.14), (0.95, 0.1, 0.06)], [0.085, 0.07, 0.045], 0, 8, 8)
+    for i, (x, z, l, ang, w) in enumerate(((0.95, 0.05, 1.15, 4, 0.13), (0.88, 0.05, 1.05, 24, 0.13), (0.74, 0.08, 0.95, 45, 0.13), (0.54, 0.1, 0.84, 64, 0.13), (0.32, 0.07, 0.72, 80, 0.12))):
+        g = math.radians(ang)
+        d = Vector((math.cos(g), 0, -math.sin(g)))
+        lado = Vector((math.sin(g), 0, math.cos(g)))
+        o = Vector((x, 0.09 - i * 0.012, z))
+        bm = bmesh.new()
+        meio = [o + d * l * f + lado * w * k for f, k in ((0, 0.25), (0.45, 1), (1, 0), (0.55, -1), (0, -0.25))]
+        cimo, baixo = bm.verts.new(o + d * l * 0.45 + Vector((0, 0.05, 0))), bm.verts.new(o + d * l * 0.45 - Vector((0, 0.05, 0)))
+        vs = [bm.verts.new(q) for q in meio]
+        for k in range(5):
+            bm.faces.new((vs[k], vs[(k + 1) % 5], cimo)).material_index = (3, 2, 4, 2, 3)[k]
+            bm.faces.new((vs[(k + 1) % 5], vs[k], baixo)).material_index = (2, 4, 4, 2, 2)[k]
+        guardar(a, bm, (0, 0, 0), (0, 0, 0), False)
+
+
+# ---------- Estrela: 0 corpo · 1 claro · 2 preto · 3 branco · 4 bochecha · 5 ouro · 6 ouro escuro · 7 corrente ----------
+def estrela():
+    c = parte('estrela_corpo')
+
+    def fofa(x, y, z):
+        a = math.atan2(x, y)
+        r = math.hypot(x, y)
+        k = 0.5 + 0.5 * math.cos(5 * a)
+        e = 0.56 + 0.44 * k ** 1.5
+        return x * e, y * e, z * (0.45 + 0.55 * (1 - r) + 0.12 * k)
+    # polos virados para a frente, para as pontas ficarem bem redondas
+    def estrelinha(p, onde, raio, fundo, cor):
+        bm = bmesh.new()
+        bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=12, radius=1)
+        for v in bm.verts:
+            x, y, z = fofa(*v.co)
+            v.co = (x * raio, y * raio, z * fundo)
+        guardar(p, bm, onde, (0, 0, 0), True, cor=cor)
+    estrelinha(c, (0, 0, 0), 0.66, 0.3, 0)
+    estrelinha(c, (0, 0, 0.06), 0.52, 0.27, 1)
+    for s in (-1, 1):
+        bola(c, (s * 0.12, 0.05, 0.3), (0.05, 0.078, 0.03), 2, (0, s * 14, 0), 10, 7)
+        bola(c, (s * 0.12 - 0.016, 0.083, 0.328), (0.018, 0.023, 0.01), 3, seg=6, aneis=4)
+        bola(c, (s * 0.205, -0.045, 0.265), (0.045, 0.028, 0.02), 4, (0, s * 26, 0), 8, 5)
+    sorriso(c, (0, -0.05, 0.325), 0.062, 2, 0.02, 0.016)
+    n = parte('estrela_anel')  # comum: o anel e a corrente que a prendem à torre
+    tubo(n, [(math.sin(a) * 0.8, math.cos(a) * 0.8, 0) for a in (i / 36 * math.tau for i in range(36))], [0.035], 5, 6, fechado=True)
+    for i in range(4):
+        a = i / 4 * math.tau + 0.785
+        bola(n, (math.sin(a) * 0.8, math.cos(a) * 0.8, 0), (0.07, 0.07, 0.07), 6, (0, 0, 0), 4, 2)
+    k = parte('estrela_coroa')  # especial: a coroa do Sol
+    tubo(k, [(math.sin(a) * 0.8, math.cos(a) * 0.8, 0) for a in (i / 40 * math.tau for i in range(40))], [0.055], 5, 7, fechado=True)
+    for i in range(12):
+        a = i / 12 * math.tau
+        l = 0.4 if i % 2 == 0 else 0.24
+        pena(k, (math.sin(a) * (0.82 + l), math.cos(a) * (0.82 + l), 0), l * 1.05, 0.1 if i % 2 == 0 else 0.075, 5 if i % 2 == 0 else 6, (0, 0, -math.degrees(a)), 0.05, 6, 6)
+
+
+# ---------- Fênix: 0 corpo · 1 claro · 2 chama · 3 ponta · 4 bico · 5 preto · 6 branco · 7 íris ----------
+def fenix():
+    c = parte('fenix_corpo')
+    tubo(c, [(0, 0.0, -0.5), (0, 0.0, -0.1), (0, 0.06, 0.25), (0, 0.25, 0.42)], [0.1, 0.28, 0.27, 0.17], 0, 14, 12)
+    tubo(c, [(0, -0.05, -0.35), (0, -0.07, 0.0), (0, 0.0, 0.31), (0, 0.18, 0.47)], [0.08, 0.22, 0.2, 0.12], 1, 12, 10)
+    bola(c, (0, 0.36, 0.44), (0.21, 0.2, 0.2), 0, seg=14, aneis=9)
+    bola(c, (0, 0.32, 0.52), (0.15, 0.14, 0.14), 1, seg=12, aneis=7)
+    bola(c, (0, 0.33, 0.68), (0.05, 0.06, 0.12), 4, (14, 0, 0), 8, 7, lambda x, y, z: (x * (1 - 0.5 * max(0, z)), y * (1 - 0.6 * max(0, z)) - 0.5 * max(0, z) ** 2, z))
+    for s in (-1, 1):
+        olho(c, (s * 0.125, 0.39, 0.585), 0.066, s * 36, 7, 5, 6)
+        pena(c, (s * 0.21, 0.52, 0.55), 0.24, 0.035, 2, deitada((s * -0.45, -0.32, 0.35), (s * 0.6, 0.5, 0.7)), 0.025, 6, 6)
+        tubo(c, [(s * 0.1, -0.22, 0.02), (s * 0.1, -0.33, 0.06)], [0.035, 0.028], 4, 6, 2)
+        for a in (-26, 26, 0):
+            bola(c, (s * 0.1 + math.sin(math.radians(a)) * 0.05, -0.345, 0.09 + math.cos(math.radians(a)) * 0.045), (0.02, 0.02, 0.06), 4, (0, a, 0), 6, 4)
+    for i, (x, l, r) in enumerate(((0, 0.42, 0), (-0.06, 0.34, 20), (0.06, 0.34, -20), (0, 0.26, 0))):  # crista de fogo
+        chama(c, (x, 0.5 - (i == 3) * 0.02, 0.4 - (i == 3) * 0.12), l, 0.062, 2 if i else 3, (-34 - (i == 3) * 26, 0, r), 0.2, 7)
+    for i, (a, l) in enumerate(((0, 1.15), (-17, 1.0), (17, 1.0), (-34, 0.75), (34, 0.75))):  # cauda comprida com olho de chama
+        g = math.radians(a)
+        d = Vector((math.sin(g), -0.12 + 0.02 * i, -math.cos(g)))
+        o = Vector((0, 0.03 - i * 0.012, -0.36))
+        pena(c, o, l, 0.1, 0 if i in (1, 2) else 2, deitada(d), 0.032, 7, 7)
+        q = o + d.normalized() * l * 0.86 + Vector((0, 0.02, 0))
+        bola(c, q, (0.07, 0.028, 0.1), 3, (0, -a, 0), 8, 5)
+    asa_penas(parte('fenix_asa'), 1.35, (2, 0, 0), 6, 0.028, 0.125)
+    p = parte('fenix_asa')
+    for i in range(3):  # pontas acesas
+        g = math.radians(-4 + 26 * i)
+        pena(p, (0.72 - i * 0.1, 0.035, 0.05), 0.5 - i * 0.05, 0.05, 3, deitada((math.cos(g), -0.05, -math.sin(g))), 0.03, 6, 5)
+
+
+# ---------- Grifo: 0 pelo · 1 pelo escuro · 2 pena branca · 3 pena sombra · 4 bico · 5 preto · 6 branco · 7 íris · 8 asa · 9 asa clara · 10 ouro · 11 ouro escuro ----------
+def grifo():
+    c = parte('grifo_corpo')
+    tubo(c, [(0, -0.02, -0.72), (0, 0.0, -0.35), (0, 0.02, 0.1), (0, 0.12, 0.38)], [0.24, 0.32, 0.31, 0.27], 0, 14, 12)
+    for i, (y, z, r) in enumerate(((0.02, 0.36, 0.3), (0.17, 0.44, 0.26), (0.3, 0.48, 0.21))):  # peito de penas
+        for k in range(9):
+            a = k / 9 * math.tau + i * 0.35
+            pena(c, (math.sin(a) * r * 0.72, y + 0.13 + 0.03 * math.cos(a), z - 0.05 + math.cos(a) * r * 0.62), 0.27, 0.095, 2 if (i + k) % 3 else 3, Matrix.Rotation(a, 4, 'Y') @ Matrix.Rotation(math.radians(-32), 4, 'X'), 0.05, 6, 5)
+    bola(c, (0, 0.5, 0.56), (0.25, 0.235, 0.25), 2, seg=14, aneis=9)
+    bola(c, (0, 0.44, 0.83), (0.095, 0.105, 0.17), 4, (10, 0, 0), 10, 8, lambda x, y, z: (x * (1 - 0.55 * max(0, z)), y * (1 - 0.35 * max(0, z)) - 0.75 * max(0, z) ** 2.4, z))
+    for s in (-1, 1):
+        olho(c, (s * 0.15, 0.54, 0.73), 0.075, s * 34, 7, 5, 6)
+        pena(c, (s * 0.25, 0.69, 0.68), 0.27, 0.042, 3, deitada((s * -0.5, -0.32, 0.35), (s * 0.6, 0.5, 0.7)), 0.03, 6, 6)
+        pena(c, (s * 0.2, 0.93, 0.44), 0.36, 0.075, 1, (-12, 0, s * -14), 0.05, 7, 6)
+        for z, k in ((0.24, 1), (-0.52, 0)):
+            if k:  # patas de águia na frente
+                tubo(c, [(s * 0.2, -0.08, z), (s * 0.22, -0.32, z + 0.03), (s * 0.22, -0.5, z + 0.04)], [0.12, 0.075, 0.05], 4 if False else 0, 8, 6)
+                for a in (-28, 0, 28):
+                    bola(c, (s * 0.22 + math.sin(math.radians(a)) * 0.07, -0.53, z + 0.06 + math.cos(math.radians(a)) * 0.07), (0.03, 0.032, 0.085), 4, (0, a, 0), 6, 5)
+            else:  # patas de leão atrás
+                bola(c, (s * 0.22, -0.12, z), (0.14, 0.22, 0.2), 0, seg=10, aneis=7)
+                tubo(c, [(s * 0.23, -0.24, z - 0.04), (s * 0.24, -0.42, z - 0.05), (s * 0.24, -0.5, z)], [0.085, 0.06, 0.06], 0, 8, 6)
+                bola(c, (s * 0.24, -0.52, z + 0.06), (0.085, 0.055, 0.12), 0, seg=9, aneis=6)
+    tubo(c, [(0, 0.05, -0.85), (0, 0.0, -1.1), (0.08, 0.2, -1.32), (0.06, 0.48, -1.32)], [0.06, 0.05, 0.042, 0.036], 0, 7, 12)
+    for a in range(5):
+        pena(c, (0.06, 0.42, -1.32), 0.3, 0.085, 1, (180 + 18 * math.sin(a * 1.26), 0, 18 * math.cos(a * 1.26)), 0.075, 6, 5)
+    asa_penas(parte('grifo_asa'), 1.75, (8, 9, 0), 7, 0.032, 0.15)
+    g = parte('grifo_ouro')  # especial: armadura celeste
+    chapa(g, lambda u, v: (lambda a, po: (math.sin(a) * math.sin(po) * 0.275, 0.5 + math.cos(po) * 0.262, 0.545 + math.cos(a) * math.sin(po) * 0.275))(math.radians(50 + 260 * u), v * 1.45), 20, 6, 0.03, lambda u, v: 11 if v > 0.82 else 10)
+    pena(g, (0, 0.95, 0.72), 0.34, 0.055, 11, (38, 0, 0), 0.04, 6, 5)
+    for s in (-1, 1):
+        for j in range(3):
+            pena(g, (s * (0.38 + j * 0.05), 0.84 - j * 0.12, 0.4 - j * 0.02), 0.32 - j * 0.02, 0.055, 10 if j != 1 else 11, (-14, 0, s * (-36 - j * 18)), 0.035, 6, 5)
+        bola(g, (s * 0.27, 0.56, 0.54), (0.045, 0.075, 0.075), 11, seg=9, aneis=6)
+    chapa(g, lambda u, v: (lambda a, y: (math.sin(a) * (0.33 - 0.06 * v), y, 0.36 + math.cos(a) * (0.36 - 0.1 * v)))(math.radians(-62 + 124 * u), 0.24 - v * 0.42 + 0.1 * abs(u - 0.5)), 12, 5, 0.04, lambda u, v: 11 if v > 0.8 or v < 0.2 else 10)
+    bola(g, (0, 0.07, 0.71), (0.06, 0.085, 0.04), 7, (12, 0, 0), 4, 2)
+
+
+# ---------- Ent: 0 casca · 1 casca clara · 2 casca escura · 3 folha · 4 folha clara · 5 folha escura · 6 preto · 7 olho · 8 cogumelo · 9 branco · 10 musgo ----------
+def ent():
+    c = parte('ent_corpo')
+    R = perfil([(1.95, 0.46), (1.6, 0.4), (1.1, 0.42), (0.7, 0.5), (0.42, 0.58)])
+
+    def tronco(u, v):
+        th, y = u * math.tau, 1.95 - v * 1.53
+        r = R(y) * (1 + 0.055 * math.cos(11 * th + 1.4 * math.sin(y * 3)))
+        return math.sin(th) * r, y, math.cos(th) * r * 0.94
+    chapa(c, tronco, 66, 9, 0, lambda u, v: 2 if math.cos(11 * u * math.tau + 1.4 * math.sin((1.95 - v * 1.53) * 3)) < -0.5 else 0)
+    for i, a in enumerate((28, -28, 95, -95, 152, -152)):  # raízes que servem de pés
+        g = math.radians(a)
+        d = Vector((math.sin(g), 0, math.cos(g)))
+        l = 0.36 if i < 2 else 0.26
+        tubo(c, [d * 0.3 + Vector((0, 0.62, 0)), d * 0.45 + Vector((0, 0.3, 0)), d * (0.5 + l * 0.6) + Vector((0, 0.09, 0)), d * (0.6 + l) + Vector((0, 0.04, 0))], [0.2, 0.17, 0.11, 0.035], 0 if i % 2 else 2, 8, 8)
+    # rosto: olhos fundos e acesos, sobrancelhas de casca, nariz de galho e bigode de musgo
+    for s in (-1, 1):
+        bola(c, (s * 0.18, 1.42, 0.345), (0.125, 0.13, 0.07), 6, (0, s * 18, s * 6), 11, 7)
+        bola(c, (s * 0.18, 1.42, 0.385), (0.08, 0.085, 0.05), 7, (0, s * 18, 0), 9, 6)
+        bola(c, (s * 0.175, 1.415, 0.425), (0.035, 0.05, 0.02), 6, (0, s * 18, 0), 8, 5)
+        pena(c, (s * 0.38, 1.67, 0.33), 0.36, 0.075, 1, deitada((s * -1, -0.42, 0.22), (0, 0.3, 1)), 0.075, 7, 6)
+        for j, (l, i) in enumerate(((0.36, 56), (0.32, 28))):
+            pena(c, (s * 0.04, 1.2, 0.44), l, 0.075, 10, (-8, 0, s * i), 0.05, 7, 6)
+    tubo(c, [(0, 1.42, 0.38), (0, 1.3, 0.5), (0.01, 1.22, 0.6)], [0.07, 0.075, 0.05], 1, 7, 5)
+    tubo(c, [(-0.13, 1.0, 0.44), (0, 0.96, 0.47), (0.13, 1.0, 0.44)], [0.02, 0.035, 0.02], 6, 6, 6)
+    for x, y, z, k in ((0.42, 0.92, 0.22, 1), (0.47, 0.76, 0.16, 0.75), (-0.46, 0.7, 0.24, 0.85)):  # cogumelos
+        s = 1 if x > 0 else -1
+        tubo(c, [(x, y, z), (x + s * 0.1, y + 0.08, z + 0.03)], [0.03 * k], 9, 6, 2)
+        bola(c, (x + s * 0.11, y + 0.09, z + 0.035), (0.1 * k, 0.065 * k, 0.1 * k), 8, (0, 0, s * -20), 9, 6)
+        bola(c, (x + s * 0.13, y + 0.1 + 0.04 * k, z + 0.07), (0.022, 0.018, 0.022), 9, seg=5, aneis=4)
+
+    # copa em camadas de folhas
+    def moita(x, y, z, r, cor, n=11, sem=1):
+        bola(c, (x, y, z), (r, r * 0.86, r), cor, (0, sem * 40, 0), 14, 9, lambda a, b, d: tuple(q * (1 + 0.075 * math.cos(4 * math.atan2(a, d)) * math.cos(3.4 * b)) for q in (a, b, d)))
+    for k, (x, y, z, r, cor) in enumerate(((0, 2.36, -0.02, 0.68, 3), (0.55, 2.08, 0.06, 0.42, 5), (-0.55, 2.12, 0.0, 0.44, 5), (0.08, 2.08, 0.4, 0.34, 4), (-0.28, 2.16, 0.36, 0.3, 3), (0.3, 2.62, 0.12, 0.38, 4), (-0.26, 2.66, 0.05, 0.4, 4), (0.05, 2.1, -0.46, 0.44, 5))):
+        moita(x, y, z, r, cor, sem=k)
+    f = parte('ent_flores')
+    r = random.Random(5)
+    for x, y, z in ((0.1, 2.28, 0.72), (-0.42, 2.36, 0.54), (0.5, 2.5, 0.44), (-0.1, 2.72, 0.46), (0.75, 2.2, 0.38), (-0.8, 2.2, 0.3), (0.28, 2.94, 0.26), (-0.4, 2.92, 0.25), (0.45, 2.0, 0.42)):
+        n = Vector((x, y - 2.25, z)).normalized()
+        m = deitada(Vector((0, -1, 0.01)), n) if abs(n.y) < 0.9 else deitada((1, 0, 0), n)
+        for i in range(5):
+            a = i / 5 * math.tau + r.random()
+            bola(f, Vector((x, y, z)) + m.to_3x3() @ Vector((math.sin(a) * 0.055, math.cos(a) * 0.055, 0)), (0.045, 0.045, 0.026), 9, m, 6, 4)
+        bola(f, Vector((x, y, z)) + n * 0.02, (0.03, 0.03, 0.03), 7, m, 6, 4)
+    a = parte('ent_braco')  # braço direito; a origem é o ombro
+    tubo(a, [(-0.08, 0.02, 0), (0.18, -0.12, 0.02), (0.3, -0.45, 0.05), (0.3, -0.78, 0.12)], [0.13, 0.115, 0.095, 0.11], 0, 9, 10)
+    for x, z, dx, dz in ((0.24, 0.16, -0.06, 0.06), (0.31, 0.2, 0.0, 0.09), (0.38, 0.15, 0.06, 0.06), (0.24, 0.08, -0.07, -0.02)):
+        tubo(a, [(x, -0.78, z), (x + dx, -0.92, z + dz), (x + dx * 0.6, -1.05, z + dz * 1.3)], [0.045, 0.038, 0.012], 2, 6, 5)
+    for x, y, l, g in ((0.12, 0.02, 0.26, 165), (0.2, -0.04, 0.24, 125), (0.27, -0.18, 0.2, 95)):
+        pena(a, (x, y, 0.04), l, 0.075, 4, (0, 0, g), 0.035, 7, 5)
+
+
+# ---------- Titã: 0 pedra · 1 borda · 2 escura · 3 borda da escura · 4 placa · 5 borda da placa · 6 preto · 7 runa · 8 ouro · 9 ouro escuro ----------
+def tita():
+    c = parte('tita_corpo')
+    pedra(c, (0, 0.86, 0), (0.78, 0.34, 0.56), 2, 3, 201, afina=0.8)
+    pedra(c, (0, 1.18, 0.0), (0.64, 0.36, 0.5), 0, 1, 202, afina=0.9)
+    pedra(c, (0, 1.68, 0.0), (1.42, 0.86, 0.8), 0, 1, 203, afina=0.6, borda=0.045)
+    for s in (-1, 1):
+        pedra(c, (s * 0.36, 1.78, 0.34), (0.54, 0.5, 0.22), 4, 5, 205 + s, (-6, s * 15, s * 6), afina=0.78, borda=0.03, torto=0.05)
+        # ombros em bloco, como menires
+        pedra(c, (s * 0.84, 2.02, 0), (0.56, 0.52, 0.62), 2, 3, 210 + s, (0, 0, s * -9), borda=0.04, torto=0.06)
+        pedra(c, (s * 0.92, 2.36, -0.02), (0.36, 0.34, 0.44), 4, 5, 214 + s, (0, s * 10, s * -20), afina=1.45, borda=0.03, torto=0.06)
+        pedra(c, (s * 0.27, 0.5, 0), (0.36, 0.44, 0.42), 0, 1, 218 + s, borda=0.03)
+        pedra(c, (s * 0.29, 0.16, 0.05), (0.46, 0.32, 0.6), 2, 3, 221 + s, afina=1.12, borda=0.03)
+        pedra(c, (s * 0.14, 2.36, 0.345), (0.17, 0.085, 0.05), 7, 7, 3, (0, 0, s * 9), borda=0, torto=0.02, quina=0.3)
+    pedra(c, (0, 1.72, 0.36), (0.3, 0.6, 0.16), 6, 6, 224, borda=0, torto=0.03)
+    # cabeça alta de menir, com viseira e queixo
+    pedra(c, (0, 2.38, 0.06), (0.62, 0.62, 0.5), 0, 1, 230, afina=0.88, borda=0.035, torto=0.05)
+    pedra(c, (0, 2.36, 0.305), (0.5, 0.17, 0.06), 6, 6, 2, borda=0, torto=0.02)
+    pedra(c, (0, 2.54, 0.27), (0.66, 0.18, 0.26), 4, 5, 233, (8, 0, 0), borda=0.028, torto=0.04)
+    pedra(c, (0, 2.16, 0.25), (0.42, 0.24, 0.3), 2, 3, 236, afina=0.75, borda=0.028, torto=0.04)
+    for x, h in ((-0.2, 0.26), (0, 0.4), (0.2, 0.26)):
+        pedra(c, (x, 2.72 + h * 0.32, 0.02), (0.19, h, 0.26), 2, 3, 240 + round(x * 10), (0, 0, x * -60), afina=1.5, borda=0.022, torto=0.05)
+    # runa grande do peito (algiz)
+    n = 0.62
+    for x1, y1, x2, y2 in ((0, -0.24, 0, 0.25), (0, 0.02, -0.1, 0.22), (0, 0.02, 0.1, 0.22)):
+        tubo(c, [(x1, 1.72 + y1, 0.45), (x2, 1.72 + y2, 0.45)], [0.032], 7, 6, 1)
+    for y, z in ((0.86, 0.3), (1.18, 0.265)):
+        for x in (-0.16, 0, 0.16):
+            bola(c, (x, y, z), (0.035, 0.055, 0.025), 7, seg=4, aneis=2)
+    k = parte('tita_coroa')  # especial: coroa e braçadeiras douradas
+    tubo(k, [(math.sin(a) * 0.4, 2.68, 0.06 + math.cos(a) * 0.36) for a in (i / 22 * math.tau for i in range(22))], [0.062], 8, 7, fechado=True)
+    for i in range(7):
+        a = i / 7 * math.tau
+        pena(k, (math.sin(a) * 0.45, 2.98, 0.06 + math.cos(a) * 0.4), 0.33, 0.085, 8, (0, math.degrees(a), 0), 0.04, 5, 5)
+        bola(k, (math.sin(a) * 0.45, 2.7, 0.06 + math.cos(a) * 0.41), (0.04, 0.05, 0.04), 7, seg=4, aneis=2)
+    a = parte('tita_braco')  # braço direito com o antebraço flutuando num aro de runas
+    pedra(a, (0.06, -0.28, 0), (0.34, 0.5, 0.38), 0, 1, 250, borda=0.03)
+    tubo(a, [(0.08 + math.sin(g) * 0.13, -0.585, math.cos(g) * 0.13) for g in (i / 12 * math.tau for i in range(12))], [0.045], 7, 6, fechado=True)
+    pedra(a, (0.1, -0.98, 0.03), (0.52, 0.66, 0.54), 2, 3, 252, borda=0.04, torto=0.07)
+    pedra(a, (0.1, -0.82, 0.05), (0.6, 0.2, 0.62), 4, 5, 254, borda=0.028, torto=0.05)
+    pedra(a, (0.1, -1.38, 0.05), (0.44, 0.24, 0.46), 0, 1, 256, borda=0.03)
+    for i in range(3):
+        pedra(a, (-0.03 + i * 0.14, -1.45, 0.26), (0.14, 0.22, 0.16), 4, 5, 258 + i, (12, 0, 0), borda=0.018, torto=0.05)
+    for y in (-1.02, -1.16):
+        pedra(a, (0.1, y, 0.315), (0.24 if y > -1.1 else 0.15, 0.045, 0.04), 7, 7, 7, borda=0, torto=0.02)
+    bola(parte('tita_pedra'), (0, 0, 0), (0.15, 0.24, 0.15), 7, seg=4, aneis=2)
+
+
+# ---------- Kraken: 0 pele · 1 pele escura · 2 ventosa · 3 preto · 4 branco · 5 íris · 6 mancha · 7 estrela ----------
+def kraken():
+    c = parte('kraken_corpo')
+    bola(c, (0, 0.86, -0.04), (0.6, 0.74, 0.56), 0, seg=20, aneis=13, forma=lambda x, y, z: (x * (1 - 0.2 * y - 0.12 * y * y), y, z * (1 - 0.18 * y) - 0.22 * max(0, y) ** 2))
+    bola(c, (0, 0.38, 0), (0.5, 0.27, 0.47), 1, seg=16, aneis=8)
+    for s in (-1, 1):  # barbatanas e olhões
+        chapa(c, lambda u, v: (s * (0.3 + v * (0.42 * math.sin(u * math.pi) ** 0.8)), 1.0 + u * 0.62 + v * 0.12, -0.16 - v * 0.08), 10, 3, 0.05, lambda u, v: 1)
+        olho(c, (s * 0.25, 0.72, 0.475), 0.185, s * 24, 5, 3, 4)
+        pena(c, (s * 0.46, 1.06, 0.42), 0.42, 0.075, 1, deitada((s * -1, -0.42, 0.2), (0, 0.35, 1)), 0.06, 7, 6)
+    tubo(c, [(-0.08, 0.45, 0.47), (0, 0.42, 0.495), (0.08, 0.45, 0.47)], [0.016, 0.026, 0.016], 3, 6, 6)
+    for x, y, z, r in ((0.2, 1.24, 0.3, 0.08), (-0.18, 1.32, 0.26, 0.065), (-0.32, 1.14, 0.3, 0.05), (0.04, 1.4, 0.2, 0.05), (0.38, 1.06, 0.22, 0.05)):
+        bola(c, (x, y, z - 0.03), (r, r, 0.05), 6, (-35, x * 60, 0), 8, 5)
+    e = parte('kraken_estrelas')  # especial: céu do abismo em volta da cabeça
+    for k in range(6):
+        b = k / 6 * math.tau
+        q = Vector((math.sin(b) * 0.78, 1.12 + (k % 2) * 0.24, math.cos(b) * 0.72))
+        for i in range(4):
+            a = i / 4 * math.tau
+            bola(e, q + Vector((math.sin(a) * 0.055, math.cos(a) * 0.055, 0)), (0.026 if i % 2 == 0 else 0.07, 0.07 if i % 2 == 0 else 0.026, 0.026), 7, seg=4, aneis=2)
+    t = parte('kraken_braco')  # tentáculo enrolado para fora; origem na base
+    curv = [(0, 0.12, -0.08), (0, -0.16, 0.05), (0, -0.46, 0.14), (0, -0.68, 0.34), (0, -0.62, 0.56), (0, -0.45, 0.54), (0, -0.47, 0.42)]
+    tubo(t, curv, [0.17, 0.15, 0.12, 0.09, 0.065, 0.045, 0.02], 0, 9, 20)
+    cc = curva(curv, 20)
+    for i in range(3, 16, 2):
+        d = (cc[i + 1] - cc[i - 1]).normalized()
+        fora = Vector((0, d.z, -d.y))
+        r = 0.155 * (1 - i / 21) + 0.02
+        bola(t, cc[i] - fora * r * 0.75, (r * 0.5, 0.03, r * 0.5), 2, Vector((0, 1, 0)).rotation_difference(-fora).to_matrix().to_4x4(), 7, 4)
+
+
+# ---------- Dragão: 0 escama · 1 escama escura · 2 barriga · 3 barriga sombra · 4 chifre · 5 preto · 6 branco · 7 íris · 8 membrana · 9 cristal · 10 cristal claro ----------
+def dragao():
+    c = parte('dragao_corpo')
+    tubo(c, [(0, -0.05, -0.85), (0, -0.02, -0.4), (0, 0.0, 0.1), (0, 0.08, 0.5), (0, 0.42, 0.82), (0, 0.72, 0.95)], [0.26, 0.43, 0.46, 0.36, 0.24, 0.2], 0, 15, 20)
+    B = curva([(0, -0.16, -0.75), (0, -0.16, -0.3), (0, -0.13, 0.16), (0, -0.02, 0.6), (0, 0.33, 0.93), (0, 0.62, 1.07)], 9)
+    for i in range(9):  # placas da barriga
+        q, d = (B[i] + B[i + 1]) / 2, (B[i + 1] - B[i]).normalized()
+        r = (0.2, 0.31, 0.36, 0.38, 0.36, 0.3, 0.22, 0.17, 0.14)[i]
+        bola(c, q, (r, 0.1, r * 0.9), 2 if i % 2 else 3, Vector((0, 1, 0)).rotation_difference(d).to_matrix().to_4x4(), 12, 6)
+    # cabeça grande com focinho, narinas, dentes e chifres
+    bola(c, (0, 0.9, 1.05), (0.31, 0.27, 0.32), 0, seg=16, aneis=10)
+    bola(c, (0, 0.82, 1.38), (0.215, 0.155, 0.27), 0, seg=14, aneis=9, forma=lambda x, y, z: (x * (1 - 0.1 * z), y + 0.12 * max(0, z), z))
+    bola(c, (0, 0.71, 1.33), (0.2, 0.1, 0.28), 2, (4, 0, 0), 12, 7)
+    for s in (-1, 1):
+        olho(c, (s * 0.205, 0.975, 1.265), 0.105, s * 34, 7, 5, 6)
+        pena(c, (s * 0.34, 1.17, 1.2), 0.34, 0.06, 1, deitada((s * -0.5, -0.36, 0.45), (s * 0.6, 0.5, 0.7)), 0.05, 7, 6)
+        bola(c, (s * 0.095, 0.925, 1.59), (0.055, 0.045, 0.06), 0, seg=8, aneis=5)
+        bola(c, (s * 0.1, 0.93, 1.645), (0.022, 0.018, 0.014), 5, seg=6, aneis=4)
+        bola(c, (s * 0.12, 0.725, 1.555), (0.026, 0.06, 0.026), 6, (180, 0, 0), 6, 5, lambda x, y, z: (x * (1 - y) / 2, y, z * (1 - y) / 2))
+        tubo(c, [(s * 0.17, 1.08, 0.95), (s * 0.3, 1.26, 0.74), (s * 0.33, 1.46, 0.52), (s * 0.27, 1.64, 0.44)], [0.085, 0.068, 0.045, 0.006], 4, 8, 10)
+        for j in range(2):
+            pena(c, (s * (0.5 - j * 0.03), 0.93 - j * 0.17, 0.78), 0.3 - j * 0.04, 0.08, 1, deitada((s * -1, -0.1, 0.65), (0, 1, 0.2)), 0.045, 7, 5)
+        for z, k in ((0.34, 0.8), (-0.42, 1)):  # patas
+            bola(c, (s * 0.34, -0.18, z), (0.17 * k, 0.24 * k, 0.21 * k), 0, seg=10, aneis=7)
+            tubo(c, [(s * 0.37, -0.28, z + 0.03), (s * 0.4, -0.46, z - 0.02), (s * 0.4, -0.55, z + 0.07)], [0.11 * k, 0.085 * k, 0.08], 0, 8, 6)
+            for a in (-26, 0, 26):
+                g = math.radians(a)
+                bola(c, (s * 0.4 + math.sin(g) * 0.1, -0.575, z + 0.1 + math.cos(g) * 0.09), (0.045, 0.042, 0.075), 0, (0, a, 0), 7, 5)
+                bola(c, (s * 0.4 + math.sin(g) * 0.16, -0.585, z + 0.1 + math.cos(g) * 0.165), (0.024, 0.024, 0.05), 4, (0, a, 0), 6, 4)
+    t = parte('dragao_cauda')  # gira em (0; -0,05; -0,8)
+    tubo(t, [(0, 0, 0.05), (0, -0.04, -0.4), (0.08, -0.02, -0.8), (0.04, 0.12, -1.15), (-0.08, 0.3, -1.35)], [0.27, 0.2, 0.13, 0.08, 0.045], 0, 11, 14)
+    for sx in (-1, 1):
+        pena(t, (-0.08, 0.27, -1.33), 0.42, 0.12, 1, deitada((sx * 0.45 - 0.25, 0.55, -0.6), (0, 0.6, 0.5)), 0.045, 6, 6)
+    lombo = [(1.18, 0.72, 0.2), (0.86, 0.56, 0.24), (0.5, 0.3, 0.28), (0.47, 0.0, 0.3), (0.42, -0.3, 0.28), (0.36, -0.6, 0.24)]
+    esp = parte('dragao_espinhos')
+    cri = parte('dragao_cristais')
+    for y, z, l in lombo:
+        pena(esp, (0, y - 0.1 + l * 1.0, z - l * 0.45), l * 1.15, 0.1, 1, (-24 + 48, 90, 0) if False else Matrix.Rotation(math.radians(24), 4, 'X') @ Matrix.Rotation(math.pi / 2, 4, 'Y'), 0.05, 6, 5)
+        cristal(cri, (0, y - 0.12, z), l * 1.5, 0.095, (9, 10, 9), (-24, 0, 0), 5)
+    for s in (-1, 1):
+        for y, z in ((0.36, 0.3), (0.34, -0.16)):
+            cristal(cri, (s * 0.24, y - 0.03, z), 0.24, 0.062, (9, 10, 9), (-14, 0, s * -36), 5)
+    a = parte('dragao_asa')  # asa direita de morcego: ossos, garras e membrana recortada
+    om, pu = (0, 0, 0.05), (0.62, 0.16, 0.42)
+    pts = [(1.95, 0.05, 0.3), (1.72, 0.0, -0.42), (1.12, -0.02, -0.82), (0.42, -0.02, -0.72)]
+    fundo = [(1.62, 0.02, -0.02), (1.25, 0.0, -0.42), (0.68, -0.01, -0.5), (0.12, 0.0, -0.42)]
+    borda = [om, pu, pts[0]]
+    for i in range(4):
+        borda.append(fundo[i])
+        if i < 3:
+            borda.append(pts[i + 1])
+    placa(a, [borda[0], borda[1], pts[0], fundo[0], pts[1], fundo[1], pts[2], fundo[2], pts[3], fundo[3]], 0.03, 8)
+    tubo(a, [om, (0.3, 0.1, 0.27), pu], [0.1, 0.075, 0.07], 0, 8, 7)
+    for q, r in zip(pts, (0.06, 0.05, 0.045, 0.04)):
+        m = (Vector(pu) + Vector(q)) / 2 + Vector((0, 0.05, 0.03))
+        tubo(a, [pu, m, q], [r, r * 0.8, 0.012], 0, 7, 8)
+    bola(a, pu, (0.085, 0.085, 0.085), 0, seg=8, aneis=6)
+    tubo(a, [pu, Vector(pu) + Vector((0.02, 0.08, 0.13)), Vector(pu) + Vector((0.06, 0.1, 0.24))], [0.05, 0.035, 0.004], 4, 6, 5)
+
+
+LETRAS = ''.join(chr(c) for c in range(35, 127) if chr(c) not in "'\\\\<`$")[:87]
+
+
+def letras(v):
+    """Número inteiro em letras: até 56 numa letra só; acima disso, letras de continuação (31 valores cada)."""
+    r = ''
+    while v >= 56:
+        r += LETRAS[56 + (v - 56) % 31]
+        v = (v - 56) // 31
+    return r + LETRAS[v]
+
+
 def empacota(tris):
-    idx, pts, vs, ks = {}, [], [], []
+    """Anda pela malha de vizinho em vizinho. Cada triângulo novo só precisa dizer onde o 3º ponto caiu em relação ao
+    lugar previsto (paralelogramo), que é quase sempre um número pequeno. blenderGeo desfaz na mesma ordem."""
+    T, ks = [], []
     for cos, k in tris:
-        t = []
-        for co in cos:
-            q = tuple(round(a * ESCALA) for a in co)
-            if q not in idx:
-                idx[q] = len(pts)
-                pts.append(q)
-            t.append(idx[q])
+        t = [tuple(round(a * ESCALA) for a in co) for co in cos]
         if len(set(t)) == 3:
-            vs += t
+            T.append(t)
             ks.append(k)
-    dado = struct.pack('<%dh' % (len(pts) * 3), *(a for q in pts for a in q)) + struct.pack('<%dH' % len(vs), *vs) + bytes(ks)
-    return len(pts), len(ks), base64.b64encode(dado).decode()
+    lados = {}
+    for n, t in enumerate(T):
+        for e in range(3):
+            lados.setdefault((t[e], t[(e + 1) % 3]), []).append((n, e))
+    visto, num, fila = [False] * len(T), {}, []
+    forma, pontos, cor = [], [], []
+
+    def ponto(q, prev):  # 0 = ponto novo; senão, há quantos pontos ele apareceu
+        if q in num:
+            return len(num) - num[q]
+        num[q] = len(num)
+        for a, b in zip(q, prev):
+            d = a - b
+            pontos.append(letras(d * 2 if d >= 0 else -d * 2 - 1))
+        return 0
+    ult = (0, 0, 0)
+    for n0, t0 in enumerate(T):
+        if visto[n0]:
+            continue
+        visto[n0] = True  # começo de um pedaço solto
+        for q in t0:
+            forma.append(letras(ponto(q, ult)))
+            ult = q
+        cor.append(letras(ks[n0]))
+        fila = [(t0[e], t0[(e + 1) % 3], t0[(e + 2) % 3], ks[n0]) for e in range(3)]
+        while fila:
+            a, b, c, k = fila.pop()
+            viz = next(((n, e) for n, e in lados.get((b, a), ()) if not visto[n]), None)
+            if not viz:
+                forma.append(letras(0))
+                continue
+            n, e = viz
+            visto[n] = True
+            d = T[n][(e + 2) % 3]
+            forma.append(letras(1 + ponto(d, tuple(x + y - z for x, y, z in zip(a, b, c)))))
+            cor.append(letras(0 if ks[n] == k else ks[n] + 1))
+            fila += [(a, d, b, ks[n]), (d, b, a, ks[n])]
+    return len(num), len(T), "', '".join(''.join(x) for x in (forma, pontos, cor))
 
 
 def main():
@@ -589,26 +1190,37 @@ def main():
     coruja()
     golem()
     mago()
+    for f in (faisca, vela, sala, fantasma, wyrm, estrela, fenix, grifo, ent, tita, kraken, dragao):
+        f()
     linhas = []
     for nome, tris in PARTES.items():
         n, m, b = empacota(tris)
         print('%-16s %5d triângulos %5d pontos %6.1f KB' % (nome, m, n, len(b) / 1024))
         linhas.append("  %s: [%d, %d, '%s']," % (nome, n, m, b))
-    SAIDA.write_text(CABECA + '\n'.join(linhas) + '\n};\n' + PE, encoding='utf-8')
+    SAIDA.write_text(CABECA + '\n'.join(linhas) + '\n};\n' + PE.replace('%s', LETRAS), encoding='utf-8')
 
 
 CABECA = '''/* ---------- Formas modeladas no Blender ----------
-   Arquivo gerado por modelos/familiares.py: não editar à mão. Cada parte guarda os pontos, os triângulos e, por triângulo, o número da cor (+128 = superfície lisa). */
+   Arquivo gerado por modelos/familiares.py: não editar à mão. Cada parte guarda os triângulos, os pontos e, por triângulo, o número da cor (+128 = superfície lisa), em letras. */
 const BLENDER = {
 '''
-PE = '''const _blenderGeo = new Map();
+PE = '''const _blenderGeo = new Map(), BLETRA = []; [...'%s'].forEach((c, i) => BLETRA[c.charCodeAt(0)] = i);
 // geometria pronta de uma parte, com as cores da paleta nos pontos; fica guardada e é a mesma para todas as cópias do familiar
 function blenderGeo(nome, cores, espelho) {
   const chave = nome + '|' + cores.join() + '|' + !!espelho; if (_blenderGeo.has(chave)) return _blenderGeo.get(chave);
-  const [n, m, b64] = BLENDER[nome], b = Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer, sx = espelho ? -1 : 1;
-  const p = new Int16Array(b, 0, n * 3), ix = new Uint16Array(b, n * 6, m * 3), kk = new Uint8Array(b, n * 6 + m * 6, m), pal = cores.map(c => new THREE.Color(c));
+  const [, m, ...txt] = BLENDER[nome], sx = espelho ? -1 : 1, pal = cores.map(c => new THREE.Color(c)), p = [], ix = [], kk = [];
+  const [forma, ponto, cor] = txt.map(s => { let i = 0; return () => { let v = 0, f = 1, d; while ((d = BLETRA[s.charCodeAt(i++)]) >= 56) { v += d * f; f *= 31; } return v + d * f; }; });
+  const pega = (r, x, y, z) => { if (r) return p.length / 3 - r; for (const q of [x, y, z]) { const d = ponto(); p.push(q + (d & 1 ? -(d + 1) / 2 : d / 2)); } return p.length / 3 - 1; }; // ponto já usado, ou novo perto do lugar previsto
+  while (kk.length < m) { // cada pedaço solto: um triângulo e, a partir dele, os vizinhos (mesma ordem de empacota)
+    const t = [0, 0, 0].map(() => { const u = ix.ult || 0; return ix.ult = pega(forma(), p[u * 3] || 0, p[u * 3 + 1] || 0, p[u * 3 + 2] || 0); }), k0 = cor(), fila = [0, 1, 2].map(e => [t[e], t[(e + 1) % 3], t[(e + 2) % 3], k0]);
+    ix.push(...t); kk.push(k0);
+    while (fila.length) {
+      const [a, b, c, k] = fila.pop(), r = forma(); if (!r) continue; const l = [0, 1, 2].map(e => p[a * 3 + e] + p[b * 3 + e] - p[c * 3 + e]), d = pega(r - 1, ...l), q = cor(), kn = q ? q - 1 : k;
+      ix.push(b, a, d); kk.push(kn); fila.push([a, d, b, kn], [d, b, a, kn]);
+    }
+  }
   const P = [], N = [], C = [], I = [], liso = new Map(), U = new THREE.Vector3(), V = new THREE.Vector3(), W = new THREE.Vector3();
-  const novo = (v, c) => { P.push(p[v * 3] / 8000 * sx, p[v * 3 + 1] / 8000, p[v * 3 + 2] / 8000); N.push(0, 0, 0); C.push(c.r, c.g, c.b); return P.length / 3 - 1; };
+  const novo = (v, c) => { P.push(p[v * 3] / 1000 * sx, p[v * 3 + 1] / 1000, p[v * 3 + 2] / 1000); N.push(0, 0, 0); C.push(c.r, c.g, c.b); return P.length / 3 - 1; };
   for (let i = 0; i < m; i++) {
     const c = pal[kk[i] & 127] || pal[0], t = [ix[i * 3], ix[i * 3 + 1 + (espelho ? 1 : 0)], ix[i * 3 + 2 - (espelho ? 1 : 0)]];
     const q = t.map(v => { if (kk[i] < 128) return novo(v, c); const e = v * 128 + kk[i] - 128; if (!liso.has(e)) liso.set(e, novo(v, c)); return liso.get(e); });

@@ -1,87 +1,28 @@
-/* ---------- Modelos dos familiares (fancy = melhoria especial de visual) ---------- */
+/* ---------- Modelos dos familiares (fancy = melhoria especial de visual) ----------
+   v295: todos modelados no Blender (modelos/familiares.py). Aqui ficam só as cores, a montagem e o movimento.
+   A cor de cada peça é um número (ordem escrita no topo de cada familiar no arquivo do Blender). */
 const MODELS = {
   faisca(fancy) {
-    const col = fancy ? '#ffd76b' : '#7fe3d4';
-    const g = new THREE.Group(); const core = mesh(new THREE.IcosahedronGeometry(fancy ? 0.26 : 0.2, 0), glow(col, 2)); g.add(core);
+    const g = new THREE.Group(), cor = fancy ? ['#d8800c', '#f0c860', '#2a1608', '#ffffff', '#ff7a4a', '#ffc21e', '#e23c3c'] : ['#159080', '#8fdcc8', '#0d2a30', '#ffffff', '#ff8f9c', '#ffc21e', '#c98a1e'];
+    const pele = std('#ffffff', { vertexColors: true, emissive: cor[0], emissiveIntensity: 0.25 }), peca = nome => mesh(blenderGeo(nome, cor), pele), corpo = new THREE.Group(); g.add(corpo); corpo.add(peca('faisca_corpo'));
     g.add(glowSprite(fancy ? 'rgba(255,240,190,1)' : 'rgba(180,255,245,1)', fancy ? 'rgba(255,200,90,.45)' : 'rgba(127,227,212,.4)', fancy ? 1.9 : 1.4));
-    const sat = []; for (let i = 0; i < (fancy ? 5 : 3); i++) { const s = mesh(new THREE.TetrahedronGeometry(0.06), glow(fancy ? '#fff4c8' : '#e9fffb', 2)); g.add(s); sat.push(s); }
-    let crown = null;
-    if (fancy) { crown = new THREE.Group(); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28; const sp = mesh(new THREE.ConeGeometry(0.04, 0.16, 4), glow('#ffd76b', 2), Math.cos(a) * 0.17, 0.3, Math.sin(a) * 0.17); crown.add(sp); } { const _o = mesh(new THREE.TorusGeometry(0.17, 0.02, 5, 18), glow('#ffd76b', 1.6), 0, 0.24, 0); _o.rotation.x = Math.PI / 2; crown.add(_o); } g.add(crown); }
-    g.userData.anim = (t) => { core.rotation.set(t * 2, t * 3, 0); sat.forEach((s, i) => { const a = t * 4 + i * 6.28 / sat.length; s.position.set(Math.cos(a) * 0.4, Math.sin(a * 1.3) * 0.15, Math.sin(a) * 0.4); }); if (crown) crown.rotation.y = t; };
+    const sat = []; for (let i = 0; i < (fancy ? 5 : 3); i++) { const s = peca('faisca_lasca'); g.add(s); sat.push(s); }
+    if (fancy) corpo.add(peca('faisca_coroa'));
+    g.userData.anim = (t, k = 0) => { corpo.rotation.set(Math.sin(t * 2.1 + k) * 0.12, 0, Math.sin(t * 3.2 + k) * 0.16); corpo.scale.y = 1 + Math.sin(t * 7 + k) * 0.05; sat.forEach((s, i) => { const a = t * 2.6 + i * 6.28 / sat.length; s.position.set(Math.cos(a) * 0.46, Math.sin(a * 1.3) * 0.15, Math.sin(a) * 0.46); }); };
     return g;
   },
   vela(fancy) {
-    const g = new THREE.Group();
-    const robeC = fancy ? '#4a2a7a' : '#34428a', trimC = fancy ? '#f2c45a' : '#c9b38a', hatC = fancy ? '#3a1f63' : '#26306a';
-    const body = new THREE.Group(); g.add(body);
-    // manto com barra larga (lathe)
-    const prof = [[0.46, 0], [0.42, 0.15], [0.33, 0.55], [0.26, 0.9], [0.2, 1.05], [0.0, 1.08]].map(p => new THREE.Vector2(p[0], p[1]));
-    body.add(mesh(new THREE.LatheGeometry(prof, 14), std(robeC)));
-    { const _o = mesh(new THREE.TorusGeometry(0.445, 0.035, 6, 24), std(trimC, { metalness: fancy ? 0.5 : 0.1 }), 0, 0.05, 0); _o.rotation.x = Math.PI / 2; body.add(_o); }
-    for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28; const r = mesh(new THREE.OctahedronGeometry(0.035, 0), glow(fancy ? '#f2c45a' : '#7fe3d4', 1.2), Math.sin(a) * 0.43, 0.13, Math.cos(a) * 0.43); body.add(r); }
-    // capa
-    const cape = mesh(new THREE.CylinderGeometry(0.24, 0.5, 1.0, 12, 1, true, Math.PI * 0.6, Math.PI * 0.8), std(fancy ? '#7a1f3a' : '#202a5c', { side: THREE.DoubleSide }), 0, 0.55, -0.02); body.add(cape);
-    // cinto com fivela
-    { const _o = mesh(new THREE.TorusGeometry(0.29, 0.035, 6, 20), std('#5a3a22'), 0, 0.7, 0); _o.rotation.x = Math.PI / 2; body.add(_o); }
-    body.add(mesh(new THREE.BoxGeometry(0.1, 0.08, 0.03), std(trimC, { metalness: 0.6, roughness: 0.3 }), 0, 0.7, 0.29));
-    body.add(mesh(new THREE.BoxGeometry(0.12, 0.14, 0.08), std('#6b4a2a'), 0.22, 0.6, 0.18)); // bolsinha
-    // sapatos pontudos
-    for (const s of [-1, 1]) { const sh = mesh(new THREE.ConeGeometry(0.07, 0.26, 6), std('#2a1d14'), s * 0.13, 0.05, 0.4); sh.rotation.x = Math.PI / 2; body.add(sh); }
-    // cabeça
-    const head = new THREE.Group(); head.position.y = 1.2; body.add(head);
-    head.add(mesh(new THREE.SphereGeometry(0.2, 12, 10), std('#e8c4a0', { flatShading: false })));
-    for (const s of [-1, 1]) {
-      head.add(mesh(new THREE.SphereGeometry(0.03, 6, 4), std('#141414'), s * 0.075, 0.03, 0.18));
-      const brow = mesh(new THREE.BoxGeometry(0.08, 0.02, 0.02), std('#e9e1cc'), s * 0.075, 0.09, 0.18); brow.rotation.z = s * 0.2; head.add(brow);
-    }
-    head.add(mesh(new THREE.SphereGeometry(0.035, 6, 4), std('#d9a882'), 0, -0.01, 0.2));
-    const beard = mesh(new THREE.ConeGeometry(0.16, 0.42, 9), std('#ece6d8'), 0, -0.25, 0.1); beard.rotation.x = Math.PI - 0.25; head.add(beard);
-    // chapéu com ponta dobrada
-    head.add(mesh(new THREE.CylinderGeometry(0.42, 0.44, 0.04, 18), std(hatC), 0, 0.14, 0));
-    { const _o = mesh(new THREE.TorusGeometry(0.205, 0.03, 6, 18), std(trimC, { metalness: 0.4 }), 0, 0.19, 0); _o.rotation.x = Math.PI / 2; head.add(_o); }
-    const hat1 = mesh(new THREE.CylinderGeometry(0.12, 0.22, 0.38, 12), std(hatC), 0, 0.35, 0); head.add(hat1);
-    const tip = new THREE.Group(); tip.position.set(0, 0.54, 0); tip.rotation.z = -0.5; head.add(tip);
-    tip.add(mesh(new THREE.ConeGeometry(0.12, 0.42, 10), std(hatC), 0, 0.2, 0));
-    tip.add(mesh(new THREE.OctahedronGeometry(0.05, 0), glow(fancy ? '#f2c45a' : '#fff1a8', 2), 0, 0.42, 0));
-    const star = mesh(new THREE.OctahedronGeometry(0.05, 0), glow(trimC, 1.4), 0.1, 0.3, 0.17); head.add(star);
-    // braço direito com castiçal
-    const armR = new THREE.Group(); armR.position.set(0.24, 0.92, 0.02); body.add(armR);
-    const slR = mesh(new THREE.ConeGeometry(0.1, 0.42, 8), std(robeC), 0, -0.15, 0.08); slR.rotation.x = -1.1; armR.add(slR);
-    armR.add(mesh(new THREE.SphereGeometry(0.055, 8, 6), std('#e8c4a0'), 0, -0.22, 0.3));
-    const holder = new THREE.Group(); holder.position.set(0, -0.15, 0.34); armR.add(holder);
-    holder.add(mesh(new THREE.CylinderGeometry(0.1, 0.07, 0.03, 12), std('#b8872e', { metalness: 0.7, roughness: 0.3 })));
-    { const _o = mesh(new THREE.TorusGeometry(0.04, 0.012, 5, 10), std('#b8872e', { metalness: 0.7 }), 0.1, -0.01, 0); _o.rotation.y = Math.PI / 2; holder.add(_o); }
-    holder.add(mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.2, 8), std('#f4eedc', { flatShading: false }), 0, 0.11, 0));
-    holder.add(mesh(new THREE.SphereGeometry(0.02, 5, 4), std('#f4eedc'), 0.03, 0.18, 0.02)); // pingo de cera
-    const flame = mesh(new THREE.ConeGeometry(0.035, 0.12, 8), glow('#ffcf6b', 3), 0, 0.27, 0); holder.add(flame);
-    const fglow = glowSprite('rgba(255,220,140,1)', 'rgba(255,170,70,.35)', 0.8); fglow.position.y = 0.27; holder.add(fglow);
-    // braço esquerdo: livro (ou cajado, no visual especial)
-    const armL = new THREE.Group(); armL.position.set(-0.24, 0.92, 0.02); body.add(armL);
-    const slL = mesh(new THREE.ConeGeometry(0.1, 0.42, 8), std(robeC), 0, -0.15, 0.08); slL.rotation.x = -1.1; armL.add(slL);
-    armL.add(mesh(new THREE.SphereGeometry(0.055, 8, 6), std('#e8c4a0'), 0, -0.22, 0.3));
-    let book = null, staffGem = null, runes = null;
-    if (!fancy) {
-      book = new THREE.Group(); book.position.set(0, -0.2, 0.34); book.rotation.set(-0.5, 0, 0); armL.add(book);
-      book.add(mesh(new THREE.BoxGeometry(0.26, 0.04, 0.2), std('#7a2f3a')));
-      book.add(mesh(new THREE.BoxGeometry(0.24, 0.03, 0.18), std('#efe6cf'), 0, 0.03, 0));
-      book.add(mesh(new THREE.BoxGeometry(0.02, 0.05, 0.2), std('#c9b38a'), 0, 0.01, 0));
-    } else {
-      const staff = new THREE.Group(); staff.position.set(0, -0.22, 0.32); armL.add(staff);
-      staff.add(mesh(new THREE.CylinderGeometry(0.025, 0.03, 1.5, 6), std('#5a3a22'), 0, 0.1, 0));
-      staff.add(mesh(new THREE.TorusGeometry(0.08, 0.015, 5, 12), std('#f2c45a', { metalness: 0.6 }), 0, 0.88, 0));
-      staffGem = mesh(new THREE.OctahedronGeometry(0.09, 0), glow('#b59cff', 2.4), 0, 0.92, 0); staff.add(staffGem);
-      const sg = glowSprite('rgba(220,200,255,1)', 'rgba(181,156,255,.35)', 0.9); sg.position.y = 0.92; staff.add(sg);
-      runes = new THREE.Group(); runes.position.y = 0.6; g.add(runes);
-      for (let i = 0; i < 5; i++) { const a = i / 5 * 6.28; runes.add(mesh(new THREE.OctahedronGeometry(0.05, 0), glow('#f2c45a', 2), Math.cos(a) * 0.65, 0, Math.sin(a) * 0.65)); }
-    }
+    const g = new THREE.Group(), pele = std('#ffffff', { vertexColors: true });
+    const cor = fancy ? ['#6a35b0', '#472080', '#f0b429', '#4f2394', '#f0bd92', '#ef8f80', '#e8e2f4', '#21140f', '#ffffff', '#5a3520', '#fbf0d2', '#b0243f', '#c79bff', '#fff3d6'] : ['#3a55b8', '#263a88', '#dfb35e', '#2c4298', '#f0bd92', '#ef8f80', '#a4552a', '#21140f', '#ffffff', '#6b3f24', '#fbf0d2', '#b0243f', '#c79bff', '#fff3d6'];
+    const peca = (nome, espelho) => mesh(blenderGeo(nome, cor, espelho), pele), body = new THREE.Group(); g.add(body); body.add(peca('vela_corpo')); if (fancy) body.add(peca('vela_manto'));
+    const head = peca('vela_cabeca'); head.position.y = 1; body.add(head);
+    const armR = peca('vela_braco_vela'), armL = peca(fancy ? 'vela_braco_cajado' : 'vela_braco_livro', true); armR.position.set(0.22, 0.86, 0.02); armL.position.set(-0.22, 0.86, 0.02); body.add(armR, armL);
+    const flame = mesh(blenderGeo('sala_fogo', ['#ff9d1e', '#fff0a0']), std('#ffffff', { vertexColors: true, emissive: '#ff9a20', emissiveIntensity: 0.4 }), 0.065, 0.08, 0.33); armR.add(flame);
+    const fglow = glowSprite('rgba(255,220,140,.8)', 'rgba(255,170,70,.25)', 0.7); fglow.position.set(0.065, 0.17, 0.33); armR.add(fglow);
     g.userData.anim = (t, k) => {
-      flame.scale.set(1 + Math.sin(t * 23 + k) * 0.15, 0.8 + Math.sin(t * 17 + k) * 0.3, 1); fglow.material.opacity = 0.75 + Math.sin(t * 13 + k) * 0.25;
-      head.rotation.y = Math.sin(t * 0.7 + k) * 0.45; head.rotation.x = book ? 0.15 + Math.sin(t * 0.5 + k) * 0.1 : 0;
-      body.position.y = Math.abs(Math.sin(t * 2 + k)) * 0.02; body.scale.y = 1 + Math.sin(t * 2.2 + k) * 0.012;
-      armR.rotation.x = Math.sin(t * 1.3 + k) * 0.08;
-      if (book) book.rotation.z = Math.sin(t * 0.9 + k) * 0.1;
-      if (staffGem) staffGem.rotation.y = t * 2;
-      if (runes) runes.rotation.y = t * 0.8;
+      flame.scale.set(0.36 + Math.sin(t * 23 + k) * 0.04, 0.4 + Math.sin(t * 17 + k) * 0.08, 0.36); fglow.material.opacity = 0.65 + Math.sin(t * 13 + k) * 0.2;
+      head.rotation.y = Math.sin(t * 0.7 + k) * 0.4; head.rotation.x = fancy ? 0 : 0.06 + Math.sin(t * 0.5 + k) * 0.06; head.rotation.z = Math.sin(t * 1.1 + k) * 0.04;
+      body.position.y = Math.abs(Math.sin(t * 2 + k)) * 0.02; body.scale.y = 1 + Math.sin(t * 2.2 + k) * 0.012; armR.rotation.x = Math.sin(t * 1.3 + k) * 0.08; armL.rotation.x = Math.sin(t * 0.9 + k) * 0.06;
     };
     return g;
   },
@@ -112,202 +53,92 @@ const MODELS = {
     return g;
   },
   sala(fancy) {
-    const g = new THREE.Group(); const skin = std(fancy ? '#3a4fb0' : '#e0603a'), skin2 = std(fancy ? '#2a3a8a' : '#c84a2e'), belly = std(fancy ? '#7fd0ff' : '#f2b45a');
-    const fireC = fancy ? '#6fc8ff' : '#ffb347';
-    const segs = [];
-    for (let i = 0; i < 6; i++) { const r = 0.2 - i * 0.022; const s = mesh(new THREE.SphereGeometry(r, 8, 6), i % 2 ? skin : skin2); s.scale.set(1, 0.75, 1.25); g.add(s); segs.push(s); }
-    const spots = segs.slice(0, 4).map((s, i) => { const sp = mesh(new THREE.SphereGeometry(0.05, 5, 4), glow(fireC, 1.6)); g.add(sp); return sp; });
-    const head = mesh(new THREE.SphereGeometry(0.19, 8, 6), skin); head.scale.set(1, 0.7, 1.4); g.add(head);
-    for (const s of [-1, 1]) head.add(mesh(new THREE.SphereGeometry(0.045, 6, 4), glow('#fff1a8', 2), s * 0.1, 0.07, 0.12));
-    const legs = []; for (let i = 0; i < 4; i++) { const l = mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.22, 5), belly); g.add(l); legs.push(l); }
-    const fl = mesh(new THREE.ConeGeometry(0.1, 0.35, 6), glow(fireC, 2.4)); g.add(fl);
-    const fs = glowSprite(fancy ? 'rgba(170,220,255,.95)' : 'rgba(255,170,90,.9)', fancy ? 'rgba(80,160,255,.3)' : 'rgba(255,120,60,.3)', 1.2); g.add(fs);
-    g.userData.anim = (t, k) => {
-      for (let i = 0; i < segs.length; i++) segs[i].position.set(Math.sin(t * 5 + i * 0.8 + k) * 0.08 * i * 0.6, 0.18, -i * 0.24);
-      spots.forEach((sp, i) => sp.position.set(segs[i].position.x, 0.3, segs[i].position.z));
-      head.position.set(Math.sin(t * 5 + k - 0.8) * 0.03, 0.2, 0.3);
-      legs.forEach((l, i) => { const side = i % 2 ? 1 : -1, z = i < 2 ? 0.1 : -0.55; l.position.set(side * 0.2, 0.1, z + Math.sin(t * 10 + i * 1.6) * 0.06); l.rotation.z = side * 0.6; });
-      const tail = segs[segs.length - 1].position; fl.position.set(tail.x, 0.38, tail.z - 0.05); fl.scale.y = 0.8 + Math.sin(t * 20) * 0.3; fs.position.copy(fl.position);
-    };
+    const g = new THREE.Group(), pele = std('#ffffff', { vertexColors: true });
+    const cor = fancy ? ['#2f52c8', '#1c2f86', '#a5dcff', '#10142a', '#ffffff', '#5fd0ff', '#ffc93c'] : ['#df4f26', '#8f2516', '#ffc566', '#2a100c', '#ffffff', '#ff9a2e', '#ffd23c'], peca = nome => mesh(blenderGeo(nome, cor), pele);
+    g.add(peca('sala_corpo')); const head = peca('sala_cabeca'), tail = peca('sala_cauda'); head.position.set(0, 0.3, 0.42); tail.position.set(0, 0.24, -0.4); g.add(head, tail);
+    const fl = mesh(blenderGeo('sala_fogo', fancy ? ['#2f9dff', '#c8f2ff'] : ['#ff7a14', '#ffe45e']), std('#ffffff', { vertexColors: true, emissive: fancy ? '#1e70ff' : '#ff6a10', emissiveIntensity: 0.4 }), 0, 0.33, -0.58); tail.add(fl);
+    const fs = glowSprite(fancy ? 'rgba(170,220,255,.8)' : 'rgba(255,170,90,.75)', fancy ? 'rgba(80,160,255,.25)' : 'rgba(255,120,60,.25)', 1.2); fs.position.set(0, 0.5, -0.58); tail.add(fs);
+    g.userData.anim = (t, k) => { head.rotation.y = Math.sin(t * 2.4 + k) * 0.22; head.rotation.x = Math.sin(t * 1.7 + k) * 0.06; tail.rotation.y = Math.sin(t * 3 + k) * 0.4; fl.scale.set(1, 0.95 + Math.sin(t * 16 + k) * 0.16, 1); };
     return g;
   },
   fantasma(fancy) {
-    const g = new THREE.Group();
-    const prof = []; for (let i = 0; i <= 12; i++) { const y = i / 12; prof.push(new THREE.Vector2(y < 0.6 ? 0.42 + Math.sin(y * 10) * 0.02 : Math.sqrt(Math.max(0, 1 - Math.pow((y - 0.6) / 0.4, 2))) * 0.42, y * 1.1)); }
-    const body = new THREE.Mesh(new THREE.LatheGeometry(prof, 14), toonMat({ color: fancy ? '#b8ffd8' : '#c9b8ff', emissive: fancy ? '#2fbf7a' : '#7a5fd6', emissiveIntensity: 0.7, transparent: true, opacity: 0.72, side: THREE.DoubleSide, flatShading: true }));
-    g.add(body);
-    for (const s of [-1, 1]) g.add(mesh(new THREE.SphereGeometry(0.07, 8, 6), std('#1a1030'), s * 0.14, 0.78, 0.36));
-    g.add(mesh(new THREE.TorusGeometry(0.08, 0.02, 6, 10), std('#1a1030'), 0, 0.6, 0.39));
-    const held = new THREE.Group(); held.position.set(0.55, 0.6, 0.2); g.add(held);
-    if (!fancy) {
-      held.add(mesh(new THREE.BoxGeometry(0.34, 0.05, 0.26), std('#6b2f3a'))); held.add(mesh(new THREE.BoxGeometry(0.3, 0.04, 0.24), std('#efe6cf'), 0, 0.04, 0));
-    } else { // lanterna espectral
-      const iron = std('#2a2a30', { metalness: 0.6 });
-      held.add(mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.04, 6), iron, 0, -0.14, 0)); held.add(mesh(new THREE.ConeGeometry(0.13, 0.12, 6), iron, 0, 0.16, 0));
-      held.add(mesh(new THREE.TorusGeometry(0.05, 0.012, 5, 10), iron, 0, 0.26, 0));
-      for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28; held.add(mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.26, 4), iron, Math.cos(a) * 0.1, 0, Math.sin(a) * 0.1)); }
-      held.add(mesh(new THREE.SphereGeometry(0.06, 8, 6), glow('#8fffc0', 3)));
-      held.add(glowSprite('rgba(170,255,210,1)', 'rgba(80,230,150,.35)', 1.3));
-    }
-    g.userData.anim = (t, k) => { body.scale.set(1 + Math.sin(t * 3 + k) * 0.04, 1, 1); held.position.y = 0.6 + Math.sin(t * 2 + k) * 0.08; held.rotation.y = fancy ? Math.sin(t + k) * 0.3 : t + k; };
+    const g = new THREE.Group(), cor = fancy ? ['#6fd6a0', '#3f9f72', '#16302a', '#ffffff', '#ff9fb8', '#e8ab22', '#7a3fb0', '#fbf0d2', '#4a4560', '#b8ffe0', '#234a40'] : ['#a391e6', '#6f59c4', '#1f1838', '#ffffff', '#ff9fc4', '#e8ab22', '#a83246', '#fbf0d2', '#4a4560', '#b8ffe0', '#3a2c78'];
+    const pele = std('#ffffff', { vertexColors: true, emissive: fancy ? '#1f8a58' : '#4a34a8', emissiveIntensity: 0.05 }), body = mesh(blenderGeo('fantasma_corpo', cor), pele), held = mesh(blenderGeo(fancy ? 'fantasma_lanterna' : 'fantasma_livro', cor), std('#ffffff', { vertexColors: true })); g.add(body, held);
+    if (fancy) held.add(glowSprite('rgba(170,255,210,.8)', 'rgba(80,230,150,.3)', 1.1));
+    g.userData.anim = (t, k) => { body.scale.set(1 + Math.sin(t * 3 + k) * 0.03, 1 + Math.sin(t * 3 + k + 1.5) * 0.02, 1); held.position.set(0, 0.6 + Math.sin(t * 2 + k) * 0.04, 0.6); held.rotation.y = Math.sin(t + k) * 0.25; };
     return g;
   },
   wyrm(fancy) {
-    const g = new THREE.Group(); const blue = toonMat({ color: '#5fd0ff', emissive: '#1d6c9a', emissiveIntensity: 0.6, roughness: 0.2, metalness: 0.3, flatShading: true });
-    const hornM = fancy ? std('#f2c45a', { metalness: 0.7, roughness: 0.3 }) : std('#e9fbff');
-    const body = mesh(new THREE.SphereGeometry(0.55, 10, 8), blue); body.scale.set(0.8, 0.7, 1.6); g.add(body);
-    const neck = mesh(new THREE.CylinderGeometry(0.18, 0.3, 0.8, 7), blue, 0, 0.35, 0.95); neck.rotation.x = 1.0; g.add(neck);
-    const head = mesh(new THREE.ConeGeometry(0.26, 0.7, 6), blue, 0, 0.62, 1.45); head.rotation.x = Math.PI / 2; g.add(head);
-    for (const s of [-1, 1]) {
-      const horn = mesh(new THREE.ConeGeometry(0.05, fancy ? 0.55 : 0.4, 5), hornM, s * 0.12, 0.85, 1.3); horn.rotation.x = -0.8; g.add(horn);
-      g.add(mesh(new THREE.SphereGeometry(0.05, 6, 4), glow('#ffffff', 2.5), s * 0.13, 0.7, 1.55));
-    }
-    const tail = []; for (let i = 0; i < 4; i++) { const t = mesh(new THREE.ConeGeometry(0.22 - i * 0.04, 0.6, 6), blue); t.rotation.x = -Math.PI / 2; g.add(t); tail.push(t); }
-    const wingShape = new THREE.Shape(); wingShape.moveTo(0, 0); wingShape.lineTo(1.9, 0.5); wingShape.lineTo(1.5, -0.2); wingShape.lineTo(1.1, -0.1); wingShape.lineTo(0.8, -0.5); wingShape.lineTo(0.4, -0.2); wingShape.lineTo(0, -0.5);
-    const wingMat = fancy
-      ? toonMat({ color: '#ffb0f0', emissive: '#b04fd6', emissiveIntensity: 0.9, transparent: true, opacity: 0.8, side: THREE.DoubleSide, flatShading: true })
-      : toonMat({ color: '#a8e8ff', emissive: '#3aa0d0', emissiveIntensity: 0.5, transparent: true, opacity: 0.75, side: THREE.DoubleSide, flatShading: true });
-    const wings = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s * 0.3, 0.3, 0.2); const w = new THREE.Mesh(new THREE.ShapeGeometry(wingShape), wingMat); w.rotation.x = -Math.PI / 2; w.scale.x = s; pv.add(w); if (fancy) { const sp = glowSprite('rgba(255,200,250,.8)', 'rgba(180,120,255,.25)', 1.6); sp.position.set(s * 1.1, 0, 0); pv.add(sp); } g.add(pv); return pv; });
-    for (let i = 0; i < 4; i++) { const sp = mesh(new THREE.OctahedronGeometry(0.12, 0), fancy ? hornM : std('#e9fbff'), 0, 0.42, 0.5 - i * 0.35); sp.scale.y = 1.6; g.add(sp); }
-    g.userData.anim = (t, k) => { const f = Math.sin(t * 4 + k) * 0.6; wings[0].rotation.z = f; wings[1].rotation.z = -f; tail.forEach((s, i) => s.position.set(Math.sin(t * 3 + i * 0.7 + k) * 0.12 * (i + 1), 0, -0.9 - i * 0.45)); };
+    const g = new THREE.Group(), pele = std('#ffffff', { vertexColors: true });
+    const cor = fancy ? ['#2c62c8', '#a8d4f4', '#b040e0', '#f090ea', '#7a2fc0', '#14183a', '#ffffff', '#ff7ae0', '#f0b429'] : ['#1d84c0', '#a8dcee', '#3fb4e0', '#b8ecfa', '#2382b8', '#10203a', '#ffffff', '#ffd23c', '#a8e6fa'], peca = (nome, e) => mesh(blenderGeo(nome, cor, e), pele);
+    g.add(peca('wyrm_corpo')); const tail = peca('wyrm_cauda'); tail.position.set(0, 0, -0.7); g.add(tail);
+    const asa = std('#ffffff', { vertexColors: true, emissive: fancy ? '#8a2fc0' : '#1d7cb0', emissiveIntensity: 0.3 }), wings = [-1, 1].map(s => { const w = mesh(blenderGeo('wyrm_asa', cor, s < 0), asa, s * 0.24, 0.22, 0.2); g.add(w); return w; });
+    g.userData.anim = (t, k) => { const f = 0.12 + Math.sin(t * 4 + k) * 0.6; wings[0].rotation.z = -f; wings[1].rotation.z = f; tail.rotation.y = Math.sin(t * 2.4 + k) * 0.35; tail.rotation.x = Math.sin(t * 1.9 + k) * 0.12; };
     return g;
   },
   estrela(fancy) {
-    const g = new THREE.Group(); const sh = new THREE.Shape();
-    for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 0.26 : 0.62; const x = Math.cos(a) * r, y = Math.sin(a) * r; i ? sh.lineTo(x, y) : sh.moveTo(x, y); }
-    const star = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.18, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.06, bevelSegments: 1 }), glow(fancy ? '#ffc94a' : '#fff1a8', 1.6)); star.geometry.center(); g.add(star);
-    for (const s of [-1, 1]) star.add(mesh(new THREE.SphereGeometry(0.05, 6, 4), std('#3a2a10'), s * 0.12, 0.05, 0.2));
-    { const _o = mesh(new THREE.TorusGeometry(0.08, 0.02, 6, 10, Math.PI), std('#3a2a10'), 0, -0.07, 0.2); _o.rotation.z = Math.PI; star.add(_o); }
-    g.add(glowSprite('rgba(255,250,210,1)', 'rgba(255,241,168,.35)', fancy ? 4 : 3));
-    let rays = null;
-    if (fancy) { rays = new THREE.Group(); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.28; const r = mesh(new THREE.ConeGeometry(0.05, 0.35, 4), glow('#ffb347', 2), Math.cos(a) * 0.95, Math.sin(a) * 0.95, 0); r.rotation.z = a - Math.PI / 2; rays.add(r); } rays.add(mesh(new THREE.TorusGeometry(0.8, 0.025, 5, 40), glow('#ffd76b', 1.8))); g.add(rays); }
-    g.userData.anim = (t, k) => { star.rotation.y = Math.sin(t * 1.5 + k) * 0.6; star.rotation.z = Math.sin(t + k) * 0.2; if (rays) rays.rotation.z = t * 0.7; };
+    const g = new THREE.Group(), cor = fancy ? ['#dc7a08', '#f0b830', '#3a1c08', '#ffffff', '#ff6a3c', '#ffc21e', '#e2571c'] : ['#d89a10', '#f0cc58', '#3a2408', '#ffffff', '#ff9a6a', '#8f86c8', '#5a4fa0'];
+    const star = mesh(blenderGeo('estrela_corpo', cor), std('#ffffff', { vertexColors: true, emissive: cor[0], emissiveIntensity: 0.25 })); g.add(star);
+    g.add(glowSprite('rgba(255,250,210,.8)', 'rgba(255,241,168,.3)', fancy ? 4 : 3));
+    const rays = mesh(blenderGeo(fancy ? 'estrela_coroa' : 'estrela_anel', cor), std('#ffffff', { vertexColors: true })); g.add(rays);
+    g.userData.anim = (t, k) => { star.rotation.y = Math.sin(t * 1.5 + k) * 0.5; star.rotation.z = Math.sin(t + k) * 0.15; rays.rotation.z = t * 0.6; if (!fancy) rays.rotation.x = Math.sin(t * 0.8 + k) * 0.5; };
     return g;
   },
 };
 
 MODELS.fenix = function (fancy) {
-  const g = new THREE.Group();
-  const c1 = fancy ? '#3a7fd6' : '#e2402a', c2 = fancy ? '#9fe6ff' : '#ffb347', em = fancy ? '#2a6fd0' : '#ff4a1a';
-  const bodyM = std(c1, { emissive: em, emissiveIntensity: 0.35 }), featM = glow(c2, 0.7);
-  const st = new THREE.Group(), eyeM = std('#1a1030'); // partes paradas: juntadas por material (menos draw calls)
-  const body = mesh(new THREE.SphereGeometry(0.34, 10, 8), bodyM, 0, 0, 0); body.scale.set(0.85, 0.85, 1.35); st.add(body);
-  st.add(mesh(new THREE.SphereGeometry(0.22, 10, 8), bodyM, 0, 0.3, 0.42));
-  { const b = mesh(new THREE.ConeGeometry(0.07, 0.24, 5), std('#f2c45a'), 0, 0.27, 0.68); b.rotation.x = Math.PI / 2; st.add(b); }
-  for (const s of [-1, 1]) st.add(mesh(new THREE.SphereGeometry(0.04, 6, 4), eyeM, s * 0.1, 0.36, 0.6));
-  for (let i = 0; i < 3; i++) { const c = mesh(new THREE.ConeGeometry(0.06, 0.34, 5), featM, (i - 1) * 0.08, 0.55, 0.36 - i * 0.06); c.rotation.x = -0.5 - i * 0.2; st.add(c); } // crista
-  const tl = [-0.25, 0, 0.25].map((r, i) => { const t = mesh(new THREE.ConeGeometry(0.07, 1.1, 5), i === 1 ? featM : bodyM, r * 0.6, -0.05, -0.85); t.rotation.x = -Math.PI / 2 - 0.15; t.rotation.z = r; st.add(t); return t; });
-  const stm = mergeByMat(st, true); while (stm.children.length) g.add(stm.children[0]);
-  const wShape = new THREE.Shape(); wShape.moveTo(0, 0.15); wShape.lineTo(1.1, 0.35); wShape.lineTo(1.4, 0.0); wShape.lineTo(1.0, -0.15); wShape.lineTo(0.7, -0.35); wShape.lineTo(0.35, -0.2); wShape.lineTo(0, -0.3);
-  const wingM = toonMat({ color: fancy ? '#7fc8ff' : '#ff8a3d', emissive: em, emissiveIntensity: 0.45, side: THREE.DoubleSide, flatShading: true });
-  const wings = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s * 0.22, 0.12, 0.05); const w = new THREE.Mesh(new THREE.ShapeGeometry(wShape), wingM); w.rotation.x = -Math.PI / 2; w.scale.set(s * 0.75, 0.75, 1); pv.add(w); g.add(pv); return pv; });
-  const fs = glowSprite(fancy ? 'rgba(200,240,255,.7)' : 'rgba(255,190,110,.7)', fancy ? 'rgba(80,170,255,.2)' : 'rgba(255,110,50,.2)', fancy ? 2.4 : 1.8); g.add(fs);
-  g.userData.anim = (t, k) => { const f = Math.sin(t * 6 + k) * 0.7; wings[0].rotation.z = f; wings[1].rotation.z = -f; fs.scale.setScalar((fancy ? 2.4 : 1.8) * (1 + Math.sin(t * 8 + k) * 0.08)); };
+  const g = new THREE.Group(), cor = fancy ? ['#2a6fe0', '#a8e6ff', '#4fc0ff', '#f0fcff', '#f0a820', '#10142e', '#ffffff', '#ffe04a'] : ['#e03a1e', '#ffc04a', '#ff8a1a', '#ffe25a', '#f0a820', '#2a0e0c', '#ffffff', '#5fe0f0'];
+  const pele = std('#ffffff', { vertexColors: true, emissive: fancy ? '#1a50c0' : '#c02a08', emissiveIntensity: 0.22 }), peca = (nome, e) => mesh(blenderGeo(nome, cor, e), pele); g.add(peca('fenix_corpo'));
+  const wings = [-1, 1].map(s => { const w = peca('fenix_asa', s < 0); w.position.set(s * 0.2, 0.12, 0.05); g.add(w); return w; });
+  const fs = glowSprite(fancy ? 'rgba(200,240,255,.5)' : 'rgba(255,190,110,.5)', fancy ? 'rgba(80,170,255,.18)' : 'rgba(255,110,50,.18)', fancy ? 2.4 : 1.8); g.add(fs);
+  g.userData.anim = (t, k) => { const f = 0.15 + Math.sin(t * 6 + k) * 0.7; wings[0].rotation.z = -f; wings[1].rotation.z = f; fs.scale.setScalar((fancy ? 2.4 : 1.8) * (1 + Math.sin(t * 8 + k) * 0.08)); };
   g.scale.setScalar(1.3);
   return g;
 };
 MODELS.grifo = function (fancy) {
-  const g = new THREE.Group(), st = new THREE.Group();
-  const fur = std(fancy ? '#d8dcef' : '#d9a85e'), head = std('#f4f0e6'), beak = std('#f2c45a'), wingC = fancy ? '#9fc4ff' : '#8a5a3a';
-  const body = mesh(new THREE.SphereGeometry(0.42, 10, 8), fur, 0, 0, -0.1); body.scale.set(0.85, 0.8, 1.45); st.add(body);
-  st.add(mesh(new THREE.SphereGeometry(0.28, 10, 8), head, 0, 0.35, 0.55));
-  { const b = mesh(new THREE.ConeGeometry(0.1, 0.32, 5), beak, 0, 0.3, 0.88); b.rotation.x = Math.PI / 2 + 0.35; st.add(b); }
-  for (const s of [-1, 1]) {
-    st.add(mesh(new THREE.SphereGeometry(0.045, 6, 4), std('#1a1030'), s * 0.12, 0.42, 0.78));
-    const ear = mesh(new THREE.ConeGeometry(0.06, 0.22, 4), head, s * 0.14, 0.62, 0.45); ear.rotation.x = -0.4; st.add(ear);
-    for (const z of [0.3, -0.5]) { const l = mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.4, 5), fur, s * 0.2, -0.38, z); st.add(l); }
-  }
-  { const t = mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.8, 5), fur, 0, 0.05, -0.95); t.rotation.x = -1.1; st.add(t); st.add(mesh(new THREE.SphereGeometry(0.09, 6, 5), std('#8a5a3a'), 0, 0.38, -1.25)); }
-  if (fancy) { // armadura celeste: elmo e peitoral dourados
-    const gold = std('#f2c45a', { metalness: 0.6, roughness: 0.3 });
-    st.add(mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.12, 10), gold, 0, 0.55, 0.52));
-    const pl = mesh(new THREE.SphereGeometry(0.3, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), gold, 0, 0.05, 0.3); pl.rotation.x = Math.PI / 2; st.add(pl);
-  }
-  const mm = mergeByMat(st, true); while (mm.children.length) g.add(mm.children[0]);
-  const ws = new THREE.Shape(); ws.moveTo(0, 0.2); ws.lineTo(0.7, 0.45); ws.lineTo(1.4, 0.4); ws.lineTo(1.55, 0.1); ws.lineTo(1.2, -0.05); ws.lineTo(1.3, -0.25); ws.lineTo(0.9, -0.25); ws.lineTo(0.95, -0.45); ws.lineTo(0.5, -0.35); ws.lineTo(0, -0.3);
-  const wm = toonMat({ color: wingC, emissive: fancy ? '#3a6ad0' : '#000000', emissiveIntensity: fancy ? 0.4 : 0, side: THREE.DoubleSide, flatShading: true });
-  const wings = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s * 0.25, 0.2, 0.05); const w = new THREE.Mesh(new THREE.ShapeGeometry(ws), wm); w.rotation.x = -Math.PI / 2; w.scale.x = s; pv.add(w); g.add(pv); return pv; });
-  g.userData.anim = (t, k) => { const f = Math.sin(t * 3.2 + k) * 0.55; wings[0].rotation.z = f; wings[1].rotation.z = -f; };
+  const g = new THREE.Group(), pele = std('#ffffff', { vertexColors: true });
+  const cor = fancy ? ['#8f9fd0', '#5f70b0', '#d8d8ea', '#a4acd0', '#f0a820', '#1a1630', '#ffffff', '#38c8f0', '#4f86e0', '#a8d0ff', '#ffc62e', '#c08212'] : ['#cf8f3e', '#7a4524', '#f4eadb', '#d2bfa6', '#f0a820', '#2a1810', '#ffffff', '#ffd23c', '#7a4524', '#b5713a', '#ffc62e', '#c08212'];
+  const peca = (nome, e) => mesh(blenderGeo(nome, cor, e), pele); g.add(peca('grifo_corpo')); if (fancy) g.add(peca('grifo_ouro'));
+  const wings = [-1, 1].map(s => { const w = peca('grifo_asa', s < 0); w.position.set(s * 0.22, 0.2, 0.0); g.add(w); return w; });
+  g.userData.anim = (t, k) => { const f = 0.2 + Math.sin(t * 3.2 + k) * 0.55; wings[0].rotation.z = -f; wings[1].rotation.z = f; };
   g.scale.setScalar(1.25);
   return g;
 };
 MODELS.ent = function (fancy) {
-  const g = new THREE.Group(), st = new THREE.Group();
-  const bark = std('#7a5638'), dark = std('#4a3222'), leafA = std(fancy ? '#ffb3cf' : '#4f9a4a'), leafB = std(fancy ? '#ff8fb8' : '#3f8240');
-  const trunk = mesh(new THREE.CylinderGeometry(0.42, 0.55, 1.5, 8), bark, 0, 1.05, 0); st.add(trunk);
-  for (const s of [-1, 1]) {
-    st.add(mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.6, 6), dark, s * 0.25, 0.3, 0)); // pernas-raiz
-    st.add(mesh(new THREE.SphereGeometry(0.09, 6, 5), std('#ffe9a8'), s * 0.15, 1.35, 0.4)); // olhos
-    st.add(mesh(new THREE.BoxGeometry(0.2, 0.05, 0.05), dark, s * 0.16, 1.5, 0.42)); // sobrancelhas
-  }
-  { const m = mesh(new THREE.BoxGeometry(0.3, 0.06, 0.05), dark, 0, 1.08, 0.46); st.add(m); } // boca
-  st.add(mesh(new THREE.IcosahedronGeometry(0.75, 0), leafA, 0, 2.15, 0));
-  st.add(mesh(new THREE.IcosahedronGeometry(0.5, 0), leafB, 0.45, 1.95, 0.15));
-  st.add(mesh(new THREE.IcosahedronGeometry(0.48, 0), leafB, -0.45, 2.0, -0.1));
-  if (fancy) for (let k = 0; k < 5; k++) { const b = k / 5 * Math.PI * 2; st.add(mesh(new THREE.SphereGeometry(0.1, 6, 4), std('#fff4f8'), Math.sin(b) * 0.6, 2.4 + (k % 2) * 0.2, Math.cos(b) * 0.6)); }
-  const mm = mergeByMat(st, true); while (mm.children.length) g.add(mm.children[0]);
-  const arms = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s * 0.42, 1.3, 0); const a = mesh(new THREE.CylinderGeometry(0.07, 0.12, 0.9, 5), bark, s * 0.1, -0.4, 0); a.rotation.z = s * 0.35; pv.add(a); pv.add(mesh(new THREE.IcosahedronGeometry(0.2, 0), leafB, s * 0.25, -0.85, 0)); g.add(pv); return pv; });
+  const g = new THREE.Group(), pele = std('#ffffff', { vertexColors: true });
+  const cor = fancy ? ['#7f5236', '#a87248', '#553020', '#dc6496', '#ee90b6', '#b84478', '#1f120c', '#ffd84a', '#c84a5a', '#fff6fa', '#e070a0'] : ['#7f5532', '#a87a48', '#55351e', '#3f9a3a', '#78c848', '#28702e', '#1f140a', '#ffd84a', '#d8402e', '#fbf0dc', '#5aa83a'];
+  const peca = (nome, e) => mesh(blenderGeo(nome, cor, e), pele); g.add(peca('ent_corpo')); if (fancy) g.add(peca('ent_flores'));
+  const arms = [-1, 1].map(s => { const a = peca('ent_braco', s < 0); a.position.set(s * 0.42, 1.32, 0); g.add(a); return a; });
   g.userData.anim = (t, k) => { const w = Math.sin(t * 1.6 + k); arms[0].rotation.x = w * 0.5; arms[1].rotation.x = -w * 0.5; g.rotation.z = w * 0.04; };
   g.scale.setScalar(1.15);
   return g;
 };
 MODELS.tita = function (fancy) {
-  const g = new THREE.Group(), st = new THREE.Group();
-  const rk = std('#5f6482'), rk2 = std('#4a4e6a'), rune = std(fancy ? '#ffd45a' : '#7fe3ff', { emissive: fancy ? '#a07010' : '#1f86b0', emissiveIntensity: 0.6 });
-  st.add(mesh(new THREE.BoxGeometry(1.1, 1.0, 0.7), rk, 0, 1.55, 0)); // peito
-  st.add(mesh(new THREE.BoxGeometry(0.8, 0.45, 0.55), rk2, 0, 0.85, 0)); // cintura
-  st.add(mesh(new THREE.BoxGeometry(0.6, 0.5, 0.55), rk, 0, 2.35, 0.02)); // cabeça
-  for (const s of [-1, 1]) {
-    st.add(mesh(new THREE.BoxGeometry(0.34, 0.65, 0.4), rk2, s * 0.25, 0.32, 0)); // pernas
-    st.add(mesh(new THREE.BoxGeometry(0.14, 0.08, 0.05), rune, s * 0.13, 2.4, 0.3)); // olhos
-    st.add(mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), rk2, s * 0.75, 1.85, 0)); // ombros
-  }
-  st.add(mesh(new THREE.BoxGeometry(0.1, 0.55, 0.05), rune, 0, 1.52, 0.36)); for (const s2 of [-1, 1]) { const d = mesh(new THREE.BoxGeometry(0.09, 0.32, 0.05), rune, s2 * 0.1, 1.82, 0.36); d.rotation.z = -s2 * 0.6; st.add(d); } // runa do peito (ᛉ)
-  if (fancy) { const cr = mesh(new THREE.TorusGeometry(0.3, 0.07, 6, 12), std('#f2c45a', { metalness: 0.6, roughness: 0.3 }), 0, 2.64, 0.02); cr.rotation.x = Math.PI / 2; st.add(cr); }
-  const mm = mergeByMat(st, true); while (mm.children.length) g.add(mm.children[0]);
-  const arms = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s * 0.8, 1.85, 0); pv.add(mesh(new THREE.BoxGeometry(0.38, 1.4, 0.4), rk, 0, -0.75, 0)); g.add(pv); return pv; });
-  const orb = mesh(new THREE.OctahedronGeometry(0.16, 0), rune, 0, 3.05, 0); g.add(orb); // pedra rúnica flutuando
-  g.userData.anim = (t, k) => { const w = Math.sin(t * 1.2 + k); arms[0].rotation.x = w * 0.35; arms[1].rotation.x = -w * 0.35; orb.position.y = 3.05 + Math.sin(t * 2 + k) * 0.12; orb.rotation.y = t * 1.5; };
+  const g = new THREE.Group(), pele = std('#ffffff', { vertexColors: true });
+  const cor = fancy ? ['#4c4a68', '#8583a8', '#312f48', '#5b5878', '#63608a', '#a09dc8', '#12101e', '#ffcf2e', '#ffc21e', '#b87a10'] : ['#5a5470', '#938ca8', '#3a3550', '#645d7c', '#766e90', '#b2aac8', '#14111e', '#35d0ff', '#ffc21e', '#b87a10'];
+  const peca = (nome, e) => mesh(blenderGeo(nome, cor, e), pele); g.add(peca('tita_corpo')); if (fancy) g.add(peca('tita_coroa'));
+  const arms = [-1, 1].map(s => { const a = peca('tita_braco', s < 0); a.position.set(s * 0.95, 1.9, 0); g.add(a); return a; });
+  const orb = mesh(blenderGeo('tita_pedra', cor), std('#ffffff', { vertexColors: true, emissive: cor[7], emissiveIntensity: 0.3 }), 0, 3.35, 0); g.add(orb); // pedra rúnica flutuando
+  g.userData.anim = (t, k) => { const w = Math.sin(t * 1.2 + k); arms[0].rotation.x = w * 0.35; arms[1].rotation.x = -w * 0.35; orb.position.y = 3.35 + Math.sin(t * 2 + k) * 0.12; orb.rotation.y = t * 1.5; };
   g.scale.setScalar(1.2);
   return g;
 };
 MODELS.kraken = function (fancy) {
-  const g = new THREE.Group(), st = new THREE.Group();
-  const skin = std(fancy ? '#5a3ad0' : '#d94a88'), skin2 = std(fancy ? '#4428a8' : '#b8306c'), dot = std(fancy ? '#ffe9a8' : '#ffd0e4');
-  const head = mesh(new THREE.SphereGeometry(0.55, 12, 10), skin, 0, 0.75, 0); head.scale.set(1, 1.2, 1); st.add(head);
-  for (const s of [-1, 1]) {
-    st.add(mesh(new THREE.SphereGeometry(0.14, 8, 6), std('#ffffff'), s * 0.22, 0.65, 0.45));
-    st.add(mesh(new THREE.SphereGeometry(0.07, 6, 5), std('#1a1630'), s * 0.22, 0.65, 0.57));
-  }
-  for (const [x, y, z] of [[0.25, 1.15, 0.3], [-0.3, 1.05, 0.35], [0.05, 1.3, 0.15]]) st.add(mesh(new THREE.SphereGeometry(0.06, 6, 4), dot, x, y, z));
-  if (fancy) for (let k = 0; k < 6; k++) { const b = k / 6 * Math.PI * 2; st.add(mesh(new THREE.OctahedronGeometry(0.06, 0), std('#fff7c0', { emissive: '#a08020', emissiveIntensity: 0.5 }), Math.sin(b) * 0.62, 0.95 + (k % 2) * 0.25, Math.cos(b) * 0.62)); }
-  const mm = mergeByMat(st, true); while (mm.children.length) g.add(mm.children[0]);
-  const tents = [], tg = new THREE.ConeGeometry(0.11, 0.85, 6); for (let k = 0; k < 6; k++) { const b = k / 6 * Math.PI * 2; const pv = new THREE.Group(); pv.position.set(Math.sin(b) * 0.32, 0.25, Math.cos(b) * 0.32); pv.rotation.y = b;
-    const t = mesh(tg, skin2, 0, -0.38, 0); t.rotation.x = Math.PI; pv.add(t); g.add(pv); tents.push(pv); }
-  g.userData.anim = (t, k) => tents.forEach((pv, i) => { pv.rotation.x = 0.35 + Math.sin(t * 3 + i + k) * 0.35; });
+  const g = new THREE.Group(), pele = std('#ffffff', { vertexColors: true });
+  const cor = fancy ? ['#4a30b8', '#2f1d86', '#b8a0ff', '#120c28', '#ffffff', '#ffc93c', '#7fe0ff', '#ffe25a'] : ['#d23c7c', '#96204f', '#ffb4cc', '#2a0c1c', '#ffffff', '#ffd23c', '#ff8ab4', '#ffe25a'];
+  g.add(mesh(blenderGeo('kraken_corpo', cor), pele)); if (fancy) g.add(mesh(blenderGeo('kraken_estrelas', cor), std('#ffffff', { vertexColors: true, emissive: '#a08020', emissiveIntensity: 0.4 })));
+  const tents = []; for (let k = 0; k < 6; k++) { const b = (k + 0.5) / 6 * Math.PI * 2, pv = new THREE.Group(), t = mesh(blenderGeo('kraken_braco', cor), pele); pv.position.set(Math.sin(b) * 0.3, 0.28, Math.cos(b) * 0.3); pv.rotation.y = b; pv.add(t); g.add(pv); tents.push(t); }
+  g.userData.anim = (t, k) => tents.forEach((m, i) => { m.rotation.x = -0.05 + Math.sin(t * 3 + i + k) * 0.24; });
   g.scale.setScalar(1.1);
   return g;
 };
 MODELS.dragao = function (fancy) {
-  const g = new THREE.Group(), st = new THREE.Group();
-  const sk = std(fancy ? '#2b2440' : '#d2452f'), sk2 = std(fancy ? '#1c1730' : '#a8331f'), belly = std(fancy ? '#9a7cff' : '#f2c45a'), horn = std('#f1e6cf');
-  const body = mesh(new THREE.SphereGeometry(0.55, 10, 8), sk, 0, 0, 0); body.scale.set(0.85, 0.8, 1.45); st.add(body);
-  const bl = mesh(new THREE.SphereGeometry(0.42, 8, 6), belly, 0, -0.18, 0.05); bl.scale.set(0.8, 0.6, 1.4); st.add(bl);
-  const neck = mesh(new THREE.CylinderGeometry(0.18, 0.28, 0.7, 7), sk, 0, 0.35, 0.75); neck.rotation.x = 0.9; st.add(neck);
-  const head = mesh(new THREE.BoxGeometry(0.42, 0.34, 0.6), sk, 0, 0.62, 1.15); st.add(head);
-  st.add(mesh(new THREE.BoxGeometry(0.3, 0.16, 0.3), sk2, 0, 0.52, 1.5)); // focinho
-  for (const s of [-1, 1]) {
-    const h = mesh(new THREE.ConeGeometry(0.06, 0.35, 5), horn, s * 0.14, 0.9, 1.0); h.rotation.x = -0.7; st.add(h);
-    st.add(mesh(new THREE.SphereGeometry(0.06, 6, 4), std('#fff4a8', { emissive: '#a08010', emissiveIntensity: 0.6 }), s * 0.16, 0.7, 1.42));
-  }
-  for (let k = 0; k < 4; k++) { const sp = mesh(new THREE.ConeGeometry(0.08, 0.22, 4), sk2, 0, 0.45 - k * 0.04, 0.35 - k * 0.32); st.add(sp); } // espinhos das costas
-  const tail = mesh(new THREE.ConeGeometry(0.2, 1.3, 6), sk, 0, -0.05, -1.25); tail.rotation.x = -Math.PI / 2 - 0.15; st.add(tail);
-  if (fancy) for (let k = 0; k < 5; k++) st.add(mesh(new THREE.OctahedronGeometry(0.07, 0), std('#c9b8ff', { emissive: '#6a50d0', emissiveIntensity: 0.6 }), 0, 0.5 - k * 0.04, 0.5 - k * 0.32));
-  const mm = mergeByMat(st, true); while (mm.children.length) g.add(mm.children[0]);
-  const ws = new THREE.Shape(); ws.moveTo(0, 0.35); ws.lineTo(0.7, 0.75); ws.lineTo(1.55, 0.55); ws.lineTo(1.25, 0.05); ws.lineTo(1.0, -0.3); ws.lineTo(0.65, -0.1); ws.lineTo(0.35, -0.45); ws.lineTo(0, -0.3); ws.lineTo(0, 0.35); // asa de morcego
-  const wg = new THREE.ShapeGeometry(ws); wg.rotateX(-Math.PI / 2); const wm = std(fancy ? '#3d2f66' : '#8f2a1a'); wm.side = THREE.DoubleSide;
-  const wings = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s * 0.32, 0.3, 0.1); const w = mesh(wg, wm); if (s < 0) w.scale.x = -1; pv.add(w); g.add(pv); return pv; });
-  g.userData.anim = (t, k) => { const f = Math.sin(t * 4 + k) * 0.6; wings[0].rotation.z = -f; wings[1].rotation.z = f; };
+  const g = new THREE.Group(), pele = std('#ffffff', { vertexColors: true });
+  const cor = fancy ? ['#3a3058', '#201838', '#9a78e8', '#7452c4', '#e8dcf8', '#0c0818', '#ffffff', '#ff5ad0', '#6a3fc0', '#a94dff', '#e0b8ff'] : ['#cf3322', '#861a16', '#ffc65a', '#e09a34', '#f6e8c8', '#26090a', '#ffffff', '#ffd23c', '#f08030', '#a94dff', '#e0b8ff'];
+  const peca = (nome, e) => mesh(blenderGeo(nome, cor, e), pele); g.add(peca('dragao_corpo'), peca(fancy ? 'dragao_cristais' : 'dragao_espinhos'));
+  const tail = peca('dragao_cauda'); tail.position.set(0, -0.05, -0.8); g.add(tail);
+  const wings = [-1, 1].map(s => { const w = peca('dragao_asa', s < 0); w.position.set(s * 0.3, 0.28, 0.1); g.add(w); return w; });
+  g.userData.anim = (t, k) => { const f = 0.25 + Math.sin(t * 4 + k) * 0.55; wings[0].rotation.z = -f; wings[1].rotation.z = f; tail.rotation.y = Math.sin(t * 2 + k) * 0.25; };
   g.scale.setScalar(1.25);
   return g;
 };
@@ -511,7 +342,7 @@ function thumbInit() { // 3D pequeno só para tirar fotos (familiares e bestiár
 function thumbFree() { clearTimeout(_thumbT); _thumbT = setTimeout(() => { if (thumbR) { thumbR.dispose(); thumbR.forceContextLoss(); thumbR = null; } }, 3000); }
 // v295 (pedido do Vander): o familiar enche o retrato (192×192) e ganha uma linha preta em volta, como os outros ícones do jogo.
 // Ordem do desenho: brilho atrás, linha preta no meio, familiar na frente.
-const THUMB_LINHA = 6, THUMB_POSE = { wyrm: 0.9, sala: 1.1, grifo: 0.9, estrela: -0.45, coruja: -0.2, golem: 0.3 }; // de que lado cada um aparece no retrato
+const THUMB_LINHA = 6, THUMB_T = { wyrm: 0.4, grifo: 0.5, dragao: 0.4 }, THUMB_POSE = { wyrm: 0.75, sala: 0.8, grifo: 0.6, estrela: -0.45, coruja: -0.2, golem: 0.3 }; // de que lado cada um aparece no retrato
 function thumbRecorta(src) {
   const N = 192, n = src.width, tela = k => { const e = document.createElement('canvas'); e.width = e.height = k; return e; };
   const a = tela(n), c = a.getContext('2d', { willReadFrequently: true }); c.drawImage(src, 0, 0);
@@ -538,7 +369,7 @@ function makeThumbnails(only) {
   if (todo.length) {
     if (!thumbInit()) return; thumbR.setSize(384, 384); const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.0085; // v295: retrato nítido, com as linhas de dentro mais grossas
     todo.forEach(([g, key]) => {
-      const m = outline(MODELS[g.id](has('look_' + g.id))); if (m.userData.anim) m.userData.anim(1.3, 0);
+      const m = outline(MODELS[g.id](has('look_' + g.id))); if (m.userData.anim) m.userData.anim(THUMB_T[g.id] || 1.3, 0);
       m.rotation.y = THUMB_POSE[g.id] === undefined ? 0.45 : THUMB_POSE[g.id];
       if (g.id === 'faisca' || g.id === 'estrela') m.traverse(o => { const q = o.material; if (q && q.emissiveIntensity) { o.material = q.clone(); o.material.emissiveIntensity *= 0.12; } }); // sem isto o brilho estoura e fica tudo branco
       thumbS.add(m); m.updateMatrixWorld(true);

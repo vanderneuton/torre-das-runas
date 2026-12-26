@@ -166,11 +166,13 @@ function festaManto(id) {
   if (!THREEOK || !mage || !mage.userData.mats) return; const u = mage.userData, M = u.mats, O = MANTO, A = id && FESTA_ARTE[id];
   if (!O.map) O.map = M.robeM.map;
   if (O.id !== id) {
-    O.add.forEach(o => { o.parent.remove(o); disposeTree(o); }); O.pos.forEach(([a, c]) => { a.array.set(c); a.needsUpdate = true; }); O.add = []; O.pos = []; if (O.olho) { O.olho.forEach(([m, mt]) => { m.material = mt; }); O.olho = null; }
+    O.add.forEach(o => { o.parent.remove(o); disposeTree(o); }); O.pos.forEach(([a, c]) => { a.array.set(c); a.needsUpdate = true; }); O.add = []; O.pos = []; if (O.capuz) { O.capuz.visible = true; u.hat.remove(O.liso); O.liso.geometry.dispose(); O.capuz = O.liso = null; } if (O.olho) { O.olho.forEach(([m, mt]) => { m.material = mt; }); O.olho = null; }
     O.id = id;
     if (A) { const h = new THREE.Group(), b = new THREE.Group(); A.manto(h, b);
-      if (A.chapeu) u.hat.children.forEach(m => { if (m.material !== M.robeM) return; const P = m.geometry.attributes.position; O.pos.push([P, P.array.slice()]); // a ponta do capuz some debaixo do chapéu
-        for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), n = Math.hypot(x / 0.58, y / 0.638, z / 0.615); if (z < -0.12 && n > 1.1) P.setXYZ(i, x * 0.97 / n, y * 0.97 / n, z * 0.97 / n); } P.needsUpdate = true; });
+      if (A.chapeu) { // chapéu por cima: o capuz troca pelo liso, sem a ponta, e o que sobra dela (forro e pingente) encolhe para dentro
+        u.hat.children.forEach(m => { if (!m.isMesh) return; if (m.material === M.robeM) { O.capuz = m; m.visible = false; return; } const P = m.geometry.attributes.position; O.pos.push([P, P.array.slice()]);
+          for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), n = Math.hypot(x / 0.58, y / 0.638, z / 0.615); if (z < -0.12 && n > 1) P.setXYZ(i, x * 0.88 / n, y * 0.88 / n, z * 0.88 / n); } P.needsUpdate = true; });
+        const c = outline(u.hat.userData.liso()); u.hat.add(c); O.liso = c; }
       if (A.olhos) { O.olho = []; const mt = glow(A.olhos, 0.9); u.eyes.traverse(m => { if (m.isMesh && !m.userData.isHull) { O.olho.push([m, m.material]); m.material = mt; } }); }
       const H = festaJunta(h), B = festaJunta(b); u.hat.add(H); u.body.add(B); O.add.push(H, B); }
   }

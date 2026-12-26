@@ -1699,7 +1699,7 @@ function buildMage() {
   const body = new THREE.Group(), hat = new THREE.Group(), arm = new THREE.Group(), eyeG = new THREE.Group(); g.add(body, arm);
   const des = peca('desenho', goldD); des.userData.noOutline = true;
   body.add(peca('manto', robeM, PANO), des, peca('forro', robe2), peca('painel', capeM), peca('ouro', gold), peca('fixo', fixo), hat, eyeG);
-  hat.position.set(0, 2.34, 0); hat.add(peca('capuz_manto', robeM, PANO), peca('capuz_forro', robe2), peca('capuz_ouro', gold), peca('capuz_fixo', fixo));
+  hat.position.set(0, 2.34, 0); hat.userData.liso = () => peca('capuz_liso', robeM, PANO); hat.add(peca('capuz_manto', robeM, PANO), peca('capuz_forro', robe2), peca('capuz_ouro', gold), peca('capuz_fixo', fixo));
   eyeG.position.set(0, 2.28, 0.35); eyeG.add(peca('olhos', eyeM)); // o grupo pisca
   arm.position.set(0.48, 1.72, 0.05); const shaft = peca('haste', navy); // a cor da haste vem da Forja do Cajado
   arm.add(shaft, peca('braco_manto', robeM, PANO), peca('braco_ouro', gold), peca('braco_fixo', fixo)); arm.userData.shaft = shaft;

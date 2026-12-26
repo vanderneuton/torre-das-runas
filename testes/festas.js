@@ -1,6 +1,6 @@
 // Festas do ano (v286): abre o jogo na data de cada festa, joga a atividade até o fim com toques de verdade na cena,
 // confere a contagem, os prêmios, o cartão e a limpeza quando a festa acaba. Também confere as datas de 2026 a 2040.
-// Uso: node testes/festas.js [festa]     Prints em testes/festas/ (celular e PC). As festas rodam ao mesmo tempo.
+// Uso: node testes/festas.js [festa]     Prints em testes/festas/ (celular e PC). Três festas rodam ao mesmo tempo.
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const RAIZ = path.resolve(__dirname, '..'), CACHE = path.join(__dirname, '.cache'), OUT = path.join(__dirname, 'festas');
@@ -23,7 +23,7 @@ async function abrir(browser, arquivo, T3, dia, tela) {
     window.requestAnimationFrame = f => { q.push(f); return q.length; }; window.__pula = ms => { T += ms; };
     window.__anda = n => { for (let i = 0; i < n; i++) { T += 100; const c = q; q = []; c.forEach(f => f(T)); } };
   }, [JSON.stringify(s), hora]);
-  await p.goto('file://' + arquivo); await p.waitForFunction(() => window.__booted && window.__sim, null, { timeout: 90000 });
+  await p.goto('file://' + arquivo, { timeout: 120000 }); await p.waitForFunction(() => window.__booted && window.__sim, null, { timeout: 120000 });
   await p.evaluate(() => { const r = __t3.renderer(); r.__r = r.render; window.__des = on => { r.render = on ? r.__r : () => {}; }; __des(false); __sim('() => { INTRO.on = false; OPEN.on = false; S.intro = 1; S.gift.last = dayStr(); }'); ['openView', 'giftView', 'awayView', 'introUi'].forEach(i => { const e = document.getElementById(i); if (e) e.hidden = true; }); __anda(12); });
   return { p, ctx, erros };
 }
@@ -86,6 +86,8 @@ async function festa(browser, arquivo, T3, id) {
     const d = await p.evaluate(() => __sim(`() => { const f = d => (d.getMonth() + 1) + '/' + d.getDate(), P = {}; for (const y of [2026, 2027, 2028, 2030, 2038]) P[y] = f(pascoaDia(y)); let cruza = 0, L = []; for (let y = 2026; y <= 2040; y++) for (const F of FESTAS) L.push(festaDatas(F.id, y)); L.sort((a, b) => a[0] - b[0]); for (let i = 1; i < L.length; i++) if (L[i][0] <= L[i - 1][1]) cruza++; return { P, cruza, c: festaDatas('carnaval', 2027).map(f), p: festaDatas('pascoa', 2027).map(f) }; }`));
     ok(JSON.stringify(d.P) === JSON.stringify({ 2026: '4/5', 2027: '3/28', 2028: '4/16', 2030: '4/21', 2038: '4/25' }), 'datas da Páscoa erradas ' + JSON.stringify(d.P)); ok(!d.cruza, `${d.cruza} festas se cruzam`); ok(d.c.join() === '1/30,2/10' && d.p.join() === '3/21,3/31', 'datas de 2027 erradas ' + JSON.stringify(d)); await ctx.close();
   }
-  await Promise.all(Object.keys(DIAS).filter(i => !so || i === so).map(id => festa(browser, arquivo, T3, id).catch(e => { falhas.push(`${id}: ${e.message.slice(0, 400)}`); })));
+  // três de cada vez: as seis juntas disputam o processador e demoram mais
+  const fila = Object.keys(DIAS).filter(i => !so || i === so);
+  await Promise.all([1, 2, 3].map(async () => { for (let id; (id = fila.shift());) await festa(browser, arquivo, T3, id).catch(e => { falhas.push(`${id}: ${e.message.slice(0, 400)}`); }); }));
   await browser.close(); if (falhas.length) { console.log('\nFALHOU:\n- ' + falhas.join('\n- ')); process.exit(1); } console.log('\nPASSOU: festas do ano.');
 })().catch(e => { console.error(e); process.exit(1); });

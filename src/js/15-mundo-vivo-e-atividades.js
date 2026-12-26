@@ -231,6 +231,19 @@ const fmtPct = v => nfmt(v * 100, 1) + '%';
 // ali ela para e espera você. As Vigílias da Árvore Rúnica aumentam o tempo (Vigília Eterna: sem limite).
 const offWaveHrs = () => enchLvl('eternavig') ? Infinity : 1 + 2 * enchLvl('sentinela') + 6 * enchLvl('atalaia');
 function offPool(n) { const p = n < 3 ? [0] : n < 6 ? [0, 1] : n < 9 ? [0, 1, 2] : n < 14 ? [0, 1, 2, 4, 4] : n < 19 ? [0, 1, 2, 4, 4, 5] : n < 30 ? [0, 1, 2, 4, 4, 5, 6] : [0, 1, 2, 4, 4, 5, 6, 8]; if (n >= 7) p.push(9); if (n >= 12) p.push(10); if (n >= 24) p.push(11); return p; }
+// Pedido do Vander (2026-12-26): hordas mais difíceis. Depois de uma vitória a torre pula as hordas que derrubaria antes de alguém chegar perto (HFACIL segundos de tiros)
+// e vai direto às que dão trabalho. Nunca pula um chefe acima do recorde e, num Desafio do Despertar, só pula até a metade da meta.
+const HFACIL = 12;
+function hordaPeso(n) { // segundos de tiros que a horda n pede da torre
+  const lvl = n + 2 * hordeFi(), pool = offPool(n), cnt = waveCount(n) + 2 * pactLvl('multidao'), hp = waveHp(lvl) * pactMul.hp(); let t = 0;
+  const vida = f => f.hp * (f.boss ? 1 + 0.6 * pactLvl('coroa') : 1) * (f.split ? 1.6 : 1) * (f.summon ? 1.5 : 1) / (f.armor ? 1 - f.armor : 1);
+  for (let i = 0; i < cnt; i++) t += vida(FOES[pool[(i * 7 + n) % pool.length]]); if (n % 5 === 0) t += vida(n % 25 === 0 ? FOES[7] : FOES[3]);
+  return t * hp / shotDps();
+}
+function hordaProx(n) { // a horda que vem depois de vencer a n
+  let p = n + 1; const D = desDe(S.des && S.des.on), rec = Math.max(S.bestWave || 0, n), teto = Math.min((Math.floor(rec / 5) + 1) * 5, D ? Math.floor(desAlvo(D) / 2) : Infinity);
+  while (p < teto && hordaPeso(p) <= HFACIL) p++; return p;
+}
 function simWave(n) { // devolve os segundos que a torre levou para vencer a horda n sozinha, ou 0 se ela perde
   const lvl = n + 2 * hordeFi(), pool = offPool(n), cnt = waveCount(n) + 2 * pactLvl('multidao'), q = [];
   for (let i = 0; i < cnt; i++) q.push(FOES[pool[(i * 7 + n) % pool.length]]); if (n % 5 === 0) q.push(n % 25 === 0 ? FOES[7] : FOES[3]);
@@ -268,13 +281,13 @@ function offlineWaves(sec) {
     const tw = simWave(n); if (!tw) { out.stop = 'forte'; break; }
     left -= need + tw + 8; const lvl = n + 2 * hordeFi(), cnt = waveCount(n) + 2 * pactLvl('multidao') + (n % 5 === 0 ? 1 : 0), lm = lootMult() * pactMul.loot();
     const sh = Math.ceil(shardPer(lvl) * lm) * cnt + (n % 5 === 0 ? Math.ceil(shardPer(lvl) * 7 * lm) : 0) + Math.ceil(shardPer(lvl) * 3 * lm);
-    S.shards += sh; out.sh += sh; S.kills = (S.kills || 0) + cnt; S.bestWave = Math.max(S.bestWave, n); S.wave = n + 1; desVence(n); S.serie = (S.serie || 0) + 1; out.won++;
+    const px = hordaProx(n); S.shards += sh; out.sh += sh; S.kills = (S.kills || 0) + cnt; S.bestWave = Math.max(S.bestWave, n); S.wave = px; desVence(n); S.serie = (S.serie || 0) + 1; out.won++; out.last = n;
   }
   out.to = S.wave; return out;
 }
 function offWaveTxt(ow) {
   const st = ow.stop === 'forte' ? ` Ela parou na horda ${ow.to}, que é forte demais para ela sozinha.` : ow.stop === 'tempo' ? ` Ela parou porque o tempo de vigília acabou (${offWaveHrs()} h; a Árvore Rúnica aumenta).` : '';
-  return ow.won ? `A torre venceu ${ow.won} horda${ow.won > 1 ? 's' : ''} sozinha (até a horda ${ow.to - 1}) e juntou ${fmt(ow.sh)} Fragmentos.${st}` : `A torre não conseguiu vencer a horda ${ow.to} sozinha. Volte para ajudá-la com toques e feitiços!`;
+  return ow.won ? `A torre venceu ${ow.won} horda${ow.won > 1 ? 's' : ''} sozinha (até a horda ${ow.last}) e juntou ${fmt(ow.sh)} Fragmentos.${st}` : `A torre não conseguiu vencer a horda ${ow.to} sozinha. Volte para ajudá-la com toques e feitiços!`;
 }
 /* ================= BEM-VINDO DE VOLTA (v154) ================= */
 const AWAY = { v: 0, done: true, sum: null };

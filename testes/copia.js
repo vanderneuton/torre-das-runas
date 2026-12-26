@@ -20,17 +20,19 @@ function three() {
     const ctx = await b.newContext({ viewport: { width: 1366, height: 768 }, locale: 'pt-BR', acceptDownloads: true, ...opts }), p = await ctx.newPage();
     p.erros = []; p.on('pageerror', e => p.erros.push(e.message));
     await p.route('**/three.min.js', r => r.fulfill({ body: THREE, contentType: 'application/javascript' }));
+    // fora do modo --fotos ninguém olha a torre: o jogo roda igual, só não pinta os pixels do 3D (o passo lento sem placa de vídeo)
+    if (!FOTOS) await p.addInitScript(() => { const G = WebGL2RenderingContext.prototype; for (const f of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements']) G[f] = () => {}; });
     await p.addInitScript(([k, s]) => { // sem área de transferência nem tela de compartilhar: testa o caminho reserva
       if (!localStorage.getItem('ja')) { localStorage.setItem('ja', '1'); localStorage.setItem('torre-som', '0'); if (s) { s.lastSave = Date.now(); localStorage.setItem(k, JSON.stringify(s)); } }
       Object.defineProperty(navigator, 'clipboard', { value: { writeText: t => { if (window.__semCopia) return Promise.reject(1); window.__copiado = t; return Promise.resolve(); } } });
       Object.defineProperty(navigator, 'canShare', { value: undefined });
     }, [KEY, sv]);
-    await p.goto('file://' + copia); await pronto(p); return p;
+    await p.goto('file://' + copia, { timeout: 120000 }); await pronto(p); return p;
   };
-  const pronto = async p => { await p.waitForFunction(() => window.__booted && window.__sim, null, { timeout: 60000 }); await p.evaluate(() => { ['openView', 'giftView', 'awayView'].forEach(i => { const e = document.getElementById(i); if (e) e.hidden = true; }); __sim('() => { if (THREEOK) { renderer.render(scene, camera); renderer.render = () => {}; } }'); }); }; // desenha uma vez e para: o 3D no robô é lento
+  const pronto = async p => { await p.waitForFunction(() => window.__booted && window.__sim, null, { timeout: 120000 }); await p.evaluate(() => { ['openView', 'giftView', 'awayView'].forEach(i => { const e = document.getElementById(i); if (e) e.hidden = true; }); __sim('() => { if (THREEOK) { renderer.render(scene, camera); renderer.render = () => {}; } }'); }); }; // desenha uma vez e para: o 3D no robô é lento
   const clicar = (p, id) => p.evaluate(i => document.getElementById(i).click(), id);
   const estado = p => p.evaluate(() => __sim('() => JSON.stringify({ r: S.runes, a: S.awakenings, g: S.gens.dragao, u: Object.keys(S.upgrades).length, e: Object.keys(S.ench).length, n: S.pet.name })'));
-  const recarrega = async p => { const t = await p.evaluate(() => performance.timeOrigin); await clicar(p, 'bkGo'); await p.waitForFunction(x => performance.timeOrigin !== x && window.__booted, t, { timeout: 60000 }); await pronto(p); }; // espera a página nova de verdade
+  const recarrega = async p => { const t = await p.evaluate(() => performance.timeOrigin); await clicar(p, 'bkGo'); await p.waitForFunction(x => performance.timeOrigin !== x && window.__booted, t, { timeout: 120000 }); await pronto(p); }; // espera a página nova de verdade
   const colar = async (p, t) => { await p.fill('#bkIn', t); return p.evaluate(() => ({ err: bkErr.textContent, prev: !bkPrev.hidden })); };
 
   const A = await abrir(save), eA = await estado(A);

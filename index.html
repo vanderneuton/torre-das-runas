@@ -12274,6 +12274,8 @@ const SALAS = {
   'cos:pet': { c: '#a8622a', s: () => _cc.ccCPet + ' pelagens', d: () => sPalco('#8a4e1e', '#9a5a28', '#46240a') + `<ellipse cx="262" cy="112" rx="84" ry="12" fill="#c94a4a" stroke="${SI}" stroke-width="3"/>` + sCart('cos:pet', 218, 18, 90) + ['#eaf4ff', '#5a3a78', '#ffb0d0', '#ffd36a'].map((c, i) => sC([148, 174, 350, 376][i], 94, 13, c)).join('') },
   'cos:hat': { c: '#a8343f', s: () => _cc.ccCHat + ' acessórios', d: () => sPalco('#8f2a35', '#a03640', '#450f16') + sR(136, 84, 254, 8, '#7a4a24', 2) + sP('M150 84q16-46 32 0ZM330 84V58h34v26Z', '#3f8fc0') + sP('M322 84h50', 'none', 5, '#1f4f70') + sCart('cos:hat', 218, 8, 80) },
 };
+// as telas de dentro de Melhorias usam a mesma forja em 3D da entrada; muda só o nome (pedido do Vander)
+for (const k of ['upg:list', 'upg:forja', 'upg:fus', 'upg:castelo', 'upg:path']) Object.assign(SALAS[k], { v: SALAS.upg.v, d: SALAS.upg.d });
 function salaChave() { if (curTab in CV) return CV[curTab] ? curTab + ':' + CV[curTab] : curTab;
   if (curTab === 'war') for (const k of ['spells', 'arm', 'pact']) if (!$('wv-' + k).hidden) return 'war:' + k; return curTab; }
 const _salaEl = {};

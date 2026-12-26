@@ -48,6 +48,40 @@ function salaFoto() {
   const cam = new THREE.PerspectiveCamera(22, 414 / 130, 0.1, 60); cam.position.set(0, 2.55, 6.6); cam.lookAt(0, 1.08, 0);
   thumbR.setSize(828, 260); thumbR.render(cena, cam); const url = thumbR.domElement.toDataURL('image/jpeg', 0.9); mat.dispose(); return url;
 }
+/* ícones em 3D da lista de Poderes Arcanos (pedido do Vander): as cores de cada número de modelos/familiares.py (icones) */
+const OURO = ['#f2b838', '#ffe08a'], ICO3D = {
+  hand: ['#f4c08a', '#d99a66', '#6a4ac0', OURO[0], '#7cf3ff'], spark: ['#ff8a2a', '#ffd23f', '#fff6c8'], wand: ['#7a4a22', '#b07a3e', OURO[0], '#ffd23f', '#fff1c8'], bolt: ['#ffc928', '#fff19a'],
+  shield: [OURO[0], OURO[1], '#3a63c8', '#6f9bf0', '#ff5a8a'], note: ['#8a5ae0', '#b896ff', '#ffd23f'], hourglass: ['#7a4a22', '#b07a3e', '#cfeaff', '#ffb53d', OURO[0]], arrow: ['#a8723a', '#c9d4ea', '#e8505a', '#ff9aa0'],
+  banner: ['#7a4a22', OURO[0], '#d8404e', '#ff8a8a'], wave: ['#2f86e0', '#8fd0ff', '#f4fbff'], orb: ['#8a5ae0', '#f0e4ff', OURO[0], OURO[1]], eye: ['#6a4ac0', '#f4f0ff', '#2fc8b0', '#141024', '#ffffff'],
+  flame: ['#e8402a', '#ff9326', '#ffe45a'], paw: ['#e89a4a', '#ffc4c4'], map: ['#f4dfa8', '#d9bd7e', '#d8404e', '#5fa04a', '#b07a3e'], telescope: ['#d8922e', '#ffd36a', '#7a3a2a', '#8fe4ff', '#5b6180'],
+  sprout: ['#c8643a', '#e8905a', '#5a3418', '#4cae48', '#a0e06a'], fish: ['#ff8a3a', '#ffd08a', '#e8502a', '#ffffff', '#141024'], balloon: ['#e8404e', '#ffd23f', '#a8723a', '#4a3020'], key: [OURO[0], OURO[1], '#4fd8c8'],
+  tree: ['#7a4a22', '#2f9450', '#7fd07a', '#ffd23f', '#e8404e'], jar: ['#a8d8e8', '#b07a3e', '#6b7290', '#d8ff5a', '#fbffd0'], coin: [OURO[0], OURO[1], '#c8881e'], anvil: ['#6f7696', '#aab1d0', '#ff8a2a', '#ffe45a'],
+  scroll: ['#f6e4b4', '#d9b874', '#6a4a2a', '#c8343f'], potion: ['#cfeaff', '#e8508a', '#a8723a', '#ffffff'], sword: ['#c4d2ea', '#f4f8ff', OURO[0], '#7a3a2a', '#e8405a'], swirl: ['#9a5ae8', '#e0c8ff'],
+  comet: ['#8fd8e8', '#ffffff', '#3f8fe0', '#bff4ff'], gem: ['#d9c4ff', '#9a68f0', '#b896ff'], bell: [OURO[0], OURO[1], '#c8881e'], book: ['#6a3ab8', '#9a6ae0', '#f6ecd0', OURO[0], '#7cf3ff'],
+  bag: ['#b07a46', '#d9a86a', '#5a3418', OURO[0]], cloud: ['#eef3ff', '#3f9ae8'], skull: ['#f1ead8', '#2a1c38', '#ff5a6a'], target: ['#e0404e', '#f6f2e8', '#a8723a', '#4ad8ff'],
+  sun: ['#ffd23f', '#ff9326', '#fff3b8'], moon: ['#cbb8ff', '#9a84e0', '#ffe08a'], crown: [OURO[0], OURO[1], '#e8405a', '#4ad8ff'],
+};
+const ICO3D_IMG = {};
+function icones3d() {
+  const nomes = Object.keys(ICO3D), t = icones3d.toString() + arteLinha.toString() + JSON.stringify(ICO3D) + nomes.map(n => BLENDER['ic_' + n].join()).join();
+  let h = 0; for (let i = 0; i < t.length; i++) h = h * 31 + t.charCodeAt(i) | 0;
+  let c = null; try { c = JSON.parse(localStorage.getItem('torre-icones-3d')); } catch (e) {}
+  const pronto = () => { Object.assign(ICO3D_IMG, c.f); document.querySelectorAll('.item[data-ic3]').forEach(b => ico3d(b, b.dataset.ic3)); };
+  if (c && c.h === h) return pronto();
+  thumbInit(); const lin = outlineMat.uniforms.th, lin0 = lin.value; lin.value = 0.01; thumbR.setSize(256, 256);
+  const cam = new THREE.OrthographicCamera(-1.2, 1.2, 1.2, -1.2, .1, 20); cam.position.set(0, 0, 6);
+  const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight('#d8e4ff', '#2a2440', 0.6)); const sol = new THREE.DirectionalLight('#fff', 0.72); sol.position.set(-2, 2.6, 3); cena.add(sol);
+  const mat = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), fotos = nomes.map(n => {
+    const m = new THREE.Mesh(blenderGeo('ic_' + n, ICO3D[n]), mat), g = new THREE.Group(); g.add(m); g.rotation.set(0.22, -0.36, 0); outline(g); cena.add(g); thumbR.render(cena, cam);
+    const src = thumbR.domElement.toDataURL(); cena.remove(g); return arteLinha(src).then(u => [n, u]);
+  });
+  lin.value = lin0; thumbR.setSize(96, 96); mat.dispose(); thumbFree();
+  return Promise.all(fotos).then(f => { c = { h, f: Object.fromEntries(f) }; try { localStorage.setItem('torre-icones-3d', JSON.stringify(c)); } catch (e) {} pronto(); });
+}
+function ico3d(b, forma) {
+  b.dataset.ic3 = forma; const src = ICO3D_IMG[forma], ico = b.querySelector('.ico'); if (!src || !ico || ico.querySelector('.th')) return;
+  ico.querySelector('canvas')?.remove(); ico.insertAdjacentHTML('afterbegin', `<img class="th" alt="" src="${src}">`); ico.classList.add('thumb');
+}
 function artesMelhorias() {
   if (!THREEOK) return;
   const nomes = Object.keys(ARTE_PAL);

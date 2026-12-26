@@ -41,7 +41,7 @@ function start() {
   lastFloor = fi(); wall = wallMax();
   UPGRADES.forEach(u => { if (u.req(S)) knownUnlocks.add(u.id); });
   renderShop(true); renderRelics(); scheduleComet(); nextComet = Date.now() + 35000; toDay(); CYC.left = 60;
-  try { makeThumbnails(); artesMelhorias(); renderShop(true); } catch (e) {}
+  try { makeThumbnails(); artesMelhorias(); icones3d(); renderShop(true); } catch (e) {}
   skinCheck(); renderUI(); abaZera(); booted = true; window.__booted = true;
   const gTry = () => { if (INTRO.on || OPEN.on) { setTimeout(gTry, 3000); return; } if (giftReady() && $('awayView').hidden) giftOpen(true); }; if (giftCheck()) setTimeout(gTry, had ? 2500 : 60000);
   requestAnimationFrame(t => { last = t; frame(t); });

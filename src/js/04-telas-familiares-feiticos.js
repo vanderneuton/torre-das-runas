@@ -204,6 +204,7 @@ function upgThumb(b, u) {
   const ico = b.querySelector('.ico'); if (!ico) return;
   if ((u.kind === 'gen' || u.kind === 'look') && THUMB[u.gen]) { ico.innerHTML = `<img class="th" alt="" src="${THUMB[u.gen]}">` + (u.kind === 'gen' ? `<i class="tier">${ROMAN[+u.id.split('_').pop()] || ''}</i>` : '<i class="tier new">✦</i>'); ico.classList.add('thumb'); }
   else if (u.kind === 'pair' && u.gens && THUMB[u.gens[0]] && THUMB[u.gens[1]]) { ico.innerHTML = `<img class="th a" alt="" src="${THUMB[u.gens[0]]}"><img class="th b" alt="" src="${THUMB[u.gens[1]]}">`; ico.classList.add('thumb', 'pair'); }
+  else if (ICO3D[upgIcon(u)]) ico3d(b, upgIcon(u));
 }
 // v242: sombreado em faixa nos ícones SVG (estilo do catálogo do Vander): cada forma com contorno ganha uma faixa escura embaixo à direita
 const CEL = { n: 0, cx: document.createElement('canvas').getContext('2d'), cache: new Map(), NS: 'http://www.w3.org/2000/svg' };

@@ -1372,6 +1372,359 @@ def sala_melhorias():
 
 
 
+# ---------- Os ícones da lista de Poderes Arcanos, em 3D (pedido do Vander) ----------
+# Cada um cabe em x e y de -1 a 1, de frente; as cores de cada número estão em src/js/16-artes-melhorias.js (ICO3D).
+def icones():
+    def disco(c, x, y, r, esp, cor, z=0.0, borda=0.04, borda_cor=None, lados=24):
+        cone(c, (x, y, z), r, r, esp, cor, (90, 0, 0), lados, borda, borda_cor)
+
+    def elipse(x, y, rx, ry, a0=0, a1=360, n=18):
+        return [(x + math.cos(math.radians(a0 + (a1 - a0) * i / n)) * rx, y + math.sin(math.radians(a0 + (a1 - a0) * i / n)) * ry) for i in range(n + 1)]
+
+    def fio(c, pts, raio, cor, z=0.0, lados=8):
+        tubo(c, [(x, y, z) for x, y in pts], [raio] * len(pts), cor, lados)
+
+    def estrela(x, y, r1, r2, n=4, giro=90):
+        return [(x + math.cos(math.radians(giro + i * 180 / n)) * (r2 if i % 2 else r1), y + math.sin(math.radians(giro + i * 180 / n)) * (r2 if i % 2 else r1)) for i in range(n * 2)]
+
+    def pino(c, x, y, z, r, cor):
+        bola(c, (x, y, z), (r, r, r * 0.8), cor, seg=10, aneis=7)
+
+    # mão mágica: 0 pele · 1 pele escura · 2 manga · 3 ouro · 4 brilho
+    c = parte('ic_hand')
+    bloco(c, (0, -0.15, 0), (0.86, 0.72, 0.36), 0, borda=0.16)
+    for i, alto in enumerate((0.62, 0.8, 0.76, 0.56)):
+        x = -0.33 + i * 0.22
+        tubo(c, [(x, 0.05, 0), (x * 1.08, 0.05 + alto * 0.62, 0.02)], [0.105, 0.1], 0, 10)
+        pino(c, x * 1.08, 0.05 + alto * 0.62, 0.02, 0.105, 0)
+    tubo(c, [(-0.3, -0.32, 0.08), (-0.68, -0.05, 0.14), (-0.76, 0.2, 0.14)], [0.17, 0.12, 0.1], 0, 10)
+    pino(c, -0.76, 0.2, 0.14, 0.105, 0)
+    bloco(c, (0, -0.68, 0), (0.94, 0.38, 0.48), 2, borda=0.09)
+    bloco(c, (0, -0.52, 0.01), (1.0, 0.1, 0.54), 3, borda=0.03)
+    cristal(c, (0.02, -0.3, 0.2), 0.34, 0.14, (4, 4, 4))
+    # faísca: 0 laranja · 1 amarelo · 2 claro
+    c = parte('ic_spark')
+    prisma(c, estrela(0, 0, 1.0, 0.3), 0.26, 0, 0, 0.07)
+    prisma(c, estrela(0, 0, 0.62, 0.2), 0.14, 1, 0.18, 0.04)
+    bola(c, (0, 0, 0.26), (0.19, 0.19, 0.14), 2)
+    for x, y, r in ((0.66, 0.62, 0.28), (-0.62, -0.62, 0.22)):
+        prisma(c, estrela(x, y, r, r * 0.34), 0.12, 1, 0, 0.025)
+    # varinha: 0 madeira · 1 madeira clara · 2 ouro · 3 estrela · 4 brilho
+    c = parte('ic_wand')
+    tubo(c, [(-0.78, -0.82, 0), (0.22, 0.2, 0)], [0.12, 0.085], 0, 10)
+    for t in (0.1, 0.24):
+        x, y = -0.78 + t, -0.82 + t * 1.02
+        disco_r = 0.155
+        cone(c, (x, y, 0), disco_r, disco_r, 0.07, 2, (0, 0, -44), 10)
+    prisma(c, estrela(0.42, 0.42, 0.58, 0.27, 5), 0.24, 3, 0, 0.06)
+    bola(c, (0.42, 0.42, 0.18), (0.17, 0.17, 0.1), 4)
+    for x, y in ((-0.3, 0.6), (0.75, -0.2)):
+        prisma(c, estrela(x, y, 0.2, 0.06), 0.1, 4, 0, 0.02)
+    # raio: 0 amarelo · 1 claro
+    c = parte('ic_bolt')
+    raio = [(0.2, 1.0), (-0.55, -0.08), (-0.08, -0.08), (-0.28, -1.0), (0.58, 0.18), (0.08, 0.18), (0.55, 1.0)]
+    prisma(c, raio, 0.34, 0, 0, 0.08, 1)
+    # escudo: 0 ouro · 1 ouro claro · 2 azul · 3 azul claro · 4 gema
+    c = parte('ic_shield')
+    def escudo(k, dy=0):
+        return [(-0.82 * k, 0.72 * k + dy), (0, 0.95 * k + dy), (0.82 * k, 0.72 * k + dy), (0.74 * k, -0.05 * k + dy), (0.42 * k, -0.62 * k + dy), (0, -0.96 * k + dy), (-0.42 * k, -0.62 * k + dy), (-0.74 * k, -0.05 * k + dy)]
+    prisma(c, escudo(1.0), 0.28, 0, 0, 0.07, 1)
+    prisma(c, escudo(0.72), 0.14, 2, 0.18, 0.04, 3)
+    cristal(c, (0, -0.2, 0.28), 0.6, 0.23, (4, 4, 4))
+    for x, y in ((-0.66, 0.6), (0.66, 0.6), (0, -0.76)):
+        pino(c, x, y, 0.17, 0.075, 1)
+    # nota: 0 roxo · 1 roxo claro · 2 ouro
+    c = parte('ic_note')
+    for x, y in ((-0.45, -0.62), (0.52, -0.42)):
+        bola(c, (x, y, 0), (0.32, 0.25, 0.24), 0)
+        tubo(c, [(x + 0.25, y, 0), (x + 0.25, y + 1.2, 0)], [0.07, 0.07], 0, 8)
+    tubo(c, [(-0.22, 0.56, 0), (0.79, 0.77, 0)], [0.14, 0.14], 1, 8)
+    prisma(c, estrela(-0.62, 0.55, 0.24, 0.08), 0.1, 2, 0, 0.02)
+    # ampulheta: 0 madeira · 1 madeira clara · 2 vidro · 3 areia · 4 ouro
+    c = parte('ic_hourglass')
+    for y in (0.82, -0.82):
+        cone(c, (0, y, 0), 0.66, 0.66, 0.18, 0, lados=16, borda=0.04, borda_cor=1)
+    cone(c, (0, 0.38, 0), 0.07, 0.48, 0.7, 2, lados=16)
+    cone(c, (0, -0.38, 0), 0.48, 0.07, 0.7, 2, lados=16)
+    cone(c, (0, 0.3, 0.1), 0.06, 0.4, 0.42, 3, lados=14)
+    cone(c, (0, -0.53, 0.1), 0.46, 0.05, 0.4, 3, lados=14)
+    for x in (-0.55, 0.55):
+        tubo(c, [(x, -0.76, 0.12), (x, 0.76, 0.12)], [0.06, 0.06], 4, 8)
+    # flecha: 0 cabo · 1 ferro · 2 pena · 3 pena escura
+    c = parte('ic_arrow')
+    tubo(c, [(-0.7, -0.7, 0), (0.45, 0.45, 0)], [0.07, 0.07], 0, 8)
+    prisma(c, [(0.95, 0.95), (0.18, 0.72), (0.5, 0.5), (0.72, 0.18)], 0.2, 1, 0, 0.05)
+    for lado in (((-0.95, -0.55), (-0.62, -0.28), (-0.3, -0.34), (-0.66, -0.7)), ((-0.55, -0.95), (-0.7, -0.66), (-0.34, -0.3), (-0.28, -0.62))):
+        prisma(c, list(lado), 0.1, 2, 0, 0.025, 3)
+    # estandarte: 0 madeira · 1 ouro · 2 vermelho · 3 vermelho claro
+    c = parte('ic_banner')
+    tubo(c, [(-0.82, 0.72, 0), (0.82, 0.72, 0)], [0.08, 0.08], 0, 8)
+    for x in (-0.86, 0.86):
+        pino(c, x, 0.72, 0, 0.13, 1)
+    prisma(c, [(-0.62, 0.68), (0.62, 0.68), (0.62, -0.9), (0, -0.52), (-0.62, -0.9)], 0.14, 2, 0, 0.035, 3)
+    prisma(c, estrela(0, 0.1, 0.38, 0.17, 5), 0.1, 1, 0.12, 0.025)
+    # onda: 0 água · 1 água clara · 2 espuma
+    c = parte('ic_wave')
+    onda = [(-0.95, -0.7), (-0.9, -0.05), (-0.55, 0.55), (0.0, 0.82), (0.55, 0.7), (0.82, 0.32), (0.62, 0.05), (0.34, 0.14), (0.36, 0.36), (0.1, 0.34), (-0.06, 0.02), (0.1, -0.3), (0.5, -0.42), (0.95, -0.3), (0.95, -0.7)]
+    prisma(c, onda, 0.34, 0, 0, 0.08, 1)
+    fio(c, [(-0.72, -0.1), (-0.45, 0.38), (0.02, 0.62), (0.45, 0.55)], 0.07, 2, 0.2)
+    for x, y, r in ((0.82, 0.72, 0.13), (0.93, 0.36, 0.08), (0.45, 0.95, 0.08)):
+        pino(c, x, y, 0, r, 2)
+    # orbe: 0 esfera · 1 brilho · 2 ouro · 3 ouro claro
+    c = parte('ic_orb')
+    bola(c, (0, 0.2, 0), (0.68, 0.68, 0.68), 0, seg=20, aneis=14)
+    bola(c, (-0.24, 0.45, 0.6), (0.14, 0.19, 0.08), 1, seg=10, aneis=6)
+    cone(c, (0, -0.62, 0), 0.46, 0.3, 0.26, 2, lados=16, borda=0.035, borda_cor=3)
+    cone(c, (0, -0.85, 0), 0.62, 0.56, 0.2, 2, lados=16, borda=0.035, borda_cor=3)
+    # olho: 0 pálpebra · 1 branco · 2 íris · 3 pupila · 4 brilho
+    c = parte('ic_eye')
+    amendoa = elipse(0, -0.34, 1.02, 0.92, 22, 158, 12) + elipse(0, 0.34, 1.02, 0.92, 202, 338, 12)
+    prisma(c, amendoa, 0.3, 0, 0, 0.07)
+    prisma(c, [(x * 0.82, y * 0.74) for x, y in amendoa], 0.1, 1, 0.19, 0.02)
+    disco(c, 0, 0, 0.36, 0.08, 2, 0.27, 0.02)
+    disco(c, 0, 0, 0.18, 0.06, 3, 0.33, 0.01)
+    pino(c, -0.12, 0.13, 0.37, 0.09, 4)
+    for a in (55, 90, 125):
+        x, y = math.cos(math.radians(a)), math.sin(math.radians(a))
+        tubo(c, [(x * 0.72, y * 0.58, 0), (x * 1.02, y * 0.95, 0)], [0.07, 0.03], 0, 6)
+    # chama: 0 vermelho · 1 laranja · 2 amarelo
+    c = parte('ic_flame')
+    chama(c, (0, -0.95, 0), 1.95, 0.68, 0)
+    chama(c, (-0.42, -0.9, 0.2), 1.05, 0.34, 0)
+    chama(c, (0.05, -0.9, 0.42), 1.3, 0.42, 1)
+    chama(c, (0, -0.88, 0.68), 0.72, 0.24, 2)
+    # pata: 0 pelo · 1 almofada
+    c = parte('ic_paw')
+    bola(c, (0, -0.35, 0), (0.62, 0.52, 0.34), 0)
+    bola(c, (0, -0.4, 0.27), (0.38, 0.3, 0.14), 1)
+    for x, y in ((-0.68, 0.18), (-0.26, 0.56), (0.26, 0.56), (0.68, 0.18)):
+        bola(c, (x, y, 0), (0.23, 0.28, 0.22), 0)
+        bola(c, (x, y - 0.01, 0.18), (0.13, 0.16, 0.08), 1, seg=10, aneis=6)
+    # mapa: 0 papel · 1 papel escuro · 2 tinta vermelha · 3 verde · 4 rolo
+    c = parte('ic_map')
+    for i, (x, giro) in enumerate(((-0.6, 0), (0, 1), (0.6, 0))):
+        dy = 0.08 if i % 2 else -0.08
+        prisma(c, [(x - 0.3, -0.72 + (-dy)), (x + 0.3, -0.72 + dy), (x + 0.3, 0.72 + dy), (x - 0.3, 0.72 - dy)], 0.18, giro, 0, 0.025)
+    for x, y in ((-0.65, -0.35), (-0.4, -0.2), (-0.15, -0.22), (0.02, -0.02), (0.12, 0.18)):
+        disco(c, x, y, 0.06, 0.04, 2, 0.12, 0.008)
+    for g in (45, -45):
+        bloco(c, (0.45, 0.38, 0.13), (0.46, 0.11, 0.06), 2, (0, 0, g), 0.02)
+    prisma(c, [(-0.7, 0.15), (-0.45, 0.55), (-0.2, 0.15)], 0.06, 3, 0.12, 0.015)
+    # luneta: 0 latão · 1 latão claro · 2 couro · 3 lente · 4 ferro
+    c = parte('ic_telescope')
+    tubo(c, [(-0.75, -0.2, 0), (-0.25, 0.04, 0)], [0.17, 0.17], 0, 12)
+    tubo(c, [(-0.3, 0.02, 0), (0.3, 0.3, 0)], [0.23, 0.23], 2, 12)
+    tubo(c, [(0.28, 0.29, 0), (0.78, 0.53, 0)], [0.3, 0.3], 0, 12)
+    for x, y, r in ((-0.27, 0.03, 0.27), (0.29, 0.3, 0.33), (0.76, 0.52, 0.35)):
+        cone(c, (x, y, 0), r, r, 0.1, 1, (0, 0, -64), 14)
+    bola(c, (0.83, 0.56, 0.06), (0.14, 0.24, 0.24), 3)
+    for x in (-0.45, 0.4):
+        tubo(c, [(0, 0.1, -0.1), (x, -0.92, 0)], [0.07, 0.055], 4, 8)
+    prisma(c, estrela(-0.55, 0.62, 0.3, 0.09), 0.1, 1, 0, 0.02)
+    # broto: 0 vaso · 1 vaso claro · 2 terra · 3 folha · 4 folha clara
+    c = parte('ic_sprout')
+    cone(c, (0, -0.6, 0), 0.38, 0.52, 0.56, 0, lados=16, borda=0.03, borda_cor=1)
+    cone(c, (0, -0.3, 0), 0.62, 0.62, 0.18, 1, lados=16, borda=0.04)
+    bola(c, (0, -0.22, 0), (0.48, 0.14, 0.48), 2)
+    tubo(c, [(0, -0.2, 0), (0.04, 0.2, 0), (0, 0.45, 0)], [0.09, 0.07, 0.06], 3, 8)
+    for lado in (-1, 1):
+        prisma(c, [(0, 0.34), (lado * 0.22, 0.72), (lado * 0.58, 0.9), (lado * 0.9, 0.82), (lado * 0.66, 0.46), (lado * 0.32, 0.3)], 0.14, 3, 0, 0.04, 4)
+        fio(c, [(lado * 0.08, 0.4), (lado * 0.62, 0.72)], 0.028, 4, 0.09, 6)
+    # peixe: 0 corpo · 1 barriga · 2 barbatana · 3 branco · 4 preto
+    c = parte('ic_fish')
+    prisma(c, [(0.42, 0), (0.98, 0.52), (0.84, 0), (0.98, -0.52)], 0.14, 2, 0, 0.035)
+    prisma(c, [(-0.28, 0.4), (0.02, 0.84), (0.36, 0.34)], 0.12, 2, 0, 0.03)
+    bola(c, (-0.12, 0, 0), (0.74, 0.52, 0.34), 0, seg=18, aneis=12)
+    bola(c, (-0.2, -0.17, 0.06), (0.57, 0.32, 0.31), 1)
+    prisma(c, [(-0.1, -0.12), (0.26, -0.52), (0.28, -0.12)], 0.1, 2, 0.38, 0.025)
+    bola(c, (-0.48, 0.13, 0.28), (0.15, 0.15, 0.1), 3)
+    pino(c, -0.5, 0.13, 0.37, 0.075, 4)
+    # balão: 0 vermelho · 1 amarelo · 2 cesto · 3 corda
+    c = parte('ic_balloon')
+    bola(c, (0, 0.3, 0), (0.7, 0.68, 0.6), 0, seg=18, aneis=12)
+    bola(c, (0, 0.3, 0.06), (0.34, 0.69, 0.57), 1, seg=18, aneis=12)
+    cone(c, (0, -0.4, 0), 0.14, 0.32, 0.24, 0, lados=12)
+    bloco(c, (0, -0.8, 0), (0.42, 0.32, 0.34), 2, borda=0.05)
+    for x in (-0.2, 0.2):
+        tubo(c, [(x, -0.68, 0.1), (x * 0.9, -0.44, 0.14)], [0.025, 0.025], 3, 6)
+    # chave: 0 ouro · 1 ouro claro · 2 gema
+    c = parte('ic_key')
+    fio(c, elipse(-0.45, 0.45, 0.36, 0.36, 0, 360, 16), 0.14, 0, 0, 10)
+    tubo(c, [(-0.2, 0.2, 0), (0.7, -0.7, 0)], [0.12, 0.12], 0, 10)
+    for x, y in ((0.4, -0.4), (0.66, -0.66)):
+        bloco(c, (x + 0.16, y + 0.16, 0), (0.38, 0.17, 0.18), 0, (0, 0, 45), 0.04, 1)
+    cristal(c, (-0.45, 0.27, 0.05), 0.36, 0.16, (2, 2, 2))
+    # pinheiro: 0 tronco · 1 verde · 2 verde claro · 3 estrela · 4 bola vermelha
+    c = parte('ic_tree')
+    cone(c, (0, -0.82, 0), 0.17, 0.15, 0.3, 0, lados=10)
+    for y, r, h in ((-0.42, 0.74, 0.62), (0.02, 0.6, 0.58), (0.44, 0.45, 0.54)):
+        cone(c, (0, y, 0), r, 0.02, h, 1, lados=12, borda=0.03, borda_cor=2)
+    prisma(c, estrela(0, 0.8, 0.22, 0.1, 5), 0.14, 3, 0, 0.03)
+    for x, y in ((-0.34, -0.5), (0.3, -0.3), (-0.14, 0.05), (0.14, 0.34)):
+        pino(c, x, y, 0.52 - (y + 0.5) * 0.3, 0.09, 4)
+    # pote de vaga-lumes: 0 vidro · 1 rolha · 2 aro · 3 luz · 4 luz clara
+    c = parte('ic_jar')
+    cone(c, (0, -0.22, 0), 0.6, 0.6, 1.3, 0, lados=16, borda=0.12)
+    cone(c, (0, 0.55, 0), 0.4, 0.4, 0.22, 2, lados=16, borda=0.03)
+    cone(c, (0, 0.78, 0), 0.34, 0.38, 0.28, 1, lados=12, borda=0.05)
+    for x, y, r in ((-0.22, -0.5, 0.17), (0.24, -0.12, 0.14), (-0.1, 0.16, 0.11)):
+        pino(c, x, y, 0.62, r, 3)
+        pino(c, x - 0.03, y + 0.03, 0.74, r * 0.45, 4)
+    # moedas: 0 ouro · 1 ouro claro · 2 ouro escuro
+    c = parte('ic_coin')
+    for i in range(3):
+        cone(c, (0.38, -0.78 + i * 0.22, -0.2), 0.52, 0.52, 0.2, 0, lados=20, borda=0.035, borda_cor=1)
+    disco(c, -0.22, 0.1, 0.7, 0.24, 0, 0.14, 0.06, 1)
+    disco(c, -0.22, 0.1, 0.48, 0.08, 2, 0.27, 0.02)
+    prisma(c, estrela(-0.22, 0.1, 0.34, 0.15, 5), 0.08, 1, 0.33, 0.02)
+    # bigorna: 0 ferro · 1 ferro claro · 2 brasa · 3 faísca
+    c = parte('ic_anvil')
+    bloco(c, (0.12, 0.1, 0), (1.34, 0.4, 0.62), 0, borda=0.08, borda_cor=1)
+    cone(c, (-0.72, 0.11, 0), 0.02, 0.2, 0.42, 0, (0, 0, -90), 10)
+    bloco(c, (0.12, -0.26, 0), (0.6, 0.38, 0.4), 0, borda=0.05)
+    bloco(c, (0.12, -0.62, 0), (1.14, 0.34, 0.66), 0, borda=0.08, borda_cor=1)
+    bloco(c, (0.1, 0.36, 0.05), (0.7, 0.14, 0.28), 2, borda=0.045)
+    for x, y, r in ((-0.35, 0.72, 0.19), (0.25, 0.88, 0.14), (0.66, 0.66, 0.17)):
+        prisma(c, estrela(x, y, r, r * 0.32), 0.1, 3, 0, 0.02)
+    # pergaminho: 0 papel · 1 papel escuro · 2 tinta · 3 lacre
+    c = parte('ic_scroll')
+    bloco(c, (0, 0, 0), (1.18, 1.4, 0.12), 0, borda=0.02)
+    for y in (0.74, -0.74):
+        tubo(c, [(-0.72, y, 0.06), (0.72, y, 0.06)], [0.19, 0.19], 1, 12)
+        for x in (-0.76, 0.76):
+            pino(c, x, y, 0.06, 0.14, 0)
+    for y, w in ((0.38, 0.8), (0.14, 0.66), (-0.1, 0.78)):
+        bloco(c, (-0.4 + w / 2, y, 0.08), (w, 0.08, 0.03), 2, borda=0.008)
+    disco(c, 0.22, -0.4, 0.22, 0.1, 3, 0.12, 0.03)
+    # poção: 0 vidro · 1 líquido · 2 rolha · 3 brilho
+    c = parte('ic_potion')
+    bola(c, (0, -0.3, 0), (0.68, 0.64, 0.5), 0, seg=18, aneis=12)
+    bola(c, (0, -0.42, 0.1), (0.57, 0.46, 0.47), 1, seg=18, aneis=12)
+    cone(c, (0, 0.42, 0), 0.21, 0.21, 0.42, 0, lados=14)
+    cone(c, (0, 0.63, 0), 0.29, 0.29, 0.11, 0, lados=14, borda=0.025)
+    cone(c, (0, 0.82, 0), 0.17, 0.21, 0.28, 2, lados=10, borda=0.035)
+    bola(c, (-0.3, -0.12, 0.55), (0.09, 0.17, 0.05), 3, seg=10, aneis=6)
+    for x, y, r in ((0.16, -0.44, 0.09), (0.3, -0.24, 0.055), (-0.08, -0.62, 0.06)):
+        pino(c, x, y, 0.57, r, 3)
+    # espada: 0 lâmina · 1 lâmina clara · 2 ouro · 3 couro · 4 gema
+    c = parte('ic_sword')
+    g = -45
+    def gira(pts):
+        a = math.radians(g)
+        return [(x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)) for x, y in pts]
+    prisma(c, gira([(-0.19, -0.3), (0.19, -0.3), (0.19, 0.9), (0, 1.2), (-0.19, 0.9)]), 0.14, 0, 0, 0.05, 1)
+    prisma(c, gira([(-0.035, -0.2), (0.035, -0.2), (0.035, 0.85), (-0.035, 0.85)]), 0.05, 1, 0.09, 0.008)
+    prisma(c, gira([(-0.55, -0.4), (-0.45, -0.24), (0.45, -0.24), (0.55, -0.4), (0.42, -0.5), (-0.42, -0.5)]), 0.26, 2, 0, 0.045)
+    prisma(c, gira([(-0.11, -0.48), (0.11, -0.48), (0.11, -0.98), (-0.11, -0.98)]), 0.18, 3, 0, 0.035)
+    (px, py), (qx, qy) = gira([(0, -1.08), (0, -0.37)])
+    bola(c, (px, py, 0), (0.17, 0.17, 0.15), 2)
+    pino(c, qx, qy, 0.17, 0.1, 4)
+    # redemoinho: 0 roxo · 1 claro
+    c = parte('ic_swirl')
+    pts = []
+    for i in range(30):
+        t = i / 29
+        a, r = math.radians(t * 640), 0.9 - t * 0.82
+        pts.append((math.cos(a) * r, math.sin(a) * r, 0))
+    tubo(c, pts, [0.19 - 0.11 * i / 29 for i in range(30)], 0, 10, 90)
+    pino(c, 0, 0, 0.06, 0.16, 1)
+    for x, y, r in ((0.72, 0.72, 0.13), (-0.78, -0.66, 0.1)):
+        pino(c, x, y, 0, r, 1)
+    # cometa: 0 pedra · 1 brilho · 2 rastro · 3 rastro claro
+    c = parte('ic_comet')
+    prisma(c, [(0.02, 0.4), (-0.98, 0.82), (-0.4, 0.22), (-0.98, 0.12), (-0.36, -0.14), (-0.82, -0.6), (0.02, -0.34), (0.5, 0.0)], 0.16, 2, -0.1, 0.04)
+    prisma(c, [(0.1, 0.22), (-0.6, 0.5), (-0.14, 0.02), (-0.55, -0.34), (0.12, -0.2)], 0.1, 3, 0.06, 0.025)
+    bola(c, (0.36, -0.12, 0.06), (0.52, 0.52, 0.46), 0, seg=16, aneis=10)
+    pino(c, 0.2, 0.04, 0.48, 0.14, 1)
+    for x, y in ((0.56, -0.24), (0.34, -0.36)):
+        pino(c, x, y, 0.47, 0.08, 2)
+    # gema: 0, 1, 2 tons
+    c = parte('ic_gem')
+    cristal(c, (0, -0.2, 0), 1.1, 0.5, (0, 1, 2))
+    cone(c, (0, -0.56, 0), 0.02, 0.38, 0.74, 1, lados=6)
+    for x, g in ((-0.55, 24), (0.55, -24)):
+        cristal(c, (x, -0.42, -0.1), 0.66, 0.24, (0, 1, 2), (0, 0, g))
+    # sino: 0 ouro · 1 ouro claro · 2 ouro escuro
+    c = parte('ic_bell')
+    cone(c, (0, -0.12, 0), 0.62, 0.38, 0.86, 0, lados=18, borda=0.04, borda_cor=1)
+    bola(c, (0, 0.3, 0), (0.39, 0.36, 0.39), 0, seg=18, aneis=12)
+    cone(c, (0, -0.58, 0), 0.82, 0.76, 0.18, 0, lados=18, borda=0.04, borda_cor=1)
+    bola(c, (0, -0.78, 0), (0.2, 0.18, 0.2), 2)
+    fio(c, elipse(0, 0.76, 0.16, 0.16, 0, 360, 10), 0.065, 2)
+    for lado in (-1, 1):
+        fio(c, elipse(0, 0.0, 0.96, 0.8, 90 - lado * 58, 90 - lado * 98, 6), 0.05, 1)
+    # livro: 0 capa · 1 capa clara · 2 páginas · 3 ouro · 4 gema
+    c = parte('ic_book')
+    bloco(c, (0.06, -0.04, -0.06), (1.32, 1.68, 0.3), 2, borda=0.02)
+    bloco(c, (-0.02, 0.02, 0.14), (1.4, 1.72, 0.14), 0, borda=0.05, borda_cor=1)
+    tubo(c, [(-0.7, -0.82, -0.02), (-0.7, 0.86, -0.02)], [0.18, 0.18], 0, 12)
+    for x in (-0.36, 0.56):
+        for y in (-0.7, 0.74):
+            bloco(c, (x, y, 0.23), (0.24, 0.24, 0.06), 3, borda=0.02)
+    disco(c, 0.1, 0.02, 0.36, 0.08, 3, 0.23, 0.02)
+    cristal(c, (0.1, -0.2, 0.28), 0.46, 0.18, (4, 4, 4))
+    # saco: 0 pano · 1 pano claro · 2 corda · 3 ouro
+    c = parte('ic_bag')
+    bola(c, (0, -0.3, 0), (0.76, 0.64, 0.5), 0, seg=18, aneis=12)
+    cone(c, (0, 0.34, 0), 0.34, 0.22, 0.3, 0, lados=12)
+    cone(c, (0, 0.62, 0), 0.22, 0.42, 0.32, 1, lados=10, borda=0.03)
+    cone(c, (0, 0.45, 0), 0.27, 0.27, 0.12, 2, lados=12)
+    disco(c, 0, -0.32, 0.27, 0.1, 3, 0.5, 0.025)
+    for x, y in ((0.74, -0.76), (-0.76, -0.8)):
+        disco(c, x, y, 0.2, 0.12, 3, 0.3, 0.03)
+    # nuvem: 0 nuvem · 1 gota
+    c = parte('ic_cloud')
+    for x, y, r in ((-0.5, 0.18, 0.4), (0.02, 0.4, 0.52), (0.52, 0.2, 0.42), (0.0, 0.08, 0.46)):
+        bola(c, (x, y, 0), (r, r * 0.9, r * 0.65), 0, seg=16, aneis=10)
+    for x, y in ((-0.48, -0.52), (0.02, -0.66), (0.52, -0.52)):
+        prisma(c, [(x, y + 0.3)] + elipse(x, y, 0.15, 0.17, 160, 380, 10), 0.16, 1, 0, 0.04)
+    # caveira: 0 osso · 1 órbita · 2 olho aceso
+    c = parte('ic_skull')
+    bola(c, (0, 0.18, 0), (0.78, 0.7, 0.55), 0, seg=18, aneis=12)
+    bloco(c, (0, -0.5, 0.06), (0.8, 0.46, 0.46), 0, borda=0.14)
+    for x in (-0.3, 0.3):
+        bola(c, (x, 0.08, 0.46), (0.23, 0.26, 0.13), 1)
+        pino(c, x, 0.05, 0.6, 0.09, 2)
+    prisma(c, [(0, -0.14), (-0.11, -0.34), (0.11, -0.34)], 0.1, 1, 0.52, 0.02)
+    for x in (-0.18, 0, 0.18):
+        bloco(c, (x, -0.6, 0.3), (0.055, 0.24, 0.04), 1, borda=0.008)
+    # alvo: 0 vermelho · 1 branco · 2 cabo · 3 pena
+    c = parte('ic_target')
+    for i, r in enumerate((0.9, 0.68, 0.46, 0.24)):
+        disco(c, -0.08, -0.08, r, 0.16, i % 2, -0.1 + i * 0.09, 0.03)
+    tubo(c, [(-0.08, -0.08, 0.3), (0.72, 0.72, 0.62)], [0.055, 0.055], 2, 8)
+    for pts in (((0.6, 0.68), (0.78, 1.02), (0.92, 0.9)), ((0.68, 0.6), (1.02, 0.78), (0.9, 0.92))):
+        prisma(c, list(pts), 0.08, 3, 0.6, 0.02)
+    # sol: 0 amarelo · 1 laranja · 2 claro
+    c = parte('ic_sun')
+    for i in range(8):
+        a = i * 45
+        pts = [(math.cos(math.radians(a + d)) * r, math.sin(math.radians(a + d)) * r) for d, r in ((-17, 0.6), (0, 1.05), (17, 0.6))]
+        prisma(c, pts, 0.16, 1, 0, 0.035)
+    disco(c, 0, 0, 0.6, 0.34, 0, 0.08, 0.12, 2)
+    pino(c, -0.2, 0.22, 0.26, 0.12, 2)
+    # lua: 0 lua · 1 cratera · 2 estrela
+    c = parte('ic_moon')
+    def meia(n=16):
+        fora = elipse(-0.05, 0, 0.9, 0.9, 62, 298, n)
+        a, b = fora[0], fora[-1]
+        dentro = [(a[0] - math.sin(math.pi * i / n) * 0.72, b[1] + (a[1] - b[1]) * i / n) for i in range(1, n)]
+        return fora + dentro
+    prisma(c, meia(), 0.34, 0, 0, 0.09)
+    for x, y, r in ((-0.6, 0.25, 0.14), (-0.45, -0.45, 0.11), (-0.7, -0.14, 0.07)):
+        disco(c, x, y, r, 0.04, 1, 0.19, 0.01)
+    prisma(c, estrela(0.52, 0.06, 0.38, 0.12), 0.14, 2, 0, 0.03)
+    # coroa: 0 ouro · 1 ouro claro · 2 gema vermelha · 3 gema azul
+    c = parte('ic_crown')
+    prisma(c, [(-0.82, -0.3), (-0.95, 0.56), (-0.45, 0.14), (0, 0.8), (0.45, 0.14), (0.95, 0.56), (0.82, -0.3)], 0.34, 0, 0, 0.07, 1)
+    bloco(c, (0, -0.48, 0), (1.72, 0.36, 0.44), 0, borda=0.09, borda_cor=1)
+    for x, y in ((-0.95, 0.64), (0, 0.9), (0.95, 0.64)):
+        pino(c, x, y, 0, 0.14, 1)
+    cristal(c, (0, -0.6, 0.2), 0.34, 0.15, (2, 2, 2))
+    for x in (-0.52, 0.52):
+        pino(c, x, -0.48, 0.23, 0.12, 3)
+
+
 def letras(v):
     """Número inteiro em letras: até 56 numa letra só; acima disso, letras de continuação (31 valores cada)."""
     r = ''
@@ -1438,6 +1791,7 @@ def main():
     mago()
     melhorias()
     sala_melhorias()
+    icones()
     for f in (faisca, vela, sala, fantasma, wyrm, estrela, fenix, grifo, ent, tita, kraken, dragao):
         f()
     linhas = []

@@ -13,9 +13,9 @@ const MODELS = {
   },
   vela(fancy) {
     const g = new THREE.Group(), pele = std('#ffffff', { vertexColors: true });
-    const cor = fancy ? ['#6a35b0', '#472080', '#f0b429', '#4f2394', '#f0bd92', '#ef8f80', '#e8e2f4', '#21140f', '#ffffff', '#5a3520', '#fbf0d2', '#b0243f', '#c79bff', '#fff3d6'] : ['#3a55b8', '#263a88', '#dfb35e', '#2c4298', '#f0bd92', '#ef8f80', '#a4552a', '#21140f', '#ffffff', '#6b3f24', '#fbf0d2', '#b0243f', '#c79bff', '#fff3d6'];
+    const cor = fancy ? ['#6a35b0', '#472080', '#f0b429', '#4f2394', '#e2a071', '#e0685a', '#e8e2f4', '#21140f', '#ffffff', '#5a3520', '#fbf0d2', '#b0243f', '#c79bff', '#fff3d6', '#8a35d8'] : ['#3a55b8', '#263a88', '#dfb35e', '#2c4298', '#e2a071', '#e0685a', '#a4552a', '#21140f', '#ffffff', '#6b3f24', '#fbf0d2', '#b0243f', '#c79bff', '#fff3d6', '#2468b8'];
     const peca = (nome, espelho) => mesh(blenderGeo(nome, cor, espelho), pele), body = new THREE.Group(); g.add(body); body.add(peca('vela_corpo')); if (fancy) body.add(peca('vela_manto'));
-    const head = peca('vela_cabeca'); head.position.y = 1; body.add(head);
+    const head = peca('vela_cabeca'); head.position.y = 1; body.add(head); const rosto = peca('vela_rosto'); rosto.userData.noOutline = true; head.add(rosto);
     const armR = peca('vela_braco_vela'), armL = peca(fancy ? 'vela_braco_cajado' : 'vela_braco_livro', true); armR.position.set(0.22, 0.86, 0.02); armL.position.set(-0.22, 0.86, 0.02); body.add(armR, armL);
     const flame = mesh(blenderGeo('sala_fogo', ['#ff9d1e', '#fff0a0']), std('#ffffff', { vertexColors: true, emissive: '#ff9a20', emissiveIntensity: 0.4 }), 0.065, 0.08, 0.33); armR.add(flame);
     const fglow = glowSprite('rgba(255,220,140,.8)', 'rgba(255,170,70,.25)', 0.7); fglow.position.set(0.065, 0.17, 0.33); armR.add(fglow);
@@ -149,7 +149,7 @@ function layoutFamiliars() {
   GENS.forEach(g => {
     const want = Math.min(S.gens[g.id], SHOW_MAX); const arr = famG[g.id]; const fancy = has('look_' + g.id);
     if (arr.length && arr[0].userData.fancy !== fancy) while (arr.length) { const m = arr.pop(); scene.remove(m); disposeTree(m); }
-    while (arr.length < want) { const m = MODELS[g.id](fancy); m.userData.fancy = fancy; outline(m); bakeModel(m); m.visible = !famHidden; m.userData.bs = m.scale.x; if (window.__booted) { m.userData.spawn = -SUMMON_T; m.scale.setScalar(0.001); } scene.add(m); arr.push(m); }
+    while (arr.length < want) { const m = MODELS[g.id](fancy); m.userData.fancy = fancy; outline(m); bakeModel(m); outlineFino(m); m.visible = !famHidden; m.userData.bs = m.scale.x; if (window.__booted) { m.userData.spawn = -SUMMON_T; m.scale.setScalar(0.001); } scene.add(m); arr.push(m); }
     while (arr.length > want) { const m = arr.pop(); scene.remove(m); disposeTree(m); }
   });
 }
@@ -342,7 +342,7 @@ function thumbInit() { // 3D pequeno só para tirar fotos (familiares e bestiár
 function thumbFree() { clearTimeout(_thumbT); _thumbT = setTimeout(() => { if (thumbR) { thumbR.dispose(); thumbR.forceContextLoss(); thumbR = null; } }, 3000); }
 // v295 (pedido do Vander): o familiar enche o retrato (192×192) e ganha uma linha preta em volta, como os outros ícones do jogo.
 // Ordem do desenho: brilho atrás, linha preta no meio, familiar na frente.
-const THUMB_LINHA = 6, THUMB_T = { wyrm: 0.4, grifo: 0.5, dragao: 0.4 }, THUMB_POSE = { wyrm: 0.75, sala: 0.8, grifo: 0.6, estrela: -0.45, coruja: -0.2, golem: 0.3 }; // de que lado cada um aparece no retrato
+const THUMB_LINHA = 6, THUMB_T = { wyrm: 0.4, grifo: 0.5, dragao: 0.4 }, THUMB_POSE = { vela: -0.2, wyrm: 0.75, sala: 0.8, grifo: 0.6, estrela: -0.45, coruja: -0.2, golem: 0.3 }; // de que lado cada um aparece no retrato
 function thumbRecorta(src) {
   const N = 192, n = src.width, tela = k => { const e = document.createElement('canvas'); e.width = e.height = k; return e; };
   const a = tela(n), c = a.getContext('2d', { willReadFrequently: true }); c.drawImage(src, 0, 0);

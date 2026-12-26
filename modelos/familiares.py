@@ -668,16 +668,27 @@ def vela():
 
     h = parte('vela_cabeca')  # gira em y = 1,0
     bola(h, (0, 0.2, 0), (0.285, 0.275, 0.26), 4, seg=16, aneis=10)
+    f = parte('vela_rosto')  # olhos, bochechas e boca: parte sem contorno, senão as linhas viram borrão no rosto pequeno
     for s in (-1, 1):
-        bola(h, (s * 0.105, 0.185, 0.242), (0.047, 0.072, 0.02), 7, (0, s * 20, 0), 9, 6)
-        bola(h, (s * 0.105 - 0.014, 0.212, 0.262), (0.017, 0.022, 0.008), 8, seg=6, aneis=4)
-        bola(h, (s * 0.18, 0.105, 0.2), (0.035, 0.022, 0.015), 5, (0, s * 38, 0), 7, 5)
+        g = girar((-4, s * 24, 0))
+        q = Vector((s * 0.108, 0.19, 0.232))
+
+        def camada(x, y, z, l, a, cor, seg=14):
+            bola(f, q + g @ Vector((x, y, z)), (l, a, 0.012), cor, (-4, s * 24, 0), seg, 6)
+        camada(0, 0, 0, 0.058, 0.077, 7)  # contorno
+        camada(0, -0.004, 0.006, 0.048, 0.065, 8)  # branco
+        camada(-s * 0.008, -0.004, 0.012, 0.036, 0.052, 14)  # íris
+        camada(-s * 0.008, -0.002, 0.018, 0.021, 0.034, 7, 10)  # pupila
+        camada(-0.016, 0.024, 0.024, 0.014, 0.017, 8, 8)  # brilho
+        tubo(f, [q + g @ Vector((x * s, y, 0.012)) for x, y in ((-0.05, 0.058), (0.0, 0.082), (0.052, 0.06), (0.072, 0.066))], [0.008, 0.013, 0.012, 0.004], 7, 5, 6)  # cílios
+        bola(f, (s * 0.195, 0.105, 0.192), (0.036, 0.021, 0.012), 5, (-10, s * 44, 0), 9, 5)
+    tubo(f, [(x, y, 0.257 - abs(x) * 0.25) for x, y in ((-0.042, 0.083), (0, 0.066), (0.042, 0.083))], [0.005, 0.009, 0.005], 7, 5, 6)
+    for s in (-1, 1):
         for j in range(3):  # cabelo saindo do chapéu
             pena(h, (s * (0.25 - j * 0.03), 0.38, 0.03 - j * 0.1), 0.24 - j * 0.02, 0.07, 6, (8, 0, s * 14), 0.05, 7, 5)
     for x in (-0.09, 0.0, 0.09):
         pena(h, (x, 0.42, 0.2), 0.13, 0.05, 6, (-22, 0, x * 160), 0.03, 7, 5)
-    bola(h, (0, 0.13, 0.262), (0.03, 0.025, 0.028), 5, seg=7, aneis=5)
-    sorriso(h, (0, 0.065, 0.238), 0.045, 7, 0.012, 0.011)
+    bola(h, (0, 0.135, 0.258), (0.024, 0.02, 0.02), 4, seg=7, aneis=5)
     chapa(h, lambda u, v: (lambda a, r: (math.sin(a) * r, 0.4 + 0.03 * math.sin(a * 2 + 0.6) * v - 0.02 * v + 0.13 * math.cos(a) * r, math.cos(a) * r))(u * math.tau, 0.14 + v * 0.28), 24, 2, 0.035, lambda u, v: 3)
     tubo(h, [(0, 0.4, 0), (0, 0.55, -0.03), (0.03, 0.72, -0.08), (0.15, 0.85, -0.13), (0.29, 0.81, -0.15)], [0.262, 0.2, 0.125, 0.065, 0.012], 3, 12, 14)
     tubo(h, [(math.sin(a) * 0.255, 0.435 + 0.03 * math.cos(a), math.cos(a) * 0.255) for a in (i / 20 * math.tau for i in range(20))], [0.034], 2, 6, fechado=True)

@@ -40,8 +40,8 @@ let _outM = null;
 function outlineMat() {
   if (_outM) return _outM;
   _outM = new THREE.ShaderMaterial({
-    side: THREE.BackSide, fog: true, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { thick: { value: 0.0042 } }]),
-    vertexShader: `uniform float thick; attribute vec3 onormal;
+    side: THREE.BackSide, fog: true, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { thick: { value: 0.0042 }, teto: { value: 60 } }]),
+    vertexShader: `uniform float thick, teto; attribute vec3 onormal;
       #include <fog_pars_vertex>
       void main(){
         vec4 p = vec4(position, 1.0); vec3 nn = onormal;
@@ -54,7 +54,7 @@ function outlineMat() {
         #ifdef USE_INSTANCING
           ax = instanceMatrix * ax;
         #endif
-        mv.xyz += n * thick * min(-mv.z, 60.0) * smoothstep(0.002, 0.02, length((modelViewMatrix * ax).xyz));
+        mv.xyz += n * thick * min(-mv.z, teto) * smoothstep(0.002, 0.02, length((modelViewMatrix * ax).xyz));
         gl_Position = projectionMatrix * mv; vec4 mvPosition = mv;
         #include <fog_vertex>
       }`,
@@ -87,6 +87,12 @@ function outline(root) {
     h.userData.isHull = true; h.raycast = () => {}; m.add(h);
   }
   return root;
+}
+// v295: Mago e familiares são pequenos na tela; de longe o contorno normal tampava as cores. Aqui ele para de engrossar a partir de 14 de distância
+let _outFino = null;
+function outlineFino(root) {
+  if (!_outFino) { _outFino = outlineMat().clone(); _outFino.uniforms.teto.value = 14; _outFino.userData.keep = true; }
+  root.traverse(n => { if (n.userData.isHull && n.material === outlineMat()) n.material = _outFino; }); return root;
 }
 function std(color, o = {}) { return toonMat(Object.assign({ color, roughness: 0.75, metalness: 0.05, flatShading: true }, o)); }
 function glow(color, k = 1.4) { return toonMat({ color, emissive: color, emissiveIntensity: k, roughness: 0.4, flatShading: true }); }
@@ -554,7 +560,7 @@ function initScene() {
   crystal.userData.stars = [0, 1, 2].map(i => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex(), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, color: '#e8fffb' })); sp.scale.setScalar(0.01); sp.userData.t = i * 0.55; crystal.add(sp); return sp; });
   crystalLight = new THREE.PointLight('#7fe3d4', 2.2, 30, 1.6); crystal.add(crystalLight);
   scene.add(crystal);
-  mage = buildMage(); outline(mage); scene.add(mage); applyMageSkin();
+  mage = buildMage(); outlineFino(outline(mage)); scene.add(mage); applyMageSkin();
   beam = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1, 6, 1, true).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: '#9ff3e6', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
   scene.add(beam); applyPathLook(); forgeLook();
   scene.add(foeLayer, boltLayer, fxLayer);

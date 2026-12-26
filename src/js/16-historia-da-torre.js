@@ -1,10 +1,11 @@
 /* ================= HISTÓRIA DA TORRE (v296, ideia escolhida pelo Vander) ================= */
-// Um livro de 5 capítulos com 4 páginas cada. As páginas caem em ordem, uma por horda vencida ou Despertar, quando a condição da próxima já foi cumprida.
+// Um livro de 5 capítulos com 4 páginas cada, que a Névoa apagou. A tinta volta em ordem, uma página por horda vencida ou Despertar, quando a condição da próxima já foi cumprida.
+// Páginas apagadas aparecem no livro com a escrita desbotada e sem sentido; na próxima da fila, algumas palavras vão voltando conforme a pessoa chega perto (ideia do Vander).
 // Quem já joga há muito tempo também recebe uma por vez. Ler um capítulo inteiro dá Fragmentos, e o livro todo dá o Manto de Aldren.
 // Estado em S.hist, guardado no Despertar: n = páginas achadas, v = páginas lidas { índice: 1 }
 // {N} no texto é o nome que o cristal levou: aparece borrado em todas as páginas até a pessoa ler a página HIST_NOME.
 const HIST_CAP = 4, HIST_NOME = 15;
-const hH = n => [`Vença a horda ${n}`, () => (S.bestWave || 0) >= n], hM = n => [`Abra o Marco ${n} da Árvore Rúnica`, () => marco() >= n];
+const hH = n => [`Vença a horda ${n}`, () => (S.bestWave || 0) >= n, () => (S.bestWave || 0) / n], hM = n => [`Abra o Marco ${n} da Árvore Rúnica`, () => marco() >= n, () => marco() / n];
 const HIST = [
   { t: 'A Primeira Torre', quem: 'Ilvara', p: [
     [hH(1), 'Meu nome é Ilvara. Cheguei a este morro com um cristal do tamanho de uma noz e nenhum juízo. Plantei o cristal na terra, e de manhã havia uma torre em volta dele, com uma porta, três degraus e uma goteira. Escrevo para o caso de alguém, um dia, achar esta torre e querer saber de onde ela veio.'],
@@ -24,7 +25,7 @@ const HIST = [
   { t: 'O Que o Cristal Lembra', quem: 'Ilvara', p: [
     [hM(5), 'Estou velha, e a torre também. Quando ela não aguenta mais, o cristal a desfaz e começa outra, do primeiro degrau. Chamei isso de Despertar. Da torre que some ficam umas pedrinhas gravadas, as Runas Ancestrais. Elas são tudo o que a torre viveu e não quis esquecer.'],
     [hH(40), 'Vou deixar o cristal dormindo até que chegue alguém de mão leve e muita paciência. Você, que está lendo: se a torre acordou com o seu toque, ela escolheu você. Perdoe a goteira. Ela volta em toda torre, e nunca descobri por quê.'],
-    [hM(6), 'Agora quem escreve sou eu, o mago que acordou a torre. Achei o livro de Ilvara folha por folha, caído entre os monstros. Esta noite o Cavaleiro Sem Rosto chegou perto da muralha, e a minha raposa correu até ele, abanando o rabo. Ele baixou a espada, só por um instante. Quantos anos tem esta raposa?', 'O mago'],
+    [hM(6), 'Agora quem escreve sou eu, o mago que acordou a torre. Achei o livro de Ilvara com a tinta apagada, e ela volta um pouco a cada horda que a torre vence. Esta noite o Cavaleiro Sem Rosto chegou perto da muralha, e a minha raposa correu até ele, abanando o rabo. Ele baixou a espada, só por um instante. Quantos anos tem esta raposa?', 'O mago'],
     [hH(45), 'Encostei o ouvido no cristal, como Ilvara ensinou, e esperei a noite inteira. Perto do amanhecer escutei alguém rindo e martelando uma goteira. Depois a voz dela, longe, chamando todo mundo para jantar. Chamando pelo nome. Aldren. O nome dele é Aldren.', 'O mago'] ] },
   { t: 'A Porta Aberta', quem: 'O mago', p: [
     [hH(50), 'Folheei o livro desde o começo. Os borrões sumiram, e em cada mancha agora está escrito Aldren. A Névoa só consegue guardar o que ninguém lembra. Tanto fogo, tanto raio, e o que ela mais teme é que alguém diga um nome.'],
@@ -38,7 +39,7 @@ const histN = (s = S) => (s.hist && s.hist.n) || 0;
 const histLidas = (s = S) => Object.keys((s.hist && s.hist.v) || {}).length;
 const histCapLido = c => { const v = histS().v; for (let i = 0; i < HIST_CAP; i++) if (!v[c * HIST_CAP + i]) return false; return true; };
 const histPremio = () => Math.ceil(shardPer(hordeLvl()) * 15 * lootMult());
-const HISTV = { sig: '', i: -1, pop: null, novo: -1, fim: 0, foco: null };
+const HISTV = { sig: '', f: -1, pop: null, novo: -1, fim: 0, foco: null, vira: 0 };
 
 /* ---------- achar uma página: chamado ao vencer a horda e ao despertar ---------- */
 function histChega() {
@@ -49,57 +50,111 @@ function histChega() {
 }
 function histTick() { // o aviso é um pergaminho, um por vez, e espera a horda, a abertura e as telas cheias. Não trava o jogo
   const V = HISTV, agora = performance.now();
-  if (V.pop) { ABAV.prox = Math.max(ABAV.prox, agora + 3000); if (H_.active || agora > V.fim || V.i >= 0) histPopFecha(); return; }
+  if (V.pop) { ABAV.prox = Math.max(ABAV.prox, agora + 3000); if (H_.active || agora > V.fim || V.f >= 0) histPopFecha(); return; }
   if (V.novo < 0 || H_.active || INTRO.on || OPEN.on || AWK.busy || AWAYN.hold || ABAV.el || coverOpen() || REI.foc) return;
   const i = V.novo, P = HIST_PG[i]; V.novo = -1; if (!P || histS().v[i]) return;
   const e = V.pop = document.createElement('div'); V.fim = agora + 15000; e.className = 'abahist'; e.setAttribute('role', 'status');
-  e.innerHTML = `<small>Página perdida</small><b>${HIST[P.c].t}</b><p>${P.i ? 'Mais uma folha do livro da torre voltou com o vento.' : 'Uma folha antiga caiu aos pés da torre. Começa um capítulo novo.'}</p><div class="btnrow"><button class="btn small" type="button" data-hp="${i}">Ler</button><button class="btn small ghost" type="button" data-hp="">Depois</button></div>`;
+  e.innerHTML = `<small>A tinta voltou</small><b>${HIST[P.c].t}</b><p>${P.i ? 'Mais uma página do livro da torre pode ser lida.' : 'Um capítulo novo apareceu no livro da torre.'}</p><div class="btnrow"><button class="btn small" type="button" data-hp="${i}">Ler</button><button class="btn small ghost" type="button" data-hp="">Depois</button></div>`;
   e.addEventListener('pointerdown', v => v.stopPropagation());
   e.addEventListener('click', v => { const b = v.target.closest('[data-hp]'); if (!b) return; histPopFecha(); if (b.dataset.hp) histLe(+b.dataset.hp); });
   $('view').appendChild(e); SND.play('reliquia');
 }
 function histPopFecha() { if (HISTV.pop) HISTV.pop.remove(); HISTV.pop = null; }
 
-/* ---------- desenhos dos capítulos: SVG parado de 400×150, montado só quando aparece ---------- */
-const HK = '#05060c', hP = (d, f, w = 3, c = HK) => `<path d="${d}" fill="${f}"${w ? ` stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"` : ''}/>`;
-const hC = (x, y, r, f, w = 3) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"${w ? ` stroke="${HK}" stroke-width="${w}"` : ''}/>`;
-const hEst = [[28, 30], [78, 18], [128, 44], [176, 16], [262, 22], [318, 40], [366, 18]].map(([x, y]) => hP(`M${x} ${y - 5}l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5Z`, '#fff1c8', 0)).join('');
-const hTorre = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${hP('M-17 0-14-62H14L17 0Z', '#9aa3c8')}${hP('M-20-62h40v-9h-8v5h-8v-5h-8v5h-8v-5h-8Z', '#7d86ad')}${hP('M0-110 11-92 0-74-11-92Z', '#7fe3d4')}${hP('M-7 0v-13a7 7 0 0 1 14 0V0Z', '#5a3418', 2.5)}${hP('M-4-42a4 4 0 0 1 8 0v8h-8Z', '#ffe08a', 2)}</g>`;
-const hRaposa = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s} ${Math.abs(s)})">${hP('M-14 0c-22 2-24-20-12-26 0 10 6 14 14 14Z', '#f08a3c', 2.5)}${hP('M-26-26c-5 4-7 9-6 14l9-6Z', '#fff1dc', 2)}${hP('M-14 0c-4-18 6-24 14-24 10 0 12 12 10 24Z', '#f08a3c', 2.5)}${hP('M-3-22-5-40 4-34h6l9-6-2 16c-4 8-16 9-20 2Z', '#f08a3c', 2.5)}${hC(4, -27, 1.6, HK, 0)}${hC(12, -27, 1.6, HK, 0)}</g>`;
-const hCav = (x, y, s, olhos) => `<g transform="translate(${x} ${y}) scale(${s})">${hP('M-15-44C-34-28-32-10-30 0h20Z', '#9a2632')}${hP('M-14 0-16-44h32L14 0H4V-14h-8V0Z', '#6d7690')}${hP('M-22-46h44l-5 13h-34Z', '#8f9ab8')}${hP('M-12-48v-14a12 13 0 0 1 24 0v14Z', '#8f9ab8')}${hP('M-8-62H8v8H-8Z', '#0b0d1a', 2)}${olhos ? hC(-3.5, -58, 2, '#ffe9a8', 0) + hC(3.5, -58, 2, '#ffe9a8', 0) : ''}${hP('M0-75c8-12 18-8 20 0-7-3-13 0-16 6Z', '#c9303f', 2.5)}</g>`;
-const hMaga = (x, y, s, m = '#7a4fc0', cab = '#c9562f') => `<g transform="translate(${x} ${y}) scale(${s})">${hP('M-16 0C-14-22-10-36 0-36S14-22 16 0Z', m)}${hC(0, -42, 10, '#f2c9a8')}${hP('M-11-40c-3-18 25-18 22 0-2-6-6-8-11-8s-9 2-11 8Z', cab, 2.5)}${hC(-3.5, -41, 1.4, HK, 0)}${hC(3.5, -41, 1.4, HK, 0)}</g>`;
+/* ---------- desenhos dos capítulos: parecem feitos à mão, com nanquim e aquarela, direto no papel (pedido do Vander) ---------- */
+// SVG parado de 400×300. O traço tremido e a mancha de tinta vêm do filtro #hMao, e as sombras riscadas do padrão #hRisco (os dois em corpo.html)
+const HK = '#2b1a0e', hP = (d, f = 'none', w = 2, c = HK) => `<path d="${d}" fill="${f}"${w ? ` stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"` : ''}/>`;
+const hC = (x, y, r, f, w = 2) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"${w ? ` stroke="${HK}" stroke-width="${w}"` : ''}/>`;
+const hS = d => `<path d="${d}" fill="url(#hRisco)"/>`, hG = (x, y, s, t) => `<g transform="translate(${x} ${y}) scale(${s} ${Math.abs(s)})">${t}</g>`; // sombra riscada; figura no lugar (s negativo vira para a esquerda)
+const hTraco = (ds, w = 1.2, o = .7) => `<g opacity="${o}">${ds.map(d => hP(d, 'none', w)).join('')}</g>`;
+const hRaios = (x, y, a, b, n, i0 = 0, i1 = 1) => hTraco([...Array(n)].map((_, i) => { const t = Math.PI * 2 * (i0 + (i1 - i0) * i / n), k = i % 2 ? .8 : 1; return `M${(x + Math.cos(t) * a).toFixed(1)} ${(y + Math.sin(t) * a).toFixed(1)}L${(x + Math.cos(t) * b * k).toFixed(1)} ${(y + Math.sin(t) * b * k).toFixed(1)}`; }), 1.4, .6);
+const hMancha = (c, d = 'M22 60C60 8 130 26 196 14S344 20 376 66 392 176 372 236 270 286 190 280 40 288 22 232 2 108 22 60Z') => hP(d, c, 0); // aguada de fundo, com a borda solta
+const hEst = l => l.map(([x, y]) => hP(`M${x} ${y - 5}v10M${x - 5} ${y}h10M${x - 3} ${y - 3}l6 6M${x + 3} ${y - 3}l-6 6`, 'none', 1.1)).join('');
+const hArv = (x, y, s) => hG(x, y, s, hP('M-3 0v-12h6V0Z', '#a88660', 1.8) + hP('M-17-10 0-34 17-10ZM-13-26 0-48 13-26ZM-9-41 0-60 9-41Z', '#8fae84', 1.8) + hS('M2-12h14L5-28h7L4-46h4L0-60Z'));
+const hCristal = (x, y, s) => hG(x, y, s, hP('M0-60 34-16 0 60-34-16Z', '#a9dcd2') + hP('M-34-16h68M0-60-12-16 0 60 12-16Z', 'none', 1.5) + hS('M12-16h22L0 60Z') + hP('M-22-22-8-42', 'none', 1.5, '#fff8e4'));
+const hTorre = (x, y, s) => hG(x, y, s, hP('M-24 0-19-92h38L24 0Z', '#c9c2b4') + hP('M-26-92h52v-14h-10v7h-10v-7H-6v7h-10v-7h-10Z', '#b8b0a2') + hS('M4 0 6-92h13L24 0Z') + hTraco(['M-17-74h9M-4-80h8M-18-56h7M-6-62h9M-20-34h10M-20-18h8M8-46h8M-4-30h7M10-22h9']) + hP('M-9 0v-19a9 9 0 0 1 18 0V0Z', '#94653c') + hTraco(['M-3 0v-26M3 0v-26'], 1) + hP('M-6-54v-9a6 6 0 0 1 12 0v9Z', '#f3cf7c', 1.6)) + hCristal(x, y - 128 * s, .42 * s);
+const hRaposa = (x, y, s = 1) => hG(x, y, s, hP('M-12 0c-26 3-30-22-15-34 0 14 9 16 17 17Z', '#e2975c') + hP('M-27-34c-7 6-8 12-6 18l11-8Z', '#f7e8cc', 1.6) + hP('M-14 0c-5-20 6-28 15-28 11 0 14 14 12 28Z', '#e2975c') + hP('M-4-24-7-46 5-38h7l10-8-1 20c-4 11-19 12-25 2Z', '#e2975c') + hP('M4-24c4 6 9 6 13 0-3 9-10 9-13 0Z', '#f7e8cc', 1) + hC(3, -30, 1.5, HK, 0) + hC(14, -30, 1.5, HK, 0) + hTraco(['M-9-3l3-10M-4-2l2-12M-24-12l8 5M-26-18l8 6M8-4v-7']));
+// gente: manto, cabeça e cabelo; o: { m manto, h cabelo, b barba, olho 'x' fechado }
+const hGente = (x, y, s, o) => hG(x, y, s, hP('M-19 0C-18-30-13-46 0-46S18-30 19 0Z', o.m) + hS('M4 0C7-20 6-36 2-46 14-44 18-26 19 0Z') + hP(o.br || 'M-12-34c-7 8-9 14-7 20M12-34c7 8 9 14 7 20') + hC(0, -56, 12, '#f0cfa8') + hP(o.h[1], o.h[0]) + (o.olho ? hP('M-7-55q2.5 3 5 0M3-55q2.5 3 5 0', 'none', 1.5) : hC(-4, -55, 1.5, HK, 0) + hC(5, -55, 1.5, HK, 0)) + (o.b ? hP('M-11-53c0 18 3 28 11 34 8-6 11-16 11-34-5 5-17 5-22 0Z', '#f4efe0', 1.7) + hTraco(['M-4-44l2 16M3-44l-1 18']) : hP('M-2-49q3 2 5 0', 'none', 1.3)));
+const HCAB = { ilvara: ['#c9754a', 'M-12-50c-6-24 4-22 12-22s19 0 13 24c4 8 3 14 1 18-6-6-3-20-5-27-7 0-12-3-14-6-2 4-6 6-8 8 1 8-1 18-6 23-1-6 4-10 7-18Z'], morvan: ['#5a5360', 'M-13-52c-3-22 8-21 13-20 8-2 17 4 13 20-3-7-7-10-11-10-4 4-11 3-15 10Z'], aldren: ['#9a6b3c', 'M-13-54c-2-20 8-18 13-18 9-1 16 5 13 18-3-5-6-8-8-8-6 3-14 1-18 8Z'], mago: ['#5f73b5', 'M-19-58C-8-66-4-86 10-96c-2 12 4 26 9 38-10 5-28 5-38 0Z'] };
+const hCav = (x, y, s, o = {}) => hG(x, y, s, hP('M-14-50C-36-34-36-14-32 0h22Z', '#c2675c') + hTraco(['M-28-4l5-26M-22-3l4-28']) + hP('M-14 0-15-48h30L14 0H4v-18h-8V0Z', '#a9adb2') + hP('M-22-52h44l-5 15h-34Z', '#c0c4c6') + hS('M2-52h20l-5 15-2 37H5v-18L2-20Z') + (o.nu ? hC(0, -64, 12, '#f0cfa8') + hP('M-13-62c-2-20 8-18 13-18 9-1 16 5 13 18-3-5-6-8-8-8-6 3-14 1-18 8Z', '#9a6b3c') + (o.nu === 1 ? hC(-4, -63, 1.5, HK, 0) + hC(5, -63, 1.5, HK, 0) + hP('M-4-57q4 4 8 0', 'none', 1.4) : hP('M-7-63q2.5 3 5 0M3-63q2.5 3 5 0', 'none', 1.5)) : hP('M-13-52v-17a13 14 0 0 1 26 0v17Z', '#c0c4c6') + hP('M-9-68H9v9H-9Z', '#2b1a0e', 1.5) + hP('M0-82c9-14 21-9 23 1-8-4-15 0-19 7Z', '#c2675c')) + (o.esp ? hP('M24-44 29-100l5 56-5 6Z', '#dcdcd6', 1.7) + hP('M20-42h18M29-42v12', 'none', 3) + hP('M16-46c4 6 8 8 12 8') : ''));
+const hVulto = (x, y, s) => hG(x, y, s, hP('M-18 0c-6-34 2-46 18-46S24-34 18 0c-6-6-9-6-12 0-4-6-8-6-12 0-3-6-7-6-12 0Z', '#5f6a6c') + hS('M-18 0c-6-34 2-46 18-46S24-34 18 0Z') + hC(-6, -28, 2.6, '#e8b45c', 1) + hC(7, -28, 2.6, '#e8b45c', 1));
 const HIST_CENA = [
-  () => `<rect width="400" height="150" fill="#27306e"/>${hEst}${hC(334, 40, 18, '#ffe9a8')}${hP('M-4 118C60 92 110 124 180 96S330 78 404 110V154H-4Z', '#3a5a86', 0)}${hP('M-4 134C80 120 120 104 206 104S330 122 404 134V154H-4Z', '#4f8a4c')}${hTorre(206, 108, .82)}${hMaga(148, 122, .72)}${hMaga(118, 126, .72, '#2f6f86', '#2a2438')}${hCav(272, 122, .56, 1)}${hRaposa(306, 128, .62)}`,
-  () => `<rect width="400" height="150" fill="#3a2452"/>${hP('M200-10 40 160H360Z', '#5b3a86', 0)}${hP('M200 0 112 160h176Z', '#8a5cc0', 0)}${hP('M200 6 236 58 200 118 164 58Z', '#7fe3d4')}${hP('M200 6 210 58 200 118M164 58h72', 'none', 2.5)}${hP('M176 46l12-10M182 78l8 12', 'none', 4, '#e9fffb')}${hP('M-4 126H404V154H-4Z', '#241536')}${hCav(268, 130, .92, 0)}${hMaga(112, 132, .95)}${hRaposa(326, 134, -.85)}`,
-  () => `<rect width="400" height="150" fill="#16323a"/>${hP('M-4 66C40 44 70 76 120 58S210 40 262 62 350 42 404 60V154H-4Z', '#245058', 0)}${hP('M160 154c-6-60 8-94 40-94s46 34 40 94Z', '#2b1f4a')}${hP('M180 62c0-32 40-32 40 0 0 12-6 14-6 24h-28c0-10-6-12-6-24Z', '#e9e1cc')}${hC(191, 62, 5.5, '#0b0d1a', 0)}${hC(209, 62, 5.5, '#0b0d1a', 0)}${hC(191, 62, 2.4, '#7fe3ff', 0)}${hC(209, 62, 2.4, '#7fe3ff', 0)}${hP('M194 78v8M200 78v8M206 78v8', 'none', 2)}${hP('M178 44l-3-22 13 10 12-16 12 16 13-10-3 22Z', '#e0b13c')}${hP('M-4 112C40 92 82 122 134 108S250 100 300 112 360 98 404 108V154H-4Z', '#4d8a90', 0)}${hCav(76, 134, .66, 0)}${[[118, 126], [290, 120], [324, 128], [356, 118]].map(([x, y]) => hP(`M${x - 13} ${y + 20}c-2-20 2-28 13-28s15 8 13 28Z`, '#0f2228', 2.5) + hC(x - 4, y + 2, 2, '#ff7a6b', 0) + hC(x + 4, y + 2, 2, '#ff7a6b', 0)).join('')}${hP('M-4 138C60 124 120 144 190 134S330 142 404 130V154H-4Z', '#7fb8ba', 0)}`,
-  () => `<rect width="400" height="150" fill="#1c4d63"/>${hP('M200-30 60 170H340Z', '#26667f', 0)}${hP('M200 4 250 70 200 146 150 70Z', '#7fe3d4')}${hP('M150 70h100M200 4l-16 66 16 76 16-76Z', 'none', 2.5)}<g transform="translate(200 116)">${hCav(0, 0, .62, 1)}</g>${[[62, 40, 'M-8-10v20M-8-10l14 7-14 7'], [104, 98, 'M-7-10v20M7-10v20M-7-4l14 8'], [298, 36, 'M0-10v20M0-10l8 7M0-3l8 7'], [342, 92, 'M-7 10V-10L7 10V-10'], [42, 104, 'M0-10-8 0 0 10 8 0Z'], [284, 120, 'M-6-9 6 9M6-9-6 9']].map(([x, y, d]) => `<g transform="translate(${x} ${y})">${hP('M-16-18h32l5 8-4 28h-34l-4-28Z', '#9a86d8')}${hP(d, 'none', 3.5, '#fff1c8')}</g>`).join('')}`,
-  () => `<rect width="400" height="150" fill="#33406e"/>${hP('M-4-4H404V126H-4Z', '#7d86ad', 0)}${[[20, 14], [92, 40], [32, 74], [300, 20], [352, 58], [290, 84]].map(([x, y]) => `<rect x="${x}" y="${y}" width="48" height="22" rx="5" fill="#8f98c0"/>`).join('')}${hP('M146 126V56a54 54 0 0 1 108 0v70Z', '#5a3418')}${hP('M156 126V58a44 44 0 0 1 88 0v68Z', '#ffe08a')}${hP('M156 126 96 154H304L244 126Z', '#ffd36a', 0)}${hP('M-4 126H404', 'none', 3)}${hP('M156 58 122 46v92l34-12Z', '#8a5a2a')}${hP('M244 58l34-12v92l-34-12Z', '#8a5a2a')}${hC(134, 92, 3, '#ffd36a', 2)}${hC(266, 92, 3, '#ffd36a', 2)}${hMaga(180, 134, .82, '#2a3cb0', '#eef0ff')}${hP('M180 119c-9 0-9-14-8-16h16c1 2 1 16-8 16Z', '#eef0ff', 2.5)}${hCav(222, 136, .82, 1)}${hRaposa(262, 144, -.8)}`,
+  // Ilvara, Morvan e o guarda na primeira noite da torre
+  () => hMancha('#cfd3c6') + hC(324, 66, 21, '#f6e6b4') + hS('M324 45a21 21 0 0 1 0 42 26 26 0 0 0 0-42Z') + hEst([[62, 62], [112, 38], [152, 84], [262, 40], [286, 108], [90, 112]]) + hP('M8 206C70 160 116 186 164 162S300 150 392 204L380 250H20Z', '#b9c6ae', 1.4) + hTraco(['M60 186l16-8M86 184l14-4M300 172l18 8M330 184l14 8'])
+    + hArv(56, 226, .9) + hArv(88, 216, .66) + hArv(352, 226, 1) + hArv(318, 214, .62) + hP('M12 246C90 214 150 206 204 206S320 216 390 248C330 284 90 288 12 246Z', '#a9bd8a') + hTorre(204, 212, 1.08) + hRaios(204, 74, 34, 56, 16) + hP('M196 212c-10 18-34 30-22 60M214 212c0 20-6 34 8 58', 'none', 1.5)
+    + hGente(134, 262, .8, { m: '#a58cc0', h: HCAB.ilvara }) + hGente(98, 258, .8, { m: '#7f9fa8', h: HCAB.morvan }) + hCav(276, 262, .8, { nu: 1, esp: 1 }) + hRaposa(318, 266, .72) + hTraco(['M30 252l4-8M36 253l1-9M160 270l4-8M166 271l1-9M236 272l3-9M356 256l4-8M362 255l1-8']),
+  // o guarda encosta a testa no cristal
+  () => hMancha('#d5c6cc') + hRaios(214, 120, 84, 158, 34) + hP('M36 248C110 232 300 230 368 250 300 282 110 284 36 248Z', '#c0ad98') + hTraco(['M80 252h40M140 262h46M230 264h40M290 250h34']) + hCristal(214, 146, 1.72) + hP('M198 30l-8 20M236 34l6 18', 'none', 1.6) + hG(284, 264, -1.22, hCav(0, 0, 1, { nu: 2 }) + hP('M14-46C24-50 32-52 42-54l4 7c-10 2-20 6-30 12Z', '#c0c4c6'))
+    + hGente(104, 262, 1.05, { m: '#a58cc0', h: HCAB.ilvara, br: 'M-14-32c4 6 10 6 15-10M14-32c-3 6-8 6-12-10' }) + hRaposa(344, 270, -.86) + hG(166, 270, .9, hP('M-13 0v-17a13 14 0 0 1 26 0V0Z', '#c0c4c6') + hP('M-9-16H9v8H-9Z', '#2b1a0e', 1.5) + hP('M0-30c9-13 20-8 22 1-8-4-14 0-18 6Z', '#c2675c')) + [[150, 74], [286, 84], [128, 128], [304, 146], [262, 40]].map(([x, y]) => hP(`M${x} ${y - 7}l3 7-3 7-3-7Z`, '#f6e6b4', 1.3)).join(''),
+  // Morvan virou o Lich, e o cavaleiro anda dentro da Névoa
+  () => hMancha('#b9cbc8') + hP('M104 262c-8-84 24-120 96-120s104 36 96 120Z', '#8a7f9c') + hS('M200 142c72 0 104 36 96 120h-76c10-40 4-90-20-120Z') + hTraco(['M130 250c0-50 14-76 36-92M152 254c0-46 8-70 24-90M250 252c0-44-8-68-22-88']) + hP('M156 126c-6-62 94-62 88 0 0 18-12 22-14 42h-60c-2-20-14-24-14-42Z', '#f1e8d2') + hC(181, 122, 13, '#3a2a22') + hC(219, 122, 13, '#3a2a22') + hC(181, 122, 4.5, '#8fd6dc', 0) + hC(219, 122, 4.5, '#8fd6dc', 0) + hP('M200 136l-6 12h12Z', '#3a2a22', 1.4) + hP('M182 158v10M191 157v11M200 157v11M209 157v11M218 158v10', 'none', 1.6) + hTraco(['M164 104l8-14M168 138l6 6M232 138l-6 6', 'M226 84l-8 10 6 6'])
+    + hP('M150 82l-8-46 26 20 32-34 32 34 26-20-8 46c-30-10-70-10-100 0Z', '#e2bd62') + hS('M200 22l32 34 26-20-8 46c-16-6-32-8-50-8Z') + hC(200, 62, 6, '#c2675c', 1.6) + hP('M108 214c-20-14-34-12-44 0 10-2 14 0 18 4-10 0-16 4-18 12 8-4 14-4 20-2-4 4-6 8-4 14 10-12 22-12 34-10ZM292 214c20-14 34-12 44 0-10-2-14 0-18 4 10 0 16 4 18 12-8-4-14-4-20-2 4 4 6 8 4 14-10-12-22-12-34-10Z', '#f1e8d2', 1.8)
+    + hP('M8 236c40-22 70 6 112-8s80 8 124-4 90 4 148 4c-2 26-14 44-36 50H44C20 272 8 256 8 236Z', '#a7c2c0', 1.6) + hTraco(['M30 250c30-12 44 6 74-4M130 262c34-10 60 6 96-4M260 248c30-8 60 6 96-2M170 246c12-6 26-4 24 4s-16 4-12-2M318 266c10-6 24-4 22 3s-14 4-10-2'], 1.5) + hCav(70, 270, .8) + [[124, 272, .62], [276, 276, .66], [314, 266, .56], [350, 270, .66]].map(a => hVulto(...a)).join('') + hTraco(['M40 276c40-8 70 6 120-2s90 6 170-2'], 1.6),
+  // o mago encosta o ouvido e o cristal lembra
+  () => hMancha('#bfd2d2') + hRaios(214, 128, 96, 160, 32) + hCristal(214, 138, 2.05) + `<g opacity=".78">${hG(214, 172, .95, hCav(0, 0, 1, { nu: 1 }) + hP('M16-46c10-4 14-14 16-24') + hP('M22-72h20v9H22Z', '#a88660', 1.7))}</g>` + [[64, 74, 'M-7-10v20M-7-10l13 7-13 7'], [112, 40, 'M-7-10v20M7-10v20M-7-4l14 8'], [334, 62, 'M0-10v20M0-10l8 7M0-3l8 7'], [356, 132, 'M-7 10V-10L7 10V-10'], [46, 142, 'M0-10-8 0 0 10 8 0Z'], [300, 36, 'M-6-9 6 9M6-9-6 9']].map(([x, y, d], i) => `<g transform="translate(${x} ${y}) rotate(${i * 37 % 26 - 13})">${hP('M-17-19h32l6 9-4 29h-34l-4-29Z', '#c3b6d6')}${hS('M4-19h11l6 9-4 29H8Z')}${hP(d, 'none', 2.6)}</g>`).join('')
+    + hP('M40 256C120 238 300 238 364 256 300 284 110 286 40 256Z', '#c0ad98') + hTraco(['M80 262h36M230 270h44M300 262h30']) + hG(142, 270, 1.22, hGente(0, 0, 1, { m: '#7f92cc', h: HCAB.mago, b: 1, olho: 1, br: 'M12-34c10-2 18-10 22-20M-12-34c-7 8-9 14-7 20' })) + hRaposa(292, 272, -.9) + hP('M178 82c-8-4-8-14 0-18M170 88c-14-8-14-24 0-32', 'none', 1.5),
+  // a porta aberta e a goteira
+  () => hMancha('#cdc6b8') + hTraco(['M48 70h34v18H48ZM70 124h34v18H70ZM40 172h32v18H40ZM306 60h36v18h-36ZM322 116h36v18h-36ZM300 170h34v18h-34ZM92 36h30v16H92Z'], 1.5) + hP('M122 236V112a78 78 0 0 1 156 0v124Z', '#a88660') + hTraco(['M130 230V112a70 70 0 0 1 140 0v118', 'M122 150h12M122 190h12M266 150h12M266 190h12M146 62l8 10M254 62l-8 10M200 34v12']) + hP('M138 236V114a62 62 0 0 1 124 0v122Z', '#f8e3a2') + hRaios(200, 130, 30, 58, 20, .5, 1) + hP('M138 114 88 92v158l50-14ZM262 114l50-22v158l-50-14Z', '#b98d5e') + hS('M138 114 116 104v138l22-6ZM262 114l22-10v138l-22-6Z') + hTraco(['M104 100v144M120 107v132M296 100v144M280 107v132']) + hC(128, 178, 3.5, '#e2bd62', 1.5) + hC(272, 178, 3.5, '#e2bd62', 1.5)
+    + hP('M126 236h148v13H126ZM110 249h180v14H110ZM94 263h212v15H94Z', '#c9c2b4') + hTraco(['M150 252l10 8M240 252l12 8M120 266l10 9M270 267l12 8M196 266l8 8']) + hGente(166, 250, .98, { m: '#7f92cc', h: HCAB.mago, b: 1 }) + hCav(222, 252, 1, { nu: 1 }) + hRaposa(268, 266, -.78) + hP('M334 146c-7 11-8 18 0 19 8-1 7-8 0-19ZM334 196c-5 8-6 13 0 14 6-1 5-6 0-14Z', '#9cc4d0', 1.6) + hP('M314 262c8-5 32-5 40 0-8 5-32 5-40 0Z', '#9cc4d0', 1.6) + hTraco(['M322 252l-6-8M346 252l7-8M334 248v-9'], 1.4),
 ];
-const histCena = c => `<svg class="hcena" viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${HIST_CENA[c]()}</svg>`;
-const histTexto = i => HIST_PG[i].tx.replace(/\{N\}/g, histS().v[HIST_NOME] ? '<b class="hnome">Aldren</b>' : '<span class="hborrao" role="img" aria-label="nome borrado"></span>');
+const histCena = c => `<svg class="hcena" viewBox="0 0 400 300" aria-hidden="true"><g filter="url(#hMao)">${HIST_CENA[c]()}</g></svg>`;
 
-/* ---------- ler uma página em tela cheia ---------- */
-function histLe(i) {
-  if (!(i >= 0 && i < histN())) return; const V = HISTV, B = $('histView'), abriu = B.hidden, P = HIST_PG[i], H = histS(); if (abriu) V.foco = document.activeElement;
-  const nova = !H.v[i]; V.i = i; V.sig = ''; H.v[i] = 1; let pr = '';
-  if (nova && histCapLido(P.c)) { // cada página só é lida pela primeira vez uma vez, então o prêmio do capítulo também só sai uma vez
-    const v = histPremio(); S.shards += v; pr = `Capítulo completo: +${fmt(v)} Fragmentos`; if (histLidas() >= HIST_PG.length) { skinCheck(); pr += '. O Manto de Aldren está em Cosméticos'; } SND.play('melhoria'); }
-  else SND.play('toque');
-  if (nova) save();
-  $('histArte').innerHTML = histCena(P.c); $('histCap').textContent = `Capítulo ${P.c + 1}`; $('histTit').textContent = HIST[P.c].t; $('histTx').innerHTML = histTexto(i); $('histQuem').textContent = P.quem;
-  $('histPr').textContent = pr; $('histPr').hidden = !pr; $('histPos').textContent = `Página ${i + 1} de ${HIST_PG.length}`; $('histAnt').disabled = i === 0; $('histProx').disabled = i + 1 >= histN();
-  B.hidden = false; $('histBox').scrollTop = 0; const t = $('histTx'); t.classList.remove('vira'); void t.offsetWidth; t.classList.add('vira'); if (abriu) $('histFecha').focus({ preventScroll: true }); renderHist();
+/* ---------- o livro: frente, e em cada capítulo uma folha com o desenho e quatro de texto (26 folhas) ---------- */
+const HIST_FOLHAS = [{ k: 'frente' }]; HIST.forEach((C, c) => { HIST_FOLHAS.push({ k: 'cap', c }); C.p.forEach((_, i) => HIST_FOLHAS.push({ k: 'pg', c, n: c * HIST_CAP + i })); });
+const histFolhaDe = n => HIST_FOLHAS.findIndex(f => f.n === n), histDupla = () => innerWidth > 860 && innerHeight > 480;
+const HV = 'aeiou', HA = 'áéíóúâêôãõà', HCS = 'bcdfglmnprstvz';
+// troca as letras sempre do mesmo jeito: parece escrita, mas não dá para ler (e não entrega a história)
+const histEmbaralha = (w, k) => [...w].map((ch, i) => { const l = ch.toLowerCase(), q = k * 5 + i * 3 + l.charCodeAt(0); const r = HV.includes(l) || HA.includes(l) ? HV[q % 5] : /[a-zç]/.test(l) ? HCS[q % HCS.length] : l; return l === ch ? r : r.toUpperCase(); }).join('');
+function histTexto(n) {
+  const P = HIST_PG[n], lida = n < histN(), prox = n === histN(), perto = prox ? Math.min(1, P.req[2]()) * 0.55 : 0, nome = !!histS().v[HIST_NOME];
+  return P.tx.split(' ').map((w, i) => {
+    const d = ` style="--i:${i}"`;
+    if (w.includes('{N}')) return nome ? `<b class="hnome"${d}>${w.replace('{N}', 'Aldren')}</b>` : `<span class="hborrao"${lida ? ' role="img" aria-label="nome borrado"' : ''}></span>`;
+    if (lida) return `<span${d}>${i ? w : `<em class="hcapit">${w[0]}</em>${w.slice(1)}`}</span>`;
+    return (i * 37 + n * 11) % 100 < perto * 100 ? `<span class="hvolta">${w}</span>` : `<span class="hapag">${histEmbaralha(w, i + n)}</span>`;
+  }).join(' ');
 }
-function histFecha() { if ($('histView').hidden) return; $('histView').hidden = true; HISTV.i = -1; const f = HISTV.foco; HISTV.foco = null; if (f && f.isConnected && f !== document.body) f.focus({ preventScroll: true }); }
-$('histAnt').addEventListener('click', () => histLe(HISTV.i - 1)); $('histProx').addEventListener('click', () => histLe(HISTV.i + 1)); $('histFecha').addEventListener('click', histFecha);
+const HORN = '<svg class="horn" viewBox="0 0 200 16" aria-hidden="true"><path d="M4 8h72M124 8h72" stroke="#8a5a2a" stroke-width="2" stroke-linecap="round"/><path d="M100 1l7 7-7 7-7-7ZM84 5l3 3-3 3-3-3ZM116 5l3 3-3 3-3-3Z" fill="#8a5a2a"/></svg>';
+function histFolha(f, nova) { // o miolo de uma folha
+  const F = HIST_FOLHAS[f]; if (!F) return '';
+  if (F.k === 'frente') return `<div class="hfrente"><small>O livro de Ilvara</small><h3>História da Torre</h3>${HORN}<svg class="hselo" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 50 26 32 60 14 26Z" fill="#7fe3d4" stroke="#05060c" stroke-width="3" stroke-linejoin="round"/><path d="M14 26h36M32 4l-7 22 7 34 7-34Z" fill="none" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/></svg><p>${histN() >= HIST_PG.length ? 'Toda a tinta voltou. O livro está completo.' : 'A Névoa apagou estas páginas. Cada horda vencida faz a tinta voltar.'}</p></div>`;
+  const C = HIST[F.c];
+  if (F.k === 'cap') { const on = histN() > F.c * HIST_CAP; return `<div class="hplaca${on ? '' : ' apagada'}"><small>Capítulo ${F.c + 1}</small><h3>${on ? C.t : `<span aria-label="título apagado">${C.t.split(' ').map((w, i) => histEmbaralha(w, i + F.c)).join(' ')}</span>`}</h3>${HORN}${histCena(F.c)}${on ? `<cite>${C.quem === 'O mago' ? 'pelo mago' : 'por ' + C.quem}</cite>` : ''}</div>`; }
+  const P = HIST_PG[F.n], lida = F.n < histN(), nota = lida ? '' : F.n > histN() ? 'A Névoa apagou esta página.' : P.req[1]() ? 'A tinta volta na próxima horda vencida ou no Despertar.' : `${P.req[0]} para a tinta voltar.`;
+  return `<div class="hpg${lida ? '' : ' apagada'}${nova && lida ? ' nova' : ''}${P.quem === 'Morvan' ? ' morvan' : ''}"><p class="htx"${lida ? '' : ' aria-hidden="true"'}>${histTexto(F.n)}</p>${lida ? `<cite>${P.quem}</cite>` : `<p class="hnota">${nota}</p>`}</div><i class="hnum">${F.n + 1}</i>`;
+}
+function histMostra(f, vira = 0) { // abre o livro na folha f; vira = 1 ou -1 anima a folha passando
+  const V = HISTV, H = histS(), B = $('histView'), D = histDupla(), abriu = B.hidden; f = Math.max(0, Math.min(HIST_FOLHAS.length - 1, f)); if (D) f -= f % 2;
+  if (abriu) V.foco = document.activeElement; const de = V.f, vis = D ? [f, f + 1] : [f], novas = new Set(); let pr = '';
+  for (const x of vis) { const F = HIST_FOLHAS[x]; if (F.k !== 'pg' || F.n >= histN() || H.v[F.n]) continue; H.v[F.n] = 1; novas.add(x);
+    if (histCapLido(F.c)) { const v = histPremio(); S.shards += v; pr = `Capítulo ${F.c + 1} completo: +${fmt(v)} Fragmentos.`; if (histLidas() >= HIST_PG.length) { skinCheck(); pr += ' O Manto de Aldren está em Cosméticos.'; } } } // cada página só é lida pela primeira vez uma vez, então o prêmio também
+  SND.play(pr ? 'melhoria' : 'toque'); V.f = f; V.sig = '';
+  const E = $('histE'), R = $('histD'), L = $('histLivro'), velhaE = E.innerHTML, velhaD = R.innerHTML; L.classList.toggle('uma', !D); L.querySelectorAll('.hvira').forEach(x => x.remove());
+  E.innerHTML = D ? histFolha(f, novas.has(f)) : ''; R.innerHTML = histFolha(D ? f + 1 : f, novas.has(D ? f + 1 : f)); E.scrollTop = R.scrollTop = 0;
+  if (vira && !abriu && de !== f && !reducedMo()) { // a folha que passa: frente com o que estava, verso com o que chega; por baixo já fica o novo, menos o lado que ela ainda cobre
+    const x = document.createElement('div'), t = ++V.vira; x.className = 'hvira ' + (vira > 0 ? 'vai' : 'volta'); x.setAttribute('aria-hidden', 'true');
+    const novaE = E.innerHTML, novaD = R.innerHTML; x.innerHTML = D ? (vira > 0 ? `<div class="hfolha dir">${velhaD}</div><div class="hfolha esq verso">${novaE}</div>` : `<div class="hfolha esq">${velhaE}</div><div class="hfolha dir verso">${novaD}</div>`) : `<div class="hfolha dir">${vira > 0 ? velhaD : novaD}</div>`;
+    if (D) { if (vira > 0) E.innerHTML = velhaE; else R.innerHTML = velhaD; } else if (vira < 0) R.innerHTML = velhaD;
+    L.appendChild(x); setTimeout(() => { x.remove(); if (V.vira !== t || V.f !== f) return; if (D ? vira > 0 : false) E.innerHTML = novaE; else if (vira < 0) R.innerHTML = novaD; }, 520);
+  } else V.vira++;
+  $('histPr').textContent = pr; $('histPr').hidden = !pr; $('histAnt').disabled = f === 0; $('histProx').disabled = f + (D ? 2 : 1) >= HIST_FOLHAS.length;
+  $('histPos').textContent = `${histN()} de ${HIST_PG.length} páginas com tinta`; B.hidden = false; if (abriu) $('histFecha').focus({ preventScroll: true }); if (novas.size) save(); renderHist();
+}
+const histLe = n => histMostra(histFolhaDe(n)), histPassa = d => { const p = histDupla() ? 2 : 1, f = HISTV.f + d * p; if (f >= 0 && f < HIST_FOLHAS.length) histMostra(f, d); };
+function histFecha() { if ($('histView').hidden) return; $('histView').hidden = true; HISTV.f = -1; HISTV.vira++; const f = HISTV.foco; HISTV.foco = null; if (f && f.isConnected && f !== document.body) f.focus({ preventScroll: true }); }
+$('histAnt').addEventListener('click', () => histPassa(-1)); $('histProx').addEventListener('click', () => histPassa(1)); $('histFecha').addEventListener('click', histFecha);
 $('histView').addEventListener('click', e => { if (e.target === $('histView')) histFecha(); });
-document.addEventListener('keydown', e => { if ($('histView').hidden) return; if (e.key === 'Escape') histFecha(); else if (e.key === 'ArrowLeft') histLe(HISTV.i - 1); else if (e.key === 'ArrowRight') histLe(HISTV.i + 1); });
+{ let x0 = null, y0 = 0; const L = $('histLivro'); L.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; }); // arrastar o dedo de lado também vira a página
+  L.addEventListener('touchend', e => { const t = e.changedTouches[0]; if (x0 !== null && Math.abs(t.clientX - x0) > 45 && Math.abs(t.clientX - x0) > 1.5 * Math.abs(t.clientY - y0)) histPassa(t.clientX < x0 ? 1 : -1); x0 = null; }, { passive: true }); }
+document.addEventListener('keydown', e => { if ($('histView').hidden) return; if (e.key === 'Escape') histFecha(); else if (e.key === 'ArrowLeft') histPassa(-1); else if (e.key === 'ArrowRight') histPassa(1); });
+addEventListener('resize', () => { if (!$('histView').hidden && $('histLivro').classList.contains('uma') === histDupla()) histMostra(HISTV.f); });
 
-/* ---------- cartão em Colecionáveis: os capítulos e o que falta para a próxima página ---------- */
+/* ---------- cartão em Colecionáveis: o livro fechado, o que falta para a próxima página e o índice ---------- */
 function renderHist() {
   if (curTab !== 'rel' || CV.rel !== 'hist') return; const n = histN(), H = histS(), pr = HIST_PG[n], ok = pr && pr.req[1](), sig = [n, histLidas(), ok].join('|'); if (sig === HISTV.sig) return; HISTV.sig = sig;
-  $('histList').innerHTML = HIST.map((C, c) => { const a = c * HIST_CAP; if (n <= a) return n < a - HIST_CAP + 1 && c ? '' : `<div class="hcap fechado"><h3>Capítulo ${c + 1}</h3><p>Ainda perdido na névoa.</p></div>`;
-    return `<div class="hcap">${histCena(c)}<h3>${c + 1}. ${C.t}</h3><div class="hpgs">${C.p.map((p, i) => { const k = a + i; return k < n ? `<button class="btn small${H.v[k] ? ' ghost' : ''}" type="button" data-hl="${k}" aria-label="Página ${i + 1}${H.v[k] ? '' : ', ainda não lida'}">${H.v[k] ? i + 1 : 'Nova'}</button>` : '<span class="hfalta" aria-label="Página perdida">?</span>'; }).join('')}</div></div>`; }).join('');
-  $('histDica').innerHTML = pr ? `<b>Próxima página:</b> ${ok ? 'cai na próxima horda vencida ou no Despertar.' : pr.req[0] + '.'}` : 'O livro está completo. O resto das folhas está em branco, por enquanto.';
+  const nl = HIST_PG.findIndex((_, k) => k < n && !H.v[k]);
+  $('histList').innerHTML = `<button class="hcapa" type="button" data-hf="${nl >= 0 ? histFolhaDe(nl) : 0}"><span class="hcapat">História da Torre</span><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 50 26 32 60 14 26Z" fill="#7fe3d4" stroke="#05060c" stroke-width="3" stroke-linejoin="round"/><path d="M14 26h36M32 4l-7 22 7 34 7-34Z" fill="none" stroke="#05060c" stroke-width="2.4" stroke-linejoin="round"/></svg><span class="btn">${nl >= 0 ? 'Ler a página nova' : 'Abrir o livro'}</span></button><div class="hindice">${HIST.map((C, c) => { const a = c * HIST_CAP, on = n > a; let p = ''; for (let i = a; i < a + HIST_CAP; i++) p += `<i class="${i >= n ? '' : H.v[i] ? 'on' : 'nv'}"></i>`; return `<button type="button" data-hf="${1 + c * 5}" class="${on ? '' : 'apagada'}"><b>${c + 1}. ${on ? C.t : 'Capítulo apagado'}</b><span aria-label="${Math.max(0, Math.min(HIST_CAP, n - a))} de ${HIST_CAP} páginas">${p}</span></button>`; }).join('')}</div>`;
+  $('histDica').innerHTML = pr ? `<b>Próxima página:</b> ${ok ? 'a tinta volta na próxima horda vencida ou no Despertar.' : pr.req[0] + '.'}` : 'Toda a tinta voltou. O livro está completo.';
 }
-$('histList').addEventListener('click', e => { const b = e.target.closest('[data-hl]'); if (b) histLe(+b.dataset.hl); });
+$('histList').addEventListener('click', e => { const b = e.target.closest('[data-hf]'); if (b) histMostra(+b.dataset.hf); });

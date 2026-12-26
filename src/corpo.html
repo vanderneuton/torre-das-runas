@@ -104,14 +104,16 @@
         <button class="btn" id="mbClose" type="button">Fechar</button>
       </div>
     </div>
-    <div class="giftv histv" id="histView" hidden role="dialog" aria-modal="true" aria-labelledby="histTit">
-      <div class="histbox" id="histBox">
-        <div id="histArte"></div>
-        <small id="histCap"></small><h3 id="histTit"></h3>
-        <p id="histTx" aria-live="polite"></p><cite id="histQuem"></cite>
-        <p class="histpr" id="histPr" hidden></p>
-        <div class="histnav"><button class="btn small" id="histAnt" type="button" aria-label="Página anterior">‹</button><span id="histPos"></span><button class="btn small" id="histProx" type="button" aria-label="Próxima página">›</button></div>
-        <button class="btn" id="histFecha" type="button">Fechar</button>
+    <svg class="hdefs" width="0" height="0" aria-hidden="true"><defs>
+      <pattern id="hRisco" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 1.2h5" stroke="#2b1a0e" stroke-width="1" opacity=".5"/></pattern>
+      <filter id="hMao" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="2" seed="4" result="a"/><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="19" result="b"/><feDisplacementMap in="SourceGraphic" in2="a" scale="7" xChannelSelector="R" yChannelSelector="G" result="t1"/><feDisplacementMap in="SourceGraphic" in2="b" scale="6" xChannelSelector="G" yChannelSelector="R" result="t2"/><feBlend in="t1" in2="t2" mode="multiply" result="m"/><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="8"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  .7 0 0 0 .6" result="g"/><feComposite in="m" in2="g" operator="in"/></filter>
+    </defs></svg>
+    <div class="giftv histv" id="histView" hidden role="dialog" aria-modal="true" aria-label="História da Torre">
+      <div class="histbox">
+        <div class="hlivro" id="histLivro"><div class="hfolha esq" id="histE" aria-live="polite"></div><div class="hfolha dir" id="histD" aria-live="polite"></div></div>
+        <p class="histpr" id="histPr" role="status" hidden></p>
+        <div class="histnav"><button class="btn small" id="histAnt" type="button" aria-label="Página anterior">‹</button><button class="btn" id="histFecha" type="button">Fechar</button><button class="btn small" id="histProx" type="button" aria-label="Próxima página">›</button></div>
+        <small id="histPos"></small>
       </div>
     </div>
     <div class="giftv awayv" id="awayView" hidden role="dialog" aria-modal="true" aria-label="Bem-vindo de volta">

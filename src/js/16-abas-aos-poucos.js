@@ -21,7 +21,7 @@ const CARDS_AOS = {
   'war:pact': [5.9, 'Um mensageiro da névoa propôs um trato: monstros mais fortes em troca de recompensas maiores.'],
   'rel:atlas': [6.4, 'O mago desempoeirou um mapa do céu. As estrelas que você ligar ficam desenhadas nele.', () => (S.constTotal || 0) > 0],
   'rel:fish': [7.2, 'Um caderno molhado apareceu na beira do lago. Alguém começou a anotar os peixes, e parou no primeiro.', () => Object.keys(S.fish || {}).length > 0],
-  'rel:hist': [6.6, 'Alguém escreveu um livro sobre esta torre, e o vento espalhou as folhas pela floresta.', () => histN() > 0],
+  'rel:hist': [6.6, 'O mago achou um livro sobre esta torre, mas a Névoa apagou quase toda a tinta.', () => histN() > 0],
   'tre:mem': [4.9, 'O cristal repete luzes como quem conta um segredo. Decore a ordem.'],
   'tre:up': [5.1, 'O mago pendurou um quadro com metas de treino. As mais difíceis valem mais.'],
   'tre:selo': [5.6, 'Todo feitiço começa com um traço firme. Desenhe o selo sem sair da linha.'],

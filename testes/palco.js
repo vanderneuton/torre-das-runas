@@ -19,7 +19,7 @@ async function palco(nome, titulo, partes) {
   async function abrir(tela, muda = {}) {
     const ctx = await browser.newContext({ ...TELA[tela], deviceScaleFactor: 1, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' }), p = await ctx.newPage(), erros = [];
     p.on('pageerror', e => erros.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED/.test(m.text())) erros.push(m.text().slice(0, 300)); });
-    await p.route('**/three.min.js', r => r.fulfill({ body: T3, contentType: 'application/javascript' })); await p.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+    await p.route('**/three.min.js', r => r.fulfill({ body: T3, contentType: 'application/javascript' })); if (!process.env.FONTES) await p.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
     const hora = Date.parse('2027-08-10T15:00:00Z'); let s = null;
     if (muda) { s = JSON.parse(fs.readFileSync(path.join(__dirname, 'save-prints.json'), 'utf8')); s.lastSave = s.lastGift = s.started = hora; s.castle = 5; Object.assign(s, muda); }
     await p.addInitScript(([s, hora]) => {

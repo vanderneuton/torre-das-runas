@@ -39,6 +39,7 @@ O que cada um confere:
 12. `node testes/abas.js`: abas que abrem aos poucos. Num jogo novo, confere a ordem em que abas e cartões aparecem, as histórias, o Despertar e que quem já jogava não perde nada. Tira prints em `testes/abas/`.
 13. `node testes/avisos.js`: lança os seis feitiços, a Sinfonia Arcana e termina duelos ganhando e perdendo, e confere que nenhum aviso aparece. Confere também que, no ícone do Reino Vivo, as pás giram no próprio eixo. Tira prints em `testes/avisos/`.
 14. `node testes/fusao.js`: Fusão de Runas. Funde duas pedras de cada nível e usa o "Fundir tudo", e confere que o bônus sempre aumenta.
+15. `node testes/hordas.js`: a torre forte pula as hordas fracas (sem pular chefe novo nem passar da metade da meta do desafio), a Colheita da Noite paga só em noite sem derrota e os feitiços crescem com a cadência. Tira prints em `testes/hordas/`.
 
 ## Ordem das versões
 

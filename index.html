@@ -1614,16 +1614,18 @@ body.cerco .floorbar, body.cerco #hint { visibility: hidden; }
 .hfolha.dir { border-radius: 0 10px 10px 0; border-left-width: 1px; background: linear-gradient(90deg, #cdb27a, #e4cf9d 5%, var(--papel) 14%); box-shadow: 4px 3px 0 -1px #dcc593, 5px 4px 0 0 #05060c; }
 .hfolha small { font: 400 15px/1.6 var(--f-livro); color: #7a4a1c; } .hfolha h3 { margin: 6px 0 8px; font: 400 40px/1.05 var(--f-pena); color: var(--tinta); } .horn { width: 200px; height: 16px; }
 .hfolha cite { display: block; margin-top: 12px; font: 400 17px/1.6 var(--f-livro); font-style: normal; color: #7a4a1c; text-align: right; } .hplaca cite { text-align: center; }
-.hfrente, .hplaca { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; } .hfrente h3 { font-size: 46px; } .hfrente .hcena { max-width: min(330px, 100%); height: auto; max-height: calc(100vh - 440px); margin: 10px 0; } .hfrente svg.hcena, .hfrente img.hcena { flex: none; } .hfrente p { margin: 0; max-width: 24em; font-size: 14px; line-height: 2; }
-.hcena { display: block; width: 100%; } .hdefs { position: absolute; } .hplaca .hcena { max-width: min(430px, 100%); width: 100%; height: auto; max-height: calc(100vh - 460px); margin: 8px 0 0; } .hplaca svg.hcena { mix-blend-mode: multiply; }
+.hfrente, .hplaca { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; } .hfrente h3 { font-size: 46px; } .hfrente .hcena { width: min(330px, 100%, (100vh - 440px) * 1.333); height: auto; aspect-ratio: 4 / 3; margin: 10px 0; } .hfrente svg.hcena, .hfrente img.hcena { flex: none; } .hfrente p { margin: 0; max-width: 24em; font-size: 14px; line-height: 2; }
+.hcena { display: block; width: 100%; } .hdefs { position: absolute; } .hplaca .hcena { width: min(430px, 100%, (100vh - 420px) * 1.333); height: auto; aspect-ratio: 4 / 3; flex: none; margin: 8px 0 0; } .hplaca svg.hcena { mix-blend-mode: multiply; }
 .hplaca.apagada h3, .hplaca.apagada .horn { opacity: .2; } .hplaca.apagada .hcena { filter: grayscale(1); opacity: .15; }
 .htx { margin: 0; text-align: left; font-size: var(--hz, 18px); line-height: 2.1; hyphens: none; text-shadow: 0 0 .7px rgba(42,22,8,.6); }
 .htx > span, .htx > b { display: inline-block; transform: translateY(var(--y)) rotate(var(--r)); color: rgba(42,22,8,var(--o)); } .htx > b.hnome { color: #a3341f; }
-.hcapit { font-style: normal; font: 400 2.3em/.8 var(--f-pena); color: #a3341f; margin-right: 2px; text-shadow: none; }
+.hfolha:has(.htx) { padding-top: 46px; } .uma .hfolha.dir:has(.htx) { padding-top: 40px; }
+.hcapit { font-style: normal; font-size: 1.75em; line-height: .8; color: #a3341f; margin-right: 1px; }
 .morvan .htx { font-family: "La Belle Aurore", cursive; font-size: calc(var(--hz, 18px) * 1.25); line-height: 1.75; } .morvan .hcapit { color: #2c6f78; } .mago .htx { font-family: "Marck Script", cursive; font-size: calc(var(--hz, 18px) * 1.2); line-height: 1.75; }
 .hpg.apagada .hapag { opacity: .2; filter: none; } .hpg.apagada .hapag:nth-child(3n) { opacity: .09; } .hpg.apagada .hapag:nth-child(5n+1) { opacity: .28; } .hpg.apagada .hvolta { opacity: .72; } .hpg.apagada .hborrao { opacity: .16; }
 .hnota { margin: 20px auto 0; width: fit-content; padding: 7px 16px; background: #fff3d2; border: 2.5px solid #05060c; border-radius: 10px; font: 700 15px/1.3 var(--f-body); }
-.hpg.nova .htx > * { animation: hescreve .16s linear both; animation-delay: calc(var(--i) * 70ms + var(--d, 0s)); } @keyframes hescreve { from { clip-path: inset(-40% 112% -40% -10%); } to { clip-path: inset(-40% -12% -40% -10%); } }
+.hpg.nova .htx > * { animation: hescreve .16s linear backwards; animation-delay: calc(var(--i) * 70ms + var(--d, 0s) + .9s); }
+.hpg.nova .htx > :first-child { animation-duration: 1s; animation-delay: var(--d, 0s); } @keyframes hescreve { from { clip-path: inset(-100% 130% -100% -30%); } to { clip-path: inset(-100% -40% -100% -30%); } }
 .hborrao { display: inline-block; width: 3.4em; height: .78em; vertical-align: -.08em; background: var(--tinta); border-radius: 46% 54% 40% 60% / 60% 42% 58% 40%; transform: rotate(-1.5deg); } .hnome { color: #a3341f; font-weight: 400; }
 .hnum { position: absolute; left: 0; right: 0; bottom: 12px; font: 400 17px/1 var(--f-livro); color: #7a4a1c; } .hpg { min-height: 100%; } 
 /* a folha em tiras */
@@ -1631,8 +1633,9 @@ body.cerco .floorbar, body.cerco #hint { visibility: hidden; }
 .htira { position: absolute; top: 0; height: 100%; transform-origin: 0 50%; transform-style: preserve-3d; will-change: transform; }
 .htira > .face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; } .htira > .face.verso { transform: rotateY(180deg); }
 .htira > .face > .hfolha { position: absolute; top: 0; height: 100%; overflow: hidden; box-shadow: none; } .htira > .face > i, .htira > .face > b { position: absolute; inset: 0; background: linear-gradient(90deg, #3a2208, transparent); opacity: 0; } .htira > .face > b { background: linear-gradient(270deg, #3a2208, transparent); }
-.hpg.molhada .htx > * { visibility: hidden; }
-.hpena { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2; pointer-events: none; } .hpena svg { position: absolute; left: -2px; bottom: -3px; width: 46px; } .htira .hpena { display: none; }
+.hpg.molhada .htx > *, .hpg.molhada cite { visibility: hidden; }
+.hpg.nova cite { animation: hescreve .5s linear backwards; animation-delay: var(--f, 0s); }
+.hpena { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2; pointer-events: none; } .hpena svg { position: absolute; left: -2px; bottom: -3px; width: 38px; } .htira .hpena { display: none; }
 .hsombra { position: absolute; z-index: 2; width: 46px; margin-left: -23px; background: linear-gradient(90deg, transparent, rgba(40,22,6,.5), transparent); pointer-events: none; opacity: 0; }
 /* o livro fechado e a capa */
 .hlivro.fechado::before { left: 50%; border-radius: 6px 16px 16px 6px; } .hlivro.fechado > .hfolha.esq { visibility: hidden; }
@@ -12248,7 +12251,7 @@ function histTexto(n) {
   const P = HIST_PG[n], lida = n < histN(), prox = n === histN(), perto = prox ? Math.min(1, P.req[2]()) * 0.55 : 0, nome = !!histS().v[HIST_NOME];
   return P.tx.split(' ').map((w, i) => {
     const d = ` style="--i:${i};--r:${((i * 53 + n * 7) % 7 - 3) * .4}deg;--y:${((i * 29 + n) % 5 - 2) * .6}px;--o:${1 - (i * 31 + n * 3) % 6 * .035}"`; // mão de gente: cada palavra sai um pouco diferente
-    if (w.includes('{N}')) return nome ? `<b class="hnome"${d}>${w.replace('{N}', 'Aldren')}</b>` : `<span class="hborrao"${lida ? ' role="img" aria-label="nome borrado"' : ''}></span>`;
+    if (w.includes('{N}')) return nome ? `<b class="hnome"${d}>${w.replace('{N}', 'Aldren')}</b>` : `<span class="hborrao"${d}${lida ? ' role="img" aria-label="nome borrado"' : ''}></span>`;
     if (lida) return `<span${d}>${i ? w : `<em class="hcapit">${w[0]}</em>${w.slice(1)}`}</span>`;
     return (i * 37 + n * 11) % 100 < perto * 100 ? `<span class="hvolta">${w}</span>` : `<span class="hapag">${histEmbaralha(w, i + n)}</span>`;
   }).join(' ');
@@ -12316,12 +12319,17 @@ function histEscreve() { // as páginas recém-chegadas são escritas pela pena,
   let espera = .15;
   for (const folha of [$('histE'), $('histD')]) {
     const q = folha.querySelector('.hpg.molhada'); if (!q) continue;
-    const ws = [...q.querySelectorAll('.htx > *')], passo = .07, pena = histDiv('hpena', HIST_PENA);
-    const ks = ws.map((w, i) => ({ offset: i / ws.length, transform: `translate(${w.offsetLeft}px, ${w.offsetTop + w.offsetHeight * .65}px)` })), u = ws[ws.length - 1];
-    ks.push({ offset: 1, transform: `translate(${u.offsetLeft + u.offsetWidth}px, ${u.offsetTop + u.offsetHeight * .65}px)` });
-    q.style.setProperty('--d', espera + 's'); q.classList.replace('molhada', 'nova'); folha.appendChild(pena);
-    pena.animate(ks, { duration: ws.length * passo * 1000, delay: espera * 1000, fill: 'both' }).onfinish = () => pena.remove();
-    espera += ws.length * passo + .2;
+    const ws = [...q.querySelectorAll('.htx > *')], passo = .07, cap = 1, pena = histDiv('hpena', HIST_PENA), total = cap + ws.length * passo; // a primeira palavra, com a letra grande, leva mais tempo
+    const em = (w, x, alt = .65) => `translate(${w.offsetLeft + w.offsetWidth * x}px, ${w.offsetTop + w.offsetHeight * alt}px)`, pri = ws[0];
+    const ks = [[0, 0, .8], [.1, .06, .1], [.2, .12, .8], [.3, .18, .25], [.4, .25, .8], [.6, .3, .6]].map(([t, x, y]) => ({ offset: t * cap / total, transform: em(pri, x, y) })); // o sobe e desce do M
+    ks.push({ offset: cap * .9 / total, transform: em(pri, 1) });
+    ws.slice(1).forEach((w, i) => ks.push({ offset: (cap + (i + 1) * passo) / total, transform: em(w, 0) }));
+    ks.push({ offset: 1, transform: em(ws[ws.length - 1], 1) });
+    q.style.setProperty('--d', espera + 's'); q.style.setProperty('--f', espera + total + 's'); // a assinatura vem no fim
+    pena.animate([{ opacity: 0 }, { opacity: 0 }], { duration: espera * 1000 }); // a pena da segunda folha só aparece na vez dela
+    q.classList.replace('molhada', 'nova'); folha.appendChild(pena);
+    pena.animate(ks, { duration: total * 1000, delay: espera * 1000, fill: 'both' }).onfinish = () => pena.remove();
+    espera += total + .2;
   }
 }
 function histSeca() { document.querySelectorAll('#histLivro .hpena').forEach(x => x.remove()); document.querySelectorAll('#histLivro .hpg.nova, #histLivro .hpg.molhada').forEach(x => x.classList.remove('nova', 'molhada')); } // um toque: a página aparece toda de uma vez

@@ -132,7 +132,7 @@ function histTexto(n) {
   const P = HIST_PG[n], lida = n < histN(), prox = n === histN(), perto = prox ? Math.min(1, P.req[2]()) * 0.55 : 0, nome = !!histS().v[HIST_NOME];
   return P.tx.split(' ').map((w, i) => {
     const d = ` style="--i:${i};--r:${((i * 53 + n * 7) % 7 - 3) * .4}deg;--y:${((i * 29 + n) % 5 - 2) * .6}px;--o:${1 - (i * 31 + n * 3) % 6 * .035}"`; // mão de gente: cada palavra sai um pouco diferente
-    if (w.includes('{N}')) return nome ? `<b class="hnome"${d}>${w.replace('{N}', 'Aldren')}</b>` : `<span class="hborrao"${lida ? ' role="img" aria-label="nome borrado"' : ''}></span>`;
+    if (w.includes('{N}')) return nome ? `<b class="hnome"${d}>${w.replace('{N}', 'Aldren')}</b>` : `<span class="hborrao"${d}${lida ? ' role="img" aria-label="nome borrado"' : ''}></span>`;
     if (lida) return `<span${d}>${i ? w : `<em class="hcapit">${w[0]}</em>${w.slice(1)}`}</span>`;
     return (i * 37 + n * 11) % 100 < perto * 100 ? `<span class="hvolta">${w}</span>` : `<span class="hapag">${histEmbaralha(w, i + n)}</span>`;
   }).join(' ');
@@ -200,12 +200,17 @@ function histEscreve() { // as páginas recém-chegadas são escritas pela pena,
   let espera = .15;
   for (const folha of [$('histE'), $('histD')]) {
     const q = folha.querySelector('.hpg.molhada'); if (!q) continue;
-    const ws = [...q.querySelectorAll('.htx > *')], passo = .07, pena = histDiv('hpena', HIST_PENA);
-    const ks = ws.map((w, i) => ({ offset: i / ws.length, transform: `translate(${w.offsetLeft}px, ${w.offsetTop + w.offsetHeight * .65}px)` })), u = ws[ws.length - 1];
-    ks.push({ offset: 1, transform: `translate(${u.offsetLeft + u.offsetWidth}px, ${u.offsetTop + u.offsetHeight * .65}px)` });
-    q.style.setProperty('--d', espera + 's'); q.classList.replace('molhada', 'nova'); folha.appendChild(pena);
-    pena.animate(ks, { duration: ws.length * passo * 1000, delay: espera * 1000, fill: 'both' }).onfinish = () => pena.remove();
-    espera += ws.length * passo + .2;
+    const ws = [...q.querySelectorAll('.htx > *')], passo = .07, cap = 1, pena = histDiv('hpena', HIST_PENA), total = cap + ws.length * passo; // a primeira palavra, com a letra grande, leva mais tempo
+    const em = (w, x, alt = .65) => `translate(${w.offsetLeft + w.offsetWidth * x}px, ${w.offsetTop + w.offsetHeight * alt}px)`, pri = ws[0];
+    const ks = [[0, 0, .8], [.1, .06, .1], [.2, .12, .8], [.3, .18, .25], [.4, .25, .8], [.6, .3, .6]].map(([t, x, y]) => ({ offset: t * cap / total, transform: em(pri, x, y) })); // o sobe e desce do M
+    ks.push({ offset: cap * .9 / total, transform: em(pri, 1) });
+    ws.slice(1).forEach((w, i) => ks.push({ offset: (cap + (i + 1) * passo) / total, transform: em(w, 0) }));
+    ks.push({ offset: 1, transform: em(ws[ws.length - 1], 1) });
+    q.style.setProperty('--d', espera + 's'); q.style.setProperty('--f', espera + total + 's'); // a assinatura vem no fim
+    pena.animate([{ opacity: 0 }, { opacity: 0 }], { duration: espera * 1000 }); // a pena da segunda folha só aparece na vez dela
+    q.classList.replace('molhada', 'nova'); folha.appendChild(pena);
+    pena.animate(ks, { duration: total * 1000, delay: espera * 1000, fill: 'both' }).onfinish = () => pena.remove();
+    espera += total + .2;
   }
 }
 function histSeca() { document.querySelectorAll('#histLivro .hpena').forEach(x => x.remove()); document.querySelectorAll('#histLivro .hpg.nova, #histLivro .hpg.molhada').forEach(x => x.classList.remove('nova', 'molhada')); } // um toque: a página aparece toda de uma vez

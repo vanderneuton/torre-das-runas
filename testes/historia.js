@@ -10,7 +10,7 @@ palco('historia', 'História da Torre', {
     ok(await sim('() => { startHorde(); __anda(3); endHorde(false); return histN() === 1 && !document.querySelector(".abahist"); }'), 'a primeira horda vencida não deu a página');
     await sim('() => __anda(12)'); ok(await p.locator('.abahist b').textContent() === 'A Primeira Torre', 'o pergaminho não apareceu'); await foto(p, 'pc-achou');
     await p.evaluate(() => document.querySelector('.abahist [data-hp="0"]').click()); await sim('() => __anda(3)');
-    ok(await sim('() => !document.getElementById("histView").hidden && histLidas() === 1 && !document.querySelector(".abahist") && document.querySelector("#histE .hpg")'), 'o botão Ler não abriu a página'); await foto(p, 'pc-ler');
+    ok(await sim('() => !document.getElementById("histView").hidden && histLidas() === 1 && !document.querySelector(".abahist") && document.querySelector("#histE .hpg")'), 'o botão Ler não abriu a página'); await p.waitForTimeout(2500); ok(await sim('() => !document.querySelector("#histLivro .hpg.molhada") && getComputedStyle(document.querySelector("#histE .htx > *")).visibility === "visible"'), 'a pena não escreveu a página'); await foto(p, 'pc-ler');
     await p.keyboard.press('Escape'); await p.waitForTimeout(900); ok(await sim('() => document.getElementById("histView").hidden'), 'Esc não fechou');
     ok(await sim('() => { S.wave = 2; startHorde(); __anda(2); endHorde(false); return histN() === 1; }'), 'caiu página antes da condição');
     ok(await sim('() => { startHorde(); __anda(2); endHorde(true); return histN() === 1; }'), 'horda perdida deu página');

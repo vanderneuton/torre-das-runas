@@ -144,13 +144,13 @@ function bauFoto() {
 }
 /* foto do cajado para a tela da Forja: o mesmo modelo, o mesmo cristal e as mesmas cores do cajado do mago; fica guardada enquanto o jogo está aberto */
 const CAJADO_IMG = new Map();
-function cajadoFoto() {
-  const P = PATHS[S.path], gc = P ? P.gem : '#5fdcff', ge = P ? P.emi : '#1590c8', chave = forgeLv() + ':' + frunLv() + ':' + gc;
+function cajadoFoto(sk = skinLv('mat'), rn = skinLv('run')) {
+  const P = PATHS[S.path], gc = P ? P.gem : '#5fdcff', ge = P ? P.emi : '#1590c8', chave = sk + ':' + rn + ':' + gc;
   if (CAJADO_IMG.has(chave)) return CAJADO_IMG.get(chave);
   if (!THREEOK || !thumbInit()) return '';
   const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.009; thumbR.setSize(360, 900);
   const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight('#d8e4ff', '#2a2440', 0.55)); const sol = new THREE.DirectionalLight('#fff', 0.68); sol.position.set(-3, 2, 3); cena.add(sol);
-  const c = buildCajado(); cajadoVeste(c);
+  const c = buildCajado(); cajadoVeste(c, sk, rn);
   const gem = mesh(blenderGeo('mago_gema', ['#7fe8ff', '#5fd8ff', '#c8f8ff', '#2fb0ea']), std(gc, { vertexColors: true, emissive: ge, emissiveIntensity: 0.55 }), 0.3, 2.05, 0.12), g = new THREE.Group();
   g.add(...c.pecas, gem); outline(g); cena.add(g); g.updateMatrixWorld(true);
   const cam = new THREE.OrthographicCamera(-0.92, 0.92, 2.3, -2.3, 0.1, 20); cam.position.set(0.3, 0.68, 8); thumbR.render(cena, cam);

@@ -1872,6 +1872,15 @@ header.top .chips > .chip:not(.mana) .v { flex: 1; }
 .book .ftrack .ftn, .book .ftrack .ftx { display: none; }
 html.cheia .book .ftrack .ftn, html.cheia .book .ftrack .ftx { display: flex; }
 @media (min-width: 861px) { .book .ftrack .ftn { display: flex; } }
+
+/* escolha da aparência do cajado, no lugar das bolinhas de nível */
+.book .ftrack .fnivel { font-size: 12px; opacity: .75; font-weight: 800; }
+.book .fskins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 5px 0; }
+.book .fskins button { aspect-ratio: 1; min-width: 0; padding: 0; display: grid; place-items: center; overflow: hidden; cursor: pointer; border: 2px solid var(--ink); border-radius: 9px; background: #5f3320; color: #fff; font: 900 14px var(--f-body); }
+.book .fskins button[aria-pressed="true"] { border-color: #ffd36a; box-shadow: 0 0 0 2px #ffd36a; }
+.book .fskins button.trancada { background: #2a2140; opacity: .55; cursor: default; }
+.book .fskins .fsfoto { width: 100%; height: 100%; background: no-repeat 50% 5% / 128% auto; }
+.book .fskins .fsluz { width: 62%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #fff 0 12%, var(--c) 45%, transparent 72%); }
 </style>
 <!-- v283: abertura do app (círculo de runas). Aparece antes de tudo; quem abre é js/16-abertura-do-app.js -->
 <div class="openv" id="openView" role="status" aria-label="Abrindo Torre das Runas">
@@ -2612,7 +2621,7 @@ function fresh(keep) {
     runes: k.runes || 0, marco: k.marco || 1, marcoSeen: k.marcoSeen || 0, autoTree: !!k.autoTree, chc: k.chc || {}, chcAw: k.chcAw || {}, chcV: k.chcV || 0, refundAw: k.refundAw === undefined ? -1 : k.refundAw, escBr: k.escBr || '', intro: 0, awakenings: k.awakenings || 0, cometsCaught: k.cometsCaught || 0, buff: null,
     shards: k.shards || 0, wave: 1, bestWave: k.bestWave || 0, kills: k.kills || 0,
     relics: k.relics || {}, arsenal: k.arsenal || {}, pacts: k.pacts || {}, spells: k.spells || {},
-    merBought: k.merBought || 0, rains: k.rains || 0, snowmen: k.snowmen || 0, forja: k.forja || 0, fLuz: k.fLuz || 0, fRun: k.fRun || 0, rifts: k.rifts || 0, wisps: k.wisps || 0, leys: k.leys || 0, leyMax: k.leyMax || 0, meteors: k.meteors || 0, runcs: k.runcs || 0, runcDrops: k.runcDrops || 0, runcBest: k.runcBest || 0, craters: k.craters || 0, duels: k.duels || 0, duelLv: k.duelLv || 0, duelLoss: k.duelLoss || 0, alq: k.alq || { cur: null, end: 0, t: 0, inv: {}, act: {}, brews: 0, drinks: 0 }, ecos: k.ecos || 0, balloons: k.balloons || 0, ecoBest: k.ecoBest || 0, cofre: k.cofre || { amt: 0, t0: 0, n: 0, gain: 0, best: 0 }, fus: k.fus && Array.isArray(k.fus.g) ? k.fus : { g: [0, 0, 0, 0, 0, 0, 0, 0], c: 0, n: 0, best: 0, drops: 0 }, contr: k.contr || { offer: -1, cur: null, next: Date.now() + 120000, done: 0, fail: 0 }, res: k.res || { cur: null, end: 0, t: 0, lv: {}, done: 0 }, wheel: k.wheel || { next: 0, n: 0, jack: 0, tok: 0 }, chests: k.chests || { n: 0, gold: 0 }, xmas: k.xmas || null, xmasTotal: k.xmasTotal || 0, fest: k.fest || {}, reino: k.reino || null, des: k.des || null, ceu: k.ceu || null, abas: k.abas || { a: {}, v: {} }, bolts: k.bolts || 0, flies: k.flies || 0, jars: k.jars || 0, bloods: k.bloods || 0, bloodWins: k.bloodWins || 0, bloodPity: k.bloodPity || 0, daily: k.daily || null, dailySets: k.dailySets || 0, ench: k.ench || {}, ach: k.ach || {}, gift: k.gift || { last: '', streak: 0, total: 0 }, well: k.well || { next: 0, n: 0, wish: 0 }, fish: k.fish || {}, garden: k.garden || { plots: [], harv: 0, buff: 0, kinds: {} }, best: k.best || (k.trolls || k.lichs ? { troll: k.trolls || 0, lich: k.lichs || 0 } : {}), auto: k.auto || { gen: false, upg: false }, rainbows: k.rainbows || 0, consts: k.consts || {}, constTotal: k.constTotal || 0, skins: k.skins || { mage: 'classico', pet: 'natural', own: {} }, pet: k.pet || { xp: 0, meals: 5, mealT: Date.now(), name: '', lastPet: 0, fed: 0, finds: 0 }, trolls: k.trolls || 0, gosmas: k.gosmas || 0, discharges: k.discharges || 0, sinfonias: k.sinfonias || 0, cargas: k.cargas || 0, compassos: k.compassos || 0, ritmoBest: k.ritmoBest || 0, trn: k.trn || {}, trnUp: k.trnUp || {}, cps: k.cps || {}, truce: !!k.truce, mem: k.mem || { until: 0, mult: 1, next: 0, best: 0, n: 0 }, rajadas: k.rajadas || 0, serie: k.serie || 0, afinidade: k.afinidade || 0, transbordos: k.transbordos || 0, centelhas: k.centelhas || 0, focoMax: k.focoMax || 0, erupcoes: k.erupcoes || 0, lichs: k.lichs || 0, golpes: k.golpes || 0, golpeViu: k.golpeViu || 0, bestCombo: k.bestCombo || 0, waves: k.waves || 0, path: k.path || null, lastSave: Date.now(), started: k.started || Date.now()
+    merBought: k.merBought || 0, rains: k.rains || 0, snowmen: k.snowmen || 0, forja: k.forja || 0, fLuz: k.fLuz || 0, fRun: k.fRun || 0, cajSkin: Object.assign({}, k.cajSkin), rifts: k.rifts || 0, wisps: k.wisps || 0, leys: k.leys || 0, leyMax: k.leyMax || 0, meteors: k.meteors || 0, runcs: k.runcs || 0, runcDrops: k.runcDrops || 0, runcBest: k.runcBest || 0, craters: k.craters || 0, duels: k.duels || 0, duelLv: k.duelLv || 0, duelLoss: k.duelLoss || 0, alq: k.alq || { cur: null, end: 0, t: 0, inv: {}, act: {}, brews: 0, drinks: 0 }, ecos: k.ecos || 0, balloons: k.balloons || 0, ecoBest: k.ecoBest || 0, cofre: k.cofre || { amt: 0, t0: 0, n: 0, gain: 0, best: 0 }, fus: k.fus && Array.isArray(k.fus.g) ? k.fus : { g: [0, 0, 0, 0, 0, 0, 0, 0], c: 0, n: 0, best: 0, drops: 0 }, contr: k.contr || { offer: -1, cur: null, next: Date.now() + 120000, done: 0, fail: 0 }, res: k.res || { cur: null, end: 0, t: 0, lv: {}, done: 0 }, wheel: k.wheel || { next: 0, n: 0, jack: 0, tok: 0 }, chests: k.chests || { n: 0, gold: 0 }, xmas: k.xmas || null, xmasTotal: k.xmasTotal || 0, fest: k.fest || {}, reino: k.reino || null, des: k.des || null, ceu: k.ceu || null, abas: k.abas || { a: {}, v: {} }, bolts: k.bolts || 0, flies: k.flies || 0, jars: k.jars || 0, bloods: k.bloods || 0, bloodWins: k.bloodWins || 0, bloodPity: k.bloodPity || 0, daily: k.daily || null, dailySets: k.dailySets || 0, ench: k.ench || {}, ach: k.ach || {}, gift: k.gift || { last: '', streak: 0, total: 0 }, well: k.well || { next: 0, n: 0, wish: 0 }, fish: k.fish || {}, garden: k.garden || { plots: [], harv: 0, buff: 0, kinds: {} }, best: k.best || (k.trolls || k.lichs ? { troll: k.trolls || 0, lich: k.lichs || 0 } : {}), auto: k.auto || { gen: false, upg: false }, rainbows: k.rainbows || 0, consts: k.consts || {}, constTotal: k.constTotal || 0, skins: k.skins || { mage: 'classico', pet: 'natural', own: {} }, pet: k.pet || { xp: 0, meals: 5, mealT: Date.now(), name: '', lastPet: 0, fed: 0, finds: 0 }, trolls: k.trolls || 0, gosmas: k.gosmas || 0, discharges: k.discharges || 0, sinfonias: k.sinfonias || 0, cargas: k.cargas || 0, compassos: k.compassos || 0, ritmoBest: k.ritmoBest || 0, trn: k.trn || {}, trnUp: k.trnUp || {}, cps: k.cps || {}, truce: !!k.truce, mem: k.mem || { until: 0, mult: 1, next: 0, best: 0, n: 0 }, rajadas: k.rajadas || 0, serie: k.serie || 0, afinidade: k.afinidade || 0, transbordos: k.transbordos || 0, centelhas: k.centelhas || 0, focoMax: k.focoMax || 0, erupcoes: k.erupcoes || 0, lichs: k.lichs || 0, golpes: k.golpes || 0, golpeViu: k.golpeViu || 0, bestCombo: k.bestCombo || 0, waves: k.waves || 0, path: k.path || null, lastSave: Date.now(), started: k.started || Date.now()
   };
 }
 let S = fresh();
@@ -3327,10 +3336,25 @@ const FTRACK = {
 };
 const ftCost = (k, l) => FTRACK[k].base * Math.pow(100, l) * (has('bigorna') ? 0.5 : 1);
 const forgeTotal = () => forgeLv() + fluzLv() + frunLv(), FORGE_ALL = FORGE_MAX + FLUZ.length - 1 + FRUN.length - 1;
+/* skin do cajado (pedido do Vander): pode usar o desenho de qualquer nível já alcançado de Material, Luz e Runas; muda só a aparência, os bônus
+   continuam os do nível atual. O Despertar zera a forja e a escolha junto. Sem escolha, o desenho acompanha o nível atual */
+const skinLv = k => { const v = S && S.cajSkin ? S.cajSkin[k] : undefined; return v >= 0 && v <= FTRACK[k].lv() ? v : FTRACK[k].lv(); };
+function escolheSkin(k, l) {
+  if (!FTRACK[k] || !(l >= 0 && l <= FTRACK[k].lv())) return false; S.cajSkin = Object.assign({}, S.cajSkin); if (l === FTRACK[k].lv()) delete S.cajSkin[k]; else S.cajSkin[k] = l;
+  forgeLook(); FORGEV.sig = ''; SND.play('melhoria'); save(); renderForge(); return true;
+}
+function skinPicker(k) { // no lugar das bolinhas de nível: um botão por desenho
+  const T = FTRACK[k], top = T.lv(), sel = skinLv(k);
+  return `<div class="fskins fsk-${k}" role="group" aria-label="Aparência: ${T.t}">` + T.list.map((x, i) => {
+    if (i > top) return `<button type="button" class="trancada" disabled title="${x.name}: ainda não alcançado" aria-label="${x.name}, trancada"></button>`;
+    const dentro = k === 'mat' ? `<span class="fsfoto" style="background-image:url(${cajadoFoto(i, 0)})"></span>` : k === 'luz' ? `<i class="fsluz" style="--c:${T.c(i)}"></i>` : `<b>${i}</b>`;
+    return `<button type="button" data-skin="${k}:${i}" aria-pressed="${i === sel}" title="${x.name}" aria-label="${x.name}">${dentro}</button>`;
+  }).join('') + '</div>';
+}
 function forgeLook() {
   if (!THREEOK || !mage) return; const A = mage.userData.arm; if (!A || !A.userData.cj) return; cajadoVeste(A.userData.cj); // material e runas
   // Luz: brilho em volta da gema (um sprite) e o anel da gema na cor da luz; nível 0 = cor do caminho (applyPathLook)
-  const ll = fluzLv(), u = mage.userData; let G = A.userData.lglow;
+  const ll = skinLv('luz'), u = mage.userData; let G = A.userData.lglow;
   if (ll && !G) { G = A.userData.lglow = new THREE.Sprite(new THREE.SpriteMaterial({ map: spriteTex('rgba(255,255,255,.95)', 'rgba(255,255,255,.45)'), depthWrite: false, transparent: true })); G.position.copy(u.gem.position); G.renderOrder = 3; A.add(G); }
   if (G) { G.visible = ll > 0; if (ll) { G.material.color.set(FLUZ[ll].c); G.userData.s = 1.4 + 0.2 * ll; u.halo.material.color.set(FLUZ[ll].c); u.halo.material.emissive.set(FLUZ[ll].c); } }
 
@@ -3343,7 +3367,7 @@ function forgeUp(k) {
 }
 // o cajado na tela da Forja: a foto do mesmo modelo 3D que o mago segura, com a luz atrás
 function staffSvg() {
-  const f = FORGE[forgeLv()], ll = fluzLv(), L = FLUZ[ll], rl = frunLv(), foto = cajadoFoto();
+  const f = FORGE[skinLv('mat')], ll = skinLv('luz'), L = FLUZ[ll], rl = skinLv('run'), foto = cajadoFoto();
   let s = `<svg class="fstaff" viewBox="0 0 120 300" aria-label="Cajado de ${f.name}, luz ${L.name}, ${rl} runa${rl === 1 ? '' : 's'}">`;
   // a Luz é só luz (pedido do Vander): um clarão macio em volta do cristal, maior a cada nível, sem riscos
   if (ll) s += `<defs><radialGradient id="fsLuz"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".3" stop-color="${L.c}" stop-opacity=".85"/><stop offset="1" stop-color="${L.c}" stop-opacity="0"/></radialGradient></defs><g class="fs-aura"><circle cx="60" cy="61" r="${31 + ll * 6.5}" fill="url(#fsLuz)"/></g>`;
@@ -3354,14 +3378,14 @@ function shade(hex, k) { const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n 
 function renderForge() {
   if (curTab !== 'upg') return; const box = $('forgeBox'); if (!box) return;
   const st = Object.keys(FTRACK).map(k => { const T = FTRACK[k], l = T.lv(), mx = l >= T.max, c = mx ? 0 : ftCost(k, l); return { k, T, l, mx, c, ok: !mx && S.mana >= c }; });
-  const sig = st.map(x => x.l + ':' + x.ok + ':' + x.c).join('|'); if (sig === FORGEV.sig) return; FORGEV.sig = sig; const hit = FORGEV.hit; FORGEV.hit = '';
-  const f = FORGE[forgeLv()];
-  const card = x => { const { k, T, l, mx, c, ok } = x, cur = T.list[l], nx = T.list[l + 1], pips = Array.from({ length: T.max }, (_, i) => `<i${i < l ? ' class="on"' : ''}></i>`).join('');
-    return `<div class="ftrack ft-${k}${mx ? ' max' : ''}${hit === k ? ' hit' : ''}" style="--tc:${T.c(Math.max(l, 1))}"><div class="fth"><b>${T.t}</b><span class="fpips" aria-label="nível ${l} de ${T.max}">${pips}</span></div>`
+  const sig = st.map(x => x.l + ':' + x.ok + ':' + x.c + ':' + skinLv(x.k) ).join('|') + '|' + (S.path || ''); if (sig === FORGEV.sig) return; FORGEV.sig = sig; const hit = FORGEV.hit; FORGEV.hit = '';
+  const f = FORGE[skinLv('mat')];
+  const card = x => { const { k, T, l, mx, c, ok } = x, cur = T.list[l], nx = T.list[l + 1];
+    return `<div class="ftrack ft-${k}${mx ? ' max' : ''}${hit === k ? ' hit' : ''}" style="--tc:${T.c(Math.max(l, 1))}"><div class="fth"><b>${T.t}</b><span class="fnivel">${l}/${T.max}</span></div>${skinPicker(k)}`
       + `<div class="ftn"><i class="fdot" style="background:${T.c(l)}"></i>${cur.name}</div><div class="fte"><span>${T.eff}</span><b>${T.val(l)}</b>${mx ? '' : `<i class="fseta">➜</i><b class="fnx">${T.val(l + 1)}</b>`}</div>`
       + (mx ? '<span class="selo">Completo</span>' : `<button class="btn" type="button" data-ft="${k}"${ok ? '' : ' disabled'} title="${T.tip}">${T.verb} ${priceH('mana', c)}</button>`)
       + (mx ? '' : `<div class="ftx"><span>Próximo</span><i class="fdot" style="background:${T.c(l + 1)}"></i>${nx.name}</div>`) + '</div>'; };
-  if (!box.dataset.on) { box.dataset.on = 1; box.addEventListener('click', e => { const b = e.target.closest('[data-ft]'); if (b && !b.disabled) forgeUp(b.dataset.ft); }); }
+  if (!box.dataset.on) { box.dataset.on = 1; box.addEventListener('click', e => { const s = e.target.closest('[data-skin]'); if (s) { const [k, l] = s.dataset.skin.split(':'); escolheSkin(k, +l); return; } const b = e.target.closest('[data-ft]'); if (b && !b.disabled) forgeUp(b.dataset.ft); }); }
   box.innerHTML = `<div class="forgewrap"><div class="fart${hit ? ' hit' : ''}">${staffSvg()}<b>Cajado de ${f.name}</b><small>${forgeTotal()}/${FORGE_ALL} melhorias</small></div><div class="ftracks">${st.map(card).join('')}</div></div>`;
 }
 /* ---------- v259 (pedido do Vander): Expansão do Castelo ----------
@@ -6146,7 +6170,7 @@ const CJ_PAL = [['#7a5636', '#4c3222', '#d8bd84', '#a8884e'], ['#b8722f', '#d99a
 const CJ_PUNHO = [['#5a3a26', '#d8bd84'], ['#3f6a34', '#d99a48'], ['#2c3f7a', '#dfe8f6'], ['#a82f2f', '#ffd45a'], ['#1f4f78', '#b9f4ff'], ['#1a1228', '#a06be8'], ['#7a5ad0', '#ffe9a8']];
 const cajadoCabeca = l => blenderGeo('cj_c' + l, CJ_PAL[l]), cajadoPunho = l => blenderGeo('cj_punho', CJ_PUNHO[l]);
 function buildCajado() {
-  const l = forgeLv(), haste = mesh(blenderGeo('cj_haste', ['#ffffff', '#b9b9cc']), std('#1a1e46', { vertexColors: true })), cabeca = mesh(cajadoCabeca(l), std('#ffffff', { vertexColors: true }));
+  const l = skinLv('mat'), haste = mesh(blenderGeo('cj_haste', ['#ffffff', '#b9b9cc']), std('#1a1e46', { vertexColors: true })), cabeca = mesh(cajadoCabeca(l), std('#ffffff', { vertexColors: true }));
   const punho = mesh(cajadoPunho(l), std('#ffffff', { vertexColors: true }));
   const runaM = toonMat({ color: '#ffffff', vertexColors: true, emissive: '#3a1c70', emissiveIntensity: 0.55 });
   const runas = [0, 1, 2, 3, 4, 5].map(i => { const r = mesh(blenderGeo('cj_runa' + i, ['#efe4ff', '#1c0e3a']), runaM); r.userData.noOutline = true; r.visible = false; return r; });
@@ -6155,8 +6179,8 @@ function buildCajado() {
 function cajadoTroca(m, g) { // troca a forma e o contorno junto
   if (m.geometry === g) return; m.geometry = g; m.children.forEach(h => { if (h.userData.isHull) h.geometry = hullGeo(g); });
 }
-function cajadoVeste(c) {
-  const l = forgeLv(), f = FORGE[l], rl = frunLv(); c.haste.material.color.set(f.c); c.haste.material.emissive && c.haste.material.emissive.set(f.e);
+function cajadoVeste(c, l = skinLv('mat'), rl = skinLv('run')) {
+  const f = FORGE[l]; c.haste.material.color.set(f.c); c.haste.material.emissive && c.haste.material.emissive.set(f.e);
   cajadoTroca(c.cabeca, cajadoCabeca(l)); cajadoTroca(c.punho, cajadoPunho(l)); c.runas.forEach((r, i) => { r.visible = i < rl; });
 }
 function buildMage() {
@@ -6348,7 +6372,7 @@ function contrScroll(dt, t, war) {
 // v180: brilho do cajado forjado (Ouro em diante) e chuva de faíscas subindo pela haste ao forjar
 const FORGE_GLOW = [0, 0, 0.1, 0.2, 0.35, 0.3, 0.45];
 function forgeFx(dt, t, war) {
-  const arm = mage.userData.arm, sh = arm && arm.userData.shaft; if (!sh) return; const l = forgeLv();
+  const arm = mage.userData.arm, sh = arm && arm.userData.shaft; if (!sh) return; const l = skinLv('mat');
   FORGEV.fx = Math.max(0, FORGEV.fx - dt * 0.6); const fx = FORGEV.fx;
   { const lg = arm.userData.lglow; if (lg && lg.visible) { lg.scale.setScalar(lg.userData.s * (1 + 0.08 * Math.sin(t * 2.6) + fx * 0.8)); lg.material.opacity = Math.min(1, 0.8 + 0.12 * Math.sin(t * 2.6) + fx * 0.4); } } // v265: luz da forja
   sh.material.emissiveIntensity = FORGE_GLOW[l] * (l >= 4 ? 0.8 + 0.2 * Math.sin(t * 2.2) : 1) + fx * 1.6;
@@ -12441,13 +12465,13 @@ function bauFoto() {
 }
 /* foto do cajado para a tela da Forja: o mesmo modelo, o mesmo cristal e as mesmas cores do cajado do mago; fica guardada enquanto o jogo está aberto */
 const CAJADO_IMG = new Map();
-function cajadoFoto() {
-  const P = PATHS[S.path], gc = P ? P.gem : '#5fdcff', ge = P ? P.emi : '#1590c8', chave = forgeLv() + ':' + frunLv() + ':' + gc;
+function cajadoFoto(sk = skinLv('mat'), rn = skinLv('run')) {
+  const P = PATHS[S.path], gc = P ? P.gem : '#5fdcff', ge = P ? P.emi : '#1590c8', chave = sk + ':' + rn + ':' + gc;
   if (CAJADO_IMG.has(chave)) return CAJADO_IMG.get(chave);
   if (!THREEOK || !thumbInit()) return '';
   const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.009; thumbR.setSize(360, 900);
   const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight('#d8e4ff', '#2a2440', 0.55)); const sol = new THREE.DirectionalLight('#fff', 0.68); sol.position.set(-3, 2, 3); cena.add(sol);
-  const c = buildCajado(); cajadoVeste(c);
+  const c = buildCajado(); cajadoVeste(c, sk, rn);
   const gem = mesh(blenderGeo('mago_gema', ['#7fe8ff', '#5fd8ff', '#c8f8ff', '#2fb0ea']), std(gc, { vertexColors: true, emissive: ge, emissiveIntensity: 0.55 }), 0.3, 2.05, 0.12), g = new THREE.Group();
   g.add(...c.pecas, gem); outline(g); cena.add(g); g.updateMatrixWorld(true);
   const cam = new THREE.OrthographicCamera(-0.92, 0.92, 2.3, -2.3, 0.1, 20); cam.position.set(0.3, 0.68, 8); thumbR.render(cena, cam);

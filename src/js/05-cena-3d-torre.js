@@ -1701,7 +1701,7 @@ const CJ_PAL = [['#7a5636', '#4c3222', '#d8bd84', '#a8884e'], ['#b8722f', '#d99a
 const CJ_PUNHO = [['#5a3a26', '#d8bd84'], ['#3f6a34', '#d99a48'], ['#2c3f7a', '#dfe8f6'], ['#a82f2f', '#ffd45a'], ['#1f4f78', '#b9f4ff'], ['#1a1228', '#a06be8'], ['#7a5ad0', '#ffe9a8']];
 const cajadoCabeca = l => blenderGeo('cj_c' + l, CJ_PAL[l]), cajadoPunho = l => blenderGeo('cj_punho', CJ_PUNHO[l]);
 function buildCajado() {
-  const l = forgeLv(), haste = mesh(blenderGeo('cj_haste', ['#ffffff', '#b9b9cc']), std('#1a1e46', { vertexColors: true })), cabeca = mesh(cajadoCabeca(l), std('#ffffff', { vertexColors: true }));
+  const l = skinLv('mat'), haste = mesh(blenderGeo('cj_haste', ['#ffffff', '#b9b9cc']), std('#1a1e46', { vertexColors: true })), cabeca = mesh(cajadoCabeca(l), std('#ffffff', { vertexColors: true }));
   const punho = mesh(cajadoPunho(l), std('#ffffff', { vertexColors: true }));
   const runaM = toonMat({ color: '#ffffff', vertexColors: true, emissive: '#3a1c70', emissiveIntensity: 0.55 });
   const runas = [0, 1, 2, 3, 4, 5].map(i => { const r = mesh(blenderGeo('cj_runa' + i, ['#efe4ff', '#1c0e3a']), runaM); r.userData.noOutline = true; r.visible = false; return r; });
@@ -1710,8 +1710,8 @@ function buildCajado() {
 function cajadoTroca(m, g) { // troca a forma e o contorno junto
   if (m.geometry === g) return; m.geometry = g; m.children.forEach(h => { if (h.userData.isHull) h.geometry = hullGeo(g); });
 }
-function cajadoVeste(c) {
-  const l = forgeLv(), f = FORGE[l], rl = frunLv(); c.haste.material.color.set(f.c); c.haste.material.emissive && c.haste.material.emissive.set(f.e);
+function cajadoVeste(c, l = skinLv('mat'), rl = skinLv('run')) {
+  const f = FORGE[l]; c.haste.material.color.set(f.c); c.haste.material.emissive && c.haste.material.emissive.set(f.e);
   cajadoTroca(c.cabeca, cajadoCabeca(l)); cajadoTroca(c.punho, cajadoPunho(l)); c.runas.forEach((r, i) => { r.visible = i < rl; });
 }
 function buildMage() {
@@ -1903,7 +1903,7 @@ function contrScroll(dt, t, war) {
 // v180: brilho do cajado forjado (Ouro em diante) e chuva de faíscas subindo pela haste ao forjar
 const FORGE_GLOW = [0, 0, 0.1, 0.2, 0.35, 0.3, 0.45];
 function forgeFx(dt, t, war) {
-  const arm = mage.userData.arm, sh = arm && arm.userData.shaft; if (!sh) return; const l = forgeLv();
+  const arm = mage.userData.arm, sh = arm && arm.userData.shaft; if (!sh) return; const l = skinLv('mat');
   FORGEV.fx = Math.max(0, FORGEV.fx - dt * 0.6); const fx = FORGEV.fx;
   { const lg = arm.userData.lglow; if (lg && lg.visible) { lg.scale.setScalar(lg.userData.s * (1 + 0.08 * Math.sin(t * 2.6) + fx * 0.8)); lg.material.opacity = Math.min(1, 0.8 + 0.12 * Math.sin(t * 2.6) + fx * 0.4); } } // v265: luz da forja
   sh.material.emissiveIntensity = FORGE_GLOW[l] * (l >= 4 ? 0.8 + 0.2 * Math.sin(t * 2.2) : 1) + fx * 1.6;

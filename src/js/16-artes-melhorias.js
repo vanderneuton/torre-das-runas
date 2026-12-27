@@ -198,22 +198,54 @@ function castFoto(k) {
   const g = new THREE.Group(), cam = new THREE.PerspectiveCamera(26, 1, .1, 80), lin = outlineMat().uniforms.thick, lin0 = lin.value;
   let w = 192, h = 192, url = '';
   if (typeof k === 'number') {
-    const R = [0, 2.5, 3, 3.5, 4, 4.6][k], N = Math.round(R * 9);
-    cil(g, R + .9, R + .5, .4, '#4f9a3c', 0, -.41, 0, 40); cil(g, R * .56, R * .56, .04, '#cfc3a4', 0, -.02, 0, 32);
-    for (let i = 0; i < N; i++) { // muralha em volta, com o portão na frente
-      const a = (i + .5) / N * Math.PI * 2, x = Math.sin(a) * R, z = Math.cos(a) * R; if (Math.cos(a) > .965) continue;
-      const frente = z > R * .55, alt = frente ? .34 : .66, p = new THREE.Group(); p.position.set(x, 0, z); p.rotation.y = a; g.add(p);
-      caixa(p, 2 * Math.PI * R / N + .03, alt, .28, '#b9bfd2', 0, 0, 0); if (i % 2) caixa(p, .3, .18, .3, '#d3d7e6', 0, alt, 0);
+    const R = [0, 2.8, 3.2, 3.6, 4, 4.5][k], N = Math.round(R * 8), B = R + .95;
+    const bola = (r, cor, x, y, z, sy = 1) => { const m = peca(g, new THREE.IcosahedronGeometry(r, 1), cor, x, y, z); m.scale.y = sy; return m; };
+    const em = (a, r) => [Math.sin(a) * r, Math.cos(a) * r];
+    // ilha flutuante: grama, borda de terra e rocha em bico por baixo
+    cil(g, B, B, .22, '#6cc04a', 0, -.22, 0, 40); cil(g, B * 1.02, B * .9, .34, '#a8723f', 0, -.56, 0, 24); cil(g, B * .9, B * .3, 1.3, '#8a8098', 0, -1.86, 0, 9);
+    [[.5, .7], [2.2, .55], [4.1, .8], [5.4, .5]].forEach(([a, r]) => { const [x, z] = em(a, B * .72); peca(g, new THREE.DodecahedronGeometry(r), '#776c88', x, -1.05, z); });
+    // pátio de pedras com anel e caminho até o portão
+    cil(g, R * .58, R * .58, .05, '#d9cdb0', 0, 0, 0, 36).userData.noOutline = true; cil(g, R * .4, R * .4, .06, '#c4b595', 0, 0, 0, 32).userData.noOutline = true;
+    for (let i = 0; i < 9; i++) { const z = R * .5 + i * (B - R * .5 - .12) / 9; caixa(g, .42, .05, .2, i % 2 ? '#e6dcc0' : '#cbbd9c', (i % 2) * .05, .02, z).userData.noOutline = true; }
+    // muralha com ameias; mais baixa na frente para se ver o pátio
+    for (let i = 0; i < N; i++) {
+      const a = (i + .5) / N * Math.PI * 2, [x, z] = em(a, R); if (Math.cos(a) > .95) continue;
+      const alt = z > R * .45 ? .3 : .6, p = new THREE.Group(); p.position.set(x, 0, z); p.rotation.y = a; g.add(p);
+      const larg = 2 * Math.PI * R / N + .04; caixa(p, larg, alt, .26, '#c3c8da', 0, 0, 0); caixa(p, larg, .07, .32, '#8d93ab', 0, alt, 0); caixa(p, larg * .5, .17, .3, '#dde0ee', 0, alt + .07, 0);
+      if (alt > .4 && i % 3 === 0) caixa(p, .07, .2, .03, '#2b2140', 0, .18, .14).userData.noOutline = true;
     }
-    [-1, 1].forEach(s => { const a = s * .3; cil(g, .26, .3, .85, '#c3c8da', Math.sin(a) * R, 0, Math.cos(a) * R, 10); cone(g, .36, .42, '#d8484e', Math.sin(a) * R, .85, Math.cos(a) * R, 10); });
-    if (k >= 5) [1.25, 2.35, 3.93, 5.03].forEach(a => { const x = Math.sin(a) * R, z = Math.cos(a) * R; cil(g, .42, .48, 1.3, '#c3c8da', x, 0, z); cone(g, .58, .8, '#7a4fd0', x, 1.3, z); caixa(g, .36, .22, .04, '#ffd23f', x + .18, 2.15, z); });
-    torre(g, 0, -R * .12);
-    [[-.62, .1], [.66, -.2], [.3, .62]].slice(0, k === 1 ? 3 : 1).forEach(([x, z]) => { cil(g, .3, .34, .4, '#e8d8b0', x * R, 0, z * R, 8); cone(g, .46, .42, '#c8643a', x * R, .4, z * R, 8); });
-    if (k >= 2) jardim(g, -R * .55, R * .3);
-    if (k >= 3) poco(g, R * .55, R * .26);
-    if (k >= 4) lago(g, R * .42, -R * .48);
-    [[-1, -.5], [1.02, .42], [-.8, .82], [.62, -.98]].forEach(([x, z]) => { const px = x * (R + .42) * .93, pz = z * (R + .42) * .93; if (Math.hypot(px, pz) < R + .35 || Math.hypot(px, pz) > R + .75) return; cil(g, .07, .09, .24, '#7a4a22', px, 0, pz, 6); cone(g, .3, .6, '#2f8448', px, .2, pz, 7); });
-    w = 720; h = 440; const d = (R + .9) * 3.05; cam.aspect = w / h; cam.position.set(0, d * .6, d * .8); cam.lookAt(0, .55, .1); lin.value = .006;
+    const guarita = (a, h, telha, bandeira) => { const [x, z] = em(a, R); cil(g, .28, .34, h, '#c3c8da', x, 0, z, 12); cil(g, .35, .35, .1, '#8d93ab', x, h, z, 12); cone(g, .42, .6, telha, x, h + .1, z, 12);
+      caixa(g, .09, .17, .06, '#ffd36a', x * (1 - .31 / R), h * .5, z * (1 - .31 / R)).userData.noOutline = true; cil(g, .018, .018, .36, '#7a4a22', x, h + .62, z, 6); caixa(g, .28, .17, .02, bandeira, x + .14, h + .8, z); };
+    [-1, 1].forEach(q => guarita(q * .34, .72, '#d8484e', '#ffd23f'));
+    [1.45, -1.45, 2.55, -2.55].forEach(a => guarita(a, k >= 5 ? 1.25 : .92, k >= 5 ? '#d8a82e' : '#5a6fd0', '#ff6fa8'));
+    { const [x, z] = em(0, R); caixa(g, .66, .14, .34, '#8d93ab', x, .66, z); caixa(g, .5, .5, .06, '#a8723f', x, 0, z - .06); [-.12, 0, .12].forEach(d => caixa(g, .02, .5, .02, '#5a3418', x + d, 0, z - .02).userData.noOutline = true); }
+    // a torre do mago: base, anéis, sacada, janelas acesas, telhado e cristal
+    { const z = -R * .14;
+      cil(g, .86, .92, .2, '#8d93ab', 0, 0, z, 16); cil(g, .64, .76, 1.45, '#cfd3e6', 0, .2, z, 16); cil(g, .7, .72, .1, '#9aa0bc', 0, .82, z, 16);
+      cil(g, .86, .68, .2, '#8d93ab', 0, 1.65, z, 16); for (let i = 0; i < 12; i++) { const [x, q] = em(i / 12 * Math.PI * 2, .8); caixa(g, .14, .17, .14, '#dde0ee', x, 1.85, z + q); }
+      cil(g, .5, .54, .95, '#dde0ee', 0, 1.85, z, 16); cone(g, .84, .5, '#5c3aa8', 0, 2.76, z, 16); cone(g, .66, 1.05, '#8a5ae0', 0, 2.98, z, 16); bola(.1, '#ffd23f', 0, 4.05, z);
+      peca(g, new THREE.OctahedronGeometry(.2), '#8ff2e4', 0, 4.4, z).scale.y = 1.4; [[-.4, 4.25], [.42, 4.5], [.3, 4.1]].forEach(([x, y]) => peca(g, new THREE.OctahedronGeometry(.07), '#fff1a8', x, y, z).userData.noOutline = true);
+      caixa(g, .36, .46, .1, '#7a4a22', 0, .2, z + .72); cil(g, .18, .18, .1, '#7a4a22', 0, .48, z + .72, 12).rotation.x = Math.PI / 2;
+      [[-.55, 1.15], [.55, 1.15], [0, 1.2]].forEach(([a, y]) => { const [x, q] = em(a, .69); const j = caixa(g, .15, .27, .08, '#ffd36a', x, y, z + q); j.rotation.y = a; });
+      [-.6, .6, 0].forEach(a => { const [x, q] = em(a, .52); const j = caixa(g, .13, .24, .08, '#ffd36a', x, 2.2, z + q); j.rotation.y = a; }); }
+    // casinhas dos familiares
+    const casa = (x, z, telha, giro) => { const p = new THREE.Group(); p.position.set(x, 0, z); p.rotation.y = giro; g.add(p); caixa(p, .5, .34, .42, '#f1e2bc', 0, 0, 0); cone(p, .46, .36, telha, 0, .34, 0, 4).rotation.y = Math.PI / 4; caixa(p, .13, .2, .04, '#7a4a22', -.08, 0, .21); caixa(p, .1, .1, .04, '#ffd36a', .13, .13, .21); caixa(p, .08, .2, .08, '#8d93ab', .16, .46, -.08); };
+    casa(-R * .68, -R * .1, '#e0713c', .9); if (k === 1) { casa(R * .66, -R * .14, '#3fa8c8', -.9); casa(R * .4, R * .48, '#d8589a', -.5); }
+    if (k >= 2) jardim(g, -R * .52, R * .36);
+    if (k >= 3) { poco(g, R * .56, R * .26); casa(-R * .34, -R * .62, '#3fa8c8', .3); }
+    if (k >= 4) lago(g, R * .5, -R * .42);
+    // postes com cristal aceso ao longo do caminho
+    [-1, 1].forEach(q => { cil(g, .03, .04, .46, '#4a3a60', q * .42, 0, R * .66, 6); peca(g, new THREE.OctahedronGeometry(.1), '#8ff2e4', q * .42, .56, R * .66); });
+    // flores, arbustos, pedras e árvores em volta
+    for (let i = 0; i < 26; i++) { const a = i * 2.4, r = R * (.66 + (i % 4) * .07), [x, z] = em(a, r); if (Math.abs(x) < .5 && z > 0) continue; bola(.05, ['#ff6fa8', '#ffd23f', '#ffffff', '#b896ff'][i % 4], x, .05, z).userData.noOutline = true; }
+    [.62, -.62, 1.05, -1.9, 2.1].forEach((a, i) => { const [x, z] = em(a, R * .83); bola(.19, i % 2 ? '#3f9a3c' : '#54b044', x, .12, z, .8); bola(.12, '#54b044', x + .17, .08, z + .05, .8); });
+    const pinheiro = (x, z, e) => { cil(g, .06, .08, .2 * e, '#7a4a22', x, 0, z, 6); [0, 1, 2].forEach(n => cone(g, (.34 - n * .07) * e, .4 * e, n % 2 ? '#3f9a50' : '#2f8448', x, (.16 + n * .22) * e, z, 9)); };
+    const copa = (x, z, c) => { cil(g, .06, .09, .34, '#7a4a22', x, 0, z, 6); bola(.27, c, x, .55, z); bola(.18, c, x + .18, .44, z); bola(.17, c, x - .16, .45, z + .05); };
+    [[.8, 1.1], [1.9, .9], [3.0, 1.15], [3.5, .95], [4.4, 1.1], [5.6, 1]].forEach(([a, e]) => { const [x, z] = em(a, R + .55); pinheiro(x, z, e); });
+    [[2.4, '#7fd05a'], [4.9, '#ff9ac4'], [-.95, '#7fd05a']].forEach(([a, c]) => { const [x, z] = em(a, R + .55); copa(x, z, c); });
+    // nuvens fofas
+    [[-B - .5, 2.4, -1, 1], [B + .4, 3.3, -1.4, .8], [-B * .7, 4.2, -2, .6]].forEach(([x, y, z, e]) => { [[0, 0, .42], [.42, -.06, .3], [-.4, -.08, .28]].forEach(([a, b, r]) => bola(r * e, '#ffffff', x + a * e, y + b * e, z, .72)); });
+    w = 720; h = 540; const d = (B + .2) * 4.05; cam.aspect = w / h; cam.position.set(0, d * .5, d * .84); cam.lookAt(0, .55, 0); lin.value = .0042;
   } else {
     if (k === 'torre') { torre(g, 0, 0); cam.position.set(0, 4, 8.6); cam.lookAt(0, 1.9, 0); }
     else if (k === 'patio') { cil(g, 1.2, 1.2, .2, '#cfc3a4', 0, 0, 0, 24); [-1, 0, 1].forEach(i => { caixa(g, .5, .5, .3, '#b9bfd2', i * .55, .2, -.55); caixa(g, .22, .18, .32, '#d3d7e6', i * .55, .7, -.55); }); cam.position.set(0, 3.4, 4.6); cam.lookAt(0, .25, 0); }

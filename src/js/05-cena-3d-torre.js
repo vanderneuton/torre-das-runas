@@ -481,7 +481,7 @@ function initScene() {
   sunLight.shadow.mapSize.set(1024, 1024); Object.assign(sunLight.shadow.camera, { left: -26, right: 26, top: 30, bottom: -16, near: 1, far: 140 });
   scene.add(sunLight); scene.add(sunLight.target);
   // chão
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(WORLD_R, 72), grassMat('#24332c', WORLD_R * 2)); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(WORLD_R, 72), grassMat('#2b3a2c', WORLD_R * 2)); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
   const path = new THREE.Mesh(new THREE.RingGeometry(RT * 1.18 + 0.3, RT * 1.18 + 1.8, 48), std('#6f7288', { map: _tex(cobbleCanvas(), 3.2, 3.2) })); path.rotation.x = -Math.PI / 2; path.position.y = 0.14; layerFix(path.material, 3); path.receiveShadow = true; scene.add(path);
   // árvores e pedras
   buildForest();

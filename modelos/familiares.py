@@ -1737,6 +1737,19 @@ def icones():
     disco(c, 0, 0, 0.66, 0.08, 2, 0.18, 0.02, lados=6)
     for pts in (((-0.2, -0.45), (-0.2, 0.45)), ((-0.2, 0.45), (0.22, 0.2), (-0.2, -0.02), (0.26, -0.45))):
         fio(c, pts, 0.085, 3, 0.27)
+    # lua do botão da noite: crescente grossa e amarela, sem estrela (0 lua · 1 cratera)
+    c = parte('ic_night')
+    R, r, dx, dy = 1.04, 0.88, 0.54, 0.34
+    d = math.hypot(dx, dy)
+    base = math.atan2(dy, dx)
+    a = math.acos((R * R + d * d - r * r) / (2 * R * d))  # onde os dois círculos se cruzam, visto do de fora
+    b = math.acos((r * r + d * d - R * R) / (2 * r * d))
+    fora = [(math.cos(base + a + (2 * math.pi - 2 * a) * i / 28) * R, math.sin(base + a + (2 * math.pi - 2 * a) * i / 28) * R) for i in range(29)]
+    dentro = [(dx + math.cos(base + math.pi + b - 2 * b * i / 16) * r, dy + math.sin(base + math.pi + b - 2 * b * i / 16) * r) for i in range(1, 16)]
+    prisma(c, fora + dentro, 0.36, 0, 0, 0.1)
+    for x, y, k in ((-0.66, -0.06, 0.13), (-0.24, -0.68, 0.1), (-0.5, 0.5, 0.07)):
+        disco(c, x, y, k, 0.05, 1, 0.2, 0.012)
+
     # presente: 0 caixa · 1 caixa clara · 2 fita
     c = parte('ic_gift')
     bloco(c, (0, -0.42, 0), (1.44, 0.98, 0.9), 0, borda=0.08, borda_cor=1)

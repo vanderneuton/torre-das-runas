@@ -60,6 +60,7 @@ const OURO = ['#f2b838', '#ffe08a'], ICO3D = {
   comet: ['#8fd8e8', '#ffffff', '#3f8fe0', '#bff4ff'], gem: ['#d9c4ff', '#9a68f0', '#b896ff'], bell: [OURO[0], OURO[1], '#c8881e'], book: ['#6a3ab8', '#9a6ae0', '#f6ecd0', OURO[0], '#7cf3ff'],
   bag: ['#b07a46', '#d9a86a', '#5a3418', OURO[0]], cloud: ['#eef3ff', '#3f9ae8'], skull: ['#f1ead8', '#2a1c38', '#ff5a6a'], target: ['#e0404e', '#f6f2e8', '#a8723a', '#4ad8ff'],
   mana: ['#eafffb', '#3fd0b8', '#7fe3d4'], shard: ['#ffd6e0', '#e0486c', '#ff7a9c'], rune: ['#8a62e0', '#b89aff', '#4a2f96', '#f4ecff'],
+  night: ['#ffd23f', '#eaa21e'],
   gift: ['#e8486c', '#ff8aa4', '#ffd23f'], gear: ['#e0a93c', '#ffe08a', '#4a3a60'],
   sun: ['#ffd23f', '#ff9326', '#fff3b8'], moon: ['#cbb8ff', '#9a84e0', '#ffe08a'], crown: [OURO[0], OURO[1], '#e8405a', '#4ad8ff'],
 };
@@ -86,7 +87,7 @@ function ico3d(b, forma) {
 }
 // os ícones em cima da tela da torre usam os mesmos desenhos (os botões de compra copiam a moeda daqui)
 function hud3d() {
-  for (const [q, n] of [['.chip.mana svg', 'mana'], ['.chip.shard svg', 'shard'], ['.chip.rune svg', 'rune'], ['#waitBtn svg', 'moon'], ['#giftBtn svg', 'gift'], ['#sndBtn > svg', 'gear']]) {
+  for (const [q, n] of [['.chip.mana svg', 'mana'], ['.chip.shard svg', 'shard'], ['.chip.rune svg', 'rune'], ['#waitBtn svg', 'night'], ['#giftBtn svg', 'gift'], ['#sndBtn > svg', 'gear']]) {
     const s = document.querySelector(q), src = ICO3D_IMG[n]; if (s && src) { s.setAttribute('viewBox', '2 2 20 20'); s.innerHTML = `<image href="${src}" width="24" height="24"/>`; }
   }
 }

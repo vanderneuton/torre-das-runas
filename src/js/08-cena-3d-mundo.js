@@ -73,7 +73,7 @@ function pondShape(k, y, mat) {
   const sh = new THREE.Shape(), N = 72; for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, r = pondR(a) * k; i ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(r * Math.cos(a), r * Math.sin(a)); }
   const geo = new THREE.ShapeGeometry(sh); geo.rotateX(-Math.PI / 2); const m = new THREE.Mesh(geo, mat); m.position.set(POND.x, y, POND.z); return m;
 }
-// margem de areia, pedras, taboas e o píer: uma peça só, com cor por ponto
+// pedras, plantas, taboas e o píer: uma peça só, com cor por ponto
 function pondDecor() {
   const g = new THREE.Group(), M = {}, mat = c => M[c] || (M[c] = std(c)), v = new THREE.Vector3();
   const pc = (geo, cor, x, y, z) => { const m = mesh(geo, mat(cor), x, y, z); g.add(m); return m; };
@@ -87,9 +87,9 @@ function pondDecor() {
   const haste = new THREE.CylinderGeometry(0.05, 0.07, 1, 5), espiga = new THREE.CylinderGeometry(0.15, 0.15, 0.5, 8), folha = new THREE.ConeGeometry(0.11, 1.3, 4);
   [1.05, 2.15, 4.5].forEach(d => { const a = a0 + d; for (let j = 0; j < 5; j++) { pondP(a + (j - 2) * 0.055, 0.98 + (j % 3) * 0.05, 0, v); const h = 1.1 + rnd() * 0.9;
     if (j % 2) { const f = pc(folha, j % 4 === 1 ? '#3f9a48' : '#5cbc50', v.x, h * 0.45, v.z); f.scale.y = h * 0.75; f.rotation.set((rnd() - 0.5) * 0.5, 0, (rnd() - 0.5) * 0.6); }
-    else { pc(haste, '#4f9a3c', v.x, h / 2, v.z).scale.y = h; pc(espiga, '#d9772e', v.x, h + 0.15, v.z); pc(haste, '#ffe08a', v.x, h + 0.5, v.z).scale.y = 0.22; } } });
+    else { pc(haste, '#4f9a3c', v.x, h / 2, v.z).scale.y = h; pc(espiga, '#d9772e', v.x, h + 0.15, v.z); pc(haste, '#8a5a2a', v.x, h + 0.5, v.z).scale.y = 0.22; } } });
   // tufos baixos e florzinhas na areia
-  for (let i = 0; i < 26; i++) { const a = a0 + i * 0.2417 + rnd() * 0.1; if (!longe(a, 0.35)) continue; pondP(a, 1.15 + rnd() * 0.05, 0.25, v);
+  for (let i = 0; i < 26; i++) { const a = a0 + i * 0.2417 + rnd() * 0.1; if (!longe(a, 0.35)) continue; pondP(a, 1.07 + rnd() * 0.08, 0.25, v);
     if (i % 4 === 0) pc(new THREE.IcosahedronGeometry(0.17, 0), ['#ffffff', '#ffd23f', '#ff86c0'][(i / 4) % 3], v.x, 0.32, v.z);
     else pc(folha, '#57b04a', v.x, 0.34, v.z).scale.set(1.4, 0.45, 1.4); }
   // píer de tábuas do lado da torre
@@ -105,9 +105,8 @@ function pondDecor() {
   const out = mergeByMat(junto); Object.values(M).forEach(m => m.dispose()); scene.add(out); return out;
 }
 function buildPond() {
-  // areia em volta, com a beirada escura de desenho
-  const borda = pondShape(1.2, 0.15, std('#2a2233')), areia = pondShape(1.175, 0.17, std('#d9b46e')), umida = pondShape(1.05, 0.19, std('#b58c4e'));
-  [borda, areia, umida].forEach((m, i) => { layerFix(m.material, 2 + i * 0.3); scene.add(m); POND.objs.push(m); });
+  // sem areia (pedido do Vander): a grama vai até a água, só com um filete escuro de contorno
+  { const borda = pondShape(1.035, 0.17, std('#14251c')); layerFix(borda.material, 2); scene.add(borda); POND.objs.push(borda); }
   const geo = pondShape(1, 0, null).geometry;
   POND.mat = new THREE.ShaderMaterial({ fog: true, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { t: { value: 0 }, n: { value: 0 }, R: { value: POND.r } }]),
     vertexShader: `varying vec2 vP; #include <fog_pars_vertex>

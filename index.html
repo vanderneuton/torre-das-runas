@@ -10974,13 +10974,14 @@ const FISH = [
   { id: 'estrela', name: 'Peixe-estrela', rar: 'Lendário', st: 5, col: '#7fffe8', p: 0.02, min: 45, sc: 1.5, xp: 300, em: 0.6, pm: 0.05 },
 ];
 const FISH_MARKS = [10, 25, 50, 100];
+const FISH_ESC = 1.1; // tamanho no lago: o peixe tem de um terço a metade da altura do mago (pedido do Vander)
 const fishMarks = id => { const n = (S.fish && S.fish[id]) || 0; let k = 0; for (const m of FISH_MARKS) if (n >= m) k++; return k; };
 const fishMult = () => 1 + FISH.reduce((a, f) => a + f.pm * fishMarks(f.id), 0) * efM('fish');
 // chance de cada espécie: Isca Rúnica e as melhorias do Peixinho-lume (fr = multiplicador por espécie)
 function fishWeights() { return FISH.map((F, i) => { let w = F.p * (has('isca') && F.min >= 6 ? 2 : 1); for (const u of FISH_UPS) if (u.fr && has(u.id)) w *= u.fr[i]; return w; }); }
 const fishGap = () => (has('vara') ? 0.6 : 1) * upMul('fishfreq'), fishAir = () => 1.25 * upMul('fishair');
 function fishPick() { const w = fishWeights(), tot = w.reduce((a, b) => a + b, 0); let r = Math.random() * tot, f = FISH[0]; for (let i = 0; i < FISH.length; i++) { if (r < w[i]) { f = FISH[i]; break; } r -= w[i]; } POND.sp = f; POND.caught = false;
-  if (POND.especie) for (const id in POND.especie) POND.especie[id].visible = id === f.id; if (POND.fish) POND.fish.scale.setScalar(f.sc * 1.7); }
+  if (POND.especie) for (const id in POND.especie) POND.especie[id].visible = id === f.id; if (POND.fish) POND.fish.scale.setScalar(f.sc * FISH_ESC); }
 // lago de perto (pedido do Vander): tocar na água aproxima a câmera para ver os peixes e pescar; "Voltar para a torre" sai
 const LAGO = { on: false, k: 0, yaw0: 0, zoom0: 1, v: null };
 function lagoHit(x, y) {
@@ -10996,15 +10997,14 @@ function lagoCamera(dt, A, L, aspect) {
   if (LAGO.on && (H_.active || DUEL.st || INTRO.on || REI.foc || !pondOpen())) lagoSolta();
   LAGO.k += ((LAGO.on ? 1 : 0) - LAGO.k) * Math.min(1, dt * 3); if (LAGO.k < 0.002 || !LAGO.v) return;
   // olha de fora para dentro, por cima da muralha, com a torre ao fundo
-  const d = 9 / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.min(1, aspect)), el = 1.05, r = Math.hypot(POND.x, POND.z), V = LAGO.v;
+  const d = 8.2 / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.min(1, aspect)), el = 1.05, r = Math.hypot(POND.x, POND.z), V = LAGO.v;
   V.cam.set(POND.x + POND.x / r * d * Math.cos(el), d * Math.sin(el), POND.z + POND.z / r * d * Math.cos(el)); V.look.set(POND.x, 0.6, POND.z);
   const k = LAGO.k * LAGO.k * (3 - 2 * LAGO.k); A.lerp(V.cam, k); L.lerp(V.look, k);
-  if (POND.fish && POND.sp) POND.fish.scale.setScalar(POND.sp.sc * 1.7 * (1 + 0.8 * k)); // peixe maior de perto
 }
 $('lagoVoltar').addEventListener('click', lagoSolta);
 function fishHit(x, y) {
   if (!THREEOK || !POND.fish || !POND.fish.visible || POND.jump <= 0 || POND.caught) return false;
-  const s = toScreen(POND.fish.position); if (Math.hypot(s.x - x, s.y - y) > 48 * (has('pf_azul1') ? 1.35 : 1)) return false;
+  const s = toScreen(POND.fish.position); if (Math.hypot(s.x - x, s.y - y) > (LAGO.on ? 80 : 48) * (has('pf_azul1') ? 1.35 : 1)) return false; // de perto o toque vale numa área maior que o peixe
   const f = POND.sp || FISH[0], two = has('pf_azul3') && Math.random() < 0.25, q = two ? 2 : 1;
   const P = (mps() + mpc()) * (has('vara') ? 2 : 1) * upMul('fishmana'), v = Math.max(20, P * 60 * f.min) * q; POND.caught = true; POND.jump = Math.min(POND.jump, 0.02);
   const m0 = fishMarks(f.id); gain(v); S.fish[f.id] = (S.fish[f.id] || 0) + q; const m1 = fishMarks(f.id);

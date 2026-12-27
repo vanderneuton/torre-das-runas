@@ -1817,6 +1817,34 @@ header.top .chips > .chip:not(.mana) .v { flex: 1; }
 @keyframes gSobe { 0% { opacity: 0; transform: translate(0, 0) scale(.2); } 30% { opacity: 1; } 100% { opacity: 1; transform: translate(var(--x), -76px) scale(1); } }
 @keyframes gVoa { 0% { opacity: 0; transform: translate(0, 0) scale(.3); } 20% { opacity: 1; } 70% { opacity: 1; transform: translate(var(--x), var(--y)) scale(1) rotate(20deg); } 100% { opacity: 0; transform: translate(calc(var(--x) * 1.15), calc(var(--y) + 26px)) scale(.7) rotate(40deg); } }
 @keyframes gFaisca { 0% { opacity: 0; transform: translate(0, 0) scale(.3); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1.1) rotate(90deg); } }
+
+/* Configurações (pedido do Vander): um cartão por assunto, com desenho no título, chaves de ligar e números em quadros. */
+.cfgpanel { gap: 10px; padding: 12px; }
+.cfghead { position: sticky; top: -12px; z-index: 2; margin: -12px -12px 0; padding: 10px 12px; background: #3a4a80; border-bottom: 3px solid var(--ink); }
+.cfghead b { font-size: 24px; color: #fff1c8; }
+.cfgpanel .cfgclose { width: 42px; height: 42px; font-size: 20px; background: #d9485a; color: #fff; border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
+.cfgcard { display: grid; gap: 10px; padding: 10px 12px 12px; background: var(--s3); border: 3px solid var(--ink); border-radius: 14px; box-shadow: 0 3px 0 var(--ink); }
+.cfgpanel .cfgsec { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; border: 0; font: 400 18px/1.2 var(--f-fantasy); color: #ffd36a; }
+.cfgsec img { width: 34px; height: 34px; }
+.cfgpanel label.sw { display: grid; grid-template-columns: 52px minmax(0,1fr); column-gap: 10px; row-gap: 1px; align-items: center; font-size: 15px; font-weight: 800; }
+.cfgpanel label.sw input { -webkit-appearance: none; appearance: none; grid-row: 1 / span 2; margin: 0; width: 52px; height: 30px; border: 3px solid var(--ink); border-radius: 99px; background: radial-gradient(circle 9px at 12px 50%, #fff 95%, transparent) var(--s4); cursor: pointer; }
+.cfgpanel label.sw input:checked { background: radial-gradient(circle 9px at 34px 50%, #fff 95%, transparent) #35c4a4; }
+.cfgpanel label.sw small { grid-column: 2; font-weight: 600; }
+.cfgpanel .c-som label:not(.sw) { grid-template-columns: 112px minmax(0,1fr); align-items: center; color: var(--parchment); font-weight: 800; }
+.cfgpanel input[type=range] { -webkit-appearance: none; appearance: none; height: 30px; margin: 0; background: transparent; }
+.cfgpanel input[type=range]::-webkit-slider-runnable-track { height: 12px; border: 2.5px solid var(--ink); border-radius: 99px; background: var(--s4); }
+.cfgpanel input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -9.5px; border: 3px solid var(--ink); border-radius: 50%; background: #35c4a4; box-shadow: inset 0 3px 0 rgba(255,255,255,.45); }
+.cfgpanel .gfxq button { padding: 9px 0; font-size: 16px; }
+.cfgpanel .cfgcard .btn.small { justify-self: stretch; padding: 9px; }
+.cfgpanel .stats { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; }
+.cfgpanel .stats div { display: grid; align-content: space-between; justify-content: stretch; gap: 2px; padding: 7px 9px; background: var(--s4); border: 2px solid var(--ink); border-radius: 10px; }
+.cfgpanel .stats div.larga { grid-column: 1 / -1; }
+.cfgpanel .stats span:first-child { font-size: 12px; }
+.cfgpanel .stats span:last-child { font-size: 16px; white-space: normal; overflow-wrap: anywhere; }
+.cfgpanel > .btn.danger { justify-self: center; }
+.cfgver { text-align: center; }
+@media (max-width: 860px) { .cfgpanel { top: 8px; bottom: 8px; left: 8px; right: 8px; max-height: none; } }
+@media (min-width: 861px) { .cfgpanel { width: 360px; max-height: calc(100vh - 90px); } }
 </style>
 <!-- v283: abertura do app (círculo de runas). Aparece antes de tudo; quem abre é js/16-abertura-do-app.js -->
 <div class="openv" id="openView" role="status" aria-label="Abrindo Torre das Runas">
@@ -1856,27 +1884,32 @@ header.top .chips > .chip:not(.mana) .v { flex: 1; }
         <div class="aimtip" id="aimTip" hidden>Clique no chão para lançar · Esc cancela</div>
         <div class="topbar"><span class="clock" id="clock">Dia</span><button class="clock bless" id="blessChip" type="button" data-help="bless" aria-label="Bênção do dia"></button><button class="clock deschip" id="desChip" type="button" hidden></button><span class="tright"><button class="btn small" id="waitBtn" type="button" aria-label="Esperar até a noite"><svg class="wmoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3a9 9 0 1 0 6 13.5A7.5 7.5 0 0 1 15 3Z" fill="#fff6c8" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/><circle cx="10" cy="14" r="1.4" fill="#d8c890"/><circle cx="13" cy="18" r="1" fill="#d8c890"/></svg><span class="wtxt">Esperar até a noite</span></button><button class="giftbtn" id="giftBtn" type="button" aria-label="Presente do dia" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="13" width="22" height="15" rx="2" fill="#ff7a9c" stroke="#05060c" stroke-width="2.4"/><rect x="3" y="9" width="26" height="6" rx="2" fill="#ff9ab4" stroke="#05060c" stroke-width="2.4"/><rect x="14" y="9" width="4" height="19" fill="#ffd36a" stroke="#05060c" stroke-width="2"/><path d="M16 9c-3-6-9-5-7-1 1 2 4 1 7 1zM16 9c3-6 9-5 7-1-1 2-4 1-7 1z" fill="#ffd36a" stroke="#05060c" stroke-width="2"/></svg></button><button class="sndbtn cfgbtn" id="sndBtn" type="button" aria-label="Configurações" aria-expanded="false" aria-controls="sndPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2.5h3.4l.5 2.6 1.8.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.8 2.6.5v3.4l-2.6.5-.8 1.8 1.5 2.2-2.4 2.4-2.2-1.5-1.8.8-.5 2.6h-3.4l-.5-2.6-1.8-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.8-2.6-.5v-3.4l2.6-.5.8-1.8-1.5-2.2 2.4-2.4 2.2 1.5 1.8-.8Z" fill="currentColor" stroke="#05060c" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.6" fill="#2c3354" stroke="#05060c" stroke-width="1.5"/></svg><span class="mutex" aria-hidden="true"></span></button><div class="sndpanel cfgpanel" id="sndPanel" hidden role="dialog" aria-label="Configurações">
           <div class="cfghead"><b>Configurações</b><button class="cfgclose" type="button" id="cfgClose" aria-label="Fechar">✕</button></div>
-          <div class="cfgsec">Som e música</div>
+          <section class="cfgcard c-som"><h4 class="cfgsec" data-ic="bell">Som e música</h4>
           <label class="sw"><input type="checkbox" id="sndOn"> Som ligado <small>(tecla M)</small></label>
           <label>Volume geral<input type="range" id="sndVol" min="0" max="100" step="1"></label>
           <label>Música<input type="range" id="sndMus" min="0" max="100" step="1"></label>
           <label>Efeitos<input type="range" id="sndSfx" min="0" max="100" step="1"></label>
-          <div class="cfgsec">Jogo</div>
+          </section>
+          <section class="cfgcard c-jogo"><h4 class="cfgsec" data-ic="wand">Jogo</h4>
           <label class="sw"><input type="checkbox" id="cfgDbg"> Mostrar ferramentas de teste</label>
           <div id="abasBox"><button class="btn small" id="abasTudo" type="button">Abrir todas as abas agora</button></div>
-          <div class="cfgsec">Desempenho</div>
+          </section>
+          <section class="cfgcard c-des"><h4 class="cfgsec" data-ic="bolt">Desempenho</h4>
           <div class="gfxq" role="group" aria-label="Qualidade gráfica"><button type="button" data-gq="alta">Alta</button><button type="button" data-gq="media">Média</button><button type="button" data-gq="leve">Leve</button></div>
           <small class="gfxnote" id="gfxNote"></small>
           <label class="sw"><input type="checkbox" id="cfgCalm"> Menos animações na tela <small>(botões, ícones e efeitos)</small></label>
           <label class="sw"><input type="checkbox" id="cfgFps"> Limitar a 30 quadros por segundo <small>(gasta menos bateria)</small></label>
           <label class="sw"><input type="checkbox" id="cfgAuto"> Nitidez automática <small>(baixa se o aparelho ficar lento)</small></label>
-          <div class="cfgsec">Cópia de segurança</div>
+          </section>
+          <section class="cfgcard c-copia"><h4 class="cfgsec" data-ic="bag">Cópia de segurança</h4>
           <small class="bklast" id="bkLast"></small>
           <button class="btn small" id="bkOpen" type="button">Guardar ou restaurar</button>
-          <div class="cfgsec">Informações do jogo</div>
+          </section>
+          <section class="cfgcard c-info"><h4 class="cfgsec" data-ic="book">Informações do jogo</h4>
           <div class="stats" id="stats"></div>
+          </section>
           <button class="btn small danger" id="wipeBtn" type="button">Apagar progresso</button>
-          <div class="cfgver">Torre das Runas · versão 62</div>
+          <div class="cfgver">Torre das Runas</div>
         </div><span class="zoom"><button type="button" id="zoomIn" aria-label="Aproximar câmera">+</button><button type="button" id="zoomOut" aria-label="Afastar câmera">−</button></span></span></div>
         <div class="wall" id="wallBox" hidden><span id="wallTxt">Escudo</span><div class="meter"><i id="wallFill"></i></div></div>
         <button class="btn small" type="button" id="reinoVoltar" hidden>Voltar para a torre</button>
@@ -10008,7 +10041,7 @@ function renderStats() {
     ['Familiares', Object.values(S.gens).reduce((a,b)=>a+b,0)], ['Inimigos derrotados', S.kills.toLocaleString('pt-BR')], ['Golpes de chefe defendidos', S.golpes || 0],
     ['Melhor horda', S.bestWave], ['Tempo de jogo', fmtTime((Date.now()-S.started)/1000)],
   ];
-  $('stats').innerHTML = rows.map(r => `<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
+  $('stats').innerHTML = rows.map(r => `<div${String(r[1]).length > 14 ? ' class="larga"' : ''}><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
 }
 function renderWar() {
   const open = hordesOpen();
@@ -12288,7 +12321,7 @@ function icones3d() {
   const nomes = Object.keys(ICO3D), t = icones3d.toString() + arteLinha.toString() + JSON.stringify(ICO3D) + nomes.map(n => BLENDER['ic_' + n].join()).join();
   let h = 0; for (let i = 0; i < t.length; i++) h = h * 31 + t.charCodeAt(i) | 0;
   let c = null; try { c = JSON.parse(localStorage.getItem('torre-icones-3d')); } catch (e) {}
-  const pronto = () => { Object.assign(ICO3D_IMG, c.f); document.querySelectorAll('.item[data-ic3]').forEach(b => ico3d(b, b.dataset.ic3)); hud3d(); };
+  const pronto = () => { Object.assign(ICO3D_IMG, c.f); document.querySelectorAll('.cfgsec[data-ic]').forEach(h => { const u = ICO3D_IMG[h.dataset.ic]; if (u && !h.querySelector('img')) h.insertAdjacentHTML('afterbegin', `<img alt="" src="${u}">`); }); document.querySelectorAll('.item[data-ic3]').forEach(b => ico3d(b, b.dataset.ic3)); hud3d(); };
   if (c && c.h === h) return pronto();
   if (!thumbInit()) return; const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.01; thumbR.setSize(256, 256);
   const cam = new THREE.OrthographicCamera(-1.2, 1.2, 1.2, -1.2, .1, 20); cam.position.set(0, 0, 6);

@@ -191,7 +191,7 @@ function renderStats() {
     ['Familiares', Object.values(S.gens).reduce((a,b)=>a+b,0)], ['Inimigos derrotados', S.kills.toLocaleString('pt-BR')], ['Golpes de chefe defendidos', S.golpes || 0],
     ['Melhor horda', S.bestWave], ['Tempo de jogo', fmtTime((Date.now()-S.started)/1000)],
   ];
-  $('stats').innerHTML = rows.map(r => `<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
+  $('stats').innerHTML = rows.map(r => `<div${String(r[1]).length > 14 ? ' class="larga"' : ''}><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
 }
 function renderWar() {
   const open = hordesOpen();

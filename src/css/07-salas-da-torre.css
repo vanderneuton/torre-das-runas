@@ -216,3 +216,31 @@ header.top .chips > .chip:not(.mana) .v { flex: 1; }
 @keyframes gSobe { 0% { opacity: 0; transform: translate(0, 0) scale(.2); } 30% { opacity: 1; } 100% { opacity: 1; transform: translate(var(--x), -76px) scale(1); } }
 @keyframes gVoa { 0% { opacity: 0; transform: translate(0, 0) scale(.3); } 20% { opacity: 1; } 70% { opacity: 1; transform: translate(var(--x), var(--y)) scale(1) rotate(20deg); } 100% { opacity: 0; transform: translate(calc(var(--x) * 1.15), calc(var(--y) + 26px)) scale(.7) rotate(40deg); } }
 @keyframes gFaisca { 0% { opacity: 0; transform: translate(0, 0) scale(.3); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1.1) rotate(90deg); } }
+
+/* Configurações (pedido do Vander): um cartão por assunto, com desenho no título, chaves de ligar e números em quadros. */
+.cfgpanel { gap: 10px; padding: 12px; }
+.cfghead { position: sticky; top: -12px; z-index: 2; margin: -12px -12px 0; padding: 10px 12px; background: #3a4a80; border-bottom: 3px solid var(--ink); }
+.cfghead b { font-size: 24px; color: #fff1c8; }
+.cfgpanel .cfgclose { width: 42px; height: 42px; font-size: 20px; background: #d9485a; color: #fff; border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
+.cfgcard { display: grid; gap: 10px; padding: 10px 12px 12px; background: var(--s3); border: 3px solid var(--ink); border-radius: 14px; box-shadow: 0 3px 0 var(--ink); }
+.cfgpanel .cfgsec { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; border: 0; font: 400 18px/1.2 var(--f-fantasy); color: #ffd36a; }
+.cfgsec img { width: 34px; height: 34px; }
+.cfgpanel label.sw { display: grid; grid-template-columns: 52px minmax(0,1fr); column-gap: 10px; row-gap: 1px; align-items: center; font-size: 15px; font-weight: 800; }
+.cfgpanel label.sw input { -webkit-appearance: none; appearance: none; grid-row: 1 / span 2; margin: 0; width: 52px; height: 30px; border: 3px solid var(--ink); border-radius: 99px; background: radial-gradient(circle 9px at 12px 50%, #fff 95%, transparent) var(--s4); cursor: pointer; }
+.cfgpanel label.sw input:checked { background: radial-gradient(circle 9px at 34px 50%, #fff 95%, transparent) #35c4a4; }
+.cfgpanel label.sw small { grid-column: 2; font-weight: 600; }
+.cfgpanel .c-som label:not(.sw) { grid-template-columns: 112px minmax(0,1fr); align-items: center; color: var(--parchment); font-weight: 800; }
+.cfgpanel input[type=range] { -webkit-appearance: none; appearance: none; height: 30px; margin: 0; background: transparent; }
+.cfgpanel input[type=range]::-webkit-slider-runnable-track { height: 12px; border: 2.5px solid var(--ink); border-radius: 99px; background: var(--s4); }
+.cfgpanel input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -9.5px; border: 3px solid var(--ink); border-radius: 50%; background: #35c4a4; box-shadow: inset 0 3px 0 rgba(255,255,255,.45); }
+.cfgpanel .gfxq button { padding: 9px 0; font-size: 16px; }
+.cfgpanel .cfgcard .btn.small { justify-self: stretch; padding: 9px; }
+.cfgpanel .stats { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; }
+.cfgpanel .stats div { display: grid; align-content: space-between; justify-content: stretch; gap: 2px; padding: 7px 9px; background: var(--s4); border: 2px solid var(--ink); border-radius: 10px; }
+.cfgpanel .stats div.larga { grid-column: 1 / -1; }
+.cfgpanel .stats span:first-child { font-size: 12px; }
+.cfgpanel .stats span:last-child { font-size: 16px; white-space: normal; overflow-wrap: anywhere; }
+.cfgpanel > .btn.danger { justify-self: center; }
+.cfgver { text-align: center; }
+@media (max-width: 860px) { .cfgpanel { top: 8px; bottom: 8px; left: 8px; right: 8px; max-height: none; } }
+@media (min-width: 861px) { .cfgpanel { width: 360px; max-height: calc(100vh - 90px); } }

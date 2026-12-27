@@ -36,27 +36,32 @@
         <div class="aimtip" id="aimTip" hidden>Clique no chão para lançar · Esc cancela</div>
         <div class="topbar"><span class="clock" id="clock">Dia</span><button class="clock bless" id="blessChip" type="button" data-help="bless" aria-label="Bênção do dia"></button><button class="clock deschip" id="desChip" type="button" hidden></button><span class="tright"><button class="btn small" id="waitBtn" type="button" aria-label="Esperar até a noite"><svg class="wmoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3a9 9 0 1 0 6 13.5A7.5 7.5 0 0 1 15 3Z" fill="#fff6c8" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/><circle cx="10" cy="14" r="1.4" fill="#d8c890"/><circle cx="13" cy="18" r="1" fill="#d8c890"/></svg><span class="wtxt">Esperar até a noite</span></button><button class="giftbtn" id="giftBtn" type="button" aria-label="Presente do dia" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="13" width="22" height="15" rx="2" fill="#ff7a9c" stroke="#05060c" stroke-width="2.4"/><rect x="3" y="9" width="26" height="6" rx="2" fill="#ff9ab4" stroke="#05060c" stroke-width="2.4"/><rect x="14" y="9" width="4" height="19" fill="#ffd36a" stroke="#05060c" stroke-width="2"/><path d="M16 9c-3-6-9-5-7-1 1 2 4 1 7 1zM16 9c3-6 9-5 7-1-1 2-4 1-7 1z" fill="#ffd36a" stroke="#05060c" stroke-width="2"/></svg></button><button class="sndbtn cfgbtn" id="sndBtn" type="button" aria-label="Configurações" aria-expanded="false" aria-controls="sndPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2.5h3.4l.5 2.6 1.8.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.8 2.6.5v3.4l-2.6.5-.8 1.8 1.5 2.2-2.4 2.4-2.2-1.5-1.8.8-.5 2.6h-3.4l-.5-2.6-1.8-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.8-2.6-.5v-3.4l2.6-.5.8-1.8-1.5-2.2 2.4-2.4 2.2 1.5 1.8-.8Z" fill="currentColor" stroke="#05060c" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.6" fill="#2c3354" stroke="#05060c" stroke-width="1.5"/></svg><span class="mutex" aria-hidden="true"></span></button><div class="sndpanel cfgpanel" id="sndPanel" hidden role="dialog" aria-label="Configurações">
           <div class="cfghead"><b>Configurações</b><button class="cfgclose" type="button" id="cfgClose" aria-label="Fechar">✕</button></div>
-          <div class="cfgsec">Som e música</div>
+          <section class="cfgcard c-som"><h4 class="cfgsec" data-ic="bell">Som e música</h4>
           <label class="sw"><input type="checkbox" id="sndOn"> Som ligado <small>(tecla M)</small></label>
           <label>Volume geral<input type="range" id="sndVol" min="0" max="100" step="1"></label>
           <label>Música<input type="range" id="sndMus" min="0" max="100" step="1"></label>
           <label>Efeitos<input type="range" id="sndSfx" min="0" max="100" step="1"></label>
-          <div class="cfgsec">Jogo</div>
+          </section>
+          <section class="cfgcard c-jogo"><h4 class="cfgsec" data-ic="wand">Jogo</h4>
           <label class="sw"><input type="checkbox" id="cfgDbg"> Mostrar ferramentas de teste</label>
           <div id="abasBox"><button class="btn small" id="abasTudo" type="button">Abrir todas as abas agora</button></div>
-          <div class="cfgsec">Desempenho</div>
+          </section>
+          <section class="cfgcard c-des"><h4 class="cfgsec" data-ic="bolt">Desempenho</h4>
           <div class="gfxq" role="group" aria-label="Qualidade gráfica"><button type="button" data-gq="alta">Alta</button><button type="button" data-gq="media">Média</button><button type="button" data-gq="leve">Leve</button></div>
           <small class="gfxnote" id="gfxNote"></small>
           <label class="sw"><input type="checkbox" id="cfgCalm"> Menos animações na tela <small>(botões, ícones e efeitos)</small></label>
           <label class="sw"><input type="checkbox" id="cfgFps"> Limitar a 30 quadros por segundo <small>(gasta menos bateria)</small></label>
           <label class="sw"><input type="checkbox" id="cfgAuto"> Nitidez automática <small>(baixa se o aparelho ficar lento)</small></label>
-          <div class="cfgsec">Cópia de segurança</div>
+          </section>
+          <section class="cfgcard c-copia"><h4 class="cfgsec" data-ic="bag">Cópia de segurança</h4>
           <small class="bklast" id="bkLast"></small>
           <button class="btn small" id="bkOpen" type="button">Guardar ou restaurar</button>
-          <div class="cfgsec">Informações do jogo</div>
+          </section>
+          <section class="cfgcard c-info"><h4 class="cfgsec" data-ic="book">Informações do jogo</h4>
           <div class="stats" id="stats"></div>
+          </section>
           <button class="btn small danger" id="wipeBtn" type="button">Apagar progresso</button>
-          <div class="cfgver">Torre das Runas · versão 62</div>
+          <div class="cfgver">Torre das Runas</div>
         </div><span class="zoom"><button type="button" id="zoomIn" aria-label="Aproximar câmera">+</button><button type="button" id="zoomOut" aria-label="Afastar câmera">−</button></span></span></div>
         <div class="wall" id="wallBox" hidden><span id="wallTxt">Escudo</span><div class="meter"><i id="wallFill"></i></div></div>
         <button class="btn small" type="button" id="reinoVoltar" hidden>Voltar para a torre</button>

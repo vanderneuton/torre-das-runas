@@ -38,12 +38,13 @@ function artesGuerra() {
   }
   ARTE_GUERRA = c.sala || '';
   const img = n => `<image href="${c[n]}" width="64" height="64"/>`, poe = (q, html) => { const s = document.querySelector(q); if (s) s.innerHTML = html; };
-  const brilho = (x, y, d) => `<path class="gu-pisca" style="animation-delay:${d}s" d="M${x} ${y - 4}l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2Z" fill="#fff1a8"/>`;
   const halo = (id, cor, x, y, r) => `<defs><radialGradient id="${id}"><stop offset=".2" stop-color="${cor}" stop-opacity=".95"/><stop offset="1" stop-color="${cor}" stop-opacity="0"/></radialGradient></defs><circle class="gu-halo" style="transform-origin:${x}px ${y}px" cx="${x}" cy="${y}" r="${r}" fill="url(#${id})"/>`;
-  // Feitiços: o livro respira e a labareda sobe dele
-  poe('[data-wv="spells"] svg', `${halo('guA', '#ffb347', 32, 24, 26)}<g transform="translate(0 6)"><g class="gu-livro">${img('gu_grimorio')}</g></g><g transform="translate(10 -8) scale(.7)"><g class="gu-chama" style="transform-origin:32px 40px">${img('gu_chama')}</g></g>${brilho(9, 16, 0)}${brilho(56, 12, .5)}${brilho(52, 32, .9)}`);
-  // Torre: o cristal sobe e desce e solta um anel de magia
-  poe('[data-wv="arm"] svg', `${halo('guB', '#7fe3d4', 32, 13, 20)}${img('gu_torre')}<ellipse class="gu-anel" cx="32" cy="17" rx="13" ry="4.5" fill="none" stroke="#9ff3e6" stroke-width="2.4" style="transform-origin:32px 17px"/><g transform="translate(0 -2)"><g class="gu-flutua">${img('gu_cristal')}</g></g>`);
+  // Feitiços (como o Vander pediu): o livro fica parado e, no meio dele, o fogo cresce, solta foguinhos para fora e encolhe
+  const brasa = (x, y, k) => `<g class="gu-brasa" style="--x:${x}px;--y:${y}px;transform-origin:32px 28px"><g transform="translate(32 28) scale(${k}) translate(-32 -22)">${img('gu_chama')}</g></g>`;
+  poe('[data-wv="spells"] svg', `${halo('guA', '#ffb347', 32, 30, 28)}<g transform="translate(0 7)">${img('gu_grimorio')}</g>${brasa(-21, -8, .42)}${brasa(21, -9, .44)}${brasa(-13, -20, .36)}${brasa(14, -19, .34)}<g transform="translate(0 9)"><g class="gu-fogo" style="transform-origin:32px 33px">${img('gu_chama')}</g></g>`);
+  // Torre (como o Vander pediu): o cristal fica parado em cima, só brilhando
+  const estrela = (x, y, r, d) => `<path class="gu-estrela" style="transform-origin:${x}px ${y}px;animation-delay:${d}s" d="M${x} ${y - r}l${r * .26} ${r * .74} ${r * .74} ${r * .26}-${r * .74} ${r * .26}-${r * .26} ${r * .74}-${r * .26}-${r * .74}-${r * .74}-${r * .26} ${r * .74}-${r * .26}Z" fill="#fff"/>`;
+  poe('[data-wv="arm"] svg', `${halo('guB', '#7fffe9', 32, 14, 24)}${img('gu_torre')}<g transform="translate(0 -1)">${img('gu_cristal')}<g class="gu-acende"><g style="filter:brightness(1.7)">${img('gu_cristal')}</g></g></g>${estrela(36, 10, 9, 0)}${estrela(28, 20, 5, .5)}`);
   // Dificuldade: a caveira chega para frente e os olhos acendem
   poe('[data-wv="pact"] svg', `${halo('guC', '#ff4f6d', 32, 32, 31)}<g class="gu-bote" style="transform-origin:32px 40px">${img('gu_caveira')}<g class="gu-olhos"><circle cx="26.2" cy="32.6" r="2.5" fill="#ff4f6d"/><circle cx="37.8" cy="32.6" r="2.5" fill="#ff4f6d"/></g></g>`);
 }

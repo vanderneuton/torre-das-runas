@@ -201,19 +201,17 @@ function renderStats() {
 }
 function renderWar() {
   const open = hordesOpen();
-  $('warTitle').textContent = open ? `Horda ${S.wave} · nível ${hordeLvl()}` : 'Hordas da Névoa';
-  $('warDesc').textContent = open
-    ? 'Toda noite as criaturas saem da floresta. A muralha mágica protege a torre e os familiares se escondem nas casas. Você, o arquimago no topo da torre, canaliza seu poder pelo cristal e dispara sozinho, e ainda pode clicar nos inimigos para golpes extras. Durante a horda não entra mana. Se o escudo cair, eles levam 10% da sua mana. O nível da horda sobe com cada vitória e com cada Círculo Estelar.'
-    : `As hordas despertam quando você chegar ao Círculo Estelar ${HORDE_FLOOR + 1}. Inimigos derrotados deixam Fragmentos Sombrios e Relíquias.`;
-  const f0 = FOES[0];
-  $('warStats').innerHTML = open ? [
-    ['Dano da torre', `${fmt(shotDps())}/s`], ['Dano do seu toque', fmt(clickDmg())], ['Escudo', fmt(wallMax())],
-    ['Vida dos inimigos', fmt(waveHp(hordeLvl()) * pactMul.hp())], ['Dano dos inimigos', `${fmt(foeAtk(f0))}/s`],
-    ['Inimigos na horda', (waveCount(S.wave) + 2 * pactLvl('multidao')) + (S.wave % 5 === 0 ? ' + chefe' : '')],
-    ['Recompensa', `×${pactMul.loot().toLocaleString('pt-BR', { maximumFractionDigits: 2 })}`], ['Fragmentos', fmt(S.shards)], ['Melhor horda', S.bestWave],
-  ].map(r => `<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join('') : '';
+  const pt = n => n.toLocaleString('pt-BR', { maximumFractionDigits: 2 }), poe = (id, h) => { const e = $(id); if (e._h !== h) { e._h = h; e.innerHTML = h; } }; // só mexe na tela quando muda
+  poe('warTitle', open ? `Horda ${S.wave}<small>nível ${hordeLvl()}</small>` : 'Hordas da Névoa');
+  const f0 = FOES[0], ic = (n, c = '') => ICO3D_IMG[n] ? `<img class="${c}" alt="" src="${ICO3D_IMG[n]}">` : '', lin = (n, t, v) => `<div>${ic(n)}<span>${t}</span><b>${v}</b></div>`;
+  const nb = Math.ceil(S.wave / 5) * 5, fb = nb % 25 ? FOES[3] : FOES[7], falta = nb - S.wave; // próxima horda com chefe
+  poe('warStats', !open ? `<p class="wfecha">Abrem no Círculo Estelar ${HORDE_FLOOR + 1}. Os inimigos derrotados deixam Fragmentos Sombrios e Relíquias.</p>` : `
+    <div class="wlado def"><h4>Sua defesa</h4>${lin('orb', 'Torre por segundo', fmt(shotDps()))}${lin('hand', 'Cada toque seu', fmt(clickDmg()))}${lin('shield', 'Escudo', fmt(wallMax()))}</div>
+    <div class="wlado ini"><h4>Inimigos</h4>${lin('skull', 'Quantos vêm', waveCount(S.wave) + 2 * pactLvl('multidao'))}${lin('heart', 'Vida de cada', fmt(waveHp(hordeLvl()) * pactMul.hp()))}${lin('sword', 'Dano por segundo', fmt(foeAtk(f0)))}</div>
+    <div class="wchefe${falta ? '' : ' hoje'}"><img alt="" src="${curTab === 'war' ? foeThumb(fb) : BESTV.pics[fb.id] || ''}"><span>${falta ? `Chefe na horda ${nb}` : 'Chefe nesta horda'}</span><b>${fb.name}</b></div>
+    <div class="wtres"><div>${ic('shard')}<b>${fmt(S.shards)}</b><span>Fragmentos</span></div><div>${ic('bag')}<b>×${pt(pactMul.loot())}</b><span>Recompensa</span></div><div>${ic('crown')}<b>${S.bestWave}</b><span>Recorde</span></div></div>`);
   $('waitBtn2').disabled = CYC.phase !== 'day' || CYC.left <= 3; { const tx = truceOn() ? 'Chamar a horda' : 'Esperar até a noite'; if ($('waitBtn2').textContent !== tx) $('waitBtn2').textContent = tx; }
-  $('warStatus').textContent = CYC.phase === 'day' ? `Anoitece em ${fmtTime(CYC.left)}` : H_.active ? `Em batalha: ${H_.enemies.length + H_.toSpawn.length} inimigos restantes` : 'Noite calma';
+  { const n = H_.enemies.length + H_.toSpawn.length, tx = CYC.phase === 'day' ? (truceOn() ? 'De dia, em trégua' : `Anoitece em ${fmtTime(CYC.left)}`) : H_.active ? `${n === 1 ? 'Falta 1 inimigo' : `Faltam ${n} inimigos`}` : 'Noite calma', e = $('warStatus'); if (e.textContent !== tx) e.textContent = tx; e.classList.toggle('luta', H_.active); }
   $('warDot').hidden = !H_.active; if (curTab === 'war') renderBestiary();
   const nSp = SPELLS.filter(sp => spellLvl(sp.id) > 0).length, aL = ARSENAL.reduce((t, a) => t + armLvl(a.id), 0), pL = PACTS.reduce((t, a) => t + pactLvl(a.id), 0);
   $('wcSpells').textContent = open ? `${nSp} de ${SPELLS.length} aprendidos` : 'Abre com as hordas'; $('wcArm').textContent = open ? `${aL} ${aL === 1 ? 'nível' : 'níveis'}` : 'Abre com as hordas';

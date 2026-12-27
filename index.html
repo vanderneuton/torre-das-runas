@@ -1893,11 +1893,13 @@ html.cheia .book .ftrack .ftn, html.cheia .book .ftrack .ftx { display: flex; }
 .book .fskins .fsfoto { grid-area: 1 / 1; position: relative; width: 100%; height: 100%; border-radius: 11px; background: no-repeat 50% 5% / 128% auto; }
 .book .fskins .fsluz { grid-area: 1 / 1; width: 96%; height: 96%; border-radius: 50%; background: radial-gradient(circle, #fff 0 14%, var(--c) 40%, transparent 70%); }
 .book .fsk-run .fsfoto { overflow: hidden; background-size: 0 0; }
-.book .fsk-run .fsfoto::before { content: ''; position: absolute; inset: -25%; background-image: inherit; background-repeat: no-repeat; background-position: 50% 56%; background-size: 120% auto; transform: rotate(45deg); }
+.book .fsk-run .fsfoto::before { content: ''; position: absolute; inset: -25%; background-image: inherit; background-repeat: no-repeat; background-position: 50% 52.5%; background-size: 82% auto; transform: rotate(45deg); }
 .book .forgewrap .ftrack .fte { display: flex; justify-content: center; align-items: baseline; gap: 8px; }
 .book .forgewrap .ftrack .fte span { flex: none; }
 .book .forgewrap .ftrack .btn { width: 100%; font-size: 17px; min-height: 46px; }
 .book .fabas button[aria-selected="true"] small { color: var(--ink); opacity: 1; }
+.book .forgewrap .ftrack.max { opacity: 1; }
+.book .fsk-run button[aria-pressed="true"]::after { right: auto; left: -7px; }
 </style>
 <!-- v283: abertura do app (círculo de runas). Aparece antes de tudo; quem abre é js/16-abertura-do-app.js -->
 <div class="openv" id="openView" role="status" aria-label="Abrindo Torre das Runas">

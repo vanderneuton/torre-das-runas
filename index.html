@@ -4895,8 +4895,8 @@ function grassCanvas() {
   const img = g.createImageData(W, W), d = img.data;
   for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
     const n = nz(x / W, y / W, 3), m = nz2(x / W, y / W, 2), k = (y * W + x) * 4;
-    const v = 0.86 + (n - 0.5) * 0.28 + (m - 0.5) * 0.06, band = n > 0.62 ? 1.05 : n < 0.36 ? 0.95 : 1; // faixas chapadas, jeito de desenho
-    d[k] = GRASS_AVG[0] * v * band * (n > 0.6 ? 1.08 : 1); d[k + 1] = GRASS_AVG[1] * v * band; d[k + 2] = GRASS_AVG[2] * v * band * (n < 0.38 ? 1.12 : 1); d[k + 3] = 255;
+    const v = 0.86 + (n - 0.5) * 0.04 + (m - 0.5) * 0.05; // quase liso: manchas grandes viravam faixas repetidas
+    d[k] = GRASS_AVG[0] * v; d[k + 1] = GRASS_AVG[1] * v; d[k + 2] = GRASS_AVG[2] * v; d[k + 3] = 255;
   }
   g.putImageData(img, 0, 0);
   const wrap = (x, y, fn) => { for (const ox of [-W, 0, W]) for (const oy of [-W, 0, W]) { const X = x + ox, Y = y + oy; if (X > -30 && X < W + 30 && Y > -30 && Y < W + 30) fn(X, Y); } };
@@ -4985,12 +4985,12 @@ const GROUND_GLSL = `
 float gSeg(vec2 p, vec2 a, vec2 b) { vec2 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0); return length(pa - ba * h); }
 float gN(vec2 p) { return sin(p.x * 0.11 + sin(p.y * 0.07) * 2.0) * sin(p.y * 0.13 + sin(p.x * 0.05) * 2.4); }
 void groundPaint(inout vec3 c, vec2 p) {
-  float r = length(p), n = gN(p), n2 = gN(p * 2.7 + 13.0);
-  c *= 0.9 + 0.12 * n + 0.05 * n2;
-  c = mix(c, c * vec3(1.12, 1.1, 0.8), smoothstep(0.45, 0.9, n2) * 0.5);
+  float r = length(p), n2 = gN(p * 2.7 + 13.0);
+  c *= 0.93; // cor por igual (sem faixas)
   float w = sin(p.x * 0.8 + p.y * 0.3) * 0.22 + sin(p.y * 1.1 - p.x * 0.4) * 0.18;
   float d = min(gSeg(p, ${_gpos(-2.35, PATIO_R)}, ${_gpos(-2.35, 25)}) + (1.0 - gTr.z) * 99.0, gSeg(p, ${_gpos(-0.9, PATIO_R)}, ${_gpos(-0.9, 27.2)}) + (1.0 - gTr.y) * 99.0);
   d = min(d, gSeg(p, ${_gpos(0.9, PATIO_R)}, ${_gpos(0.9, 23.5)}) + (1.0 - gTr.x) * 99.0); // gTr: jardim, poço e lago liberados pela Expansão do Castelo // v259: trilhas do pátio até o lago, o poço e o jardim
+  d = min(d, gSeg(p, ${_gpos(0, PATIO_R)}, ${_gpos(0, 79)})); // caminho da porta até a mata, do mesmo jeito das trilhas
   d += w; float m = smoothstep(1.35, 0.85, d), e = smoothstep(1.9, 1.35, d) - m;
   float lum = dot(c, vec3(0.333));
   vec3 dirt = vec3(0.62, 0.47, 0.31) * (0.75 + 0.5 * lum) * (0.92 + 0.1 * n2);
@@ -5162,9 +5162,6 @@ function buildEntrance() {
     g.add(mesh(postG, iron, x, 1.15, z), mesh(lampG, MAT.win, x, 2.5, z));
     const c = mesh(capG, MAT.roof, x, 2.88, z); c.rotation.y = Math.PI / 4; g.add(c);
   }
-  // caminho de pedra até o escudo
-  const L = SR - (Z + 1.9);
-  const walk = mesh(new THREE.PlaneGeometry(2.4, L), pave, 0, 0.12, Z + 1.9 + L / 2); walk.rotation.x = -Math.PI / 2; layerFix(pave, 2); g.add(walk);
   scene.add(ENTR = mergeByMat(g));
 }
 // junta as peças paradas que usam o mesmo material numa malha só (menos draw calls)
@@ -7628,9 +7625,8 @@ function buildForest() {
       m.children.forEach(h => { FOREST_OUTL.push(h); h.frustumCulled = true; h.geometry.boundingSphere = sph.clone(); if (m.material !== trunkM) h.material = outlineTreeMat(); }); scene.add(m);
     }
   });
-  // chão escuro sob a mata e clareira de terra até a muralha
+  // chão escuro sob a mata (a clareira é o próprio chão: uma arte só, sem anel)
   const under = new THREE.Mesh(new THREE.RingGeometry(FOREST_R - 1, 93, 64), grassMat('#18281f', 182)); under.rotation.x = -Math.PI / 2; under.position.y = 0.05; layerFix(under.material, 1); scene.add(under);
-  const clear = new THREE.Mesh(new THREE.RingGeometry(SR + 0.3, FOREST_R - 1, 64), grassMat('#2b3a2c', (FOREST_R - 1) * 2)); clear.rotation.x = -Math.PI / 2; clear.position.y = 0.09; layerFix(clear.material, 2); clear.receiveShadow = true; scene.add(clear);
 }
 /* ---------- Mapa aberto (v62): reinos, castelos e vilas além da floresta, fechados por uma barreira de nuvens ---------- */
 // tudo que é sólido vira UMA peça com cor por vértice (1 desenho + contorno); chão de campos/estradas/lago é outra peça sem contorno
@@ -12640,9 +12636,8 @@ function castFoto(k) {
     const R = [0, 2.8, 3.2, 3.6, 4, 4.5][k], N = Math.round(R * 8), B = R + .95;
     const bola = (r, cor, x, y, z, sy = 1) => { const m = peca(g, new THREE.IcosahedronGeometry(r, 1), cor, x, y, z); m.scale.y = sy; return m; };
     const em = (a, r) => [Math.sin(a) * r, Math.cos(a) * r];
-    // ilha flutuante: grama, borda de terra e rocha em bico por baixo
-    cil(g, B, B, .22, '#6cc04a', 0, -.22, 0, 40); cil(g, B * 1.02, B * .9, .34, '#a8723f', 0, -.56, 0, 24); cil(g, B * .9, B * .3, 1.3, '#8a8098', 0, -1.86, 0, 9);
-    [[.5, .7], [2.2, .55], [4.1, .8], [5.4, .5]].forEach(([a, r]) => { const [x, z] = em(a, B * .72); peca(g, new THREE.DodecahedronGeometry(r), '#776c88', x, -1.05, z); });
+    // ilha: grama e borda de terra (sem pedra pendurada embaixo: parecia solta)
+    cil(g, B, B, .22, '#6cc04a', 0, -.22, 0, 40); cil(g, B * 1.02, B * .9, .34, '#a8723f', 0, -.56, 0, 24);
     // pátio de pedras com anel e caminho até o portão
     cil(g, R * .58, R * .58, .05, '#d9cdb0', 0, 0, 0, 36).userData.noOutline = true; cil(g, R * .4, R * .4, .06, '#c4b595', 0, 0, 0, 32).userData.noOutline = true;
     for (let i = 0; i < 9; i++) { const z = R * .5 + i * (B - R * .5 - .12) / 9; caixa(g, .42, .05, .2, i % 2 ? '#e6dcc0' : '#cbbd9c', (i % 2) * .05, .02, z).userData.noOutline = true; }

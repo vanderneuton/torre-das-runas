@@ -201,9 +201,8 @@ function castFoto(k) {
     const R = [0, 2.8, 3.2, 3.6, 4, 4.5][k], N = Math.round(R * 8), B = R + .95;
     const bola = (r, cor, x, y, z, sy = 1) => { const m = peca(g, new THREE.IcosahedronGeometry(r, 1), cor, x, y, z); m.scale.y = sy; return m; };
     const em = (a, r) => [Math.sin(a) * r, Math.cos(a) * r];
-    // ilha flutuante: grama, borda de terra e rocha em bico por baixo
-    cil(g, B, B, .22, '#6cc04a', 0, -.22, 0, 40); cil(g, B * 1.02, B * .9, .34, '#a8723f', 0, -.56, 0, 24); cil(g, B * .9, B * .3, 1.3, '#8a8098', 0, -1.86, 0, 9);
-    [[.5, .7], [2.2, .55], [4.1, .8], [5.4, .5]].forEach(([a, r]) => { const [x, z] = em(a, B * .72); peca(g, new THREE.DodecahedronGeometry(r), '#776c88', x, -1.05, z); });
+    // ilha: grama e borda de terra (sem pedra pendurada embaixo: parecia solta)
+    cil(g, B, B, .22, '#6cc04a', 0, -.22, 0, 40); cil(g, B * 1.02, B * .9, .34, '#a8723f', 0, -.56, 0, 24);
     // pátio de pedras com anel e caminho até o portão
     cil(g, R * .58, R * .58, .05, '#d9cdb0', 0, 0, 0, 36).userData.noOutline = true; cil(g, R * .4, R * .4, .06, '#c4b595', 0, 0, 0, 32).userData.noOutline = true;
     for (let i = 0; i < 9; i++) { const z = R * .5 + i * (B - R * .5 - .12) / 9; caixa(g, .42, .05, .2, i % 2 ? '#e6dcc0' : '#cbbd9c', (i % 2) * .05, .02, z).userData.noOutline = true; }

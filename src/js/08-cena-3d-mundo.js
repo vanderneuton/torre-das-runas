@@ -160,9 +160,8 @@ function buildForest() {
       m.children.forEach(h => { FOREST_OUTL.push(h); h.frustumCulled = true; h.geometry.boundingSphere = sph.clone(); if (m.material !== trunkM) h.material = outlineTreeMat(); }); scene.add(m);
     }
   });
-  // chão escuro sob a mata e clareira de terra até a muralha
+  // chão escuro sob a mata (a clareira é o próprio chão: uma arte só, sem anel)
   const under = new THREE.Mesh(new THREE.RingGeometry(FOREST_R - 1, 93, 64), grassMat('#18281f', 182)); under.rotation.x = -Math.PI / 2; under.position.y = 0.05; layerFix(under.material, 1); scene.add(under);
-  const clear = new THREE.Mesh(new THREE.RingGeometry(SR + 0.3, FOREST_R - 1, 64), grassMat('#2b3a2c', (FOREST_R - 1) * 2)); clear.rotation.x = -Math.PI / 2; clear.position.y = 0.09; layerFix(clear.material, 2); clear.receiveShadow = true; scene.add(clear);
 }
 /* ---------- Mapa aberto (v62): reinos, castelos e vilas além da floresta, fechados por uma barreira de nuvens ---------- */
 // tudo que é sólido vira UMA peça com cor por vértice (1 desenho + contorno); chão de campos/estradas/lago é outra peça sem contorno

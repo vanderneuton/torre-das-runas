@@ -327,8 +327,8 @@ function grassCanvas() {
   const img = g.createImageData(W, W), d = img.data;
   for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
     const n = nz(x / W, y / W, 3), m = nz2(x / W, y / W, 2), k = (y * W + x) * 4;
-    const v = 0.86 + (n - 0.5) * 0.28 + (m - 0.5) * 0.06, band = n > 0.62 ? 1.05 : n < 0.36 ? 0.95 : 1; // faixas chapadas, jeito de desenho
-    d[k] = GRASS_AVG[0] * v * band * (n > 0.6 ? 1.08 : 1); d[k + 1] = GRASS_AVG[1] * v * band; d[k + 2] = GRASS_AVG[2] * v * band * (n < 0.38 ? 1.12 : 1); d[k + 3] = 255;
+    const v = 0.86 + (n - 0.5) * 0.04 + (m - 0.5) * 0.05; // quase liso: manchas grandes viravam faixas repetidas
+    d[k] = GRASS_AVG[0] * v; d[k + 1] = GRASS_AVG[1] * v; d[k + 2] = GRASS_AVG[2] * v; d[k + 3] = 255;
   }
   g.putImageData(img, 0, 0);
   const wrap = (x, y, fn) => { for (const ox of [-W, 0, W]) for (const oy of [-W, 0, W]) { const X = x + ox, Y = y + oy; if (X > -30 && X < W + 30 && Y > -30 && Y < W + 30) fn(X, Y); } };
@@ -417,12 +417,12 @@ const GROUND_GLSL = `
 float gSeg(vec2 p, vec2 a, vec2 b) { vec2 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0); return length(pa - ba * h); }
 float gN(vec2 p) { return sin(p.x * 0.11 + sin(p.y * 0.07) * 2.0) * sin(p.y * 0.13 + sin(p.x * 0.05) * 2.4); }
 void groundPaint(inout vec3 c, vec2 p) {
-  float r = length(p), n = gN(p), n2 = gN(p * 2.7 + 13.0);
-  c *= 0.9 + 0.12 * n + 0.05 * n2;
-  c = mix(c, c * vec3(1.12, 1.1, 0.8), smoothstep(0.45, 0.9, n2) * 0.5);
+  float r = length(p), n2 = gN(p * 2.7 + 13.0);
+  c *= 0.93; // cor por igual (sem faixas)
   float w = sin(p.x * 0.8 + p.y * 0.3) * 0.22 + sin(p.y * 1.1 - p.x * 0.4) * 0.18;
   float d = min(gSeg(p, ${_gpos(-2.35, PATIO_R)}, ${_gpos(-2.35, 25)}) + (1.0 - gTr.z) * 99.0, gSeg(p, ${_gpos(-0.9, PATIO_R)}, ${_gpos(-0.9, 27.2)}) + (1.0 - gTr.y) * 99.0);
   d = min(d, gSeg(p, ${_gpos(0.9, PATIO_R)}, ${_gpos(0.9, 23.5)}) + (1.0 - gTr.x) * 99.0); // gTr: jardim, poço e lago liberados pela Expansão do Castelo // v259: trilhas do pátio até o lago, o poço e o jardim
+  d = min(d, gSeg(p, ${_gpos(0, PATIO_R)}, ${_gpos(0, 79)})); // caminho da porta até a mata, do mesmo jeito das trilhas
   d += w; float m = smoothstep(1.35, 0.85, d), e = smoothstep(1.9, 1.35, d) - m;
   float lum = dot(c, vec3(0.333));
   vec3 dirt = vec3(0.62, 0.47, 0.31) * (0.75 + 0.5 * lum) * (0.92 + 0.1 * n2);
@@ -594,9 +594,6 @@ function buildEntrance() {
     g.add(mesh(postG, iron, x, 1.15, z), mesh(lampG, MAT.win, x, 2.5, z));
     const c = mesh(capG, MAT.roof, x, 2.88, z); c.rotation.y = Math.PI / 4; g.add(c);
   }
-  // caminho de pedra até o escudo
-  const L = SR - (Z + 1.9);
-  const walk = mesh(new THREE.PlaneGeometry(2.4, L), pave, 0, 0.12, Z + 1.9 + L / 2); walk.rotation.x = -Math.PI / 2; layerFix(pave, 2); g.add(walk);
   scene.add(ENTR = mergeByMat(g));
 }
 // junta as peças paradas que usam o mesmo material numa malha só (menos draw calls)

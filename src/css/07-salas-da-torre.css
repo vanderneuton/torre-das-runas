@@ -187,3 +187,5 @@ header.top .chips > .chip:not(.mana) .v { flex: 1; }
   header.top .chips { width: 100%; box-sizing: border-box; }
   .topbar #clock { min-width: 190px; justify-content: center; font-size: 13px; padding: 0 8px; }
 }
+/* Presente do dia no celular: 4 por linha, para nenhuma palavra quebrar no meio e a letra ficar com 12px ou mais. */
+@media (max-width: 520px) { .giftbox .gdays { grid-template-columns: repeat(4, minmax(0,1fr)); } .giftbox .gday { font-size: 12px; padding: 6px 2px; } .giftbox .gday b { font-size: 14px; } }

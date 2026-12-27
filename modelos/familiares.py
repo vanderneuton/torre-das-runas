@@ -1752,6 +1752,72 @@ def icones():
     disco(c, 0, 0, 0.72, 0.38, 0, 0, 0.08, 1)
     disco(c, 0, 0, 0.32, 0.08, 2, 0.2, 0.02)
 
+    # pedras da Fusão de Runas (pedido do Vander), uma por nível, cada vez mais rica: 0 pedra · 1 quina clara · 2 sulco · 3 traço de luz · 4 metal · 5 metal claro
+    glifos = [[[(0, -1), (0, 1)], [(0, .25), (.55, .8)]],  # I
+              [[(-.55, -.75), (0, -.05), (.55, -.75)], [(-.55, .05), (0, .75), (.55, .05)]],  # II
+              [[(-.35, -1), (-.35, 1), (.45, .5), (-.35, 0), (.45, -.5), (-.35, -1)]],  # III
+              [[(0, -1), (0, 1)], [(-.6, .35), (0, 1), (.6, .35)], [(-.45, -.55), (0, -.1), (.45, -.55)]],  # IV
+              [[(-.6, -.9), (.6, .9)], [(.6, -.9), (-.6, .9)], [(-.6, .9), (.6, .9)], [(-.6, -.9), (.6, -.9)]],  # V
+              [[(0, -1), (.6, 0), (0, 1), (-.6, 0), (0, -1)], [(0, -.35), (0, .35)]],  # VI
+              [[(0, -1), (0, 1)], [(-.62, -.55), (.62, .55)], [(.62, -.55), (-.62, .55)]],  # VII
+              [[(-.5, -1), (-.5, 1)], [(.5, -1), (.5, 1)], [(-.5, -.05), (0, .5), (.5, -.05)], [(-.5, -.05), (0, -.6), (.5, -.05)]]]  # VIII
+    def gravar(c, i, k, z):
+        for t in glifos[i]:
+            pts = [(x * k, y * k) for x, y in t]
+            fio(c, pts, 0.105 if k > .4 else 0.085, 2, z)
+            fio(c, pts, 0.055 if k > .4 else 0.045, 3, z + 0.075)
+    def poli(n, r, giro=90, sy=1.0):
+        return [(math.cos(math.radians(giro + i * 360 / n)) * r, math.sin(math.radians(giro + i * 360 / n)) * r * sy) for i in range(n)]
+    # I: seixo lascado
+    c = parte('ic_r1')
+    prisma(c, [(-.55, -.78), (.4, -.84), (.82, -.3), (.72, .42), (.18, .82), (-.52, .7), (-.84, .06)], 0.42, 0, 0, 0.14, 1)
+    gravar(c, 0, 0.45, 0.22)
+    # II: pedra talhada de oito lados
+    c = parte('ic_r2')
+    prisma(c, poli(8, .9, 22.5), 0.42, 0, 0, 0.14, 1)
+    gravar(c, 1, 0.5, 0.22)
+    # III: cristal de seis lados
+    c = parte('ic_r3')
+    prisma(c, poli(6, .98, 90), 0.46, 0, 0, 0.18, 1)
+    gravar(c, 2, 0.5, 0.24)
+    # IV: losango com cantoneiras de ouro
+    c = parte('ic_r4')
+    prisma(c, poli(4, 1.0), 0.46, 0, 0, 0.18, 1)
+    for x, y in poli(4, .93):
+        pino(c, x, y, 0.06, 0.15, 4)
+    gravar(c, 3, 0.45, 0.24)
+    # V: escudo com aro de ouro
+    c = parte('ic_r5')
+    escudo = [(0, -1.02), (.56, -.66), (.84, 0), (.84, .68), (.34, .86), (0, .72), (-.34, .86), (-.84, .68), (-.84, 0), (-.56, -.66)]
+    prisma(c, escudo, 0.3, 4, -0.08, 0.07, 5)
+    prisma(c, [(x * .78, y * .78) for x, y in escudo], 0.42, 0, 0.04, 0.12, 1)
+    gravar(c, 4, 0.42, 0.28)
+    # VI: sol de ouro com a pedra no meio
+    c = parte('ic_r6')
+    prisma(c, estrela(0, 0, 1.08, .74, 8), 0.24, 4, -0.1, 0.05, 5)
+    prisma(c, poli(8, .74, 22.5), 0.42, 0, 0.04, 0.14, 1)
+    gravar(c, 5, 0.42, 0.28)
+    # VII: estrela de quatro pontas com quatro gemas
+    c = parte('ic_r7')
+    prisma(c, estrela(0, 0, 1.14, .62, 4), 0.26, 4, -0.1, 0.06, 5)
+    prisma(c, estrela(0, 0, .92, .56, 4, 45), 0.2, 5, -0.04, 0.04, 4)
+    prisma(c, poli(6, .66), 0.44, 0, 0.05, 0.14, 1)
+    for x, y in poli(4, .98):
+        pino(c, x, y, 0.06, 0.11, 0)
+    gravar(c, 6, 0.4, 0.3)
+    # VIII: pedra com asas de cristal e coroa
+    c = parte('ic_r8')
+    for s in (-1, 1):
+        for k, (a, comp) in enumerate(((28, .72), (-4, .66), (-36, .54))):
+            x0, y0 = s * .42, -.12
+            dx, dy = s * math.cos(math.radians(a)), math.sin(math.radians(a))
+            pts = [(x0, y0), (x0 + dx * comp * .5 + dy * s * .16, y0 + dy * comp * .5 - dx * s * .16), (x0 + dx * comp, y0 + dy * comp), (x0 + dx * comp * .5 - dy * s * .16, y0 + dy * comp * .5 + dx * s * .16)]
+            prisma(c, pts if s > 0 else pts[::-1], 0.14, 5, -0.14 + k * 0.02, 0.035, 4)
+    prisma(c, [(-.46, .6), (-.56, 1.08), (-.22, .84), (0, 1.18), (.22, .84), (.56, 1.08), (.46, .6)], 0.22, 4, -0.02, 0.05, 5)
+    prisma(c, poli(6, .72, 90, 1.08), 0.46, 0, 0.04, 0.17, 1)
+    pino(c, 0, -.86, 0.1, 0.14, 4)
+    gravar(c, 7, 0.42, 0.3)
+
 
 def letras(v):
     """Número inteiro em letras: até 56 numa letra só; acima disso, letras de continuação (31 valores cada)."""

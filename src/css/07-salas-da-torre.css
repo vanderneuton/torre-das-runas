@@ -299,3 +299,34 @@ html.cheia .book .ftrack .ftn, html.cheia .book .ftrack .ftx { display: flex; }
 .book .fabas button[aria-selected="true"] small { color: var(--ink); opacity: 1; }
 .book .forgewrap .ftrack.max { opacity: 1; }
 .book .fsk-run button[aria-pressed="true"]::after { right: auto; left: -7px; }
+
+/* Fusão de Runas: as pedras em 3D; a escala vai em duas linhas de quatro, para o botão de tela cheia não tampar */
+.book .fslot:has(img) { background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--c) 55%, #3a2462), #3a2462 75%); box-shadow: 0 3px 0 var(--ink); }
+.book .fslot img { width: 92%; height: 92%; object-fit: contain; pointer-events: none; }
+.book .fslot.sel img { animation: fusbob3 .55s ease-in-out infinite alternate; }
+.book .fslot.pop img { animation: fuspop3 .5s ease-out; }
+@keyframes fusbob3 { to { transform: scale(1.14); } }
+@keyframes fuspop3 { 0% { transform: scale(1.7); filter: brightness(2.2); } 100% { transform: scale(1); } }
+.book .fusesc { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 4px; padding: 8px 0 64px; }
+.book .fusesc img { width: 46px; height: 46px; }
+.book .fusesc .no img { filter: grayscale(1) brightness(.8); }
+
+/* Fusão: produção em destaque, próxima pedra como barra (não é botão) e o Fundir tudo mostrando a fusão */
+.book .fusinfo { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.25fr); gap: 8px; align-items: stretch; margin-top: 10px; }
+.book .fusprod { display: grid; justify-items: center; align-content: center; padding: 8px 4px; border: 2.5px solid var(--ink); border-radius: 14px; background: radial-gradient(circle at 50% 30%, #1f6f66, #123a40 80%); }
+.book .fusinfo .fusprod b { font: 900 27px/1.1 var(--f-val); color: #8ff7dc; text-shadow: 0 2px 0 var(--ink); }
+.book .fusprod span { font-size: 12px; font-weight: 800; color: #d6fff3; }
+.book .fusprox { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px; border-radius: 14px; background: rgba(0,0,0,.28); }
+.book .fusprox img { width: 42px; height: 42px; flex: none; opacity: .85; }
+.book .fusprox > div { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.book .fusprox span { display: grid; font-size: 12px; font-weight: 800; color: #cdb8ee; }
+.book .fusinfo .fusprox b { font: 900 18px/1.15 var(--f-val); color: #fff; }
+.book .fusprox i { display: block; height: 10px; overflow: hidden; border: 2px solid var(--ink); border-radius: 99px; background: #241640; }
+.book .fusprox u { display: block; height: 100%; background: #b896ff; }
+.book #fusAll { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; margin-top: 8px; min-height: 60px; padding: 4px 16px; background: #5fd9c4; color: #10262a; font-size: 20px; }
+.book #fusAll:disabled { background: #6c5a8e; color: #d9ccf2; }
+.book #fusAll em { display: flex; align-items: center; gap: 2px; font-style: normal; }
+.book #fusAll em img { width: 38px; height: 38px; } .book #fusAll em img:nth-of-type(2) { margin-left: -12px; }
+.book #fusAll em s { text-decoration: none; margin: 0 3px; font-size: 16px; }
+.book #fusAll:disabled em { opacity: .45; }
+.book #fusAll > span { flex: 1; text-align: center; }

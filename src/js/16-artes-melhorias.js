@@ -59,6 +59,8 @@ const OURO = ['#f2b838', '#ffe08a'], ICO3D = {
   scroll: ['#f6e4b4', '#d9b874', '#6a4a2a', '#c8343f'], potion: ['#cfeaff', '#e8508a', '#a8723a', '#ffffff'], sword: ['#c4d2ea', '#f4f8ff', OURO[0], '#7a3a2a', '#e8405a'], swirl: ['#9a5ae8', '#e0c8ff'],
   comet: ['#8fd8e8', '#ffffff', '#3f8fe0', '#bff4ff'], gem: ['#d9c4ff', '#9a68f0', '#b896ff'], bell: [OURO[0], OURO[1], '#c8881e'], book: ['#6a3ab8', '#9a6ae0', '#f6ecd0', OURO[0], '#7cf3ff'],
   bag: ['#b07a46', '#d9a86a', '#5a3418', OURO[0]], cloud: ['#eef3ff', '#3f9ae8'], skull: ['#f1ead8', '#2a1c38', '#ff5a6a'], target: ['#e0404e', '#f6f2e8', '#a8723a', '#4ad8ff'],
+  mana: ['#eafffb', '#3fd0b8', '#7fe3d4'], shard: ['#ffd6e0', '#e0486c', '#ff7a9c'], rune: ['#8a62e0', '#b89aff', '#4a2f96', '#f4ecff'],
+  gift: ['#e8486c', '#ff8aa4', '#ffd23f'], gear: ['#e0a93c', '#ffe08a', '#4a3a60'],
   sun: ['#ffd23f', '#ff9326', '#fff3b8'], moon: ['#cbb8ff', '#9a84e0', '#ffe08a'], crown: [OURO[0], OURO[1], '#e8405a', '#4ad8ff'],
 };
 const ICO3D_IMG = {};
@@ -66,7 +68,7 @@ function icones3d() {
   const nomes = Object.keys(ICO3D), t = icones3d.toString() + arteLinha.toString() + JSON.stringify(ICO3D) + nomes.map(n => BLENDER['ic_' + n].join()).join();
   let h = 0; for (let i = 0; i < t.length; i++) h = h * 31 + t.charCodeAt(i) | 0;
   let c = null; try { c = JSON.parse(localStorage.getItem('torre-icones-3d')); } catch (e) {}
-  const pronto = () => { Object.assign(ICO3D_IMG, c.f); document.querySelectorAll('.item[data-ic3]').forEach(b => ico3d(b, b.dataset.ic3)); };
+  const pronto = () => { Object.assign(ICO3D_IMG, c.f); document.querySelectorAll('.item[data-ic3]').forEach(b => ico3d(b, b.dataset.ic3)); hud3d(); };
   if (c && c.h === h) return pronto();
   if (!thumbInit()) return; const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.01; thumbR.setSize(256, 256);
   const cam = new THREE.OrthographicCamera(-1.2, 1.2, 1.2, -1.2, .1, 20); cam.position.set(0, 0, 6);
@@ -81,6 +83,12 @@ function icones3d() {
 function ico3d(b, forma) {
   b.dataset.ic3 = forma; const src = ICO3D_IMG[forma], ico = b.querySelector('.ico'); if (!src || !ico || ico.querySelector('.th')) return;
   ico.querySelector('canvas')?.remove(); ico.insertAdjacentHTML('afterbegin', `<img class="th" alt="" src="${src}">`); ico.classList.add('thumb');
+}
+// os ícones em cima da tela da torre usam os mesmos desenhos (os botões de compra copiam a moeda daqui)
+function hud3d() {
+  for (const [q, n] of [['.chip.mana svg', 'mana'], ['.chip.shard svg', 'shard'], ['.chip.rune svg', 'rune'], ['#waitBtn svg', 'moon'], ['#giftBtn svg', 'gift'], ['#sndBtn > svg', 'gear']]) {
+    const s = document.querySelector(q), src = ICO3D_IMG[n]; if (s && src) { s.setAttribute('viewBox', '2 2 20 20'); s.innerHTML = `<image href="${src}" width="24" height="24"/>`; }
+  }
 }
 function artesMelhorias() {
   if (!THREEOK) return;

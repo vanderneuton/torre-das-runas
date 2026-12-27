@@ -1724,6 +1724,36 @@ def icones():
     for x in (-0.52, 0.52):
         pino(c, x, -0.48, 0.23, 0.12, 3)
 
+    # ícones da tela da torre: moedas (cristal de mana, lasca e runa), presente e engrenagem
+    c = parte('ic_mana')
+    cristal(c, (0, -0.1, 0), 1.15, 0.62, (0, 1, 2))
+    cone(c, (0, -0.56, 0), 0.02, 0.47, 0.92, 1, lados=6)
+    c = parte('ic_shard')
+    cristal(c, (0.02, -0.05, 0), 1.0, 0.52, (0, 1, 2), (0, 0, -16))
+    cone(c, (-0.14, -0.6, 0), 0.02, 0.38, 0.68, 1, (0, 0, -16), 6)
+    cristal(c, (-0.55, -0.55, 0.15), 0.6, 0.23, (0, 1, 2), (0, 0, 34))
+    c = parte('ic_rune')
+    disco(c, 0, 0, 1.0, 0.34, 0, 0, 0.1, 1, lados=6)
+    disco(c, 0, 0, 0.66, 0.08, 2, 0.18, 0.02, lados=6)
+    for pts in (((-0.2, -0.45), (-0.2, 0.45)), ((-0.2, 0.45), (0.22, 0.2), (-0.2, -0.02), (0.26, -0.45))):
+        fio(c, pts, 0.085, 3, 0.27)
+    # presente: 0 caixa · 1 caixa clara · 2 fita
+    c = parte('ic_gift')
+    bloco(c, (0, -0.42, 0), (1.44, 0.98, 0.9), 0, borda=0.08, borda_cor=1)
+    bloco(c, (0, 0.18, 0), (1.66, 0.36, 1.02), 0, borda=0.08, borda_cor=1)
+    bloco(c, (0, -0.42, 0.02), (0.3, 1.0, 0.94), 2, borda=0.02)
+    bloco(c, (0, 0.18, 0.02), (0.3, 0.4, 1.06), 2, borda=0.02)
+    for lado in (-1, 1):
+        fio(c, [(0, 0.42), (lado * 0.3, 0.86), (lado * 0.62, 0.82), (lado * 0.56, 0.5), (0, 0.42)], 0.11, 2, 0.1)
+    pino(c, 0, 0.44, 0.16, 0.17, 2)
+    # engrenagem: 0 metal · 1 metal claro · 2 miolo
+    c = parte('ic_gear')
+    for i in range(8):
+        a = math.radians(i * 45)
+        bloco(c, (math.cos(a) * 0.78, math.sin(a) * 0.78, 0), (0.42, 0.36, 0.34), 0, (0, 0, i * 45), 0.07, 1)
+    disco(c, 0, 0, 0.72, 0.38, 0, 0, 0.08, 1)
+    disco(c, 0, 0, 0.32, 0.08, 2, 0.2, 0.02)
+
 
 def letras(v):
     """Número inteiro em letras: até 56 numa letra só; acima disso, letras de continuação (31 valores cada)."""

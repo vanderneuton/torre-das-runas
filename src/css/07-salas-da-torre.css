@@ -152,3 +152,21 @@
   html.sheet-min .book .grip::after { content: ''; position: absolute; top: 28px; left: calc(70px - 50vw); width: 100vw; height: calc(20px + env(safe-area-inset-bottom, 0px)); background: #11162c; }
   html.sheet-min .book .grip::before { content: ''; position: absolute; top: 26px; left: calc(70px - 50vw); width: calc(50vw - 69px); height: 3px; background: #05060c; box-shadow: calc(50vw + 69px) 0 0 #05060c; }
 }
+
+/* Tela da torre: um padrão só para moedas, avisos, botões e Círculo Estelar (pedido do Vander) */
+:is(.chips .chip, .topbar .clock, .wall, .floorbar, .tright .sndbtn, .tright .giftbtn, #waitBtn) { background: #11162c; border: 3px solid #05060c; border-radius: 14px; box-shadow: 0 3px 0 #05060c, inset 0 2px 0 #ffffff14; -webkit-backdrop-filter: none; backdrop-filter: none; text-shadow: none; }
+.chips .chip .ic { filter: none; width: 38px; height: 38px; }
+.topbar .clock { padding: 0 12px; height: 34px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; box-sizing: border-box; }
+.topbar .clock[hidden] { display: none; }
+.tright .sndbtn, .tright .giftbtn, #waitBtn, .tright .sndbtn:hover { width: 48px; height: 48px; padding: 0; border-radius: 14px; transform: none; display: grid; place-items: center; }
+#waitBtn[hidden], .tright .giftbtn[hidden] { display: none; }
+.tright .sndbtn > svg, .tright .giftbtn svg, #waitBtn .wmoon { display: block; width: 36px; height: 36px; }
+#waitBtn { font-size: 0; }
+#waitBtn .wtxt { display: none; }
+.wall { padding: 6px 10px; }
+.floorbar { padding: 10px 12px 11px; gap: 6px; }
+.floorbar .meter { height: 14px; border: 2.5px solid #05060c; border-radius: 8px; background: #070a18; box-sizing: border-box; }
+.floorbar .meter > i { background: #5fd9c6; }
+.floorbar .row .bonus { background: #ffc93c; color: #2a1606; border: 2px solid #05060c; border-radius: 9px; padding: 0 8px; }
+.floorbar .next { color: #cfd4ec; }
+@media (max-width: 860px) { .chips .chip .ic { width: 32px !important; height: 32px !important; } }

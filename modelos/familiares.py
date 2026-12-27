@@ -1826,6 +1826,74 @@ def empacota(tris):
     return len(num), len(T), "', '".join(''.join(x) for x in (forma, pontos, cor))
 
 
+def arco(p, x0, x1, ry, rz, cor, borda=0.03, fundo=None, n=14):
+    """Meio cilindro deitado (tampa de baú): de x0 a x1, altura ry, apoiado em y=0, com a dobradiça em z=0."""
+    bm = bmesh.new()
+    pts = [(math.sin(math.radians(a)) * ry, rz - math.cos(math.radians(a)) * rz) for a in (180 * i / n for i in range(n + 1))]
+    a = [bm.verts.new((x0, y, z)) for y, z in pts]
+    b = [bm.verts.new((x1, y, z)) for y, z in pts]
+    bm.faces.new(a).material_index = cor
+    bm.faces.new(b[::-1]).material_index = cor
+    for i in range(len(pts)):
+        j = (i + 1) % len(pts)
+        f = bm.faces.new((a[i], b[i], b[j], a[j]))
+        f.material_index = fundo if fundo is not None and i == n else cor
+    guardar(p, bm, (0, 0, 0), (0, 0, 0), False, borda, cor)
+
+
+def bau():
+    # baú do presente: 0 madeira · 1 madeira clara · 2 madeira escura · 3 ouro · 4 ouro claro · 5 gema · 6 fundo escuro · 7 gema rosa
+    c = parte('bau_corpo')
+    bloco(c, (0, 0.5, 0), (2.0, 1.0, 1.2), 0, borda=0.07, borda_cor=1)
+    for y in (0.36, 0.66):
+        bloco(c, (0, y, 0), (2.02, 0.035, 1.22), 2, borda=0.008)
+    bloco(c, (0, 0.07, 0), (2.1, 0.16, 1.3), 3, borda=0.04, borda_cor=4)
+    for x, z in ((-1.02, 0.6), (1.02, 0.6), (-1.02, -0.6), (1.02, -0.6)):  # moldura de cima e cantos
+        bloco(c, (x, 0.54, z), (0.16, 0.98, 0.16), 3, borda=0.04, borda_cor=4)
+    for z in (0.58, -0.58):
+        bloco(c, (0, 0.97, z), (2.1, 0.14, 0.16), 3, borda=0.035, borda_cor=4)
+    for x in (-1.0, 1.0):
+        bloco(c, (x, 0.97, 0), (0.16, 0.14, 1.26), 3, borda=0.035, borda_cor=4)
+    bloco(c, (0, 1.0, 0), (1.86, 0.03, 1.02), 6, borda=0)
+    for x in (-0.62, 0.62):
+        bloco(c, (x, 0.5, 0.61), (0.2, 0.98, 0.05), 3, borda=0.02, borda_cor=4)
+        for y in (0.3, 0.55, 0.8):
+            bola(c, (x, y, 0.65), (0.045, 0.045, 0.03), 4, seg=10, aneis=6)
+    prisma(c, [(-0.25, 1.0), (-0.25, 0.58), (0, 0.44), (0.25, 0.58), (0.25, 1.0)], 0.1, 3, 0.66, 0.035, 4)
+    cristal(c, (0, 0.73, 0.76), 0.34, 0.13, (5, 5, 5))
+    t = parte('bau_tampa')
+    arco(t, -1.0, 1.0, 0.62, 0.6, 0, 0.05, fundo=6)
+    for x0, x1 in ((-1.06, -0.9), (-0.72, -0.52), (0.52, 0.72), (0.9, 1.06)):
+        arco_fora(t, x0, x1, 0.62, 0.6, 3)
+    for ang in (50, 90, 130):  # riscos das tábuas
+        y, z = math.sin(math.radians(ang)) * 0.62, 0.6 - math.cos(math.radians(ang)) * 0.6
+        bloco(t, (0, y, z), (1.96, 0.03, 0.03), 2, (ang - 90, 0, 0), borda=0)
+    prisma(t, [(-0.14, -0.1), (0.14, -0.1), (0.14, 0.2), (-0.14, 0.2)], 0.09, 3, 1.23, 0.03, 4)
+    m = parte('bau_tesouro')
+    sorte = [(-0.7, 0.05), (-0.4, 0.25), (-0.1, -0.1), (0.25, 0.2), (0.55, -0.05), (0.75, 0.25), (-0.55, -0.25), (0.1, 0.3), (0.4, -0.3), (-0.2, 0.05), (0.02, 0.1), (-0.78, -0.2), (0.7, -0.25)]
+    for i, (x, z) in enumerate(sorte):
+        alto = 1.07 + 0.2 * max(0, 1 - abs(x) / 0.8)
+        cone(m, (x, alto, z), 0.19, 0.19, 0.07, 3 if i % 3 else 4, ((i * 37) % 40 - 20, 0, (i * 53) % 44 - 22), 14, 0.02, 4)
+        cone(m, (x * 0.9, alto - 0.08, z * 0.8), 0.2, 0.2, 0.08, 3, (0, 0, (i * 29) % 20 - 10), 12, 0.02, 4)
+    cristal(m, (-0.35, 1.34, 0.05), 0.52, 0.17, (5, 5, 5), (0, 0, 24))
+    cristal(m, (0.38, 1.3, 0.12), 0.42, 0.15, (7, 7, 7), (0, 0, -30))
+
+
+def arco_fora(p, x0, x1, ry, rz, cor, folga=0.04, n=14):
+    """Cinta de ouro que abraça a tampa, só por fora."""
+    bm = bmesh.new()
+    def anel(x, k):
+        return [bm.verts.new((x, math.sin(math.radians(a)) * (ry + k), rz - math.cos(math.radians(a)) * (rz + k))) for a in (180 * i / n for i in range(n + 1))]
+    a, b, c, d = anel(x0, folga), anel(x1, folga), anel(x0, -0.03), anel(x1, -0.03)
+    for i in range(n):
+        j = i + 1
+        for q in ((a[i], b[i], b[j], a[j]), (c[i], c[j], d[j], d[i]), (a[i], a[j], c[j], c[i]), (b[i], d[i], d[j], b[j])):
+            bm.faces.new(q)
+    for i in (0, n):
+        bm.faces.new((a[i], c[i], d[i], b[i]))
+    guardar(p, bm, (0, 0, 0), (0, 0, 0), False, 0.015, cor)
+
+
 def main():
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o)
@@ -1835,6 +1903,7 @@ def main():
     melhorias()
     sala_melhorias()
     icones()
+    bau()
     for f in (faisca, vela, sala, fantasma, wyrm, estrela, fenix, grifo, ent, tita, kraken, dragao):
         f()
     linhas = []

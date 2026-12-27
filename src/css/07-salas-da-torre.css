@@ -189,3 +189,11 @@ header.top .chips > .chip:not(.mana) .v { flex: 1; }
 }
 /* Presente do dia no celular: 4 por linha, para nenhuma palavra quebrar no meio e a letra ficar com 12px ou mais. */
 @media (max-width: 520px) { .giftbox .gdays { grid-template-columns: repeat(4, minmax(0,1fr)); } .giftbox .gday { font-size: 12px; padding: 6px 2px; } .giftbox .gday b { font-size: 14px; } }
+/* baú 3D do presente do dia: a tira tem 6 quadros da tampa abrindo */
+.chest.tres { width: 190px; height: 190px; margin: -6px 0 -8px; }
+.chest.tres .base, .chest.tres .lid { display: none; }
+.chest.tres::before { content: ''; position: absolute; inset: 0; background: var(--bau) 0 0 / 600% 100% no-repeat; }
+.chest.tres.open::before { animation: bauAbre .6s steps(5, end) forwards; }
+@keyframes bauAbre { from { background-position: 0 0; } to { background-position: 100% 0; } }
+.chest.tres .shine { bottom: 96px; z-index: 1; pointer-events: none; mix-blend-mode: screen; }
+.chest.tres.open .shine { height: 80px; }

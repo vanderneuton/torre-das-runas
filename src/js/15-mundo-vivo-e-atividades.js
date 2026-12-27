@@ -617,7 +617,8 @@ function giftOpen(auto) {
   const L = $('giftDays'); L.innerHTML = '';
   GIFTS.forEach((G, i) => { const d = document.createElement('div'); d.className = 'gday' + (i < idx ? ' got' : i === idx ? ' now' : ''); d.innerHTML = `<b>Dia ${i + 1}</b><span></span>`; d.querySelector('span').textContent = G.t; L.appendChild(d); });
   $('giftStreak').textContent = st > 1 ? `Sequência: ${st} dias seguidos${week ? ` · presentes +${Math.round((w - 1) * 100)}%` : ''}` : 'Volte amanhã para continuar a sequência!';
-  $('giftChest').className = 'chest'; $('giftRes').textContent = ''; $('giftTake').hidden = false; $('giftTake').disabled = !giftReady(); $('giftClose').hidden = true;
+  { const u = bauFoto(); if (u) $('giftChest').style.setProperty('--bau', `url(${u})`); }
+  $('giftChest').className = BAU_IMG ? 'chest tres' : 'chest'; $('giftRes').textContent = ''; $('giftTake').hidden = false; $('giftTake').disabled = !giftReady(); $('giftClose').hidden = true;
   v.hidden = false; GIFT.idx = idx; GIFT.w = w; GIFT.st = st;
 }
 const GIFT = { idx: 0, w: 1, st: 1 };
@@ -629,7 +630,7 @@ function giftTake() {
   if (r.xp) { petXp(r.xp); parts.push(`+${fmt(r.xp)} xp para a raposa`); }
   if (r.meals) { S.pet.meals = petMax(); parts.push('refeições cheias'); }
   if (r.runes) { S.runes += r.runes; parts.push(`+${r.runes} Runas Ancestrais`); $('runeLine').hidden = false; flyFrom($('giftChest'), 'rune', 4); }
-  $('giftChest').className = 'chest open'; $('giftRes').textContent = parts.join(' · '); $('giftTake').hidden = true; $('giftClose').hidden = false; SND.play('reliquia');
+  $('giftChest').className = BAU_IMG ? 'chest tres open' : 'chest open'; $('giftRes').textContent = parts.join(' · '); $('giftTake').hidden = true; $('giftClose').hidden = false; SND.play('reliquia');
   document.querySelectorAll('#giftDays .gday.now').forEach(d => d.classList.add('got')); save();
   if (THREEOK) burst3(crystal.position, 40, '#ff9ab4');
 }

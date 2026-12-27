@@ -127,3 +127,18 @@ function artesMelhorias() {
   const halo = '<defs><radialGradient id="ecG"><stop offset=".45" stop-color="#fff1a8" stop-opacity=".95"/><stop offset=".7" stop-color="#ffd36a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd36a" stop-opacity="0"/></radialGradient></defs><circle class="ec-halo" cx="32" cy="32" r="31" fill="url(#ecG)"/>';
   poe('upg:path', `<g class="ec-brilho" ${eixo(32)}>${halo}</g>${img('mel_sol')}<g class="ec-lua">${img('mel_lua')}</g>`);
 }
+/* o baú do presente do dia em 3D (pedido do Vander): seis quadros da tampa abrindo, lado a lado numa imagem só */
+const BAU_PAL = ['#b0662c', '#d98a44', '#6e3a18', '#f2b838', '#ffe08a', '#4fd8c8', '#2a130a', '#ff6a8a'], BAU_ABRE = [0, -14, -42, -78, -112, -104];
+let BAU_IMG = '';
+function bauFoto() {
+  if (BAU_IMG || !THREEOK || !thumbInit()) return BAU_IMG;
+  const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.01; const N = 360; thumbR.setSize(N, N);
+  const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight('#d8e4ff', '#2a2440', 0.6)); const sol = new THREE.DirectionalLight('#fff', 0.75); sol.position.set(-2, 3, 4); cena.add(sol);
+  const mat = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), g = new THREE.Group(), tampa = new THREE.Group(), malha = n => new THREE.Mesh(blenderGeo(n, BAU_PAL), mat);
+  tampa.position.set(0, 1.02, -0.6); tampa.add(malha('bau_tampa')); g.add(malha('bau_corpo'), malha('bau_tesouro'), tampa); g.rotation.y = -0.32; outline(g); cena.add(g);
+  const cam = new THREE.PerspectiveCamera(24, 1, 0.1, 30); cam.position.set(0, 3.3, 7.4); cam.lookAt(0, 0.95, 0);
+  const tira = document.createElement('canvas'); tira.width = N * BAU_ABRE.length; tira.height = N; const c = tira.getContext('2d');
+  BAU_ABRE.forEach((a, i) => { tampa.rotation.x = a * Math.PI / 180; g.updateMatrixWorld(true); thumbR.render(cena, cam); c.drawImage(thumbR.domElement, i * N, 0, N, N); });
+  lin.value = lin0; thumbR.setSize(96, 96); thumbFree(); mat.dispose();
+  return BAU_IMG = tira.toDataURL();
+}

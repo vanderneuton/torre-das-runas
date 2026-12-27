@@ -452,11 +452,10 @@ function renderShop(force) {
   GENS.forEach((g, gi) => {
     const b = famEls[g.id]; const un = unlockedGen(gi);
     b.hidden = !un && !(gi > 0 && unlockedGen(gi - 1));
-    // v295 (pedido do Vander): o familiar só aparece quando der para comprar o primeiro; depois continua revelado
-    if (un && !S.visto[g.id] && (S.gens[g.id] > 0 || S.mana >= costOf(g, 1))) S.visto = Object.assign({}, S.visto, { [g.id]: 1 });
-    const ve = un && !!S.visto[g.id];
+    // v295 (pedido do Vander): aparecem os que já são seus e o próximo a comprar (com o preço); os depois dele são segredo
+    const ve = S.gens[g.id] > 0 || gi === GENS.findIndex(x => !(S.gens[x.id] > 0));
     b.classList.toggle('locked', !un); b.classList.toggle('segredo', !ve);
-    b.setAttribute('aria-label', ve ? '' : 'Familiar ainda em segredo'); if (ve) b.removeAttribute('aria-label');
+    if (ve) b.removeAttribute('aria-label'); else b.setAttribute('aria-label', 'Familiar ainda em segredo');
     const cheio = S.gens[g.id] >= famCap(), n = Math.max(1, Math.min(famCap() - S.gens[g.id], buyQty === 'max' ? Math.max(1, maxAfford(g)) : buyQty)); const c = costOf(g, n);
     b.querySelector('.nm').textContent = ve ? g.name : '???';
     b.querySelector('.dtx').textContent = ve ? g.desc : '';

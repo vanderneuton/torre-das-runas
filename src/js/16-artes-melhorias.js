@@ -182,9 +182,17 @@ function castFoto(k) {
     cil(g, .46, .5, .42, '#a9b1d0', x, 0, z); cil(g, .33, .33, .06, '#3fb8e8', x, .4, z);
     caixa(g, .08, .8, .08, '#7a4a22', x - .4, .3, z); caixa(g, .08, .8, .08, '#7a4a22', x + .4, .3, z); cone(g, .66, .42, '#d8484e', x, 1.05, z, 4).rotation.y = Math.PI / 4;
   };
-  const lago = (g, x, z) => {
-    cil(g, .95, 1.02, .1, '#d9cfa8', x, 0, z, 20); cil(g, .8, .8, .06, '#3f9ae8', x, .08, z, 20);
-    cil(g, .16, .16, .05, '#4cae48', x + .3, .14, z + .2, 8); cone(g, .2, .2, '#ff8a3a', x - .2, .14, z - .05, 4).rotation.z = 1.2;
+  const lago = (g, x, z) => { // margem torta de areia, água com fundo mais escuro, pedras, vitórias-régias, taboas, píer e um peixe pulando
+    const bolha = (r, h, cor, y, f) => { const geo = new THREE.CylinderGeometry(r, r, h, 40), p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), k = 1 + .13 * Math.sin(3 * a + f) + .06 * Math.cos(5 * a); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k * .8); } return peca(g, geo, cor, x, y + h / 2, z); };
+    bolha(1.12, .1, '#e8d39a', 0, .6); bolha(.92, .08, '#35a8e8', .07, .6); bolha(.55, .03, '#2376c8', .14, 2).userData.noOutline = true;
+    [[-1.02, -.3, .17], [-.82, -.56, .11], [1.0, .26, .15], [.82, .52, .1], [-.2, -.82, .13]].forEach(([a, b, r]) => peca(g, new THREE.DodecahedronGeometry(r), '#a9b1c8', x + a, .1 + r * .5, z + b).scale.y = .7);
+    [[-.5, .28, .2], [-.18, .46, .13], [.5, -.3, .16]].forEach(([a, b, r], i) => { peca(g, new THREE.CylinderGeometry(r, r, .04, 16, 1, false, .5, 5.4), '#4cc04a', x + a, .18, z + b); if (i !== 1) { cone(g, .09, .13, '#ff86c0', x + a, .2, z + b, 7); peca(g, new THREE.IcosahedronGeometry(.045), '#ffd23f', x + a, .35, z + b); } });
+    [[.72, -.5, .7], [.88, -.36, .52], [.6, -.64, .48]].forEach(([a, b, h]) => { cil(g, .025, .03, h, '#3f8a34', x + a, .08, z + b, 6); cil(g, .065, .065, .2, '#8a5232', x + a, .08 + h - .1, z + b, 8); });
+    for (let i = 0; i < 4; i++) caixa(g, .42, .07, .15, i % 2 ? '#c08a52' : '#a8723f', x + .45, .18, z + .78 - i * .17); [-.19, .19].forEach(a => cil(g, .045, .045, .3, '#7a4a22', x + .45 + a, 0, z + .28, 8));
+    const p = new THREE.Group(); p.position.set(x - .1, .62, z - .08); p.rotation.z = .5; g.add(p);
+    peca(p, new THREE.SphereGeometry(.17, 14, 10), '#ff8a2a', 0, 0, 0).scale.set(1.5, 1, .7); const r = cone(p, .14, .2, '#ff6a2a', 0, 0, 0, 4); r.position.set(-.33, 0, 0); r.rotation.z = -Math.PI / 2; r.scale.z = .5;
+    peca(p, new THREE.SphereGeometry(.035, 8, 6), '#141024', .15, .05, .115);
+    [[-.34, .26], [.12, .22], [-.2, .08]].forEach(([a, b]) => peca(g, new THREE.SphereGeometry(.05, 8, 6), '#cfefff', x - .1 + a, .18 + b, z - .08));
   };
   const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight('#e4ecff', '#3a3050', 0.62)); const sol = new THREE.DirectionalLight('#fff', 0.72); sol.position.set(-3, 5, 4); cena.add(sol);
   const g = new THREE.Group(), cam = new THREE.PerspectiveCamera(26, 1, .1, 80), lin = outlineMat().uniforms.thick, lin0 = lin.value;
@@ -211,7 +219,7 @@ function castFoto(k) {
     else if (k === 'patio') { cil(g, 1.2, 1.2, .2, '#cfc3a4', 0, 0, 0, 24); [-1, 0, 1].forEach(i => { caixa(g, .5, .5, .3, '#b9bfd2', i * .55, .2, -.55); caixa(g, .22, .18, .32, '#d3d7e6', i * .55, .7, -.55); }); cam.position.set(0, 3.4, 4.6); cam.lookAt(0, .25, 0); }
     else if (k === 'jardim') { jardim(g, 0, 0); cam.position.set(0, 2.2, 2.6); cam.lookAt(0, .2, 0); }
     else if (k === 'poco') { poco(g, 0, 0); cam.position.set(0, 2.2, 4); cam.lookAt(0, .7, 0); }
-    else { lago(g, 0, 0); cam.position.set(0, 3.2, 3.2); cam.lookAt(0, 0, 0); }
+    else { lago(g, 0, 0); cam.position.set(0, 4.2, 4.6); cam.lookAt(0, .12, 0); }
     lin.value = .009;
   }
   outline(g); cena.add(g); cam.updateProjectionMatrix();

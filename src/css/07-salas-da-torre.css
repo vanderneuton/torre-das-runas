@@ -353,7 +353,6 @@ html.cheia .book .ftrack .ftn, html.cheia .book .ftrack .ftx { display: flex; }
 .cstfigs figure { width: 92px; margin: 0; text-align: center; }
 .cstfigs figure :is(img, i) { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; border: 2.5px solid var(--ink); border-radius: 16px; background: radial-gradient(circle at 50% 30%, #9fe07a, #3f8a34); }
 .cstfigs figcaption { margin-top: 3px; font-size: 13px; color: #fff1cc; white-space: nowrap; }
-.cstfigs.small figure { width: 62px; } .cstfigs.small figcaption { font-size: 11px; }
 
 /* v295: familiar que ainda não dá para comprar fica em segredo */
 .book .item.segredo .ico { position: relative; background: #11162c !important; }

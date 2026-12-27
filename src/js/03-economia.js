@@ -759,8 +759,7 @@ function renderCastle() {
   const passos = CASTLE_LV.slice(1).map((L, i) => `<i class="${i + 1 <= l ? 'ok' : i === l ? 'next' : ''}">${i + 1 <= l ? '✓' : i + 1}</i>`).join('');
   const foto = castFoto(l);
   $('castleBox').innerHTML = `<div class="csthero">${foto ? `<img alt="" src="${foto}">` : ''}<b>${CASTLE_LV[l].n}</b><div class="cstpassos">${passos}</div></div>`
-    + (mx ? '<span class="selo cstfim">Castelo completo</span>' : `<button class="btn" id="castleBtn" ${ok ? '' : 'disabled'}><b>Expandir o castelo</b>${priceH('mana', c)}</button><div class="cstbox next"><h5>Você vai ganhar</h5><div class="cstfigs">${CASTLE_LV[l + 1].it.map(ret).join('')}</div></div>`)
-    + `<div class="cstbox"><h5>Já é seu</h5><div class="cstfigs small">${CASTLE_LV.slice(1, l + 1).flatMap(L => L.it).map(ret).join('')}</div></div>`;
+    + (mx ? '<span class="selo cstfim">Castelo completo</span>' : `<button class="btn" id="castleBtn" ${ok ? '' : 'disabled'}><b>Expandir o castelo</b>${priceH('mana', c)}</button><div class="cstbox next"><h5>Você vai ganhar</h5><div class="cstfigs">${CASTLE_LV[l + 1].it.map(ret).join('')}</div></div>`);
   const b = $('castleBtn'); if (b) b.addEventListener('click', () => { if (castleUp()) { renderShop(true); renderCastle(); } });
 }
 // v174: Biblioteca Arcana: estudos em tempo real (um por vez), pagos com mana; os níveis ficam até depois do Despertar

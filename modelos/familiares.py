@@ -1894,6 +1894,43 @@ def arco_fora(p, x0, x1, ry, rz, cor, folga=0.04, n=14):
     guardar(p, bm, (0, 0, 0), (0, 0, 0), False, 0.015, cor)
 
 
+def cajado():
+    # o cajado da Forja, na mesma medida do desenho da tela: x = (svg_x - 60) / 50, y = (150 - svg_y) / 50
+    X = lambda x: (x - 60) / 50
+    Y = lambda y: (150 - y) / 50
+    h = parte('cj_haste')  # 0 material · 1 material escuro
+    tubo(h, [(0, Y(76), 0), (0, Y(150), 0), (0, Y(272), 0)], [0.19, 0.175, 0.13], 0, 14)
+    for y in (100, 133, 232):  # nós da madeira
+        cone(h, (0, Y(y), 0), 0.2 if y < 200 else 0.165, 0.2 if y < 200 else 0.165, 0.045, 1, (0, 0, 0), 14, 0.012)
+    m = parte('cj_metal')  # 0 metal · 1 metal claro
+    for y, r in ((74, 0.27), (201, 0.25)):
+        cone(m, (0, Y(y), 0), r, r, 0.19, 0, (0, 0, 0), 16, 0.04, 1)
+    cone(m, (0, Y(282), 0), 0.07, 0.2, 0.42, 0, (0, 0, 0), 14, 0.035, 1)
+    bola(m, (0, Y(294), 0), (0.085, 0.085, 0.085), 1)
+    cone(m, (0, Y(80), 0), 0.19, 0.31, 0.14, 0, (0, 0, 0), 16, 0.03, 1)
+    for lado in (-1, 1):  # garras que seguram a gema
+        pts = [(lado * a, Y(b), 0) for a, b in ((0.24, 76), (0.4, 68), (0.47, 56), (0.43, 45), (0.3, 37))]
+        tubo(m, pts, [0.085, 0.078, 0.066, 0.052, 0.022], 0, 10)
+        bola(m, (lado * 0.47, Y(56), 0), (0.085, 0.085, 0.085), 1)
+    p = parte('cj_punho')  # 0 couro · 1 costura
+    cone(p, (0, Y(172), 0), 0.205, 0.205, 0.46, 0, (0, 0, 0), 14, 0.03, 0)
+    for y in (164, 172, 180):
+        cone(p, (0, Y(y), 0), 0.232, 0.232, 0.06, 1, (0, 0, 0), 14, 0.015)
+    g = parte('cj_gema')  # 0 luz · 1 luz escura · 2 brilho
+    cristal(g, (0, Y(54), 0), 1.08, 0.27, (0, 1, 2))
+    runas = [[[(-5, -6), (0, 6), (5, -6)]], [[(-5, 6), (-5, -6), (5, 0), (-5, 6)]], [[(0, -7), (0, 7)], [(-5, -2), (0, -7), (5, -2)]],
+             [[(-5, -6), (5, 6)], [(5, -6), (-5, 6)]], [[(-5, 0), (5, 0)], [(0, -7), (5, 0), (0, 7), (-5, 0), (0, -7)]], [[(-5, -7), (-5, 7)], [(5, -7), (5, 7)], [(-5, 0), (5, 0)]]]
+    for i, (y, tracos) in enumerate(zip((256, 236, 216, 144, 122, 100), runas)):
+        r = parte('cj_runa%d' % i)
+        z = 0.215
+        for t in tracos:
+            pts = [(a * 0.019, Y(y + b * 1.05), z) for a, b in t]
+            for u, v in zip(pts, pts[1:]):
+                tubo(r, [u, v], [0.027, 0.027], 0, 8)
+            for q in pts:
+                bola(r, q, (0.028, 0.028, 0.028), 0, seg=8, aneis=5)
+
+
 def main():
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o)
@@ -1904,6 +1941,7 @@ def main():
     sala_melhorias()
     icones()
     bau()
+    cajado()
     for f in (faisca, vela, sala, fantasma, wyrm, estrela, fenix, grifo, ent, tita, kraken, dragao):
         f()
     linhas = []

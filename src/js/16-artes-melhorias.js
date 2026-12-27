@@ -142,3 +142,20 @@ function bauFoto() {
   lin.value = lin0; thumbR.setSize(96, 96); thumbFree(); mat.dispose();
   return BAU_IMG = tira.toDataURL();
 }
+/* o cajado da Forja em 3D (pedido do Vander): muda com o material, a luz e as runas; a foto fica guardada enquanto o jogo está aberto */
+const CAJADO_IMG = new Map();
+function cajadoFoto() {
+  const f = FORGE[forgeLv()], L = FLUZ[fluzLv()], rl = frunLv(), chave = forgeLv() + ':' + fluzLv() + ':' + rl;
+  if (CAJADO_IMG.has(chave)) return CAJADO_IMG.get(chave);
+  if (!THREEOK || !thumbInit()) return '';
+  const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.01; thumbR.setSize(360, 900);
+  const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight('#d8e4ff', '#2a2440', 0.65)); const sol = new THREE.DirectionalLight('#fff', 0.8); sol.position.set(-3, 2, 3); cena.add(sol);
+  const mat = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), g = new THREE.Group(), poe = (n, pal) => g.add(new THREE.Mesh(blenderGeo(n, pal), mat));
+  const metal = forgeLv() === 3 ? ['#d4dde8', '#ffffff'] : ['#e0a93c', '#ffe08a'];
+  poe('cj_haste', [f.c, shade(f.c, -0.3)]); poe('cj_metal', metal); poe('cj_punho', ['#6a2f4a', '#e0a93c']); poe('cj_gema', [L.c, shade(L.c, -0.25), shade(L.c, 0.6)]);
+  g.rotation.y = -0.28; outline(g);
+  for (let i = 0; i < rl; i++) poe('cj_runa' + i, ['#6a1fd8']); // só as runas já gravadas, sem contorno para não borrar
+  cena.add(g); g.updateMatrixWorld(true);
+  const cam = new THREE.OrthographicCamera(-1.2, 1.2, 3, -3, 0.1, 20); cam.position.set(0, 0, 8); thumbR.render(cena, cam);
+  const url = thumbR.domElement.toDataURL(); lin.value = lin0; thumbR.setSize(96, 96); thumbFree(); mat.dispose(); CAJADO_IMG.set(chave, url); return url;
+}

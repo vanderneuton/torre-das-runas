@@ -693,6 +693,11 @@ function staffSvg() {
   let s = `<svg class="fstaff" viewBox="0 0 120 300" aria-label="Cajado de ${f.name}, luz ${L.name}, ${rl} runa${rl === 1 ? '' : 's'}">`;
   s += `<g class="fs-aura" style="--lc:${L.c}"><circle cx="60" cy="56" r="${30 + ll * 6}" fill="${L.c}" opacity="${(0.1 + ll * 0.05).toFixed(2)}"/><circle cx="60" cy="56" r="${22 + ll * 3}" fill="${L.c}" opacity="${(0.12 + ll * 0.05).toFixed(2)}"/></g>`;
   if (ll >= 2) { s += '<g class="fs-rays">'; const n = 4 + ll * 2; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, r1 = 27, r2 = 32 + ll * 3 + (i % 2) * 6; s += `<path d="M${(60 + Math.cos(a) * r1).toFixed(1)} ${(56 + Math.sin(a) * r1).toFixed(1)}L${(60 + Math.cos(a) * r2).toFixed(1)} ${(56 + Math.sin(a) * r2).toFixed(1)}" stroke="${L.c}" stroke-width="3" stroke-linecap="round"/>`; } s += '</g>'; }
+  const foto = cajadoFoto();
+  if (foto) { // 3D: a foto ocupa a mesma medida do desenho; as runas acesas ganham um brilho por cima
+    s += `<image href="${foto}" width="120" height="300"/>`;
+    RY.forEach((y, i) => { if (i < rl) s += `<circle class="fs-run" style="--d:${(i * 0.35).toFixed(2)}s" cx="57" cy="${y}" r="11" fill="#e6d6ff" opacity=".3"/>`; });
+  } else {
   // haste
   s += `<path d="M50 78h20l-3 202a7 7 0 0 1-14 0Z" fill="${f.c}" stroke="#05060c" stroke-width="3" stroke-linejoin="round"/><path d="M63 80h5.5l-2.8 198a5 5 0 0 1-3.5 5Z" fill="${dk}"/><path d="M54.5 84v188" stroke="${hi}" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>`;
   s += `<path d="M50 270h20l-3.5 15a6.5 6.5 0 0 1-13 0Z" fill="${mt}" stroke="#05060c" stroke-width="2.6" stroke-linejoin="round"/>`; // ponteira
@@ -704,6 +709,7 @@ function staffSvg() {
   s += `<path d="M44 74c-8-10-8-24 0-34M76 74c8-10 8-24 0-34" stroke="#05060c" stroke-width="8.6" fill="none" stroke-linecap="round"/><path d="M44 74c-8-10-8-24 0-34M76 74c8-10 8-24 0-34" stroke="${mt}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
   s += `<path d="M46 76h28l-4 6H50Z" fill="${mt}" stroke="#05060c" stroke-width="2.6" stroke-linejoin="round"/>`;
   s += `<g class="fs-gem"><path d="M60 30l13 26-13 26-13-26Z" fill="${L.c}" stroke="#05060c" stroke-width="3" stroke-linejoin="round"/><path d="M60 30l6 26-6 26Z" fill="${shade(L.c, -0.25)}"/><path d="M55 44l4-8" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/></g>`;
+  }
   if (ll >= 4) s += `<g class="fs-tw"><path d="M88 22l1.6 5 5 1.6-5 1.6-1.6 5-1.6-5-5-1.6 5-1.6Z" fill="#fff6d8"/><path d="M30 92l1.2 3.6 3.6 1.2-3.6 1.2-1.2 3.6-1.2-3.6-3.6-1.2 3.6-1.2Z" fill="${L.c}"/></g>`;
   return s + '</svg>';
 }
@@ -715,9 +721,9 @@ function renderForge() {
   const f = FORGE[forgeLv()];
   const card = x => { const { k, T, l, mx, c, ok } = x, cur = T.list[l], nx = T.list[l + 1], pips = Array.from({ length: T.max }, (_, i) => `<i${i < l ? ' class="on"' : ''}></i>`).join('');
     return `<div class="ftrack ft-${k}${mx ? ' max' : ''}${hit === k ? ' hit' : ''}" style="--tc:${T.c(Math.max(l, 1))}"><div class="fth"><b>${T.t}</b><span class="fpips" aria-label="nível ${l} de ${T.max}">${pips}</span></div>`
-      + `<div class="ftn"><i class="fdot" style="background:${T.c(l)}"></i>${cur.name}</div><div class="fte">${T.eff} <b>${T.val(l)}</b>${mx ? '' : ` <span class="fnx">→ ${T.val(l + 1)}</span>`}</div>`
+      + `<div class="ftn"><i class="fdot" style="background:${T.c(l)}"></i>${cur.name}</div><div class="fte"><span>${T.eff}</span><b>${T.val(l)}</b>${mx ? '' : `<i class="fseta">➜</i><b class="fnx">${T.val(l + 1)}</b>`}</div>`
       + (mx ? '<span class="selo">Completo</span>' : `<button class="btn" type="button" data-ft="${k}"${ok ? '' : ' disabled'} title="${T.tip}">${T.verb} ${priceH('mana', c)}</button>`)
-      + (mx ? '' : `<div class="ftx">Próximo: ${nx.name}</div>`) + '</div>'; };
+      + (mx ? '' : `<div class="ftx"><span>Próximo</span><i class="fdot" style="background:${T.c(l + 1)}"></i>${nx.name}</div>`) + '</div>'; };
   if (!box.dataset.on) { box.dataset.on = 1; box.addEventListener('click', e => { const b = e.target.closest('[data-ft]'); if (b && !b.disabled) forgeUp(b.dataset.ft); }); }
   box.innerHTML = `<div class="forgewrap"><div class="fart${hit ? ' hit' : ''}">${staffSvg()}<b>Cajado de ${f.name}</b><small>${forgeTotal()}/${FORGE_ALL} melhorias</small></div><div class="ftracks">${st.map(card).join('')}</div></div>`;
 }

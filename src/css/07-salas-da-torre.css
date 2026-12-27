@@ -381,3 +381,6 @@ html.cheia .book .ftrack .ftn, html.cheia .book .ftrack .ftx { display: flex; }
 .pathbox.lockd { display: grid; padding: 0; border: 0; } .pathbox.lockd .pcard b { color: #fff4dc; } .pathbox.lockd .pfoto img { filter: brightness(0); opacity: .55; } .pathbox.lockd p { grid-column: 1 / -1; text-align: center; color: #fff4dc; }
 .pathbox { margin-bottom: 64px; } /* o botão redondo da tela cheia não fica por cima dos botões */
 .book .pathbox .pcard.cur .pbtn:disabled { background: #6fd05a; color: #0d2a08; opacity: 1; filter: none; }
+/* o aviso "Horda N!" fica logo abaixo da barra do escudo, sem cobrir (antes ficava em cima) */
+body.inwar .hint { top: calc(74px + env(safe-area-inset-top, 0px) + 62px); }
+@media (max-width: 860px) { body.inwar .hint { top: calc(var(--hudWall, 104px) + 62px); } }

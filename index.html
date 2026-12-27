@@ -1547,6 +1547,10 @@ body.gq-media :is(.floorbar, .book, .debug, .spellbar, .grip), body.gq-leve :is(
 #reinoVoltar { position: absolute; left: calc((100% - var(--panel) - var(--gap)) / 2); transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 112px); z-index: 6; }
 @media (max-width: 860px) { #reinoVoltar { left: 50%; } }
 #reinoVoltar[hidden] { display: none; }
+/* lago de perto: a tela fica só com o lago e o botão de voltar */
+#lagoVoltar { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 24px); z-index: 30; min-height: 48px; padding: 0 22px; }
+#lagoVoltar[hidden] { display: none; }
+html.lago .book, html.lago header.top, html.lago .floorbar, html.lago .topbar, html.lago .hint, html.lago #ritmoHud, html.lago #ritmoGem, html.lago .wall { visibility: hidden; }
 /* v288: reinos e Fortaleza Sombria */
 .rtabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .rtabs .btn { width: 100%; } .rtabs .btn.on { box-shadow: 0 0 0 2.5px #ffd36a; } .rtabs .btn.sec { opacity: .8; }
 .cor { width: 20px; height: 18px; fill: rgba(0,0,0,.4); stroke: #05060c; stroke-width: 2; } .cor.on { fill: #ff5a7a; }
@@ -2034,6 +2038,7 @@ html.cheia .book .ftrack .ftn, html.cheia .book .ftrack .ftx { display: flex; }
         </div><span class="zoom"><button type="button" id="zoomIn" aria-label="Aproximar câmera">+</button><button type="button" id="zoomOut" aria-label="Afastar câmera">−</button></span></span></div>
         <div class="wall" id="wallBox" hidden><span id="wallTxt">Escudo</span><div class="meter"><i id="wallFill"></i></div></div>
         <button class="btn small" type="button" id="reinoVoltar" hidden>Voltar para a torre</button>
+        <button class="btn small" type="button" id="lagoVoltar" hidden>Voltar para a torre</button>
         <div class="cercohud" id="cercoHud" hidden></div><div class="cercofx" id="cercoFx"></div>
         <div class="hint" id="hint"><span id="hintLine"><b>Toque na torre</b> para canalizar mana</span><span id="buffline"></span></div>
       </div>
@@ -5886,7 +5891,7 @@ function snowHit(x, y) {
 }
 function updateSkyFx(dt, t, n, war) {
   if (!clouds) return;
-  clouds.visible = !war && REI.fk < 0.2; /* v287: sem nuvem na frente do vilarejo que se está vendo */ clouds.userData.mat.color.setRGB(1 - n * 0.55, 1 - n * 0.55, 1 - n * 0.4); // à noite ficam azuladas
+  clouds.visible = !war && REI.fk < 0.2 && LAGO.k < 0.2; /* v287: sem nuvem na frente do vilarejo que se está vendo */ clouds.userData.mat.color.setRGB(1 - n * 0.55, 1 - n * 0.55, 1 - n * 0.4); // à noite ficam azuladas
   if (!war) { let j = 0; const [wx, wz] = WIND;
     for (const c of clouds.userData.list) {
       c.u += c.sp * dt; if (c.u > CLOUD_SPAN) c.u -= CLOUD_SPAN * 2; // passou do fim: volta pelo outro lado, atrás da barreira
@@ -5930,7 +5935,7 @@ function updateSkyFx(dt, t, n, war) {
   smoke.instanceMatrix.needsUpdate = true;
 }
 function layoutHouses(announce) {
-  const key = Object.keys(HOMES).filter(id => S.gens[id] > 0).join(','); if (key === houseKey) return;
+  const key = Object.keys(HOMES).filter(id => S.gens[id] > 0 && castleOk(id)).join(','); if (key === houseKey) return;
   const before = houseKey ? houseKey.split(',') : []; houseKey = key;
   if (houseG) { scene.remove(houseG); disposeTree(houseG); }
   houseG = new THREE.Group();
@@ -8499,7 +8504,9 @@ function animateFamiliars(t) {
   if (hide) return;
   const cy = TH + CRY_Y;
   GENS.forEach((g, gi) => {
+    const dentro = !HOMES[g.id] || castleOk(g.id); // v295 (pedido do Vander): nada fora da muralha
     famG[g.id].forEach((m, j) => {
+      m.visible = dentro; if (!dentro) return;
       const k = j * 1.7 + gi;
       if (g.id === 'faisca') faiscaRoutine(m, j, t, dt, cy); else famRoutine(g, m, j, t, dt);
       if (m.userData.spawn !== undefined) { // nascendo da mana: cresce girando
@@ -8911,6 +8918,7 @@ function updateWorld(dt, t) {
     warD = td * k;
   }
   reinoCamera(dt, _camA, _lookA, aspect); // v287: câmera perto de um vilarejo
+  lagoCamera(dt, _camA, _lookA, aspect);
   if (INTRO.on && INTRO.cam) { _camA.copy(INTRO.cam); _lookA.copy(INTRO.look); }
   camera.position.copy(_camA); { const sh = Math.max(AWK.shake, FXK.shake); if (sh > 0) { const k = sh * 0.35; camera.position.x += (Math.random() - 0.5) * k; camera.position.y += (Math.random() - 0.5) * k; } } camera.lookAt(_lookA);
   // v262 (pedido do Vander): ao afastar o zoom a névoa recua junto com a câmera, então a vila não some no branco
@@ -9790,6 +9798,8 @@ function handleClick(x, y) {
   if (!H_.active && chestHit(x, y)) return;
   if (!H_.active && balloonHit(x, y)) return;
   if (!H_.active && fishHit(x, y)) return;
+  if (LAGO.on) return; // perto do lago, o toque só pesca
+  if (!H_.active && lagoHit(x, y)) return;
   if (!H_.active && fireflyHit(x, y)) return;
   if (!H_.active && xmasHit(x, y)) return;
   if (!H_.active && petHit(x, y)) return;
@@ -10177,7 +10187,7 @@ const HELP = {
   alq: () => HL('Prepare um elixir por vez: custa <b>1 runa</b> e leva <b>3 minutos</b>.', 'Ele fica pronto mesmo com o jogo fechado e vai para a prateleira (até 3 de cada).', 'Beba quando quiser: o efeito dura alguns minutos e soma se beber de novo.'),
   lib: () => HL('Escolha um livro e pague com mana. O mago lê <b>um livro por vez</b>.', 'A leitura leva um tempo real e continua com o jogo fechado.', 'Cada nível lido fica <b>para sempre</b>, mesmo depois de despertar.', 'Cada livro tem 10 níveis. Quanto maior o nível, mais caro e mais demorado.'),
   garden: () => HL('Plante sementes nos canteiros perto do lago. Cada uma custa um pouco de mana.', 'Elas crescem em tempo real, mesmo com o jogo fechado.', 'Quando a planta brilhar, <b>colha</b> aqui ou tocando nela no jardim.', 'Erva-luz: rápida. Cogumelo-runa: dá Fragmentos. Flor-estrela: produção ×1,5 por 20 min. Lírio-lunar: demora, mas rende muito.'),
-  fish: () => HL('Os peixes do lago pulam de vez em quando.', '<b>Toque no peixe no ar</b> para pescar.', 'Os peixes estão em ordem de raridade: os mais raros rendem mais mana e mais produção.', 'Cada espécie tem 4 metas: <b>10, 25, 50 e 100</b> pescados. Cada meta dá <b>produção para sempre</b> e libera uma <b>melhoria</b> (compre aqui ou na aba Melhorias).', 'As melhorias do Peixinho-lume deixam os peixes raros mais fáceis; as do Peixe-estrela dão produção.'),
+  fish: () => HL('Os peixes do lago pulam de vez em quando.', '<b>Toque no peixe no ar</b> para pescar. Toque na água do lago para ver de perto.', 'Os peixes estão em ordem de raridade: os mais raros rendem mais mana e mais produção.', 'Cada espécie tem 4 metas: <b>10, 25, 50 e 100</b> pescados. Cada meta dá <b>produção para sempre</b> e libera uma <b>melhoria</b> (compre aqui ou na aba Melhorias).', 'As melhorias do Peixinho-lume deixam os peixes raros mais fáceis; as do Peixe-estrela dão produção.'),
   atlas: () => HL('Às vezes aparecem estrelas no céu (fora da horda).', 'Toque nelas <b>na ordem</b>, começando pela que pisca mais forte.', 'Cada desenho completo dá produção, e cada constelação nova dá <b>+2% de produção</b> para sempre.'),
   ceu: () => HL('A fase depois do <b>Marco 10</b>: o cajado acende estrelas no céu, uma por vez.', 'Cada estrela pede um <b>total de runas</b> ganhas (as gastas contam, e nada é cobrado) e uma <b>missão</b>.', 'Quando as duas barras encherem, toque em <b>Acender a estrela</b>. O prêmio fica para sempre, também depois do Despertar.', 'As 12 estrelas formam a constelação do Arquimago. Depois delas vêm as <b>Estrelas Eternas</b>, sem fim, com +20% de produção cada.'),
   des: () => HL('Escolha um desafio e <b>desperte</b>: a torre nova segue a regra dele.', 'Chegando à meta, a regra <b>some na hora</b> e o prêmio fica para sempre. As runas do Despertar vêm normalmente.', 'Se for difícil demais, dá para desistir sem perder a torre, ou despertar de novo e tentar outra vez.', 'Só as hordas vencidas <b>nesta torre</b> contam, também com o jogo fechado.', 'Os prêmios automáticos têm um botão para ligar e desligar.'),
@@ -10910,6 +10920,27 @@ function fishWeights() { return FISH.map((F, i) => { let w = F.p * (has('isca') 
 const fishGap = () => (has('vara') ? 0.6 : 1) * upMul('fishfreq'), fishAir = () => 1.25 * upMul('fishair');
 function fishPick() { const w = fishWeights(), tot = w.reduce((a, b) => a + b, 0); let r = Math.random() * tot, f = FISH[0]; for (let i = 0; i < FISH.length; i++) { if (r < w[i]) { f = FISH[i]; break; } r -= w[i]; } POND.sp = f; POND.caught = false;
   if (POND.fishM) { POND.fishM.color.set(f.col); POND.fishM.emissive.set(f.em ? f.col : '#000000'); POND.fishM.emissiveIntensity = f.em || 0; } if (POND.fish) POND.fish.scale.setScalar(f.sc * 1.7); }
+// lago de perto (pedido do Vander): tocar na água aproxima a câmera para ver os peixes e pescar; "Voltar para a torre" sai
+const LAGO = { on: false, k: 0, yaw0: 0, zoom0: 1, v: null };
+function lagoHit(x, y) {
+  if (LAGO.on || !THREEOK || !pondOpen() || DUEL.st || REI.foc) return false;
+  const V = LAGO.v || (LAGO.v = { rc: new THREE.Raycaster(), n: new THREE.Vector2(), pl: new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.22), p: new THREE.Vector3(), cam: new THREE.Vector3(), look: new THREE.Vector3() });
+  V.rc.setFromCamera(V.n.set(x / W * 2 - 1, 1 - y / H * 2), camera);
+  if (!V.rc.ray.intersectPlane(V.pl, V.p) || Math.hypot(V.p.x - POND.x, V.p.z - POND.z) > POND.r * 1.15) return false;
+  LAGO.on = true; LAGO.yaw0 = camYaw; LAGO.zoom0 = camZoomT; document.documentElement.classList.add('lago'); $('lagoVoltar').hidden = false; POND.next = Math.min(POND.next, 1.2); SND.play('toque');
+  return true;
+}
+function lagoSolta() { if (!LAGO.on) return; LAGO.on = false; camYaw = LAGO.yaw0; camZoomT = LAGO.zoom0; document.documentElement.classList.remove('lago'); $('lagoVoltar').hidden = true; }
+function lagoCamera(dt, A, L, aspect) {
+  if (LAGO.on && (H_.active || DUEL.st || INTRO.on || REI.foc || !pondOpen())) lagoSolta();
+  LAGO.k += ((LAGO.on ? 1 : 0) - LAGO.k) * Math.min(1, dt * 3); if (LAGO.k < 0.002 || !LAGO.v) return;
+  // olha de fora para dentro, por cima da muralha, com a torre ao fundo
+  const d = 9 / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.min(1, aspect)), el = 1.05, r = Math.hypot(POND.x, POND.z), V = LAGO.v;
+  V.cam.set(POND.x + POND.x / r * d * Math.cos(el), d * Math.sin(el), POND.z + POND.z / r * d * Math.cos(el)); V.look.set(POND.x, 0.6, POND.z);
+  const k = LAGO.k * LAGO.k * (3 - 2 * LAGO.k); A.lerp(V.cam, k); L.lerp(V.look, k);
+  if (POND.fish && POND.sp) POND.fish.scale.setScalar(POND.sp.sc * 1.7 * (1 + 0.8 * k)); // peixe maior de perto
+}
+$('lagoVoltar').addEventListener('click', lagoSolta);
 function fishHit(x, y) {
   if (!THREEOK || !POND.fish || !POND.fish.visible || POND.jump <= 0 || POND.caught) return false;
   const s = toScreen(POND.fish.position); if (Math.hypot(s.x - x, s.y - y) > 48 * (has('pf_azul1') ? 1.35 : 1)) return false;

@@ -175,6 +175,8 @@ function handleClick(x, y) {
   if (!H_.active && chestHit(x, y)) return;
   if (!H_.active && balloonHit(x, y)) return;
   if (!H_.active && fishHit(x, y)) return;
+  if (LAGO.on) return; // perto do lago, o toque só pesca
+  if (!H_.active && lagoHit(x, y)) return;
   if (!H_.active && fireflyHit(x, y)) return;
   if (!H_.active && xmasHit(x, y)) return;
   if (!H_.active && petHit(x, y)) return;

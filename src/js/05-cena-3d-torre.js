@@ -1318,7 +1318,7 @@ function snowHit(x, y) {
 }
 function updateSkyFx(dt, t, n, war) {
   if (!clouds) return;
-  clouds.visible = !war && REI.fk < 0.2; /* v287: sem nuvem na frente do vilarejo que se está vendo */ clouds.userData.mat.color.setRGB(1 - n * 0.55, 1 - n * 0.55, 1 - n * 0.4); // à noite ficam azuladas
+  clouds.visible = !war && REI.fk < 0.2 && LAGO.k < 0.2; /* v287: sem nuvem na frente do vilarejo que se está vendo */ clouds.userData.mat.color.setRGB(1 - n * 0.55, 1 - n * 0.55, 1 - n * 0.4); // à noite ficam azuladas
   if (!war) { let j = 0; const [wx, wz] = WIND;
     for (const c of clouds.userData.list) {
       c.u += c.sp * dt; if (c.u > CLOUD_SPAN) c.u -= CLOUD_SPAN * 2; // passou do fim: volta pelo outro lado, atrás da barreira
@@ -1362,7 +1362,7 @@ function updateSkyFx(dt, t, n, war) {
   smoke.instanceMatrix.needsUpdate = true;
 }
 function layoutHouses(announce) {
-  const key = Object.keys(HOMES).filter(id => S.gens[id] > 0).join(','); if (key === houseKey) return;
+  const key = Object.keys(HOMES).filter(id => S.gens[id] > 0 && castleOk(id)).join(','); if (key === houseKey) return;
   const before = houseKey ? houseKey.split(',') : []; houseKey = key;
   if (houseG) { scene.remove(houseG); disposeTree(houseG); }
   houseG = new THREE.Group();

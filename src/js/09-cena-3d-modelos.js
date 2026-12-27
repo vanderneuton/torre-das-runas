@@ -303,7 +303,9 @@ function animateFamiliars(t) {
   if (hide) return;
   const cy = TH + CRY_Y;
   GENS.forEach((g, gi) => {
+    const dentro = !HOMES[g.id] || castleOk(g.id); // v295 (pedido do Vander): nada fora da muralha
     famG[g.id].forEach((m, j) => {
+      m.visible = dentro; if (!dentro) return;
       const k = j * 1.7 + gi;
       if (g.id === 'faisca') faiscaRoutine(m, j, t, dt, cy); else famRoutine(g, m, j, t, dt);
       if (m.userData.spawn !== undefined) { // nascendo da mana: cresce girando

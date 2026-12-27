@@ -555,6 +555,27 @@ function fishWeights() { return FISH.map((F, i) => { let w = F.p * (has('isca') 
 const fishGap = () => (has('vara') ? 0.6 : 1) * upMul('fishfreq'), fishAir = () => 1.25 * upMul('fishair');
 function fishPick() { const w = fishWeights(), tot = w.reduce((a, b) => a + b, 0); let r = Math.random() * tot, f = FISH[0]; for (let i = 0; i < FISH.length; i++) { if (r < w[i]) { f = FISH[i]; break; } r -= w[i]; } POND.sp = f; POND.caught = false;
   if (POND.fishM) { POND.fishM.color.set(f.col); POND.fishM.emissive.set(f.em ? f.col : '#000000'); POND.fishM.emissiveIntensity = f.em || 0; } if (POND.fish) POND.fish.scale.setScalar(f.sc * 1.7); }
+// lago de perto (pedido do Vander): tocar na água aproxima a câmera para ver os peixes e pescar; "Voltar para a torre" sai
+const LAGO = { on: false, k: 0, yaw0: 0, zoom0: 1, v: null };
+function lagoHit(x, y) {
+  if (LAGO.on || !THREEOK || !pondOpen() || DUEL.st || REI.foc) return false;
+  const V = LAGO.v || (LAGO.v = { rc: new THREE.Raycaster(), n: new THREE.Vector2(), pl: new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.22), p: new THREE.Vector3(), cam: new THREE.Vector3(), look: new THREE.Vector3() });
+  V.rc.setFromCamera(V.n.set(x / W * 2 - 1, 1 - y / H * 2), camera);
+  if (!V.rc.ray.intersectPlane(V.pl, V.p) || Math.hypot(V.p.x - POND.x, V.p.z - POND.z) > POND.r * 1.15) return false;
+  LAGO.on = true; LAGO.yaw0 = camYaw; LAGO.zoom0 = camZoomT; document.documentElement.classList.add('lago'); $('lagoVoltar').hidden = false; POND.next = Math.min(POND.next, 1.2); SND.play('toque');
+  return true;
+}
+function lagoSolta() { if (!LAGO.on) return; LAGO.on = false; camYaw = LAGO.yaw0; camZoomT = LAGO.zoom0; document.documentElement.classList.remove('lago'); $('lagoVoltar').hidden = true; }
+function lagoCamera(dt, A, L, aspect) {
+  if (LAGO.on && (H_.active || DUEL.st || INTRO.on || REI.foc || !pondOpen())) lagoSolta();
+  LAGO.k += ((LAGO.on ? 1 : 0) - LAGO.k) * Math.min(1, dt * 3); if (LAGO.k < 0.002 || !LAGO.v) return;
+  // olha de fora para dentro, por cima da muralha, com a torre ao fundo
+  const d = 9 / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.min(1, aspect)), el = 1.05, r = Math.hypot(POND.x, POND.z), V = LAGO.v;
+  V.cam.set(POND.x + POND.x / r * d * Math.cos(el), d * Math.sin(el), POND.z + POND.z / r * d * Math.cos(el)); V.look.set(POND.x, 0.6, POND.z);
+  const k = LAGO.k * LAGO.k * (3 - 2 * LAGO.k); A.lerp(V.cam, k); L.lerp(V.look, k);
+  if (POND.fish && POND.sp) POND.fish.scale.setScalar(POND.sp.sc * 1.7 * (1 + 0.8 * k)); // peixe maior de perto
+}
+$('lagoVoltar').addEventListener('click', lagoSolta);
 function fishHit(x, y) {
   if (!THREEOK || !POND.fish || !POND.fish.visible || POND.jump <= 0 || POND.caught) return false;
   const s = toScreen(POND.fish.position); if (Math.hypot(s.x - x, s.y - y) > 48 * (has('pf_azul1') ? 1.35 : 1)) return false;

@@ -113,6 +113,10 @@ body.gq-media :is(.floorbar, .book, .debug, .spellbar, .grip), body.gq-leve :is(
 #reinoVoltar { position: absolute; left: calc((100% - var(--panel) - var(--gap)) / 2); transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 112px); z-index: 6; }
 @media (max-width: 860px) { #reinoVoltar { left: 50%; } }
 #reinoVoltar[hidden] { display: none; }
+/* lago de perto: a tela fica só com o lago e o botão de voltar */
+#lagoVoltar { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 24px); z-index: 30; min-height: 48px; padding: 0 22px; }
+#lagoVoltar[hidden] { display: none; }
+html.lago .book, html.lago header.top, html.lago .floorbar, html.lago .topbar, html.lago .hint, html.lago #ritmoHud, html.lago #ritmoGem, html.lago .wall { visibility: hidden; }
 /* v288: reinos e Fortaleza Sombria */
 .rtabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .rtabs .btn { width: 100%; } .rtabs .btn.on { box-shadow: 0 0 0 2.5px #ffd36a; } .rtabs .btn.sec { opacity: .8; }
 .cor { width: 20px; height: 18px; fill: rgba(0,0,0,.4); stroke: #05060c; stroke-width: 2; } .cor.on { fill: #ff5a7a; }

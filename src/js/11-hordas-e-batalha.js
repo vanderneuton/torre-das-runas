@@ -87,18 +87,18 @@ function foeKit(id) {
   if (FBAT.kits[id]) return FBAT.kits[id];
   if (!FBAT.g) {
     FBAT.g = new THREE.Group(); scene.add(FBAT.g);
-    FBAT.mats = { toon: toonMat({ color: '#ffffff', vertexColors: true }), dupla: toonMat({ color: '#ffffff', vertexColors: true, side: THREE.DoubleSide }), brilho: new THREE.MeshBasicMaterial({ color: '#ffffff', vertexColors: true }) };
+    FBAT.mats = { toon: toonMat({ color: '#ffffff', vertexColors: true }), dupla: toonMat({ color: '#ffffff', vertexColors: true, side: THREE.DoubleSide }), brilho: new THREE.MeshBasicMaterial({ color: '#ffffff', vertexColors: true }) }; FBAT.mats.rosto = FBAT.mats.brilho; // rosto: igual ao brilho, mas sem contorno
     for (const k in FBAT.mats) FBAT.mats[k].userData.keep = true;
   }
-  const mv = foeMovers(id), m = foeBuild(id), L = foeNodes(m), by = new Map(), inv = new THREE.Matrix4(), rel = new THREE.Matrix4(), c = new THREE.Color(), moss = new THREE.Color('#44643a');
+  const mv = foeMovers(id), m = foeBuild(id), L = foeNodes(m), by = new Map(), inv = new THREE.Matrix4(), rel = new THREE.Matrix4(), c = new THREE.Color();
   m.position.set(0, 0, 0); m.scale.setScalar(1); m.updateMatrixWorld(true);
   L.forEach((n, i) => {
     if (!n.isMesh) return; let a = n; while (!mv.has(L.indexOf(a))) a = a.parent; // a peça que mexe mais próxima (ou o corpo)
-    const mt = n.material, em = mt.emissive && mt.emissive.getHex() !== 0, kind = em ? 'brilho' : mt.side === THREE.DoubleSide ? 'dupla' : 'toon', key = L.indexOf(a) + '|' + kind;
+    const mt = n.material, em = mt.emissive && mt.emissive.getHex() !== 0, kind = n.userData.noOutline ? 'rosto' : em || mt.isMeshBasicMaterial ? 'brilho' : mt.side === THREE.DoubleSide ? 'dupla' : 'toon', key = L.indexOf(a) + '|' + kind;
     const q = n.geometry.index ? n.geometry.toNonIndexed() : n.geometry.clone(); rel.copy(inv.copy(a.matrixWorld).invert()).multiply(n.matrixWorld); q.applyMatrix4(rel);
     c.copy(mt.color); if (em) { const k = mt.emissiveIntensity; c.setRGB(Math.min(1, c.r * 0.7 + mt.emissive.r * k), Math.min(1, c.g * 0.7 + mt.emissive.g * k), Math.min(1, c.b * 0.7 + mt.emissive.b * k)); }
-    const N = q.attributes.normal, C = new Float32Array(N.count * 3), musgo = mt.customProgramCacheKey && String(mt.customProgramCacheKey()).startsWith('moss');
-    for (let v = 0; v < N.count; v++) { const k = musgo && N.getY(v) > 0.6 ? moss : c; C[v * 3] = k.r; C[v * 3 + 1] = k.g; C[v * 3 + 2] = k.b; }
+    const N = q.attributes.normal, C = new Float32Array(N.count * 3), V = mt.vertexColors ? q.attributes.color : null; // modelo do Blender: a cor já vem em cada ponto
+    for (let v = 0; v < N.count; v++) { C[v * 3] = c.r * (V ? V.getX(v) : 1); C[v * 3 + 1] = c.g * (V ? V.getY(v) : 1); C[v * 3 + 2] = c.b * (V ? V.getZ(v) : 1); }
     if (!by.has(key)) by.set(key, { i: L.indexOf(a), kind, list: [] }); by.get(key).list.push({ q, C });
   });
   const parts = [...by.values()].map(({ i, kind, list }) => {
@@ -106,7 +106,7 @@ function foeKit(id) {
     for (const x of list) { P.set(x.q.attributes.position.array, o); N.set(x.q.attributes.normal.array, o); C.set(x.C, o); o += x.C.length; }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); geo.setAttribute('color', new THREE.BufferAttribute(C, 3)); geo.userData.keep = true;
     const im = new THREE.InstancedMesh(geo, FBAT.mats[kind], FBAT.MAX); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled = false; im.count = 0; FBAT.g.add(im);
-    let hull = null; if (kind !== 'dupla') { hull = new THREE.InstancedMesh(hullGeo(geo), outlineMat(), FBAT.MAX); hull.instanceMatrix = im.instanceMatrix; hull.frustumCulled = false; hull.count = 0; hull.userData.isHull = true; FBAT.g.add(hull); }
+    let hull = null; if (kind !== 'dupla' && kind !== 'rosto') { hull = new THREE.InstancedMesh(hullGeo(geo), outlineMat(), FBAT.MAX); hull.instanceMatrix = im.instanceMatrix; hull.frustumCulled = false; hull.count = 0; hull.userData.isHull = true; FBAT.g.add(hull); }
     return { i, im, hull, n: 0 };
   });
   disposeTree(m); return FBAT.kits[id] = { parts };

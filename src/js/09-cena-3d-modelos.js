@@ -388,182 +388,114 @@ function makeThumbnails(only) {
 }
 function onLook(gen) { try { makeThumbnails(gen); } catch (e) {} layoutFamiliars(); try { renderShop(true); } catch (e) {} }
 
-/* ---------- Modelos dos inimigos ---------- */
-let TROLL_ROCK = null; // material das pedras nas costas (compartilhado)
+/* ---------- Modelos dos inimigos ----------
+   Modelados no Blender (modelos/monstros.py). Aqui ficam só as cores (a ordem dos números está no topo de cada monstro
+   no arquivo do Blender), a montagem e o movimento. As peças que não se mexem vão juntas, para a horda continuar leve. */
+const FMAT = { pele: null, luz: null, rosto: null };
+function foeMats() { // materiais iguais para todos os monstros; o rosto não leva sombra nem contorno, para ficar nítido de longe
+  if (FMAT.pele) return FMAT;
+  FMAT.pele = std('#ffffff', { vertexColors: true }); FMAT.luz = FMAT.rosto = new THREE.MeshBasicMaterial({ color: '#ffffff', vertexColors: true });
+  for (const k in FMAT) FMAT[k].userData.keep = true; return FMAT;
+}
+// monta as peças de um monstro: peca('corpo', pai, x, y, z, { tipo, espelho })
+function foePecas(id, cores) {
+  return (nome, pai, x = 0, y = 0, z = 0, tipo = 'pele', espelho = false) => { const m = mesh(blenderGeo('m_' + id + '_' + nome, cores, espelho), foeMats()[tipo], x, y, z); if (tipo === 'rosto') m.userData.noOutline = true; pai.add(m); return m; };
+}
 const FOE_MODELS = {
   diabrete() {
-    const g = new THREE.Group(); const red = std('#d8483a');
-    g.add(mesh(new THREE.SphereGeometry(0.38, 9, 7), red, 0, 0.6, 0));
-    for (const s of [-1, 1]) { const h = mesh(new THREE.ConeGeometry(0.08, 0.3, 5), std('#2a1a1a'), s * 0.18, 0.98, 0); h.rotation.z = -s * 0.4; g.add(h); g.add(mesh(new THREE.SphereGeometry(0.06, 6, 4), glow('#ffe066', 2.5), s * 0.13, 0.7, 0.32)); const w = mesh(new THREE.ConeGeometry(0.25, 0.5, 3), std('#7a2020'), s * 0.42, 0.7, -0.1); w.rotation.z = s * 1.2; g.add(w); g.add(mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.3, 5), red, s * 0.15, 0.15, 0)); }
+    const g = new THREE.Group(), P = foePecas('diabrete', ['#e2402f', '#a31f22', '#ffb56b', '#3a2430', '#1c0d12', '#ffd83a', '#ffffff', '#6d1a2c']), b = new THREE.Group(); g.add(b);
+    P('corpo', b); P('rosto', b, 0, 0, 0, 'rosto');
+    const asas = [-1, 1].map(s => { const a = P('asa', b, s * 0.16, 0.5, -0.17, 'pele', s < 0); a.rotation.y = s * 0.45; return a; });
+    g.userData.walk = (t) => { const f = Math.sin(t * 15); asas[0].rotation.z = -0.15 - f * 0.4; asas[1].rotation.z = 0.15 + f * 0.4; b.rotation.z = Math.sin(t * 9) * 0.1; b.position.y = Math.abs(Math.sin(t * 9)) * 0.1; };
     return g;
   },
   lobo() {
-    const g = new THREE.Group(); const fur = std('#4b3f7a');
-    const body = mesh(new THREE.SphereGeometry(0.4, 9, 7), fur, 0, 0.7, 0); body.scale.set(0.8, 0.75, 1.6); g.add(body);
-    const head = mesh(new THREE.SphereGeometry(0.28, 8, 6), fur, 0, 0.95, 0.65); g.add(head);
-    const snout = mesh(new THREE.ConeGeometry(0.14, 0.4, 6), fur, 0, 0.88, 0.95); snout.rotation.x = Math.PI / 2; g.add(snout);
-    for (const s of [-1, 1]) { g.add(mesh(new THREE.ConeGeometry(0.08, 0.22, 4), fur, s * 0.14, 1.22, 0.6)); g.add(mesh(new THREE.SphereGeometry(0.05, 6, 4), glow('#c9b8ff', 3), s * 0.12, 1.0, 0.88)); }
-    const legs = []; for (let i = 0; i < 4; i++) { const l = mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.5, 5), fur, (i % 2 ? 1 : -1) * 0.2, 0.25, i < 2 ? 0.35 : -0.35); g.add(l); legs.push(l); }
-    const tail = mesh(new THREE.ConeGeometry(0.1, 0.6, 5), fur, 0, 0.85, -0.75); tail.rotation.x = -2.2; g.add(tail);
-    g.userData.walk = (t) => legs.forEach((l, i) => l.rotation.x = Math.sin(t * 14 + i * 1.6) * 0.6);
+    const g = new THREE.Group(), P = foePecas('lobo', ['#5a4a9c', '#372c6b', '#a99be0', '#17112b', '#ffffff', '#f3d6ff', '#7a2a4a']);
+    P('corpo', g); P('rosto', g, 0, 0, 0, 'rosto'); const rabo = P('rabo', g, 0, 0.72, -0.48);
+    const pernas = [[-1, 0.27], [1, 0.27], [-1, -0.36], [1, -0.36]].map(([s, z]) => P('perna', g, s * 0.2, 0.53, z));
+    g.userData.walk = (t) => { pernas.forEach((l, i) => l.rotation.x = Math.sin(t * 14 + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.6); rabo.rotation.y = Math.sin(t * 7) * 0.35; };
     return g;
   },
   esqueleto() {
-    const g = new THREE.Group(); const bone = std('#e4ddc8');
-    g.add(mesh(new THREE.SphereGeometry(0.24, 9, 7), bone, 0, 1.45, 0));
-    for (const s of [-1, 1]) g.add(mesh(new THREE.SphereGeometry(0.06, 6, 4), glow('#7fe3d4', 3), s * 0.09, 1.47, 0.2));
-    g.add(mesh(new THREE.CylinderGeometry(0.26, 0.2, 0.55, 7, 1, true), bone, 0, 1.0, 0));
-    g.add(mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.5, 5), bone, 0, 0.6, 0));
-    const legs = [-1, 1].map(s => { const l = new THREE.Group(); l.position.set(s * 0.12, 0.4, 0); l.add(mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.42, 5), bone, 0, -0.2, 0)); g.add(l); return l; });
-    for (const s of [-1, 1]) { const a = mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.5, 5), bone, s * 0.32, 1.0, 0.1); a.rotation.x = -0.6; g.add(a); }
-    const bow = mesh(new THREE.TorusGeometry(0.4, 0.03, 4, 12, Math.PI), std('#6b4a2a'), 0.35, 1.05, 0.35); bow.rotation.y = Math.PI / 2; g.add(bow);
-    g.userData.walk = (t) => { legs[0].rotation.x = Math.sin(t * 8) * 0.5; legs[1].rotation.x = -Math.sin(t * 8) * 0.5; };
+    const g = new THREE.Group(), P = foePecas('esqueleto', ['#d9cda8', '#9c8d68', '#1d1a26', '#52f2dc', '#7d3550', '#8a5630', '#efe6cf', '#6f7c94']);
+    P('corpo', g); P('rosto', g, 0, 0, 0, 'rosto');
+    const pernas = [-1, 1].map(s => P('perna', g, s * 0.115, 0.56, 0)), bracos = [P('braco', g, -0.29, 1.14, 0, 'pele', true), P('braco_arco', g, 0.29, 1.14, 0)];
+    g.userData.walk = (t) => { const w = Math.sin(t * 8); pernas[0].rotation.x = w * 0.5; pernas[1].rotation.x = -w * 0.5; bracos[0].rotation.x = -w * 0.5; bracos[1].rotation.x = w * 0.22 - 0.15; };
     return g;
   },
   morcego() {
-    const g = new THREE.Group(), fur = std('#4a2f6a'), dark = std('#2a1a3a');
-    const body = mesh(new THREE.SphereGeometry(0.3, 9, 7), fur, 0, 0.6, 0); body.scale.set(0.9, 1, 1.1); g.add(body);
-    g.add(mesh(new THREE.SphereGeometry(0.22, 9, 7), fur, 0, 0.88, 0.18));
-    for (const s of [-1, 1]) {
-      const ear = mesh(new THREE.ConeGeometry(0.08, 0.3, 4), dark, s * 0.12, 1.12, 0.14); ear.rotation.z = -s * 0.3; g.add(ear);
-      g.add(mesh(new THREE.SphereGeometry(0.05, 6, 4), glow('#ff5a7a', 2.5), s * 0.08, 0.92, 0.37));
-      const fang = mesh(new THREE.ConeGeometry(0.025, 0.09, 4), std('#f4f0e6'), s * 0.05, 0.75, 0.36); fang.rotation.x = Math.PI; g.add(fang);
-    }
-    const ws = new THREE.Shape(); ws.moveTo(0, 0.25); ws.lineTo(0.5, 0.45); ws.lineTo(1.0, 0.55); ws.lineTo(1.2, 0.1); ws.lineTo(0.95, -0.3); ws.lineTo(0.75, -0.05); ws.lineTo(0.5, -0.4); ws.lineTo(0.3, -0.1); ws.lineTo(0, -0.3);
-    const wm = toonMat({ color: '#3a2252', side: THREE.DoubleSide, flatShading: true });
-    const wings = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s * 0.2, 0.65, 0); const w = new THREE.Mesh(new THREE.ShapeGeometry(ws), wm); w.rotation.x = -Math.PI / 2; w.scale.x = s; pv.add(w); g.add(pv); return pv; });
-    g.userData.walk = (t) => { const f = Math.sin(t * 16) * 0.8; wings[0].rotation.z = f; wings[1].rotation.z = -f; };
+    const g = new THREE.Group(), P = foePecas('morcego', ['#6d42a3', '#3f2468', '#94459c', '#ff8fb0', '#ffffff', '#ff4a62', '#170d22']);
+    P('corpo', g); P('rosto', g, 0, 0, 0, 'rosto');
+    const asas = [-1, 1].map(s => P('asa', g, s * 0.24, 0.72, -0.04, 'pele', s < 0));
+    g.userData.walk = (t) => { const f = Math.sin(t * 16) * 0.75; asas[0].rotation.z = f - 0.12; asas[1].rotation.z = 0.12 - f; };
     return g;
   },
   gosma() { // v80: gosma de mana que pula; ao morrer vira 2 gosminhas
-    const g = new THREE.Group(), goo = std('#a8e05f'), dark = std('#6fa83a'), white = std('#ffffff'), pup = std('#1a1a22');
-    const body = new THREE.Group(); g.add(body);
-    const blob = mesh(new THREE.SphereGeometry(0.62, 10, 8), goo, 0, 0.55, 0); blob.scale.set(1.1, 0.85, 1.1); body.add(blob);
-    body.add(mesh(new THREE.SphereGeometry(0.3, 8, 6), goo, 0, 1.0, -0.05));
-    for (const [x, z, r] of [[-0.45, 0.35, 0.16], [0.5, 0.2, 0.14], [0.1, -0.55, 0.18]]) body.add(mesh(new THREE.SphereGeometry(r, 7, 5), dark, x, 0.12, z)); // pingos no chão
-    body.add(mesh(new THREE.OctahedronGeometry(0.16, 0), glow('#ff8ad8', 1.2), 0, 0.6, 0.05)); // runa de mana presa dentro
-    for (const sx of [-1, 1]) { body.add(mesh(new THREE.SphereGeometry(0.15, 8, 6), white, sx * 0.2, 0.85, 0.5)); body.add(mesh(new THREE.SphereGeometry(0.07, 6, 4), pup, sx * 0.2, 0.86, 0.63)); }
-    const mouth = mesh(new THREE.TorusGeometry(0.1, 0.03, 4, 8, Math.PI), pup, 0, 0.62, 0.62); mouth.rotation.z = Math.PI; body.add(mouth);
-    g.userData.walk = (t) => { const k = Math.abs(Math.sin(t * 6)); body.position.y = k * 0.35; body.scale.set(1 + (1 - k) * 0.18, 0.82 + k * 0.3, 1 + (1 - k) * 0.18); };
+    const g = new THREE.Group(), P = foePecas('gosma', ['#8ed63f', '#5ba32c', '#dcff9c', '#ff5fc4', '#1b2413', '#ffffff', '#ff7a8c']), b = new THREE.Group(); g.add(b);
+    P('corpo', b); P('rosto', b, 0, 0, 0, 'rosto');
+    g.userData.walk = (t) => { const k = Math.abs(Math.sin(t * 6)); b.position.y = k * 0.35; b.scale.set(1 + (1 - k) * 0.18, 0.82 + k * 0.3, 1 + (1 - k) * 0.18); };
     return g;
   },
-  troll() { // troll corcunda de pedra: braços compridos, pedras com musgo nas costas, olhos acesos
-    const g = new THREE.Group(), skin = std('#7d8aa0'), dark = std('#5a6478'), rock = TROLL_ROCK || (TROLL_ROCK = mossy(std("#8a90a2")), TROLL_ROCK.userData.keep = true, TROLL_ROCK), eye = glow('#ffd36a', 1.2);
-    const body = mesh(new THREE.SphereGeometry(0.62, 9, 7), skin, 0, 1.05, 0); body.scale.set(1.1, 0.95, 0.9); g.add(body);
-    const belly = mesh(new THREE.SphereGeometry(0.42, 8, 6), dark, 0, 0.85, 0.32); belly.scale.set(1, 0.9, 0.6); g.add(belly);
-    const head = mesh(new THREE.SphereGeometry(0.3, 8, 6), skin, 0, 1.5, 0.45); head.scale.set(1.15, 0.85, 1); g.add(head);
-    g.add(mesh(new THREE.BoxGeometry(0.5, 0.1, 0.12), dark, 0, 1.6, 0.68)); // sobrancelha de pedra
-    for (const s of [-1, 1]) { g.add(mesh(new THREE.SphereGeometry(0.055, 6, 4), eye, s * 0.12, 1.52, 0.72)); g.add(mesh(new THREE.ConeGeometry(0.05, 0.14, 4), std('#e8e0c8'), s * 0.1, 1.33, 0.7)); }
-    for (const [x, y, z, r] of [[-0.3, 1.55, -0.35, 0.3], [0.28, 1.5, -0.3, 0.26], [0, 1.3, -0.55, 0.32]]) g.add(mesh(new THREE.DodecahedronGeometry(r, 0), rock, x, y, z));
-    const arms = [], legs = [];
-    for (const s of [-1, 1]) {
-      const arm = new THREE.Group(); arm.position.set(s * 0.68, 1.3, 0.05);
-      arm.add(mesh(new THREE.CylinderGeometry(0.13, 0.11, 0.9, 6), skin, 0, -0.45, 0), mesh(new THREE.DodecahedronGeometry(0.2, 0), dark, 0, -0.95, 0.05)); // braço e punho
-      g.add(arm); arms.push(arm);
-      const leg = mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.5, 6), dark, s * 0.3, 0.25, 0); g.add(leg); legs.push(leg);
-    }
+  troll() { // troll corcunda: braços compridos, pedras com musgo nas costas
+    const g = new THREE.Group(), P = foePecas('troll', ['#5f7ba6', '#42597f', '#5d5766', '#8c8596', '#57a83a', '#ffd23c', '#fff3d6', '#1a1d2c', '#ffffff']), b = new THREE.Group(); g.add(b);
+    P('corpo', b); P('rosto', b, 0, 0, 0, 'rosto');
+    const bracos = [-1, 1].map(s => P('braco', b, s * 0.7, 1.32, 0.04, 'pele', s < 0)), pernas = [-1, 1].map(s => P('perna', g, s * 0.29, 0.53, 0, 'pele', s < 0));
     g.scale.setScalar(1.15);
-    g.userData.walk = (t) => { arms.forEach((a, i) => a.rotation.x = Math.sin(t * 5 + i * Math.PI) * 0.45); legs.forEach((l, i) => l.rotation.x = Math.sin(t * 5 + i * Math.PI) * 0.35); body.rotation.z = Math.sin(t * 5) * 0.06; };
+    g.userData.walk = (t) => { bracos.forEach((a, i) => a.rotation.x = Math.sin(t * 5 + i * Math.PI) * 0.45); pernas.forEach((l, i) => l.rotation.x = -Math.sin(t * 5 + i * Math.PI) * 0.35); b.rotation.z = Math.sin(t * 5) * 0.06; };
     return g;
   },
-  xama() { // xamã encapuzado, cajado com orbe verde
-    const g = new THREE.Group(), robe = std('#2f5a4a'), robe2 = std('#244638'), bone = std('#e4ddc8'), orbM = std('#4fe09a', { emissive: '#1f7a50', emissiveIntensity: 0.35 });
-    g.add(mesh(new THREE.ConeGeometry(0.42, 1.2, 9), robe, 0, 0.6, 0));
-    g.add(mesh(new THREE.SphereGeometry(0.26, 9, 7), robe2, 0, 1.25, 0));
-    { const h = mesh(new THREE.ConeGeometry(0.3, 0.55, 9), robe2, 0, 1.55, -0.05); h.rotation.x = -0.3; g.add(h); }
-    g.add(mesh(new THREE.SphereGeometry(0.16, 8, 6), bone, 0, 1.22, 0.14)); // máscara de osso
-    for (const s of [-1, 1]) g.add(mesh(new THREE.SphereGeometry(0.04, 6, 4), orbM, s * 0.06, 1.25, 0.29));
-    g.add(mesh(new THREE.CylinderGeometry(0.035, 0.04, 1.6, 5), std('#6b4a2a'), 0.42, 0.85, 0.15));
-    const orb = mesh(new THREE.IcosahedronGeometry(0.14, 0), orbM, 0.42, 1.72, 0.15); g.add(orb);
-    g.userData.walk = (t) => { orb.position.y = 1.72 + Math.sin(t * 4) * 0.05; orb.rotation.y = t * 2; };
+  xama() { // xamã encapuzado de máscara de osso, cajado com orbe verde
+    const g = new THREE.Group(), P = foePecas('xama', ['#23694d', '#164437', '#ded0a4', '#182420', '#7a4c2a', '#5dffa8', '#e8b23a', '#e2503a', '#ffffff']);
+    P('corpo', g); P('rosto', g, 0, 0, 0, 'rosto'); const orb = P('orbe', g, 0.44, 1.8, 0.15, 'luz');
+    g.userData.walk = (t) => { orb.position.y = 1.8 + Math.sin(t * 4) * 0.05; orb.rotation.y = t * 2; };
     return g;
   },
-  lich() { // feiticeiro morto-vivo flutuando: manto rasgado, crânio, coroa de gelo, cajado com orbe e névoa azul
-    const g = new THREE.Group(), robe = std('#2b3350'), robe2 = std('#1d2238'), bone = std('#e8e4d4'), ice = std('#9fe8ff', { emissive: '#2a8aa8', emissiveIntensity: 0.6 }), eye = glow('#7fe3ff', 1.3);
-    g.add(mesh(new THREE.ConeGeometry(0.75, 1.9, 8), robe, 0, 1.25, 0));
-    for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28; const r = mesh(new THREE.ConeGeometry(0.16, 0.55, 4), robe2, Math.cos(a) * 0.62, 0.35, Math.sin(a) * 0.62); r.rotation.x = Math.PI; g.add(r); } // barra rasgada
-    g.add(mesh(new THREE.SphereGeometry(0.42, 9, 7), robe2, 0, 2.25, -0.05)); // capuz
-    g.add(mesh(new THREE.SphereGeometry(0.3, 9, 7), bone, 0, 2.2, 0.12)); // crânio
-    for (const s of [-1, 1]) { g.add(mesh(new THREE.SphereGeometry(0.065, 6, 4), eye, s * 0.11, 2.24, 0.38)); g.add(mesh(new THREE.CylinderGeometry(0.09, 0.07, 0.8, 5), robe2, s * 0.62, 1.75, 0.15)); }
-    for (let i = 0; i < 5; i++) { const a = i / 5 * 6.28; g.add(mesh(new THREE.ConeGeometry(0.06, 0.32, 4), ice, Math.cos(a) * 0.3, 2.62, Math.sin(a) * 0.3)); } // coroa de gelo
-    const staff = new THREE.Group(); staff.position.set(0.75, 1.3, 0.3); staff.add(mesh(new THREE.CylinderGeometry(0.04, 0.05, 2.4, 5), std('#4a3a5a'), 0, 0.5, 0)); const orb = mesh(new THREE.IcosahedronGeometry(0.2, 0), ice, 0, 1.8, 0); staff.add(orb); g.add(staff);
+  lich() { // feiticeiro morto-vivo flutuando: manto rasgado, crânio, coroa de gelo, cajado com cristal e névoa azul
+    const g = new THREE.Group(), P = foePecas('lich', ['#35468c', '#1d2758', '#d8cfb4', '#12142a', '#35b4ea', '#bdf3ff', '#e8b23a', '#54406e']), b = new THREE.Group(); g.add(b);
+    P('corpo', b); P('rosto', b, 0, 0, 0, 'rosto'); const cajado = P('cajado', b, 0.76, 1.5, 0.34), orb = P('orbe', b, 0.76, 3.36, 0.34, 'luz');
     { const _o = glowSprite('rgba(127,227,255,.55)', 'rgba(127,227,255,.15)', 4.5); _o.position.y = 1.4; g.add(_o); }
     g.scale.setScalar(1.6);
-    g.userData.walk = (t) => { orb.rotation.y = t * 2; orb.position.y = 1.8 + Math.sin(t * 3) * 0.08; g.children[0].rotation.y = Math.sin(t) * 0.1; };
+    g.userData.walk = (t) => { orb.rotation.y = t * 2; orb.position.y = 3.36 + Math.sin(t * 3) * 0.06; b.position.y = 0.06 + Math.sin(t * 1.8) * 0.07; b.rotation.y = Math.sin(t) * 0.1; };
     return g;
   },
   arqueiro() { // v98: goblin de capuz com arco curto e aljava; para longe do escudo e atira flechas
-    const g = new THREE.Group(), skin = std('#7fae3a'), hood = std('#5a3e2a'), cloth = std('#7a5a34'), wood = std('#6b4a2a'), eye = glow('#ffe066', 2.2);
-    g.add(mesh(new THREE.ConeGeometry(0.4, 0.95, 8), cloth, 0, 0.62, 0)); // túnica
-    const head = mesh(new THREE.SphereGeometry(0.3, 9, 7), skin, 0, 1.28, 0.04); head.scale.set(1.1, 0.95, 1); g.add(head);
-    { const h = mesh(new THREE.ConeGeometry(0.34, 0.55, 8), hood, 0, 1.5, -0.08); h.rotation.x = -0.35; g.add(h); }
-    for (const sx of [-1, 1]) { const ear = mesh(new THREE.ConeGeometry(0.08, 0.42, 4), skin, sx * 0.36, 1.32, 0); ear.rotation.z = -sx * 1.25; g.add(ear); g.add(mesh(new THREE.SphereGeometry(0.055, 6, 4), eye, sx * 0.11, 1.3, 0.3)); }
-    { const n = mesh(new THREE.ConeGeometry(0.06, 0.2, 4), skin, 0, 1.2, 0.36); n.rotation.x = Math.PI / 2; g.add(n); } // nariz
-    const quiver = mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.6, 6), hood, -0.12, 1.0, -0.3); quiver.rotation.z = 0.35; g.add(quiver);
-    for (let i = 0; i < 3; i++) g.add(mesh(new THREE.ConeGeometry(0.05, 0.14, 3), std('#d84a3a'), -0.22 + i * 0.06, 1.38, -0.34));
-    const legs = [-1, 1].map(sx => { const l = mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.32, 5), skin, sx * 0.14, 0.14, 0); g.add(l); return l; });
-    const arm = new THREE.Group(); arm.position.set(0.32, 0.95, 0.05); g.add(arm); // braço do arco (esquerdo do goblin)
-    arm.add(mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.45, 5), skin, 0, -0.2, 0));
-    const bow = new THREE.Group(); bow.position.set(0, -0.42, 0.08); arm.add(bow);
-    { const b = mesh(new THREE.TorusGeometry(0.58, 0.055, 4, 12, Math.PI), wood); b.rotation.set(0, Math.PI / 2, Math.PI / 2); bow.add(b); }
-    const nock = mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.0, 4), std('#d84a3a'), 0, 0, 0.1); nock.rotation.x = Math.PI / 2; bow.add(nock); // flecha pronta no arco
-    g.userData.walk = (t) => { legs[0].rotation.x = Math.sin(t * 10) * 0.6; legs[1].rotation.x = -Math.sin(t * 10) * 0.6; arm.rotation.x = Math.sin(t * 10) * 0.25; };
+    const g = new THREE.Group(), P = foePecas('arqueiro', ['#8cc63c', '#5f9128', '#3f6b4a', '#b5763a', '#5c3a22', '#8a5630', '#f3ead2', '#e2402f', '#ffd83a', '#1a1a12', '#ffffff', '#aeb9cc']);
+    P('corpo', g); const cab = P('cabeca', g, 0, 1.18, 0.02); P('rosto', cab, 0, 0, 0, 'rosto');
+    const pernas = [-1, 1].map(s => P('perna', g, s * 0.14, 0.36, 0)), arm = P('braco', g, 0.27, 0.95, 0.05), nock = P('flecha', arm);
+    g.userData.walk = (t) => { pernas[0].rotation.x = Math.sin(t * 10) * 0.6; pernas[1].rotation.x = -Math.sin(t * 10) * 0.6; arm.rotation.x = -0.35 + Math.sin(t * 10) * 0.2; };
     g.userData.shoot = (k, t) => { // ergue o arco, puxa e solta (a flecha some do arco quando sai)
       const up = k <= 0 ? 0.55 + Math.sin(t * 2) * 0.05 : k < 0.3 ? 0.55 + k / 0.3 * 0.45 : k < 0.75 ? 1 : 1 - (k - 0.75) / 0.25 * 0.45; arm.rotation.x = -1.45 * up; nock.visible = k === 0 || k > 0.6;
-      head.rotation.x = -0.15 * up; legs.forEach(l => l.rotation.x = 0);
+      cab.rotation.x = -0.15 * up; pernas.forEach(l => l.rotation.x = 0);
     };
     return g;
   },
   bruxa() { // v98: bruxa corcunda de chapéu pontudo; ergue o cajado e lança um orbe de veneno
-    const g = new THREE.Group(), robe = std('#4a2a6a'), robe2 = std('#33204a'), skin = std('#8fc27a'), hat = std('#2a1a3a'), wood = std('#5a3e2a'), orbM = glow('#c06aff', 1.4);
-    g.add(mesh(new THREE.ConeGeometry(0.5, 1.3, 9), robe, 0, 0.65, 0));
-    for (let i = 0; i < 5; i++) { const a = i / 5 * 6.28; const r = mesh(new THREE.ConeGeometry(0.12, 0.35, 4), robe2, Math.cos(a) * 0.44, 0.12, Math.sin(a) * 0.44); r.rotation.x = Math.PI; g.add(r); }
-    const head = new THREE.Group(); head.position.set(0, 1.42, 0.08); g.add(head);
-    head.add(mesh(new THREE.SphereGeometry(0.27, 9, 7), skin, 0, 0, 0));
-    { const n = mesh(new THREE.ConeGeometry(0.07, 0.38, 5), skin, 0, -0.04, 0.38); n.rotation.x = Math.PI / 2 + 0.35; head.add(n); }
-    for (const sx of [-1, 1]) head.add(mesh(new THREE.SphereGeometry(0.05, 6, 4), glow('#ffe066', 2.4), sx * 0.1, 0.06, 0.24));
-    head.add(mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.05, 14), hat, 0, 0.2, 0));
-    { const c = mesh(new THREE.ConeGeometry(0.28, 0.85, 9), hat, 0, 0.6, -0.08); c.rotation.x = -0.3; head.add(c); head.add(mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.07, 9), std('#c06aff'), 0, 0.28, -0.02)); }
-    const arm = new THREE.Group(); arm.position.set(0.42, 1.05, 0.1); g.add(arm);
-    arm.add(mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.45, 5), robe2, 0, -0.18, 0));
-    const staff = new THREE.Group(); staff.position.set(0, -0.35, 0.1); arm.add(staff);
-    staff.add(mesh(new THREE.CylinderGeometry(0.035, 0.045, 1.7, 5), wood, 0, 0.35, 0));
-    const orb = mesh(new THREE.IcosahedronGeometry(0.17, 0), orbM, 0, 1.25, 0); staff.add(orb);
-    const halo = glowSprite('rgba(230,170,255,.9)', 'rgba(170,90,255,.3)', 1.1); halo.position.y = 1.25; staff.add(halo);
-    g.userData.walk = (t) => { g.children[0].rotation.y = Math.sin(t * 5) * 0.08; head.rotation.z = Math.sin(t * 5) * 0.08; orb.rotation.y = t * 2; };
-    g.userData.shoot = (k, t) => { // gira o cajado para a frente; o orbe incha e solta
-      const up = k > 0 ? Math.sin(Math.min(1, k * 1.6) * Math.PI / 2) : 0; arm.rotation.x = -1.3 * up; orb.rotation.y = t * 3;
-      const sw = k > 0 && k < 0.6 ? 1 + k * 1.6 : 1; orb.scale.setScalar(sw); halo.scale.setScalar(1.1 * sw); head.rotation.x = -0.2 * up;
+    const g = new THREE.Group(), P = foePecas('bruxa', ['#6b3aa8', '#432070', '#9ccc6a', '#37235c', '#d45cff', '#ffc93c', '#7a4c2a', '#e07a2c', '#1a1022', '#ffffff', '#ffe066', '#d98aff']);
+    P('corpo', g); const cab = P('cabeca', g, 0, 1.47, 0.08); P('rosto', cab, 0, 0, 0, 'rosto');
+    const arm = P('braco', g, 0.42, 1.12, 0.1), orb = P('orbe', arm, 0.02, 0.86, 0.1, 'luz'), halo = glowSprite('rgba(230,170,255,.9)', 'rgba(170,90,255,.3)', 1.1); halo.position.set(0.02, 0.86, 0.1); arm.add(halo);
+    g.userData.walk = (t) => { cab.rotation.z = Math.sin(t * 5) * 0.08; orb.rotation.y = t * 2; };
+    g.userData.shoot = (k, t) => { // puxa o cajado para trás e bate para a frente; o orbe incha e solta
+      const up = k <= 0 ? 0 : k < 0.35 ? -0.45 * k / 0.35 : k < 0.6 ? -0.45 + 1.4 * (k - 0.35) / 0.25 : 0.95 * (1 - (k - 0.6) / 0.4); arm.rotation.x = up; orb.rotation.y = t * 3;
+      const sw = k > 0 && k < 0.6 ? 1 + k * 1.6 : 1; orb.scale.setScalar(sw); halo.scale.setScalar(1.1 * sw); cab.rotation.x = 0.2 * up;
     };
     return g;
   },
   ogro() { // v98: ogro grandalhão que arremessa pedras por cima da cabeça
-    const g = new THREE.Group(), skin = std('#c08a52'), dark = std('#8a5e36'), cloth = std('#6a4a8a'), eye = glow('#ff5a3a', 2);
-    const body = mesh(new THREE.SphereGeometry(0.7, 10, 8), skin, 0, 1.15, 0); body.scale.set(1.1, 1, 0.95); g.add(body);
-    g.add(mesh(new THREE.SphereGeometry(0.5, 9, 7), dark, 0, 0.95, 0.3)); // barriga
-    g.add(mesh(new THREE.CylinderGeometry(0.72, 0.66, 0.35, 9), cloth, 0, 0.62, 0)); // tanga
-    const head = mesh(new THREE.SphereGeometry(0.34, 9, 7), skin, 0, 1.92, 0.15); g.add(head);
-    for (const sx of [-1, 1]) { g.add(mesh(new THREE.SphereGeometry(0.06, 6, 4), eye, sx * 0.13, 1.98, 0.45)); const tusk = mesh(new THREE.ConeGeometry(0.05, 0.18, 4), std('#f4ecd8'), sx * 0.12, 1.78, 0.44); g.add(tusk); const ear = mesh(new THREE.SphereGeometry(0.1, 6, 4), skin, sx * 0.36, 1.98, 0.1); ear.scale.set(0.6, 1, 0.5); g.add(ear); }
-    const legs = [-1, 1].map(sx => { const l = mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.55, 6), dark, sx * 0.34, 0.27, 0); g.add(l); return l; });
-    const arms = [-1, 1].map(sx => { const a = new THREE.Group(); a.position.set(sx * 0.78, 1.55, 0.05); a.add(mesh(new THREE.CylinderGeometry(0.16, 0.13, 0.95, 6), skin, 0, -0.45, 0), mesh(new THREE.SphereGeometry(0.2, 7, 5), dark, 0, -0.95, 0.04)); g.add(a); return a; });
-    const rock = mesh(new THREE.DodecahedronGeometry(0.5, 0), mossy(std('#8a8478'), '#4a6a3a', 0.55), 0, 2.75, 0.1); g.add(rock); // a pedra que vai arremessar (o jogo aumenta o ogro em ×1,25: FOES big)
-    g.userData.walk = (t) => { legs.forEach((l, i) => l.rotation.x = Math.sin(t * 5 + i * Math.PI) * 0.4); arms.forEach((a, i) => a.rotation.x = Math.sin(t * 5 + i * Math.PI) * 0.35); body.rotation.z = Math.sin(t * 5) * 0.05; rock.visible = false; };
+    const g = new THREE.Group(), P = foePecas('ogro', ['#c97a35', '#97511f', '#7a4aa8', '#5c3a22', '#fff3d6', '#22120c', '#d8321e', '#6b6259', '#978d80', '#57a83a', '#e8b23a', '#ffffff']), b = new THREE.Group(); g.add(b);
+    P('corpo', b); P('rosto', b, 0, 0, 0, 'rosto');
+    const pernas = [-1, 1].map(s => P('perna', g, s * 0.34, 0.56, 0, 'pele', s < 0)), bracos = [-1, 1].map(s => P('braco', b, s * 0.76, 1.55, 0.05, 'pele', s < 0));
+    const rock = P('pedra', g, 0, 2.88, 0.1); // a pedra que vai arremessar (o jogo aumenta o ogro em ×1,25: FOES big)
+    g.userData.walk = (t) => { pernas.forEach((l, i) => l.rotation.x = -Math.sin(t * 5 + i * Math.PI) * 0.4); bracos.forEach((a, i) => { a.rotation.x = Math.sin(t * 5 + i * Math.PI) * 0.35; a.rotation.z = 0; }); b.rotation.z = Math.sin(t * 5) * 0.05; rock.visible = false; };
     g.userData.shoot = (k, t) => { // pedra erguida sobre a cabeça; arremessa os dois braços para a frente
-      legs.forEach(l => l.rotation.x = 0); body.rotation.z = 0;
+      pernas.forEach(l => l.rotation.x = 0); b.rotation.z = 0;
       const sw = k <= 0 ? 0 : k < 0.3 ? k / 0.3 : k < 0.65 ? 1 : 1 - (k - 0.65) / 0.35, back = -2.9 + sw * 3.6 + (k > 0 ? 0 : Math.sin(t * 2) * 0.06);
-      arms.forEach(a => { a.rotation.x = back; }); rock.visible = k === 0 || k > 0.8; // a pedra sai da mão e outra é erguida
+      bracos.forEach((a, i) => { a.rotation.x = back; a.rotation.z = (i ? -1 : 1) * 0.42 * (1 - sw); }); rock.visible = k === 0 || k > 0.8; // a pedra sai da mão e outra é erguida
     };
     return g;
   },
-  chefe() {
-    const g = new THREE.Group(); const armor = std('#2a2838', { metalness: 0.6, roughness: 0.4 }), trim = std('#8a2f45', { metalness: 0.4 });
-    g.add(mesh(new THREE.CylinderGeometry(0.55, 0.7, 1.3, 8), armor, 0, 1.25, 0));
-    g.add(mesh(new THREE.CylinderGeometry(0.72, 0.6, 0.15, 8), trim, 0, 0.65, 0));
-    for (const s of [-1, 1]) { g.add(mesh(new THREE.SphereGeometry(0.32, 8, 6), armor, s * 0.7, 1.85, 0)); g.add(mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.7, 6), armor, s * 0.22, 0.35, 0)); }
-    g.add(mesh(new THREE.CylinderGeometry(0.33, 0.38, 0.55, 8), armor, 0, 2.25, 0));
-    g.add(mesh(new THREE.BoxGeometry(0.45, 0.06, 0.05), glow('#ff3355', 3), 0, 2.27, 0.36));
-    for (let i = 0; i < 5; i++) { const a = i / 5 * 6.28; const sp = mesh(new THREE.ConeGeometry(0.06, 0.3, 4), trim, Math.cos(a) * 0.3, 2.62, Math.sin(a) * 0.3); g.add(sp); }
-    const sword = new THREE.Group(); sword.position.set(0.85, 1.4, 0.3); sword.add(mesh(new THREE.BoxGeometry(0.1, 1.8, 0.04), std('#c9d0e0', { metalness: 0.8, roughness: 0.2 }), 0, 0.5, 0)); sword.add(mesh(new THREE.BoxGeometry(0.4, 0.07, 0.1), trim, 0, -0.4, 0)); g.add(sword);
+  chefe() { // Cavaleiro Sem Rosto: armadura escura, capa, elmo com chifres e só dois riscos acesos no breu
+    const g = new THREE.Group(), P = foePecas('chefe', ['#3d3b58', '#6f6d94', '#a32642', '#e8b23a', '#0c0a14', '#ff4a66', '#7a1730', '#d4dcee', '#ffffff']);
+    P('corpo', g); P('rosto', g, 0, 0, 0, 'rosto'); const sword = P('espada', g, 0.88, 1.42, 0.32);
     { const _o = glowSprite('rgba(255,60,90,.5)', 'rgba(255,60,90,.15)', 4); _o.position.y = 1.5; g.add(_o); }
     g.scale.setScalar(1.5); g.userData.swing = sword;
     return g;

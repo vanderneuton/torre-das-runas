@@ -126,8 +126,8 @@ body.inwar .floorbar { display: none; }
 .bst { position: relative; display: grid; justify-items: center; gap: 1px; padding: 6px 4px 7px; border-radius: 10px; background: #1a1f36; border: 2px solid var(--line); text-align: center; overflow: hidden; }
 .bst.on { border-color: color-mix(in srgb, var(--fc) 60%, #05060c); background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--fc) 22%, #1a1f36), #1a1f36 70%); }
 .bst.boss.on { box-shadow: inset 0 0 0 1px #ffd36a55; }
-.bpic { width: 64px; height: 64px; display: grid; place-items: center; }
-.bpic img { width: 64px; height: 64px; animation: bbob 2.6s ease-in-out infinite; filter: drop-shadow(1.5px 0 0 #0b0d1a) drop-shadow(-1.5px 0 0 #0b0d1a) drop-shadow(0 1.5px 0 #0b0d1a) drop-shadow(0 -1.5px 0 #0b0d1a) drop-shadow(0 3px 1px rgba(0,0,0,.45)); }
+.bpic { width: 84px; height: 84px; display: grid; place-items: center; }
+.bpic img { width: 84px; height: 84px; animation: bbob 2.6s ease-in-out infinite; }
 .bst:nth-child(3n+2) .bpic img { animation-delay: -.9s; } .bst:nth-child(3n) .bpic img { animation-delay: -1.7s; }
 .bst:not(.on) .bpic img { filter: brightness(0) drop-shadow(0 0 2px #4a5278); opacity: .7; animation: none; }
 @keyframes bbob { 50% { transform: translateY(-3px) rotate(-3deg); } }

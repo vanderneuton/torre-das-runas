@@ -1747,10 +1747,14 @@ body.cerco .floorbar, body.cerco #hint { visibility: hidden; }
   html.sheet-min { --sheet: calc(8px + env(safe-area-inset-bottom, 0px)); }
   html.sheet-min .book { visibility: hidden; background: none; border-color: transparent; box-shadow: none; }
   html.sheet-min .grip { visibility: visible; }
-  /* a seta de puxar fica para fora do grimório: sem isto ela era cortada */
+  /* a seta de puxar é a continuação da barra das abas, no mesmo azul (pedido do Vander); sem o overflow ela era cortada */
   .book { overflow: visible; }
   .book .tabs { border-radius: 13px 13px 0 0; }
-  .book .grip { top: -31px; width: 100px; height: 28px; border: 3px solid var(--ink); border-radius: 15px; background: #fff3c9; color: #2a1606; }
+  /* a borda da barra azul sobe no meio, em bico, e o bico é a seta */
+  .book .grip { width: 140px; height: 30px; top: -28px; padding: 6px 0 0; border: 0; border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30V28C28 28 46 2 70 2S112 28 140 28v2Z' fill='%2311162c'/%3E%3Cpath d='M0 28C28 28 46 2 70 2S112 28 140 28' fill='none' stroke='%2305060c' stroke-width='3'/%3E%3C/svg%3E") center / 100% 100% no-repeat; color: #e6e9f7; }
+  html.sheet-min .book .grip { top: -28px; }
+  html.sheet-min .book .grip::after { content: ''; position: absolute; top: 28px; left: calc(70px - 50vw); width: 100vw; height: calc(20px + env(safe-area-inset-bottom, 0px)); background: #11162c; }
+  html.sheet-min .book .grip::before { content: ''; position: absolute; top: 26px; left: calc(70px - 50vw); width: calc(50vw - 69px); height: 3px; background: #05060c; box-shadow: calc(50vw + 69px) 0 0 #05060c; }
 }
 </style>
 <!-- v283: abertura do app (círculo de runas). Aparece antes de tudo; quem abre é js/16-abertura-do-app.js -->

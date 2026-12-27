@@ -9015,20 +9015,25 @@ function updateWorld(dt, t) {
 }
 
 /* ================= HORDAS ================= */
-const BOLT = THREEOK ? { geo: new THREE.SphereGeometry(0.5, 10, 8), mat: new THREE.MeshBasicMaterial({ color: '#fff4f8' }), spr: null, trail: null, burstT: 0 } : {};
-function boltSpr() { if (!BOLT.spr) BOLT.spr = new THREE.SpriteMaterial({ map: spriteTex('rgba(255,200,220,1)', 'rgba(255,92,140,.55)'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }); return BOLT.spr; }
-// v259 (pedido do Vander): a magia que a torre lança nos monstros ficou maior, com rastro de 3 brilhos e um clarão quando acerta
-function boltTrail() { if (!BOLT.trail) BOLT.trail = new THREE.SpriteMaterial({ map: spriteTex('rgba(255,190,215,.9)', 'rgba(255,92,140,.3)'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.7 }); return BOLT.trail; }
-function boltOrb() { // orbe de desenho: miolo branco, rosa por fora e contorno preto (aparece bem em cima da grama)
-  if (BOLT.orb) return BOLT.orb; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
-  const gr = g.createRadialGradient(26, 26, 2, 32, 32, 26); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.45, '#ffd0e0'); gr.addColorStop(1, '#ff4f8a');
+const BOLT = THREEOK ? { geo: new THREE.SphereGeometry(0.5, 10, 8), mat: new THREE.MeshBasicMaterial({ color: '#ffffff' }), burstT: 0 } : {};
+// os raios seguem a cor do cristal do mago (pedido do Vander): azul sem escolha, amarelo na Aurora, roxo no Eclipse
+const BOLT_COR = { nenhum: { clara: '#d4f8ff', cor: '#1fc4ff', brilho: '31,180,255', faisca: '#8fe6ff' }, luz: { clara: '#fff3b0', cor: '#ffbf10', brilho: '255,200,30', faisca: '#ffe08a' }, trevas: { clara: '#ecd4ff', cor: '#9a3cff', brilho: '160,80,255', faisca: '#d48cff' } };
+const boltCor = () => BOLT_COR[S.path] || BOLT_COR.nenhum;
+function boltMats() {
+  const k = BOLT_COR[S.path] ? S.path : 'nenhum', C = BOLT_COR[k], M = BOLT.porCor || (BOLT.porCor = {}); if (M[k]) return M[k];
+  const brilho = (a, b, op) => new THREE.SpriteMaterial({ map: spriteTex(a, b), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: op });
+  // orbe de desenho: miolo branco, a cor do caminho por fora e contorno preto (aparece bem em cima da grama)
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(26, 26, 2, 32, 32, 26); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.45, C.clara); gr.addColorStop(1, C.cor);
   g.beginPath(); g.arc(32, 32, 26, 0, 7); g.fillStyle = gr; g.fill(); g.lineWidth = 5; g.strokeStyle = '#05060c'; g.stroke();
-  const t = new THREE.CanvasTexture(c); t.userData.keep = true; return BOLT.orb = new THREE.SpriteMaterial({ map: t, depthWrite: false, transparent: true });
+  const t = new THREE.CanvasTexture(c); t.userData.keep = true;
+  // v259 (pedido do Vander): a magia que a torre lança nos monstros ficou maior, com rastro de 3 brilhos e um clarão quando acerta
+  return M[k] = { spr: brilho(`rgba(${C.brilho},1)`, `rgba(${C.brilho},.55)`, 1), trail: brilho(`rgba(${C.brilho},.9)`, `rgba(${C.brilho},.3)`, 0.7), orb: new THREE.SpriteMaterial({ map: t, depthWrite: false, transparent: true }) };
 }
 function boltMesh() {
-  const m = new THREE.Mesh(BOLT.geo, BOLT.mat), g = new THREE.Sprite(boltSpr()); g.scale.set(8, 8, 1); m.add(g);
-  const o = new THREE.Sprite(boltOrb()); o.scale.set(3.4, 3.4, 1); o.renderOrder = 25; m.add(o); boltLayer.add(m);
-  m.userData.tr = [0.75, 0.55, 0.38].map(k => { const t = new THREE.Sprite(boltTrail()); t.scale.set(6.5 * k, 6.5 * k, 1); boltLayer.add(t); return t; }); return m;
+  const P = boltMats(), m = new THREE.Mesh(BOLT.geo, BOLT.mat), g = new THREE.Sprite(P.spr); g.scale.set(8, 8, 1); m.add(g);
+  const o = new THREE.Sprite(P.orb); o.scale.set(3.4, 3.4, 1); o.renderOrder = 25; m.add(o); boltLayer.add(m);
+  m.userData.tr = [0.75, 0.55, 0.38].map(k => { const t = new THREE.Sprite(P.trail); t.scale.set(6.5 * k, 6.5 * k, 1); boltLayer.add(t); return t; }); return m;
 }
 function boltDrop(b) { if (!b.m) return; boltLayer.remove(b.m); b.m.userData.tr.forEach(t => boltLayer.remove(t)); }
 const H_ = { active: false, enemies: [], toSpawn: [], a0: 0, hitSum: 0, hitT: 0, killed: 0, total: 0, shotT: 0, bolts: [], shots: [] };
@@ -9353,7 +9358,7 @@ function updateHorde(dt, t) {
     if (b.m) { b.m.position.lerpVectors(b.from, to, k); b.m.position.y += Math.sin(k * Math.PI) * 2; 
       b.hist.unshift(b.m.position.clone()); if (b.hist.length > 7) b.hist.pop(); b.m.userData.tr.forEach((t, i) => t.position.copy(b.hist[Math.min(b.hist.length - 1, i * 2 + 2)])); }
     if (k >= 1 && !b.done) { b.done = true; boltDrop(b); b.target.pend = Math.max(0, b.target.pend - b.pend); damage(b.target, b.dmg * (b.target.f.armor || 1));
-      if (THREEOK) { flashFx(to, 8, '#ff9cc0', 0.3); if (b.target.f.armor) burst3(to, 4, '#b8c2d4'); else if (BOLT.burstT <= 0) { BOLT.burstT = 0.2; burst3(to, 6, '#ffc0d6'); } } }
+      if (THREEOK) { flashFx(to, 8, boltCor().faisca, 0.3); if (b.target.f.armor) burst3(to, 4, '#b8c2d4'); else if (BOLT.burstT <= 0) { BOLT.burstT = 0.2; burst3(to, 6, boltCor().faisca); } } }
   }
   H_.bolts = H_.bolts.filter(b => !b.done); BOLT.burstT -= dt;
   updateFoeShots(dt); golpeTick(dt);

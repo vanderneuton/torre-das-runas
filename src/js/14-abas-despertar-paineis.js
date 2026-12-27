@@ -4,7 +4,16 @@ let curTab = 'fam', cardAcc = 0, _shopAcc = 0;
 const SHEET = (() => {
   const root = document.documentElement, grip = $('sheetGrip'), mob = () => window.innerWidth <= 860;
   let min = false; try { min = localStorage.getItem('torre-gaveta') === 'min'; } catch (e) {}
+  // tela cheia (pedido do Vander): no celular, o grimório ocupa a tela toda em qualquer aba; recolher a gaveta também sai dela
+  const bc = document.createElement('button'); bc.type = 'button'; bc.className = 'cheiabtn'; document.querySelector('.book').append(bc);
+  function cheia(v) {
+    root.classList.toggle('cheia', !!v); bc.setAttribute('aria-pressed', String(!!v)); bc.setAttribute('aria-label', v ? 'Sair da tela cheia' : 'Ver em tela cheia');
+    bc.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${v ? 'M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6' : 'M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6'}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  }
+  bc.addEventListener('click', e => { e.stopPropagation(); cheia(!root.classList.contains('cheia')); });
+  cheia(false);
   function set(v) {
+    if (v) cheia(false);
     min = !!v; root.classList.toggle('sheet-min', min);
     grip.setAttribute('aria-expanded', String(!min)); grip.setAttribute('aria-label', min ? 'Abrir o grimório' : 'Recolher o grimório');
     try { localStorage.setItem('torre-gaveta', min ? 'min' : 'open'); } catch (e) {}

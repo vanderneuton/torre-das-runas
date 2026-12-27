@@ -1729,6 +1729,19 @@ body.cerco .floorbar, body.cerco #hint { visibility: hidden; }
 .fu-atras { opacity: 0; }
 @keyframes fuPrimeira { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
 @keyframes fuSegunda { 0% { opacity: 0; } 50%, 100% { opacity: 1; } }
+
+/* Tela cheia no celular: botão no canto de baixo do grimório */
+.cheiabtn { display: none; }
+@media (max-width: 860px) {
+  .book .cheiabtn { display: grid; place-items: center; position: absolute; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 5; width: 48px; height: 48px; padding: 0; border: 3px solid var(--ink); border-radius: 50%; background: #fff3c9; color: #2a1606; box-shadow: 0 3px 0 var(--ink); cursor: pointer; }
+  .cheiabtn svg { width: 24px; height: 24px; }
+  html.sheet-min .book .cheiabtn { display: none; }
+  /* em Poderes Arcanos o botão fica na mesma barra do "Comprar tudo" */
+  .book:has(#panel-upg:not([hidden]) [data-view="upg:list"]:not([hidden]) .salape > :not([hidden])) .cheiabtn { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .book:has(#panel-upg:not([hidden]) [data-view="upg:list"]:not([hidden])) .salape { padding-right: 68px; }
+  html.cheia .book { height: 100vh; height: 100dvh; z-index: 9; border-radius: 0; border-top: 0; padding-top: env(safe-area-inset-top, 0px); }
+  html.cheia .grip { display: none; }
+}
 </style>
 <!-- v283: abertura do app (círculo de runas). Aparece antes de tudo; quem abre é js/16-abertura-do-app.js -->
 <div class="openv" id="openView" role="status" aria-label="Abrindo Torre das Runas">
@@ -9723,7 +9736,16 @@ let curTab = 'fam', cardAcc = 0, _shopAcc = 0;
 const SHEET = (() => {
   const root = document.documentElement, grip = $('sheetGrip'), mob = () => window.innerWidth <= 860;
   let min = false; try { min = localStorage.getItem('torre-gaveta') === 'min'; } catch (e) {}
+  // tela cheia (pedido do Vander): no celular, o grimório ocupa a tela toda em qualquer aba; recolher a gaveta também sai dela
+  const bc = document.createElement('button'); bc.type = 'button'; bc.className = 'cheiabtn'; document.querySelector('.book').append(bc);
+  function cheia(v) {
+    root.classList.toggle('cheia', !!v); bc.setAttribute('aria-pressed', String(!!v)); bc.setAttribute('aria-label', v ? 'Sair da tela cheia' : 'Ver em tela cheia');
+    bc.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${v ? 'M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6' : 'M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6'}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  }
+  bc.addEventListener('click', e => { e.stopPropagation(); cheia(!root.classList.contains('cheia')); });
+  cheia(false);
   function set(v) {
+    if (v) cheia(false);
     min = !!v; root.classList.toggle('sheet-min', min);
     grip.setAttribute('aria-expanded', String(!min)); grip.setAttribute('aria-label', min ? 'Abrir o grimório' : 'Recolher o grimório');
     try { localStorage.setItem('torre-gaveta', min ? 'min' : 'open'); } catch (e) {}
@@ -12434,7 +12456,7 @@ function openRay(p, c, dx, dy) { // distância do centro até a borda do contorn
   return best;
 }
 let coverAcc = 0, _covers = null;
-const coverOpen = () => { if (!_covers) _covers = ['treeView', 'trnView', 'giftView', 'awayView', 'mbView', 'bkView'].map(id => $(id)).filter(Boolean); for (const e of _covers) if (!e.hidden) return true; return false; };
+const coverOpen = () => { if (!_covers) _covers = ['treeView', 'trnView', 'giftView', 'awayView', 'mbView', 'bkView'].map(id => $(id)).filter(Boolean); for (const e of _covers) if (!e.hidden) return true; return SHEET.mob() && document.documentElement.classList.contains('cheia'); };
 function frame(now) {
   if (GFX.fps30 && now - last < 30) { requestAnimationFrame(frame); return; } // v231: limite de 30 quadros por segundo
   const rawDt = (now - last) / 1000, dt = Math.min(0.1, rawDt); last = now; const t = now / 1000;

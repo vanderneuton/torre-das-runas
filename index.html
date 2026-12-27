@@ -1932,6 +1932,9 @@ html.cheia .book .ftrack .ftn, html.cheia .book .ftrack .ftx { display: flex; }
 .book #fusAll em s { text-decoration: none; margin: 0 3px; font-size: 16px; }
 .book #fusAll:disabled em { opacity: .45; }
 .book #fusAll > span { flex: 1; text-align: center; }
+/* o quadro da produção na mesma letra clara do título (pedido do Vander) */
+.book .fusinfo .fusprod b, .book .fusinfo .fusprod span { color: #fff1cc; font-family: var(--f-fantasy); font-weight: 400; text-shadow: 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 2px 0 var(--ink), 0 -2px 0 var(--ink), 2px 2px 0 var(--ink), -2px 2px 0 var(--ink), 0 4px 0 var(--ink); }
+.book .fusinfo .fusprod b { font-size: 31px; } .book .fusinfo .fusprod span { font-size: 16px; }
 </style>
 <!-- v283: abertura do app (círculo de runas). Aparece antes de tudo; quem abre é js/16-abertura-do-app.js -->
 <div class="openv" id="openView" role="status" aria-label="Abrindo Torre das Runas">

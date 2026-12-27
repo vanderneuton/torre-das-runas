@@ -149,7 +149,7 @@ function cajadoFoto() {
   if (CAJADO_IMG.has(chave)) return CAJADO_IMG.get(chave);
   if (!THREEOK || !thumbInit()) return '';
   const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.009; thumbR.setSize(360, 900);
-  const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight('#d8e4ff', '#2a2440', 0.65)); const sol = new THREE.DirectionalLight('#fff', 0.8); sol.position.set(-3, 2, 3); cena.add(sol);
+  const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight('#d8e4ff', '#2a2440', 0.55)); const sol = new THREE.DirectionalLight('#fff', 0.68); sol.position.set(-3, 2, 3); cena.add(sol);
   const c = buildCajado(); cajadoVeste(c);
   const gem = mesh(blenderGeo('mago_gema', ['#7fe8ff', '#5fd8ff', '#c8f8ff', '#2fb0ea']), std(gc, { vertexColors: true, emissive: ge, emissiveIntensity: 0.55 }), 0.3, 2.05, 0.12), g = new THREE.Group();
   g.add(...c.pecas, gem); outline(g); cena.add(g); g.updateMatrixWorld(true);

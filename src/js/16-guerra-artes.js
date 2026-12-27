@@ -1,0 +1,62 @@
+/* ================= ARTES DA BATALHA (pedido do Vander): sala de guerra em 3D no alto, três cartões com artes do Blender e ícones animados ================= */
+const GUERRA_KEY = 'torre-guerra';
+const GUERRA_PAL = {
+  sala_gu_parede: ['#5e2436', '#7e3448', '#3c1624'], sala_gu_chao: ['#4a4558', '#5c566c', '#8f2a36', '#e0a93c'], sala_gu_janela: ['#8a8298', '#241a52', '#ff7a5c', '#0e0a24'],
+  sala_gu_estandarte: ['#b8323f', '#e8b84a', '#f4eeda', '#1a0c14', '#6b3f1c'], sala_gu_mesa: ['#6b3f1c', '#9a6432', '#efdcae', '#6fb050', '#3a86d8', '#d8404e', '#f2b838', '#a9b1c8'],
+  sala_gu_armas: ['#9aa3c0', '#dde4f4', '#7a4a22', '#f2b838', '#b8323f'], sala_gu_braseiro: ['#4a4658', '#ff5a2a', '#ff9b2d', '#ffe27a'],
+};
+const CARTA_PAL = {
+  gu_grimorio: ['#5a3ab0', '#f2b838', '#fbf0d0', '#d9bd86', '#8a62e0', '#5fe0ff'], gu_chama: ['#ff6a1e', '#ffb42e', '#fff2a8'],
+  gu_torre: ['#aab2d0', '#dfe4f6', '#6a7298', '#6b3f1c', '#ffd36a', '#e8404e', '#f2b838'], gu_cristal: ['#8ff6e4', '#35c8c0', '#d8fff8'],
+  gu_caveira: ['#f4eeda', '#cfc4a4', '#1a0c1c', '#7a3a8a', '#f2b838', '#ff4f6d'],
+};
+let ARTE_GUERRA = '';
+function guerraSala() {
+  const cena = new THREE.Scene(); cena.background = new THREE.Color(GUERRA_PAL.sala_gu_parede[0]); cena.add(new THREE.HemisphereLight('#ffe4d8', '#2a1830', 0.62)); const sol = new THREE.DirectionalLight('#fff', 0.68); sol.position.set(-3, 4, 4); cena.add(sol);
+  const mat = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), g = new THREE.Group();
+  for (const n in GUERRA_PAL) g.add(new THREE.Mesh(blenderGeo(n, GUERRA_PAL[n]), mat));
+  outline(g); cena.add(g); g.updateMatrixWorld(true);
+  const cam = new THREE.PerspectiveCamera(22, 414 / 130, 0.1, 60); cam.position.set(0, 2.55, 6.6); cam.lookAt(0, 1.08, 0);
+  thumbR.setSize(828, 260); thumbR.render(cena, cam); const url = thumbR.domElement.toDataURL('image/jpeg', 0.9); mat.dispose(); return url;
+}
+function artesGuerra() {
+  if (!THREEOK) return;
+  const nomes = Object.keys(CARTA_PAL), t = artesGuerra.toString() + guerraSala.toString() + arteLinha.toString() + JSON.stringify([GUERRA_PAL, CARTA_PAL]) + Object.keys(GUERRA_PAL).concat(nomes).map(n => BLENDER[n].join()).join();
+  let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0;
+  let c = {}; try { c = JSON.parse(localStorage.getItem(GUERRA_KEY) || '{}') || {}; } catch (e) { c = {}; }
+  if (c.h !== h) {
+    if (!thumbInit()) return; thumbR.setSize(384, 384); const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.0065;
+    const cam = new THREE.OrthographicCamera(-1.2, 1.2, 1.2, -1.2, 0.1, 30); cam.position.set(0, 0, 8); c = { h };
+    const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight('#d8e4ff', '#2a2440', 0.55)); const sol = new THREE.DirectionalLight('#fff', 0.75); sol.position.set(-2, 3, 4); cena.add(sol);
+    for (const n of nomes) {
+      const mat = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), g = new THREE.Group(); g.add(new THREE.Mesh(blenderGeo(n, CARTA_PAL[n]), mat));
+      g.rotation.set(0.1, n === 'gu_torre' ? 0.3 : 0, 0); outline(g); cena.add(g); g.updateMatrixWorld(true); thumbR.render(cena, cam); c[n] = arteLinha(thumbR.domElement); cena.remove(g); mat.dispose();
+    }
+    lin.value = 0.0042; c.sala = guerraSala();
+    lin.value = lin0; thumbR.setSize(96, 96); thumbFree();
+    try { localStorage.setItem(GUERRA_KEY, JSON.stringify(c)); } catch (e) {}
+  }
+  ARTE_GUERRA = c.sala || '';
+  const img = n => `<image href="${c[n]}" width="64" height="64"/>`, poe = (q, html) => { const s = document.querySelector(q); if (s) s.innerHTML = html; };
+  const brilho = (x, y, d) => `<path class="gu-pisca" style="animation-delay:${d}s" d="M${x} ${y - 4}l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2Z" fill="#fff1a8"/>`;
+  const halo = (id, cor, x, y, r) => `<defs><radialGradient id="${id}"><stop offset=".2" stop-color="${cor}" stop-opacity=".95"/><stop offset="1" stop-color="${cor}" stop-opacity="0"/></radialGradient></defs><circle class="gu-halo" style="transform-origin:${x}px ${y}px" cx="${x}" cy="${y}" r="${r}" fill="url(#${id})"/>`;
+  // Feitiços: o livro respira e a labareda sobe dele
+  poe('[data-wv="spells"] svg', `${halo('guA', '#ffb347', 32, 24, 26)}<g transform="translate(0 6)"><g class="gu-livro">${img('gu_grimorio')}</g></g><g transform="translate(10 -8) scale(.7)"><g class="gu-chama" style="transform-origin:32px 40px">${img('gu_chama')}</g></g>${brilho(9, 16, 0)}${brilho(56, 12, .5)}${brilho(52, 32, .9)}`);
+  // Torre: o cristal sobe e desce e solta um anel de magia
+  poe('[data-wv="arm"] svg', `${halo('guB', '#7fe3d4', 32, 13, 20)}${img('gu_torre')}<ellipse class="gu-anel" cx="32" cy="17" rx="13" ry="4.5" fill="none" stroke="#9ff3e6" stroke-width="2.4" style="transform-origin:32px 17px"/><g transform="translate(0 -2)"><g class="gu-flutua">${img('gu_cristal')}</g></g>`);
+  // Dificuldade: a caveira chega para frente e os olhos acendem
+  poe('[data-wv="pact"] svg', `${halo('guC', '#ff4f6d', 32, 32, 31)}<g class="gu-bote" style="transform-origin:32px 40px">${img('gu_caveira')}<g class="gu-olhos"><circle cx="26.2" cy="32.6" r="2.5" fill="#ff4f6d"/><circle cx="37.8" cy="32.6" r="2.5" fill="#ff4f6d"/></g></g>`);
+}
+// ícones 3D (os mesmos de Poderes Arcanos) nos feitiços, nas melhorias da torre, nos pactos e nos botões de feitiço da horda
+const GUERRA_ICO = {
+  spell: { fogo: 'flame', raio: 'bolt', gelo: 'floco', cura: 'heart', cadeia: 'chain', vento: 'swirl' },
+  arm: { dano: 'arrow', cad: 'orb', toque: 'hand', gelo: 'floco', saque: 'bag', muralha: 'shield', altar: 'cup' },
+  pact: { carne: 'meat', furia: 'flame', multidao: 'skull', coroa: 'crown' },
+};
+function icosGuerra() {
+  const poe = (el, forma) => { if (!el || !ICO3D_IMG[forma]) return; const cv = el.querySelector('canvas'); let im = el.querySelector('img.i3');
+    if (!im) { if (!cv) return; im = document.createElement('img'); im.className = 'i3 an-' + forma; im.alt = ''; cv.after(im); cv.remove(); } im.src = ICO3D_IMG[forma]; };
+  for (const id in GUERRA_ICO.spell) { poe(spellEls[id] && spellEls[id].querySelector('.ico'), GUERRA_ICO.spell[id]); poe(spellBtns[id], GUERRA_ICO.spell[id]); }
+  for (const id in GUERRA_ICO.arm) poe(armEls[id] && armEls[id].querySelector('.ico'), GUERRA_ICO.arm[id]);
+  for (const id in GUERRA_ICO.pact) poe(pactEls[id] && pactEls[id].querySelector('.ico'), GUERRA_ICO.pact[id]);
+}

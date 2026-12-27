@@ -1819,6 +1819,214 @@ def icones():
     gravar(c, 7, 0.42, 0.3)
 
 
+# ---------- Batalha (pedido do Vander): a sala de guerra do alto, as artes dos três cartões e ícones novos ----------
+def sala_guerra():
+    r = random.Random(11)
+    # parede: 0 pedra vinho · 1 pedra clara · 2 rodapé
+    c = parte('sala_gu_parede')
+    bloco(c, (0, 1.5, -1.0), (12, 4.4, 0.1), 0, borda=0)
+    for linha in range(9):
+        y = 0.24 + linha * 0.3
+        x = -5.72 + (linha % 2) * 0.29
+        while x < 5.8:
+            if r.random() < 0.34:
+                bloco(c, (x, y, -0.95), (0.5, 0.23, 0.07), 1, borda=0.04)
+            x += 0.58
+    bloco(c, (0, 0.18, -0.9), (12, 0.14, 0.12), 2, borda=0.03, borda_cor=1)
+    # chão de lajes: 0 pedra · 1 pedra clara; passadeira: 2 vermelho · 3 ouro
+    c = parte('sala_gu_chao')
+    for i in range(5):
+        x = -6 + (i % 2) * 0.35
+        while x < 6:
+            bloco(c, (x, -0.06, -0.8 + i * 0.42), (0.68, 0.12, 0.4), (i + int(x * 3)) % 2, borda=0.025, borda_cor=1)
+            x += 0.7
+    bloco(c, (0.5, 0.01, 0.05), (2.5, 0.03, 1.2), 3, borda=0.01)
+    bloco(c, (0.5, 0.022, 0.05), (2.34, 0.035, 1.04), 2, borda=0.01)
+    # janela em arco: 0 pedra · 1 céu · 2 lua vermelha · 3 pinheiros
+    c = parte('sala_gu_janela')
+    arco = [(-0.34, 0), (0.34, 0), (0.34, 0.62)] + [(math.cos(a) * 0.34, 0.62 + math.sin(a) * 0.34) for a in (i / 12 * math.pi for i in range(1, 12))] + [(-0.34, 0.62)]
+    prisma(c, [(x - 1.45, y + 0.72) for x, y in arco], 0.1, 1, -0.92, 0.0)
+    for i in range(len(arco)):
+        a, b = arco[i], arco[(i + 1) % len(arco)]
+        tubo(c, [(a[0] - 1.45, a[1] + 0.72, -0.84), (b[0] - 1.45, b[1] + 0.72, -0.84)], [0.07], 0, 8, 2)
+    bloco(c, (-1.45, 0.68, -0.8), (0.94, 0.12, 0.24), 0, borda=0.03)
+    bola(c, (-1.32, 1.47, -0.85), (0.14, 0.14, 0.03), 2)
+    for x, h in ((-1.68, 0.36), (-1.5, 0.26), (-1.22, 0.32)):
+        cone(c, (x, 0.74 + h / 2, -0.83), 0.12, 0.0, h, 3, lados=6)
+    # estandartes: 0 vermelho · 1 ouro · 2 osso · 3 preto · 4 madeira
+    c = parte('sala_gu_estandarte')
+    for x in (-2.55, 3.55):
+        tubo(c, [(x - 0.4, 2.1, -0.86), (x + 0.4, 2.1, -0.86)], [0.04], 4, 8)
+        for s in (-1, 1):
+            bola(c, (x + s * 0.42, 2.1, -0.86), (0.065, 0.065, 0.065), 1, seg=10, aneis=6)
+        pano = [(x - 0.32, 0.72), (x, 0.92), (x + 0.32, 0.72), (x + 0.32, 2.08), (x - 0.32, 2.08)]
+        prisma(c, pano, 0.05, 0, -0.85, 0.012, 1)
+        bola(c, (x, 1.62, -0.81), (0.14, 0.13, 0.04), 2, seg=12, aneis=8)
+        bloco(c, (x, 1.48, -0.81), (0.15, 0.09, 0.04), 2, borda=0.02)
+        for s in (-1, 1):
+            bola(c, (x + s * 0.055, 1.62, -0.77), (0.035, 0.04, 0.012), 3, seg=8, aneis=5)
+            cone(c, (x + s * 0.17, 1.76, -0.81), 0.045, 0.0, 0.17, 2, (0, 0, -s * 40), 8)
+    # mesa do mapa: 0 madeira · 1 madeira clara · 2 pergaminho · 3 verde · 4 azul · 5 vermelho · 6 ouro · 7 pedra
+    c = parte('sala_gu_mesa')
+    bloco(c, (0.45, 0.66, -0.12), (1.7, 0.12, 0.8), 0, borda=0.04, borda_cor=1)
+    for s in (-1, 1):
+        for z in (-0.42, 0.18):
+            bloco(c, (0.45 + s * 0.7, 0.3, z), (0.13, 0.6, 0.13), 0, borda=0.03, borda_cor=1)
+    bloco(c, (0.45, 0.73, -0.12), (1.42, 0.02, 0.64), 2, borda=0.008)
+    for x, z, rx in ((-0.05, -0.22, 0.2), (0.85, 0.04, 0.24), (0.98, -0.3, 0.13)):
+        cone(c, (x, 0.745, z), rx, rx * 0.9, 0.015, 3, lados=9)
+    tubo(c, [(-0.2, 0.75, 0.15), (0.2, 0.75, -0.02), (0.5, 0.75, 0.1), (1.1, 0.75, -0.1)], [0.022], 4, 6)
+    cone(c, (0.4, 0.86, -0.18), 0.085, 0.07, 0.22, 7, lados=10, borda=0.012)
+    cone(c, (0.4, 1.04, -0.18), 0.12, 0.0, 0.17, 4, lados=10)
+    for x, z, cor in ((-0.08, 0.0, 5), (0.9, -0.14, 5), (0.78, 0.14, 3), (0.08, -0.32, 6)):
+        cone(c, (x, 0.8, z), 0.06, 0.03, 0.11, cor, lados=10)
+        bola(c, (x, 0.88, z), (0.045, 0.045, 0.045), cor, seg=9, aneis=6)
+    for x, z in ((0.62, -0.02), (0.16, 0.12)):
+        tubo(c, [(x, 0.74, z), (x, 1.0, z)], [0.012], 0, 6)
+        prisma(c, [(x, 0.9), (x + 0.15, 0.95), (x, 1.0)], 0.02, 5, z, 0.004)
+    # armas na parede: 0 aço · 1 aço claro · 2 madeira · 3 ouro · 4 vermelho
+    c = parte('sala_gu_armas')
+    for s in (-1, 1):  # espadas cruzadas atrás do escudo
+        tubo(c, [(1.85 - s * 0.55, 0.98, -0.88), (1.85 + s * 0.5, 2.03, -0.88)], [0.045, 0.035], 1, 6)
+        tubo(c, [(1.85 - s * 0.55, 0.98, -0.88), (1.85 - s * 0.4, 1.13, -0.88)], [0.04], 2, 8)
+        tubo(c, [(1.85 - s * 0.5, 1.2, -0.86), (1.85 - s * 0.3, 1.0, -0.86)], [0.035], 3, 8)
+    esc = [(-0.36, 0.34), (0, 0.44), (0.36, 0.34), (0.3, -0.1), (0, -0.42), (-0.3, -0.1)]
+    prisma(c, [(x + 1.85, y + 1.52) for x, y in esc], 0.09, 3, -0.82, 0.025)
+    prisma(c, [(x * 0.74 + 1.85, y * 0.74 + 1.52) for x, y in esc], 0.06, 4, -0.76, 0.015)
+    cristal(c, (1.85, 1.38, -0.72), 0.28, 0.09, (3, 3, 3))
+    bloco(c, (2.75, 0.56, -0.72), (0.86, 0.08, 0.16), 2, borda=0.02)
+    bloco(c, (2.75, 0.14, -0.72), (0.86, 0.08, 0.2), 2, borda=0.02)
+    for x in (2.36, 3.14):
+        bloco(c, (x, 0.36, -0.72), (0.08, 0.62, 0.1), 2, borda=0.02)
+    tubo(c, [(2.52, 0.14, -0.68), (2.52, 1.5, -0.7)], [0.028], 2, 8)
+    cristal(c, (2.52, 1.48, -0.7), 0.3, 0.09, (1, 0, 1), lados=4)
+    tubo(c, [(2.75, 0.14, -0.68), (2.75, 1.18, -0.7)], [0.03], 2, 8)
+    prisma(c, [(2.75, 0.96), (3.0, 0.86), (3.03, 1.2), (2.75, 1.12)], 0.06, 0, -0.69, 0.015, 1)
+    tubo(c, [(2.98, 0.2, -0.68), (2.98, 1.3, -0.7)], [0.04, 0.026], 1, 6)
+    bloco(c, (2.98, 0.82, -0.66), (0.2, 0.06, 0.08), 3, borda=0.015)
+    # braseiros: 0 ferro · 1 brasa · 2 chama · 3 chama clara
+    c = parte('sala_gu_braseiro')
+    for x in (-2.0, 1.72):
+        for s in (-1, 1):
+            tubo(c, [(x + s * 0.17, 0.02, -0.3), (x, 0.42, -0.3), (x - s * 0.04, 0.6, -0.3)], [0.028], 0, 7)
+        cone(c, (x, 0.66, -0.3), 0.11, 0.2, 0.16, 0, lados=10, borda=0.015)
+        cone(c, (x, 0.75, -0.3), 0.18, 0.18, 0.03, 1, lados=10)
+        for dx, alto, larg in ((-0.08, 0.24, 0.07), (0.01, 0.4, 0.11), (0.1, 0.2, 0.06)):
+            chama(c, (x + dx, 0.75, -0.3), alto, larg, 2)
+            chama(c, (x + dx, 0.76, -0.24), alto * 0.55, larg * 0.5, 3)
+
+
+def cartoes_guerra():
+    # grimório aberto: 0 capa · 1 ouro · 2 página · 3 sombra da página · 4 letra · 5 gema
+    c = parte('gu_grimorio')
+    for s in (-1, 1):
+        capa = [(0, -0.72), (s * 0.95, -0.52), (s * 0.95, 0.22), (0, 0.0)]
+        prisma(c, capa if s > 0 else capa[::-1], 0.26, 0, -0.06, 0.05, 1)
+        folha = [(0, -0.58), (s * 0.84, -0.4), (s * 0.84, 0.28), (s * 0.42, 0.34), (0, 0.14)]
+        prisma(c, folha if s > 0 else folha[::-1], 0.24, 2, 0.08, 0.035, 3)
+        for k, y in enumerate((0.04, -0.13, -0.3)):
+            tubo(c, [(s * 0.17, y - 0.03, 0.22), (s * (0.7 - (k % 2) * 0.12), y + 0.09 - (k % 2) * 0.03, 0.22)], [0.024], 4, 6)
+        for x, y in ((0.86, -0.46), (0.86, 0.18)):
+            bola(c, (s * x, y, 0.12), (0.06, 0.06, 0.045), 1, seg=8, aneis=5)
+    tubo(c, [(0, -0.74, 0.1), (0, 0.12, 0.2)], [0.045], 1, 8)
+    cristal(c, (0, -0.86, 0.22), 0.28, 0.1, (5, 5, 5))
+    # chama mágica que sai do livro: 0 fora · 1 meio · 2 miolo
+    c = parte('gu_chama')
+    chama(c, (0, -0.02, 0), 0.95, 0.27, 0, seg=14)
+    chama(c, (-0.2, 0.04, -0.04), 0.5, 0.14, 0, (0, 180, -26))
+    chama(c, (0.21, 0.04, -0.04), 0.46, 0.13, 0, (0, 0, -26))
+    chama(c, (0.02, 0.05, 0.17), 0.6, 0.17, 1, seg=12)
+    chama(c, (0.0, 0.08, 0.3), 0.32, 0.1, 2, seg=10)
+    # torre de vigia: 0 pedra · 1 pedra clara · 2 pedra escura · 3 porta · 4 janela acesa · 5 bandeira · 6 ouro
+    c = parte('gu_torre')
+    cone(c, (0, -0.88, 0), 0.58, 0.54, 0.2, 2, lados=10, borda=0.03, borda_cor=1)
+    cone(c, (0, -0.4, 0), 0.46, 0.38, 0.8, 0, lados=10, borda=0.02, borda_cor=1)
+    cone(c, (0, 0.06, 0), 0.42, 0.54, 0.16, 2, lados=10, borda=0.02)
+    cone(c, (0, 0.19, 0), 0.54, 0.54, 0.12, 0, lados=10, borda=0.025, borda_cor=1)
+    for i in range(8):
+        a = i / 8 * math.tau + 0.39
+        bloco(c, (math.sin(a) * 0.45, 0.34, math.cos(a) * 0.45), (0.19, 0.2, 0.15), 1, (0, math.degrees(a), 0), 0.035)
+    bloco(c, (0, -0.64, 0.46), (0.22, 0.34, 0.08), 3, borda=0.05)
+    bloco(c, (0, -0.23, 0.42), (0.12, 0.2, 0.08), 4, borda=0.03)
+    for x, y in ((-0.22, -0.46), (0.2, -0.05), (0.24, -0.6), (-0.18, -0.02)):
+        bloco(c, (x, y, 0.41), (0.19, 0.09, 0.05), 2, borda=0.015)
+    # cristal que flutua sobre a torre: 0 · 1 · 2 tons
+    c = parte('gu_cristal')
+    cristal(c, (0, 0.6, 0), 0.34, 0.17, (0, 1, 2))
+    cristal(c, (0, 0.6, 0), 0.2, 0.17, (2, 0, 1), (180, 0, 0))
+    # caveira com chifres e coroa: 0 osso · 1 sombra · 2 preto · 3 chifre · 4 ouro · 5 gema
+    c = parte('gu_caveira')
+    bola(c, (0, 0.02, 0), (0.56, 0.52, 0.42), 0, seg=18, aneis=12)
+    bloco(c, (0, -0.48, 0.06), (0.58, 0.3, 0.42), 0, borda=0.1)
+    for s in (-1, 1):
+        bola(c, (s * 0.22, -0.04, 0.37), (0.17, 0.18, 0.09), 2, (0, 0, s * 14), 12, 8)
+        tubo(c, [(s * 0.45, 0.22, 0), (s * 0.8, 0.3, 0.02), (s * 0.95, 0.62, 0.06), (s * 0.86, 0.9, 0.08)], [0.17, 0.13, 0.08, 0.015], 3, 10)
+        bola(c, (s * 0.07, -0.25, 0.41), (0.04, 0.06, 0.03), 2, (0, 0, -s * 25), 8, 5)
+    for x in (-0.16, -0.02, 0.12):
+        bloco(c, (x + 0.02, -0.54, 0.29), (0.025, 0.16, 0.03), 2, borda=0)
+    prisma(c, [(-0.36, 0.42), (-0.44, 0.9), (-0.18, 0.66), (0, 0.98), (0.18, 0.66), (0.44, 0.9), (0.36, 0.42)], 0.16, 4, 0.24, 0.04)
+    bola(c, (0, 0.56, 0.35), (0.075, 0.085, 0.05), 5, seg=10, aneis=7)
+
+
+def icones_batalha():
+    def fio(c, pts, raio, cor, z=0.0, lados=8):
+        tubo(c, [(x, y, z) for x, y in pts], [raio] * len(pts), cor, lados)
+    # floco de neve: 0 azul · 1 claro
+    c = parte('ic_floco')
+    for i in range(6):
+        a = math.radians(90 + i * 60)
+        d = lambda k, da=0: (math.cos(a + da) * k, math.sin(a + da) * k)
+        fio(c, [(0, 0), d(0.94)], 0.085, 0)
+        bx, by = d(0.54)
+        for s in (-1, 1):
+            fio(c, [(bx, by), (bx + math.cos(a + s * 0.8) * 0.3, by + math.sin(a + s * 0.8) * 0.3)], 0.065, 0, 0.02)
+        bola(c, (*d(0.96), 0), (0.11, 0.11, 0.09), 1, seg=9, aneis=6)
+    cristal(c, (0, -0.24, 0.1), 0.48, 0.2, (1, 1, 1))
+    # coração: 0 vermelho · 1 claro · 2 ouro
+    c = parte('ic_heart')
+    pts = []
+    for i in range(28):
+        t = i / 28 * math.tau
+        x = 16 * math.sin(t) ** 3
+        y = 13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)
+        pts.append((x * 0.058, y * 0.058 + 0.12))
+    prisma(c, pts[::-1], 0.4, 0, 0, 0.14, 1)
+    bola(c, (-0.42, 0.42, 0.24), (0.14, 0.1, 0.05), 1, (0, 0, 35), 10, 6)
+    bloco(c, (0.05, -0.02, 0.26), (0.5, 0.16, 0.06), 2, borda=0.04)
+    bloco(c, (0.05, -0.02, 0.26), (0.16, 0.5, 0.06), 2, borda=0.04)
+    # corrente: 0 ouro · 1 ouro claro · 2 raio
+    c = parte('ic_chain')
+    for k, (x, y) in enumerate(((-0.5, -0.5), (0, 0), (0.5, 0.5))):
+        cx, sy = math.cos(math.radians(45)), math.sin(math.radians(45))
+        rx, ry = (0.43, 0.27) if k != 1 else (0.41, 0.25)
+        anel = []
+        for i in range(16):
+            t = i / 16 * math.tau
+            px, py = math.cos(t) * rx, math.sin(t) * ry
+            anel.append((x + px * cx - py * sy, y + px * sy + py * cx, 0.09 if k == 1 else 0))
+        tubo(c, anel, [0.1], 1 if k == 1 else 0, 8, fechado=True)
+    for x, y, s in ((-0.66, 0.5, 1), (0.66, -0.5, -1)):
+        fio(c, [(x - 0.2 * s, y + 0.34 * s), (x + 0.08 * s, y + 0.08 * s), (x - 0.08 * s, y - 0.02 * s), (x + 0.2 * s, y - 0.3 * s)], 0.05, 2)
+    # carne: 0 carne · 1 carne clara · 2 osso
+    c = parte('ic_meat')
+    bola(c, (-0.2, 0.2, 0), (0.66, 0.56, 0.36), 0, (0, 0, -45), 16, 10)
+    bola(c, (-0.38, 0.4, 0.28), (0.26, 0.15, 0.1), 1, (0, 0, -45), 12, 8)
+    tubo(c, [(0.2, -0.2, 0), (0.66, -0.66, 0)], [0.15, 0.13], 2, 10)
+    for x, y in ((0.82, -0.62), (0.62, -0.82)):
+        bola(c, (x, y, 0), (0.18, 0.18, 0.15), 2, seg=10, aneis=7)
+    # taça: 0 ouro · 1 ouro claro · 2 mana
+    c = parte('ic_cup')
+    cone(c, (0, -0.84, 0), 0.5, 0.34, 0.2, 0, lados=16, borda=0.04, borda_cor=1)
+    cone(c, (0, -0.52, 0), 0.13, 0.11, 0.5, 0, lados=10)
+    bola(c, (0, -0.48, 0), (0.2, 0.13, 0.2), 1, seg=12, aneis=8)
+    cone(c, (0, 0.02, 0), 0.24, 0.66, 0.6, 0, lados=16, borda=0.04, borda_cor=1)
+    cone(c, (0, 0.33, 0), 0.68, 0.68, 0.09, 1, lados=16, borda=0.02)
+    for x, comp, raio in ((-0.26, 0.46, 0.17), (0.04, 0.66, 0.21), (0.32, 0.4, 0.15)):
+        cristal(c, (x, 0.34, 0.06), comp, raio, (2, 2, 2))
+    cristal(c, (0, -0.14, 0.44), 0.3, 0.11, (2, 2, 2))
+
+
+
 def letras(v):
     """Número inteiro em letras: até 56 numa letra só; acima disso, letras de continuação (31 valores cada)."""
     r = ''
@@ -2244,6 +2452,9 @@ def main():
     melhorias()
     sala_melhorias()
     icones()
+    sala_guerra()
+    cartoes_guerra()
+    icones_batalha()
     bau()
     peixes()
     for f in (faisca, vela, sala, fantasma, wyrm, estrela, fenix, grifo, ent, tita, kraken, dragao):

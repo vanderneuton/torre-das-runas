@@ -73,6 +73,7 @@ const SALAS = {
   'cos:hat': { c: '#a8343f', s: () => _cc.ccCHat + ' acessórios', d: () => sPalco('#8f2a35', '#a03640', '#450f16') + sR(136, 84, 254, 8, '#7a4a24', 2) + sP('M150 84q16-46 32 0ZM330 84V58h34v26Z', '#3f8fc0') + sP('M322 84h50', 'none', 5, '#1f4f70') + sCart('cos:hat', 218, 8, 80) },
 };
 // as telas de dentro de Melhorias usam a mesma forja em 3D da entrada; muda só o nome (pedido do Vander)
+for (const k of ['war', 'war:spells', 'war:arm', 'war:pact']) { const antes = SALAS[k].d, v0 = SALAS[k].v; Object.assign(SALAS[k], { v: () => ARTE_GUERRA ? 'g' : v0 ? v0() : 1, d: () => ARTE_GUERRA ? `<image href="${ARTE_GUERRA}" width="414" height="130"/>` : antes() }); } // a mesma sala de guerra em 3D nas quatro telas da Batalha
 for (const k of ['upg:list', 'upg:forja', 'upg:fus', 'upg:castelo', 'upg:path']) Object.assign(SALAS[k], { v: SALAS.upg.v, d: SALAS.upg.d });
 function salaChave() { if (curTab in CV) return CV[curTab] ? curTab + ':' + CV[curTab] : curTab;
   if (curTab === 'war') for (const k of ['spells', 'arm', 'pact']) if (!$('wv-' + k).hidden) return 'war:' + k; return curTab; }

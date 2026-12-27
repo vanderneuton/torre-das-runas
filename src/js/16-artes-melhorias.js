@@ -66,6 +66,7 @@ const OURO = ['#f2b838', '#ffe08a'], ICO3D = {
   r1: ['#97a2b6', '#d5dce8', '#2b3044', '#f4f8ff', '#8a94a6', '#cfd6e4'], r2: ['#28bfa8', '#a6f4e6', '#0b4a46', '#eafffb', '#8a94a6', '#cfd6e4'], r3: ['#3d7ee8', '#a8ccff', '#12306e', '#eef6ff', '#8a94a6', '#cfd6e4'],
   r4: ['#8a52e8', '#cfb2ff', '#32106e', '#f6eeff', OURO[0], OURO[1]], r5: ['#e8489c', '#ffa8d4', '#6e0f42', '#ffeef7', OURO[0], OURO[1]], r6: ['#f2761e', '#ffc07a', '#6e2804', '#fff4e4', OURO[0], OURO[1]],
   r7: ['#e8404e', '#ff9aa2', '#5e0814', '#fff1b0', OURO[0], OURO[1]], r8: ['#fff4d8', '#ffffff', '#8a62e0', '#fff1b0', OURO[0], OURO[1]],
+  floco: ['#5fc8ff', '#e8f8ff'], heart: ['#e8404e', '#ff9aa2', '#ffd23f'], chain: ['#f2a828', '#ffd36a', '#fff6a0'], meat: ['#c8503a', '#ee8a6a', '#f6ecd0'], cup: [OURO[0], OURO[1], '#4fe0c8'],
   sun: ['#ffd23f', '#ff9326', '#fff3b8'], moon: ['#cbb8ff', '#9a84e0', '#ffe08a'], crown: [OURO[0], OURO[1], '#e8405a', '#4ad8ff'],
 };
 const ICO3D_IMG = {};
@@ -73,7 +74,7 @@ function icones3d() {
   const nomes = Object.keys(ICO3D), t = icones3d.toString() + arteLinha.toString() + JSON.stringify(ICO3D) + nomes.map(n => BLENDER['ic_' + n].join()).join();
   let h = 0; for (let i = 0; i < t.length; i++) h = h * 31 + t.charCodeAt(i) | 0;
   let c = null; try { c = JSON.parse(localStorage.getItem('torre-icones-3d')); } catch (e) {}
-  const pronto = () => { Object.assign(ICO3D_IMG, c.f); document.querySelectorAll('.cfgsec[data-ic]').forEach(h => { const u = ICO3D_IMG[h.dataset.ic]; if (u && !h.querySelector('img')) h.insertAdjacentHTML('afterbegin', `<img alt="" src="${u}">`); }); document.querySelectorAll('.item[data-ic3]').forEach(b => ico3d(b, b.dataset.ic3)); hud3d(); FUSV.sig = ''; };
+  const pronto = () => { Object.assign(ICO3D_IMG, c.f); document.querySelectorAll('.cfgsec[data-ic]').forEach(h => { const u = ICO3D_IMG[h.dataset.ic]; if (u && !h.querySelector('img')) h.insertAdjacentHTML('afterbegin', `<img alt="" src="${u}">`); }); document.querySelectorAll('.item[data-ic3]').forEach(b => ico3d(b, b.dataset.ic3)); hud3d(); icosGuerra(); FUSV.sig = ''; };
   if (c && c.h === h) return pronto();
   if (!thumbInit()) return; const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.01; thumbR.setSize(256, 256);
   const cam = new THREE.OrthographicCamera(-1.2, 1.2, 1.2, -1.2, .1, 20); cam.position.set(0, 0, 6);

@@ -4520,7 +4520,7 @@ function renderPath() {
   const box = $('pathBox'); if (!box) return;
   // v258: o caminho fica só no próprio card (Poderes > Caminho do Arquimago), não dentro da lista de Poderes Arcanos
   { const sec = $('pathSec'); sec.hidden = !pathSeen(); }
-  const open = pathOpen(), vis = !!box.offsetParent, key = [open, vis, S.path, pathArm, enchFree() >= pathSwapCost(), pathSwapCost(), H_ && H_.active, Object.keys(ICO3D_IMG).length].join('|'); if (key === pathKey) return; pathKey = key;
+  const open = pathOpen(), vis = !!box.offsetParent, key = [open, vis, S.path, pathArm, enchFree() >= pathSwapCost(), pathSwapCost(), H_ && H_.active, Object.keys(ICO3D_IMG).length, mageSig()].join('|'); if (key === pathKey) return; pathKey = key;
   const foto = p => { const u = vis ? caminhoFoto(p) : ''; return `<div class="pfoto">${u ? `<img alt="" src="${u}">` : ''}</div>`; };
   if (!open) { box.className = 'pathbox lockd'; box.innerHTML = ['luz', 'trevas'].map(p => `<div class="pcard ${p}">${foto(p)}<b>${PATHS[p].name}</b></div>`).join('') + `<p>Abre no <b>Círculo Estelar ${PATH_CIRC}</b></p>`; return; }
   const card = (p, cur) => { const P = PATHS[p], arm = pathArm === p, swap = !!S.path && !cur, c = pathSwapCost();
@@ -12726,9 +12726,10 @@ function castDoJogo(k) {
 }
 /* retratos do Caminho do Arquimago: o próprio mago do jogador (mesmo manto e cajado) com a mana da cor do caminho, na frente do sol ou da lua em 3D */
 const CAMF = {};
+const mageSig = () => [S.skins.mage, skinLv('mat'), skinLv('luz'), skinLv('run')].join('|'); // roupa do Guarda-roupa e cajado da Forja: mudou, o retrato é refeito
 function caminhoFoto(p) {
   if (!THREEOK || !mage || !thumbInit()) return '';
-  const P = PATHS[p], sig = p + '|' + [S.mage && JSON.stringify(S.mage), forgeTotal(), JSON.stringify(S.cajado || 0)].join();
+  const P = PATHS[p], sig = p + '|' + mageSig();
   if (CAMF[sig]) return CAMF[sig];
   const u = mage.userData, soltos = [];
   forgeLook(); // o cajado do retrato é sempre o que está na mão do mago

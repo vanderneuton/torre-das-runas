@@ -175,9 +175,10 @@ function castDoJogo(k) {
 }
 /* retratos do Caminho do Arquimago: o próprio mago do jogador (mesmo manto e cajado) com a mana da cor do caminho, na frente do sol ou da lua em 3D */
 const CAMF = {};
+const mageSig = () => [S.skins.mage, skinLv('mat'), skinLv('luz'), skinLv('run')].join('|'); // roupa do Guarda-roupa e cajado da Forja: mudou, o retrato é refeito
 function caminhoFoto(p) {
   if (!THREEOK || !mage || !thumbInit()) return '';
-  const P = PATHS[p], sig = p + '|' + [S.mage && JSON.stringify(S.mage), forgeTotal(), JSON.stringify(S.cajado || 0)].join();
+  const P = PATHS[p], sig = p + '|' + mageSig();
   if (CAMF[sig]) return CAMF[sig];
   const u = mage.userData, soltos = [];
   forgeLook(); // o cajado do retrato é sempre o que está na mão do mago

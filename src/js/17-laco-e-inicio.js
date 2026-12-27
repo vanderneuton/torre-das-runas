@@ -17,8 +17,7 @@ function frame(now) {
     const sig = GENS.map(g => Math.min(S.gens[g.id], SHOW_MAX) + (has('look_' + g.id) ? 'f' : '')).join(','); if (sig !== famCount) { famCount = sig; layoutFamiliars(); }
     updateWorld(dt, t); ceuTick(dt, t); updateParts(dt); updateFx(dt); updateSummons(dt); hullTick(dt); autoQTick(rawDt);
     // desempenho (v268): com uma tela cheia aberta por cima (Árvore Rúnica, treino, presente, resumo, fontes de mana), a torre quase não aparece: desenha 12 vezes por segundo em vez de 60
-    if (CINE.on) cineDesenha(dt);
-    else if (!coverOpen() || (coverAcc += dt) >= 0.083) { coverAcc = 0; foeDraw(); renderer.render(scene, camera); }
+    if (!coverOpen() || (coverAcc += dt) >= 0.083) { coverAcc = 0; foeDraw(); renderer.render(scene, camera); }
   }
   openTick(rawDt);
   uiAcc += dt; saveAcc += dt;

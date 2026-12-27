@@ -197,7 +197,24 @@ function castFoto(k) {
   const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight('#e4ecff', '#3a3050', 0.62)); const sol = new THREE.DirectionalLight('#fff', 0.72); sol.position.set(-3, 5, 4); cena.add(sol);
   const g = new THREE.Group(), cam = new THREE.PerspectiveCamera(26, 1, .1, 80), lin = outlineMat().uniforms.thick, lin0 = lin.value;
   let w = 192, h = 192, url = '';
-  {
+  if (typeof k === 'number') {
+    const R = [0, 2.5, 3, 3.5, 4, 4.6][k], N = Math.round(R * 9);
+    cil(g, R + .9, R + .5, .4, '#4f9a3c', 0, -.41, 0, 40); cil(g, R * .56, R * .56, .04, '#cfc3a4', 0, -.02, 0, 32);
+    for (let i = 0; i < N; i++) { // muralha em volta, com o portão na frente
+      const a = (i + .5) / N * Math.PI * 2, x = Math.sin(a) * R, z = Math.cos(a) * R; if (Math.cos(a) > .965) continue;
+      const frente = z > R * .55, alt = frente ? .34 : .66, p = new THREE.Group(); p.position.set(x, 0, z); p.rotation.y = a; g.add(p);
+      caixa(p, 2 * Math.PI * R / N + .03, alt, .28, '#b9bfd2', 0, 0, 0); if (i % 2) caixa(p, .3, .18, .3, '#d3d7e6', 0, alt, 0);
+    }
+    [-1, 1].forEach(s => { const a = s * .3; cil(g, .26, .3, .85, '#c3c8da', Math.sin(a) * R, 0, Math.cos(a) * R, 10); cone(g, .36, .42, '#d8484e', Math.sin(a) * R, .85, Math.cos(a) * R, 10); });
+    if (k >= 5) [1.25, 2.35, 3.93, 5.03].forEach(a => { const x = Math.sin(a) * R, z = Math.cos(a) * R; cil(g, .42, .48, 1.3, '#c3c8da', x, 0, z); cone(g, .58, .8, '#7a4fd0', x, 1.3, z); caixa(g, .36, .22, .04, '#ffd23f', x + .18, 2.15, z); });
+    torre(g, 0, -R * .12);
+    [[-.62, .1], [.66, -.2], [.3, .62]].slice(0, k === 1 ? 3 : 1).forEach(([x, z]) => { cil(g, .3, .34, .4, '#e8d8b0', x * R, 0, z * R, 8); cone(g, .46, .42, '#c8643a', x * R, .4, z * R, 8); });
+    if (k >= 2) jardim(g, -R * .55, R * .3);
+    if (k >= 3) poco(g, R * .55, R * .26);
+    if (k >= 4) lago(g, R * .42, -R * .48);
+    [[-1, -.5], [1.02, .42], [-.8, .82], [.62, -.98]].forEach(([x, z]) => { const px = x * (R + .42) * .93, pz = z * (R + .42) * .93; if (Math.hypot(px, pz) < R + .35 || Math.hypot(px, pz) > R + .75) return; cil(g, .07, .09, .24, '#7a4a22', px, 0, pz, 6); cone(g, .3, .6, '#2f8448', px, .2, pz, 7); });
+    w = 720; h = 440; const d = (R + .9) * 3.05; cam.aspect = w / h; cam.position.set(0, d * .6, d * .8); cam.lookAt(0, .55, .1); lin.value = .006;
+  } else {
     if (k === 'torre') { torre(g, 0, 0); cam.position.set(0, 4, 8.6); cam.lookAt(0, 1.9, 0); }
     else if (k === 'patio') { cil(g, 1.2, 1.2, .2, '#cfc3a4', 0, 0, 0, 24); [-1, 0, 1].forEach(i => { caixa(g, .5, .5, .3, '#b9bfd2', i * .55, .2, -.55); caixa(g, .22, .18, .32, '#d3d7e6', i * .55, .7, -.55); }); cam.position.set(0, 3.4, 4.6); cam.lookAt(0, .25, 0); }
     else if (k === 'jardim') { jardim(g, 0, 0); cam.position.set(0, 2.2, 2.6); cam.lookAt(0, .2, 0); }
@@ -209,43 +226,4 @@ function castFoto(k) {
   try { thumbR.setSize(w, h); thumbR.render(cena, cam); url = thumbR.domElement.toDataURL('image/png'); } catch (e) {}
   lin.value = lin0; thumbR.setSize(96, 96); g.traverse(n => { if (n.isMesh && !n.userData.isHull) { n.geometry.dispose(); n.material.dispose(); } }); thumbFree();
   if (url) CASTF[k] = url; return url;
-}
-/* o castelo como ele é no jogo (pedido do Vander): a própria cena 3D vista de cima, no nível de agora */
-const CASTJ = {};
-const castJogoPronto = l => THREEOK && !!CASTLE.g && CASTLE.to === CASTLE_LV[l].R && CASTLE.k >= 1;
-function castJogo(l) { // a foto vale 15 s, para acompanhar o que muda no jogo (dia, noite, construções)
-  if (CASTJ[l] && Date.now() - CASTJ[l].t < 15000) return CASTJ[l].url;
-  if (!castJogoPronto(l)) return CASTJ[l] ? CASTJ[l].url : '';
-  // desenha com a tela do jogo no tamanho que ela já tem (sem realocar) e recorta o meio
-  const R = CASTLE_LV[l].R, cv = renderer.domElement, A = 720 / 440, a = cv.width / cv.height, fog = scene.fog;
-  const cam = new THREE.PerspectiveCamera(a < A ? Math.atan(.305 * A / a) * 360 / Math.PI : 34, a, 1, 900);
-  cam.position.set(0, R * 1.45, R * 2.25); cam.lookAt(0, R * .08, 0);
-  const tela = document.createElement('canvas'); tela.width = 720; tela.height = 440; let url = '';
-  const w = Math.min(cv.width, cv.height * A), h = w / A;
-  try { scene.fog = null; renderer.render(scene, cam); tela.getContext('2d').drawImage(cv, (cv.width - w) / 2, (cv.height - h) / 2, w, h, 0, 0, 720, 440); url = tela.toDataURL('image/jpeg', .9); } catch (e) {}
-  scene.fog = fog; try { renderer.render(scene, camera); } catch (e) {}
-  if (url) CASTJ[l] = { url, t: Date.now() }; return url;
-}
-
-/* v295 (pedido do Vander): ao expandir, a tela trava por uns instantes e só mostra, de cima, o castelo crescendo */
-const CINE = { on: false, t: 0, dur: 4.6, cam: null, end: 0 };
-const cineTecla = e => { e.preventDefault(); e.stopImmediatePropagation(); };
-function cineCastelo() {
-  if (!THREEOK || !CASTLE.g || CINE.on) return;
-  CINE.on = true; CINE.t = 0; if (!CINE.cam) CINE.cam = new THREE.PerspectiveCamera(34, 1, 1, 900);
-  let v = $('castView'); if (!v) { v = document.createElement('div'); v.id = 'castView'; v.setAttribute('role', 'status'); document.body.appendChild(v); }
-  v.innerHTML = `<b>${CASTLE_LV[castleLv()].n}</b>`; v.hidden = false; document.documentElement.classList.add('cine');
-  if (document.activeElement) document.activeElement.blur(); addEventListener('keydown', cineTecla, true);
-  CINE.end = setTimeout(cineFim, (CINE.dur + 2) * 1000); // garantia: nunca fica preso
-}
-function cineFim() {
-  if (!CINE.on) return; CINE.on = false; clearTimeout(CINE.end); removeEventListener('keydown', cineTecla, true);
-  $('castView').hidden = true; document.documentElement.classList.remove('cine'); CASTJ[castleLv()] = null; CASTLEV.sig = '';
-}
-function cineDesenha(dt) {
-  CINE.t += dt; if (CINE.t >= CINE.dur) return cineFim();
-  const R = CASTLE_LV[castleLv()].R, cam = CINE.cam, cv = renderer.domElement, a = cv.width / cv.height, gira = -.3 + .5 * CINE.t / CINE.dur, D = R * 2.05, fog = scene.fog;
-  cam.aspect = a; cam.fov = a < 1.64 ? Math.atan(.385 / a) * 360 / Math.PI : 34; cam.updateProjectionMatrix();
-  cam.position.set(Math.sin(gira) * D, R * 2.15, Math.cos(gira) * D); cam.lookAt(0, R * .12, 0);
-  scene.fog = null; foeDraw(); renderer.render(scene, cam); scene.fog = fog;
 }

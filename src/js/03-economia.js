@@ -730,11 +730,11 @@ function renderForge() {
    O castelo começa pequeno (só o pátio e 3 casas). Cada expansão, feita com o cajado, afasta a muralha e o escudo e libera familiares e lugares
    que ficam mais longe da torre. Zera no Despertar, junto com os familiares (escolha do Vander). O preço é 1,5× o preço base do 1º familiar que o nível libera. */
 const CASTLE_LV = [null,
-  { n: 'Pátio de Pedra', R: 28, gen: null, it: ['Torre', 'Pátio de pedra', 'Aprendiz', 'Coruja', 'Golem'] },
-  { n: 'Campo de Ervas', R: 33, gen: 'sala', it: ['Salamandra', 'Fantasma', 'Jardim de Ervas'] },
-  { n: 'Muro do Poço', R: 37, gen: 'wyrm', it: ['Wyrm', 'Estrela', 'Fênix', 'Poço dos Desejos'] },
-  { n: 'Muro do Lago', R: 41, gen: 'grifo', it: ['Grifo', 'Ent', 'Lago de pesca'] },
-  { n: 'Grande Muralha', R: 46, gen: 'tita', it: ['Titã', 'Kraken', 'Dragão'] }];
+  { n: 'Pátio de Pedra', R: 28, gen: null, it: ['torre', 'patio', 'vela', 'coruja', 'golem'] },
+  { n: 'Campo de Ervas', R: 33, gen: 'sala', it: ['sala', 'fantasma', 'jardim'] },
+  { n: 'Muro do Poço', R: 37, gen: 'wyrm', it: ['wyrm', 'estrela', 'fenix', 'poco'] },
+  { n: 'Muro do Lago', R: 41, gen: 'grifo', it: ['grifo', 'ent', 'lago'] },
+  { n: 'Grande Muralha', R: 46, gen: 'tita', it: ['tita', 'kraken', 'dragao'] }];
 const CASTLE_MAX = CASTLE_LV.length - 1;
 const GEN_CASTLE = { faisca: 1, vela: 1, coruja: 1, golem: 1, sala: 2, fantasma: 2, wyrm: 3, estrela: 3, fenix: 3, grifo: 4, ent: 4, tita: 5, kraken: 5, dragao: 5 };
 const castleLv = () => Math.max(1, Math.min(CASTLE_MAX, S.castle || 1));
@@ -753,11 +753,14 @@ const castleAuto = () => castleNeedFor() && castleUp();
 function renderCastle() {
   if (curTab !== 'upg' || !$('castleBox')) return; const l = castleLv(), mx = l >= CASTLE_MAX, c = mx ? 0 : castleCost(l + 1), ok = !mx && S.mana >= c, sig = l + '|' + ok + '|' + c;
   if (sig === CASTLEV.sig) return; CASTLEV.sig = sig;
-  // v295 (pedido do Vander): só o que já foi liberado e o que o próximo nível libera; os seguintes ficam em segredo
-  const rows = CASTLE_LV.slice(1).map((L, i) => { const k = i + 1, st = k <= l ? 'ok' : k === l + 1 ? 'next' : 'lock';
-    return st === 'lock' ? `<div class="cstl lock"><i>${k}</i><div><b aria-label="ainda em segredo">? ? ?</b></div></div>`
-      : `<div class="cstl ${st}"><i>${k}</i><div><b>${L.n}</b><p>${L.it.map(x => `<span>${x}</span>`).join('')}</p></div>${st === 'ok' ? '<em>✓</em>' : ''}</div>`; }).join('');
-  $('castleBox').innerHTML = `${mx ? '<span class="selo cstfim">Castelo completo</span>' : `<button class="btn" id="castleBtn" ${ok ? '' : 'disabled'}><b>Expandir o castelo</b>${priceH('mana', c)}</button>`}<div class="cstlist">${rows}</div>`;
+  // v295 (pedido do Vander): o desenho do castelo de agora, o que o próximo nível libera e o que já é seu; o resto é segredo
+  const NOME = { torre: 'Torre', patio: 'Pátio', vela: 'Aprendiz', coruja: 'Coruja', golem: 'Golem', sala: 'Salamandra', fantasma: 'Fantasma', jardim: 'Jardim', wyrm: 'Wyrm', estrela: 'Estrela', fenix: 'Fênix', poco: 'Poço', grifo: 'Grifo', ent: 'Ent', lago: 'Lago', tita: 'Titã', kraken: 'Kraken', dragao: 'Dragão' };
+  const ret = id => { const u = G[id] ? THUMB[id] : castFoto(id); return `<figure>${u ? `<img alt="" src="${u}">` : '<i></i>'}<figcaption>${NOME[id]}</figcaption></figure>`; };
+  const passos = CASTLE_LV.slice(1).map((L, i) => `<i class="${i + 1 <= l ? 'ok' : i === l ? 'next' : ''}">${i + 1 <= l ? '✓' : i + 1}</i>`).join('');
+  const foto = castFoto(l);
+  $('castleBox').innerHTML = `<div class="csthero">${foto ? `<img alt="" src="${foto}">` : ''}<b>${CASTLE_LV[l].n}</b><div class="cstpassos">${passos}</div></div>`
+    + (mx ? '<span class="selo cstfim">Castelo completo</span>' : `<button class="btn" id="castleBtn" ${ok ? '' : 'disabled'}><b>Expandir o castelo</b>${priceH('mana', c)}</button><div class="cstbox next"><h5>Você vai ganhar</h5><div class="cstfigs">${CASTLE_LV[l + 1].it.map(ret).join('')}</div></div>`)
+    + `<div class="cstbox"><h5>Já é seu</h5><div class="cstfigs small">${CASTLE_LV.slice(1, l + 1).flatMap(L => L.it).map(ret).join('')}</div></div>`;
   const b = $('castleBtn'); if (b) b.addEventListener('click', () => { if (castleUp()) { renderShop(true); renderCastle(); } });
 }
 // v174: Biblioteca Arcana: estudos em tempo real (um por vez), pagos com mana; os níveis ficam até depois do Despertar

@@ -160,3 +160,62 @@ function cajadoFoto(sk = skinLv('mat'), rn = skinLv('run')) {
   const cam = new THREE.OrthographicCamera(-0.92, 0.92, 2.3, -2.3, 0.1, 20); cam.position.set(0.3, 0.68, 8); thumbR.render(cena, cam);
   const url = thumbR.domElement.toDataURL(); lin.value = lin0; thumbR.setSize(96, 96); thumbFree(); g.traverse(o => { if (o.isMesh && !o.userData.isHull) o.material.dispose(); }); CAJADO_IMG.set(chave, url); return url;
 }
+
+/* v295: o castelo em miniatura 3D (pedido do Vander: desenho caprichado). Cada foto é tirada uma vez e guardada na memória. */
+const CASTF = {};
+function castFoto(k) {
+  if (CASTF[k]) return CASTF[k];
+  if (typeof thumbInit !== 'function' || !thumbInit()) return '';
+  const M = c => std(c), peca = (g, geo, cor, x, y, z) => { const m = mesh(geo, M(cor), x, y, z); g.add(m); return m; };
+  const cil = (g, r1, r2, h, cor, x, y, z, n = 14) => peca(g, new THREE.CylinderGeometry(r1, r2, h, n), cor, x, y + h / 2, z);
+  const cone = (g, r, h, cor, x, y, z, n = 12) => peca(g, new THREE.ConeGeometry(r, h, n), cor, x, y + h / 2, z);
+  const caixa = (g, w, h, d, cor, x, y, z) => peca(g, new THREE.BoxGeometry(w, h, d), cor, x, y + h / 2, z);
+  const torre = (g, x, z) => {
+    cil(g, .62, .78, 1.5, '#c3c8da', x, 0, z); cil(g, .76, .7, .18, '#8d93ab', x, 1.5, z); cil(g, .52, .56, .9, '#d3d7e6', x, 1.66, z); cone(g, .82, 1.15, '#7a4fd0', x, 2.5, z); peca(g, new THREE.OctahedronGeometry(.22), '#8ff2e4', x, 3.85, z);
+    caixa(g, .34, .52, .12, '#7a4a22', x, 0, z + .75); caixa(g, .2, .3, .1, '#ffd36a', x, .85, z + .68); caixa(g, .18, .28, .1, '#ffd36a', x, 1.92, z + .52);
+  };
+  const jardim = (g, x, z) => {
+    caixa(g, 1.15, .14, .9, '#8a5a3a', x, 0, z);
+    ['#ff6fa8', '#ffd23f', '#b896ff', '#ff7a5a', '#ffffff', '#ffd23f'].forEach((c, i) => { const px = x - .36 + (i % 3) * .36, pz = z - .2 + Math.floor(i / 3) * .4; cone(g, .15, .26, '#4cae48', px, .12, pz, 7); peca(g, new THREE.IcosahedronGeometry(.11), c, px, .46, pz); });
+  };
+  const poco = (g, x, z) => {
+    cil(g, .46, .5, .42, '#a9b1d0', x, 0, z); cil(g, .33, .33, .06, '#3fb8e8', x, .4, z);
+    caixa(g, .08, .8, .08, '#7a4a22', x - .4, .3, z); caixa(g, .08, .8, .08, '#7a4a22', x + .4, .3, z); cone(g, .66, .42, '#d8484e', x, 1.05, z, 4).rotation.y = Math.PI / 4;
+  };
+  const lago = (g, x, z) => {
+    cil(g, .95, 1.02, .1, '#d9cfa8', x, 0, z, 20); cil(g, .8, .8, .06, '#3f9ae8', x, .08, z, 20);
+    cil(g, .16, .16, .05, '#4cae48', x + .3, .14, z + .2, 8); cone(g, .2, .2, '#ff8a3a', x - .2, .14, z - .05, 4).rotation.z = 1.2;
+  };
+  const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight('#e4ecff', '#3a3050', 0.62)); const sol = new THREE.DirectionalLight('#fff', 0.72); sol.position.set(-3, 5, 4); cena.add(sol);
+  const g = new THREE.Group(), cam = new THREE.PerspectiveCamera(26, 1, .1, 80), lin = outlineMat().uniforms.thick, lin0 = lin.value;
+  let w = 192, h = 192, url = '';
+  if (typeof k === 'number') {
+    const R = [0, 2.5, 3, 3.5, 4, 4.6][k], N = Math.round(R * 9);
+    cil(g, R + .9, R + .5, .4, '#4f9a3c', 0, -.41, 0, 40); cil(g, R * .56, R * .56, .04, '#cfc3a4', 0, -.02, 0, 32);
+    for (let i = 0; i < N; i++) { // muralha em volta, com o portão na frente
+      const a = (i + .5) / N * Math.PI * 2, x = Math.sin(a) * R, z = Math.cos(a) * R; if (Math.cos(a) > .965) continue;
+      const frente = z > R * .55, alt = frente ? .34 : .66, p = new THREE.Group(); p.position.set(x, 0, z); p.rotation.y = a; g.add(p);
+      caixa(p, 2 * Math.PI * R / N + .03, alt, .28, '#b9bfd2', 0, 0, 0); if (i % 2) caixa(p, .3, .18, .3, '#d3d7e6', 0, alt, 0);
+    }
+    [-1, 1].forEach(s => { const a = s * .3; cil(g, .26, .3, .85, '#c3c8da', Math.sin(a) * R, 0, Math.cos(a) * R, 10); cone(g, .36, .42, '#d8484e', Math.sin(a) * R, .85, Math.cos(a) * R, 10); });
+    if (k >= 5) [1.25, 2.35, 3.93, 5.03].forEach(a => { const x = Math.sin(a) * R, z = Math.cos(a) * R; cil(g, .42, .48, 1.3, '#c3c8da', x, 0, z); cone(g, .58, .8, '#7a4fd0', x, 1.3, z); caixa(g, .36, .22, .04, '#ffd23f', x + .18, 2.15, z); });
+    torre(g, 0, -R * .12);
+    [[-.62, .1], [.66, -.2], [.3, .62]].slice(0, k === 1 ? 3 : 1).forEach(([x, z]) => { cil(g, .3, .34, .4, '#e8d8b0', x * R, 0, z * R, 8); cone(g, .46, .42, '#c8643a', x * R, .4, z * R, 8); });
+    if (k >= 2) jardim(g, -R * .55, R * .3);
+    if (k >= 3) poco(g, R * .55, R * .26);
+    if (k >= 4) lago(g, R * .42, -R * .48);
+    [[-1, -.5], [1.02, .42], [-.8, .82], [.62, -.98]].forEach(([x, z]) => { const px = x * (R + .42) * .93, pz = z * (R + .42) * .93; if (Math.hypot(px, pz) < R + .35 || Math.hypot(px, pz) > R + .75) return; cil(g, .07, .09, .24, '#7a4a22', px, 0, pz, 6); cone(g, .3, .6, '#2f8448', px, .2, pz, 7); });
+    w = 720; h = 440; const d = (R + .9) * 3.05; cam.aspect = w / h; cam.position.set(0, d * .6, d * .8); cam.lookAt(0, .55, .1); lin.value = .006;
+  } else {
+    if (k === 'torre') { torre(g, 0, 0); cam.position.set(0, 4, 8.6); cam.lookAt(0, 1.9, 0); }
+    else if (k === 'patio') { cil(g, 1.2, 1.2, .2, '#cfc3a4', 0, 0, 0, 24); [-1, 0, 1].forEach(i => { caixa(g, .5, .5, .3, '#b9bfd2', i * .55, .2, -.55); caixa(g, .22, .18, .32, '#d3d7e6', i * .55, .7, -.55); }); cam.position.set(0, 3.4, 4.6); cam.lookAt(0, .25, 0); }
+    else if (k === 'jardim') { jardim(g, 0, 0); cam.position.set(0, 2.2, 2.6); cam.lookAt(0, .2, 0); }
+    else if (k === 'poco') { poco(g, 0, 0); cam.position.set(0, 2.2, 4); cam.lookAt(0, .7, 0); }
+    else { lago(g, 0, 0); cam.position.set(0, 3.2, 3.2); cam.lookAt(0, 0, 0); }
+    lin.value = .009;
+  }
+  outline(g); cena.add(g); cam.updateProjectionMatrix();
+  try { thumbR.setSize(w, h); thumbR.render(cena, cam); url = thumbR.domElement.toDataURL('image/png'); } catch (e) {}
+  lin.value = lin0; thumbR.setSize(96, 96); g.traverse(n => { if (n.isMesh && !n.userData.isHull) { n.geometry.dispose(); n.material.dispose(); } }); thumbFree();
+  if (url) CASTF[k] = url; return url;
+}

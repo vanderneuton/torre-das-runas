@@ -1941,10 +1941,26 @@ html.cheia .book .ftrack .ftn, html.cheia .book .ftrack .ftx { display: flex; }
 .book #castleBtn b { font-weight: 400; font-size: 26px; } .book #castleBtn s { color: #fff1cc; }
 .book #castleBtn:disabled { background: #5d7457; box-shadow: 0 3px 0 var(--ink); color: #dbe8d3; }
 .book .cstfim { display: block; text-align: center; padding: 14px; border-radius: 12px; }
-.book .cstl { min-height: 58px; } .book .cstl b { font-size: 18px; }
-.book .cstl p { display: flex; flex-wrap: wrap; gap: 4px; margin: 5px 0 0; } .book .cstl p span { padding: 2px 8px; border: 2px solid var(--ink); border-radius: 999px; background: #3f7a34; color: #fff1cc; font-size: 12.5px; line-height: 1.35; white-space: nowrap; }
-.book .cstl.next p span { background: #ffd36a; color: #2a1606; }
-.book .cstl.lock b { color: var(--muted); letter-spacing: 3px; }
+.csthero { position: relative; margin-bottom: 12px; border: 3px solid var(--ink); border-radius: 16px; overflow: hidden; background: radial-gradient(circle at 50% 35%, #8fd0ff, #3f6fc0); box-shadow: 0 4px 0 var(--ink); }
+.csthero img { display: block; width: 100%; margin-top: 26px; aspect-ratio: 720 / 440; object-fit: contain; }
+.csthero > b { position: absolute; left: 0; right: 0; top: 8px; text-align: center; font: 400 24px var(--f-fantasy); color: #fff1cc; text-shadow: 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 2px 0 var(--ink), 0 -2px 0 var(--ink), 0 4px 0 var(--ink); }
+.cstpassos { display: flex; justify-content: center; gap: 10px; padding: 8px; background: #2c5229; border-top: 3px solid var(--ink); }
+.cstpassos i { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; border: 3px solid var(--ink); background: #1d3a1c; color: #9fc492; font: 400 15px var(--f-num); font-style: normal; }
+.cstpassos i.ok { background: #5fc04a; color: #0b2a06; } .cstpassos i.next { background: #ffd36a; color: #2a1606; }
+.cstbox { margin-top: 12px; padding: 10px; border: 2.5px solid var(--ink); border-radius: 14px; background: #2c5229; box-shadow: 0 3px 0 var(--ink); }
+.cstbox.next { border-color: #ffd36a; }
+.cstbox h5 { margin: 0 0 8px; text-align: center; font: 400 18px var(--f-fantasy); color: #fff1cc; }
+.cstfigs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.cstfigs figure { width: 92px; margin: 0; text-align: center; }
+.cstfigs figure :is(img, i) { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; border: 2.5px solid var(--ink); border-radius: 16px; background: radial-gradient(circle at 50% 30%, #9fe07a, #3f8a34); }
+.cstfigs figcaption { margin-top: 3px; font-size: 13px; color: #fff1cc; white-space: nowrap; }
+.cstfigs.small figure { width: 62px; } .cstfigs.small figcaption { font-size: 11px; }
+
+/* v295: familiar que ainda não dá para comprar fica em segredo */
+.book .item.segredo .ico { position: relative; background: #11162c; }
+.book .item.segredo .ico > * { visibility: hidden; } .book .item.segredo .ico::after { content: '?'; position: absolute; inset: 0; display: grid; place-items: center; font: 400 30px var(--f-fantasy); color: #8d93ab; }
+.book .item.segredo .own, .book .item.segredo .cost, .book .item.segredo br { display: none; } .book .item.segredo .nm { color: var(--muted); letter-spacing: 3px; }
+.book .item.segredo { min-height: 66px; background-color: var(--s4); }
 </style>
 <!-- v283: abertura do app (círculo de runas). Aparece antes de tudo; quem abre é js/16-abertura-do-app.js -->
 <div class="openv" id="openView" role="status" aria-label="Abrindo Torre das Runas">
@@ -2685,7 +2701,7 @@ function fresh(keep) {
     runes: k.runes || 0, marco: k.marco || 1, marcoSeen: k.marcoSeen || 0, autoTree: !!k.autoTree, chc: k.chc || {}, chcAw: k.chcAw || {}, chcV: k.chcV || 0, refundAw: k.refundAw === undefined ? -1 : k.refundAw, escBr: k.escBr || '', intro: 0, awakenings: k.awakenings || 0, cometsCaught: k.cometsCaught || 0, buff: null,
     shards: k.shards || 0, wave: 1, bestWave: k.bestWave || 0, kills: k.kills || 0,
     relics: k.relics || {}, arsenal: k.arsenal || {}, pacts: k.pacts || {}, spells: k.spells || {},
-    merBought: k.merBought || 0, rains: k.rains || 0, snowmen: k.snowmen || 0, forja: k.forja || 0, fLuz: k.fLuz || 0, fRun: k.fRun || 0, cajSkin: Object.assign({}, k.cajSkin), rifts: k.rifts || 0, wisps: k.wisps || 0, leys: k.leys || 0, leyMax: k.leyMax || 0, meteors: k.meteors || 0, runcs: k.runcs || 0, runcDrops: k.runcDrops || 0, runcBest: k.runcBest || 0, craters: k.craters || 0, duels: k.duels || 0, duelLv: k.duelLv || 0, duelLoss: k.duelLoss || 0, alq: k.alq || { cur: null, end: 0, t: 0, inv: {}, act: {}, brews: 0, drinks: 0 }, ecos: k.ecos || 0, balloons: k.balloons || 0, ecoBest: k.ecoBest || 0, cofre: k.cofre || { amt: 0, t0: 0, n: 0, gain: 0, best: 0 }, fus: k.fus && Array.isArray(k.fus.g) ? k.fus : { g: [0, 0, 0, 0, 0, 0, 0, 0], c: 0, n: 0, best: 0, drops: 0 }, contr: k.contr || { offer: -1, cur: null, next: Date.now() + 120000, done: 0, fail: 0 }, res: k.res || { cur: null, end: 0, t: 0, lv: {}, done: 0 }, wheel: k.wheel || { next: 0, n: 0, jack: 0, tok: 0 }, chests: k.chests || { n: 0, gold: 0 }, xmas: k.xmas || null, xmasTotal: k.xmasTotal || 0, fest: k.fest || {}, reino: k.reino || null, des: k.des || null, ceu: k.ceu || null, abas: k.abas || { a: {}, v: {} }, bolts: k.bolts || 0, flies: k.flies || 0, jars: k.jars || 0, bloods: k.bloods || 0, bloodWins: k.bloodWins || 0, bloodPity: k.bloodPity || 0, daily: k.daily || null, dailySets: k.dailySets || 0, ench: k.ench || {}, ach: k.ach || {}, gift: k.gift || { last: '', streak: 0, total: 0 }, well: k.well || { next: 0, n: 0, wish: 0 }, fish: k.fish || {}, garden: k.garden || { plots: [], harv: 0, buff: 0, kinds: {} }, best: k.best || (k.trolls || k.lichs ? { troll: k.trolls || 0, lich: k.lichs || 0 } : {}), auto: k.auto || { gen: false, upg: false }, rainbows: k.rainbows || 0, consts: k.consts || {}, constTotal: k.constTotal || 0, skins: k.skins || { mage: 'classico', pet: 'natural', own: {} }, pet: k.pet || { xp: 0, meals: 5, mealT: Date.now(), name: '', lastPet: 0, fed: 0, finds: 0 }, trolls: k.trolls || 0, gosmas: k.gosmas || 0, discharges: k.discharges || 0, sinfonias: k.sinfonias || 0, cargas: k.cargas || 0, compassos: k.compassos || 0, ritmoBest: k.ritmoBest || 0, trn: k.trn || {}, trnUp: k.trnUp || {}, cps: k.cps || {}, truce: !!k.truce, mem: k.mem || { until: 0, mult: 1, next: 0, best: 0, n: 0 }, rajadas: k.rajadas || 0, serie: k.serie || 0, afinidade: k.afinidade || 0, transbordos: k.transbordos || 0, centelhas: k.centelhas || 0, focoMax: k.focoMax || 0, erupcoes: k.erupcoes || 0, lichs: k.lichs || 0, golpes: k.golpes || 0, golpeViu: k.golpeViu || 0, bestCombo: k.bestCombo || 0, waves: k.waves || 0, path: k.path || null, lastSave: Date.now(), started: k.started || Date.now()
+    merBought: k.merBought || 0, rains: k.rains || 0, snowmen: k.snowmen || 0, forja: k.forja || 0, fLuz: k.fLuz || 0, fRun: k.fRun || 0, cajSkin: Object.assign({}, k.cajSkin), visto: Object.assign({}, k.visto), rifts: k.rifts || 0, wisps: k.wisps || 0, leys: k.leys || 0, leyMax: k.leyMax || 0, meteors: k.meteors || 0, runcs: k.runcs || 0, runcDrops: k.runcDrops || 0, runcBest: k.runcBest || 0, craters: k.craters || 0, duels: k.duels || 0, duelLv: k.duelLv || 0, duelLoss: k.duelLoss || 0, alq: k.alq || { cur: null, end: 0, t: 0, inv: {}, act: {}, brews: 0, drinks: 0 }, ecos: k.ecos || 0, balloons: k.balloons || 0, ecoBest: k.ecoBest || 0, cofre: k.cofre || { amt: 0, t0: 0, n: 0, gain: 0, best: 0 }, fus: k.fus && Array.isArray(k.fus.g) ? k.fus : { g: [0, 0, 0, 0, 0, 0, 0, 0], c: 0, n: 0, best: 0, drops: 0 }, contr: k.contr || { offer: -1, cur: null, next: Date.now() + 120000, done: 0, fail: 0 }, res: k.res || { cur: null, end: 0, t: 0, lv: {}, done: 0 }, wheel: k.wheel || { next: 0, n: 0, jack: 0, tok: 0 }, chests: k.chests || { n: 0, gold: 0 }, xmas: k.xmas || null, xmasTotal: k.xmasTotal || 0, fest: k.fest || {}, reino: k.reino || null, des: k.des || null, ceu: k.ceu || null, abas: k.abas || { a: {}, v: {} }, bolts: k.bolts || 0, flies: k.flies || 0, jars: k.jars || 0, bloods: k.bloods || 0, bloodWins: k.bloodWins || 0, bloodPity: k.bloodPity || 0, daily: k.daily || null, dailySets: k.dailySets || 0, ench: k.ench || {}, ach: k.ach || {}, gift: k.gift || { last: '', streak: 0, total: 0 }, well: k.well || { next: 0, n: 0, wish: 0 }, fish: k.fish || {}, garden: k.garden || { plots: [], harv: 0, buff: 0, kinds: {} }, best: k.best || (k.trolls || k.lichs ? { troll: k.trolls || 0, lich: k.lichs || 0 } : {}), auto: k.auto || { gen: false, upg: false }, rainbows: k.rainbows || 0, consts: k.consts || {}, constTotal: k.constTotal || 0, skins: k.skins || { mage: 'classico', pet: 'natural', own: {} }, pet: k.pet || { xp: 0, meals: 5, mealT: Date.now(), name: '', lastPet: 0, fed: 0, finds: 0 }, trolls: k.trolls || 0, gosmas: k.gosmas || 0, discharges: k.discharges || 0, sinfonias: k.sinfonias || 0, cargas: k.cargas || 0, compassos: k.compassos || 0, ritmoBest: k.ritmoBest || 0, trn: k.trn || {}, trnUp: k.trnUp || {}, cps: k.cps || {}, truce: !!k.truce, mem: k.mem || { until: 0, mult: 1, next: 0, best: 0, n: 0 }, rajadas: k.rajadas || 0, serie: k.serie || 0, afinidade: k.afinidade || 0, transbordos: k.transbordos || 0, centelhas: k.centelhas || 0, focoMax: k.focoMax || 0, erupcoes: k.erupcoes || 0, lichs: k.lichs || 0, golpes: k.golpes || 0, golpeViu: k.golpeViu || 0, bestCombo: k.bestCombo || 0, waves: k.waves || 0, path: k.path || null, lastSave: Date.now(), started: k.started || Date.now()
   };
 }
 let S = fresh();
@@ -3462,11 +3478,11 @@ function renderForge() {
    O castelo começa pequeno (só o pátio e 3 casas). Cada expansão, feita com o cajado, afasta a muralha e o escudo e libera familiares e lugares
    que ficam mais longe da torre. Zera no Despertar, junto com os familiares (escolha do Vander). O preço é 1,5× o preço base do 1º familiar que o nível libera. */
 const CASTLE_LV = [null,
-  { n: 'Pátio de Pedra', R: 28, gen: null, it: ['Torre', 'Pátio de pedra', 'Aprendiz', 'Coruja', 'Golem'] },
-  { n: 'Campo de Ervas', R: 33, gen: 'sala', it: ['Salamandra', 'Fantasma', 'Jardim de Ervas'] },
-  { n: 'Muro do Poço', R: 37, gen: 'wyrm', it: ['Wyrm', 'Estrela', 'Fênix', 'Poço dos Desejos'] },
-  { n: 'Muro do Lago', R: 41, gen: 'grifo', it: ['Grifo', 'Ent', 'Lago de pesca'] },
-  { n: 'Grande Muralha', R: 46, gen: 'tita', it: ['Titã', 'Kraken', 'Dragão'] }];
+  { n: 'Pátio de Pedra', R: 28, gen: null, it: ['torre', 'patio', 'vela', 'coruja', 'golem'] },
+  { n: 'Campo de Ervas', R: 33, gen: 'sala', it: ['sala', 'fantasma', 'jardim'] },
+  { n: 'Muro do Poço', R: 37, gen: 'wyrm', it: ['wyrm', 'estrela', 'fenix', 'poco'] },
+  { n: 'Muro do Lago', R: 41, gen: 'grifo', it: ['grifo', 'ent', 'lago'] },
+  { n: 'Grande Muralha', R: 46, gen: 'tita', it: ['tita', 'kraken', 'dragao'] }];
 const CASTLE_MAX = CASTLE_LV.length - 1;
 const GEN_CASTLE = { faisca: 1, vela: 1, coruja: 1, golem: 1, sala: 2, fantasma: 2, wyrm: 3, estrela: 3, fenix: 3, grifo: 4, ent: 4, tita: 5, kraken: 5, dragao: 5 };
 const castleLv = () => Math.max(1, Math.min(CASTLE_MAX, S.castle || 1));
@@ -3485,11 +3501,14 @@ const castleAuto = () => castleNeedFor() && castleUp();
 function renderCastle() {
   if (curTab !== 'upg' || !$('castleBox')) return; const l = castleLv(), mx = l >= CASTLE_MAX, c = mx ? 0 : castleCost(l + 1), ok = !mx && S.mana >= c, sig = l + '|' + ok + '|' + c;
   if (sig === CASTLEV.sig) return; CASTLEV.sig = sig;
-  // v295 (pedido do Vander): só o que já foi liberado e o que o próximo nível libera; os seguintes ficam em segredo
-  const rows = CASTLE_LV.slice(1).map((L, i) => { const k = i + 1, st = k <= l ? 'ok' : k === l + 1 ? 'next' : 'lock';
-    return st === 'lock' ? `<div class="cstl lock"><i>${k}</i><div><b aria-label="ainda em segredo">? ? ?</b></div></div>`
-      : `<div class="cstl ${st}"><i>${k}</i><div><b>${L.n}</b><p>${L.it.map(x => `<span>${x}</span>`).join('')}</p></div>${st === 'ok' ? '<em>✓</em>' : ''}</div>`; }).join('');
-  $('castleBox').innerHTML = `${mx ? '<span class="selo cstfim">Castelo completo</span>' : `<button class="btn" id="castleBtn" ${ok ? '' : 'disabled'}><b>Expandir o castelo</b>${priceH('mana', c)}</button>`}<div class="cstlist">${rows}</div>`;
+  // v295 (pedido do Vander): o desenho do castelo de agora, o que o próximo nível libera e o que já é seu; o resto é segredo
+  const NOME = { torre: 'Torre', patio: 'Pátio', vela: 'Aprendiz', coruja: 'Coruja', golem: 'Golem', sala: 'Salamandra', fantasma: 'Fantasma', jardim: 'Jardim', wyrm: 'Wyrm', estrela: 'Estrela', fenix: 'Fênix', poco: 'Poço', grifo: 'Grifo', ent: 'Ent', lago: 'Lago', tita: 'Titã', kraken: 'Kraken', dragao: 'Dragão' };
+  const ret = id => { const u = G[id] ? THUMB[id] : castFoto(id); return `<figure>${u ? `<img alt="" src="${u}">` : '<i></i>'}<figcaption>${NOME[id]}</figcaption></figure>`; };
+  const passos = CASTLE_LV.slice(1).map((L, i) => `<i class="${i + 1 <= l ? 'ok' : i === l ? 'next' : ''}">${i + 1 <= l ? '✓' : i + 1}</i>`).join('');
+  const foto = castFoto(l);
+  $('castleBox').innerHTML = `<div class="csthero">${foto ? `<img alt="" src="${foto}">` : ''}<b>${CASTLE_LV[l].n}</b><div class="cstpassos">${passos}</div></div>`
+    + (mx ? '<span class="selo cstfim">Castelo completo</span>' : `<button class="btn" id="castleBtn" ${ok ? '' : 'disabled'}><b>Expandir o castelo</b>${priceH('mana', c)}</button><div class="cstbox next"><h5>Você vai ganhar</h5><div class="cstfigs">${CASTLE_LV[l + 1].it.map(ret).join('')}</div></div>`)
+    + `<div class="cstbox"><h5>Já é seu</h5><div class="cstfigs small">${CASTLE_LV.slice(1, l + 1).flatMap(L => L.it).map(ret).join('')}</div></div>`;
   const b = $('castleBtn'); if (b) b.addEventListener('click', () => { if (castleUp()) { renderShop(true); renderCastle(); } });
 }
 // v174: Biblioteca Arcana: estudos em tempo real (um por vez), pagos com mana; os níveis ficam até depois do Despertar
@@ -4076,15 +4095,19 @@ function renderShop(force) {
   GENS.forEach((g, gi) => {
     const b = famEls[g.id]; const un = unlockedGen(gi);
     b.hidden = !un && !(gi > 0 && unlockedGen(gi - 1));
-    b.classList.toggle('locked', !un);
+    // v295 (pedido do Vander): o familiar só aparece quando der para comprar o primeiro; depois continua revelado
+    if (un && !S.visto[g.id] && (S.gens[g.id] > 0 || S.mana >= costOf(g, 1))) S.visto = Object.assign({}, S.visto, { [g.id]: 1 });
+    const ve = un && !!S.visto[g.id];
+    b.classList.toggle('locked', !un); b.classList.toggle('segredo', !ve);
+    b.setAttribute('aria-label', ve ? '' : 'Familiar ainda em segredo'); if (ve) b.removeAttribute('aria-label');
     const cheio = S.gens[g.id] >= famCap(), n = Math.max(1, Math.min(famCap() - S.gens[g.id], buyQty === 'max' ? Math.max(1, maxAfford(g)) : buyQty)); const c = costOf(g, n);
-    b.querySelector('.nm').textContent = un ? g.name : '???';
-    b.querySelector('.dtx').textContent = un ? g.desc : 'Continue acumulando mana para descobrir.';
-    b.querySelector('.drate').textContent = un ? `${fmt(genRate(g))} mana/s cada` : '';
+    b.querySelector('.nm').textContent = ve ? g.name : '???';
+    b.querySelector('.dtx').textContent = ve ? g.desc : '';
+    b.querySelector('.drate').textContent = ve ? `${fmt(genRate(g))} mana/s cada` : '';
     b.querySelector('.own').textContent = S.gens[g.id];
-    const cw = un && !castleOk(g.id); b.classList.toggle('cwall', cw); // v259: descoberto, mas a casa dele fica fora da muralha
+    const cw = ve && !castleOk(g.id); b.classList.toggle('cwall', cw); // v259: descoberto, mas a casa dele fica fora da muralha
     if (cw) { const t = `Precisa da Expansão ${GEN_CASTLE[g.id]}`; if (b.querySelector('.drate').textContent !== t) b.querySelector('.drate').textContent = t; }
-    setCost(b, fmt(c), n > 1 ? `×${n}` : '');
+    setCost(b, ve ? fmt(c) : '', ve && n > 1 ? `×${n}` : '');
     if (cheio && !cw) b.querySelector('.drate').textContent = `Limite do desafio: ${DES_FAM}`; // v289: Poucos Amigos
     b.disabled = !un || cw || cheio || c > S.mana; b.classList.toggle('cant', cw || cheio || c > S.mana);
   });
@@ -10088,7 +10111,7 @@ $('awakeBtn').addEventListener('click', () => {
   const g = awakeGain(); if (g <= 0) return;
   if (!armed) { armed = true; $('awakeBtn').textContent = `Confirmar: ganhar ${fmt(g)} runa${g>1?'s':''} e ${desS().next ? `começar o desafio ${desDe(desS().next).nome}` : 'recomeçar'}`; $('awakeCancel').hidden = false; return; }
   if (AWK.busy) return; AWK.busy = true; $('awakeBtn').disabled = true; awakenFx(g, () => { AWK.busy = false; $('awakeBtn').disabled = false;
-  const keep = { runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: 50 * enchLvl('fragini') + 200 * enchLvl('fragini2') + efA('shards0'), bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: {}, pacts: {}, spells: {}, /* v238: o Despertar zera Fragmentos, Melhorias da Torre, feitiços, Dificuldade e a horda; só as relíquias ficam */ merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets, ench: S.ench, runeSpent: S.runeSpent || 0, ach: S.ach, gift: S.gift, well: S.well, fish: S.fish, garden: S.garden, best: S.best, auto: S.auto, rainbows: S.rainbows || 0, snowmen: S.snowmen || 0, wheel: S.wheel, res: S.res, rifts: S.rifts || 0, wisps: S.wisps || 0, leys: S.leys || 0, leyMax: S.leyMax || 0, meteors: S.meteors || 0, runcs: S.runcs || 0, runcDrops: S.runcDrops || 0, runcBest: S.runcBest || 0, craters: S.craters || 0, duels: S.duels || 0, duelLv: S.duelLv || 0, duelLoss: S.duelLoss || 0, alq: Object.assign({ cur: null, end: 0, t: 0, inv: {}, act: {}, brews: 0, drinks: 0 }, S.alq), ecos: S.ecos || 0, ecoBest: S.ecoBest || 0, contr: Object.assign({}, S.contr, { cur: null, offer: -1 }), cofre: Object.assign({ n: 0, gain: 0, best: 0 }, S.cofre, { amt: 0, t0: 0 }), fus: S.fus, balloons: S.balloons || 0, chests: S.chests || { n: 0, gold: 0 }, xmas: S.xmas || null, xmasTotal: S.xmasTotal || 0, fest: S.fest, reino: S.reino || {}, des: desDesperta(), ceu: S.ceu, abas: S.abas, bolts: S.bolts || 0, flies: S.flies || 0, jars: S.jars || 0, bloods: S.bloods || 0, bloodWins: S.bloodWins || 0, bloodPity: S.bloodPity || 0, consts: S.consts, constTotal: S.constTotal || 0, pet: S.pet, skins: S.skins, trolls: S.trolls || 0, gosmas: S.gosmas || 0, discharges: S.discharges || 0, sinfonias: S.sinfonias || 0, cargas: S.cargas || 0, compassos: S.compassos || 0, ritmoBest: S.ritmoBest || 0, trn: {}, trnUp: {}, cps: {}, truce: !!S.truce, mem: { until: 0, mult: 1, next: 0, best: (S.mem && S.mem.best) || 0, n: (S.mem && S.mem.n) || 0 }, rajadas: S.rajadas || 0, serie: S.serie || 0, afinidade: S.afinidade || 0, transbordos: S.transbordos || 0, centelhas: S.centelhas || 0, focoMax: S.focoMax || 0, erupcoes: S.erupcoes || 0, lichs: S.lichs || 0, golpes: S.golpes || 0, golpeViu: S.golpeViu || 0, bestCombo: S.bestCombo || 0, waves: S.waves || 0 }; // v280 (pedido do Vander): a Forja do Cajado e o Caminho do Arquimago também zeram
+  const keep = { visto: S.visto, runes: S.runes + g, allTimeMana: S.allTimeMana, awakenings: S.awakenings + 1, cometsCaught: S.cometsCaught, started: S.started, shards: 50 * enchLvl('fragini') + 200 * enchLvl('fragini2') + efA('shards0'), bestWave: S.bestWave, kills: S.kills, relics: S.relics, arsenal: {}, pacts: {}, spells: {}, /* v238: o Despertar zera Fragmentos, Melhorias da Torre, feitiços, Dificuldade e a horda; só as relíquias ficam */ merBought: S.merBought, rains: S.rains, daily: S.daily, dailySets: S.dailySets, ench: S.ench, runeSpent: S.runeSpent || 0, ach: S.ach, gift: S.gift, well: S.well, fish: S.fish, garden: S.garden, best: S.best, auto: S.auto, rainbows: S.rainbows || 0, snowmen: S.snowmen || 0, wheel: S.wheel, res: S.res, rifts: S.rifts || 0, wisps: S.wisps || 0, leys: S.leys || 0, leyMax: S.leyMax || 0, meteors: S.meteors || 0, runcs: S.runcs || 0, runcDrops: S.runcDrops || 0, runcBest: S.runcBest || 0, craters: S.craters || 0, duels: S.duels || 0, duelLv: S.duelLv || 0, duelLoss: S.duelLoss || 0, alq: Object.assign({ cur: null, end: 0, t: 0, inv: {}, act: {}, brews: 0, drinks: 0 }, S.alq), ecos: S.ecos || 0, ecoBest: S.ecoBest || 0, contr: Object.assign({}, S.contr, { cur: null, offer: -1 }), cofre: Object.assign({ n: 0, gain: 0, best: 0 }, S.cofre, { amt: 0, t0: 0 }), fus: S.fus, balloons: S.balloons || 0, chests: S.chests || { n: 0, gold: 0 }, xmas: S.xmas || null, xmasTotal: S.xmasTotal || 0, fest: S.fest, reino: S.reino || {}, des: desDesperta(), ceu: S.ceu, abas: S.abas, bolts: S.bolts || 0, flies: S.flies || 0, jars: S.jars || 0, bloods: S.bloods || 0, bloodWins: S.bloodWins || 0, bloodPity: S.bloodPity || 0, consts: S.consts, constTotal: S.constTotal || 0, pet: S.pet, skins: S.skins, trolls: S.trolls || 0, gosmas: S.gosmas || 0, discharges: S.discharges || 0, sinfonias: S.sinfonias || 0, cargas: S.cargas || 0, compassos: S.compassos || 0, ritmoBest: S.ritmoBest || 0, trn: {}, trnUp: {}, cps: {}, truce: !!S.truce, mem: { until: 0, mult: 1, next: 0, best: (S.mem && S.mem.best) || 0, n: (S.mem && S.mem.n) || 0 }, rajadas: S.rajadas || 0, serie: S.serie || 0, afinidade: S.afinidade || 0, transbordos: S.transbordos || 0, centelhas: S.centelhas || 0, focoMax: S.focoMax || 0, erupcoes: S.erupcoes || 0, lichs: S.lichs || 0, golpes: S.golpes || 0, golpeViu: S.golpeViu || 0, bestCombo: S.bestCombo || 0, waves: S.waves || 0 }; // v280 (pedido do Vander): a Forja do Cajado e o Caminho do Arquimago também zeram
   if (H_.active) endHorde(false);
   { const m0 = marco(); keep.marcoSeen = S.marcoSeen || 0; keep.autoTree = !!S.autoTree; keep.chc = S.chc || {}; keep.chcAw = S.chcAw || {}; keep.chcV = S.chcV || 0; keep.refundAw = S.refundAw === undefined ? -1 : S.refundAw; keep.escBr = S.escBr || ''; /* v273 */ keep.marco = m0 < MARCO_MAX && keep.runes >= MARCO_NEED[m0 + 1] ? m0 + 1 : m0; if (keep.marco > m0) setTimeout(() => toast(`Marco ${keep.marco} aberto na Árvore Rúnica! Novas melhorias liberadas.`, 6000, ['crown', '#ffd36a']), 1800); }
   S = fresh(keep); if (enchSeed()) gain(enchSeed(), true); { const ml = enchLvl('memoria'); if (ml) { S.gens.faisca += 5 * ml; S.gens.vela += 3 * ml; } S.gens.coruja += 2 * enchLvl('memoria2'); } /* Memória dos Familiares (v260: e Memória Ancestral) */ disarm(); toDay(); save(); knownUnlocks.clear(); layoutFamiliars(); renderShop(true); pathArm = null; applyPathLook(); desComecou(); // o cajado volta à madeira e à cor neutra
@@ -12565,6 +12588,65 @@ function cajadoFoto(sk = skinLv('mat'), rn = skinLv('run')) {
   g.add(...c.pecas, gem); outline(g); cena.add(g); g.updateMatrixWorld(true);
   const cam = new THREE.OrthographicCamera(-0.92, 0.92, 2.3, -2.3, 0.1, 20); cam.position.set(0.3, 0.68, 8); thumbR.render(cena, cam);
   const url = thumbR.domElement.toDataURL(); lin.value = lin0; thumbR.setSize(96, 96); thumbFree(); g.traverse(o => { if (o.isMesh && !o.userData.isHull) o.material.dispose(); }); CAJADO_IMG.set(chave, url); return url;
+}
+
+/* v295: o castelo em miniatura 3D (pedido do Vander: desenho caprichado). Cada foto é tirada uma vez e guardada na memória. */
+const CASTF = {};
+function castFoto(k) {
+  if (CASTF[k]) return CASTF[k];
+  if (typeof thumbInit !== 'function' || !thumbInit()) return '';
+  const M = c => std(c), peca = (g, geo, cor, x, y, z) => { const m = mesh(geo, M(cor), x, y, z); g.add(m); return m; };
+  const cil = (g, r1, r2, h, cor, x, y, z, n = 14) => peca(g, new THREE.CylinderGeometry(r1, r2, h, n), cor, x, y + h / 2, z);
+  const cone = (g, r, h, cor, x, y, z, n = 12) => peca(g, new THREE.ConeGeometry(r, h, n), cor, x, y + h / 2, z);
+  const caixa = (g, w, h, d, cor, x, y, z) => peca(g, new THREE.BoxGeometry(w, h, d), cor, x, y + h / 2, z);
+  const torre = (g, x, z) => {
+    cil(g, .62, .78, 1.5, '#c3c8da', x, 0, z); cil(g, .76, .7, .18, '#8d93ab', x, 1.5, z); cil(g, .52, .56, .9, '#d3d7e6', x, 1.66, z); cone(g, .82, 1.15, '#7a4fd0', x, 2.5, z); peca(g, new THREE.OctahedronGeometry(.22), '#8ff2e4', x, 3.85, z);
+    caixa(g, .34, .52, .12, '#7a4a22', x, 0, z + .75); caixa(g, .2, .3, .1, '#ffd36a', x, .85, z + .68); caixa(g, .18, .28, .1, '#ffd36a', x, 1.92, z + .52);
+  };
+  const jardim = (g, x, z) => {
+    caixa(g, 1.15, .14, .9, '#8a5a3a', x, 0, z);
+    ['#ff6fa8', '#ffd23f', '#b896ff', '#ff7a5a', '#ffffff', '#ffd23f'].forEach((c, i) => { const px = x - .36 + (i % 3) * .36, pz = z - .2 + Math.floor(i / 3) * .4; cone(g, .15, .26, '#4cae48', px, .12, pz, 7); peca(g, new THREE.IcosahedronGeometry(.11), c, px, .46, pz); });
+  };
+  const poco = (g, x, z) => {
+    cil(g, .46, .5, .42, '#a9b1d0', x, 0, z); cil(g, .33, .33, .06, '#3fb8e8', x, .4, z);
+    caixa(g, .08, .8, .08, '#7a4a22', x - .4, .3, z); caixa(g, .08, .8, .08, '#7a4a22', x + .4, .3, z); cone(g, .66, .42, '#d8484e', x, 1.05, z, 4).rotation.y = Math.PI / 4;
+  };
+  const lago = (g, x, z) => {
+    cil(g, .95, 1.02, .1, '#d9cfa8', x, 0, z, 20); cil(g, .8, .8, .06, '#3f9ae8', x, .08, z, 20);
+    cil(g, .16, .16, .05, '#4cae48', x + .3, .14, z + .2, 8); cone(g, .2, .2, '#ff8a3a', x - .2, .14, z - .05, 4).rotation.z = 1.2;
+  };
+  const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight('#e4ecff', '#3a3050', 0.62)); const sol = new THREE.DirectionalLight('#fff', 0.72); sol.position.set(-3, 5, 4); cena.add(sol);
+  const g = new THREE.Group(), cam = new THREE.PerspectiveCamera(26, 1, .1, 80), lin = outlineMat().uniforms.thick, lin0 = lin.value;
+  let w = 192, h = 192, url = '';
+  if (typeof k === 'number') {
+    const R = [0, 2.5, 3, 3.5, 4, 4.6][k], N = Math.round(R * 9);
+    cil(g, R + .9, R + .5, .4, '#4f9a3c', 0, -.41, 0, 40); cil(g, R * .56, R * .56, .04, '#cfc3a4', 0, -.02, 0, 32);
+    for (let i = 0; i < N; i++) { // muralha em volta, com o portão na frente
+      const a = (i + .5) / N * Math.PI * 2, x = Math.sin(a) * R, z = Math.cos(a) * R; if (Math.cos(a) > .965) continue;
+      const frente = z > R * .55, alt = frente ? .34 : .66, p = new THREE.Group(); p.position.set(x, 0, z); p.rotation.y = a; g.add(p);
+      caixa(p, 2 * Math.PI * R / N + .03, alt, .28, '#b9bfd2', 0, 0, 0); if (i % 2) caixa(p, .3, .18, .3, '#d3d7e6', 0, alt, 0);
+    }
+    [-1, 1].forEach(s => { const a = s * .3; cil(g, .26, .3, .85, '#c3c8da', Math.sin(a) * R, 0, Math.cos(a) * R, 10); cone(g, .36, .42, '#d8484e', Math.sin(a) * R, .85, Math.cos(a) * R, 10); });
+    if (k >= 5) [1.25, 2.35, 3.93, 5.03].forEach(a => { const x = Math.sin(a) * R, z = Math.cos(a) * R; cil(g, .42, .48, 1.3, '#c3c8da', x, 0, z); cone(g, .58, .8, '#7a4fd0', x, 1.3, z); caixa(g, .36, .22, .04, '#ffd23f', x + .18, 2.15, z); });
+    torre(g, 0, -R * .12);
+    [[-.62, .1], [.66, -.2], [.3, .62]].slice(0, k === 1 ? 3 : 1).forEach(([x, z]) => { cil(g, .3, .34, .4, '#e8d8b0', x * R, 0, z * R, 8); cone(g, .46, .42, '#c8643a', x * R, .4, z * R, 8); });
+    if (k >= 2) jardim(g, -R * .55, R * .3);
+    if (k >= 3) poco(g, R * .55, R * .26);
+    if (k >= 4) lago(g, R * .42, -R * .48);
+    [[-1, -.5], [1.02, .42], [-.8, .82], [.62, -.98]].forEach(([x, z]) => { const px = x * (R + .42) * .93, pz = z * (R + .42) * .93; if (Math.hypot(px, pz) < R + .35 || Math.hypot(px, pz) > R + .75) return; cil(g, .07, .09, .24, '#7a4a22', px, 0, pz, 6); cone(g, .3, .6, '#2f8448', px, .2, pz, 7); });
+    w = 720; h = 440; const d = (R + .9) * 3.05; cam.aspect = w / h; cam.position.set(0, d * .6, d * .8); cam.lookAt(0, .55, .1); lin.value = .006;
+  } else {
+    if (k === 'torre') { torre(g, 0, 0); cam.position.set(0, 4, 8.6); cam.lookAt(0, 1.9, 0); }
+    else if (k === 'patio') { cil(g, 1.2, 1.2, .2, '#cfc3a4', 0, 0, 0, 24); [-1, 0, 1].forEach(i => { caixa(g, .5, .5, .3, '#b9bfd2', i * .55, .2, -.55); caixa(g, .22, .18, .32, '#d3d7e6', i * .55, .7, -.55); }); cam.position.set(0, 3.4, 4.6); cam.lookAt(0, .25, 0); }
+    else if (k === 'jardim') { jardim(g, 0, 0); cam.position.set(0, 2.2, 2.6); cam.lookAt(0, .2, 0); }
+    else if (k === 'poco') { poco(g, 0, 0); cam.position.set(0, 2.2, 4); cam.lookAt(0, .7, 0); }
+    else { lago(g, 0, 0); cam.position.set(0, 3.2, 3.2); cam.lookAt(0, 0, 0); }
+    lin.value = .009;
+  }
+  outline(g); cena.add(g); cam.updateProjectionMatrix();
+  try { thumbR.setSize(w, h); thumbR.render(cena, cam); url = thumbR.domElement.toDataURL('image/png'); } catch (e) {}
+  lin.value = lin0; thumbR.setSize(96, 96); g.traverse(n => { if (n.isMesh && !n.userData.isHull) { n.geometry.dispose(); n.material.dispose(); } }); thumbFree();
+  if (url) CASTF[k] = url; return url;
 }
 /* ================= SALAS DA TORRE (v295, estilo escolhido pelo Vander) =================
    Cada aba e cada tela de dentro é um lugar da torre: cor própria (SALAS[k].c) e uma cena desenhada no alto (SALAS[k].d).

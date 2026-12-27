@@ -340,7 +340,23 @@ html.cheia .book .ftrack .ftn, html.cheia .book .ftrack .ftx { display: flex; }
 .book #castleBtn b { font-weight: 400; font-size: 26px; } .book #castleBtn s { color: #fff1cc; }
 .book #castleBtn:disabled { background: #5d7457; box-shadow: 0 3px 0 var(--ink); color: #dbe8d3; }
 .book .cstfim { display: block; text-align: center; padding: 14px; border-radius: 12px; }
-.book .cstl { min-height: 58px; } .book .cstl b { font-size: 18px; }
-.book .cstl p { display: flex; flex-wrap: wrap; gap: 4px; margin: 5px 0 0; } .book .cstl p span { padding: 2px 8px; border: 2px solid var(--ink); border-radius: 999px; background: #3f7a34; color: #fff1cc; font-size: 12.5px; line-height: 1.35; white-space: nowrap; }
-.book .cstl.next p span { background: #ffd36a; color: #2a1606; }
-.book .cstl.lock b { color: var(--muted); letter-spacing: 3px; }
+.csthero { position: relative; margin-bottom: 12px; border: 3px solid var(--ink); border-radius: 16px; overflow: hidden; background: radial-gradient(circle at 50% 35%, #8fd0ff, #3f6fc0); box-shadow: 0 4px 0 var(--ink); }
+.csthero img { display: block; width: 100%; margin-top: 26px; aspect-ratio: 720 / 440; object-fit: contain; }
+.csthero > b { position: absolute; left: 0; right: 0; top: 8px; text-align: center; font: 400 24px var(--f-fantasy); color: #fff1cc; text-shadow: 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 2px 0 var(--ink), 0 -2px 0 var(--ink), 0 4px 0 var(--ink); }
+.cstpassos { display: flex; justify-content: center; gap: 10px; padding: 8px; background: #2c5229; border-top: 3px solid var(--ink); }
+.cstpassos i { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; border: 3px solid var(--ink); background: #1d3a1c; color: #9fc492; font: 400 15px var(--f-num); font-style: normal; }
+.cstpassos i.ok { background: #5fc04a; color: #0b2a06; } .cstpassos i.next { background: #ffd36a; color: #2a1606; }
+.cstbox { margin-top: 12px; padding: 10px; border: 2.5px solid var(--ink); border-radius: 14px; background: #2c5229; box-shadow: 0 3px 0 var(--ink); }
+.cstbox.next { border-color: #ffd36a; }
+.cstbox h5 { margin: 0 0 8px; text-align: center; font: 400 18px var(--f-fantasy); color: #fff1cc; }
+.cstfigs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.cstfigs figure { width: 92px; margin: 0; text-align: center; }
+.cstfigs figure :is(img, i) { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; border: 2.5px solid var(--ink); border-radius: 16px; background: radial-gradient(circle at 50% 30%, #9fe07a, #3f8a34); }
+.cstfigs figcaption { margin-top: 3px; font-size: 13px; color: #fff1cc; white-space: nowrap; }
+.cstfigs.small figure { width: 62px; } .cstfigs.small figcaption { font-size: 11px; }
+
+/* v295: familiar que ainda não dá para comprar fica em segredo */
+.book .item.segredo .ico { position: relative; background: #11162c; }
+.book .item.segredo .ico > * { visibility: hidden; } .book .item.segredo .ico::after { content: '?'; position: absolute; inset: 0; display: grid; place-items: center; font: 400 30px var(--f-fantasy); color: #8d93ab; }
+.book .item.segredo .own, .book .item.segredo .cost, .book .item.segredo br { display: none; } .book .item.segredo .nm { color: var(--muted); letter-spacing: 3px; }
+.book .item.segredo { min-height: 66px; background-color: var(--s4); }

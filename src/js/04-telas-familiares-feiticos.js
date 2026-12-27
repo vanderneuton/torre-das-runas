@@ -452,15 +452,19 @@ function renderShop(force) {
   GENS.forEach((g, gi) => {
     const b = famEls[g.id]; const un = unlockedGen(gi);
     b.hidden = !un && !(gi > 0 && unlockedGen(gi - 1));
-    b.classList.toggle('locked', !un);
+    // v295 (pedido do Vander): o familiar só aparece quando der para comprar o primeiro; depois continua revelado
+    if (un && !S.visto[g.id] && (S.gens[g.id] > 0 || S.mana >= costOf(g, 1))) S.visto = Object.assign({}, S.visto, { [g.id]: 1 });
+    const ve = un && !!S.visto[g.id];
+    b.classList.toggle('locked', !un); b.classList.toggle('segredo', !ve);
+    b.setAttribute('aria-label', ve ? '' : 'Familiar ainda em segredo'); if (ve) b.removeAttribute('aria-label');
     const cheio = S.gens[g.id] >= famCap(), n = Math.max(1, Math.min(famCap() - S.gens[g.id], buyQty === 'max' ? Math.max(1, maxAfford(g)) : buyQty)); const c = costOf(g, n);
-    b.querySelector('.nm').textContent = un ? g.name : '???';
-    b.querySelector('.dtx').textContent = un ? g.desc : 'Continue acumulando mana para descobrir.';
-    b.querySelector('.drate').textContent = un ? `${fmt(genRate(g))} mana/s cada` : '';
+    b.querySelector('.nm').textContent = ve ? g.name : '???';
+    b.querySelector('.dtx').textContent = ve ? g.desc : '';
+    b.querySelector('.drate').textContent = ve ? `${fmt(genRate(g))} mana/s cada` : '';
     b.querySelector('.own').textContent = S.gens[g.id];
-    const cw = un && !castleOk(g.id); b.classList.toggle('cwall', cw); // v259: descoberto, mas a casa dele fica fora da muralha
+    const cw = ve && !castleOk(g.id); b.classList.toggle('cwall', cw); // v259: descoberto, mas a casa dele fica fora da muralha
     if (cw) { const t = `Precisa da Expansão ${GEN_CASTLE[g.id]}`; if (b.querySelector('.drate').textContent !== t) b.querySelector('.drate').textContent = t; }
-    setCost(b, fmt(c), n > 1 ? `×${n}` : '');
+    setCost(b, ve ? fmt(c) : '', ve && n > 1 ? `×${n}` : '');
     if (cheio && !cw) b.querySelector('.drate').textContent = `Limite do desafio: ${DES_FAM}`; // v289: Poucos Amigos
     b.disabled = !un || cw || cheio || c > S.mana; b.classList.toggle('cant', cw || cheio || c > S.mana);
   });

@@ -1935,6 +1935,16 @@ html.cheia .book .ftrack .ftn, html.cheia .book .ftrack .ftx { display: flex; }
 /* o quadro da produção na mesma letra clara do título (pedido do Vander) */
 .book .fusinfo .fusprod b, .book .fusinfo .fusprod span { color: #fff1cc; font-family: var(--f-fantasy); font-weight: 400; text-shadow: 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 2px 0 var(--ink), 0 -2px 0 var(--ink), 2px 2px 0 var(--ink), -2px 2px 0 var(--ink), 0 4px 0 var(--ink); }
 .book .fusinfo .fusprod b { font-size: 31px; } .book .fusinfo .fusprod span { font-size: 16px; }
+
+/* v295: Expansão do Castelo (botão grande verde; o que cada nível libera em etiquetas) */
+.book #castleBtn { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; min-height: 76px; padding: 8px 16px; background: radial-gradient(circle at 50% 0%, #7fd05a, #3f8a34 80%); box-shadow: inset 0 0 0 2px #c4f29a, 0 4px 0 var(--ink); color: #fff1cc; font: 400 17px var(--f-fantasy); text-shadow: 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 2px 0 var(--ink), 0 -2px 0 var(--ink), 2px 2px 0 var(--ink), -2px 2px 0 var(--ink), 0 4px 0 var(--ink); }
+.book #castleBtn b { font-weight: 400; font-size: 26px; } .book #castleBtn s { color: #fff1cc; }
+.book #castleBtn:disabled { background: #5d7457; box-shadow: 0 3px 0 var(--ink); color: #dbe8d3; }
+.book .cstfim { display: block; text-align: center; padding: 14px; border-radius: 12px; }
+.book .cstl { min-height: 58px; } .book .cstl b { font-size: 18px; }
+.book .cstl p { display: flex; flex-wrap: wrap; gap: 4px; margin: 5px 0 0; } .book .cstl p span { padding: 2px 8px; border: 2px solid var(--ink); border-radius: 999px; background: #3f7a34; color: #fff1cc; font-size: 12.5px; line-height: 1.35; white-space: nowrap; }
+.book .cstl.next p span { background: #ffd36a; color: #2a1606; }
+.book .cstl.lock b { color: var(--muted); letter-spacing: 3px; }
 </style>
 <!-- v283: abertura do app (círculo de runas). Aparece antes de tudo; quem abre é js/16-abertura-do-app.js -->
 <div class="openv" id="openView" role="status" aria-label="Abrindo Torre das Runas">
@@ -3452,11 +3462,11 @@ function renderForge() {
    O castelo começa pequeno (só o pátio e 3 casas). Cada expansão, feita com o cajado, afasta a muralha e o escudo e libera familiares e lugares
    que ficam mais longe da torre. Zera no Despertar, junto com os familiares (escolha do Vander). O preço é 1,5× o preço base do 1º familiar que o nível libera. */
 const CASTLE_LV = [null,
-  { n: 'Pátio de Pedra', R: 28, gen: null, txt: 'A torre, o pátio de pedra e as casas do Aprendiz, da Coruja e do Golem' },
-  { n: 'Campo de Ervas', R: 33, gen: 'sala', txt: 'Salamandra da Forja, Bibliotecário Fantasma e o Jardim de Ervas' },
-  { n: 'Muro do Poço', R: 37, gen: 'wyrm', txt: 'Wyrm de Cristal, Estrela Cativa, Fênix Rúnica e o Poço dos Desejos' },
-  { n: 'Muro do Lago', R: 41, gen: 'grifo', txt: 'Grifo das Alturas, Ent Ancião e o Lago (pesca)' },
-  { n: 'Grande Muralha', R: 46, gen: 'tita', txt: 'Titã de Runas, Kraken do Poço e Dragão Ancestral' }];
+  { n: 'Pátio de Pedra', R: 28, gen: null, it: ['Torre', 'Pátio de pedra', 'Aprendiz', 'Coruja', 'Golem'] },
+  { n: 'Campo de Ervas', R: 33, gen: 'sala', it: ['Salamandra', 'Fantasma', 'Jardim de Ervas'] },
+  { n: 'Muro do Poço', R: 37, gen: 'wyrm', it: ['Wyrm', 'Estrela', 'Fênix', 'Poço dos Desejos'] },
+  { n: 'Muro do Lago', R: 41, gen: 'grifo', it: ['Grifo', 'Ent', 'Lago de pesca'] },
+  { n: 'Grande Muralha', R: 46, gen: 'tita', it: ['Titã', 'Kraken', 'Dragão'] }];
 const CASTLE_MAX = CASTLE_LV.length - 1;
 const GEN_CASTLE = { faisca: 1, vela: 1, coruja: 1, golem: 1, sala: 2, fantasma: 2, wyrm: 3, estrela: 3, fenix: 3, grifo: 4, ent: 4, tita: 5, kraken: 5, dragao: 5 };
 const castleLv = () => Math.max(1, Math.min(CASTLE_MAX, S.castle || 1));
@@ -3475,9 +3485,11 @@ const castleAuto = () => castleNeedFor() && castleUp();
 function renderCastle() {
   if (curTab !== 'upg' || !$('castleBox')) return; const l = castleLv(), mx = l >= CASTLE_MAX, c = mx ? 0 : castleCost(l + 1), ok = !mx && S.mana >= c, sig = l + '|' + ok + '|' + c;
   if (sig === CASTLEV.sig) return; CASTLEV.sig = sig;
+  // v295 (pedido do Vander): só o que já foi liberado e o que o próximo nível libera; os seguintes ficam em segredo
   const rows = CASTLE_LV.slice(1).map((L, i) => { const k = i + 1, st = k <= l ? 'ok' : k === l + 1 ? 'next' : 'lock';
-    return `<div class="cstl ${st}"><i>${k}</i><div><b>${L.n}</b><small>${L.txt}</small></div>${k <= l ? '<em>✓</em>' : ''}</div>`; }).join('');
-  $('castleBox').innerHTML = `<div class="rescard castle${mx ? ' max' : ''}"><h4>${CASTLE_LV[l].n}<small>expansão ${l}/${CASTLE_MAX}</small></h4>${mx ? '<span class="selo">Completo</span>' : `<button class="btn" id="castleBtn" ${ok ? '' : 'disabled'}>Expandir ${priceH('mana', c)}</button>`}<div class="rd">${mx ? 'O castelo está completo.' : `Próxima: <b>${CASTLE_LV[l + 1].n}</b>. O mago afasta a muralha com o cajado e o escudo cresce junto.`}</div></div><div class="cstlist">${rows}</div>`;
+    return st === 'lock' ? `<div class="cstl lock"><i>${k}</i><div><b aria-label="ainda em segredo">? ? ?</b></div></div>`
+      : `<div class="cstl ${st}"><i>${k}</i><div><b>${L.n}</b><p>${L.it.map(x => `<span>${x}</span>`).join('')}</p></div>${st === 'ok' ? '<em>✓</em>' : ''}</div>`; }).join('');
+  $('castleBox').innerHTML = `${mx ? '<span class="selo cstfim">Castelo completo</span>' : `<button class="btn" id="castleBtn" ${ok ? '' : 'disabled'}><b>Expandir o castelo</b>${priceH('mana', c)}</button>`}<div class="cstlist">${rows}</div>`;
   const b = $('castleBtn'); if (b) b.addEventListener('click', () => { if (castleUp()) { renderShop(true); renderCastle(); } });
 }
 // v174: Biblioteca Arcana: estudos em tempo real (um por vez), pagos com mana; os níveis ficam até depois do Despertar
@@ -10130,7 +10142,7 @@ const HELP = {
   fus: () => HL(`A cada <b>${FUS.every} toques</b> no cristal cai uma Pedra Rúnica na mesa.`, 'Toque numa pedra e depois em outra <b>igual</b> para juntar as duas numa pedra mais forte.', 'Cada pedra aumenta a produção para sempre: nível I = +0,5%, IV = +10%, VIII = +175%. Fundir sempre rende mais que deixar as duas separadas.', '<b>Fundir tudo</b> junta todos os pares de uma vez.', 'As pedras continuam depois do Despertar.'),
   cofre: () => HL(`Guarda metade da sua mana (até ${COFRE.hrs || 1} hora${(COFRE.hrs || 1) > 1 ? 's' : ''} de produção).`, `Ela rende <b>${fmtPct(COFRE.rate)} por minuto</b>, até +${Math.round(COFRE.max * 100)}%, mesmo com o jogo fechado.`, 'Retire quando quiser: volta tudo mais o rendimento.', 'Retire antes de Despertar, porque o Despertar esvazia o cofre.'),
   contr: () => HL('De tempos em tempos o Conselho dos Magos propõe um <b>desafio com prazo</b>.', 'Aceite e cumpra a tempo para ganhar <b>vários minutos de produção</b> de uma vez.', 'Se recusar ou não der tempo, outro chega mais tarde.'),
-  castelo: () => HL('O castelo começa pequeno: só o pátio de pedra e as casas do Aprendiz, da Coruja e do Golem.', 'Cada <b>expansão</b> afasta a muralha e o escudo e libera familiares e lugares mais longe da torre: jardim, poço, lago e as casas dos familiares grandes.', 'Um familiar que precisa de mais espaço mostra <b>Precisa da Expansão N</b>.', 'A autocompra de familiares também expande o castelo quando precisa.', 'O <b>Despertar</b> volta o castelo para o pátio, junto com os familiares.'),
+  castelo: () => HL('O castelo começa pequeno: só o pátio de pedra e as casas do Aprendiz, da Coruja e do Golem.', 'O mago afasta a muralha com o cajado e o escudo cresce junto.', 'Cada <b>expansão</b> abre lugar para mais familiares e novidades. O que vem depois da próxima é segredo.', 'Um familiar que precisa de mais espaço mostra <b>Precisa da Expansão N</b>.', 'A autocompra de familiares também expande o castelo quando precisa.', 'O <b>Despertar</b> volta o castelo para o pátio, junto com os familiares.'),
   forja: () => HL('Gaste mana para melhorar o cajado em três partes, cada uma com um efeito.', '<b>Material</b>: toques 30% mais fortes por nível, inclusive na horda. <b>Luz</b>: +25% de dano da torre e do cajado na horda. <b>Runas</b>: +8% de produção de mana.', 'O cajado muda no desenho e no mago.', 'As três partes zeram no Despertar.'),
   mem: () => HL('Treino do mago: o cristal acende runas em sequência. Toque nelas <b>na mesma ordem</b>.', 'A cada acerto a sequência cresce uma runa e o prêmio aumenta. Complete todas as sequências do nível para o prêmio máximo: <b>+100% de mana por 30 min</b> no nível 1, e mais 20% por nível.', 'O bônus vale para a produção e para os toques. Errar termina o treino e você fica com o que já ganhou.', 'Depois do treino o mago descansa 10 minutos. Não dá para treinar durante a horda.'),
   alq: () => HL('Prepare um elixir por vez: custa <b>1 runa</b> e leva <b>3 minutos</b>.', 'Ele fica pronto mesmo com o jogo fechado e vai para a prateleira (até 3 de cada).', 'Beba quando quiser: o efeito dura alguns minutos e soma se beber de novo.'),

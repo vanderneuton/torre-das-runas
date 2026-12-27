@@ -334,3 +334,13 @@ html.cheia .book .ftrack .ftn, html.cheia .book .ftrack .ftx { display: flex; }
 /* o quadro da produção na mesma letra clara do título (pedido do Vander) */
 .book .fusinfo .fusprod b, .book .fusinfo .fusprod span { color: #fff1cc; font-family: var(--f-fantasy); font-weight: 400; text-shadow: 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 2px 0 var(--ink), 0 -2px 0 var(--ink), 2px 2px 0 var(--ink), -2px 2px 0 var(--ink), 0 4px 0 var(--ink); }
 .book .fusinfo .fusprod b { font-size: 31px; } .book .fusinfo .fusprod span { font-size: 16px; }
+
+/* v295: Expansão do Castelo (botão grande verde; o que cada nível libera em etiquetas) */
+.book #castleBtn { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; min-height: 76px; padding: 8px 16px; background: radial-gradient(circle at 50% 0%, #7fd05a, #3f8a34 80%); box-shadow: inset 0 0 0 2px #c4f29a, 0 4px 0 var(--ink); color: #fff1cc; font: 400 17px var(--f-fantasy); text-shadow: 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 2px 0 var(--ink), 0 -2px 0 var(--ink), 2px 2px 0 var(--ink), -2px 2px 0 var(--ink), 0 4px 0 var(--ink); }
+.book #castleBtn b { font-weight: 400; font-size: 26px; } .book #castleBtn s { color: #fff1cc; }
+.book #castleBtn:disabled { background: #5d7457; box-shadow: 0 3px 0 var(--ink); color: #dbe8d3; }
+.book .cstfim { display: block; text-align: center; padding: 14px; border-radius: 12px; }
+.book .cstl { min-height: 58px; } .book .cstl b { font-size: 18px; }
+.book .cstl p { display: flex; flex-wrap: wrap; gap: 4px; margin: 5px 0 0; } .book .cstl p span { padding: 2px 8px; border: 2px solid var(--ink); border-radius: 999px; background: #3f7a34; color: #fff1cc; font-size: 12.5px; line-height: 1.35; white-space: nowrap; }
+.book .cstl.next p span { background: #ffd36a; color: #2a1606; }
+.book .cstl.lock b { color: var(--muted); letter-spacing: 3px; }

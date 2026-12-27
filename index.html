@@ -12692,6 +12692,16 @@ function cajadoFoto(sk = skinLv('mat'), rn = skinLv('run')) {
 
 /* v295: o castelo em miniatura 3D (pedido do Vander: desenho caprichado). Cada foto é tirada uma vez e guardada na memória. */
 const CASTF = {};
+// retrato do jardim, do poço e do lago tirado das próprias peças do jogo: sempre igual ao que aparece na tela
+function castDoJogo(k) {
+  const gj = new THREE.Group(), copia = o => { const c = o.clone(true); c.traverse(n => { n.visible = true; }); return c; };
+  if (k === 'poco') { if (!WELL.g) buildWell(); const c = copia(WELL.g); c.position.set(0, 0, 0); c.rotation.y = 0.5; gj.add(c); }
+  else if (k === 'jardim') { if (!GARV.g) buildGarden(); const c = new THREE.Group(); GARV.g.children.slice(0, 1).forEach(o => c.add(copia(o)));
+    GARV.local.forEach(([x, z], i) => { const p = plantModel(['luz', 'cogu', 'estrela', 'lirio'][i % 4]); p.position.set(x, 0.28, z); outline(p); c.add(p); }); gj.add(c); }
+  else { if (!POND.objs.length) return null; const c = new THREE.Group(); POND.objs.forEach(o => { const q = copia(o); q.position.x -= POND.x; q.position.z -= POND.z; if (o !== POND.sombras) c.add(q); });
+    c.rotation.y = Math.PI - Math.atan2(-POND.x, -POND.z); gj.add(c); const fw = new THREE.Group(), fi = outline(buildFish('lume')); fw.add(fi); fw.scale.setScalar(2.4); fw.position.set(0, 2.4, 1); fw.rotation.set(-0.25, Math.PI / 2, 0); gj.add(fw); }
+  return gj;
+}
 function castFoto(k) {
   if (CASTF[k]) return CASTF[k];
   if (typeof thumbInit !== 'function' || !thumbInit()) return '';
@@ -12713,7 +12723,8 @@ function castFoto(k) {
   };
   const lago = (g, x, z) => { // margem torta de areia, água com fundo mais escuro, pedras, vitórias-régias, taboas, píer e um peixe pulando
     const bolha = (r, h, cor, y, f) => { const geo = new THREE.CylinderGeometry(r, r, h, 40), p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), k = 1 + .13 * Math.sin(3 * a + f) + .06 * Math.cos(5 * a); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k * .8); } return peca(g, geo, cor, x, y + h / 2, z); };
-    bolha(1.12, .1, '#e8d39a', 0, .6); bolha(.92, .08, '#35a8e8', .07, .6); bolha(.55, .03, '#2376c8', .14, 2).userData.noOutline = true;
+    bolha(1.05, .1, '#2f7a3a', 0, .6); // sem areia (pedido do Vander)
+     bolha(.92, .08, '#35a8e8', .07, .6); bolha(.55, .03, '#2376c8', .14, 2).userData.noOutline = true;
     [[-1.02, -.3, .17], [-.82, -.56, .11], [1.0, .26, .15], [.82, .52, .1], [-.2, -.82, .13]].forEach(([a, b, r]) => peca(g, new THREE.DodecahedronGeometry(r), '#a9b1c8', x + a, .1 + r * .5, z + b).scale.y = .7);
     [[-.5, .28, .2], [-.18, .46, .13], [.5, -.3, .16]].forEach(([a, b, r], i) => { peca(g, new THREE.CylinderGeometry(r, r, .04, 16, 1, false, .5, 5.4), '#4cc04a', x + a, .18, z + b); if (i !== 1) { cone(g, .09, .13, '#ff86c0', x + a, .2, z + b, 7); peca(g, new THREE.IcosahedronGeometry(.045), '#ffd23f', x + a, .35, z + b); } });
     [[.72, -.5, .7], [.88, -.36, .52], [.6, -.64, .48]].forEach(([a, b, h]) => { cil(g, .025, .03, h, '#3f8a34', x + a, .08, z + b, 6); cil(g, .065, .065, .2, '#8a5232', x + a, .08 + h - .1, z + b, 8); });
@@ -12726,7 +12737,12 @@ function castFoto(k) {
   const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight('#e4ecff', '#3a3050', 0.62)); const sol = new THREE.DirectionalLight('#fff', 0.72); sol.position.set(-3, 5, 4); cena.add(sol);
   const g = new THREE.Group(), cam = new THREE.PerspectiveCamera(26, 1, .1, 80), lin = outlineMat().uniforms.thick, lin0 = lin.value;
   let w = 192, h = 192, url = '';
-  if (typeof k === 'number') {
+  const gj = k === 'jardim' || k === 'poco' || k === 'lago' ? castDoJogo(k) : null;
+  if (gj) {
+    cena.add(gj); gj.updateMatrixWorld(true); const bx = new THREE.Box3(); gj.traverse(n => { if (n.isMesh && !n.isInstancedMesh) bx.expandByObject(n); }); const cm = bx.getCenter(new THREE.Vector3()), tam = bx.getSize(new THREE.Vector3());
+    const d = Math.max(tam.x, tam.y * 1.25, tam.z) * 0.5 / Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * (k === 'lago' ? 0.98 : 1.12), el = k === 'lago' ? 0.95 : 0.55;
+    cam.position.set(cm.x, cm.y + d * Math.sin(el), cm.z + d * Math.cos(el)); cam.lookAt(cm); lin.value = .006;
+  } else if (typeof k === 'number') {
     const R = [0, 2.8, 3.2, 3.6, 4, 4.5][k], N = Math.round(R * 8), B = R + .95;
     const bola = (r, cor, x, y, z, sy = 1) => { const m = peca(g, new THREE.IcosahedronGeometry(r, 1), cor, x, y, z); m.scale.y = sy; return m; };
     const em = (a, r) => [Math.sin(a) * r, Math.cos(a) * r];
@@ -12783,7 +12799,7 @@ function castFoto(k) {
     else { lago(g, 0, 0); cam.position.set(0, 4.2, 4.6); cam.lookAt(0, .12, 0); }
     lin.value = String(k).startsWith('peixe:') ? .006 : .009;
   }
-  outline(g); cena.add(g); cam.updateProjectionMatrix();
+  if (!gj) outline(g); cena.add(g); cam.updateProjectionMatrix();
   try { thumbR.setSize(w, h); thumbR.render(cena, cam); url = thumbR.domElement.toDataURL('image/png'); } catch (e) {}
   lin.value = lin0; thumbR.setSize(96, 96); g.traverse(n => { if (n.isMesh && !n.userData.isHull) { n.geometry.dispose(); n.material.dispose(); } }); thumbFree();
   if (url) CASTF[k] = url; return url;

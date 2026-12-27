@@ -827,6 +827,10 @@ const PATHS = {
     gem: '#d48cff', emi: '#8a1f6a', beam: '#e0a0ff',
     svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle class="pe-corona" cx="32" cy="32" r="24" fill="none" stroke="#ff4f6d" stroke-width="3" stroke-dasharray="6 5" opacity=".9"/><circle cx="32" cy="32" r="17" fill="#c48cff" stroke="#05060c" stroke-width="2.5"/><circle cx="38" cy="27" r="15" fill="#1a1238" stroke="#05060c" stroke-width="2.5"/><path d="M22 40l2 2M18 30l3 0M27 47l1 3" stroke="#ff4f6d" stroke-width="2" stroke-linecap="round"/><circle cx="35" cy="24" r="1.6" fill="#ff4f6d"/><circle cx="42" cy="24" r="1.6" fill="#ff4f6d"/></svg>' },
 };
+const PATH_GANHA = { // o que cada caminho faz, em quatro selos (a explicação inteira fica no "?")
+  luz: [['mana', 'Produção constante'], ['sun', 'Dia mais forte'], ['shield', 'Escudo se cura'], ['spark', 'Bênçãos maiores']],
+  trevas: [['hand', 'Toques fortes'], ['moon', 'Noite mais forte'], ['skull', 'Inimigos dão mana'], ['bolt', 'Combo dobrado']],
+};
 const PATH_CIRC = 10, pathOpen = () => !!S.path || fi() >= PATH_CIRC - 1;
 const pathSeen = () => pathOpen() || fi() >= 5 || (S.awakenings || 0) > 0; // o card aparece antes, dizendo quando abre
 const pathSwapCost = () => Math.max(10, Math.ceil((S.runes || 0) * 0.1));
@@ -846,12 +850,14 @@ function renderPath() {
   const box = $('pathBox'); if (!box) return;
   // v258: o caminho fica só no próprio card (Poderes > Caminho do Arquimago), não dentro da lista de Poderes Arcanos
   { const sec = $('pathSec'); sec.hidden = !pathSeen(); }
-  const open = pathOpen(), key = [open, S.path, pathArm, enchFree() >= pathSwapCost(), pathSwapCost(), H_ && H_.active].join('|'); if (key === pathKey) return; pathKey = key;
-  if (!open) { box.className = 'pathbox lockd'; box.innerHTML = `<p>Chegue ao <b>Círculo Estelar ${PATH_CIRC}</b> nesta torre para escolher entre a magia da luz e a magia sombria.</p>`; return; }
+  const open = pathOpen(), vis = !!box.offsetParent, key = [open, vis, S.path, pathArm, enchFree() >= pathSwapCost(), pathSwapCost(), H_ && H_.active, Object.keys(ICO3D_IMG).length].join('|'); if (key === pathKey) return; pathKey = key;
+  const foto = p => { const u = vis ? caminhoFoto(p) : ''; return `<div class="pfoto">${u ? `<img alt="" src="${u}">` : ''}</div>`; };
+  if (!open) { box.className = 'pathbox lockd'; box.innerHTML = ['luz', 'trevas'].map(p => `<div class="pcard ${p}">${foto(p)}<b>${PATHS[p].name}</b></div>`).join('') + `<p>Abre no <b>Círculo Estelar ${PATH_CIRC}</b></p>`; return; }
   const card = (p, cur) => { const P = PATHS[p], arm = pathArm === p, swap = !!S.path && !cur, c = pathSwapCost();
-    const lbl = cur ? 'Seu caminho' : arm ? (swap ? `Confirmar troca ${priceH('rune', c)}` : `Confirmar: ${P.btn}`) : swap ? `Trocar ${priceH('rune', c)}` : P.btn;
+    const selos = PATH_GANHA[p].map(([ic, t]) => `<li>${ICO3D_IMG[ic] ? `<img alt="" src="${ICO3D_IMG[ic]}">` : ''}<span>${t}</span></li>`).join('');
+    const lbl = cur ? '✓ Seu caminho' : arm ? (swap ? `Confirmar troca ${priceH('rune', c)}` : `Confirmar: ${P.btn}`) : swap ? `Trocar ${priceH('rune', c)}` : P.btn;
     const dis = cur || (swap && enchFree() < c) || (H_ && H_.active);
-    return `<div class="pcard ${p}${cur ? ' cur' : ''}${S.path && !cur ? ' other' : ''}"><div class="pemb">${P.svg}</div><b>${P.name}</b><small>${P.txt}</small><button class="btn ${p === 'luz' ? '' : 'rune'} pbtn" type="button" data-path="${p}"${dis ? ' disabled' : ''}>${lbl}</button></div>`; };
+    return `<div class="pcard ${p}${cur ? ' cur' : ''}${S.path && !cur ? ' other' : ''}">${foto(p)}<b>${P.name}</b><ul class="pganha">${selos}</ul><button class="btn ${p === 'luz' ? '' : 'rune'} pbtn" type="button" data-path="${p}"${dis ? ' disabled' : ''}>${lbl}</button></div>`; };
   box.className = 'pathbox' + (S.path ? ' chosen ' + S.path : '');
   box.innerHTML = card('luz', S.path === 'luz') + card('trevas', S.path === 'trevas') + (pathArm ? '<button class="btn small pcancel" type="button">Cancelar</button>' : '');
   box.querySelectorAll('[data-path]').forEach(b => b.addEventListener('click', () => choosePath(b.dataset.path)));

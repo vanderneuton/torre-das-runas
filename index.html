@@ -1971,6 +1971,22 @@ html.cheia .book .ftrack .ftn, html.cheia .book .ftrack .ftx { display: flex; }
 /* v295: durante a horda, só a setinha (no computador o grimório fica apagado e sem toque) */
 @media (max-width: 860px) { html.luta .grip { pointer-events: none; } }
 @media (min-width: 861px) { html.luta .book { opacity: .45; filter: grayscale(.6); pointer-events: none; } }
+
+/* Caminho do Arquimago: dois retratos do mago, um no dia e outro na noite */
+.book .pathbox .pcard { padding: 0 0 10px; overflow: hidden; gap: 8px; grid-template-rows: auto auto 1fr auto; align-content: stretch; border: 3px solid var(--ink); border-radius: 16px; }
+.book .pathbox .pcard.luz { background: #8a5c14; } .book .pathbox .pcard.trevas { background: #362066; }
+.pathbox .pfoto { justify-self: stretch; aspect-ratio: 6 / 7; border-bottom: 3px solid var(--ink); }
+.pathbox .pfoto img { display: block; width: 100%; height: 100%; }
+.pathbox .luz .pfoto { background: radial-gradient(circle at 50% 42%, #fff6c8 0 24%, #ffe08a 24.5% 38%, #ffc857 38.5% 54%, #f6a73c 54.5%); }
+.pathbox .trevas .pfoto { background: radial-gradient(circle at 16% 18%, #fff 0 1.5px, transparent 2px), radial-gradient(circle at 84% 12%, #fff 0 2px, transparent 2.5px), radial-gradient(circle at 88% 52%, #e0c8ff 0 1.5px, transparent 2px), radial-gradient(circle at 10% 60%, #e0c8ff 0 2px, transparent 2.5px), radial-gradient(circle at 50% 42%, #8a62e0 0 24%, #5b3aa8 24.5% 38%, #3b2580 38.5% 54%, #241658 54.5%); }
+.book .pathbox .pcard b { font-size: 24px; -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; }
+.pganha { list-style: none; margin: 0; padding: 0 8px; display: grid; gap: 5px; align-content: start; justify-self: stretch; }
+.pganha li { display: flex; align-items: center; gap: 6px; text-align: left; font: 700 13px/1.15 var(--f-val); color: #fff4dc; background: rgba(5,6,12,.38); border: 2px solid var(--ink); border-radius: 10px; padding: 3px 6px 3px 3px; min-height: 34px; }
+.pganha img { width: 28px; height: 28px; flex: none; }
+.book .pathbox .pbtn { justify-self: stretch; margin: auto 8px 0; min-height: 46px; }
+.pathbox.lockd { display: grid; padding: 0; border: 0; } .pathbox.lockd .pcard b { color: #fff4dc; } .pathbox.lockd .pfoto img { filter: brightness(0); opacity: .55; } .pathbox.lockd p { grid-column: 1 / -1; text-align: center; color: #fff4dc; }
+.pathbox { margin-bottom: 64px; } /* o botão redondo da tela cheia não fica por cima dos botões */
+.book .pathbox .pcard.cur .pbtn:disabled { background: #6fd05a; color: #0d2a08; opacity: 1; filter: none; }
 </style>
 <!-- v283: abertura do app (círculo de runas). Aparece antes de tudo; quem abre é js/16-abertura-do-app.js -->
 <div class="openv" id="openView" role="status" aria-label="Abrindo Torre das Runas">
@@ -4481,6 +4497,10 @@ const PATHS = {
     gem: '#d48cff', emi: '#8a1f6a', beam: '#e0a0ff',
     svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle class="pe-corona" cx="32" cy="32" r="24" fill="none" stroke="#ff4f6d" stroke-width="3" stroke-dasharray="6 5" opacity=".9"/><circle cx="32" cy="32" r="17" fill="#c48cff" stroke="#05060c" stroke-width="2.5"/><circle cx="38" cy="27" r="15" fill="#1a1238" stroke="#05060c" stroke-width="2.5"/><path d="M22 40l2 2M18 30l3 0M27 47l1 3" stroke="#ff4f6d" stroke-width="2" stroke-linecap="round"/><circle cx="35" cy="24" r="1.6" fill="#ff4f6d"/><circle cx="42" cy="24" r="1.6" fill="#ff4f6d"/></svg>' },
 };
+const PATH_GANHA = { // o que cada caminho faz, em quatro selos (a explicação inteira fica no "?")
+  luz: [['mana', 'Produção constante'], ['sun', 'Dia mais forte'], ['shield', 'Escudo se cura'], ['spark', 'Bênçãos maiores']],
+  trevas: [['hand', 'Toques fortes'], ['moon', 'Noite mais forte'], ['skull', 'Inimigos dão mana'], ['bolt', 'Combo dobrado']],
+};
 const PATH_CIRC = 10, pathOpen = () => !!S.path || fi() >= PATH_CIRC - 1;
 const pathSeen = () => pathOpen() || fi() >= 5 || (S.awakenings || 0) > 0; // o card aparece antes, dizendo quando abre
 const pathSwapCost = () => Math.max(10, Math.ceil((S.runes || 0) * 0.1));
@@ -4500,12 +4520,14 @@ function renderPath() {
   const box = $('pathBox'); if (!box) return;
   // v258: o caminho fica só no próprio card (Poderes > Caminho do Arquimago), não dentro da lista de Poderes Arcanos
   { const sec = $('pathSec'); sec.hidden = !pathSeen(); }
-  const open = pathOpen(), key = [open, S.path, pathArm, enchFree() >= pathSwapCost(), pathSwapCost(), H_ && H_.active].join('|'); if (key === pathKey) return; pathKey = key;
-  if (!open) { box.className = 'pathbox lockd'; box.innerHTML = `<p>Chegue ao <b>Círculo Estelar ${PATH_CIRC}</b> nesta torre para escolher entre a magia da luz e a magia sombria.</p>`; return; }
+  const open = pathOpen(), vis = !!box.offsetParent, key = [open, vis, S.path, pathArm, enchFree() >= pathSwapCost(), pathSwapCost(), H_ && H_.active, Object.keys(ICO3D_IMG).length].join('|'); if (key === pathKey) return; pathKey = key;
+  const foto = p => { const u = vis ? caminhoFoto(p) : ''; return `<div class="pfoto">${u ? `<img alt="" src="${u}">` : ''}</div>`; };
+  if (!open) { box.className = 'pathbox lockd'; box.innerHTML = ['luz', 'trevas'].map(p => `<div class="pcard ${p}">${foto(p)}<b>${PATHS[p].name}</b></div>`).join('') + `<p>Abre no <b>Círculo Estelar ${PATH_CIRC}</b></p>`; return; }
   const card = (p, cur) => { const P = PATHS[p], arm = pathArm === p, swap = !!S.path && !cur, c = pathSwapCost();
-    const lbl = cur ? 'Seu caminho' : arm ? (swap ? `Confirmar troca ${priceH('rune', c)}` : `Confirmar: ${P.btn}`) : swap ? `Trocar ${priceH('rune', c)}` : P.btn;
+    const selos = PATH_GANHA[p].map(([ic, t]) => `<li>${ICO3D_IMG[ic] ? `<img alt="" src="${ICO3D_IMG[ic]}">` : ''}<span>${t}</span></li>`).join('');
+    const lbl = cur ? '✓ Seu caminho' : arm ? (swap ? `Confirmar troca ${priceH('rune', c)}` : `Confirmar: ${P.btn}`) : swap ? `Trocar ${priceH('rune', c)}` : P.btn;
     const dis = cur || (swap && enchFree() < c) || (H_ && H_.active);
-    return `<div class="pcard ${p}${cur ? ' cur' : ''}${S.path && !cur ? ' other' : ''}"><div class="pemb">${P.svg}</div><b>${P.name}</b><small>${P.txt}</small><button class="btn ${p === 'luz' ? '' : 'rune'} pbtn" type="button" data-path="${p}"${dis ? ' disabled' : ''}>${lbl}</button></div>`; };
+    return `<div class="pcard ${p}${cur ? ' cur' : ''}${S.path && !cur ? ' other' : ''}">${foto(p)}<b>${P.name}</b><ul class="pganha">${selos}</ul><button class="btn ${p === 'luz' ? '' : 'rune'} pbtn" type="button" data-path="${p}"${dis ? ' disabled' : ''}>${lbl}</button></div>`; };
   box.className = 'pathbox' + (S.path ? ' chosen ' + S.path : '');
   box.innerHTML = card('luz', S.path === 'luz') + card('trevas', S.path === 'trevas') + (pathArm ? '<button class="btn small pcancel" type="button">Cancelar</button>' : '');
   box.querySelectorAll('[data-path]').forEach(b => b.addEventListener('click', () => choosePath(b.dataset.path)));
@@ -10237,7 +10259,7 @@ const HELP = {
   arsenal: () => HL('Melhorias de defesa da torre, compradas com <b>Fragmentos</b>.', 'Vão até o nível 25. O <b>Altar de Fragmentos</b> não tem limite: dá para melhorar para sempre.', 'Zeram no Despertar, junto com os Fragmentos.'),
   pacts: () => HL('Deixam os monstros <b>mais fortes</b>, mas dão <b>mais recompensas</b>.', 'Só dá para mudar de dia.', 'Desfazer não devolve os Fragmentos.'),
   relics: () => HL('Caem dos monstros (chefes sempre deixam uma).', 'Cada relíquia dá um bônus para sempre.', 'Repetidas sobem de nível: comum +1, rara +2, épica +4, lendária +8.', 'Continuam depois do Despertar.'),
-  path: () => HL('Escolha um caminho quando a torre chegar ao <b>Círculo Estelar 10</b>.', '<b>Aurora</b> (luz): produção constante, dia mais forte, escudo que se cura.', '<b>Eclipse</b> (sombra): toques fortes, noite mais forte, combo dobrado.', 'Cada caminho libera melhorias e um ramo da Árvore Rúnica só dele.', 'O Despertar zera a escolha: na torre nova você escolhe de novo, de graça, no Círculo Estelar 10. Os nós já comprados do ramo ficam guardados.', 'Trocar no meio da torre custa runas.'),
+  path: () => HL('Escolha um caminho quando a torre chegar ao <b>Círculo Estelar 10</b>.', '<b>Aurora</b> (luz): produção constante, dia mais forte, escudo que se cura, bênçãos maiores.', '<b>Eclipse</b> (sombra): toques fortes, noite mais forte, inimigos que rendem mana, combo dobrado.', 'Cada caminho libera melhorias e um ramo da Árvore Rúnica só dele.', 'O Despertar zera a escolha: na torre nova você escolhe de novo, de graça, no Círculo Estelar 10. Os nós já comprados do ramo ficam guardados.', 'Trocar no meio da torre custa runas.'),
   bestiary: () => HL('Cada monstro derrotado entra no Bestiário.', 'Derrotando muitos do mesmo tipo ele ganha <b>estrelas</b> (até 4).', 'Cada estrela dá +1% de dano da torre e +1% de Fragmentos.', 'Monstros que você ainda não enfrentou aparecem só como sombra.'),
   fus: () => HL(`A cada <b>${FUS.every} toques</b> no cristal cai uma Pedra Rúnica na mesa.`, 'Toque numa pedra e depois em outra <b>igual</b> para juntar as duas numa pedra mais forte.', 'Cada pedra aumenta a produção para sempre: nível I = +0,5%, IV = +10%, VIII = +175%. Fundir sempre rende mais que deixar as duas separadas.', '<b>Fundir tudo</b> junta todos os pares de uma vez.', 'As pedras continuam depois do Despertar.'),
   cofre: () => HL(`Guarda metade da sua mana (até ${COFRE.hrs || 1} hora${(COFRE.hrs || 1) > 1 ? 's' : ''} de produção).`, `Ela rende <b>${fmtPct(COFRE.rate)} por minuto</b>, até +${Math.round(COFRE.max * 100)}%, mesmo com o jogo fechado.`, 'Retire quando quiser: volta tudo mais o rendimento.', 'Retire antes de Despertar, porque o Despertar esvazia o cofre.'),
@@ -12701,6 +12723,30 @@ function castDoJogo(k) {
   else { if (!POND.objs.length) return null; const c = new THREE.Group(); POND.objs.forEach(o => { const q = copia(o); q.position.x -= POND.x; q.position.z -= POND.z; if (o !== POND.sombras) c.add(q); });
     c.rotation.y = Math.PI - Math.atan2(-POND.x, -POND.z); gj.add(c); const fw = new THREE.Group(), fi = outline(buildFish('lume')); fw.add(fi); fw.scale.setScalar(2.4); fw.position.set(0, 2.4, 1); fw.rotation.set(-0.25, Math.PI / 2, 0); gj.add(fw); }
   return gj;
+}
+/* retratos do Caminho do Arquimago: o próprio mago do jogador (mesmo manto e cajado) com a mana da cor do caminho, na frente do sol ou da lua em 3D */
+const CAMF = {};
+function caminhoFoto(p) {
+  if (!THREEOK || !mage || !thumbInit()) return '';
+  const P = PATHS[p], sig = p + '|' + [S.mage && JSON.stringify(S.mage), forgeTotal(), JSON.stringify(S.cajado || 0)].join();
+  if (CAMF[sig]) return CAMF[sig];
+  const u = mage.userData, soltos = [];
+  forgeLook(); // o cajado do retrato é sempre o que está na mão do mago
+  const copia = o => { let n;
+    if (o.isMesh && !o.isInstancedMesh) { let m = o.material; if (o === u.gem || o === u.halo) { m = m.clone(); m.color.set(o === u.gem ? P.gem : P.beam); m.emissive.set(P.emi); soltos.push(m); } n = new THREE.Mesh(o.geometry, m); n.userData.noOutline = o.userData.noOutline; }
+    else n = new THREE.Group();
+    n.position.copy(o.position); n.quaternion.copy(o.quaternion); n.scale.copy(o.scale);
+    o.children.forEach(c => { if (c.visible && !c.userData.isHull && (c.isMesh || c.isGroup)) n.add(copia(c)); });
+    return n; };
+  const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight(p === 'luz' ? '#fff0cc' : '#c8b8ff', '#2a2440', 0.66)); const sol = new THREE.DirectionalLight('#fff', 0.72); sol.position.set(-2, 3, 4); cena.add(sol);
+  const g = new THREE.Group(), m = new THREE.Group(); m.add(copia(u.body), copia(u.arm)); /* sem os enfeites que flutuam em volta */ m.rotation.set(0, -0.22, 0); m.scale.setScalar(1); g.add(m);
+  const n = p === 'luz' ? 'mel_sol' : 'mel_lua', mat = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), astro = new THREE.Mesh(blenderGeo(n, ARTE_PAL[n]), mat);
+  astro.position.set(0, 2.25, -1.5); astro.scale.setScalar(p === 'luz' ? 1.9 : 1.7); g.add(astro); soltos.push(mat);
+  const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = .0055; outlineFino(outline(g)); cena.add(g);
+  const cam = new THREE.PerspectiveCamera(24, 360 / 420, .1, 60); cam.position.set(0, 2.65, 11.1); cam.lookAt(0, 2.08, 0);
+  thumbR.setSize(360, 420); thumbR.render(cena, cam); const url = thumbR.domElement.toDataURL('image/png');
+  lin.value = lin0; thumbR.setSize(96, 96); thumbFree(); soltos.forEach(x => x.dispose());
+  return CAMF[sig] = url;
 }
 function castFoto(k) {
   if (CASTF[k]) return CASTF[k];

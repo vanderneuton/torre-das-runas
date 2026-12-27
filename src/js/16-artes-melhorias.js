@@ -173,6 +173,30 @@ function castDoJogo(k) {
     c.rotation.y = Math.PI - Math.atan2(-POND.x, -POND.z); gj.add(c); const fw = new THREE.Group(), fi = outline(buildFish('lume')); fw.add(fi); fw.scale.setScalar(2.4); fw.position.set(0, 2.4, 1); fw.rotation.set(-0.25, Math.PI / 2, 0); gj.add(fw); }
   return gj;
 }
+/* retratos do Caminho do Arquimago: o próprio mago do jogador (mesmo manto e cajado) com a mana da cor do caminho, na frente do sol ou da lua em 3D */
+const CAMF = {};
+function caminhoFoto(p) {
+  if (!THREEOK || !mage || !thumbInit()) return '';
+  const P = PATHS[p], sig = p + '|' + [S.mage && JSON.stringify(S.mage), forgeTotal(), JSON.stringify(S.cajado || 0)].join();
+  if (CAMF[sig]) return CAMF[sig];
+  const u = mage.userData, soltos = [];
+  forgeLook(); // o cajado do retrato é sempre o que está na mão do mago
+  const copia = o => { let n;
+    if (o.isMesh && !o.isInstancedMesh) { let m = o.material; if (o === u.gem || o === u.halo) { m = m.clone(); m.color.set(o === u.gem ? P.gem : P.beam); m.emissive.set(P.emi); soltos.push(m); } n = new THREE.Mesh(o.geometry, m); n.userData.noOutline = o.userData.noOutline; }
+    else n = new THREE.Group();
+    n.position.copy(o.position); n.quaternion.copy(o.quaternion); n.scale.copy(o.scale);
+    o.children.forEach(c => { if (c.visible && !c.userData.isHull && (c.isMesh || c.isGroup)) n.add(copia(c)); });
+    return n; };
+  const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight(p === 'luz' ? '#fff0cc' : '#c8b8ff', '#2a2440', 0.66)); const sol = new THREE.DirectionalLight('#fff', 0.72); sol.position.set(-2, 3, 4); cena.add(sol);
+  const g = new THREE.Group(), m = new THREE.Group(); m.add(copia(u.body), copia(u.arm)); /* sem os enfeites que flutuam em volta */ m.rotation.set(0, -0.22, 0); m.scale.setScalar(1); g.add(m);
+  const n = p === 'luz' ? 'mel_sol' : 'mel_lua', mat = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), astro = new THREE.Mesh(blenderGeo(n, ARTE_PAL[n]), mat);
+  astro.position.set(0, 2.25, -1.5); astro.scale.setScalar(p === 'luz' ? 1.9 : 1.7); g.add(astro); soltos.push(mat);
+  const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = .0055; outlineFino(outline(g)); cena.add(g);
+  const cam = new THREE.PerspectiveCamera(24, 360 / 420, .1, 60); cam.position.set(0, 2.65, 11.1); cam.lookAt(0, 2.08, 0);
+  thumbR.setSize(360, 420); thumbR.render(cena, cam); const url = thumbR.domElement.toDataURL('image/png');
+  lin.value = lin0; thumbR.setSize(96, 96); thumbFree(); soltos.forEach(x => x.dispose());
+  return CAMF[sig] = url;
+}
 function castFoto(k) {
   if (CASTF[k]) return CASTF[k];
   if (typeof thumbInit !== 'function' || !thumbInit()) return '';

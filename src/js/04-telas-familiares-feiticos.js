@@ -339,7 +339,7 @@ $('buyAll').addEventListener('click', buyAll);
 $('giftBtn').addEventListener('click', () => giftOpen()); 
 $('awayTake').addEventListener('click', awayCollect); $('awayView').addEventListener('pointerdown', e => e.stopPropagation()); $('giftTake').addEventListener('click', giftTake);
 $('giftClose').addEventListener('click', () => { $('giftView').hidden = true; giftCheck(); });
-$('giftView').addEventListener('pointerdown', e => { e.stopPropagation(); if (e.target === $('giftView') && !giftReady()) { $('giftView').hidden = true; giftCheck(); } });
+$('giftView').addEventListener('pointerdown', e => { e.stopPropagation(); if (e.target === $('giftView')) { $('giftView').hidden = true; giftCheck(); } });
 // v147: Autocompra. Familiares: libera no Círculo Estelar 6 ou depois do 1º Despertar. Melhorias: Círculo Estelar 10 ou 2 Despertares
 const autoGenOk = () => enchLvl('autofam') > 0, autoUpgOk = () => enchLvl('autoupg') > 0; // v238: só pela Árvore Rúnica
 const AUTO = { t: 0, sum: 0, n: 0, shown: null };

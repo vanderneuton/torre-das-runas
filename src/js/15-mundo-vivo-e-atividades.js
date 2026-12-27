@@ -599,26 +599,36 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
   if (S.mana < u.cost) { b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); return; } buyUpg(u); FLOG.sig = ''; renderFishLog(); });
 setInterval(() => renderFishLog(true), 1000);
 /* ================= PRESENTE DO DIA (v151) ================= */
-// um presente por dia; abrir em dias seguidos sobe a sequência (7 presentes que se repetem, mais fortes a cada semana completa)
-const GIFTS = [
-  { t: '10 min de produção', f: w => ({ mana: (mps() + mpc()) * 600 * w }) },
-  { t: 'Fragmentos', f: w => ({ shards: Math.ceil((hordesOpen() ? shardPer(hordeLvl()) : 2) * 12 * w) }) },
-  { t: '30 min de produção', f: w => ({ mana: (mps() + mpc()) * 1800 * w }) },
-  { t: 'Xp da raposa e refeições cheias', f: w => ({ xp: Math.round((300 + 30 * petLv()) * w), meals: 1 }) },
-  { t: '1 hora de produção', f: w => ({ mana: (mps() + mpc()) * 3600 * w }) },
-  { t: 'Muitos Fragmentos', f: w => ({ shards: Math.ceil((hordesOpen() ? shardPer(hordeLvl()) : 2) * 36 * w) }) },
-  { t: 'Baú: 2 horas de produção e Runas', f: w => ({ mana: (mps() + mpc()) * 7200 * w, runes: 2 + Math.floor((S.gift.streak || 0) / 7) }) },
+// um presente por dia; cada dia em que se abre um presente avança a sequência. São 30 dias (pedido do Vander): nos dias comuns um prêmio pequeno
+// e nos dias 7, 14, 21 e 30 um baú maior; depois do 30 recomeça, e os presentes ficam mais fortes a cada semana completa.
+const giftMana = seg => w => ({ mana: (mps() + mpc()) * seg * w });
+const giftFrag = n => w => ({ shards: Math.ceil((hordesOpen() ? shardPer(hordeLvl()) : 2) * n * w) });
+const giftBau = (horas, runes) => ({ t: `Baú: ${horas} horas de produção e ${runes} Runas`, ic: ['mana', 'rune'], bau: true, f: w => ({ mana: (mps() + mpc()) * horas * 3600 * w, runes }) });
+const GIFT_COMUNS = [
+  { t: '10 min de produção', ic: ['mana'], f: giftMana(600) },
+  { t: 'Fragmentos', ic: ['shard'], f: giftFrag(12) },
+  { t: '30 min de produção', ic: ['mana'], f: giftMana(1800) },
+  { t: 'Xp da raposa e refeições cheias', ic: ['paw', 'fish'], f: w => ({ xp: Math.round((300 + 30 * petLv()) * w), meals: 1 }) },
+  { t: '1 hora de produção', ic: ['mana'], f: giftMana(3600) },
+  { t: 'Muitos Fragmentos', ic: ['shard'], f: giftFrag(36) },
 ];
+const GIFT_BAUS = { 7: giftBau(2, 3), 14: giftBau(3, 4), 21: giftBau(4, 5), 30: giftBau(8, 8) };
+const GIFTS = []; { let c = 0; for (let d = 1; d <= 30; d++) GIFTS.push(GIFT_BAUS[d] || GIFT_COMUNS[c++ % GIFT_COMUNS.length]); }
 const dayStr = (off = 0) => { const d = new Date(Date.now() + off * 86400000); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 const giftReady = () => S.gift.last !== dayStr();
-const giftNextStreak = () => S.gift.last === dayStr(-1) ? (S.gift.streak || 0) + 1 : 1;
+const giftNextStreak = () => (S.gift.streak || 0) + 1; // conta dias jogados, não seguidos: perder um dia não zera (pedido do Vander)
 function giftOpen(auto) {
-  const v = $('giftView'), st = giftNextStreak(), idx = (st - 1) % 7, week = Math.floor((st - 1) / 7), w = 1 + Math.min(0.5, 0.1 * week);
-  const L = $('giftDays'); L.innerHTML = '';
-  GIFTS.forEach((G, i) => { const d = document.createElement('div'); d.className = 'gday' + (i < idx ? ' got' : i === idx ? ' now' : ''); d.innerHTML = `<b>Dia ${i + 1}</b><span></span>`; d.querySelector('span').textContent = G.t; L.appendChild(d); });
-  $('giftStreak').textContent = st > 1 ? `Sequência: ${st} dias seguidos${week ? ` · presentes +${Math.round((w - 1) * 100)}%` : ''}` : 'Volte amanhã para continuar a sequência!';
-  { const u = bauFoto(); if (u) $('giftChest').style.setProperty('--bau', `url(${u})`); }
-  $('giftChest').className = BAU_IMG ? 'chest tres' : 'chest'; $('giftRes').textContent = ''; $('giftTake').hidden = false; $('giftTake').disabled = !giftReady(); $('giftClose').hidden = true;
+  const v = $('giftView'), st = giftNextStreak(), idx = (st - 1) % 30, week = Math.floor((st - 1) / 7), w = 1 + Math.min(0.5, 0.1 * week);
+  const u = bauFoto(), L = $('giftDays'); L.innerHTML = '';
+  if (u) v.style.setProperty('--bau', `url(${u})`);
+  GIFTS.forEach((G, i) => {
+    const d = document.createElement('div'); d.className = 'gday' + (G.bau ? ' grande' : '') + (i < idx ? ' got' : i === idx ? ' now' : ''); d.title = G.t; d.setAttribute('aria-label', `Dia ${i + 1}: ${G.t}`);
+    d.innerHTML = `<b>${i + 1}</b>` + (G.bau && u ? '<i class="mini"></i>' : ICO3D_IMG[G.ic[0]] ? `<img alt="" src="${ICO3D_IMG[G.ic[0]]}">` : ''); L.appendChild(d);
+  });
+  $('giftHoje').textContent = `Dia ${idx + 1}: ${GIFTS[idx].t}`;
+  $('giftChest').querySelector('.premios')?.remove();
+  $('giftStreak').textContent = st > 1 ? `${st}º dia de presente${week ? ` · presentes +${Math.round((w - 1) * 100)}%` : ''}` : 'Cada dia jogado conta. Não precisa ser seguido!';
+  $('giftChest').className = BAU_IMG ? 'chest tres' : 'chest'; $('giftRes').textContent = ''; $('giftTake').hidden = false; $('giftTake').disabled = !giftReady(); $('giftClose').hidden = false; $('giftClose').textContent = giftReady() ? 'Abrir depois' : 'Fechar';
   v.hidden = false; GIFT.idx = idx; GIFT.w = w; GIFT.st = st;
 }
 const GIFT = { idx: 0, w: 1, st: 1 };
@@ -630,9 +640,20 @@ function giftTake() {
   if (r.xp) { petXp(r.xp); parts.push(`+${fmt(r.xp)} xp para a raposa`); }
   if (r.meals) { S.pet.meals = petMax(); parts.push('refeições cheias'); }
   if (r.runes) { S.runes += r.runes; parts.push(`+${r.runes} Runas Ancestrais`); $('runeLine').hidden = false; flyFrom($('giftChest'), 'rune', 4); }
-  $('giftChest').className = BAU_IMG ? 'chest tres open' : 'chest open'; $('giftRes').textContent = parts.join(' · '); $('giftTake').hidden = true; $('giftClose').hidden = false; SND.play('reliquia');
+  $('giftChest').className = BAU_IMG ? 'chest tres open' : 'chest open'; $('giftRes').textContent = parts.join(' · '); $('giftTake').hidden = true; $('giftClose').textContent = 'Fechar'; SND.play('reliquia');
+  giftSai(G.ic);
   document.querySelectorAll('#giftDays .gday.now').forEach(d => d.classList.add('got')); save();
   if (THREEOK) burst3(crystal.position, 40, '#ff9ab4');
+}
+// o prêmio sai voando de dentro do baú, com um clarão de magia atrás e faíscas
+function giftSai(ic) {
+  const c = $('giftChest'); c.querySelector('.premios')?.remove();
+  const img = (cls, n, st) => ICO3D_IMG[n] ? `<img class="${cls}" alt="" src="${ICO3D_IMG[n]}" style="${st}">` : '';
+  let h = '<i class="raios"></i>';
+  ic.forEach((n, i) => { h += img('grande', n, `--x:${ic.length > 1 ? (i ? 40 : -40) : 0}px;animation-delay:${0.3 + i * 0.15}s`); });
+  for (let i = 0; i < 8; i++) h += img('solto', ic[i % ic.length], `--x:${Math.round((i - 3.5) * 27)}px;--y:${-40 - (i * 37) % 70}px;animation-delay:${0.35 + (i % 4) * 0.09}s`);
+  for (let i = 0; i < 10; i++) h += `<b style="--x:${Math.round(Math.cos(i * 0.63) * (70 + (i % 3) * 18))}px;--y:${Math.round(Math.sin(i * 0.63) * 62) - 40}px;animation-delay:${0.45 + (i % 5) * 0.12}s"></b>`;
+  c.insertAdjacentHTML('beforeend', `<div class="premios" aria-hidden="true">${h}</div>`);
 }
 // v232: mede o HUD e posiciona as linhas de baixo para nada ficar por cima de nada
 function hudFit() {

@@ -356,7 +356,7 @@ html.cheia .book .ftrack .ftn, html.cheia .book .ftrack .ftx { display: flex; }
 .cstfigs.small figure { width: 62px; } .cstfigs.small figcaption { font-size: 11px; }
 
 /* v295: familiar que ainda não dá para comprar fica em segredo */
-.book .item.segredo .ico { position: relative; background: #11162c; }
-.book .item.segredo .ico > * { visibility: hidden; } .book .item.segredo .ico::after { content: '?'; position: absolute; inset: 0; display: grid; place-items: center; font: 400 30px var(--f-fantasy); color: #8d93ab; }
+.book .item.segredo .ico { position: relative; background: #11162c !important; }
+.book .item.segredo .ico > * { visibility: hidden; } .book .item.segredo .ico::before { content: '?'; position: absolute; inset: 0; display: grid; place-items: center; font: 400 30px var(--f-fantasy); color: #8d93ab; }
 .book .item.segredo .own, .book .item.segredo .cost, .book .item.segredo br { display: none; } .book .item.segredo .nm { color: var(--muted); letter-spacing: 3px; }
 .book .item.segredo { min-height: 66px; background-color: var(--s4); }

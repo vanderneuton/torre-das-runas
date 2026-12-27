@@ -1957,8 +1957,8 @@ html.cheia .book .ftrack .ftn, html.cheia .book .ftrack .ftx { display: flex; }
 .cstfigs.small figure { width: 62px; } .cstfigs.small figcaption { font-size: 11px; }
 
 /* v295: familiar que ainda não dá para comprar fica em segredo */
-.book .item.segredo .ico { position: relative; background: #11162c; }
-.book .item.segredo .ico > * { visibility: hidden; } .book .item.segredo .ico::after { content: '?'; position: absolute; inset: 0; display: grid; place-items: center; font: 400 30px var(--f-fantasy); color: #8d93ab; }
+.book .item.segredo .ico { position: relative; background: #11162c !important; }
+.book .item.segredo .ico > * { visibility: hidden; } .book .item.segredo .ico::before { content: '?'; position: absolute; inset: 0; display: grid; place-items: center; font: 400 30px var(--f-fantasy); color: #8d93ab; }
 .book .item.segredo .own, .book .item.segredo .cost, .book .item.segredo br { display: none; } .book .item.segredo .nm { color: var(--muted); letter-spacing: 3px; }
 .book .item.segredo { min-height: 66px; background-color: var(--s4); }
 </style>
@@ -12672,7 +12672,7 @@ const sMesa = (x, w, c = '#7a4f2a', y = 92) => sR(x + 10, y + 6, 9, 34, '#5a3418
 let _salaN = 0; const sCopia = s => { const n = '_s' + _salaN++; return s.innerHTML.replace(/id="([^"]+)"/g, `id="$1${n}"`).replace(/url\((&quot;|"|')?#([^)"'&]+)(&quot;|"|')?\)/g, `url(#$2${n})`); }; // recortes com nome próprio: os do original não valem enquanto o cartão está escondido
 const sIcone = (sel, x, y, w) => { const s = document.querySelector(sel); return s ? `<svg x="${x}" y="${y}" width="${w}" height="${w}" viewBox="0 0 64 64" overflow="visible">${sCopia(s)}</svg>` : ''; };
 const sCart = (k, x, y, w) => sIcone(`[data-cv="${k}"] svg`, x, y, w), sLuta = (k, x, y, w) => sIcone(`[data-wv="${k}"] svg`, x, y, w);
-const sFam = (id, x, y, w) => THUMB[id] ? `<image href="${THUMB[id]}" x="${x}" y="${y}" width="${w}" height="${w}"/>` : '';
+const sFam = (id, x, y, w) => THUMB[id] && S.visto[id] ? `<image href="${THUMB[id]}" x="${x}" y="${y}" width="${w}" height="${w}"/>` : '';
 /* o castelo cresce no desenho junto com a expansão */
 const sCastelo = l => { const w = 50 + l * 26, cx = 250; return `<rect width="414" height="130" fill="#8fd0ea"/>` + sMorros('#6fb27a', '#5c9a45') + sTorre(cx, 100, 1, '#9aa3c8') + (l > 1 ? sTorre(cx - 44, 104, .55, '#c9a878', '#c94a4a') : '') + (l > 2 ? sTorre(cx + 46, 104, .55, '#c9a878', '#3f8fc0') : '') + (l > 3 ? `<ellipse cx="${cx + 84}" cy="106" rx="20" ry="5" fill="#4aa8ff" stroke="${SI}" stroke-width="2.5"/>` : '') + (l > 4 ? sTorre(cx - 88, 104, .6, '#c9a878', '#e0a93c') : '')
   + sP(`M${cx - w} 122v-18h8v5h7v-5h8v5h7v-5h8v5H${cx + w - 38}v-5h8v5h7v-5h8v5h7v-5h8v18Z`, '#7d86ad') + sTorre(cx - w, 122, .42, '#8f98c0', '#5a6390') + sTorre(cx + w, 122, .42, '#8f98c0', '#5a6390'); };
@@ -12731,7 +12731,7 @@ const _salaEl = {};
 function salaPinta() {
   const k = salaChave(), L = SALAS[k]; if (!L) return; const e = _salaEl[k] || (_salaEl[k] = document.querySelector(`.sala[data-sala="${k}"]`)); if (!e) return;
   if (SALA.k !== k) { SALA.k = k; renderCards(); document.querySelector('.book').style.setProperty('--s1', L.c); }
-  const v = L.v ? L.v() : k === 'fam' ? Object.keys(THUMB).length : 1; // a cena só é refeita quando algo nela muda
+  const v = L.v ? L.v() : k === 'fam' ? Object.keys(THUMB).length + ':' + Object.keys(S.visto).length : 1; // a cena só é refeita quando algo nela muda
   if (e.dataset.v !== String(v)) { e.dataset.v = v; e.querySelector('.cena').innerHTML = `<svg viewBox="0 0 414 130" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">${L.d()}</svg>`; }
   let s = ''; try { s = L.s() || ''; } catch (x) {} const b = e.querySelector('.salast'); if (b.textContent !== s) b.textContent = s; b.hidden = !s;
 }

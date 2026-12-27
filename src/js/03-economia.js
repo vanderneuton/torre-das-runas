@@ -645,7 +645,7 @@ function renderCofre() {
 const FORGE = [
   { name: 'Madeira Velha', c: '#6b4a32', e: '#000000' }, { name: 'Carvalho Rúnico', c: '#9a5f2a', e: '#3a1a00' }, { name: 'Prata Lunar', c: '#d4dde8', e: '#334455' },
   { name: 'Ouro Solar', c: '#f2c445', e: '#5a3a00' }, { name: 'Cristal Vivo', c: '#8fe8ff', e: '#1f6a80' }, { name: 'Obsidiana Estelar', c: '#3b2c55', e: '#2a1050' }, { name: 'Luz Astral', c: '#e6d2ff', e: '#7a4ad0' },
-], FORGE_MAX = FORGE.length - 1, FORGEV = { sig: '', fx: 0 };
+], FORGE_MAX = FORGE.length - 1, FORGEV = { sig: '', fx: 0, aba: 'mat' };
 const FLUZ = [ // a luz que nasce na ponta do cajado
   { name: 'Faísca Apagada', c: '#7fe3d4' }, { name: 'Brasa Viva', c: '#ff8a3d' }, { name: 'Luar Prateado', c: '#c9d4ff' }, { name: 'Aurora Verde', c: '#7dff9a' },
   { name: 'Sol do Meio-Dia', c: '#ffd36a' }, { name: 'Estrela Rosa', c: '#ff8ad0' }, { name: 'Supernova', c: '#fff6d8' },
@@ -675,12 +675,13 @@ function escolheSkin(k, l) {
   if (!FTRACK[k] || !(l >= 0 && l <= FTRACK[k].lv())) return false; S.cajSkin = Object.assign({}, S.cajSkin); if (l === FTRACK[k].lv()) delete S.cajSkin[k]; else S.cajSkin[k] = l;
   forgeLook(); FORGEV.sig = ''; SND.play('melhoria'); save(); renderForge(); return true;
 }
-function skinPicker(k) { // no lugar das bolinhas de nível: um botão por desenho
-  const T = FTRACK[k], top = T.lv(), sel = skinLv(k);
+// a escolha: um quadro grande por desenho, com o próprio cajado em 3D (ponta no Material e na Luz, haste gravada nas Runas)
+function skinPicker(k) {
+  const T = FTRACK[k], top = T.lv(), sel = skinLv(k), m = skinLv('mat'), r = skinLv('run');
   return `<div class="fskins fsk-${k}" role="group" aria-label="Aparência: ${T.t}">` + T.list.map((x, i) => {
-    if (i > top) return `<button type="button" class="trancada" disabled title="${x.name}: ainda não alcançado" aria-label="${x.name}, trancada"></button>`;
-    const dentro = k === 'mat' ? `<span class="fsfoto" style="background-image:url(${cajadoFoto(i, 0)})"></span>` : k === 'luz' ? `<i class="fsluz" style="--c:${T.c(i)}"></i>` : `<b>${i}</b>`;
-    return `<button type="button" data-skin="${k}:${i}" aria-pressed="${i === sel}" title="${x.name}" aria-label="${x.name}">${dentro}</button>`;
+    if (i > top) return `<button type="button" class="trancada" disabled title="${x.name}: ainda não alcançado" aria-label="${x.name}, trancado"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="#d9ccf2" stroke-width="2.6"/><rect x="4.5" y="10.5" width="15" height="11" rx="2.5" fill="#d9ccf2"/></svg></button>`;
+    const foto = cajadoFoto(k === 'mat' ? i : m, k === 'run' ? i : 0);
+    return `<button type="button" data-skin="${k}:${i}" aria-pressed="${i === sel}" title="${x.name}" aria-label="${x.name}">${k === 'luz' && i ? `<i class="fsluz" style="--c:${x.c}"></i>` : ''}<span class="fsfoto" style="background-image:url(${foto})"></span></button>`;
   }).join('') + '</div>';
 }
 function forgeLook() {
@@ -702,7 +703,7 @@ function staffSvg() {
   const f = FORGE[skinLv('mat')], ll = skinLv('luz'), L = FLUZ[ll], rl = skinLv('run'), foto = cajadoFoto();
   let s = `<svg class="fstaff" viewBox="0 0 120 300" aria-label="Cajado de ${f.name}, luz ${L.name}, ${rl} runa${rl === 1 ? '' : 's'}">`;
   // a Luz é só luz (pedido do Vander): um clarão macio em volta do cristal, maior a cada nível, sem riscos
-  if (ll) s += `<defs><radialGradient id="fsLuz"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".3" stop-color="${L.c}" stop-opacity=".85"/><stop offset="1" stop-color="${L.c}" stop-opacity="0"/></radialGradient></defs><g class="fs-aura"><circle cx="60" cy="61" r="${31 + ll * 6.5}" fill="url(#fsLuz)"/></g>`;
+  if (ll) s += `<defs><radialGradient id="fsLuz"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset=".3" stop-color="${L.c}" stop-opacity=".75"/><stop offset="1" stop-color="${L.c}" stop-opacity="0"/></radialGradient></defs><g class="fs-aura"><circle cx="60" cy="61" r="${31 + ll * 6.5}" fill="url(#fsLuz)"/></g>`;
   if (foto) s += `<image href="${foto}" width="120" height="300"/>`;
   return s + '</svg>';
 }
@@ -710,15 +711,16 @@ function shade(hex, k) { const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n 
 function renderForge() {
   if (curTab !== 'upg') return; const box = $('forgeBox'); if (!box) return;
   const st = Object.keys(FTRACK).map(k => { const T = FTRACK[k], l = T.lv(), mx = l >= T.max, c = mx ? 0 : ftCost(k, l); return { k, T, l, mx, c, ok: !mx && S.mana >= c }; });
-  const sig = st.map(x => x.l + ':' + x.ok + ':' + x.c + ':' + skinLv(x.k) ).join('|') + '|' + (S.path || ''); if (sig === FORGEV.sig) return; FORGEV.sig = sig; const hit = FORGEV.hit; FORGEV.hit = '';
-  const f = FORGE[skinLv('mat')];
-  const card = x => { const { k, T, l, mx, c, ok } = x, cur = T.list[l], nx = T.list[l + 1];
-    return `<div class="ftrack ft-${k}${mx ? ' max' : ''}${hit === k ? ' hit' : ''}" style="--tc:${T.c(Math.max(l, 1))}"><div class="fth"><b>${T.t}</b><span class="fnivel">${l}/${T.max}</span></div>${skinPicker(k)}`
-      + `<div class="ftn"><i class="fdot" style="background:${T.c(l)}"></i>${cur.name}</div><div class="fte"><span>${T.eff}</span><b>${T.val(l)}</b>${mx ? '' : `<i class="fseta">➜</i><b class="fnx">${T.val(l + 1)}</b>`}</div>`
-      + (mx ? '<span class="selo">Completo</span>' : `<button class="btn" type="button" data-ft="${k}"${ok ? '' : ' disabled'} title="${T.tip}">${T.verb} ${priceH('mana', c)}</button>`)
-      + (mx ? '' : `<div class="ftx"><span>Próximo</span><i class="fdot" style="background:${T.c(l + 1)}"></i>${nx.name}</div>`) + '</div>'; };
-  if (!box.dataset.on) { box.dataset.on = 1; box.addEventListener('click', e => { const s = e.target.closest('[data-skin]'); if (s) { const [k, l] = s.dataset.skin.split(':'); escolheSkin(k, +l); return; } const b = e.target.closest('[data-ft]'); if (b && !b.disabled) forgeUp(b.dataset.ft); }); }
-  box.innerHTML = `<div class="forgewrap"><div class="fart${hit ? ' hit' : ''}">${staffSvg()}<b>Cajado de ${f.name}</b><small>${forgeTotal()}/${FORGE_ALL} melhorias</small></div><div class="ftracks">${st.map(card).join('')}</div></div>`;
+  const aba = FTRACK[FORGEV.aba] ? FORGEV.aba : 'mat';
+  const sig = aba + '|' + st.map(x => x.l + ':' + x.ok + ':' + x.c + ':' + skinLv(x.k)).join('|') + '|' + (S.path || ''); if (sig === FORGEV.sig) return; FORGEV.sig = sig; const hit = FORGEV.hit; FORGEV.hit = '';
+  const { T, l, mx, c, ok } = st.find(x => x.k === aba);
+  if (!box.dataset.on) { box.dataset.on = 1; box.addEventListener('click', e => { const a = e.target.closest('[data-aba]'); if (a) { FORGEV.aba = a.dataset.aba; FORGEV.sig = ''; renderForge(); return; } const s = e.target.closest('[data-skin]'); if (s) { const [k, n] = s.dataset.skin.split(':'); escolheSkin(k, +n); return; } const b = e.target.closest('[data-ft]'); if (b && !b.disabled) forgeUp(b.dataset.ft); }); }
+  box.innerHTML = `<div class="forgewrap"><div class="fart${hit ? ' hit' : ''}">${staffSvg()}<b>${T.list[skinLv(aba)].name}</b></div>`
+    + `<div class="fabas" role="tablist">${st.map(x => `<button type="button" role="tab" data-aba="${x.k}" aria-selected="${x.k === aba}">${x.T.t}<small>${x.l}/${x.T.max}</small>${x.ok ? '<i class="fpode"></i>' : ''}</button>`).join('')}</div>`
+    + `<div class="ftrack ft-${aba}${mx ? ' max' : ''}${hit === aba ? ' hit' : ''}">${skinPicker(aba)}`
+    + `<div class="fte"><span>${T.eff}</span><b>${T.val(l)}</b>${mx ? '' : `<i class="fseta">➜</i><b class="fnx">${T.val(l + 1)}</b>`}</div>`
+    + (mx ? '<span class="selo">Completo</span>' : `<button class="btn" type="button" data-ft="${aba}"${ok ? '' : ' disabled'} title="${T.tip}">${T.verb} ${priceH('mana', c)}</button>`)
+    + `</div></div>`;
 }
 /* ---------- v259 (pedido do Vander): Expansão do Castelo ----------
    O castelo começa pequeno (só o pátio e 3 casas). Cada expansão, feita com o cajado, afasta a muralha e o escudo e libera familiares e lugares

@@ -1700,6 +1700,11 @@ const CJ_PAL = [['#7a5636', '#4c3222', '#d8bd84', '#a8884e'], ['#b8722f', '#d99a
   ['#4fd8f0', '#d4faff', '#2486c8', '#b9c8dc'], ['#372650', '#a06be8', '#ffd45a'], ['#ffffff', '#f2c45a', '#c9a6ff']];
 const CJ_PUNHO = [['#5a3a26', '#d8bd84'], ['#3f6a34', '#d99a48'], ['#2c3f7a', '#dfe8f6'], ['#a82f2f', '#ffd45a'], ['#1f4f78', '#b9f4ff'], ['#1a1228', '#a06be8'], ['#7a5ad0', '#ffe9a8']];
 const cajadoCabeca = l => blenderGeo('cj_c' + l, CJ_PAL[l]), cajadoPunho = l => blenderGeo('cj_punho', CJ_PUNHO[l]);
+// o clarão da Luz fica sempre atrás do cristal, visto de onde a câmera estiver, para não tampar o cajado (pedido do Vander)
+const _lv = new THREE.Vector3();
+function atrasDaGema(lg, arm) {
+  const g = mage.userData.gem.position; arm.worldToLocal(_lv.copy(camera.position)); _lv.sub(g).normalize().multiplyScalar(-0.55); lg.position.copy(g).add(_lv);
+}
 function buildCajado() {
   const l = skinLv('mat'), haste = mesh(blenderGeo('cj_haste', ['#ffffff', '#b9b9cc']), std('#1a1e46', { vertexColors: true })), cabeca = mesh(cajadoCabeca(l), std('#ffffff', { vertexColors: true }));
   const punho = mesh(cajadoPunho(l), std('#ffffff', { vertexColors: true }));
@@ -1905,7 +1910,7 @@ const FORGE_GLOW = [0, 0, 0.1, 0.2, 0.35, 0.3, 0.45];
 function forgeFx(dt, t, war) {
   const arm = mage.userData.arm, sh = arm && arm.userData.shaft; if (!sh) return; const l = skinLv('mat');
   FORGEV.fx = Math.max(0, FORGEV.fx - dt * 0.6); const fx = FORGEV.fx;
-  { const lg = arm.userData.lglow; if (lg && lg.visible) { lg.scale.setScalar(lg.userData.s * (1 + 0.08 * Math.sin(t * 2.6) + fx * 0.8)); lg.material.opacity = Math.min(1, 0.8 + 0.12 * Math.sin(t * 2.6) + fx * 0.4); } } // v265: luz da forja
+  { const lg = arm.userData.lglow; if (lg && lg.visible) { atrasDaGema(lg, arm); lg.scale.setScalar(lg.userData.s * (1 + 0.08 * Math.sin(t * 2.6) + fx * 0.8)); lg.material.opacity = Math.min(1, 0.8 + 0.12 * Math.sin(t * 2.6) + fx * 0.4); } } // v265: luz da forja
   sh.material.emissiveIntensity = FORGE_GLOW[l] * (l >= 4 ? 0.8 + 0.2 * Math.sin(t * 2.2) : 1) + fx * 1.6;
   const motes = war ? 0 : l >= 4 ? 3 : 0, n = fx > 0.01 ? 10 : motes; let G = arm.userData.fsp;
   if (!G) { if (!n) return;

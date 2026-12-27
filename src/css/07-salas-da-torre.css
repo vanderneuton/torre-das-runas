@@ -341,7 +341,7 @@ html.cheia .book .ftrack .ftn, html.cheia .book .ftrack .ftx { display: flex; }
 .book #castleBtn:disabled { background: #5d7457; box-shadow: 0 3px 0 var(--ink); color: #dbe8d3; }
 .book .cstfim { display: block; text-align: center; padding: 14px; border-radius: 12px; }
 .csthero { position: relative; margin-bottom: 12px; border: 3px solid var(--ink); border-radius: 16px; overflow: hidden; background: radial-gradient(circle at 50% 35%, #8fd0ff, #3f6fc0); box-shadow: 0 4px 0 var(--ink); }
-.csthero img { display: block; width: 100%; margin-top: 26px; aspect-ratio: 720 / 440; object-fit: contain; }
+.csthero img { display: block; width: 100%; aspect-ratio: 720 / 440; object-fit: contain; }
 .csthero > b { position: absolute; left: 0; right: 0; top: 8px; text-align: center; font: 400 24px var(--f-fantasy); color: #fff1cc; text-shadow: 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 2px 0 var(--ink), 0 -2px 0 var(--ink), 0 4px 0 var(--ink); }
 .cstpassos { display: flex; justify-content: center; gap: 10px; padding: 8px; background: #2c5229; border-top: 3px solid var(--ink); }
 .cstpassos i { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; border: 3px solid var(--ink); background: #1d3a1c; color: #9fc492; font: 400 15px var(--f-num); font-style: normal; }
@@ -359,3 +359,15 @@ html.cheia .book .ftrack .ftn, html.cheia .book .ftrack .ftx { display: flex; }
 .book .item.segredo .ico > * { visibility: hidden; } .book .item.segredo .ico::before { content: '?'; position: absolute; inset: 0; display: grid; place-items: center; font: 400 30px var(--f-fantasy); color: #8d93ab; }
 .book .item.segredo .own, .book .item.segredo .cost, .book .item.segredo br { display: none; } .book .item.segredo .nm { color: var(--muted); letter-spacing: 3px; }
 .book .item.segredo { min-height: 66px; background-color: var(--s4); }
+
+/* v295: a cena da expansão: some tudo, fica só o jogo, e nada responde ao toque */
+html.cine body * { visibility: hidden !important; } html.cine #sky, html.cine #castView, html.cine #castView * { visibility: visible !important; }
+#castView { position: fixed; inset: 0; z-index: 999; touch-action: none; display: flex; justify-content: center; align-items: flex-start; padding-top: max(28px, env(safe-area-inset-top)); }
+#castView[hidden] { display: none; }
+#castView b { font: 400 32px var(--f-fantasy); color: #fff1cc; text-shadow: 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 2px 0 var(--ink), 0 -2px 0 var(--ink), 0 5px 0 var(--ink); animation: cineNome .5s ease-out .8s both; }
+@keyframes cineNome { from { opacity: 0; transform: scale(.6); } }
+.cstluta { margin: 8px 0 0; text-align: center; font-size: 14px; color: #ffd36a; }
+
+/* v295: durante a horda, só a setinha (no computador o grimório fica apagado e sem toque) */
+@media (max-width: 860px) { html.luta .grip { pointer-events: none; } }
+@media (min-width: 861px) { html.luta .book { opacity: .45; filter: grayscale(.6); pointer-events: none; } }

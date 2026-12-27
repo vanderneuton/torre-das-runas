@@ -525,7 +525,7 @@ function updateCastle(dt, t) {
   if (!CASTLE.g) return; const want = CASTLE_LV[castleLv()].R;
   if (CASTLE.to !== want) { const from = CASTLE.cur || want; CASTLE.from = from; CASTLE.to = want; CASTLE.k = CASTLE.cur && booted ? 0 : 1; if (CASTLE.R !== want) buildCastle(want);
     if (CASTLE.k < 1) castleFx(from, want); }
-  if (CASTLE.k < 1) { CASTLE.k = Math.min(1, CASTLE.k + dt / 2.6); const R = CASTLE.cur;
+  if (CASTLE.k < 1) { if (!(CINE.on && CINE.t < .8)) CASTLE.k = Math.min(1, CASTLE.k + dt / 2.6); /* na cena da expansão, mostra antes o muro velho */ const R = CASTLE.cur;
     if (Math.random() < dt * 30) { const a = Math.random() * 6.28; burst3(_cv.set(Math.sin(a) * R, WALL_WH + 0.6, Math.cos(a) * R), 4, ['#b59cff', '#7fe3d4', '#ffd36a'][Math.floor(Math.random() * 3)]); } }
   const k = CASTLE.k, e = k * k * (3 - 2 * k), R = CASTLE.from + (CASTLE.to - CASTLE.from) * e; CASTLE.cur = R;
   const sc = R / CASTLE.to; if (CASTLE.g.scale.x !== sc) CASTLE.g.scale.set(sc, 1, sc);

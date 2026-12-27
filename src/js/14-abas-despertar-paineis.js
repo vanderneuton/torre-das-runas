@@ -12,11 +12,17 @@ const SHEET = (() => {
   }
   bc.addEventListener('click', e => { e.stopPropagation(); cheia(!root.classList.contains('cheia')); });
   cheia(false);
+  let luta = false, antes = false; // v295 (pedido do Vander): na horda o grimório desce, fica só a setinha, e não dá para melhorar nada
+  function horda(v) {
+    if (v === luta) return; if (v) { antes = min; luta = true; if (mob()) set(true); } else { luta = false; if (mob()) set(antes); }
+    root.classList.toggle('luta', luta); const b = document.querySelector('.book'); b.inert = luta && !mob();
+  }
   function set(v) {
+    if (!v && luta) return;
     if (v) cheia(false);
     min = !!v; root.classList.toggle('sheet-min', min);
     grip.setAttribute('aria-expanded', String(!min)); grip.setAttribute('aria-label', min ? 'Abrir o grimório' : 'Recolher o grimório');
-    try { localStorage.setItem('torre-gaveta', min ? 'min' : 'open'); } catch (e) {}
+    try { if (!luta) localStorage.setItem('torre-gaveta', min ? 'min' : 'open'); } catch (e) {}
     // v269: reenquadra a torre quando a gaveta abre ou fecha (antes isso dependia do desfoque do painel mudar o tamanho dele)
     setTimeout(() => { try { resize(); } catch (e) {} }, 0); setTimeout(() => { try { resize(); } catch (e) {} }, 400);
   }
@@ -28,7 +34,7 @@ const SHEET = (() => {
   [grip, document.querySelector('.book .tabs')].forEach(el => el.addEventListener('pointerdown', down));
   window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   grip.addEventListener('click', () => { if (moved) { moved = false; return; } set(!min); });
-  return { get min() { return min; }, set, mob, swiped() { const m = moved; moved = false; return m; } };
+  return { get min() { return min; }, set, horda, mob, swiped() { const m = moved; moved = false; return m; } };
 })();
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
   if (SHEET.mob()) {

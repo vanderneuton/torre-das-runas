@@ -744,23 +744,24 @@ const gardenOpen = () => castleLv() >= 2, wellOpen = () => castleLv() >= 3, pond
 const castleCost = l => 1.5 * G[CASTLE_LV[l].gen].base;
 const castleNeedFor = () => { const l = castleLv(); return l < CASTLE_MAX && GENS.some((g, gi) => unlockedGen(gi) && !castleOk(g.id)); }; // algum familiar já descoberto espera a muralha
 const CASTLEV = { sig: '' };
+const castBatalha = () => H_.active ? 'Termine a horda primeiro' : DUEL.st ? 'Termine o duelo primeiro' : ''; // v295 (pedido do Vander): não dá para expandir no meio da luta
 function castleUp() {
-  const l = castleLv(); if (l >= CASTLE_MAX) return false; const c = castleCost(l + 1); if (!(S.mana >= c)) return false;
+  const l = castleLv(); if (l >= CASTLE_MAX || castBatalha()) return false; const c = castleCost(l + 1); if (!(S.mana >= c)) return false;
   S.mana -= c; S.castle = l + 1; CASTLEV.sig = ''; if (typeof SND !== 'undefined' && booted) SND.play('reliquia'); return true;
 }
 // autocompra de familiares: quando um familiar já descoberto não cabe no castelo, ela também paga a expansão
 const castleAuto = () => castleNeedFor() && castleUp();
 function renderCastle() {
-  if (curTab !== 'upg' || !$('castleBox')) return; const l = castleLv(), mx = l >= CASTLE_MAX, c = mx ? 0 : castleCost(l + 1), ok = !mx && S.mana >= c, sig = l + '|' + ok + '|' + c;
-  if (sig === CASTLEV.sig) return; CASTLEV.sig = sig;
+  if (curTab !== 'upg' || !$('castleBox')) return; const l = castleLv(), mx = l >= CASTLE_MAX, c = mx ? 0 : castleCost(l + 1), luta = castBatalha(), ok = !mx && !luta && S.mana >= c, sig = l + '|' + ok + '|' + c + '|' + luta + '|' + castJogoPronto(l);
+  if (sig === CASTLEV.sig) { const im = document.querySelector('.csthero img'), u = im && castJogo(l); if (u && im.getAttribute('src') !== u) im.src = u; return; } CASTLEV.sig = sig;
   // v295 (pedido do Vander): o desenho do castelo de agora, o que o próximo nível libera e o que já é seu; o resto é segredo
   const NOME = { torre: 'Torre', patio: 'Pátio', vela: 'Aprendiz', coruja: 'Coruja', golem: 'Golem', sala: 'Salamandra', fantasma: 'Fantasma', jardim: 'Jardim', wyrm: 'Wyrm', estrela: 'Estrela', fenix: 'Fênix', poco: 'Poço', grifo: 'Grifo', ent: 'Ent', lago: 'Lago', tita: 'Titã', kraken: 'Kraken', dragao: 'Dragão' };
   const ret = id => { const u = G[id] ? THUMB[id] : castFoto(id); return `<figure>${u ? `<img alt="" src="${u}">` : '<i></i>'}<figcaption>${NOME[id]}</figcaption></figure>`; };
   const passos = CASTLE_LV.slice(1).map((L, i) => `<i class="${i + 1 <= l ? 'ok' : i === l ? 'next' : ''}">${i + 1 <= l ? '✓' : i + 1}</i>`).join('');
-  const foto = castFoto(l);
+  const foto = castJogo(l);
   $('castleBox').innerHTML = `<div class="csthero">${foto ? `<img alt="" src="${foto}">` : ''}<b>${CASTLE_LV[l].n}</b><div class="cstpassos">${passos}</div></div>`
-    + (mx ? '<span class="selo cstfim">Castelo completo</span>' : `<button class="btn" id="castleBtn" ${ok ? '' : 'disabled'}><b>Expandir o castelo</b>${priceH('mana', c)}</button><div class="cstbox next"><h5>Você vai ganhar</h5><div class="cstfigs">${CASTLE_LV[l + 1].it.map(ret).join('')}</div></div>`);
-  const b = $('castleBtn'); if (b) b.addEventListener('click', () => { if (castleUp()) { renderShop(true); renderCastle(); } });
+    + (mx ? '<span class="selo cstfim">Castelo completo</span>' : `<button class="btn" id="castleBtn" ${ok ? '' : 'disabled'}><b>Expandir o castelo</b>${priceH('mana', c)}</button>${luta ? `<p class="cstluta">${luta}</p>` : ''}<div class="cstbox next"><h5>Você vai ganhar</h5><div class="cstfigs">${CASTLE_LV[l + 1].it.map(ret).join('')}</div></div>`);
+  const b = $('castleBtn'); if (b) b.addEventListener('click', () => { if (castleUp()) { renderShop(true); renderCastle(); cineCastelo(); } });
 }
 // v174: Biblioteca Arcana: estudos em tempo real (um por vez), pagos com mana; os níveis ficam até depois do Despertar
 const RES = [

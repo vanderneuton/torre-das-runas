@@ -554,7 +554,7 @@ const fishMult = () => 1 + FISH.reduce((a, f) => a + f.pm * fishMarks(f.id), 0) 
 function fishWeights() { return FISH.map((F, i) => { let w = F.p * (has('isca') && F.min >= 6 ? 2 : 1); for (const u of FISH_UPS) if (u.fr && has(u.id)) w *= u.fr[i]; return w; }); }
 const fishGap = () => (has('vara') ? 0.6 : 1) * upMul('fishfreq'), fishAir = () => 1.25 * upMul('fishair');
 function fishPick() { const w = fishWeights(), tot = w.reduce((a, b) => a + b, 0); let r = Math.random() * tot, f = FISH[0]; for (let i = 0; i < FISH.length; i++) { if (r < w[i]) { f = FISH[i]; break; } r -= w[i]; } POND.sp = f; POND.caught = false;
-  if (POND.fishM) { POND.fishM.color.set(f.col); POND.fishM.emissive.set(f.em ? f.col : '#000000'); POND.fishM.emissiveIntensity = f.em || 0; } if (POND.fish) POND.fish.scale.setScalar(f.sc * 1.7); }
+  if (POND.especie) for (const id in POND.especie) POND.especie[id].visible = id === f.id; if (POND.fish) POND.fish.scale.setScalar(f.sc * 1.7); }
 // lago de perto (pedido do Vander): tocar na água aproxima a câmera para ver os peixes e pescar; "Voltar para a torre" sai
 const LAGO = { on: false, k: 0, yaw0: 0, zoom0: 1, v: null };
 function lagoHit(x, y) {
@@ -591,6 +591,8 @@ function fishHit(x, y) {
   renderFishLog(true); // v265: o diário aberto acompanha na hora (antes ficava parado no número velho, como "9/10")
   POND.rt = 0; POND.rx = POND.fish.position.x; POND.rz = POND.fish.position.z; return true;
 }
+// retrato do peixe no Diário (o mesmo modelo do lago); sem 3D, o desenho antigo
+function fishIco(f, n) { const u = castFoto('peixe:' + f.id); return u ? `<img class="fpic${n ? '' : ' no'}" src="${u}" alt="">` : fishSvg(f.col, n); }
 function fishSvg(col, on) { return `<svg viewBox="0 0 60 44"><path d="M8 22c8-12 26-14 36-4l10-8v24l-10-8C34 36 16 34 8 22Z" fill="${on ? col : '#2a3050'}" stroke="${on ? '#05060c' : '#4a5278'}" stroke-width="2.5" stroke-linejoin="round"/>${on ? '<circle cx="17" cy="20" r="2.6" fill="#05060c"/><path d="M26 14q4 8 0 16" fill="none" stroke="#05060c" stroke-width="1.6" opacity=".5"/>' : ''}</svg>`; }
 const fishOpen = () => { const L = $('fishList'); const v = L && L.closest('.cview'); return !!(v && !v.hidden && !document.hidden); };
 const FLOG = { sig: '' };
@@ -608,7 +610,7 @@ function renderFishLog(live) {
       if (own) return `<div class="fup own"><b>${u.mark}</b><span class="fn"></span><span class="fd">✓</span></div>`;
       if (ok) return `<button class="fup buy" type="button" data-fup="${u.id}"${S.mana < u.cost ? ' aria-disabled="true"' : ''}><b>${u.mark}</b><span class="fn"></span>${priceH('mana', u.cost)}</button>`;
       return `<div class="fup lock"><b>${u.mark}</b><span class="fn"></span><span class="fd">Pesque ${u.mark}</span></div>`; }).join('');
-    d.innerHTML = `<div class="fhead">${n ? celStr(fishSvg(f.col, n)) : fishSvg(f.col, n)}<div class="ftx"><b class="fnm"></b><small class="frar">${'★'.repeat(f.st)}<span>${f.rar}</span></small><small class="finfo"></small></div><div class="fcount">${fmt(n)}</div></div>
+    d.innerHTML = `<div class="fhead">${fishIco(f, n)}<div class="ftx"><b class="fnm"></b><small class="frar">${'★'.repeat(f.st)}<span>${f.rar}</span></small><small class="finfo"></small></div><div class="fcount">${fmt(n)}</div></div>
       <div class="fmeta"><div class="fmfill" style="width:${fw}%"></div>${bar}</div><div class="fups">${ups}</div>`;
     d.querySelector('.fnm').textContent = n ? f.name : '???';
     d.querySelector('.finfo').textContent = n ? `Cada pesca: ${f.min} min de produção · cada meta: +${pct(f.pm)}${mk ? ` (agora +${pct(f.pm * mk)})` : ''}` : `Ainda não pescado · cada meta: +${pct(f.pm)} de produção`;

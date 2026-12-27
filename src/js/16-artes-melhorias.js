@@ -246,12 +246,13 @@ function castFoto(k) {
     [[-B - .5, 2.4, -1, 1], [B + .4, 3.3, -1.4, .8], [-B * .7, 4.2, -2, .6]].forEach(([x, y, z, e]) => { [[0, 0, .42], [.42, -.06, .3], [-.4, -.08, .28]].forEach(([a, b, r]) => bola(r * e, '#ffffff', x + a * e, y + b * e, z, .72)); });
     w = 720; h = 540; const d = (B + .2) * 4.05; cam.aspect = w / h; cam.position.set(0, d * .5, d * .84); cam.lookAt(0, .55, 0); lin.value = .0042;
   } else {
-    if (k === 'torre') { torre(g, 0, 0); cam.position.set(0, 4, 8.6); cam.lookAt(0, 1.9, 0); }
+    if (String(k).startsWith('peixe:')) { g.add(buildFish(k.slice(6))); w = 240; h = 180; cam.aspect = w / h; const d = 0.66 / (Math.tan(THREE.MathUtils.degToRad(cam.fov / 2))); cam.position.set(d * 0.96, d * 0.16, d * 0.26); cam.lookAt(0, 0.04, -0.14); }
+    else if (k === 'torre') { torre(g, 0, 0); cam.position.set(0, 4, 8.6); cam.lookAt(0, 1.9, 0); }
     else if (k === 'patio') { cil(g, 1.2, 1.2, .2, '#cfc3a4', 0, 0, 0, 24); [-1, 0, 1].forEach(i => { caixa(g, .5, .5, .3, '#b9bfd2', i * .55, .2, -.55); caixa(g, .22, .18, .32, '#d3d7e6', i * .55, .7, -.55); }); cam.position.set(0, 3.4, 4.6); cam.lookAt(0, .25, 0); }
     else if (k === 'jardim') { jardim(g, 0, 0); cam.position.set(0, 2.2, 2.6); cam.lookAt(0, .2, 0); }
     else if (k === 'poco') { poco(g, 0, 0); cam.position.set(0, 2.2, 4); cam.lookAt(0, .7, 0); }
     else { lago(g, 0, 0); cam.position.set(0, 4.2, 4.6); cam.lookAt(0, .12, 0); }
-    lin.value = .009;
+    lin.value = String(k).startsWith('peixe:') ? .006 : .009;
   }
   outline(g); cena.add(g); cam.updateProjectionMatrix();
   try { thumbR.setSize(w, h); thumbR.render(cena, cam); url = thumbR.domElement.toDataURL('image/png'); } catch (e) {}

@@ -59,42 +59,95 @@ function updateShoot(dt, n, war) {
 // v150: Lago dos Peixes Rúnicos: água em desenho animado (faixas de onda que correm, espuma na margem, brilhos), pedras na margem,
 // vitórias-régias com flores e um peixe que pula de vez em quando (anel na água)
 const POND = { x: Math.sin(-2.35) * 31, z: Math.cos(-2.35) * 31, objs: [], on: null, r: 6.2, mat: null, fish: null, jump: 0, next: 6, splash: [] };
+// peixes modelados no Blender (modelos/familiares.py): corpo, barriga, nadadeira, detalhe, preto, branco, marcas
+const PEIXE_COR = { lume: ['#ff8a3a', '#ffe2b0', '#ff5a2a', '#ffd23f', '#141022', '#ffffff', '#fff3df'], azul: ['#3d8fe8', '#e8f4ff', '#2a58c0', '#8fd6ff', '#141022', '#ffffff', '#ff8fc0'],
+  runa: ['#9a58e8', '#f0d8ff', '#6a34b8', '#e0b0ff', '#141022', '#ffffff', '#7ff4ff'], ouro: ['#ffc21e', '#fff2b0', '#ff8c1a', '#fff08a', '#141022', '#ffffff', '#ff5f7a'], estrela: ['#3fdcc4', '#e8fff8', '#7a62e8', '#ffe66a', '#141022', '#ffffff', '#b8fff0'] };
+function buildFish(id) {
+  const c = PEIXE_COR[id] || PEIXE_COR.lume;
+  return mesh(blenderGeo('peixe_' + id, c), std('#ffffff', { vertexColors: true, flatShading: false, emissive: c[0], emissiveIntensity: id === 'ouro' || id === 'estrela' ? 0.3 : 0.14 }));
+}
+const pondR = a => POND.r * (1 + 0.12 * Math.sin(a * 3 + 1) + 0.07 * Math.sin(a * 5));
+// ponto do mundo no ângulo a da margem, a k vezes o raio
+const pondP = (a, k, y, out) => out.set(POND.x + Math.cos(a) * pondR(a) * k, y, POND.z - Math.sin(a) * pondR(a) * k);
+function pondShape(k, y, mat) {
+  const sh = new THREE.Shape(), N = 72; for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, r = pondR(a) * k; i ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(r * Math.cos(a), r * Math.sin(a)); }
+  const geo = new THREE.ShapeGeometry(sh); geo.rotateX(-Math.PI / 2); const m = new THREE.Mesh(geo, mat); m.position.set(POND.x, y, POND.z); return m;
+}
+// margem de areia, pedras, taboas e o píer: uma peça só, com cor por ponto
+function pondDecor() {
+  const g = new THREE.Group(), M = {}, mat = c => M[c] || (M[c] = std(c)), v = new THREE.Vector3();
+  const pc = (geo, cor, x, y, z) => { const m = mesh(geo, mat(cor), x, y, z); g.add(m); return m; };
+  const rnd = (() => { let s = 5; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+  const pedra = new THREE.DodecahedronGeometry(0.5, 0), a0 = Math.atan2(POND.z, -POND.x); // a0: lado da torre (o píer)
+  const longe = (a, d) => Math.abs(Math.atan2(Math.sin(a - a0), Math.cos(a - a0))) > d;
+  // pedras em montinhos, em alguns pontos da margem
+  [0.5, 1.5, 2.7, 3.9, 5.1].forEach((d, i) => { const a = a0 + d; [[0, 1.05, 1.25], [0.13, 1.09, 0.8], [-0.11, 1.1, 0.6]].forEach(([da, k, e], j) => {
+    pondP(a + da, k, 0.2 + e * 0.12, v); const m = pc(pedra, ['#7d87a3', '#67708c', '#939cb6'][(i + j) % 3], v.x, v.y, v.z); m.scale.set(e, e * 0.72, e * 0.9); m.rotation.set(rnd() * 0.4, rnd() * 6, rnd() * 0.3); }); });
+  // taboas
+  const haste = new THREE.CylinderGeometry(0.05, 0.07, 1, 5), espiga = new THREE.CylinderGeometry(0.15, 0.15, 0.5, 8), folha = new THREE.ConeGeometry(0.11, 1.3, 4);
+  [1.05, 2.15, 4.5].forEach(d => { const a = a0 + d; for (let j = 0; j < 5; j++) { pondP(a + (j - 2) * 0.055, 0.98 + (j % 3) * 0.05, 0, v); const h = 1.1 + rnd() * 0.9;
+    if (j % 2) { const f = pc(folha, j % 4 === 1 ? '#3f9a48' : '#5cbc50', v.x, h * 0.45, v.z); f.scale.y = h * 0.75; f.rotation.set((rnd() - 0.5) * 0.5, 0, (rnd() - 0.5) * 0.6); }
+    else { pc(haste, '#4f9a3c', v.x, h / 2, v.z).scale.y = h; pc(espiga, '#d9772e', v.x, h + 0.15, v.z); pc(haste, '#ffe08a', v.x, h + 0.5, v.z).scale.y = 0.22; } } });
+  // tufos baixos e florzinhas na areia
+  for (let i = 0; i < 26; i++) { const a = a0 + i * 0.2417 + rnd() * 0.1; if (!longe(a, 0.35)) continue; pondP(a, 1.15 + rnd() * 0.05, 0.25, v);
+    if (i % 4 === 0) pc(new THREE.IcosahedronGeometry(0.17, 0), ['#ffffff', '#ffd23f', '#ff86c0'][(i / 4) % 3], v.x, 0.32, v.z);
+    else pc(folha, '#57b04a', v.x, 0.34, v.z).scale.set(1.4, 0.45, 1.4); }
+  // píer de tábuas do lado da torre
+  const p = new THREE.Group(); pondP(a0, 1.0, 0, v); p.position.set(v.x, 0, v.z); p.rotation.y = Math.atan2(POND.x - v.x, POND.z - v.z); g.add(p);
+  const tab = new THREE.BoxGeometry(2.1, 0.14, 0.52), poste = new THREE.CylinderGeometry(0.15, 0.15, 0.95, 8);
+  for (let i = 0; i < 8; i++) p.add(mesh(tab, mat(i % 2 ? '#b57a45' : '#c98d52'), 0, 0.52, -1.3 + i * 0.57));
+  for (const x of [-0.95, 0.95]) for (const z of [-1.1, 1.1, 2.6]) p.add(mesh(poste, mat('#7a4a28'), x, 0.34, z));
+  // junta tudo numa malha só
+  g.updateMatrixWorld(true); const todas = []; g.traverse(m => { if (m.isMesh) todas.push(m); });
+  const um = std('#ffffff', { vertexColors: true }), junto = new THREE.Group();
+  for (const m of todas) { const q = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); q.applyMatrix4(m.matrixWorld); const n = q.attributes.position.count, C = new Float32Array(n * 3), k = m.material.color;
+    for (let i = 0; i < n; i++) { C[i * 3] = k.r; C[i * 3 + 1] = k.g; C[i * 3 + 2] = k.b; } q.setAttribute('color', new THREE.BufferAttribute(C, 3)); junto.add(new THREE.Mesh(q, um)); }
+  const out = mergeByMat(junto); Object.values(M).forEach(m => m.dispose()); scene.add(out); return out;
+}
 function buildPond() {
-  const sh = new THREE.Shape(), N = 28; for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, r = POND.r * (1 + 0.12 * Math.sin(a * 3 + 1) + 0.07 * Math.sin(a * 5)); const x = Math.cos(a) * r, y = Math.sin(a) * r; i ? sh.lineTo(x, y) : sh.moveTo(x, y); }
-  const geo = new THREE.ShapeGeometry(sh, 6); geo.rotateX(-Math.PI / 2);
+  // areia em volta, com a beirada escura de desenho
+  const borda = pondShape(1.2, 0.15, std('#2a2233')), areia = pondShape(1.175, 0.17, std('#d9b46e')), umida = pondShape(1.05, 0.19, std('#b58c4e'));
+  [borda, areia, umida].forEach((m, i) => { layerFix(m.material, 2 + i * 0.3); scene.add(m); POND.objs.push(m); });
+  const geo = pondShape(1, 0, null).geometry;
   POND.mat = new THREE.ShaderMaterial({ fog: true, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { t: { value: 0 }, n: { value: 0 }, R: { value: POND.r } }]),
     vertexShader: `varying vec2 vP; #include <fog_pars_vertex>
       void main(){ vP = position.xz; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition; #include <fog_vertex> }`.replace(/#include <fog_pars_vertex>/, '\n#include <fog_pars_vertex>\n').replace(/#include <fog_vertex>/, '\n#include <fog_vertex>\n'),
     fragmentShader: `uniform float t; uniform float n; uniform float R; uniform float ic; varying vec2 vP;
       #include <fog_pars_fragment>
       void main(){
-        float a = atan(vP.y, vP.x); float edge = R * (1.0 + 0.12 * sin(a * 3.0 + 1.0) + 0.07 * sin(a * 5.0)); float d = length(vP) / edge;
-        vec3 deep = mix(vec3(0.16, 0.42, 0.62), vec3(0.05, 0.1, 0.22), n), shal = mix(vec3(0.32, 0.72, 0.82), vec3(0.12, 0.22, 0.38), n);
-        vec3 c = mix(deep, shal, smoothstep(0.35, 0.95, d));
-        float w = sin(vP.x * 1.3 + vP.y * 0.6 - t * 1.6) + sin(vP.y * 1.7 - vP.x * 0.4 + t * 1.1) * 0.7;
-        c += step(1.25, w) * vec3(0.12, 0.16, 0.16) * (1.0 - n * 0.6);
-        float sp = step(0.993, fract(sin(dot(floor(vP * 2.5), vec2(12.9898, 78.233))) * 43758.5453)) * step(0.3, sin(t * 3.0 + vP.x * 4.0 + vP.y * 2.0));
-        c += sp * vec3(0.5, 0.55, 0.5) * (1.0 - n);
+        float a = atan(-vP.y, vP.x); float edge = R * (1.0 + 0.12 * sin(a * 3.0 + 1.0) + 0.07 * sin(a * 5.0)); float d = length(vP) / edge;
+        float dd = d + 0.025 * sin(a * 7.0 + t * 0.8);
+        // três tons chapados: raso, meio e fundo
+        vec3 c = mix(vec3(0.07, 0.38, 0.72), vec3(0.13, 0.56, 0.86), smoothstep(0.45, 0.47, dd));
+        c = mix(c, vec3(0.36, 0.83, 0.93), smoothstep(0.72, 0.74, dd));
+        // risquinhos de onda que andam devagar
+        vec2 q = vP * vec2(0.55, 1.15) + vec2(t * 0.25, 0.0); q.x += floor(q.y) * 0.5; vec2 f = fract(q) - 0.5;
+        float on = step(0.62, fract(sin(dot(floor(q), vec2(12.9898, 78.233))) * 43758.5453));
+        float arco = on * (1.0 - step(0.06, abs(f.y - 0.22 * f.x * f.x * 4.0 + 0.08))) * (1.0 - step(0.3, abs(f.x)));
+        c = mix(c, vec3(0.75, 0.95, 1.0), arco * 0.85);
+        // espuma da margem e um segundo anel fino
+        c = mix(c, vec3(0.93, 0.99, 1.0), smoothstep(0.915, 0.93, d + 0.018 * sin(a * 11.0 + t * 2.0)));
+        c = mix(c, vec3(0.8, 0.96, 1.0), (1.0 - step(0.012, abs(d - 0.83 - 0.02 * sin(t * 1.3)))) * step(0.1, sin(a * 9.0 + t * 0.6)));
+        c = mix(c, vec3(0.05, 0.17, 0.32), smoothstep(0.978, 0.988, d));
+        c *= mix(vec3(1.0), vec3(0.28, 0.34, 0.6), n);
         if (ic > 0.001) { float cr = step(0.96, abs(sin(vP.x * 2.1 + sin(vP.y * 1.3) * 2.0))) + step(0.97, abs(sin(vP.y * 1.7 - vP.x * 0.6))); vec3 ice = mix(vec3(0.74, 0.88, 0.96), vec3(0.3, 0.42, 0.6), n) + 0.1 * smoothstep(0.5, 1.0, d) - cr * 0.18; c = mix(c, ice, ic * 0.92); }
-        float foam = smoothstep(0.86, 0.93, d + 0.03 * sin(a * 9.0 + t * 2.0)); c = mix(c, vec3(0.88, 0.96, 0.98) * (1.0 - n * 0.5), foam);
-        float rim = smoothstep(0.975, 1.0, d); c = mix(c, vec3(0.04, 0.035, 0.07), rim);
         gl_FragColor = vec4(c, 1.0);
         #include <fog_fragment>
       }` });
   layerFix(POND.mat, 3); const water = new THREE.Mesh(geo, POND.mat); water.position.set(POND.x, 0.22, POND.z); scene.add(water); POND.objs.push(water);
-  // pedras da margem (uma InstancedMesh com contorno)
-  const st = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.5, 0), mossy(std('#6a7088')), 22), d = new THREE.Object3D(), cc = new THREE.Color();
-  for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2 + Math.random() * 0.15, r = POND.r * (1 + 0.12 * Math.sin(a * 3 + 1) + 0.07 * Math.sin(a * 5)) + 0.15; d.position.set(POND.x + Math.cos(a) * r, 0.15, POND.z + Math.sin(a) * r); d.rotation.set(Math.random(), Math.random() * 6, 0); d.scale.set(0.7 + Math.random() * 0.8, 0.5 + Math.random() * 0.5, 0.7 + Math.random() * 0.8); d.updateMatrix(); st.setMatrixAt(i, d.matrix); st.setColorAt(i, cc.setScalar(0.85 + Math.random() * 0.3)); }
-  st.instanceMatrix.needsUpdate = true; st.instanceColor.needsUpdate = true; outline(st); scene.add(st); POND.objs.push(st);
+  POND.objs.push(pondDecor());
+  // sombras de peixes nadando
+  { const sh = new THREE.Shape(); sh.moveTo(0.75, 0); sh.quadraticCurveTo(0.25, 0.36, -0.4, 0.07); sh.lineTo(-0.85, 0.3); sh.lineTo(-0.72, 0); sh.lineTo(-0.85, -0.3); sh.lineTo(-0.4, -0.07); sh.quadraticCurveTo(0.25, -0.36, 0.75, 0);
+    const g2 = new THREE.ShapeGeometry(sh, 8); g2.rotateX(-Math.PI / 2); const sm = new THREE.MeshBasicMaterial({ color: '#0b3566', transparent: true, opacity: 0.55, depthWrite: false }); layerFix(sm, 5);
+    POND.sombras = new THREE.InstancedMesh(g2, sm, 4); POND.sombras.frustumCulled = false; POND.sombras.renderOrder = 2; scene.add(POND.sombras); POND.objs.push(POND.sombras); }
   // vitórias-régias (folha redonda com cortezinho) e flores
-  const lg = new THREE.CylinderGeometry(0.65, 0.65, 0.06, 12, 1, false, 0.3, Math.PI * 2 - 0.3), pads = new THREE.InstancedMesh(lg, std('#4f9a4a'), 7), fl = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.2, 0), std('#ff9ccf', { emissive: '#ff9ccf', emissiveIntensity: 0.2 }), 4);
+  const lg = new THREE.CylinderGeometry(0.65, 0.65, 0.06, 12, 1, false, 0.3, Math.PI * 2 - 0.3), pads = new THREE.InstancedMesh(lg, std('#4cc04a'), 7), fl = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.2, 0), std('#ff9ccf', { emissive: '#ff9ccf', emissiveIntensity: 0.2 }), 4);
   POND.pads = [];
   for (let i = 0; i < 7; i++) { const a = Math.random() * 6.28, r = Math.random() * POND.r * 0.7; POND.pads.push({ x: POND.x + Math.cos(a) * r, z: POND.z + Math.sin(a) * r, s: 0.6 + Math.random() * 0.6, ry: Math.random() * 6, ph: Math.random() * 6 }); }
   outline(pads); scene.add(pads, fl); POND.objs.push(pads, fl); POND.padM = pads; POND.flM = fl;
-  // peixe: corpo laranja + cauda, pula num arco
-  const fg = new THREE.Group(), fo = std('#ff8a3a'); POND.fishM = fo; { const b = mesh(new THREE.SphereGeometry(0.32, 10, 8), fo); b.scale.set(0.6, 0.7, 1.4); fg.add(b); } { const tl = mesh(new THREE.ConeGeometry(0.25, 0.4, 4), fo, 0, 0, -0.55); tl.rotation.x = -Math.PI / 2; tl.scale.set(1, 0.3, 1); fg.add(tl); }
-  fg.add(mesh(new THREE.SphereGeometry(0.05, 6, 5), std('#05060c'), 0.15, 0.08, 0.3), mesh(new THREE.SphereGeometry(0.05, 6, 5), std('#05060c'), -0.15, 0.08, 0.3));
-  POND.fish = outline(fg); POND.fish.visible = false; scene.add(POND.fish);
+  // peixe que pula num arco: um modelo por espécie, só o da vez aparece
+  const fg = new THREE.Group(); POND.especie = {}; for (const id in PEIXE_COR) { const m = outline(buildFish(id)); const w = new THREE.Group(); w.add(m); w.visible = id === 'lume'; fg.add(w); POND.especie[id] = w; }
+  POND.fish = fg; POND.fish.visible = false; scene.add(POND.fish);
   POND.ring = new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 24), new THREE.MeshBasicMaterial({ color: '#e8f6ff', transparent: true, opacity: 0, depthWrite: false })); POND.ring.rotation.x = -Math.PI / 2; POND.ring.visible = false; scene.add(POND.ring);
 }
 function updatePond(dt, t, n, war) {
@@ -103,6 +156,9 @@ function updatePond(dt, t, n, war) {
   const d = _pd || new THREE.Object3D();
   POND.pads.forEach((p, i) => { d.position.set(p.x + Math.sin(t * 0.3 + p.ph) * 0.15, 0.38 + Math.sin(t * 1.1 + p.ph) * 0.02, p.z + Math.cos(t * 0.25 + p.ph) * 0.15); d.rotation.set(0, p.ry + Math.sin(t * 0.2 + p.ph) * 0.2, 0); d.scale.set(p.s, 1, p.s); d.updateMatrix(); POND.padM.setMatrixAt(i, d.matrix);
     if (i < 4) { d.position.y += 0.18; d.scale.setScalar(p.s); d.rotation.set(0, t * 0.2, 0); d.updateMatrix(); POND.flM.setMatrixAt(i, d.matrix); } });
+  for (let i = 0; i < 4; i++) { const w = t * (0.22 + i * 0.05) * (i % 2 ? -1 : 1) + i * 1.7, r = POND.r * (0.28 + 0.13 * i + 0.05 * Math.sin(t * 0.7 + i));
+    d.position.set(POND.x + Math.cos(w) * r, 0.25, POND.z + Math.sin(w) * r); d.rotation.set(0, -w - (i % 2 ? -1 : 1) * Math.PI / 2 + Math.sin(t * 6 + i) * 0.14, 0); d.scale.setScalar(0.85 + i * 0.12); d.updateMatrix(); POND.sombras.setMatrixAt(i, d.matrix); }
+  POND.sombras.instanceMatrix.needsUpdate = true;
   POND.padM.instanceMatrix.needsUpdate = true; POND.flM.instanceMatrix.needsUpdate = true;
   // peixe pula
   POND.next -= dt;

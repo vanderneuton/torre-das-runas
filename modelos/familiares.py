@@ -2100,6 +2100,141 @@ def cajado(X, Z):
                 tubo(r, [na_haste(u, v, 0.012) for u, v in linha], [0.014] * 6, 0, 8)  # o traço de luz
 
 
+# ---------- Peixes do lago (pedido do Vander: "um peixe bem bonito") ----------
+# cores: 0 corpo · 1 barriga · 2 nadadeira · 3 ponta/detalhe · 4 preto · 5 branco · 6 marcas
+def _corpo_peixe(p, raio, cor_face, afina=0.62, testa=0.0):
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=18, v_segments=16, radius=1)
+    bm.normal_update()
+    for f in bm.faces:
+        c = f.calc_center_median()
+        f.material_index = cor_face(c.x, c.y, c.z)  # polos no eixo z = focinho e rabo
+    for v in bm.verts:
+        x, y, z = v.co
+        k = 1 - afina * max(0.0, -z) ** 1.5  # afina para o rabo
+        t = 1 + testa * max(0.0, 1 - abs(z - 0.35) * 2) * (y > 0)
+        v.co = (x * raio[0] * k, y * raio[1] * k * t, z * raio[2])
+    guardar(p, bm, (0, 0, 0), (0, 0, 0), True)
+
+
+def _barbatana(p, pts, cor, esp=0.03, x=0.0, rot=(0, 0, 0), onde=(0, 0, 0), redonda=True):
+    """Nadadeira chata: contorno em (z, y) com um pouco de espessura."""
+    if redonda:  # corta as quinas: contorno macio de desenho
+        for _ in range(2):
+            pts = [q for i, a in enumerate(pts) for b in (pts[(i + 1) % len(pts)],) for q in
+                   ((a[0] * 0.78 + b[0] * 0.22, a[1] * 0.78 + b[1] * 0.22), (a[0] * 0.22 + b[0] * 0.78, a[1] * 0.22 + b[1] * 0.78))]
+    bm = bmesh.new()
+    a = [bm.verts.new((esp / 2, y, z)) for z, y in pts]
+    b = [bm.verts.new((-esp / 2, y, z)) for z, y in pts]
+    bm.faces.new(a)
+    bm.faces.new(b[::-1])
+    for i in range(len(pts)):
+        j = (i + 1) % len(pts)
+        bm.faces.new((a[j], a[i], b[i], b[j]))
+    guardar(p, bm, (onde[0] + x, onde[1], onde[2]), rot, False, cor=cor)
+
+
+def _raios(p, base, pontas, cor, x=0.019):
+    for s in (-1, 1):
+        for q in pontas:
+            tubo(p, [(s * x, base[1], base[0]), (s * x, (base[1] + q[1]) / 2, (base[0] + q[0]) / 2), (s * x, q[1], q[0])], [0.011, 0.008, 0.004], cor, 4, 3)
+
+
+def _olho(p, z, y, x, r):
+    for s in (-1, 1):
+        bola(p, (s * x, y, z), (r * 0.55, r * 1.12, r * 1.12), 4, (0, 0, 0), 10, 7)
+        bola(p, (s * (x + r * 0.2), y, z), (r * 0.55, r, r), 5, (0, 0, 0), 10, 7)
+        bola(p, (s * (x + r * 0.62), y - r * 0.08, z + r * 0.2), (r * 0.28, r * 0.6, r * 0.55), 4, (0, 0, 0), 9, 6)
+        bola(p, (s * (x + r * 0.86), y + r * 0.22, z + r * 0.34), (r * 0.12, r * 0.2, r * 0.2), 5, (0, 0, 0), 7, 5)
+
+
+def _peitorais(p, z, y, x, comp, cor):
+    for s in (-1, 1):
+        _barbatana(p, [(0, 0.03), (-comp * 0.5, 0.02), (-comp, -comp * 0.5), (-comp * 0.55, -comp * 0.62), (-comp * 0.1, -0.05)], cor, 0.022, rot=(0, -s * 32, 0), onde=(s * x, y, z))
+
+
+def _boca(p, z, y, r=0.035):
+    tubo(p, [(-r * 1.6, y + r * 0.5, z - 0.035), (0, y, z), (r * 1.6, y + r * 0.5, z - 0.035)], [0.012, 0.018, 0.012], 4, 6, 8)
+
+
+def peixes():
+    # Peixinho-lume: gordinho, com uma luzinha na testa
+    p = parte('peixe_lume')
+    _corpo_peixe(p, (0.24, 0.33, 0.46), lambda x, y, z: 1 if y < -0.32 else (6 if -0.32 < z < -0.12 else 0), 0.55)
+    cauda = [(-0.4, 0.04), (-0.62, 0.3), (-0.8, 0.28), (-0.7, 0.06), (-0.68, -0.03), (-0.8, -0.26), (-0.62, -0.28), (-0.4, -0.05)]
+    _barbatana(p, cauda, 2)
+    _raios(p, (-0.42, 0.0), [(-0.74, 0.24), (-0.68, 0.01), (-0.74, -0.22)], 3)
+    _barbatana(p, [(0.14, 0.27), (-0.04, 0.5), (-0.26, 0.46), (-0.3, 0.2)], 2)
+    _barbatana(p, [(-0.1, -0.27), (-0.26, -0.45), (-0.34, -0.2)], 2)
+    _peitorais(p, 0.06, -0.08, 0.235, 0.22, 3)
+    _olho(p, 0.24, 0.07, 0.17, 0.1)
+    _boca(p, 0.462, -0.05)
+    tubo(p, [(0, 0.27, 0.22), (0, 0.55, 0.34), (0, 0.52, 0.56)], [0.018, 0.012, 0.01], 2, 6, 10)
+    bola(p, (0, 0.5, 0.58), (0.07, 0.07, 0.07), 3, (0, 0, 0), 9, 6)
+
+    # Truta-azul: comprida e veloz, com faixa rosada e pintas
+    p = parte('peixe_azul')
+    _corpo_peixe(p, (0.17, 0.25, 0.62), lambda x, y, z: 1 if y < -0.28 else (6 if -0.08 < y < 0.14 and z < 0.5 else 0), 0.68)
+    _barbatana(p, [(-0.52, 0.05), (-0.92, 0.3), (-0.98, 0.26), (-0.82, 0.0), (-0.98, -0.26), (-0.92, -0.3), (-0.52, -0.05)], 2)
+    _raios(p, (-0.55, 0.0), [(-0.91, 0.24), (-0.86, 0.1), (-0.86, -0.1), (-0.91, -0.24)], 3)
+    _barbatana(p, [(0.12, 0.22), (-0.14, 0.45), (-0.3, 0.16)], 2)
+    _barbatana(p, [(-0.34, 0.14), (-0.5, 0.24), (-0.5, 0.08)], 3)
+    _barbatana(p, [(-0.14, -0.21), (-0.34, -0.36), (-0.4, -0.13)], 2)
+    _peitorais(p, 0.14, -0.08, 0.165, 0.24, 2)
+    _olho(p, 0.37, 0.06, 0.12, 0.078)
+    _boca(p, 0.622, -0.04)
+    for z, y in ((0.2, 0.16), (0.02, 0.19), (-0.17, 0.16), (-0.34, 0.11), (0.1, 0.22), (-0.07, 0.21)):
+        for s in (-1, 1):
+            rx = 0.17 * math.sqrt(max(0.05, 1 - (z / 0.62) ** 2 - (y / 0.25) ** 2 * 0.55))
+            bola(p, (s * rx, y, z), (0.01, 0.018, 0.02), 2, (0, 0, 0), 7, 5)
+
+    # Carpa-runa: alta, com bigodes, nadadeiras compridas e runas acesas
+    p = parte('peixe_runa')
+    _corpo_peixe(p, (0.23, 0.34, 0.52), lambda x, y, z: 1 if y < -0.38 else 0, 0.6, 0.08)
+    _barbatana(p, [(-0.44, 0.07), (-0.66, 0.36), (-1.0, 0.44), (-0.86, 0.14), (-0.74, 0.0), (-0.9, -0.14), (-1.02, -0.42), (-0.68, -0.36), (-0.44, -0.07)], 2)
+    _raios(p, (-0.46, 0.0), [(-0.94, 0.39), (-0.82, 0.17), (-0.72, 0.0), (-0.86, -0.17), (-0.96, -0.37)], 3)
+    _barbatana(p, [(0.22, 0.3), (0.08, 0.56), (-0.14, 0.52), (-0.36, 0.56), (-0.4, 0.2)], 2)
+    _raios(p, (0.0, 0.3), [(0.08, 0.53), (-0.14, 0.49), (-0.33, 0.52)], 3)
+    _barbatana(p, [(-0.14, -0.29), (-0.4, -0.54), (-0.42, -0.18)], 2)
+    _peitorais(p, 0.1, -0.12, 0.225, 0.3, 3)
+    _olho(p, 0.3, 0.08, 0.16, 0.09)
+    _boca(p, 0.522, -0.08)
+    for s in (-1, 1):
+        tubo(p, [(s * 0.06, -0.09, 0.49), (s * 0.19, -0.18, 0.55), (s * 0.22, -0.32, 0.48)], [0.016, 0.01, 0.005], 3, 6, 10)
+        for z, y, k in ((0.02, 0.02, 1.0), (-0.2, 0.0, 0.72), (-0.37, 0.0, 0.5)):  # losangos de runa acesos
+            x = s * (0.23 * math.sqrt(max(0.05, 1 - (z / 0.52) ** 2 - (y / 0.34) ** 2)) * (1 - 0.6 * max(0, -z / 0.52) ** 1.5) + 0.012)
+            _barbatana(p, [(z + 0.09 * k, y), (z, y + 0.13 * k), (z - 0.09 * k, y), (z, y - 0.13 * k)], 6, 0.02, x=x, redonda=False)
+
+    # Peixe-dourado: redondo, com véus compridos e coroa
+    p = parte('peixe_ouro')
+    _corpo_peixe(p, (0.27, 0.34, 0.43), lambda x, y, z: 1 if y < -0.3 else 0, 0.55, 0.1)
+    for dy, k in ((0.1, 1.0), (-0.1, 0.92)):
+        s = 1 if dy > 0 else -1
+        _barbatana(p, [(-0.34, dy * 0.4), (-0.56, s * 0.34 * k), (-0.82, s * 0.46 * k), (-1.06, s * 0.36 * k), (-0.9, s * 0.24 * k), (-1.0, s * 0.1 * k), (-0.66, s * 0.04), (-0.4, 0.0)], 2)
+        _raios(p, (-0.38, 0.0), [(-0.8, s * 0.42 * k), (-0.98, s * 0.34 * k), (-0.9, s * 0.12 * k)], 3)
+    _barbatana(p, [(0.16, 0.3), (0.0, 0.56), (-0.22, 0.6), (-0.46, 0.5), (-0.3, 0.42), (-0.32, 0.2)], 2)
+    for s in (-1, 1):
+        _barbatana(p, [(0, 0), (-0.14, -0.06), (-0.34, -0.3), (-0.18, -0.3), (-0.02, -0.12)], 2, 0.022, rot=(0, -s * 18, 0), onde=(s * 0.14, -0.24, -0.06))
+    _peitorais(p, 0.06, -0.07, 0.262, 0.24, 3)
+    _olho(p, 0.21, 0.07, 0.2, 0.11)
+    _boca(p, 0.432, -0.06)
+    for x, h, z in ((0, 0.2, 0.14), (-0.085, 0.14, 0.11), (0.085, 0.14, 0.11)):
+        cristal(p, (x, 0.3, z + 0.1), h, 0.045, (6, 3), (0, 0, -x * 180), 5)
+
+    # Peixe-estrela: cristalino, com cauda em estrela e uma estrela na lateral
+    p = parte('peixe_estrela')
+    _corpo_peixe(p, (0.2, 0.32, 0.54), lambda x, y, z: 1 if y < -0.3 else (6 if y > 0.5 else 0), 0.66)
+    _barbatana(p, [(-0.46, 0.06), (-0.72, 0.2), (-1.04, 0.5), (-0.9, 0.14), (-1.16, 0.0), (-0.9, -0.14), (-1.04, -0.5), (-0.72, -0.2), (-0.46, -0.06)], 2)
+    _raios(p, (-0.5, 0.0), [(-0.98, 0.43), (-1.08, 0.0), (-0.98, -0.43)], 5)
+    _barbatana(p, [(0.2, 0.28), (-0.06, 0.66), (-0.12, 0.42), (-0.38, 0.54), (-0.34, 0.18)], 2)
+    _barbatana(p, [(-0.06, -0.28), (-0.3, -0.58), (-0.32, -0.2)], 2)
+    _peitorais(p, 0.1, -0.1, 0.195, 0.32, 3)
+    _olho(p, 0.31, 0.08, 0.14, 0.092)
+    _boca(p, 0.542, -0.06)
+    for s in (-1, 1):
+        _barbatana(p, [(-0.1 + math.sin(i * math.pi / 5) * (0.15 if i % 2 == 0 else 0.062), math.cos(i * math.pi / 5) * (0.15 if i % 2 == 0 else 0.062)) for i in range(10)], 3, 0.03, x=s * 0.19, redonda=False)
+
+
 def main():
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o)
@@ -2110,6 +2245,7 @@ def main():
     sala_melhorias()
     icones()
     bau()
+    peixes()
     for f in (faisca, vela, sala, fantasma, wyrm, estrela, fenix, grifo, ent, tita, kraken, dragao):
         f()
     linhas = []

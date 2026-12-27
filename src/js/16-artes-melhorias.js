@@ -142,20 +142,17 @@ function bauFoto() {
   lin.value = lin0; thumbR.setSize(96, 96); thumbFree(); mat.dispose();
   return BAU_IMG = tira.toDataURL();
 }
-/* o cajado da Forja em 3D (pedido do Vander): muda com o material, a luz e as runas; a foto fica guardada enquanto o jogo está aberto */
+/* foto do cajado para a tela da Forja: o mesmo modelo, o mesmo cristal e as mesmas cores do cajado do mago; fica guardada enquanto o jogo está aberto */
 const CAJADO_IMG = new Map();
 function cajadoFoto() {
-  const f = FORGE[forgeLv()], L = FLUZ[fluzLv()], rl = frunLv(), chave = forgeLv() + ':' + fluzLv() + ':' + rl;
+  const P = PATHS[S.path], gc = P ? P.gem : '#5fdcff', ge = P ? P.emi : '#1590c8', chave = forgeLv() + ':' + frunLv() + ':' + gc;
   if (CAJADO_IMG.has(chave)) return CAJADO_IMG.get(chave);
   if (!THREEOK || !thumbInit()) return '';
-  const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.01; thumbR.setSize(360, 900);
+  const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.009; thumbR.setSize(360, 900);
   const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight('#d8e4ff', '#2a2440', 0.65)); const sol = new THREE.DirectionalLight('#fff', 0.8); sol.position.set(-3, 2, 3); cena.add(sol);
-  const mat = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), g = new THREE.Group(), poe = (n, pal) => g.add(new THREE.Mesh(blenderGeo(n, pal), mat));
-  const metal = forgeLv() === 3 ? ['#d4dde8', '#ffffff'] : ['#e0a93c', '#ffe08a'];
-  poe('cj_haste', [f.c, shade(f.c, -0.3)]); poe('cj_metal', metal); poe('cj_punho', ['#6a2f4a', '#e0a93c']); poe('cj_gema', [L.c, shade(L.c, -0.25), shade(L.c, 0.6)]);
-  g.rotation.y = -0.28; outline(g);
-  for (let i = 0; i < rl; i++) poe('cj_runa' + i, ['#6a1fd8']); // só as runas já gravadas, sem contorno para não borrar
-  cena.add(g); g.updateMatrixWorld(true);
-  const cam = new THREE.OrthographicCamera(-1.2, 1.2, 3, -3, 0.1, 20); cam.position.set(0, 0, 8); thumbR.render(cena, cam);
-  const url = thumbR.domElement.toDataURL(); lin.value = lin0; thumbR.setSize(96, 96); thumbFree(); mat.dispose(); CAJADO_IMG.set(chave, url); return url;
+  const c = buildCajado(); cajadoVeste(c);
+  const gem = mesh(blenderGeo('mago_gema', ['#7fe8ff', '#5fd8ff', '#c8f8ff', '#2fb0ea']), std(gc, { vertexColors: true, emissive: ge, emissiveIntensity: 0.55 }), 0.3, 2.05, 0.12), g = new THREE.Group();
+  g.add(...c.pecas, gem); outline(g); cena.add(g); g.updateMatrixWorld(true);
+  const cam = new THREE.OrthographicCamera(-0.84, 0.84, 2.1, -2.1, 0.1, 20); cam.position.set(0.3, 0.6, 8); thumbR.render(cena, cam);
+  const url = thumbR.domElement.toDataURL(); lin.value = lin0; thumbR.setSize(96, 96); thumbFree(); g.traverse(o => { if (o.isMesh && !o.userData.isHull) o.material.dispose(); }); CAJADO_IMG.set(chave, url); return url;
 }

@@ -669,16 +669,12 @@ const FTRACK = {
 const ftCost = (k, l) => FTRACK[k].base * Math.pow(100, l) * (has('bigorna') ? 0.5 : 1);
 const forgeTotal = () => forgeLv() + fluzLv() + frunLv(), FORGE_ALL = FORGE_MAX + FLUZ.length - 1 + FRUN.length - 1;
 function forgeLook() {
-  if (!THREEOK || !mage) return; const A = mage.userData.arm, sh = A && A.userData.shaft; if (!sh) return; const f = FORGE[forgeLv()]; sh.material.color.set(f.c); sh.material.emissive && sh.material.emissive.set(f.e);
+  if (!THREEOK || !mage) return; const A = mage.userData.arm; if (!A || !A.userData.cj) return; cajadoVeste(A.userData.cj); // material e runas
   // Luz: brilho em volta da gema (um sprite) e o anel da gema na cor da luz; nível 0 = cor do caminho (applyPathLook)
   const ll = fluzLv(), u = mage.userData; let G = A.userData.lglow;
   if (ll && !G) { G = A.userData.lglow = new THREE.Sprite(new THREE.SpriteMaterial({ map: spriteTex('rgba(255,255,255,.95)', 'rgba(255,255,255,.45)'), depthWrite: false, transparent: true })); G.position.copy(u.gem.position); G.renderOrder = 3; A.add(G); }
   if (G) { G.visible = ll > 0; if (ll) { G.material.color.set(FLUZ[ll].c); G.userData.s = 1.4 + 0.2 * ll; u.halo.material.color.set(FLUZ[ll].c); u.halo.material.emissive.set(FLUZ[ll].c); } }
-  // Runas: anéis brilhantes na haste, um por runa (uma malha só)
-  const rl = frunLv(); if (A.userData.rlv !== rl) { A.userData.rlv = rl; const old = A.userData.rings; if (old) { A.remove(old); old.traverse(o => { if (o.geometry) o.geometry.dispose(); }); A.userData.rings = null; }
-    if (rl) { const R = new THREE.Group(), m = FORGEV.rm || (FORGEV.rm = new THREE.MeshBasicMaterial({ color: '#c9b3ff' })), YS = [-0.9, -0.55, -0.18, 0.22, 0.62, 1.0], x = sh.position.x, z = sh.position.z;
-      for (let i = 0; i < rl; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.024, 4, 14), m); r.rotation.x = Math.PI / 2; r.position.set(x, sh.position.y + YS[i], z); R.add(r); }
-      const M = mergeByMat(R, true); A.add(M); A.userData.rings = M; } }
+
 }
 function forgeUp(k) {
   k = FTRACK[k] ? k : 'mat'; const T = FTRACK[k], l = T.lv(); if (l >= T.max) return false; const c = ftCost(k, l); if (S.mana < c) return false;
@@ -686,31 +682,13 @@ function forgeUp(k) {
   if (THREEOK && mage) { const p = staffTip(), cc = T.c(l + 1); burst3(p, 36, cc); ringFx(p, 1.2, cc); }
   checkAchs(); renderForge(); return true;
 }
-// desenho do cajado (SVG, estilo desenho animado: cores chapadas e contorno preto), muda com material, luz e runas
-const RUNE_G = ['M-5 -6 0 6 5 -6', 'M-5 6V-6l10 6-10 6', 'M0 -7V7M-5 -2 0 -7 5 -2', 'M-5 -6 5 6M5 -6-5 6', 'M-5 0h10M0 -7l5 7-5 7-5-7Z', 'M-5 -7v14M5 -7v14M-5 0h10'];
+// o cajado na tela da Forja: a foto do mesmo modelo 3D que o mago segura, com a luz atrás
 function staffSvg() {
-  const f = FORGE[forgeLv()], ll = fluzLv(), L = FLUZ[ll], rl = frunLv(), dk = shade(f.c, -0.35), hi = shade(f.c, 0.35), RY = [256, 236, 216, 144, 122, 100], mt = forgeLv() === 3 ? '#d4dde8' : '#e0b84a';
+  const f = FORGE[forgeLv()], ll = fluzLv(), L = FLUZ[ll], rl = frunLv(), foto = cajadoFoto();
   let s = `<svg class="fstaff" viewBox="0 0 120 300" aria-label="Cajado de ${f.name}, luz ${L.name}, ${rl} runa${rl === 1 ? '' : 's'}">`;
-  s += `<g class="fs-aura" style="--lc:${L.c}"><circle cx="60" cy="56" r="${30 + ll * 6}" fill="${L.c}" opacity="${(0.1 + ll * 0.05).toFixed(2)}"/><circle cx="60" cy="56" r="${22 + ll * 3}" fill="${L.c}" opacity="${(0.12 + ll * 0.05).toFixed(2)}"/></g>`;
-  if (ll >= 2) { s += '<g class="fs-rays">'; const n = 4 + ll * 2; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, r1 = 27, r2 = 32 + ll * 3 + (i % 2) * 6; s += `<path d="M${(60 + Math.cos(a) * r1).toFixed(1)} ${(56 + Math.sin(a) * r1).toFixed(1)}L${(60 + Math.cos(a) * r2).toFixed(1)} ${(56 + Math.sin(a) * r2).toFixed(1)}" stroke="${L.c}" stroke-width="3" stroke-linecap="round"/>`; } s += '</g>'; }
-  const foto = cajadoFoto();
-  if (foto) { // 3D: a foto ocupa a mesma medida do desenho; as runas acesas ganham um brilho por cima
-    s += `<image href="${foto}" width="120" height="300"/>`;
-    RY.forEach((y, i) => { if (i < rl) s += `<circle class="fs-run" style="--d:${(i * 0.35).toFixed(2)}s" cx="57" cy="${y}" r="11" fill="#e6d6ff" opacity=".3"/>`; });
-  } else {
-  // haste
-  s += `<path d="M50 78h20l-3 202a7 7 0 0 1-14 0Z" fill="${f.c}" stroke="#05060c" stroke-width="3" stroke-linejoin="round"/><path d="M63 80h5.5l-2.8 198a5 5 0 0 1-3.5 5Z" fill="${dk}"/><path d="M54.5 84v188" stroke="${hi}" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>`;
-  s += `<path d="M50 270h20l-3.5 15a6.5 6.5 0 0 1-13 0Z" fill="${mt}" stroke="#05060c" stroke-width="2.6" stroke-linejoin="round"/>`; // ponteira
-  for (const y of [196, 70]) s += `<rect x="47" y="${y}" width="26" height="9" rx="3" fill="${mt}" stroke="#05060c" stroke-width="2.6"/><path d="M50 ${y + 3}h10" stroke="#fff1c8" stroke-width="2" stroke-linecap="round"/>`;
-  s += `<path d="M49 166h22M49 172h22M49 178h22" stroke="${dk}" stroke-width="3"/><path d="M48 162h24v20H48Z" fill="none" stroke="#05060c" stroke-width="2.6"/>`; // empunhadura
-  // runas: as gravadas brilham, as que faltam ficam marcadas de leve
-  RY.forEach((y, i) => { const g = RUNE_G[i], on = i < rl; s += `<g transform="translate(60 ${y})" class="${on ? 'fs-run' : 'fs-off'}" style="--d:${(i * 0.35).toFixed(2)}s">${on ? `<path d="${g}" stroke="#05060c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="${g}" stroke="#c9b3ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>` : `<path d="${g}" stroke="${dk}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".7"/>`}</g>`; });
-  // garras e gema
-  s += `<path d="M44 74c-8-10-8-24 0-34M76 74c8-10 8-24 0-34" stroke="#05060c" stroke-width="8.6" fill="none" stroke-linecap="round"/><path d="M44 74c-8-10-8-24 0-34M76 74c8-10 8-24 0-34" stroke="${mt}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
-  s += `<path d="M46 76h28l-4 6H50Z" fill="${mt}" stroke="#05060c" stroke-width="2.6" stroke-linejoin="round"/>`;
-  s += `<g class="fs-gem"><path d="M60 30l13 26-13 26-13-26Z" fill="${L.c}" stroke="#05060c" stroke-width="3" stroke-linejoin="round"/><path d="M60 30l6 26-6 26Z" fill="${shade(L.c, -0.25)}"/><path d="M55 44l4-8" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/></g>`;
-  }
-  if (ll >= 4) s += `<g class="fs-tw"><path d="M88 22l1.6 5 5 1.6-5 1.6-1.6 5-1.6-5-5-1.6 5-1.6Z" fill="#fff6d8"/><path d="M30 92l1.2 3.6 3.6 1.2-3.6 1.2-1.2 3.6-1.2-3.6-3.6-1.2 3.6-1.2Z" fill="${L.c}"/></g>`;
+  // a Luz é só luz (pedido do Vander): um clarão macio em volta do cristal, maior a cada nível, sem riscos
+  if (ll) s += `<defs><radialGradient id="fsLuz"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".3" stop-color="${L.c}" stop-opacity=".85"/><stop offset="1" stop-color="${L.c}" stop-opacity="0"/></radialGradient></defs><g class="fs-aura"><circle cx="60" cy="46" r="${34 + ll * 7}" fill="url(#fsLuz)"/></g>`;
+  if (foto) s += `<image href="${foto}" width="120" height="300"/>`;
   return s + '</svg>';
 }
 function shade(hex, k) { const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k)); return '#' + c.map(v => v.toString(16).padStart(2, '0')).join(''); }

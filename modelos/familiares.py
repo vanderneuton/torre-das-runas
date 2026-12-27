@@ -537,25 +537,10 @@ def mago():
         y = -0.475 - i * 0.058
         tubo(bf, [(X - 0.08, y, Z + 0.06), (X + 0.01, y - 0.004, Z + 0.11), (X + 0.1, y - 0.008, Z + 0.05), (X + 0.1, y - 0.01, Z - 0.03)], [0.034, 0.037, 0.034, 0.026], 5, 7, 6)
     tubo(bf, [(X - 0.08, -0.47, Z + 0.03), (X - 0.02, -0.41, Z + 0.1), (X + 0.05, -0.4, Z + 0.1)], [0.036, 0.036, 0.028], 5, 7, 4)
-    h = parte('mago_haste')
-    tubo(h, [(X, -1.14, Z), (X, -0.4, Z), (X, 0.5, Z), (X, 1.6, Z)], [0.05, 0.062, 0.058, 0.07], 0, 8, 6)
-    for y, g in ((-1.04, 0.078), (-0.18, 0.082), (0.5, 0.08), (1.2, 0.088)):
-        tubo(bo, [(X, y - 0.035, Z), (X, y, Z), (X, y + 0.035, Z)], [g, g * 1.14, g], 0, 8, 2)
-    tubo(bo, [(X, -1.08, Z), (X, -1.18, Z), (X, -1.36, Z)], [0.075, 0.06, 0.004], 0, 8, 4)
-    for i in range(9):  # fita de luz enrolada na haste
-        a, b = (0.55 + (i + k * 0.8) / 9 * 0.6 for k in (0, 1))
-        tubo(bf, [(X + math.sin(y * 9) * 0.066, y, Z + math.cos(y * 9) * 0.066) for y in (a, (a + b) / 2, b)], [0.018], 7, 5, 2)
-    tubo(bo, [(X, 1.5, Z), (X, 1.58, Z), (X, 1.66, Z), (X, 1.72, Z)], [0.08, 0.125, 0.105, 0.15], 0, 10, 4)
-    G = 2.05  # altura da gema
-    for s in (-1, 1):  # lua crescente em volta do cristal e duas garras menores
-        tubo(bo, [(X + s * 0.05, 1.68, Z), (X + s * 0.27, 1.75, Z), (X + s * 0.41, 2.0, Z), (X + s * 0.36, 2.3, Z), (X + s * 0.2, 2.5, Z)], [0.055, 0.075, 0.07, 0.05, 0.006], 0, 8, 14)
-        tubo(bo, [(X + s * 0.33, 1.81, Z), (X + s * 0.48, 1.77, Z), (X + s * 0.56, 1.66, Z)], [0.05, 0.035, 0.005], 0, 6, 5)
-        tubo(bo, [(X, 1.7, Z + s * 0.06), (X, 1.8, Z + s * 0.19), (X, 1.98, Z + s * 0.19), (X, 2.1, Z + s * 0.12)], [0.045, 0.045, 0.034, 0.004], 0, 6, 8)
-        bola(bf, (X + s * 0.415, 2.06, Z + 0.05), (0.035, 0.05, 0.035), 7, seg=4, aneis=2)
-        bola(bf, (X + s * 0.415, 2.06, Z - 0.05), (0.035, 0.05, 0.035), 7, seg=4, aneis=2)
+    cajado(X, Z)
     q = parte('mago_gema')  # origem no centro da gema
     bm = bmesh.new()
-    niveis = [(-0.34, 0), (-0.1, 0.165), (0.12, 0.165), (0.36, 0)]
+    niveis = [(-0.38, 0), (-0.11, 0.22), (0.14, 0.22), (0.43, 0)]
     vs = [[bm.verts.new((math.cos(k / 6 * math.tau) * r, y, math.sin(k / 6 * math.tau) * r)) for k in range(6)] if r else [bm.verts.new((0, y, 0))] for y, r in niveis]
     for k in range(6):
         j = (k + 1) % 6
@@ -1894,41 +1879,40 @@ def arco_fora(p, x0, x1, ry, rz, cor, folga=0.04, n=14):
     guardar(p, bm, (0, 0, 0), (0, 0, 0), False, 0.015, cor)
 
 
-def cajado():
-    # o cajado da Forja, na mesma medida do desenho da tela: x = (svg_x - 60) / 50, y = (150 - svg_y) / 50
-    X = lambda x: (x - 60) / 50
-    Y = lambda y: (150 - y) / 50
-    h = parte('cj_haste')  # 0 material · 1 material escuro
-    tubo(h, [(0, Y(76), 0), (0, Y(150), 0), (0, Y(272), 0)], [0.19, 0.175, 0.13], 0, 14)
-    for y in (100, 133, 232):  # nós da madeira
-        cone(h, (0, Y(y), 0), 0.2 if y < 200 else 0.165, 0.2 if y < 200 else 0.165, 0.045, 1, (0, 0, 0), 14, 0.012)
-    m = parte('cj_metal')  # 0 metal · 1 metal claro
-    for y, r in ((74, 0.27), (201, 0.25)):
-        cone(m, (0, Y(y), 0), r, r, 0.19, 0, (0, 0, 0), 16, 0.04, 1)
-    cone(m, (0, Y(282), 0), 0.07, 0.2, 0.42, 0, (0, 0, 0), 14, 0.035, 1)
-    bola(m, (0, Y(294), 0), (0.085, 0.085, 0.085), 1)
-    cone(m, (0, Y(80), 0), 0.19, 0.31, 0.14, 0, (0, 0, 0), 16, 0.03, 1)
-    for lado in (-1, 1):  # garras que seguram a gema
-        pts = [(lado * a, Y(b), 0) for a, b in ((0.24, 76), (0.4, 68), (0.47, 56), (0.43, 45), (0.3, 37))]
-        tubo(m, pts, [0.085, 0.078, 0.066, 0.052, 0.022], 0, 10)
-        bola(m, (lado * 0.47, Y(56), 0), (0.085, 0.085, 0.085), 1)
-    p = parte('cj_punho')  # 0 couro · 1 costura
-    cone(p, (0, Y(172), 0), 0.205, 0.205, 0.46, 0, (0, 0, 0), 14, 0.03, 0)
-    for y in (164, 172, 180):
-        cone(p, (0, Y(y), 0), 0.232, 0.232, 0.06, 1, (0, 0, 0), 14, 0.015)
-    g = parte('cj_gema')  # 0 luz · 1 luz escura · 2 brilho
-    cristal(g, (0, Y(54), 0), 1.08, 0.27, (0, 1, 2))
-    runas = [[[(-5, -6), (0, 6), (5, -6)]], [[(-5, 6), (-5, -6), (5, 0), (-5, 6)]], [[(0, -7), (0, 7)], [(-5, -2), (0, -7), (5, -2)]],
-             [[(-5, -6), (5, 6)], [(5, -6), (-5, 6)]], [[(-5, 0), (5, 0)], [(0, -7), (5, 0), (0, 7), (-5, 0), (0, -7)]], [[(-5, -7), (-5, 7)], [(5, -7), (5, 7)], [(-5, 0), (5, 0)]]]
-    for i, (y, tracos) in enumerate(zip((256, 236, 216, 144, 122, 100), runas)):
-        r = parte('cj_runa%d' % i)
-        z = 0.215
+def cajado(X, Z):
+    # um modelo só para a mão do mago e para a tela da Forja (pedido do Vander); medidas do braço: o cajado passa em x = X e z = Z
+    RY = lambda y: 0.098 if y > 1.3 else 0.092 if y > -0.3 else 0.078 + (y + 1.2) * 0.012  # grossura da haste
+    h = parte('cj_haste')  # 0 material · 1 sombra (as duas recebem a cor do material)
+    tubo(h, [(X, y, Z) for y in (-1.16, -0.75, -0.3, 0.6, 1.3, 1.66)], [0.064, 0.082, 0.092, 0.092, 0.096, 0.112], 0, 12, 10)
+    m = parte('cj_metal')  # 0 ouro · 1 ouro claro
+    def anel(y, g, alto=0.1):
+        cone(m, (X, y, Z), g, g, alto, 0, (0, 0, 0), 14, 0.022, 1)
+    anel(-1.1, 0.104, 0.12)
+    cone(m, (X, -1.29, Z), 0.012, 0.085, 0.26, 0, (0, 0, 0), 12, 0.016, 1)
+    anel(-0.24, 0.118)
+    anel(1.42, 0.124, 0.08)
+    cone(m, (X, 1.62, Z), 0.105, 0.19, 0.16, 0, (0, 0, 0), 14, 0.028, 1)
+    for s in (-1, 1):  # lua crescente em volta do cristal, com uma ponta para fora
+        tubo(m, [(X + s * 0.06, 1.68, Z), (X + s * 0.3, 1.77, Z), (X + s * 0.42, 2.02, Z), (X + s * 0.37, 2.3, Z), (X + s * 0.22, 2.48, Z)], [0.07, 0.09, 0.082, 0.056, 0.008], 0, 10, 16)
+        tubo(m, [(X + s * 0.34, 1.83, Z), (X + s * 0.49, 1.78, Z), (X + s * 0.56, 1.67, Z)], [0.056, 0.038, 0.006], 0, 8, 5)
+        bola(m, (X + s * 0.42, 2.02, Z + 0.075), (0.05, 0.05, 0.035), 1, seg=10, aneis=6)
+        tubo(m, [(X, 1.66, Z + s * 0.07), (X, 1.72, Z + s * 0.19), (X, 1.82, Z + s * 0.22)], [0.048, 0.04, 0.006], 0, 8, 6)
+    p = parte('cj_punho')  # 0 couro · 1 amarra
+    cone(p, (X, -0.5, Z), 0.096, 0.1, 0.4, 0, (0, 0, 0), 14, 0.018)
+    for y in (-0.68, -0.33):
+        cone(p, (X, y, Z), 0.108, 0.108, 0.05, 1, (0, 0, 0), 14, 0.012)
+    runas = [[[(-5, -6), (0, 6), (5, -6)]], [[(-4, -7), (-4, 7), (5, 0), (-4, -7)]], [[(0, -7), (0, 7)], [(-5, 1), (0, 7), (5, 1)]],
+             [[(-5, -6), (5, 6)], [(5, -6), (-5, 6)]], [[(0, -7), (5, 0), (0, 7), (-5, 0), (0, -7)]], [[(-4, -7), (-4, 7)], [(4, -7), (4, 7)], [(-4, 0), (4, 0)]]]
+    for i, tracos in enumerate(runas):  # gravadas na haste: os traços acompanham a curva da madeira
+        r, y0 = parte('cj_runa%d' % i), 0.0 + i * 0.245
+        def na_haste(u, v, fora):
+            raio = RY(y0 + v) + fora
+            return (X + math.sin(u / raio) * raio, y0 + v, Z + math.cos(u / raio) * raio)
         for t in tracos:
-            pts = [(a * 0.019, Y(y + b * 1.05), z) for a, b in t]
-            for u, v in zip(pts, pts[1:]):
-                tubo(r, [u, v], [0.027, 0.027], 0, 8)
-            for q in pts:
-                bola(r, q, (0.028, 0.028, 0.028), 0, seg=8, aneis=5)
+            for (a, b), (c, d) in zip(t, t[1:]):
+                linha = [(a * 0.0125 + (c - a) * 0.0125 * k / 5, b * 0.0125 + (d - b) * 0.0125 * k / 5) for k in range(6)]
+                tubo(r, [na_haste(u, v, -0.004) for u, v in linha], [0.026] * 6, 1, 8)  # o sulco escuro
+                tubo(r, [na_haste(u, v, 0.012) for u, v in linha], [0.014] * 6, 0, 8)  # o traço de luz
 
 
 def main():
@@ -1941,7 +1925,6 @@ def main():
     sala_melhorias()
     icones()
     bau()
-    cajado()
     for f in (faisca, vela, sala, fantasma, wyrm, estrela, fenix, grifo, ent, tita, kraken, dragao):
         f()
     linhas = []

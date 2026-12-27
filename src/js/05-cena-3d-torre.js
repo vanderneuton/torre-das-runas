@@ -1694,6 +1694,18 @@ function mageUV(geo, N, GAP, H) { // posição no tecido: volta do corpo e altur
     uv[i * 2] = (th - GAP) / span; uv[i * 2 + 1] = 1 - (H - y) / (H - hem); }
   geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); return geo;
 }
+// o cajado (pedido do Vander): o mesmo modelo vai na mão do mago e na tela da Forja; muda junto com o material e as runas
+function buildCajado() {
+  const haste = mesh(blenderGeo('cj_haste', ['#ffffff', '#b9b9cc']), std('#1a1e46', { vertexColors: true })), metal = mesh(blenderGeo('cj_metal', ['#ffffff', '#fff4d0']), std('#f2c45a', { vertexColors: true }));
+  const punho = mesh(blenderGeo('cj_punho', ['#6a2f4a', '#e0a93c']), std('#ffffff', { vertexColors: true }));
+  const runaM = toonMat({ color: '#ffffff', vertexColors: true, emissive: '#3a1c70', emissiveIntensity: 0.55 });
+  const runas = [0, 1, 2, 3, 4, 5].map(i => { const r = mesh(blenderGeo('cj_runa' + i, ['#efe4ff', '#1c0e3a']), runaM); r.userData.noOutline = true; r.visible = false; return r; });
+  return { haste, metal, punho, runas, pecas: [haste, metal, punho, ...runas] };
+}
+function cajadoVeste(c) {
+  const f = FORGE[forgeLv()], rl = frunLv(); c.haste.material.color.set(f.c); c.haste.material.emissive && c.haste.material.emissive.set(f.e);
+  c.metal.material.color.set(forgeLv() === 3 ? '#d4dde8' : '#f2c45a'); c.runas.forEach((r, i) => { r.visible = i < rl; });
+}
 function buildMage() {
   const g = new THREE.Group(), N = 12, GAP = 0.4, H = 1.95, CT = mageClothTex();
   const robeM = std('#2a3cb0', { map: CT, vertexColors: true }), robe2 = std('#1d2878'), capeM = std('#121a4a', { map: CT }), gold = std('#f2c45a');
@@ -1707,8 +1719,8 @@ function buildMage() {
   body.add(peca('manto', robeM, PANO), des, peca('forro', robe2), peca('painel', capeM), peca('ouro', gold), peca('fixo', fixo), hat, eyeG);
   hat.position.set(0, 2.34, 0); hat.userData.liso = () => peca('capuz_liso', robeM, PANO); hat.add(peca('capuz_manto', robeM, PANO), peca('capuz_forro', robe2), peca('capuz_ouro', gold), peca('capuz_fixo', fixo));
   eyeG.position.set(0, 2.28, 0.35); eyeG.add(peca('olhos', eyeM)); // o grupo pisca
-  arm.position.set(0.48, 1.72, 0.05); const shaft = peca('haste', navy); // a cor da haste vem da Forja do Cajado
-  arm.add(shaft, peca('braco_manto', robeM, PANO), peca('braco_ouro', gold), peca('braco_fixo', fixo)); arm.userData.shaft = shaft;
+  arm.position.set(0.48, 1.72, 0.05); const cj = buildCajado();
+  arm.add(...cj.pecas, peca('braco_manto', robeM, PANO), peca('braco_ouro', gold), peca('braco_fixo', fixo)); arm.userData.shaft = cj.haste; arm.userData.cj = cj;
   const gem = peca('gema', std('#ffffff', { vertexColors: true, emissive: '#1a8fc0', emissiveIntensity: 0.55 }), ['#7fe8ff', '#5fd8ff', '#c8f8ff', '#2fb0ea']); gem.position.set(0.3, 2.05, 0.12); arm.add(gem);
   const halo = mesh(new THREE.TorusGeometry(0.27, 0.016, 4, 24), std('#bff7ff', { emissive: '#3fc8e8', emissiveIntensity: 0.9 }), 0.3, 2.05, 0.12); arm.add(halo);
   g.userData.mats = { robeM, robe2, forro: robe2, capeM, gold, goldD }; Object.assign(g.userData, { arm, gem, halo, body, hat, eyes: eyeG });
@@ -1726,7 +1738,7 @@ function afinBands(dt) {
     if (A) { mage.userData.arm.remove(A.g); A.g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); A.mat.dispose(); }
     if (!n) { mage.userData.afin = { n: 0, g: new THREE.Group(), mat: { dispose() {} } }; return; }
     const c = AFIN_COR[n - 1], mat = std(c, { emissive: c, emissiveIntensity: 0.15 }), g = new THREE.Group();
-    for (let i = 0; i < n; i++) { const b = new THREE.Mesh(new THREE.TorusGeometry(0.075 - i * 0.002, 0.03, 5, 12), mat); b.rotation.x = Math.PI / 2; b.position.set(0.3, 1.58 - i * 0.13, 0.12); g.add(b); }
+    for (let i = 0; i < n; i++) { const b = new THREE.Mesh(new THREE.TorusGeometry(0.094 - i * 0.003, 0.024, 5, 12), mat); b.rotation.x = Math.PI / 2; b.position.set(0.3, -0.73 - i * 0.068, 0.12); g.add(b); }
     const m = mergeByMat(g, true); m.userData.afin = true; mage.userData.arm.add(m); A = mage.userData.afin = { n, g: m, mat };
   }
   if (!n) return;

@@ -1879,24 +1879,143 @@ def arco_fora(p, x0, x1, ry, rz, cor, folga=0.04, n=14):
     guardar(p, bm, (0, 0, 0), (0, 0, 0), False, 0.015, cor)
 
 
+def cabecas(X, Z, RY):
+    # um desenho por material (pedido do Vander, por voz): cabeça, anéis e ponteira em cj_c0..cj_c6; o cristal fica em (X, 2.05)
+    P = lambda x, y, z=0.0: (X + x, y, Z + z)
+    def anel(m, y, g, cor=0, alto=0.1):
+        cone(m, P(0, y), g, g, alto, cor, (0, 0, 0), 14, 0.022)
+    def base(m, cor, luz, ponta=True):
+        anel(m, -1.1, 0.104, cor, 0.12)
+        anel(m, -0.24, 0.118, cor)
+        anel(m, 1.42, 0.124, cor, 0.08)
+        if ponta:
+            cone(m, P(0, -1.29), 0.012, 0.085, 0.26, cor, (0, 0, 0), 12, 0.016, luz)
+    def estrela4(m, x, y, z, r, cor):
+        pts = [(x + X + math.cos(i * math.pi / 4) * (r if i % 2 == 0 else r * 0.32), y + math.sin(i * math.pi / 4) * (r if i % 2 == 0 else r * 0.32)) for i in range(8)]
+        prisma(m, pts, 0.06, cor, Z + z, 0.012)
+
+    # 0 Madeira Velha: 0 madeira · 1 madeira escura · 2 corda · 3 corda escura
+    m = parte('cj_c0')
+    for y in (-1.1, -0.24, 1.42):
+        for k in range(3):
+            tubo(m, [P(math.cos(a) * 0.108, y + (k - 1) * 0.052 + 0.012 * math.sin(a), math.sin(a) * 0.108) for a in (i / 12 * math.tau for i in range(12))], [0.03], 2 if k % 2 == 0 else 3, 7, fechado=True)
+    bola(m, P(0, -1.27), (0.1, 0.13, 0.1), 1, seg=9, aneis=6)
+    bola(m, P(0, 1.63), (0.19, 0.15, 0.16), 0, seg=10, aneis=7)
+    tubo(m, [P(-0.08, 1.62), P(-0.36, 1.82), P(-0.47, 2.14), P(-0.37, 2.44), P(-0.46, 2.64)], [0.13, 0.1, 0.085, 0.06, 0.012], 0, 8, 18)
+    tubo(m, [P(0.08, 1.62), P(0.37, 1.78), P(0.40, 2.08), P(0.47, 2.3), P(0.3, 2.5), P(0.13, 2.46)], [0.13, 0.1, 0.085, 0.07, 0.045, 0.012], 0, 8, 22)
+    tubo(m, [P(-0.45, 2.1), P(-0.62, 2.2), P(-0.66, 2.36)], [0.06, 0.038, 0.01], 0, 7, 6)
+    for x, y in ((-0.36, 1.84), (0.4, 2.1), (-0.08, 1.62)):
+        bola(m, P(x, y, 0.085 if y > 1.7 else 0.155), (0.038, 0.052, 0.025), 1, seg=8, aneis=5)
+
+    # 1 Carvalho Rúnico: 0 carvalho · 1 bronze · 2 folha · 3 casca da bolota
+    m = parte('cj_c1')
+    base(m, 1, 1, False)
+    bola(m, P(0, -1.29), (0.11, 0.15, 0.11), 1, seg=10, aneis=7)
+    bola(m, P(0, -1.19), (0.125, 0.07, 0.125), 3, seg=10, aneis=6)
+    cajado_pts = [P(0, 1.6), P(-0.36, 1.78), P(-0.52, 2.14), P(-0.33, 2.52), P(0.06, 2.64), P(0.42, 2.46), P(0.54, 2.14), P(0.5, 1.9), P(0.36, 1.82)]
+    tubo(m, cajado_pts, [0.15, 0.14, 0.13, 0.12, 0.11, 0.095, 0.075, 0.05, 0.012], 0, 10, 40)
+    for a, b in ((cajado_pts[2], cajado_pts[3]), (cajado_pts[5], cajado_pts[6])):
+        q = (Vector(a) + Vector(b)) / 2
+        d = (Vector(b) - Vector(a)).normalized()
+        tubo(m, [q - d * 0.032, q + d * 0.032], [0.128], 1, 12, 2)
+    for s in (-1, 1):
+        for k, (alt, ang) in enumerate(((1.54, 62), (1.34, 112))):
+            a = math.radians(ang)
+            dx, dy = s * math.sin(a), math.cos(a)
+            pts = []
+            for i in range(12):
+                t = i / 12 * math.tau
+                u = (1 - math.cos(t)) * 0.17
+                v = math.sin(t) * 0.1 * (1 + 0.22 * math.cos(3 * t))
+                pts.append((X + s * 0.11 + dx * u - dy * v, alt + dy * u + dx * v))
+            if k == 0:
+                prisma(m, pts if s > 0 else pts, 0.05, 2, Z + 0.06, 0.012)
+
+    # 2 Prata Lunar: 0 prata · 1 prata clara · 2 azul-lua
+    m = parte('cj_c2')
+    base(m, 0, 1)
+    cone(m, P(0, 1.58), 0.105, 0.17, 0.14, 0, (0, 0, 0), 14, 0.028, 1)
+    fora, dentro = [], []
+    for i in range(29):  # uma lua crescente grande, aberta para o alto e a direita
+        a = math.radians(92 + i / 28 * 290)
+        fora.append((X + 0.6 * math.cos(a), 2.2 + 0.6 * math.sin(a)))
+    for i in range(29):
+        a = math.radians(92 + 290 - i / 28 * 290)
+        k = math.sin(math.pi * (28 - i) / 28)
+        rx, ry = X + 0.6 * math.cos(a), 2.2 + 0.6 * math.sin(a)
+        dentro.append((rx - 0.23 * k * math.cos(a), ry - 0.23 * k * math.sin(a)))
+    prisma(m, fora + dentro[1:-1], 0.12, 0, Z - 0.02, 0.035, 1)
+    estrela4(m, 0.5, 2.62, 0.02, 0.17, 1)
+    estrela4(m, 0.66, 2.3, 0.02, 0.085, 2)
+    for a in (205, 245, 285):
+        r = math.radians(a)
+        bola(m, P(0.48 * math.cos(r), 2.2 + 0.48 * math.sin(r), 0.045), (0.038, 0.038, 0.028), 2, seg=9, aneis=6)
+
+    # 3 Ouro Solar: 0 ouro · 1 ouro claro · 2 laranja
+    m = parte('cj_c3')
+    base(m, 0, 1)
+    cone(m, P(0, 1.58), 0.105, 0.16, 0.16, 0, (0, 0, 0), 14, 0.028, 1)
+    cy = 2.1
+    tubo(m, [P(math.cos(a) * 0.43, cy + math.sin(a) * 0.43, -0.05) for a in (i / 28 * math.tau for i in range(28))], [0.068], 0, 10, fechado=True)
+    for i in range(12):
+        if i == 9:
+            continue  # o raio de baixo é o próprio cabo
+        a = i / 12 * math.tau
+        comp = 0.27 if i % 2 == 1 else 0.19
+        r = 0.46 + comp / 2
+        cone(m, P(math.cos(a) * r, cy + math.sin(a) * r, -0.05), 0.085 if i % 2 else 0.065, 0.006, comp, 2 if i % 2 == 0 else 1, (0, 0, math.degrees(a) - 90), 4, 0.012, 1)
+    for i in range(8):
+        a = math.radians(22.5 + i * 45)
+        bola(m, P(math.cos(a) * 0.43, cy + math.sin(a) * 0.43, 0.02), (0.034, 0.034, 0.025), 2, seg=8, aneis=5)
+
+    # 4 Cristal Vivo: 0 ciano · 1 claro · 2 azul fundo · 3 metal
+    m = parte('cj_c4')
+    base(m, 3, 3, False)
+    cristal(m, P(0, -1.14), 0.3, 0.11, (0, 1, 2), (180, 0, 0))
+    cone(m, P(0, 1.58), 0.105, 0.21, 0.15, 3, (0, 0, 0), 8, 0.03, 1)
+    for x, y, z, comp, raio, ang, cores in ((-0.14, 1.6, 0, 0.92, 0.13, 34, (0, 1, 2)), (0.14, 1.6, 0, 1.04, 0.14, -30, (0, 1, 2)), (-0.18, 1.56, 0.02, 0.56, 0.1, 76, (2, 0, 1)),
+                                           (0.18, 1.56, 0.02, 0.52, 0.1, -80, (2, 0, 1)), (-0.04, 1.66, -0.2, 1.08, 0.12, 8, (2, 0, 2)), (0.09, 1.6, 0.14, 0.36, 0.075, -42, (1, 0, 1))):
+        cristal(m, P(x, y, z), comp, raio, cores, (0, 0, ang))
+
+    # 5 Obsidiana Estelar: 0 pedra · 1 roxo claro · 2 ouro estrela
+    m = parte('cj_c5')
+    base(m, 0, 1)
+    pedra(m, P(0, 1.6), (0.36, 0.2, 0.3), 0, 1, 5, borda=0.025)
+    for s in (-1, 1):
+        chifre = [(0.06, 1.6), (0.42, 1.62), (0.66, 1.84), (0.55, 1.93), (0.74, 2.14), (0.56, 2.2), (0.62, 2.45), (0.36, 2.72), (0.42, 2.36), (0.33, 2.18), (0.42, 2.0), (0.3, 1.83), (0.08, 1.76)]
+        pts = [(X + s * x, y) for x, y in chifre]
+        prisma(m, pts if s > 0 else pts[::-1], 0.14, 0, Z - 0.02, 0.035, 1)
+        estrela4(m, s * 0.7, 2.46, 0.04, 0.11, 2)
+        estrela4(m, s * 0.52, 1.75, 0.09, 0.07, 2)
+    estrela4(m, 0, 1.56, 0.19, 0.12, 2)
+
+    # 6 Luz Astral: 0 branco · 1 ouro · 2 lilás
+    m = parte('cj_c6')
+    base(m, 1, 1, False)
+    estrela4(m, 0, -1.29, 0, 0.19, 1)
+    cone(m, P(0, 1.58), 0.105, 0.17, 0.14, 1, (0, 0, 0), 14, 0.028)
+    for s in (-1, 1):
+        for i, (ang, comp, cor) in enumerate(((8, 0.52, 2), (27, 0.64, 0), (46, 0.7, 0), (66, 0.69, 0), (86, 0.54, 2))):
+            a = math.radians(ang)
+            d = (s * math.sin(a), math.cos(a))
+            q = (X + s * 0.2 + d[0] * 0.03, 1.66 + d[1] * 0.03)
+            pts = []
+            for t, w in ((0, 0.045), (0.3, 0.085), (0.68, 0.095), (0.9, 0.065), (1.0, 0.0)):
+                pts.append((t, w))
+            lado = [(q[0] + d[0] * comp * t - d[1] * w, q[1] + d[1] * comp * t + d[0] * w) for t, w in pts]
+            volta = [(q[0] + d[0] * comp * t + d[1] * w, q[1] + d[1] * comp * t - d[0] * w) for t, w in pts[-2::-1]]
+            anti = volta + lado  # sentido anti-horário
+            prisma(m, anti, 0.05, cor, Z - 0.14 + i * 0.022, 0.012, 1 if cor == 2 else 2)
+        bola(m, P(s * 0.2, 1.68, 0.06), (0.09, 0.09, 0.06), 1, seg=10, aneis=6)
+    tubo(m, [P(math.cos(a) * 0.3, 2.68 + math.sin(a) * 0.085, math.sin(a) * 0.14) for a in (i / 24 * math.tau for i in range(24))], [0.038], 1, 8, fechado=True)
+
+
 def cajado(X, Z):
     # um modelo só para a mão do mago e para a tela da Forja (pedido do Vander); medidas do braço: o cajado passa em x = X e z = Z
     RY = lambda y: 0.098 if y > 1.3 else 0.092 if y > -0.3 else 0.078 + (y + 1.2) * 0.012  # grossura da haste
     h = parte('cj_haste')  # 0 material · 1 sombra (as duas recebem a cor do material)
     tubo(h, [(X, y, Z) for y in (-1.16, -0.75, -0.3, 0.6, 1.3, 1.66)], [0.064, 0.082, 0.092, 0.092, 0.096, 0.112], 0, 12, 10)
-    m = parte('cj_metal')  # 0 ouro · 1 ouro claro
-    def anel(y, g, alto=0.1):
-        cone(m, (X, y, Z), g, g, alto, 0, (0, 0, 0), 14, 0.022, 1)
-    anel(-1.1, 0.104, 0.12)
-    cone(m, (X, -1.29, Z), 0.012, 0.085, 0.26, 0, (0, 0, 0), 12, 0.016, 1)
-    anel(-0.24, 0.118)
-    anel(1.42, 0.124, 0.08)
-    cone(m, (X, 1.62, Z), 0.105, 0.19, 0.16, 0, (0, 0, 0), 14, 0.028, 1)
-    for s in (-1, 1):  # lua crescente em volta do cristal, com uma ponta para fora
-        tubo(m, [(X + s * 0.06, 1.68, Z), (X + s * 0.3, 1.77, Z), (X + s * 0.42, 2.02, Z), (X + s * 0.37, 2.3, Z), (X + s * 0.22, 2.48, Z)], [0.07, 0.09, 0.082, 0.056, 0.008], 0, 10, 16)
-        tubo(m, [(X + s * 0.34, 1.83, Z), (X + s * 0.49, 1.78, Z), (X + s * 0.56, 1.67, Z)], [0.056, 0.038, 0.006], 0, 8, 5)
-        bola(m, (X + s * 0.42, 2.02, Z + 0.075), (0.05, 0.05, 0.035), 1, seg=10, aneis=6)
-        tubo(m, [(X, 1.66, Z + s * 0.07), (X, 1.72, Z + s * 0.19), (X, 1.82, Z + s * 0.22)], [0.048, 0.04, 0.006], 0, 8, 6)
+    cabecas(X, Z, RY)
     p = parte('cj_punho')  # 0 couro · 1 amarra
     cone(p, (X, -0.5, Z), 0.096, 0.1, 0.4, 0, (0, 0, 0), 14, 0.018)
     for y in (-0.68, -0.33):

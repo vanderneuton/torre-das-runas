@@ -153,6 +153,6 @@ function cajadoFoto() {
   const c = buildCajado(); cajadoVeste(c);
   const gem = mesh(blenderGeo('mago_gema', ['#7fe8ff', '#5fd8ff', '#c8f8ff', '#2fb0ea']), std(gc, { vertexColors: true, emissive: ge, emissiveIntensity: 0.55 }), 0.3, 2.05, 0.12), g = new THREE.Group();
   g.add(...c.pecas, gem); outline(g); cena.add(g); g.updateMatrixWorld(true);
-  const cam = new THREE.OrthographicCamera(-0.84, 0.84, 2.1, -2.1, 0.1, 20); cam.position.set(0.3, 0.6, 8); thumbR.render(cena, cam);
+  const cam = new THREE.OrthographicCamera(-0.92, 0.92, 2.3, -2.3, 0.1, 20); cam.position.set(0.3, 0.68, 8); thumbR.render(cena, cam);
   const url = thumbR.domElement.toDataURL(); lin.value = lin0; thumbR.setSize(96, 96); thumbFree(); g.traverse(o => { if (o.isMesh && !o.userData.isHull) o.material.dispose(); }); CAJADO_IMG.set(chave, url); return url;
 }

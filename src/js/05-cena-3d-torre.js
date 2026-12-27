@@ -1695,16 +1695,24 @@ function mageUV(geo, N, GAP, H) { // posição no tecido: volta do corpo e altur
   geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); return geo;
 }
 // o cajado (pedido do Vander): o mesmo modelo vai na mão do mago e na tela da Forja; muda junto com o material e as runas
+// cores de cada desenho de cajado (um por material, na ordem da FORGE)
+const CJ_PAL = [['#7a5636', '#4c3222', '#d8bd84', '#a8884e'], ['#b8722f', '#d99a48', '#5fbf4a', '#7a4a22'], ['#c3d0e4', '#f4f8ff', '#6f9dff'], ['#f5bf2c', '#fff0a8', '#ff8a2a'],
+  ['#4fd8f0', '#d4faff', '#2486c8', '#b9c8dc'], ['#372650', '#a06be8', '#ffd45a'], ['#ffffff', '#f2c45a', '#c9a6ff']];
+const CJ_PUNHO = [['#5a3a26', '#d8bd84'], ['#3f6a34', '#d99a48'], ['#2c3f7a', '#dfe8f6'], ['#a82f2f', '#ffd45a'], ['#1f4f78', '#b9f4ff'], ['#1a1228', '#a06be8'], ['#7a5ad0', '#ffe9a8']];
+const cajadoCabeca = l => blenderGeo('cj_c' + l, CJ_PAL[l]), cajadoPunho = l => blenderGeo('cj_punho', CJ_PUNHO[l]);
 function buildCajado() {
-  const haste = mesh(blenderGeo('cj_haste', ['#ffffff', '#b9b9cc']), std('#1a1e46', { vertexColors: true })), metal = mesh(blenderGeo('cj_metal', ['#ffffff', '#fff4d0']), std('#f2c45a', { vertexColors: true }));
-  const punho = mesh(blenderGeo('cj_punho', ['#6a2f4a', '#e0a93c']), std('#ffffff', { vertexColors: true }));
+  const l = forgeLv(), haste = mesh(blenderGeo('cj_haste', ['#ffffff', '#b9b9cc']), std('#1a1e46', { vertexColors: true })), cabeca = mesh(cajadoCabeca(l), std('#ffffff', { vertexColors: true }));
+  const punho = mesh(cajadoPunho(l), std('#ffffff', { vertexColors: true }));
   const runaM = toonMat({ color: '#ffffff', vertexColors: true, emissive: '#3a1c70', emissiveIntensity: 0.55 });
   const runas = [0, 1, 2, 3, 4, 5].map(i => { const r = mesh(blenderGeo('cj_runa' + i, ['#efe4ff', '#1c0e3a']), runaM); r.userData.noOutline = true; r.visible = false; return r; });
-  return { haste, metal, punho, runas, pecas: [haste, metal, punho, ...runas] };
+  return { haste, cabeca, punho, runas, pecas: [haste, cabeca, punho, ...runas] };
+}
+function cajadoTroca(m, g) { // troca a forma e o contorno junto
+  if (m.geometry === g) return; m.geometry = g; m.children.forEach(h => { if (h.userData.isHull) h.geometry = hullGeo(g); });
 }
 function cajadoVeste(c) {
-  const f = FORGE[forgeLv()], rl = frunLv(); c.haste.material.color.set(f.c); c.haste.material.emissive && c.haste.material.emissive.set(f.e);
-  c.metal.material.color.set(forgeLv() === 3 ? '#d4dde8' : '#f2c45a'); c.runas.forEach((r, i) => { r.visible = i < rl; });
+  const l = forgeLv(), f = FORGE[l], rl = frunLv(); c.haste.material.color.set(f.c); c.haste.material.emissive && c.haste.material.emissive.set(f.e);
+  cajadoTroca(c.cabeca, cajadoCabeca(l)); cajadoTroca(c.punho, cajadoPunho(l)); c.runas.forEach((r, i) => { r.visible = i < rl; });
 }
 function buildMage() {
   const g = new THREE.Group(), N = 12, GAP = 0.4, H = 1.95, CT = mageClothTex();

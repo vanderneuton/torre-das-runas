@@ -132,7 +132,7 @@ body { font-synthesis: none; }
 .arm .act button.buy { display: inline-flex; align-items: center; gap: 4px; }
 .arm .act button.buy .cur { width: 18px; height: 18px; flex: none; }
 @media (prefers-reduced-motion: reduce) { .item .rt .cost::after { animation: none; display: none; } }
-/* v69: padrão de letras — Pirata One (títulos, nomes, números e botões, nunca menor que 15px) e Alegreya Sans (textos e descrições) */
+/* v69: padrão de letras — Lilita One (títulos, nomes e botões) e Nunito (textos e descrições) */
 .ach b, .mtag, .debug summary, .item .rt .own, .btn.small, #waitBtn, #runeGain, .floorbar .row .name, .floorbar .row .bonus, .stats span:last-child, .daily .dn, .arm .lv, .chip .r, .tnode .tl, .item .tag, .hint .war { font-family: var(--f-fantasy); font-weight: 400; }
 .ach b { font-size: 17px; letter-spacing: .02em; } .ach { font-size: 13px; }
 .mtag { font-size: 17px; } .debug summary { font-size: 15px; } .floorbar .row .name { font-size: 17px; } .floorbar .row .bonus { font-size: 15px; }

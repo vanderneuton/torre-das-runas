@@ -132,7 +132,7 @@ const TRNV = { sig: {} };
 const TCOL = { ink: '#05060c', gold: '#ffd36a', mana: '#7fe3d4', rune: '#b59cff', pink: '#ff8ad0', sky: '#9fd8ff', red: '#ff5a6a', green: '#8ff07a' };
 // desenho em estilo desenho animado: preenchimento chapado + contorno preto
 function tDot(c, x, y, r, fill, lw) { c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fillStyle = fill; c.fill(); c.lineWidth = lw || 3; c.strokeStyle = TCOL.ink; c.stroke(); }
-function tTxt(c, t, x, y, sz, col) { c.font = `${sz}px "Algarismos", "Pirata One", serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 4; c.strokeStyle = TCOL.ink; c.strokeText(t, x, y); c.fillStyle = col || '#fff'; c.fillText(t, x, y); }
+function tTxt(c, t, x, y, sz, col) { c.font = `${sz}px "Lilita One", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 4; c.strokeStyle = TCOL.ink; c.strokeText(t, x, y); c.fillStyle = col || '#fff'; c.fillText(t, x, y); }
 function tBg(c, top, bot) { const g = c.createRadialGradient(180, 150, 20, 180, 180, 260); g.addColorStop(0, top); g.addColorStop(1, bot); c.fillStyle = g; c.fillRect(0, 0, 360, 360); }
 const TRN = {
   // 1. DESENHAR O SELO: ligue os pontos do selo em ordem sem soltar o dedo

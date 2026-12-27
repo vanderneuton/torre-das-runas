@@ -17,7 +17,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700;800&family=Pirata+One&family=Alegreya+Sans:wght@400;500;700;800&family=Spline+Sans+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;500;700;800;900&family=Spline+Sans+Mono:wght@400;600&display=swap">
 <style>
 /* Layout: torre noturna em canvas à esquerda (área de clique e de batalha), grimório de compras à direita; empilha no celular. Visual único (noite), escolhido de propósito. */
 :root {
@@ -33,9 +33,9 @@
   --shard: #ff7a9c;
   --bad: #ff8f87;
   --good: #8fe39a;
-  --f-fantasy: "Pirata One", "Alegreya SC", "Palatino Linotype", Georgia, serif; /* fonte de fantasia do jogo (trocar só aqui) */
+  --f-fantasy: "Lilita One", "Nunito", system-ui, sans-serif; /* fonte de fantasia do jogo (trocar só aqui) */
   --f-display: var(--f-fantasy);
-  --f-body: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Nunito", "Segoe UI", system-ui, sans-serif;
   --f-num: var(--f-fantasy);
   color-scheme: dark;
 }
@@ -744,7 +744,7 @@ body { font-synthesis: none; }
 .arm .act button.buy { display: inline-flex; align-items: center; gap: 4px; }
 .arm .act button.buy .cur { width: 18px; height: 18px; flex: none; }
 @media (prefers-reduced-motion: reduce) { .item .rt .cost::after { animation: none; display: none; } }
-/* v69: padrão de letras — Pirata One (títulos, nomes, números e botões, nunca menor que 15px) e Alegreya Sans (textos e descrições) */
+/* v69: padrão de letras — Lilita One (títulos, nomes e botões) e Nunito (textos e descrições) */
 .ach b, .mtag, .debug summary, .item .rt .own, .btn.small, #waitBtn, #runeGain, .floorbar .row .name, .floorbar .row .bonus, .stats span:last-child, .daily .dn, .arm .lv, .chip .r, .tnode .tl, .item .tag, .hint .war { font-family: var(--f-fantasy); font-weight: 400; }
 .ach b { font-size: 17px; letter-spacing: .02em; } .ach { font-size: 13px; }
 .mtag { font-size: 17px; } .debug summary { font-size: 15px; } .floorbar .row .name { font-size: 17px; } .floorbar .row .bonus { font-size: 15px; }
@@ -1433,18 +1433,15 @@ body.gq-leve .tree.rad .truna, body.gq-leve .tree.rad .tconst { animation: none;
 @keyframes openNome { from { opacity: 0; } to { opacity: 1; } }
 @keyframes openLuz { from { opacity: .35; } to { opacity: 1; } }
 /* ================= v265 (pedido do Vander): revisão de letras e botões =================
-   1) Números legíveis: na Pirata One o 0 parecia 8 e o 1 parecia l. Os algarismos agora vêm da Alegreya Sans
-      (fonte "Algarismos", só os dígitos 0–9, embutida aqui para funcionar sem internet) em TODO texto de fantasia,
-      e os valores (preços, contadores, quadros de números) ficam inteiros em Alegreya Sans negrito.
+   1) Letra (escolha do Vander em 2026-12-27): Lilita One em títulos, nomes e botões; Nunito nos textos e
+      nos valores (preços, contadores, quadros de números).
    2) Botão de compra num modelo só: verbo + ícone da moeda + preço. Cor = moeda (mana verde-água, fragmentos rosa,
       runas roxo). Cinza só quando não dá para comprar. "Completo"/"Máximo" viram selo, não botão.
    3) Nomes não quebram à toa (o nome usa a largura toda do card), nada cortado com "…", letra mínima de 12px. */
-@font-face { font-family: "Algarismos"; font-weight: 100 900; font-display: block; unicode-range: U+0030-0039;
-  src: url(data:font/woff2;base64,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) format("woff2"); }
-:root { --f-fantasy: "Algarismos", "Pirata One", "Alegreya SC", "Palatino Linotype", Georgia, serif; --f-val: "Alegreya Sans", "Segoe UI", system-ui, sans-serif; }
+:root { --f-val: "Nunito", "Segoe UI", system-ui, sans-serif; font-synthesis-weight: none; }
 body { font-variant-numeric: lining-nums; }
 
-/* ---------- 1) valores em Alegreya Sans negrito ---------- */
+/* ---------- 1) valores em Nunito negrito ---------- */
 .chip .v, .chip .r, #mps, .item .rt .own, .item .rt .cost .cv, .item .rt .cost .cq, .item .ds .drate, .stats span:last-child, .arm .lv,
 .daily .dn, .petlv b, .petlv span, .pz > span, .floorbar .row .bonus, .atlb, #buyAllN, .tnode .tl, #enchPts .rq, #enchPts .rq small, #runeGain, .to-tx small,
 .fslot b, .sp .k, .sp .cdn, .mbtot b, .mbv, .awayamt, .awst b, .awit b, .awkn, .dpop, .giftres, .floater, .gseed em, .rescard h4 small, .cstl i {
@@ -1774,6 +1771,23 @@ body.cerco .floorbar, body.cerco #hint { visibility: hidden; }
 .floorbar .row .bonus { background: #ffc93c; color: #2a1606; border: 2px solid #05060c; border-radius: 9px; padding: 0 8px; }
 .floorbar .next { color: #cfd4ec; }
 @media (max-width: 860px) { .chips .chip .ic { width: 32px !important; height: 32px !important; } }
+
+/* Barra de moedas (pedido do Vander, 2026-12-27): uma barra só, com três lugares fixos; os números aparecem inteiros. */
+header.top .chips { display: grid !important; grid-template-columns: minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr); gap: 0 !important; width: min(560px, 100%); flex-wrap: nowrap; align-items: stretch; background: #11162c; border: 3px solid #05060c; border-radius: 14px; box-shadow: 0 3px 0 rgba(0,0,0,.45); overflow: hidden; }
+header.top .chips > .chip { width: auto !important; min-width: 0 !important; margin: 0; background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+header.top .chips > .chip + .chip { border-left: 2px solid #2c355e !important; }
+header.top .chips > .chip.mana { grid-column: 1; } header.top .chips > .chip.shard { grid-column: 2; } header.top .chips > .chip.rune { grid-column: 3; }
+header.top .chips > .chip[hidden] { display: none !important; }
+header.top .chips > .chip:not(.mana) { display: flex; align-items: center; }
+header.top .chips .v, header.top .chips .r { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: clip !important; font-variant-numeric: tabular-nums; }
+header.top .chips .v, header.top .chips .r { display: block; }
+header.top .chips > .chip:not(.mana) .v { flex: 1; }
+.topbar .clock { font-variant-numeric: tabular-nums; }
+@media (max-width: 860px) {
+  header.top { grid-template-columns: minmax(0,1fr); justify-items: stretch; }
+  header.top .chips { width: 100%; box-sizing: border-box; }
+  .topbar #clock { min-width: 190px; justify-content: center; font-size: 13px; padding: 0 8px; }
+}
 </style>
 <!-- v283: abertura do app (círculo de runas). Aparece antes de tudo; quem abre é js/16-abertura-do-app.js -->
 <div class="openv" id="openView" role="status" aria-label="Abrindo Torre das Runas">
@@ -6455,7 +6469,7 @@ const TRNV = { sig: {} };
 const TCOL = { ink: '#05060c', gold: '#ffd36a', mana: '#7fe3d4', rune: '#b59cff', pink: '#ff8ad0', sky: '#9fd8ff', red: '#ff5a6a', green: '#8ff07a' };
 // desenho em estilo desenho animado: preenchimento chapado + contorno preto
 function tDot(c, x, y, r, fill, lw) { c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fillStyle = fill; c.fill(); c.lineWidth = lw || 3; c.strokeStyle = TCOL.ink; c.stroke(); }
-function tTxt(c, t, x, y, sz, col) { c.font = `${sz}px "Algarismos", "Pirata One", serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 4; c.strokeStyle = TCOL.ink; c.strokeText(t, x, y); c.fillStyle = col || '#fff'; c.fillText(t, x, y); }
+function tTxt(c, t, x, y, sz, col) { c.font = `${sz}px "Lilita One", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 4; c.strokeStyle = TCOL.ink; c.strokeText(t, x, y); c.fillStyle = col || '#fff'; c.fillText(t, x, y); }
 function tBg(c, top, bot) { const g = c.createRadialGradient(180, 150, 20, 180, 180, 260); g.addColorStop(0, top); g.addColorStop(1, bot); c.fillStyle = g; c.fillRect(0, 0, 360, 360); }
 const TRN = {
   // 1. DESENHAR O SELO: ligue os pontos do selo em ordem sem soltar o dedo
@@ -10051,11 +10065,19 @@ function circleUpFx(f) {
   if (!MIDLE.kind) { MIDLE.kind = 'twirl'; MIDLE.k = 0; MIDLE.dur = 1.6; MIDLE.fired = false; }
   for (let i = 0; i < 4; i++) setTimeout(() => { const a = Math.random() * 6.28; burst3(new THREE.Vector3(Math.sin(a) * 3, TH + CRY_Y + 2 + Math.random() * 3, Math.cos(a) * 3), 24, ['#ffd36a', '#b59cff', '#7fe3d4', '#ff9ab4'][i]); }, 200 + i * 220);
 }
+// número sempre inteiro: a barra de cima é fixa e a letra encolhe só o necessário para caber
+function fitTxt(el, t) {
+  if (el.textContent !== t) el.textContent = t;
+  const k = t.length + '|' + innerWidth; if (el._k === k) return;
+  el.style.removeProperty('font-size'); if (!el.clientWidth) return; el._k = k;
+  for (let s = parseFloat(getComputedStyle(el).fontSize); s > 10 && el.scrollWidth > el.clientWidth; ) el.style.setProperty('font-size', --s + 'px', 'important');
+}
+document.fonts && document.fonts.ready.then(() => { for (const id of ['mana', 'mps', 'shards', 'runesV']) $(id)._k = 0; });
 function renderUI() {
   dailyReady = renderDaily();
-  { const mv = $('mana'), t = fmt(S.mana); if (mv.textContent !== t) { const L = t.length; mv.textContent = t; if (L !== mv._L) { mv._L = L; mv.classList.remove('fit'); if (mv.scrollWidth > mv.clientWidth + 2) mv.classList.add('fit'); } } } $('mps').textContent = fmt(mps()); $('mpc').textContent = fmt(mpc());
-  $('shardLine').hidden = !hordesOpen(); $('shards').textContent = fmt(S.shards);
-  $('runeLine').hidden = !(S.runes > 0); $('runesV').textContent = fmt(enchFree());
+  fitTxt($('mana'), fmt(S.mana)); fitTxt($('mps'), fmt(mps())); $('mpc').textContent = fmt(mpc());
+  $('shardLine').hidden = !hordesOpen(); fitTxt($('shards'), fmt(S.shards));
+  $('runeLine').hidden = !(S.runes > 0); fitTxt($('runesV'), fmt(enchFree()));
   const f = fi();
   if (f !== lastFloor) {
     if (lastFloor >= 0 && f > lastFloor) {

@@ -12,9 +12,9 @@
   --shard: #ff7a9c;
   --bad: #ff8f87;
   --good: #8fe39a;
-  --f-fantasy: "Pirata One", "Alegreya SC", "Palatino Linotype", Georgia, serif; /* fonte de fantasia do jogo (trocar só aqui) */
+  --f-fantasy: "Lilita One", "Nunito", system-ui, sans-serif; /* fonte de fantasia do jogo (trocar só aqui) */
   --f-display: var(--f-fantasy);
-  --f-body: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Nunito", "Segoe UI", system-ui, sans-serif;
   --f-num: var(--f-fantasy);
   color-scheme: dark;
 }

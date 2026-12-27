@@ -170,3 +170,20 @@
 .floorbar .row .bonus { background: #ffc93c; color: #2a1606; border: 2px solid #05060c; border-radius: 9px; padding: 0 8px; }
 .floorbar .next { color: #cfd4ec; }
 @media (max-width: 860px) { .chips .chip .ic { width: 32px !important; height: 32px !important; } }
+
+/* Barra de moedas (pedido do Vander, 2026-12-27): uma barra só, com três lugares fixos; os números aparecem inteiros. */
+header.top .chips { display: grid !important; grid-template-columns: minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr); gap: 0 !important; width: min(560px, 100%); flex-wrap: nowrap; align-items: stretch; background: #11162c; border: 3px solid #05060c; border-radius: 14px; box-shadow: 0 3px 0 rgba(0,0,0,.45); overflow: hidden; }
+header.top .chips > .chip { width: auto !important; min-width: 0 !important; margin: 0; background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+header.top .chips > .chip + .chip { border-left: 2px solid #2c355e !important; }
+header.top .chips > .chip.mana { grid-column: 1; } header.top .chips > .chip.shard { grid-column: 2; } header.top .chips > .chip.rune { grid-column: 3; }
+header.top .chips > .chip[hidden] { display: none !important; }
+header.top .chips > .chip:not(.mana) { display: flex; align-items: center; }
+header.top .chips .v, header.top .chips .r { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: clip !important; font-variant-numeric: tabular-nums; }
+header.top .chips .v, header.top .chips .r { display: block; }
+header.top .chips > .chip:not(.mana) .v { flex: 1; }
+.topbar .clock { font-variant-numeric: tabular-nums; }
+@media (max-width: 860px) {
+  header.top { grid-template-columns: minmax(0,1fr); justify-items: stretch; }
+  header.top .chips { width: 100%; box-sizing: border-box; }
+  .topbar #clock { min-width: 190px; justify-content: center; font-size: 13px; padding: 0 8px; }
+}

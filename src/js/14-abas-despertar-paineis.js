@@ -281,11 +281,19 @@ function circleUpFx(f) {
   if (!MIDLE.kind) { MIDLE.kind = 'twirl'; MIDLE.k = 0; MIDLE.dur = 1.6; MIDLE.fired = false; }
   for (let i = 0; i < 4; i++) setTimeout(() => { const a = Math.random() * 6.28; burst3(new THREE.Vector3(Math.sin(a) * 3, TH + CRY_Y + 2 + Math.random() * 3, Math.cos(a) * 3), 24, ['#ffd36a', '#b59cff', '#7fe3d4', '#ff9ab4'][i]); }, 200 + i * 220);
 }
+// número sempre inteiro: a barra de cima é fixa e a letra encolhe só o necessário para caber
+function fitTxt(el, t) {
+  if (el.textContent !== t) el.textContent = t;
+  const k = t.length + '|' + innerWidth; if (el._k === k) return;
+  el.style.removeProperty('font-size'); if (!el.clientWidth) return; el._k = k;
+  for (let s = parseFloat(getComputedStyle(el).fontSize); s > 10 && el.scrollWidth > el.clientWidth; ) el.style.setProperty('font-size', --s + 'px', 'important');
+}
+document.fonts && document.fonts.ready.then(() => { for (const id of ['mana', 'mps', 'shards', 'runesV']) $(id)._k = 0; });
 function renderUI() {
   dailyReady = renderDaily();
-  { const mv = $('mana'), t = fmt(S.mana); if (mv.textContent !== t) { const L = t.length; mv.textContent = t; if (L !== mv._L) { mv._L = L; mv.classList.remove('fit'); if (mv.scrollWidth > mv.clientWidth + 2) mv.classList.add('fit'); } } } $('mps').textContent = fmt(mps()); $('mpc').textContent = fmt(mpc());
-  $('shardLine').hidden = !hordesOpen(); $('shards').textContent = fmt(S.shards);
-  $('runeLine').hidden = !(S.runes > 0); $('runesV').textContent = fmt(enchFree());
+  fitTxt($('mana'), fmt(S.mana)); fitTxt($('mps'), fmt(mps())); $('mpc').textContent = fmt(mpc());
+  $('shardLine').hidden = !hordesOpen(); fitTxt($('shards'), fmt(S.shards));
+  $('runeLine').hidden = !(S.runes > 0); fitTxt($('runesV'), fmt(enchFree()));
   const f = fi();
   if (f !== lastFloor) {
     if (lastFloor >= 0 && f > lastFloor) {

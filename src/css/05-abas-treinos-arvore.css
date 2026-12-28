@@ -281,6 +281,8 @@ body.gq-leve .tree.rad .truna, body.gq-leve .tree.rad .tconst { animation: none;
 .openv { position: fixed; inset: 0; z-index: 9000; touch-action: none; cursor: pointer; --rr: clamp(74px, 25vw, 104px); }
 .openv[hidden] { display: none; }
 .openv:not([hidden]) ~ .wrap :is(#ritmoGem, #floaters) { visibility: hidden; } /* nada na frente do cristal enquanto ele aparece */
+.openload { position: absolute; left: 50%; bottom: max(8vh, 40px); transform: translateX(-50%); width: min(62vw, 260px); height: 12px; border: 3px solid #05060c; border-radius: 99px; background: #2a2452; overflow: hidden; }
+.openload i { display: block; height: 100%; width: 0; background: #8ff4e0; transition: width .25s; }
 .openv.sai { opacity: 0; transition: opacity .22s; }
 .opencover { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(circle at var(--ox, 50%) var(--oy, 22%), #5a37c4 0 calc(var(--rr) * 1.75), #452a9e calc(var(--rr) * 1.75 + 1px) calc(var(--rr) * 2.7), #351f80 calc(var(--rr) * 2.7 + 1px)); }
 .openring { position: absolute; left: var(--ox, 50%); top: var(--oy, 22%); width: 0; height: 0; }

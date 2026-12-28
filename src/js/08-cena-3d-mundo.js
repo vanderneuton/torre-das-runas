@@ -475,44 +475,115 @@ function mountainGeo(w, h, seed, far) {
   return g;
 }
 function layerFix(m, k) { m.polygonOffset = true; m.polygonOffsetFactor = -k; m.polygonOffsetUnits = -k * 4; }
+/* Escudo mágico (pedido do Vander): favos de magia em desenho animado, numa parede baixa que se curva para dentro, com um círculo de runas no
+   chão e 12 pilares do Blender (modelos/escudo.py). Na horda ele mostra a própria vida: a cor vai de ciano a ouro e a vermelho, os favos racham
+   e caem, e cada cristal apagado é 1/12 da vida. Tudo em 5 desenhos: a parede e o chão, os pilares e os cristais (com o contorno de cada um). */
+const ESC = { n: 12, comp: 9, incl: 42 * Math.PI / 180, favo: 4.2, g: null, luz: [], cor: new THREE.Color(), hits: [], hi: 0 };
+const ESC_COR = { cheio: '#3fdccb', meio: '#ffc23d', fraco: '#ff4560', apagado: '#2c2f45' };
+const escCor = (v, out) => v > 0.6 ? out.set(ESC_COR.meio).lerpHSL(_escC.set(ESC_COR.cheio), Math.min(1, (v - 0.6) / 0.25)) : out.set(ESC_COR.fraco).lerp(_escC.set(ESC_COR.meio), Math.max(0, Math.min(1, (v - 0.2) / 0.25)));
+const _escC = new THREE.Color(), _escC2 = new THREE.Color(), _escM = new THREE.Matrix4(), _escQ = new THREE.Quaternion(), _escE = new THREE.Euler(), _escP = new THREE.Vector3(), _escS = new THREE.Vector3();
 function buildShield() {
+  // cada ponto é (ângulo, comprimento a partir do chão); a curva é feita na placa de vídeo, então o raio muda sem refazer a forma
+  const N = 120, S_ = [-2.4, 0, 0.001, 1.5, 3, 4.5, 6, 7.5, 9.75], P = [], I = [];
+  for (let i = 0; i <= N; i++) for (const s of S_) P.push(i / N, s, 0);
+  for (let i = 0; i < N; i++) for (let j = 0; j < S_.length - 1; j++) { if (j === 1) continue; const a = i * S_.length + j, b = a + S_.length; I.push(a, b, a + 1, b, b + 1, a + 1); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setIndex(I);
+  for (let i = 0; i < 4; i++) ESC.hits.push(new THREE.Vector4(0, 0, 9, 0));
   const mat = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
-    uniforms: { uTime: { value: 0 }, uHit: { value: 0 }, uStr: { value: 0.35 }, uColor: { value: C('#7fe3d4') } },
-    vertexShader: `varying vec3 vN; varying vec3 vV; varying vec3 vP;
-      void main(){ vP = position; vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position,1.0); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `uniform float uTime; uniform float uHit; uniform float uStr; uniform vec3 uColor; varying vec3 vN; varying vec3 vV; varying vec3 vP;
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true,
+    uniforms: { uTime: { value: 0 }, uHit: { value: 0 }, uStr: { value: 0.35 }, uColor: { value: C(ESC_COR.cheio) }, uR: { value: SR }, uK: { value: 1 }, uVida: { value: 1 }, uN: { value: 78 }, uB: { value: 1 }, uH: { value: 0 }, uM: { value: 58 }, uHits: { value: ESC.hits } },
+    vertexShader: `uniform float uR, uK, uB, uH; varying vec2 vQ;
+      void main(){ vQ = position.xy; float a = position.x * 6.2831853, s = position.y, k = ${(ESC.incl / ESC.comp).toFixed(6)};
+        float r = uR * (0.6 + 0.4 * uK) + (s < 0.0 ? -s * uB : -(1.0 - cos(s * k)) / k * (1.0 + 0.7 * uH) - s * 0.12 * uH), y = s <= 0.0 ? 0.09 : sin(s * k) / k * uK + 0.05;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(sin(a) * r, y, cos(a) * r, 1.0); }`,
+    fragmentShader: `uniform float uTime, uHit, uStr, uR, uVida, uN, uB, uM, uH; uniform vec3 uColor; uniform vec4 uHits[4]; varying vec2 vQ;
+      float sorte(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float risco(vec2 p, vec2 a, vec2 b){ vec2 d = b - a; return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0.0, 1.0)); }
       void main(){
-        float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.2);
-        float a = atan(vP.z, vP.x);
-        float hex = abs(sin(a * 60.0)) * abs(sin(vP.y * 9.0 - uTime * 0.8));
-        float lines = smoothstep(0.93, 1.0, hex);
-        float wave = smoothstep(0.9, 1.0, sin(vP.y * 5.0 - uTime * 2.0));
-        float fade = 1.0 - smoothstep(0.55, 1.0, vP.y);
-        float rim = smoothstep(0.9, 1.0, vP.y) * 0.0 + smoothstep(0.08, 0.0, vP.y) * 0.6;
-        float alpha = ((f * 0.6 + 0.25 + lines * 0.45 + wave * 0.3) * fade + rim) * uStr + uHit * (0.35 + f * 0.4) * fade;
-        gl_FragColor = vec4(uColor * (1.0 + uHit * 1.5), alpha);
+        vec3 tinta = vec3(0.02, 0.05, 0.10), clara = mix(uColor, vec3(1.0), 0.55);
+        if (vQ.y < 0.0) { // círculo de runas no chão: dois aros e uma runa em cada casa
+          float t = -vQ.y, px = fwidth(t), c = vQ.x * uM, id = floor(c); vec2 q = vec2((fract(c) - 0.5) * uR * 6.2831853 / uM / uB, t - 1.15);
+          float h = sorte(vec2(id, 3.0)), h2 = sorte(vec2(id, 9.0)), l = max(0.09, px * 0.75);
+          float r = risco(q, vec2(-0.3, -0.5), vec2(-0.3, 0.5));
+          r = min(r, risco(q, vec2(-0.3, h > 0.5 ? 0.5 : -0.1), vec2(0.35, h > 0.5 ? 0.1 : 0.4)));
+          r = min(r, h2 > 0.5 ? risco(q, vec2(0.35, h > 0.5 ? 0.1 : 0.4), vec2(-0.3, -0.25)) : risco(q, vec2(0.35, -0.5), vec2(0.35, 0.1)));
+          float aro = min(abs(t - 0.22), abs(t - 2.05)), forma = min(r - l, aro - max(0.13, px * 0.8));
+          float dentro = 1.0 - smoothstep(0.0, px, forma), fora = 1.0 - smoothstep(0.12, 0.12 + px, forma);
+          float acesa = step(0.72, sin(vQ.x * 18.849556 - uTime * 0.7));
+          vec3 cor = mix(tinta, mix(uColor, clara, max(acesa, uHit)), dentro);
+          float a = max(fora * (0.35 + 0.65 * uStr), 0.16 * uStr * step(t, 2.05)); if (a < 0.01) discard;
+          gl_FragColor = vec4(fora > 0.01 ? cor : uColor, a); return;
+        }
+        // favos: id = o centro do favo, g = o ponto dentro dele, d = distância até a beira (0 na beira, 0,5 no meio)
+        vec2 p = vec2(vQ.x * uN, vQ.y / ${ESC.favo.toFixed(2)}), s = vec2(1.0, 1.7320508);
+        vec2 a = mod(p, s) - s * 0.5, b = mod(p - s * 0.5, s) - s * 0.5, g = dot(a, a) < dot(b, b) ? a : b, id = p - g;
+        vec2 q = abs(g); float d = 0.5 - max(q.x, dot(q, vec2(0.5, 0.8660254)));
+        vec2 casa = vec2(floor(mod(id.x + 0.01, uN) * 2.0 + 0.5), floor(id.y * 2.0 + 0.5)); float h = sorte(casa), h2 = sorte(casa + 17.0);
+        // a fileira de cima respira; com pouca vida os favos encolhem até sumir
+        float k = id.y > 1.5 ? mix(0.45 + 0.3 * sin(uTime * 0.8 + h * 6.28) + 0.25 * h2, 0.85 + 0.15 * sin(uTime * 1.5 + h * 6.28), uH) : 1.0;
+        k *= smoothstep(-0.05, 0.05, uVida - (h * 0.5 - 0.06));
+        d -= 0.5 * (1.0 - k) + 0.012; float px = fwidth(p.x) + fwidth(p.y); px = max(px * 0.5, 0.004); if (d < -px || k < 0.03) discard;
+        float bate = 0.0; // as batidas acendem os favos em volta, em onda
+        for (int i = 0; i < 4; i++) { vec4 H = uHits[i]; if (H.z > 0.8) continue; float da = abs(fract(id.x / uN - H.x + 0.5) - 0.5) * uR * 6.2831853, r = length(vec2(da, id.y * ${ESC.favo.toFixed(2)} - H.y));
+          bate = max(bate, H.w * (1.0 - H.z / 0.8) * (1.0 - smoothstep(2.0, 4.0, abs(r - H.z * 22.0)))); }
+        px = min(px, 0.05); float racha = step(uVida, 0.3 + h2 * 0.62);
+        float ondas = step(0.86, sin(id.x / uN * 12.566371 - uTime * 0.6 + id.y * 0.5)), tinge = max(0.022, px * 0.45), luz = max(0.085, px * 2.3);
+        float beira = 1.0 - smoothstep(luz, luz + px, d), traco = 1.0 - smoothstep(tinge, tinge + px, d);
+        float brilho = step(abs(g.x + g.y * 0.5 + 0.17), 0.045) + step(abs(g.x + g.y * 0.5 + 0.06), 0.02); // reflexo de vidro
+        vec3 cor = uColor * (0.62 + 0.22 * h + 0.22 * uStr * uStr); float al = 0.1 + 0.5 * uStr * uStr + 0.06 * uStr + 0.1 * h2;
+        cor = mix(cor, clara, clamp(brilho * 0.8 + ondas * 0.5, 0.0, 1.0)); al += (brilho * 0.22 + ondas * 0.14) * uStr;
+        cor = mix(cor, mix(uColor, clara, 0.35), beira); al = mix(al, 0.35 + 0.55 * uStr, beira);
+        cor = mix(cor, tinta, traco); al = mix(al, 0.3 + 0.55 * uStr, traco);
+        if (racha > 0.5) { float r = length(g), an = atan(g.y, g.x) + 0.4 * sin(r * 24.0 + h * 9.0), f = abs(sin(an * 1.5 + h * 6.28)) * (r + 0.04);
+          float fio = 1.0 - smoothstep(max(0.022, px * 0.6), max(0.022, px * 0.6) + px, f); cor = mix(cor * 0.92, tinta, fio * (1.0 - beira) * (1.0 - 0.45 * uH)); al = max(al, fio * (0.3 + 0.55 * uStr)); }
+        float pisca = max(bate, uHit * 0.35); cor = mix(cor, vec3(1.0), pisca * (1.0 - traco)); al = max(al, pisca * 0.9);
+        gl_FragColor = vec4(cor, al * smoothstep(-px, 0.0, d));
       }`,
   });
-  shieldMesh = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 96, 1, true).translate(0, 0.5, 0), mat);
-  shieldMesh.scale.set(SR, WALL_H, SR); shieldMesh.renderOrder = 5; scene.add(shieldMesh);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.08 / 46, 6, 96), glow('#7fe3d4', 1.5)); ring.rotation.x = Math.PI / 2; ring.position.y = 0.05; scene.add(ring); shieldMesh.userData.ring = ring;
+  layerFix(mat, 4);
+  shieldMesh = new THREE.Mesh(geo, mat); shieldMesh.frustumCulled = false; shieldMesh.renderOrder = 5; scene.add(shieldMesh);
+  // pilares e cristais: uma malha só para os 12
+  const g = ESC.g = new THREE.Group(), pm = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), cm = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true });
+  cm.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * 0.55;'); }; // brilha sozinho, também à noite
+  ESC.pil = new THREE.InstancedMesh(blenderGeo('escudo_pilar', ['#6a71a4', '#959dcb', '#474d7e', '#6a71a4', '#d59a2c', '#f2c860', '#4fc4b6']), pm, ESC.n);
+  ESC.cri = new THREE.InstancedMesh(blenderGeo('escudo_cristal', ['#ffffff', '#cfd4dc', '#9aa2b4']), cm, ESC.n);
+  for (const m of [ESC.pil, ESC.cri]) { m.frustumCulled = false; m.raycast = () => {}; g.add(m); }
+  for (let i = 0; i < ESC.n; i++) { ESC.luz.push(1); ESC.cri.setColorAt(i, _escC.set(ESC_COR.cheio)); }
+  outline(g); scene.add(g);
 }
-const SHV = { k: -1, toast: false };
+const escAng = i => (i + 0.5) / ESC.n * Math.PI * 2; // o caminho do portão (+z) passa entre dois pilares
+// favos acesos em volta de onde o golpe bateu
+function shieldBate(at, forca) { const h = ESC.hits[ESC.hi++ % 4]; if (h) h.set(((Math.atan2(at.x, at.z) / 6.2831853) + 1) % 1, at.y, 0, forca); }
+const SHV = { k: -1, toast: false, vida: 1, rk: -1 };
 function updateShield(dt, t, n) {
   if (!shieldMesh) return;
   { const want = hordesOpen() && !INTRO.on ? 1 : 0; if (SHV.k < 0) SHV.k = want; // ao abrir a batalha o escudo nasce do chão e sobe
     if (want && SHV.k < 1 && !SHV.toast && booted) { SHV.toast = true; toast('O escudo da torre despertou! As hordas da névoa vão chegar à noite.', 5000, ['shield', '#7fe3d4']); ringFx(new THREE.Vector3(0, 0.3, 0), SR, '#7fe3d4'); }
     if (!want) SHV.toast = false; SHV.k += ((want) - SHV.k) * Math.min(1, dt * 1.4); if (Math.abs(SHV.k - want) < 0.002) SHV.k = want;
-    const k = SHV.k, vis = k > 0.01; shieldMesh.visible = shieldMesh.userData.ring.visible = vis; if (!vis) return;
-    shieldMesh.scale.set(SR * (0.6 + 0.4 * k), WALL_H * k, SR * (0.6 + 0.4 * k)); shieldMesh.userData.ring.scale.set(SR * (0.6 + 0.4 * k), SR * (0.6 + 0.4 * k), 1); }
-  shieldHit = Math.max(0, shieldHit - dt * 3);
-  const u = shieldMesh.material.uniforms; u.uTime.value = t; u.uHit.value = shieldHit;
-  const target = H_.active ? 1.0 : 0.35 + n * 0.25;
+    const vis = SHV.k > 0.01; shieldMesh.visible = ESC.g.visible = vis; if (!vis) return; }
+  const k = SHV.k, u = shieldMesh.material.uniforms, R = SR * (0.6 + 0.4 * k);
+  shieldHit = Math.max(0, shieldHit - dt * 3); for (const h of ESC.hits) h.z += dt;
+  // a vida mostrada desce depressa e, depois da batalha, volta aos poucos: o escudo quebrado se refaz favo por favo
+  const v = H_.active ? Math.max(0, Math.min(1, wall / wallMax())) : 1; SHV.vida += (v - SHV.vida) * Math.min(1, dt * (v < SHV.vida ? 6 : 1.2)); if (Math.abs(v - SHV.vida) < 0.001) SHV.vida = v;
+  u.uTime.value = t; u.uHit.value = shieldHit; u.uR.value = SR; u.uK.value = k; u.uVida.value = SHV.vida;
+  // na horda a câmera olha lá do alto: runas e cristais crescem para se ler bem no celular
+  { const w = warCam * warCam * (3 - 2 * warCam); u.uB.value = 1 + 0.75 * w; u.uH.value = w; u.uM.value = Math.round(u.uN.value * (w > 0.5 ? 0.46 : 0.75)); ESC.g.userData.w = w; }
+  u.uN.value = Math.round(((CASTLE.to || SR - 6) + 6) * 6.2831853 / ESC.favo);
+  const target = H_.active ? 1.0 : 0.5 + n * 0.1;
   u.uStr.value += (target - u.uStr.value) * Math.min(1, dt * 2);
-  const low = H_.active ? Math.max(0, wall) / wallMax() : 1; // fica vermelho quando está fraco
-  u.uColor.value.set('#7fe3d4').lerp(C('#ff6b8a'), 1 - low);
-  shieldMesh.userData.ring.material.emissive.copy(u.uColor.value);
+  escCor(SHV.vida, ESC.cor); u.uColor.value.copy(ESC.cor);
+  // cristais: acesos conforme a vida; o último aceso pisca quando está para apagar
+  const cheios = SHV.vida * ESC.n;
+  for (let i = 0; i < ESC.n; i++) {
+    const a = escAng(i), on = i < cheios - 0.02 ? 1 : 0, l0 = ESC.luz[i], l = ESC.luz[i] += (on - l0) * Math.min(1, dt * 7);
+    if (l0 > 0.5 && l <= 0.5 && H_.active) burst3(_escP.set(Math.sin(a) * (R - 3), 10, Math.cos(a) * (R - 3)).clone(), 12, ESC_COR.fraco);
+    const falta = i === Math.ceil(cheios) - 1 && H_.active && SHV.vida < 0.999 ? 0.75 + 0.25 * Math.sin(t * 9) : 1;
+    ESC.cri.setColorAt(i, _escC2.set(ESC_COR.apagado).lerp(ESC.cor, l * falta));
+    const r = R - (3.35 + 2.4 * ESC.g.userData.w) * k, y = (9.35 + (0.12 * Math.sin(t * 1.6 + i * 1.7)) * l - 0.35 * (1 - l)) * k;
+    ESC.cri.setMatrixAt(i, _escM.compose(_escP.set(Math.sin(a) * r, y, Math.cos(a) * r), _escQ.setFromEuler(_escE.set(0, a + t * 0.5 * l, 0)), _escS.setScalar(Math.max(0.001, k * (0.6 + 0.4 * l) * (1 + shieldHit * 0.08 * l) * (1 + 0.7 * ESC.g.userData.w)))));
+  }
+  ESC.cri.instanceMatrix.needsUpdate = true; ESC.cri.instanceColor.needsUpdate = true;
+  if (SHV.rk !== R + k + ESC.g.userData.w) { SHV.rk = R + k + ESC.g.userData.w; for (let i = 0; i < ESC.n; i++) { const a = escAng(i); ESC.pil.setMatrixAt(i, _escM.compose(_escP.set(Math.sin(a) * R, 0, Math.cos(a) * R), _escQ.setFromEuler(_escE.set(-0.24 * ESC.g.userData.w, a, 0, 'YXZ')), _escS.setScalar(Math.max(0.001, k)))); } ESC.pil.instanceMatrix.needsUpdate = true; }
 }
 
 /* ---------- v259: o castelo. Muralha em volta da torre, com torres redondas, portão na frente (+z) e pátio de pedra ----------

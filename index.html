@@ -2151,7 +2151,6 @@ body.calm .wcard [class^="co-"], body.sheet-min .wcard [class^="co-"] { animatio
 [data-cards="cos"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } [data-cards="cos"] .wcard { grid-column: auto; padding: 10px 6px 13px; } [data-cards="cos"] .wcard:first-child { grid-column: 1 / -1; }
 [data-cards="cos"] .wcard svg { width: 124px; height: 124px; overflow: visible; } [data-cards="cos"] .wcard:first-child svg { width: 176px; height: 176px; } [data-cards="cos"] .wcard b { font-size: 20px; } [data-cards="cos"] .wcard:first-child b { font-size: 24px; } [data-cards="cos"] .wcard small { font: 700 14px/1.2 var(--f-body); }
 .cos-mage { transform-origin: 32px 60px; animation: trPesa 3.6s ease-in-out infinite; } .cos-pet, .cos-hat { animation: trSobe 3s ease-in-out infinite; }
-#panel-cos .wrnote { margin: 10px 6px 0; font: 600 14px/1.35 var(--f-body); color: #f4f0f6; }
 #panel-cos .wrgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 11px; padding: 4px; }
 
 /* o que está sendo usado agora, bem grande */
@@ -2168,7 +2167,7 @@ body.calm .wcard [class^="co-"], body.sheet-min .wcard [class^="co-"] { animatio
 .cosc .runeBar { display: block; width: 100%; height: 12px; overflow: hidden; } .cosc .runeBar i { display: block; height: 100%; border-radius: 9px; background: #5fd9c6; }
 .cosc.lock { --p1: #565a78 !important; cursor: default; opacity: 1; } .cosc.lock .cosf img { filter: brightness(0); }
 
-@media (max-width: 860px) { [data-cards="cos"], [data-view^="cos:"] { padding-bottom: 58px; } #panel-cos .wrnote { padding-right: 62px; } } /* o botão redondo não cobre o fim */
+@media (max-width: 860px) { [data-cards="cos"], [data-view^="cos:"] { padding-bottom: 58px; } } /* o botão redondo não cobre o fim */
 :is(body.calm, body.sheet-min) [class^="cos-"] { animation: none !important; } @media (prefers-reduced-motion: reduce) { [class^="cos-"] { animation: none !important; } }
 </style>
 <!-- v283: abertura do app (círculo de runas). Aparece antes de tudo; quem abre é js/16-abertura-do-app.js -->
@@ -2479,7 +2478,6 @@ body.calm .wcard [class^="co-"], body.sheet-min .wcard [class^="co-"] { animatio
         <div class="cview" data-view="cos:mage" hidden><div class="wvhead"><button class="btn small back" type="button" data-cback>‹ Voltar</button><div class="sub hrow">Mantos do Arquimago<button class="help" type="button" data-help="cos" aria-label="Como funcionam os cosméticos">?</button></div></div><div class="wrgrid" id="wrMage"></div></div>
         <div class="cview" data-view="cos:pet" hidden><div class="wvhead"><button class="btn small back" type="button" data-cback>‹ Voltar</button><div class="sub hrow">Pelagens da Raposa<button class="help" type="button" data-help="cos" aria-label="Como funcionam os cosméticos">?</button></div></div><div class="wrgrid" id="wrPet"></div></div>
         <div class="cview" data-view="cos:hat" hidden><div class="wvhead"><button class="btn small back" type="button" data-cback>‹ Voltar</button><div class="sub hrow">Acessórios da Raposa<button class="help" type="button" data-help="cos" aria-label="Como funcionam os cosméticos">?</button></div></div><div class="wrgrid" id="wrHat"></div></div>
-        <p class="wrnote">Só muda a aparência. Cada visual é liberado por uma meta e fica seu para sempre, até depois do Despertar.</p>
       </div>
 
       <div class="panel" id="panel-awk" role="tabpanel" hidden>
@@ -13794,7 +13792,7 @@ const SALAS = {
   'lib:alq': { c: '#4f8038', s: () => _cc.ccAlq, d: () => sPalco('#3b622a', '#477334', '#1c3012') + sR(128, 40, 62, 6, '#7a4a24', 0, 2.5) + sP('M138 40V24h12v16ZM158 40V18h8v22ZM172 40V26h12v14Z', '#ff9ad5', 2.5) + sR(336, 40, 62, 6, '#7a4a24', 0, 2.5) + sP('M346 40V20h12v20ZM366 40V26h16v14Z', '#7fe3d4', 2.5) + sFogo(262, 116, .5) + sCart('lib:alq', 212, 14, 98) },
   'lib:reino': { c: '#4f8f3a', s: () => _cc.ccReino, d: () => `<rect width="414" height="130" fill="#8fd0ea"/>` + sMorros('#7fc06a', '#5c9a45') + sP('M120 134Q210 112 250 114T418 110', 'none', 10, '#e9d8ae') + sTorre(188, 104, .5, '#c9a878', '#e0a93c') + sCart('lib:reino', 214, 34, 78) + sTorre(322, 104, .6, '#c9a878', '#3f8fc0') + sTorre(376, 108, .75, '#5a4a78', '#2a1a48') },
   'lib:fest': { c: '#8f3a8a', s: () => _cc.ccFest, d: () => `<rect width="414" height="130" fill="#3a1a5a"/>` + sEstrelas() + sP('M-4 12Q104 46 207 16T418 14', 'none', 3) + [[60, 27, '#e0483e'], [104, 27, '#ffd36a'], [150, 23, '#5fd9c6'], [250, 16, '#ff9ad5'], [296, 19, '#ffd36a'], [340, 19, '#5fd9c6'], [382, 16, '#e0483e']].map(([x, y, c]) => sP(`M${x - 9} ${y}h18l-9 18Z`, c, 2.5)).join('') + sChao('#5a2a5a') + sFogo(160, 112, .7) + sCart('lib:fest', 220, 36, 78) + sTorre(360, 112, .7, '#c9a878', '#c94a4a') },
-  cos: { c: '#a03a6a', t: 'Cosméticos', s: () => 'Só muda a aparência', d: () => sPalco('#8a2f5a', '#9a3a68', '#42122a') + sR(150, 20, 236, 6, '#e0a93c', 3) + sCart('cos:mage', 160, 30, 70) + sCart('cos:hat', 240, 32, 62) + sCart('cos:pet', 316, 40, 60) },
+  cos: { c: '#a03a6a', t: 'Cosméticos', s: () => '', d: () => sPalco('#8a2f5a', '#9a3a68', '#42122a') + sR(150, 20, 236, 6, '#e0a93c', 3) + sCart('cos:mage', 160, 30, 70) + sCart('cos:hat', 240, 32, 62) + sCart('cos:pet', 316, 40, 60) },
   'cos:mage': { c: '#4a48b8', s: () => _cc.ccCMage + ' mantos', d: () => sPalco('#3a3898', '#4644aa', '#1b1a50') + sR(146, 22, 236, 6, '#e0a93c', 3) + ['#c94a4a', '#3f8a4a', '#e0a93c'].map((c, i) => sP(`M${[190, 320, 356][i]} 28l-15 70h30Z`, c)).join('') + sCart('cos:mage', 220, 32, 76) },
   'cos:pet': { c: '#a8622a', s: () => _cc.ccCPet + ' pelagens', d: () => sPalco('#8a4e1e', '#9a5a28', '#46240a') + `<ellipse cx="262" cy="112" rx="84" ry="12" fill="#c94a4a" stroke="${SI}" stroke-width="3"/>` + sCart('cos:pet', 218, 18, 90) + ['#eaf4ff', '#5a3a78', '#ffb0d0', '#ffd36a'].map((c, i) => sC([148, 174, 350, 376][i], 94, 13, c)).join('') },
   'cos:hat': { c: '#a8343f', s: () => _cc.ccCHat + ' acessórios', d: () => sPalco('#8f2a35', '#a03640', '#450f16') + sR(136, 84, 254, 8, '#7a4a24', 2) + sP('M150 84q16-46 32 0ZM330 84V58h34v26Z', '#3f8fc0') + sP('M322 84h50', 'none', 5, '#1f4f70') + sCart('cos:hat', 218, 8, 80) },

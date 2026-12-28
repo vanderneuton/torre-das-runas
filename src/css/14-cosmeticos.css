@@ -2,7 +2,6 @@
 [data-cards="cos"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } [data-cards="cos"] .wcard { grid-column: auto; padding: 10px 6px 13px; } [data-cards="cos"] .wcard:first-child { grid-column: 1 / -1; }
 [data-cards="cos"] .wcard svg { width: 124px; height: 124px; overflow: visible; } [data-cards="cos"] .wcard:first-child svg { width: 176px; height: 176px; } [data-cards="cos"] .wcard b { font-size: 20px; } [data-cards="cos"] .wcard:first-child b { font-size: 24px; } [data-cards="cos"] .wcard small { font: 700 14px/1.2 var(--f-body); }
 .cos-mage { transform-origin: 32px 60px; animation: trPesa 3.6s ease-in-out infinite; } .cos-pet, .cos-hat { animation: trSobe 3s ease-in-out infinite; }
-#panel-cos .wrnote { margin: 10px 6px 0; font: 600 14px/1.35 var(--f-body); color: #f4f0f6; }
 #panel-cos .wrgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 11px; padding: 4px; }
 
 /* o que está sendo usado agora, bem grande */
@@ -19,5 +18,5 @@
 .cosc .runeBar { display: block; width: 100%; height: 12px; overflow: hidden; } .cosc .runeBar i { display: block; height: 100%; border-radius: 9px; background: #5fd9c6; }
 .cosc.lock { --p1: #565a78 !important; cursor: default; opacity: 1; } .cosc.lock .cosf img { filter: brightness(0); }
 
-@media (max-width: 860px) { [data-cards="cos"], [data-view^="cos:"] { padding-bottom: 58px; } #panel-cos .wrnote { padding-right: 62px; } } /* o botão redondo não cobre o fim */
+@media (max-width: 860px) { [data-cards="cos"], [data-view^="cos:"] { padding-bottom: 58px; } } /* o botão redondo não cobre o fim */
 :is(body.calm, body.sheet-min) [class^="cos-"] { animation: none !important; } @media (prefers-reduced-motion: reduce) { [class^="cos-"] { animation: none !important; } }

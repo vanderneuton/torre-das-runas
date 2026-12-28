@@ -6,7 +6,7 @@ body { font-synthesis: none; }
 .sub { font-size: 15px; text-transform: none; letter-spacing: .03em; color: var(--ember); }
 .floater { font-size: 18px; }
 /* família de botões: placa com contorno preto, brilho em cima e "degrau" embaixo (estilo desenho) */
-.btn, .arm .act button, .qty button, .mshop .moffer, .sp, .tnode, .wcard, .cfgclose {
+.btn, .arm .act button, .qty button, .sp, .tnode, .wcard, .cfgclose {
   border: 2px solid var(--ink); border-radius: 10px; cursor: pointer;
   box-shadow: inset 0 2px 0 rgba(255,255,255,.28), inset 0 -3px 0 rgba(0,0,0,.22), 0 3px 0 var(--ink);
   transition: transform .08s ease-out, box-shadow .08s ease-out, filter .15s;
@@ -93,26 +93,10 @@ body { font-synthesis: none; }
 .mshop { position: fixed; inset: 0; left: 0; top: 0; transform: none; width: auto; z-index: 40; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px)); background: radial-gradient(ellipse at center, rgba(13,17,32,.72), rgba(5,6,12,.92)); border: 0; border-radius: 0; box-shadow: none; animation: mfade .2s ease-out; }
 @keyframes mfade { from { opacity: 0; } }
 .mbox { width: min(760px, 100%); max-height: 100%; overflow-y: auto; display: grid; gap: 14px; padding: 20px; border-radius: 16px; border: 3px solid var(--ink); background: linear-gradient(#2c3354, #1a1f36); box-shadow: 0 0 0 3px var(--ember) inset, 0 20px 60px rgba(0,0,0,.6); animation: mpop .25s cubic-bezier(.2,.9,.3,1.2); }
-.mhead { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
-.mshop h3 { font: 400 34px/1 var(--f-fantasy); color: var(--gold-hi); text-shadow: 0 3px 0 var(--ink); }
-.mshop p { font-size: 15px; margin-top: 6px; }
-.mwallet { display: flex; gap: 10px; flex-wrap: wrap; }
 .mw { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 6px; border-radius: 999px; border: 2px solid var(--ink); background: var(--night); font: 400 20px/1 var(--f-fantasy); }
 .mw.mana { color: var(--mana); } .mw.shard { color: var(--shard); }
-.mw svg, .price svg { width: 24px; height: 24px; flex: none; }
-.mlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
-.mshop .moffer { display: grid; grid-template-columns: none; justify-items: center; text-align: center; gap: 6px; padding: 14px 12px 12px; background: linear-gradient(#3a4266, #232a44); min-height: 0; }
-.moffer .oico { width: 68px; height: 68px; filter: drop-shadow(0 3px 0 rgba(0,0,0,.35)); }
-.moffer b { font: 400 20px/1.1 var(--f-fantasy); }
-.moffer small { grid-column: auto; font-size: 14px; opacity: .9; }
-.moffer .price { grid-row: auto; grid-column: auto; display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; padding: 4px 14px 4px 8px; border-radius: 999px; border: 2px solid var(--ink); background: var(--night); font: 400 20px/1 var(--f-fantasy); }
-.moffer .price.mana { color: var(--mana); } .moffer .price.shard { color: var(--shard); } .moffer .price.cant { color: var(--bad); }
-.moffer.sold .price { color: var(--ember); }
-.moffer.rare { background: linear-gradient(160deg, #5a4a1a, #232a44 60%); }
-.moffer:disabled { filter: grayscale(.5) brightness(.75); opacity: 1; }
-.moffer .price span { color: inherit; font-weight: 400; }
-.mtime { color: var(--muted); font-size: 13px; text-align: center; }
-@media (max-width: 860px) { .wcard svg { width: 48px; height: 48px; } .wcard b { font-size: 15px; } .mshop h3 { font-size: 26px; } .mlist { grid-template-columns: 1fr 1fr; } .moffer .oico { width: 52px; height: 52px; } .cfgpanel { top: auto; bottom: calc(var(--sheet) + 10px); right: 10px; left: 10px; width: auto; max-height: calc(100vh - var(--sheet) - 30px); max-height: calc(100dvh - var(--sheet) - 30px); } }
+.mw svg { width: 24px; height: 24px; flex: none; }
+@media (max-width: 860px) { .wcard svg { width: 48px; height: 48px; } .wcard b { font-size: 15px; } .cfgpanel { top: auto; bottom: calc(var(--sheet) + 10px); right: 10px; left: 10px; width: auto; max-height: calc(100vh - var(--sheet) - 30px); max-height: calc(100dvh - var(--sheet) - 30px); } }
 @media (prefers-reduced-motion: reduce) { .tnode.can, .mshop, .mbox { animation: none; } }
 /* v70: revisão de desempenho (peças paradas dos familiares e da torre juntas, faíscas instanciadas, floresta em 8 fatias); visual idêntico */
 /* v69: botão de comprar com o ícone da mana (placa no estilo dos outros botões) */

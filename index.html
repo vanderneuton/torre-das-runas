@@ -3899,6 +3899,7 @@ function toast(msg, ms = 3400, ico) {
   try { if (INTRO.on) { if (!TOASTQ.some(q => q[0] === msg)) TOASTQ.push([msg, ms, ico]); return; } } catch (e) {}
   try { if (TREEV.open && !TREEV.say) { if (!TREEV.q.some(q => q[0] === msg)) TREEV.q.push([msg, ms, ico]); return; } } catch (e) {} // v271: com a árvore aberta, os avisos esperam
   if (AWAYN.hold) { if (!AWAYN.notes.some(q => q[0] === msg)) { AWAYN.notes.push([msg, ico]); try { awayNotes(); } catch (e) {} } return; }
+  try { if (H_.active) return; } catch (e) {} // pedido do Vander: durante a horda não aparece notificação (o aviso é descartado, não volta depois)
   const box = $('toast'); if (!box) return;
   for (const el of box.children) if (el._msg === msg && !el._gone) { clearTimeout(el._t); el._t = setTimeout(() => toastClose(el), ms); return; } // a mesma mensagem só renova o tempo
   const el = document.createElement('div'); el.className = 'tst'; el._msg = msg; el.setAttribute('role', 'status');
@@ -9435,22 +9436,16 @@ function startHorde() {
   for (let i = 0; i < cnt; i++) q.push(FOES[pool[Math.floor(Math.random() * pool.length)]]);
   if (n % 5 === 0) q.push(n % 25 === 0 ? FOES[7] : FOES[3]); // a cada 25 hordas vem o Lich
   Object.assign(H_, { active: true, enemies: [], toSpawn: q, a0: Math.random() * 6.28, hitSum: 0, hitT: 0, killed: 0, total: q.length, bolts: [], shots: [], dur: 0, folego: false });
-  if (S.bestWave < 19 && q.some(f => f.armor)) setTimeout(() => toast('Chegaram Trolls de Pedra! A casca deles corta pela metade os tiros da torre, mas toques e feitiços acertam com força total.', 6000), 9000);
-  if (S.bestWave < 30 && q.some(f => f.split)) setTimeout(() => toast('Gosmas Arcanas (verdes) chegaram: ao serem derrotadas, cada uma se divide em duas gosminhas!', 6000), 7000);
-  if (S.bestWave < 7 && q.some(f => f.id === 'arqueiro')) setTimeout(() => toast('Goblins Arqueiros chegaram: eles param longe e atiram flechas no escudo. Toque neles para derrubá-los!', 6000), 6000);
-  if (S.bestWave < 12 && q.some(f => f.id === 'bruxa')) setTimeout(() => toast('Bruxas do Pântano chegaram: lançam orbes de veneno de longe, que tiram muito escudo.', 6000), 8000);
-  if (S.bestWave < 24 && q.some(f => f.id === 'ogro')) setTimeout(() => toast('Ogros Arremessadores chegaram: jogam pedras enormes por cima da floresta. Derrube-os antes que o escudo rache!', 6000), 10000);
-  if (S.bestWave < 14 && q.some(f => f.heal)) setTimeout(() => toast('Cuidado: os Xamãs da Névoa (verdes) curam os inimigos por perto. Derrote-os primeiro!', 5000), 5000);
+  // pedido do Vander: a horda começa com a tela limpa: somem as notificações e a faixa que estiverem abertas
+  $('toast').textContent = ''; { const B = $('circBanner'); clearTimeout(B._t); B.hidden = true; }
   wall = wallMax(); SND.play('hordaChega'); SND.mood('horda'); bloodRoll();
-  if (!BLOOD.on) toast(`A noite caiu. A horda ${n} (nível ${hordeLvl()}) sai da floresta! A mana para de fluir até o amanhecer.`, 4500);
 }
 // v162: Lua de Sangue: às vezes (15%, garantida depois de 8 noites sem) a lua fica vermelha: inimigos +30% de vida, Fragmentos ×2 e a cena toda avermelha
 const BLOOD = { on: false, k: 0, sky: THREEOK ? new THREE.Color('#5a0e1c') : null, light: THREEOK ? new THREE.Color('#ff5a4a') : null };
 function bloodRoll() {
   BLOOD.on = false; if (S.bestWave < 4) return;
   if (Math.random() < 0.15 || (S.bloodPity || 0) >= 8 || BLOOD.force) { BLOOD.on = true; S.bloodPity = 0; S.bloods = (S.bloods || 0) + 1; BLOOD.force = false;
-    toast(`Lua de Sangue! A horda ${S.wave} vem mais forte (+30% de vida), mas cada inimigo deixa o dobro de Fragmentos.`, 6000); SND.play('chefe');
-    const B = $('circBanner'); $('circN').textContent = 'Lua de Sangue'; $('circName').textContent = 'Inimigos +30% de vida · Fragmentos ×2'; B.classList.add('blood'); B.hidden = false; B.classList.remove('go'); void B.offsetWidth; B.classList.add('go'); clearTimeout(B._t); B._t = setTimeout(() => { B.hidden = true; B.classList.remove('blood'); }, 3600);
+    SND.play('chefe'); // sem aviso na tela: o céu vermelho e o relógio ('Lua de Sangue · horda N') já mostram
   } else S.bloodPity = (S.bloodPity || 0) + 1;
 }
 function bloodEnd(won) { if (BLOOD.on && won) { S.bloodWins = (S.bloodWins || 0) + 1; setTimeout(() => toast(`Você venceu a Lua de Sangue! (${S.bloodWins} no total)`, 4000), 1500); } BLOOD.on = false; }
@@ -10051,10 +10046,10 @@ window.addEventListener('keydown', e => {
 // Cavaleiro Sem Rosto: Investida (ergue a espada: toque nele) e Espada Voadora (toque na espada no ar). Lich: Caveiras (três, toque em cada) e Ritual (toque nele, senão ele se cura).
 // Os avisos são da tela (HTML), não da cena: não gastam modelo 3D e, com o chefe atrás da torre, ficam presos na borda, sempre ao alcance do dedo.
 const GOLPES = {
-  investida: { nome: 'Investida', dica: 'Toque no chefe!', dur: 3, toques: 4, dano: 0.1 },
-  espada:    { nome: 'Espada Voadora', dica: 'Toque na espada!', dur: 2.8, voa: 1, dano: 0.1 },
-  caveiras:  { nome: 'Caveiras do Lich', dica: 'Toque nas caveiras!', dur: 3.2, voa: 3, dano: 0.05 },
-  ritual:    { nome: 'Ritual Sombrio', dica: 'Toque no Lich!', dur: 4, toques: 6, dano: 0.04, cura: 0.12 },
+  investida: { nome: 'Investida', dur: 3, toques: 4, dano: 0.1 },
+  espada:    { nome: 'Espada Voadora', dur: 2.8, voa: 1, dano: 0.1 },
+  caveiras:  { nome: 'Caveiras do Lich', dur: 3.2, voa: 3, dano: 0.05 },
+  ritual:    { nome: 'Ritual Sombrio', dur: 4, toques: 6, dano: 0.04, cura: 0.12 },
 };
 const GOLPE_DE = { chefe: ['investida', 'espada'], lich: ['caveiras', 'ritual'] };
 const GOLPE_1 = 4, GOLPE_CADA = 6.5, GOLPE_MAX = 3, TONTO = 3; // primeiro golpe, intervalo, golpes por chefe e segundos tonto (recebe +50% de dano)
@@ -10073,10 +10068,9 @@ function golpeTela(p) {
 }
 function golpeComeca(e, id) {
   const G = GOLPES[id]; Object.assign(GP, { e, id, t: 0, n: G.toques || G.voa, voa: [] }); e.golpes = (e.golpes || 0) + 1; SND.play('chefe');
-  const el = GP.el = document.createElement('div'); el.className = 'golpe'; el.innerHTML = `<b>${G.nome}</b>${G.toques ? '<i class="gring"></i><em></em>' : ''}<span>${TOQUE_TXT === 'Clique' ? G.dica.replace('Toque', 'Clique') : G.dica}</span>`; $('foeBars').appendChild(el);
+  const el = GP.el = document.createElement('div'); el.className = 'golpe'; el.innerHTML = `<b>${G.nome}</b>${G.toques ? '<i class="gring"></i><em></em>' : ''}`; $('foeBars').appendChild(el);
   for (let i = 0; i < (G.voa || 0); i++) { const d = document.createElement('div'); d.className = 'gvoa ' + id; d.innerHTML = GOLPE_SVG[id]; d.hidden = true; $('foeBars').appendChild(d); GP.voa.push({ el: d, t: -0.6 - i * 0.55, lado: (i - (G.voa - 1) / 2) * 0.5, x: -999, y: -999, vivo: true }); }
   if (THREEOK) ringFx(foePos(e), 6, e.f.color, 0.8);
-  if (!S.golpeViu) { S.golpeViu = 1; toast('Os chefes agora têm golpes próprios. Quando o aviso aparecer, reaja tocando no chefe ou no que ele lançou. Defender deixa o chefe tonto e ele recebe mais dano.', 8000); }
 }
 function golpeLimpa() { if (GP.el) GP.el.remove(); GP.voa.forEach(v => v.el.remove()); Object.assign(GP, { e: null, id: '', t: 0, n: 0, voa: [], el: null }); }
 function golpeFim(defendeu) {
@@ -10614,7 +10608,6 @@ function cardsEnter(panel) { if (!panel || document.body.classList.contains('cal
 // sem mouse (celular), os ícones da batalha tocam a animação uma vez ao abrir a aba
 let _wcT = 0;
 function playWarCards() { if (matchMedia('(hover: hover) and (pointer: fine)').matches) return; const cs = document.querySelectorAll('#warCards .wcard'); cs.forEach(c => c.classList.add('play')); clearTimeout(_wcT); _wcT = setTimeout(() => cs.forEach(c => animSettle(c, 'play')), 2200); }
-const TOQUE_TXT = matchMedia('(pointer: coarse)').matches ? 'Toque' : 'Clique'; // v265: no celular o aviso da horda diz "Toque"
 function waitNight() { if (CYC.phase === 'day') { if (truceOn()) CYC.call = true; CYC.left = Math.min(CYC.left, 3); } }
 function warView(v) { $('warCards').hidden = !!v; $('warInfo').hidden = !!v; $('panel-war').classList.toggle('inview', !!v); ['spells', 'arm', 'pact'].forEach(k => $('wv-' + k).hidden = k !== v); $('panel-war').scrollTop = 0; queueMicrotask(salaPinta); }
 document.querySelectorAll('[data-wv]').forEach(b => b.addEventListener('click', () => warView(b.dataset.wv)));
@@ -10812,6 +10805,7 @@ function renderDaily() {
 let dailyReady = false;
 // v159: festa de Círculo novo: faixa no topo, runas do chão acendem, ondas na clareira, mago gira o cajado e a barra do Círculo brilha
 function circBanner(f) {
+  if (H_.active) return; // sem faixa durante a horda
   const B = $('circBanner');
   $('circN').textContent = 'Novo círculo'; $('circName').textContent = `Círculo Estelar ${f + 1}`; B.hidden = false; B.classList.remove('go'); void B.offsetWidth; B.classList.add('go');
   clearTimeout(B._t); B._t = setTimeout(() => { B.hidden = true; }, 3600);
@@ -10849,8 +10843,8 @@ function renderUI() {
   const a = floorReq(f), b = floorReq(f + 1); $('floorMeter').style.width = (Math.min(1, (S.lifeMana - a) / (b - a)) * 100).toFixed(1) + '%';
   const m = mps(); const left = b - S.lifeMana;
   $('floorNext').textContent = `Próximo círculo em ${fmt(left)} de mana` + (m > 0 ? ` (cerca de ${fmtTime(left / m)})` : '');
-  $('buffline').textContent = [buffMult() > 1 ? `${S.buff.name || 'Fúria Arcana'} ×${S.buff.mult} · ${Math.ceil((S.buff.until - Date.now())/1000)}s` : '', rainMult() > 1 ? `Chuva de Mana: toques ×${RAIN.mult} · ${Math.ceil((RAIN.until - Date.now())/1000)}s` : ''].filter(Boolean).join('  ·  ');
-  const hintTxt = H_.active ? `<span class="war">Horda ${S.wave}!</span> <b>${TOQUE_TXT} nos inimigos</b> para atacar` : S.totalClicks < 8 ? '<b>Toque na torre</b> para canalizar mana' : '';
+  $('buffline').textContent = H_.active ? '' : [buffMult() > 1 ? `${S.buff.name || 'Fúria Arcana'} ×${S.buff.mult} · ${Math.ceil((S.buff.until - Date.now())/1000)}s` : '', rainMult() > 1 ? `Chuva de Mana: toques ×${RAIN.mult} · ${Math.ceil((RAIN.until - Date.now())/1000)}s` : ''].filter(Boolean).join('  ·  ');
+  const hintTxt = H_.active ? `<span class="war">Horda ${S.wave}</span>` : S.totalClicks < 8 ? '<b>Toque na torre</b> para canalizar mana' : '';
   if ($('hintLine').innerHTML !== hintTxt) $('hintLine').innerHTML = hintTxt;
   $('hint').classList.toggle('off', !hintTxt && !$('buffline').textContent);
   $('clock').textContent = CYC.phase === 'day' ? (WX_NAME[WX.st] ? `${WX.storm && WX.st === 'chuva' ? 'Tempestade' : WX_NAME[WX.st]} · ${WX.st === 'arcoiris' ? '' : 'noite em '}${fmtTime(CYC.left)}` : `Dia · anoitece em ${fmtTime(CYC.left)}`) : H_.active ? (BLOOD.on ? `Lua de Sangue · horda ${S.wave}` : `Noite · horda ${S.wave}`) : 'Noite calma';

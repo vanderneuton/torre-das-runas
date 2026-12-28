@@ -29,22 +29,16 @@ function startHorde() {
   for (let i = 0; i < cnt; i++) q.push(FOES[pool[Math.floor(Math.random() * pool.length)]]);
   if (n % 5 === 0) q.push(n % 25 === 0 ? FOES[7] : FOES[3]); // a cada 25 hordas vem o Lich
   Object.assign(H_, { active: true, enemies: [], toSpawn: q, a0: Math.random() * 6.28, hitSum: 0, hitT: 0, killed: 0, total: q.length, bolts: [], shots: [], dur: 0, folego: false });
-  if (S.bestWave < 19 && q.some(f => f.armor)) setTimeout(() => toast('Chegaram Trolls de Pedra! A casca deles corta pela metade os tiros da torre, mas toques e feitiços acertam com força total.', 6000), 9000);
-  if (S.bestWave < 30 && q.some(f => f.split)) setTimeout(() => toast('Gosmas Arcanas (verdes) chegaram: ao serem derrotadas, cada uma se divide em duas gosminhas!', 6000), 7000);
-  if (S.bestWave < 7 && q.some(f => f.id === 'arqueiro')) setTimeout(() => toast('Goblins Arqueiros chegaram: eles param longe e atiram flechas no escudo. Toque neles para derrubá-los!', 6000), 6000);
-  if (S.bestWave < 12 && q.some(f => f.id === 'bruxa')) setTimeout(() => toast('Bruxas do Pântano chegaram: lançam orbes de veneno de longe, que tiram muito escudo.', 6000), 8000);
-  if (S.bestWave < 24 && q.some(f => f.id === 'ogro')) setTimeout(() => toast('Ogros Arremessadores chegaram: jogam pedras enormes por cima da floresta. Derrube-os antes que o escudo rache!', 6000), 10000);
-  if (S.bestWave < 14 && q.some(f => f.heal)) setTimeout(() => toast('Cuidado: os Xamãs da Névoa (verdes) curam os inimigos por perto. Derrote-os primeiro!', 5000), 5000);
+  // pedido do Vander: a horda começa com a tela limpa: somem as notificações e a faixa que estiverem abertas
+  $('toast').textContent = ''; { const B = $('circBanner'); clearTimeout(B._t); B.hidden = true; }
   wall = wallMax(); SND.play('hordaChega'); SND.mood('horda'); bloodRoll();
-  if (!BLOOD.on) toast(`A noite caiu. A horda ${n} (nível ${hordeLvl()}) sai da floresta! A mana para de fluir até o amanhecer.`, 4500);
 }
 // v162: Lua de Sangue: às vezes (15%, garantida depois de 8 noites sem) a lua fica vermelha: inimigos +30% de vida, Fragmentos ×2 e a cena toda avermelha
 const BLOOD = { on: false, k: 0, sky: THREEOK ? new THREE.Color('#5a0e1c') : null, light: THREEOK ? new THREE.Color('#ff5a4a') : null };
 function bloodRoll() {
   BLOOD.on = false; if (S.bestWave < 4) return;
   if (Math.random() < 0.15 || (S.bloodPity || 0) >= 8 || BLOOD.force) { BLOOD.on = true; S.bloodPity = 0; S.bloods = (S.bloods || 0) + 1; BLOOD.force = false;
-    toast(`Lua de Sangue! A horda ${S.wave} vem mais forte (+30% de vida), mas cada inimigo deixa o dobro de Fragmentos.`, 6000); SND.play('chefe');
-    const B = $('circBanner'); $('circN').textContent = 'Lua de Sangue'; $('circName').textContent = 'Inimigos +30% de vida · Fragmentos ×2'; B.classList.add('blood'); B.hidden = false; B.classList.remove('go'); void B.offsetWidth; B.classList.add('go'); clearTimeout(B._t); B._t = setTimeout(() => { B.hidden = true; B.classList.remove('blood'); }, 3600);
+    SND.play('chefe'); // sem aviso na tela: o céu vermelho e o relógio ('Lua de Sangue · horda N') já mostram
   } else S.bloodPity = (S.bloodPity || 0) + 1;
 }
 function bloodEnd(won) { if (BLOOD.on && won) { S.bloodWins = (S.bloodWins || 0) + 1; setTimeout(() => toast(`Você venceu a Lua de Sangue! (${S.bloodWins} no total)`, 4000), 1500); } BLOOD.on = false; }

@@ -320,7 +320,7 @@ function awaySim(earned) {
 }
 function awayNotes() {
   const L = AWAYN.notes, ul = $('awayNotes'); if (!ul) return; $('awayNoteSec').hidden = !L.length; $('awayNoteN').textContent = L.length > 1 ? `(${L.length})` : '';
-  for (let i = ul.children.length; i < L.length; i++) { const [msg, ico] = L[i], li = document.createElement('li'); li.innerHTML = '<canvas></canvas><span></span>'; li.lastChild.textContent = msg; try { const ic = ico || toastIco(msg); drawIcon(li.firstChild, ic[0], ic[1]); } catch (e) { li.firstChild.remove(); } ul.appendChild(li); }
+  for (let i = ul.children.length; i < L.length; i++) { const [msg, ico] = L[i], li = document.createElement('li'), tx = document.createElement('span'); tx.textContent = msg; li.append(medalhao(...avisoArte(msg, ico)), tx); ul.appendChild(li); }
 }
 // v253 (pedido do Vander): painel "De onde vem sua mana": todos os bônus de produção ativos, do maior para o menor
 function manaSources() {

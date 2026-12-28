@@ -12,22 +12,7 @@ function floatText(txt, x, y, color, comum) {
   el.style.left = x + 'px'; el.style.top = y + 'px'; if (color) el.style.color = color;
   $('floaters').appendChild(el); setTimeout(() => el.remove(), 1000);
 }
-// v238: notificações empilhadas (até 3), com o ícone do que você ganhou e um × para fechar; toque e arraste para o lado também fecha
-const TOAST_ICO = [
-  [/Relíquia/, () => null],
-  [/[Cc]onquista/, ['crown', '#ffd36a']], [/Runa|runa|Despert/, ['gem', '#b59cff']], [/Fragmento/, ['gem', '#ff8ad0']],
-  [/[Hh]orda|[Ii]nimig|[Cc]hefe|[Ee]scudo/, ['shield', '#7fe3d4']], [/[Ee]xpedição|[Rr]aposa/, ['paw', '#ff9a3a']],
-  [/[Tt]reino/, ['target', '#ffd36a']], [/[Pp]oção|[Ee]lixir/, ['potion', '#c48cff']], [/[Cc]ometa|[Mm]eteoro/, ['comet', '#ffd36a']],
-  [/[Mm]ercador|[Mm]oeda/, ['coin', '#f2c445']], [/[Ff]orja|[Cc]ajado/, ['wand', '#e6d2ff']], [/[Cc]onstela/, ['star', '#fff1a8']],
-  [/[Pp]eix|[Pp]esca/, ['fish', '#9ad8ff']], [/[Jj]ardim|[Ss]emente|[Ff]lor/, ['sprout', '#8ad86a']], [/[Bb]aú|[Pp]resente|[Cc]ofre/, ['chest', '#c9a24a']],
-  [/[Cc]írculo|[Tt]orre/, ['crown', '#7fe3d4']], [/[Ff]amiliar|[Ii]nvoc/, ['star', '#b59cff']], [/subiu|[Nn]ível|[Mm]elhoria/, ['arrow', '#8ad86a']],
-  [/mana/, ['drop', '#7fe3d4']],
-];
-function toastIco(msg) {
-  const m = /Relíquia [^:]*: ([^(]+?) \(/.exec(msg); if (m) { const r = RELICS.find(r => r.name === m[1].trim()); if (r) return [icoOf('RELICS', r), r.color]; }
-  for (const [re, ic] of TOAST_ICO) if (re.test(msg) && Array.isArray(ic)) return ic;
-  return ['spark', '#ffd36a'];
-}
+// v238: notificações empilhadas (até 3), com o desenho do que você ganhou e um × para fechar; arrastar para o lado também fecha. O balão é montado em 14-avisos-arte.js
 function toastClose(el) { if (!el || el._gone) return; el._gone = true; clearTimeout(el._t); el.classList.add('out'); setTimeout(() => el.remove(), 230); }
 var AWAYN = { hold: false, notes: [] }; // v245: avisos que chegam junto com a volta vão para o resumo, não viram uma chuva de notificações
 var TOASTQ = []; // v239: avisos que chegam durante a abertura esperam ela acabar
@@ -38,10 +23,7 @@ function toast(msg, ms = 3400, ico) {
   try { if (H_.active) return; } catch (e) {} // pedido do Vander: durante a horda não aparece notificação (o aviso é descartado, não volta depois)
   const box = $('toast'); if (!box) return;
   for (const el of box.children) if (el._msg === msg && !el._gone) { clearTimeout(el._t); el._t = setTimeout(() => toastClose(el), ms); return; } // a mesma mensagem só renova o tempo
-  const el = document.createElement('div'); el.className = 'tst'; el._msg = msg; el.setAttribute('role', 'status');
-  el.innerHTML = '<span class="ti"><canvas></canvas></span><span class="tt"></span><button class="tx" type="button" aria-label="Fechar aviso">×</button>';
-  el.querySelector('.tt').textContent = msg; const ic = ico || toastIco(msg);
-  try { drawIcon(el.querySelector('canvas'), ic[0], ic[1]); setTimeout(() => icoPlay(el.querySelector('canvas')), 120); } catch (e) { el.querySelector('.ti').remove(); }
+  const el = avisoBalao(msg, ico); el._msg = msg;
   el.querySelector('.tx').addEventListener('click', ev => { ev.stopPropagation(); toastClose(el); });
   let x0 = null; el.addEventListener('pointerdown', e => { x0 = e.clientX; }); el.addEventListener('pointerup', e => { if (x0 !== null && Math.abs(e.clientX - x0) > 50) toastClose(el); x0 = null; });
   box.appendChild(el); const live = [...box.children].filter(c => !c._gone); if (live.length > 3) toastClose(live[0]);

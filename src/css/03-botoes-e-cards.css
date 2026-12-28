@@ -219,7 +219,6 @@ body { font-synthesis: none; }
   .book { transition: height .22s ease-out; }
   .floorbar, .spellbar { bottom: calc(var(--sheet) + 30px); }
   .hint, .debug { bottom: calc(var(--sheet) + 118px); }
-  .toast { bottom: calc(var(--sheet) + 122px); }
   .grip { display: flex; align-items: center; justify-content: center; position: absolute; left: 50%; top: -24px; transform: translateX(-50%); width: 76px; height: 24px; padding: 0; border: 2px solid var(--ink); border-bottom: 0; border-radius: 12px 12px 0 0; background: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: var(--gold-hi); cursor: pointer; touch-action: none; }
   .grip svg { width: 24px; height: 24px; transition: transform .22s; }
   .grip:focus-visible { outline: 2px solid var(--mana); outline-offset: 2px; }

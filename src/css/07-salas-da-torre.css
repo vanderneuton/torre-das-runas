@@ -14,6 +14,10 @@
 .book .tabs button[aria-selected="true"] { flex: 0 0 auto; height: 46px; padding: 0 10px; background: var(--s1); border-color: var(--ink); box-shadow: none; color: #fff1c8; }
 .tabs button[aria-selected="true"] .ti { opacity: 1; transform: none; } .tabs button[aria-selected="true"] .tn { position: static; width: auto; height: auto; clip-path: none; font: 400 18px/1 var(--f-fantasy); white-space: nowrap; }
 .tabs .dot { top: 3px; right: 2px; width: 10px; height: 10px; border: 2px solid var(--ink); box-sizing: content-box; width: 8px; height: 8px; }
+/* desenhos do Blender: cor cheia, e nunca mais largos que a aba, para não encostar no vizinho; ao abrir a aba dão um pulinho e param */
+.tabs .ti3 { opacity: 1; max-width: calc(100% + 6px); margin: 0 -3px; } .tabs button[aria-selected="true"] .ti3 { max-width: none; margin: 0; }
+.tabs button[aria-selected="true"] .ti3 { animation: abaPulo .45s ease-out; } @keyframes abaPulo { 35% { transform: translateY(-4px) scale(1.12) rotate(-6deg); } 70% { transform: scale(.96) rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { .tabs button[aria-selected="true"] .ti3 { animation: none; } }
 .book .tabs button.abanova .ti { opacity: 1; animation: ciWig 1.5s ease-in-out infinite; }
 
 /* ---------- o alto da sala ---------- */

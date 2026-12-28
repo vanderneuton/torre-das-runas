@@ -341,6 +341,8 @@ function thumbInit() { // 3D pequeno só para tirar fotos (familiares e bestiár
   }
   return true;
 }
+// fotos em lote: de tempos em tempos devolve a linha preta do jogo, deixa um quadro passar e volta a preparar o 3D das fotos (outra foto pode ter entrado no meio)
+async function fotoRespira(i, lado, linha, lin0) { if (i && !atCansou()) return; const l = outlineMat().uniforms.thick; l.value = lin0; await atRespira(); if (!thumbInit()) throw Error('sem 3D para as fotos'); thumbR.setSize(lado, lado); l.value = linha; }
 function thumbFree() { clearTimeout(_thumbT); _thumbT = setTimeout(() => { if (thumbR) { thumbR.dispose(); thumbR.forceContextLoss(); thumbR = null; } }, 3000); }
 // v295 (pedido do Vander): o familiar enche o retrato (192×192) e ganha uma linha preta em volta, como os outros ícones do jogo.
 // Ordem do desenho: brilho atrás, linha preta no meio, familiar na frente.
@@ -363,14 +365,14 @@ function thumbRecorta(src) {
   oc.putImageData(brilho, 0, 0); for (const l of [THUMB_LINHA / 2, THUMB_LINHA]) for (let k = 0; k < 24; k++) oc.drawImage(s, Math.cos(k * Math.PI / 12) * l, Math.sin(k * Math.PI / 12) * l);
   oc.drawImage(s, 0, 0); oc.drawImage(a, 0, 0); return o.toDataURL();
 }
-function makeThumbnails(only) {
+async function makeThumbnails(only) { // com 'only' (aparência nova de um familiar) lê e refaz só o que falta
   if (!THREEOK) return;
-  let cache = {}; try { cache = JSON.parse(localStorage.getItem(THUMB_KEY) || '{}') || {}; } catch (e) { cache = {}; }
+  const cache = await jogoBanco(null, THUMB_KEY) || {};
   const keep = {}, todo = [];
   GENS.forEach(g => { const k = thumbSig(g, has('look_' + g.id)); if (cache[k] && (!only || g.id !== only)) { keep[k] = cache[k]; thumbShow(g, cache[k]); } else if (!only || g.id === only || !cache[k]) todo.push([g, k]); });
   if (todo.length) {
     if (!thumbInit()) return; thumbR.setSize(384, 384); const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.0085; // v295: retrato nítido, com as linhas de dentro mais grossas
-    todo.forEach(([g, key]) => {
+    let n0 = 0; for (const [g, key] of todo) { await fotoRespira(n0++, 384, 0.0085, lin0);
       const m = outline(MODELS[g.id](has('look_' + g.id))); if (m.userData.anim) m.userData.anim(THUMB_T[g.id] || 1.3, 0);
       m.rotation.y = THUMB_POSE[g.id] === undefined ? 0.45 : THUMB_POSE[g.id];
       if (g.id === 'faisca' || g.id === 'estrela') m.traverse(o => { const q = o.material; if (q && q.emissiveIntensity) { o.material = q.clone(); o.material.emissiveIntensity *= 0.12; } }); // sem isto o brilho estoura e fica tudo branco
@@ -380,13 +382,13 @@ function makeThumbnails(only) {
       thumbR.render(thumbS, thumbCam);
       const url = thumbRecorta(thumbR.domElement); keep[key] = url; thumbShow(g, url);
       thumbS.remove(m); disposeTree(m);
-    });
+    }
     lin.value = lin0; thumbR.setSize(96, 96); thumbFree(); // libera o 3D das fotos logo depois
   }
-  // guarda só as fotos atuais (as velhas saem); sem espaço no aparelho, segue sem guardar
-  try { localStorage.setItem(THUMB_KEY, JSON.stringify(keep)); } catch (e) {}
+  // guarda só as fotos atuais (as velhas saem)
+  if (todo.length) jogoBanco(keep, THUMB_KEY);
 }
-function onLook(gen) { try { makeThumbnails(gen); } catch (e) {} layoutFamiliars(); try { renderShop(true); } catch (e) {} }
+function onLook(gen) { makeThumbnails(gen).then(() => renderShop(true)).catch(() => {}); layoutFamiliars(); try { renderShop(true); } catch (e) {} }
 
 /* ---------- Modelos dos inimigos ----------
    Modelados no Blender (modelos/monstros.py). Aqui ficam só as cores (a ordem dos números está no topo de cada monstro

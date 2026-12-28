@@ -63,7 +63,7 @@ function robo({ cps, days, exato }) {
   await p.route('**/three.min.js', r => r.fulfill({ body: THREE, contentType: 'application/javascript' }));
   await p.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   const erros = []; p.on('pageerror', e => erros.push(e.message));
-  await p.goto('file://' + copia, { timeout: 120000 }); await p.waitForFunction(() => window.__booted && window.__sim, null, { timeout: 120000 });
+  await p.goto('file://' + copia, { timeout: 120000 }); await p.waitForFunction(() => window.__booted && window.__artes !== 0 && window.__sim, null, { timeout: 120000 });
   const t0 = Date.now();
   const r = await p.evaluate(([src, a]) => window.__sim(`() => (${src})(${JSON.stringify(a)})`), [robo.toString(), { cps: metas.toques_por_segundo, days: metas.dias, exato }]);
   await b.close();

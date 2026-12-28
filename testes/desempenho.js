@@ -98,6 +98,7 @@ async function abrir(browser, arquivo, THREE, perfil, save) {
   await p.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   p.on('pageerror', e => erros.push(e.message));
   await p.clock.install({ time: HORA - 1000 }); await p.clock.pauseAt(HORA);
+  await p.addInitScript(() => { window.__fotosJa = true; }); // as fotos das abas saem de uma vez, sem pausas
   await p.addInitScript(() => { const G = WebGL2RenderingContext.prototype; for (const f of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements']) G[f] = () => {}; });
   await p.addInitScript(([save, hora]) => {
     let a = 20261215; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -111,7 +112,7 @@ async function abrir(browser, arquivo, THREE, perfil, save) {
   const cdp = await ctx.newCDPSession(p);
   await cdp.send('Performance.enable', { timeDomain: 'threadTicks' });
   await p.goto('file://' + arquivo, { timeout: 120000 });
-  for (let i = 0; i < 1200 && !(await p.evaluate(() => window.__booted && window.__sim && window.__t3)); i++) await new Promise(r => setTimeout(r, 100));
+  for (let i = 0; i < 1200 && !(await p.evaluate(() => window.__booted && window.__artes !== 0 && window.__sim && window.__t3)); i++) await new Promise(r => setTimeout(r, 100));
   await p.evaluate(() => fecharTudo()); await p.clock.fastForward(17); // a abertura do app (v283) sai antes de contar o tempo
   await p.clock.fastForward(8000);
   if (perfil.cpu > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: perfil.cpu });

@@ -11,21 +11,23 @@ const TREINO_PAL = {
   alqr: [['#4a4a72', '#7a7ca8', '#6fe06a', '#c8ffb0', '#ff9326', '#d4f3ff', '#b87a42', '#7a4a24'], 0], esp: [['#f2b838', '#8fc4f4', '#d8f0ff', '#5a4ed8', '#141024', '#fff6c8', '#b87a2a', '#ff5a8a', '#ffd0dc'], -0.12],
 };
 let ARTE_SALAO = ''; const TR_IMG = {};
-function artesTreinos() {
+async function artesTreinos() {
   if (!THREEOK) return;
   const lista = Object.entries(TREINO_PAL), t = artesTreinos.toString() + pintaSala3d.toString() + arteLinha.toString() + JSON.stringify([SALAO_PAL, TREINO_PAL]) + Object.keys(SALAO_PAL).concat(lista.map(l => 'tr_' + l[0])).map(n => BLENDER[n].join()).join();
   let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0;
-  let c = {}; try { c = JSON.parse(localStorage.getItem(TREINO_KEY) || '{}') || {}; } catch (e) { c = {}; }
+  let c = await jogoBanco(null, TREINO_KEY) || {};
   if (c.h !== h) {
     if (!thumbInit()) return; thumbR.setSize(384, 384); const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.0075; c = { h, f: {} };
     const cam = new THREE.OrthographicCamera(-1.25, 1.25, 1.25, -1.25, 0.1, 30); cam.position.set(0, 0, 8);
     const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight('#d8e4ff', '#2a2440', 0.6)); const sol = new THREE.DirectionalLight('#fff', 0.72); sol.position.set(-2, 2.6, 3); cena.add(sol);
+    let n0 = 0;
     for (const [k, [cor, giro, tam = 1]] of lista) {
+      await fotoRespira(n0++, 384, 0.0075, lin0);
       const mat = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), g = new THREE.Group(); g.add(new THREE.Mesh(blenderGeo('tr_' + k, cor), mat));
       g.rotation.set(0.12, giro, 0); g.scale.setScalar(tam); if (tam < 1) g.position.x = -0.08; outline(g); cena.add(g); g.updateMatrixWorld(true); thumbR.render(cena, cam); c.f[k] = arteLinha(thumbR.domElement); cena.remove(g); mat.dispose();
     }
-    lin.value = 0.0042; c.sala = pintaSala3d(SALAO_PAL); lin.value = lin0; thumbR.setSize(96, 96); thumbFree();
-    try { localStorage.setItem(TREINO_KEY, JSON.stringify(c)); } catch (e) {}
+    await fotoRespira(0, 384, 0.0042, lin0); c.sala = pintaSala3d(SALAO_PAL); lin.value = lin0; thumbR.setSize(96, 96); thumbFree();
+    jogoBanco(c, TREINO_KEY);
   }
   ARTE_SALAO = c.sala || ''; Object.assign(TR_IMG, c.f); MEMV.sig = ''; TRNV.sig = {}; CPSV.sig = ''; TRNUPV.sig = '';
   const alvo = document.querySelector('[data-cv="tre:up"] svg'); if (alvo && ICO3D_IMG.target) { alvo.setAttribute('class', 'tr-svg'); alvo.innerHTML = `<image href="${ICO3D_IMG.target}" width="64" height="64"/>`; }

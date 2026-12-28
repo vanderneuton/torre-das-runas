@@ -245,11 +245,11 @@ const TOCA_PAL = {
   sala_pe_tigela: ['#3a7fd8', '#a8d4ff', '#3fc0c8', '#a8f0ec', '#141024'], sala_pe_novelo: ['#4fb86a', '#a4ecae'], sala_pe_torre: ['#d9b27a', '#f0d6a4', '#7a4320', '#6a58c8'], sala_pe_lanterna: ['#e8b84a', '#fff1a8'],
 };
 let ARTE_TOCA = '';
-function artesMascote() {
+async function artesMascote() {
   if (!THREEOK) return; const t = artesMascote.toString() + pintaSala3d.toString() + JSON.stringify(TOCA_PAL) + Object.keys(TOCA_PAL).map(n => BLENDER[n].join()).join();
   let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0;
-  let c = {}; try { c = JSON.parse(localStorage.getItem('torre-toca') || '{}') || {}; } catch (e) { c = {}; }
-  if (c.h !== h) { if (!thumbInit()) return; const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.0042; c = { h, sala: pintaSala3d(TOCA_PAL) }; lin.value = lin0; thumbR.setSize(96, 96); thumbFree(); try { localStorage.setItem('torre-toca', JSON.stringify(c)); } catch (e) {} }
+  let c = await jogoBanco(null, 'torre-toca') || {};
+  if (c.h !== h) { if (!thumbInit()) return; const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.0042; c = { h, sala: pintaSala3d(TOCA_PAL) }; lin.value = lin0; thumbR.setSize(96, 96); thumbFree(); jogoBanco(c, 'torre-toca'); }
   ARTE_TOCA = c.sala; _petSig = '';
 }
 // a raposa fica na almofada; em expedição, a almofada fica vazia

@@ -13,21 +13,23 @@ const DESPERTAR_PAL = {
   furia: [['#e0303c', '#ff7a68', '#fff1d0', '#ffe45a', '#1a0c18', '#ffffff', '#ff9326'], -0.15], noite: [['#ffe9a8', '#eac25a', '#fff6c8', '#8a7ae0', '#c8bcff'], 0],
 };
 let ARTE_DESPERTAR = ''; const AW_IMG = {};
-function artesDespertar() {
+async function artesDespertar() {
   if (!THREEOK) return;
   const lista = Object.entries(DESPERTAR_PAL), t = artesDespertar.toString() + pintaSala3d.toString() + arteLinha.toString() + JSON.stringify([CAMARA_PAL, DESPERTAR_PAL]) + Object.keys(CAMARA_PAL).concat(lista.map(l => 'aw_' + l[0])).map(n => BLENDER[n].join()).join();
   let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0;
-  let c = {}; try { c = JSON.parse(localStorage.getItem(DESPERTAR_KEY) || '{}') || {}; } catch (e) { c = {}; }
+  let c = await jogoBanco(null, DESPERTAR_KEY) || {};
   if (c.h !== h) {
     if (!thumbInit()) return; thumbR.setSize(384, 384); const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.0075; c = { h, f: {} };
     const cam = new THREE.OrthographicCamera(-1.25, 1.25, 1.25, -1.25, 0.1, 30); cam.position.set(0, 0, 8);
     const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight('#d8e4ff', '#2a2440', 0.6)); const sol = new THREE.DirectionalLight('#fff', 0.72); sol.position.set(-2, 2.6, 3); cena.add(sol);
+    let n0 = 0;
     for (const [k, [cor, giro]] of lista) {
+      await fotoRespira(n0++, 384, 0.0075, lin0);
       const mat = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), g = new THREE.Group(); g.add(new THREE.Mesh(blenderGeo('aw_' + k, cor), mat));
       g.rotation.set(0.14, giro, 0); outline(g); cena.add(g); g.updateMatrixWorld(true); thumbR.render(cena, cam); c.f[k] = arteLinha(thumbR.domElement); cena.remove(g); mat.dispose();
     }
-    lin.value = 0.0042; c.sala = pintaSala3d(CAMARA_PAL); lin.value = lin0; thumbR.setSize(96, 96); thumbFree();
-    try { localStorage.setItem(DESPERTAR_KEY, JSON.stringify(c)); } catch (e) {}
+    await fotoRespira(0, 384, 0.0042, lin0); c.sala = pintaSala3d(CAMARA_PAL); lin.value = lin0; thumbR.setSize(96, 96); thumbFree();
+    jogoBanco(c, DESPERTAR_KEY);
   }
   ARTE_DESPERTAR = c.sala || ''; Object.assign(AW_IMG, c.f); DESV.sig = '';
   const luz = (x, y, r, d) => `<path class="gu-estrela" style="transform-origin:${x}px ${y}px;animation-delay:${d}s" d="M${x} ${y - r}l${r * .26} ${r * .74} ${r * .74} ${r * .26}-${r * .74} ${r * .26}-${r * .26} ${r * .74}-${r * .26}-${r * .74}-${r * .74}-${r * .26} ${r * .74}-${r * .26}Z" fill="#fff"/>`;

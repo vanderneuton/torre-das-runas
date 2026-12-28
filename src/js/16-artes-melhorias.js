@@ -74,21 +74,22 @@ const OURO = ['#f2b838', '#ffe08a'], ICO3D = {
   sun: ['#ffd23f', '#ff9326', '#fff3b8'], moon: ['#cbb8ff', '#9a84e0', '#ffe08a'], crown: [OURO[0], OURO[1], '#e8405a', '#4ad8ff'],
 };
 const ICO3D_IMG = {};
-function icones3d() {
+async function icones3d() {
   const nomes = Object.keys(ICO3D), t = icones3d.toString() + arteLinha.toString() + JSON.stringify(ICO3D) + nomes.map(n => BLENDER['ic_' + n].join()).join();
   let h = 0; for (let i = 0; i < t.length; i++) h = h * 31 + t.charCodeAt(i) | 0;
-  let c = null; try { c = JSON.parse(localStorage.getItem('torre-icones-3d')); } catch (e) {}
+  let c = await jogoBanco(null, 'torre-icones-3d');
   const pronto = () => { Object.assign(ICO3D_IMG, c.f); document.querySelectorAll('.cfgsec[data-ic]').forEach(h => { const u = ICO3D_IMG[h.dataset.ic]; if (u && !h.querySelector('img')) h.insertAdjacentHTML('afterbegin', `<img alt="" src="${u}">`); }); document.querySelectorAll('.item[data-ic3]').forEach(b => ico3d(b, b.dataset.ic3)); hud3d(); icosGuerra(); FUSV.sig = ''; };
   if (c && c.h === h) return pronto();
   if (!thumbInit()) return; const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.01; thumbR.setSize(256, 256);
   const cam = new THREE.OrthographicCamera(-1.2, 1.2, 1.2, -1.2, .1, 20); cam.position.set(0, 0, 6);
   const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight('#d8e4ff', '#2a2440', 0.6)); const sol = new THREE.DirectionalLight('#fff', 0.72); sol.position.set(-2, 2.6, 3); cena.add(sol);
-  const mat = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), fotos = nomes.map(n => {
-    const m = new THREE.Mesh(blenderGeo('ic_' + n, ICO3D[n]), mat), g = new THREE.Group(); g.add(m); g.rotation.set(0.22, -0.36, 0); outline(g); cena.add(g); thumbR.render(cena, cam);
-    const u = arteLinha(thumbR.domElement); cena.remove(g); return [n, u];
-  });
+  const mat = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), fotos = []; let n0 = 0;
+  for (const n of nomes) {
+    await fotoRespira(n0++, 256, 0.01, lin0); const m = new THREE.Mesh(blenderGeo('ic_' + n, ICO3D[n]), mat), g = new THREE.Group(); g.add(m); g.rotation.set(0.22, -0.36, 0); outline(g); cena.add(g); thumbR.render(cena, cam);
+    const u = arteLinha(thumbR.domElement); cena.remove(g); fotos.push([n, u]);
+  }
   lin.value = lin0; thumbR.setSize(96, 96); thumbFree(); mat.dispose();
-  c = { h, f: Object.fromEntries(fotos) }; try { localStorage.setItem('torre-icones-3d', JSON.stringify(c)); } catch (e) {} pronto();
+  c = { h, f: Object.fromEntries(fotos) }; jogoBanco(c, 'torre-icones-3d'); pronto();
 }
 function ico3d(b, forma) {
   b.dataset.ic3 = forma; const src = ICO3D_IMG[forma], ico = b.querySelector('.ico'); if (!src || !ico || ico.querySelector('.th')) return;
@@ -100,24 +101,26 @@ function hud3d() {
     const s = document.querySelector(q), src = ICO3D_IMG[n]; if (s && src) { s.setAttribute('viewBox', '2 2 20 20'); s.innerHTML = `<image href="${src}" width="24" height="24"/>`; }
   }
 }
-function artesMelhorias() {
+async function artesMelhorias() {
   if (!THREEOK) return;
   const nomes = Object.keys(ARTE_PAL);
   let h = 5381; const t = artesMelhorias.toString() + salaFoto.toString() + JSON.stringify([SALA_PAL, SALA_OBJ]) + Object.keys(SALA_PAL).map(n => BLENDER[n].join()).join() + nomes.map(n => BLENDER[n].join() + ARTE_PAL[n] + ARTE_VISTA[n] + ARTE_ZOOM[n]).join(); for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0;
-  let c = {}; try { c = JSON.parse(localStorage.getItem(ARTE_KEY) || '{}') || {}; } catch (e) { c = {}; }
+  let c = await jogoBanco(null, ARTE_KEY) || {};
   if (c.h !== h) {
     if (!thumbInit()) return; thumbR.setSize(384, 384); const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.0065;
     const cam = new THREE.OrthographicCamera(-1.2, 1.2, 1.2, -1.2, 0.1, 30); cam.position.set(0, 0, 8);
     c = { h };
     const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight('#d8e4ff', '#2a2440', 0.55)); const sol = new THREE.DirectionalLight('#fff', 0.75); sol.position.set(-2, 3, 4); cena.add(sol); // luz própria, mais baixa: com a das fotos as cores claras estouravam
+    let n0 = 0;
     for (const n of nomes) {
+      await fotoRespira(n0++, 384, 0.0065, lin0);
       const mat = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), g = new THREE.Group(); g.add(new THREE.Mesh(blenderGeo(n, ARTE_PAL[n]), mat));
       const [ry, rx] = ARTE_VISTA[n] || [0, 0.12]; g.rotation.set(rx, ry, 0); g.scale.setScalar(ARTE_ZOOM[n] || 1); outline(g);
       cena.add(g); g.updateMatrixWorld(true); thumbR.render(cena, cam); c[n] = arteLinha(thumbR.domElement); cena.remove(g); mat.dispose();
     }
-    lin.value = 0.0042; c.sala = salaFoto();
+    await fotoRespira(0, 384, 0.0042, lin0); c.sala = salaFoto();
     lin.value = lin0; thumbR.setSize(96, 96); thumbFree();
-    try { localStorage.setItem(ARTE_KEY, JSON.stringify(c)); } catch (e) {}
+    jogoBanco(c, ARTE_KEY);
   }
   ARTE_SALA = c.sala || '';
   const img = n => `<image href="${c[n]}" width="64" height="64"/>`;

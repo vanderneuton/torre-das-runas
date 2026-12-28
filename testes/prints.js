@@ -47,6 +47,7 @@ async function fotografar(browser, arquivo, pasta, THREE, save) {
     await p.route('**/three.min.js', r => r.fulfill({ body: THREE, contentType: 'application/javascript' }));
     p.on('pageerror', e => erros.push(`${tam}: ${e.message}`));
     await p.clock.install({ time: HORA - 1000 }); await p.clock.pauseAt(HORA); // relógio parado: só anda quando o teste manda
+    await p.addInitScript(() => { window.__fotosJa = true; }); // as fotos das abas saem de uma vez, sem pausas
     await p.addInitScript(([save, hora]) => {
       // __semPintar: o jogo anda e monta cada quadro, mas a torre só é pintada na hora da foto (sem placa de vídeo, pintar é o que demora). As miniaturas, fora da página, são sempre pintadas
       const G = WebGL2RenderingContext.prototype; for (const f of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements']) { const o = G[f]; G[f] = function (...a) { if (!window.__semPintar || !this.canvas.isConnected) o.apply(this, a); }; }
@@ -61,7 +62,7 @@ async function fotografar(browser, arquivo, pasta, THREE, save) {
       window.fecharTudo = () => { const ts = document.getElementById('toast'); if (ts) ts.innerHTML = ''; document.querySelectorAll('#treeView,#giftView,#awayView,#introUi,#openView').forEach(v => v.hidden = true); const sp = document.getElementById('sndPanel'); if (sp && !sp.hidden) document.getElementById('sndBtn').click(); };
     }, [save, HORA]);
     await p.goto('file://' + arquivo, { timeout: 120000 });
-    for (let i = 0; i < 1200 && !(await p.evaluate(() => window.__booted)); i++) await new Promise(r => setTimeout(r, 100)); // espera sem andar o relógio do jogo
+    for (let i = 0; i < 1200 && !(await p.evaluate(() => window.__booted && window.__artes !== 0)); i++) await new Promise(r => setTimeout(r, 100)); // espera sem andar o relógio do jogo
     await p.evaluate(() => { window.__semPintar = true; return document.fonts.ready; });
     // sempre o mesmo instante, não importa quanto o jogo demorou para abrir
     await p.evaluate(() => fecharTudo()); await p.clock.fastForward(17); // a abertura do app (v283) sai antes de contar o tempo

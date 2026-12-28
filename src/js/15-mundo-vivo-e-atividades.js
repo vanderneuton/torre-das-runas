@@ -133,8 +133,9 @@ const FOE_POSE = { lobo: 0.7, morcego: 0.3, gosma: 0.3, ogro: 0.3, arqueiro: 0.3
 function foeFotos() { // retratos guardados no aparelho, para o 3D não refazer os 12 toda vez que o jogo abre
   if (BESTV.sig) return; let h = 5381; for (const k in BLENDER) if (k.startsWith('m_')) for (const x of BLENDER[k]) { const t = String(x); for (let i = 0; i < t.length; i += 7) h = (h * 33 + t.charCodeAt(i)) | 0; }
   for (const f of FOES) { const t = FOE_MODELS[f.id].toString(); for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0; }
-  BESTV.sig = (h >>> 0).toString(36); try { const c = JSON.parse(localStorage.getItem('torre-monstros') || '{}'); if (c.sig === BESTV.sig) BESTV.pics = c.pics; } catch (e) {}
+  BESTV.sig = (h >>> 0).toString(36);
 }
+async function foeAbre() { foeFotos(); const c = await jogoBanco(null, 'torre-monstros'); if (c && c.sig === BESTV.sig) { BESTV.pics = Object.assign(c.pics, BESTV.pics); BESTV.dirty = true; } }
 function foeThumb(f) { // igual ao retrato dos familiares: grande, com a linha preta em volta
   if (!THREEOK) return ''; foeFotos(); if (BESTV.pics[f.id] !== undefined) return BESTV.pics[f.id];
   try { if (!thumbInit()) return ''; thumbR.setSize(384, 384); const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.0085;
@@ -143,7 +144,7 @@ function foeThumb(f) { // igual ao retrato dos familiares: grande, com a linha p
     const c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3()).length();
     thumbCam.position.set(c.x, c.y + sz * 0.2, c.z + sz * 1.45); thumbCam.lookAt(c); thumbR.render(thumbS, thumbCam);
     BESTV.pics[f.id] = thumbRecorta(thumbR.domElement); thumbS.remove(m); disposeTree(m); lin.value = lin0; thumbR.setSize(96, 96); thumbFree();
-    if (FOES.every(x => BESTV.pics[x.id])) localStorage.setItem('torre-monstros', JSON.stringify({ sig: BESTV.sig, pics: BESTV.pics }));
+    if (FOES.every(x => BESTV.pics[x.id])) jogoBanco({ sig: BESTV.sig, pics: { ...BESTV.pics } }, 'torre-monstros');
   } catch (e) { BESTV.pics[f.id] = BESTV.pics[f.id] || ''; }
   return BESTV.pics[f.id];
 }

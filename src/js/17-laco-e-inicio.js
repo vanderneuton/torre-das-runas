@@ -25,7 +25,15 @@ function frame(now) {
   if (saveAcc > 10) { saveAcc = 0; save(); }
   requestAnimationFrame(frame);
 }
+// as artes das abas: na primeira vez o aparelho tira as fotos aos poucos, com o jogo já andando; depois só lê do banco
+async function artesAbrem() {
+  window.__artes = 0;
+  for (const k of ['torre-fotos', 'torre-monstros', 'torre-artes']) try { localStorage.removeItem(k); } catch (e) {} // versões antigas guardavam as fotos no mesmo espaço do progresso
+  for (const f of [foeAbre, icones3d, makeThumbnails, artesMelhorias, artesGuerra, artesColecao, artesDespertar, artesMascote, artesTreinos, artesAtividades, artesCosmeticos]) { try { await f(); } catch (e) { console.warn('arte fora', e); } }
+  renderShop(true); renderRelics(); salaPinta(); window.__artes = 1; // os testes esperam por aqui
+}
 function start() {
+  for (const k of ['torre-monstros', 'torre-icones-3d', THUMB_KEY, ARTE_KEY, GUERRA_KEY, COLECAO_KEY, DESPERTAR_KEY, 'torre-toca', TREINO_KEY, ATIV_KEY, COS_KEY]) BANCO_JA[k] = jogoBanco(null, k);
   const had = load();
   if (THREEOK) { try { initScene(); } catch (e) { THREEOK = false; console.error("3D falhou:", e); } }
   gfxApply(false);
@@ -41,8 +49,7 @@ function start() {
   lastFloor = fi(); wall = wallMax();
   UPGRADES.forEach(u => { if (u.req(S)) knownUnlocks.add(u.id); });
   renderShop(true); renderRelics(); scheduleComet(); nextComet = Date.now() + 35000; toDay(); CYC.left = 60;
-  try { makeThumbnails(); artesMelhorias(); artesGuerra(); artesColecao(); artesDespertar(); artesMascote(); icones3d(); artesTreinos(); artesAtividades(); artesCosmeticos(); renderShop(true); } catch (e) {}
-  skinCheck(); renderUI(); abaZera(); booted = true; window.__booted = true;
+  skinCheck(); renderUI(); abaZera(); booted = true; window.__booted = true; artesAbrem();
   const gTry = () => { if (INTRO.on || OPEN.on) { setTimeout(gTry, 3000); return; } if (giftReady() && $('awayView').hidden) giftOpen(true); }; if (giftCheck()) setTimeout(gTry, had ? 2500 : 60000);
   requestAnimationFrame(t => { last = t; frame(t); });
 }

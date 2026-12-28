@@ -19,22 +19,24 @@ const RELIC_ART = {
   plumav: ['co_pena', ['#2fc09a', '#a8f8dc', '#f0fff8'], 0], sentinela: ['ic_eye', ['#8a94b0', '#f4f8ff', '#3fa8f0', '#141024', '#ffffff'], -0.2],
 };
 let ARTE_MUSEU = ''; const COL_IMG = {};
-function artesColecao() {
+async function artesColecao() {
   if (!THREEOK) return;
   const lista = Object.entries(COLECAO_PAL).concat(Object.entries(RELIC_ART).map(([k, v]) => ['r:' + k, v])).map(([k, [peca, cor, giro]]) => [k, peca, cor || ICO3D[peca.slice(3)], giro]), salas = Object.keys(MUSEU_PAL);
   const t = artesColecao.toString() + pintaSala3d.toString() + arteLinha.toString() + JSON.stringify([MUSEU_PAL, lista]) + salas.concat(lista.map(l => l[1])).map(n => BLENDER[n].join()).join();
   let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0;
-  let c = {}; try { c = JSON.parse(localStorage.getItem(COLECAO_KEY) || '{}') || {}; } catch (e) { c = {}; }
+  let c = await jogoBanco(null, COLECAO_KEY) || {};
   if (c.h !== h) {
     if (!thumbInit()) return; thumbR.setSize(384, 384); const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.0075; c = { h, f: {} };
     const cam = new THREE.OrthographicCamera(-1.25, 1.25, 1.25, -1.25, 0.1, 30); cam.position.set(0, 0, 8);
     const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight('#d8e4ff', '#2a2440', 0.6)); const sol = new THREE.DirectionalLight('#fff', 0.72); sol.position.set(-2, 2.6, 3); cena.add(sol);
+    let n0 = 0;
     for (const [k, peca, cor, giro] of lista) {
+      await fotoRespira(n0++, 384, 0.0075, lin0);
       const mat = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), g = new THREE.Group(); g.add(new THREE.Mesh(blenderGeo(peca, cor), mat));
       g.rotation.set(0.14, giro, 0); outline(g); cena.add(g); g.updateMatrixWorld(true); thumbR.render(cena, cam); c.f[k] = arteLinha(thumbR.domElement); cena.remove(g); mat.dispose();
     }
-    lin.value = 0.0042; c.sala = pintaSala3d(MUSEU_PAL); lin.value = lin0; thumbR.setSize(96, 96); thumbFree();
-    try { localStorage.setItem(COLECAO_KEY, JSON.stringify(c)); } catch (e) {}
+    await fotoRespira(0, 384, 0.0042, lin0); c.sala = pintaSala3d(MUSEU_PAL); lin.value = lin0; thumbR.setSize(96, 96); thumbFree();
+    jogoBanco(c, COLECAO_KEY);
   }
   ARTE_MUSEU = c.sala || ''; Object.assign(COL_IMG, c.f); $('achList').style.setProperty('--med', `url(${COL_IMG.medalha})`); $('achList').style.setProperty('--cad', `url(${COL_IMG.cadeado})`);
   const img = (u, x = 0, y = 0, w = 64) => `<image href="${u}" x="${x}" y="${y}" width="${w}" height="${w}"/>`, poe = (k, html) => { const s = document.querySelector(`[data-cv="rel:${k}"] svg`); if (s) { s.setAttribute('class', 'co-svg'); s.innerHTML = html; } };

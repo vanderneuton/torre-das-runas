@@ -24,7 +24,11 @@ const ATIV_PAL = {
 };
 const AT_IMG = {}; let atPac = null, atFila = Promise.resolve();
 const atImg = (k, c = '') => AT_IMG[k] ? `<img alt="" class="${c}" src="${AT_IMG[k]}">` : '';
-const atRespira = () => new Promise(ok => setTimeout(ok, 30)); // entre um punhado de fotos e outro o jogo continua andando
+// pausa entre as fotos: só depois de trabalhar um pouco (o dobro do que o aparelho levou para desenhar o jogo na última pausa), e nunca durante a abertura
+const AT_R = { fim: 0, pausa: 0 };
+const atCansou = () => !window.__fotosJa && (OPEN.on || performance.now() - AT_R.fim > Math.max(50, Math.min(1500, AT_R.pausa * 2))); // os testes ligam __fotosJa para tirar tudo de uma vez
+async function atRespira() { if (!atCansou()) return; if (OPEN.on) await new Promise(opened); const t = performance.now(); await atQuadro(); AT_R.fim = performance.now(); AT_R.pausa = AT_R.fim - t; }
+const atQuadro = () => new Promise(ok => { const c = new MessageChannel(); let n = 0; c.port1.onmessage = () => ++n < 3 ? c.port2.postMessage(0) : (c.port1.close(), ok()); c.port2.postMessage(0); }); // entre um punhado de fotos e outro o jogo continua andando
 function atRefaz() { RESV.sig = CONTRV.sig = COFREV.sig = ALQV.sig = GARV.sig = REI.sig = FESTV.sig = dailyKey = ''; $('expList').dataset.sig = ''; if (curTab === 'lib') { renderDaily(); renderContr(); renderCofre(); renderExps(); renderGarden(); renderLib(); renderAlq(); renderReino(); renderFest(); } }
 function atCartoes() { for (const k of ['daily', 'contr', 'cofre', 'exp', 'gar', 'lib', 'alq', 'reino', 'fest']) { const s = document.querySelector(`[data-cv="lib:${k}"] svg`), u = AT_IMG[k === 'lib' ? 'lv_toque' : k]; if (s && u) { s.setAttribute('class', 'tr-svg'); s.innerHTML = `<image class="at-${k}" href="${u}" width="64" height="64"/>` + (k === 'lib' ? `<image href="${ICO3D_IMG.r7 || ''}" x="21.5" y="16" width="27" height="27"/>` : k === 'reino' ? `<g class="a-spin at-pas"><image href="${AT_IMG.pas}" x="8" y="-5.9" width="64" height="64"/></g>` : ''); } } } // as pás giram no eixo do moinho
 async function artesAtividades() {
@@ -38,8 +42,8 @@ async function artesAtividades() {
     const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight('#d8e4ff', '#2a2440', 0.6)); const sol = new THREE.DirectionalLight('#fff', 0.72); sol.position.set(-2, 2.6, 3); cena.add(sol);
     const lote = fn => { if (!thumbInit()) return false; const l0 = lin.value; fn(); lin.value = l0; thumbR.setSize(96, 96); thumbFree(); return true; };
     if (!lote(() => { lin.value = 0.0042; c.f.sala = pintaSala3d(PRACA_PAL); })) return;
-    for (let i = 0; i < nomes.length; i += 4) { await atRespira();
-      lote(() => { lin.value = 0.0075; thumbR.setSize(384, 384); for (const n of nomes.slice(i, i + 4)) { const [peca, cor, gx, gy, tam = 1] = ATIV_PAL[n], mat = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), g = new THREE.Group();
+    for (let i = 0; i < nomes.length; i += 2) { await atRespira();
+      lote(() => { lin.value = 0.0075; thumbR.setSize(384, 384); for (const n of nomes.slice(i, i + 2)) { const [peca, cor, gx, gy, tam = 1] = ATIV_PAL[n], mat = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), g = new THREE.Group();
         g.add(new THREE.Mesh(blenderGeo(peca, cor), mat)); g.rotation.set(gx, gy, 0); g.scale.setScalar(tam); outline(g); cena.add(g); g.updateMatrixWorld(true); thumbR.render(cena, cam); c.f[n] = arteLinha(thumbR.domElement); cena.remove(g); disposeTree(g); } }); }
     jogoBanco(c, ATIV_KEY);
   }

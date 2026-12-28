@@ -9073,6 +9073,8 @@ function thumbInit() { // 3D pequeno só para tirar fotos (familiares e bestiár
   }
   return true;
 }
+// fotos em lote: de tempos em tempos devolve a linha preta do jogo, deixa um quadro passar e volta a preparar o 3D das fotos (outra foto pode ter entrado no meio)
+async function fotoRespira(i, lado, linha, lin0) { if (i && !atCansou()) return; const l = outlineMat().uniforms.thick; l.value = lin0; await atRespira(); if (!thumbInit()) throw Error('sem 3D para as fotos'); thumbR.setSize(lado, lado); l.value = linha; }
 function thumbFree() { clearTimeout(_thumbT); _thumbT = setTimeout(() => { if (thumbR) { thumbR.dispose(); thumbR.forceContextLoss(); thumbR = null; } }, 3000); }
 // v295 (pedido do Vander): o familiar enche o retrato (192×192) e ganha uma linha preta em volta, como os outros ícones do jogo.
 // Ordem do desenho: brilho atrás, linha preta no meio, familiar na frente.
@@ -9095,14 +9097,14 @@ function thumbRecorta(src) {
   oc.putImageData(brilho, 0, 0); for (const l of [THUMB_LINHA / 2, THUMB_LINHA]) for (let k = 0; k < 24; k++) oc.drawImage(s, Math.cos(k * Math.PI / 12) * l, Math.sin(k * Math.PI / 12) * l);
   oc.drawImage(s, 0, 0); oc.drawImage(a, 0, 0); return o.toDataURL();
 }
-function makeThumbnails(only) {
+async function makeThumbnails(only) { // com 'only' (aparência nova de um familiar) lê e refaz só o que falta
   if (!THREEOK) return;
-  let cache = {}; try { cache = JSON.parse(localStorage.getItem(THUMB_KEY) || '{}') || {}; } catch (e) { cache = {}; }
+  const cache = await jogoBanco(null, THUMB_KEY) || {};
   const keep = {}, todo = [];
   GENS.forEach(g => { const k = thumbSig(g, has('look_' + g.id)); if (cache[k] && (!only || g.id !== only)) { keep[k] = cache[k]; thumbShow(g, cache[k]); } else if (!only || g.id === only || !cache[k]) todo.push([g, k]); });
   if (todo.length) {
     if (!thumbInit()) return; thumbR.setSize(384, 384); const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.0085; // v295: retrato nítido, com as linhas de dentro mais grossas
-    todo.forEach(([g, key]) => {
+    let n0 = 0; for (const [g, key] of todo) { await fotoRespira(n0++, 384, 0.0085, lin0);
       const m = outline(MODELS[g.id](has('look_' + g.id))); if (m.userData.anim) m.userData.anim(THUMB_T[g.id] || 1.3, 0);
       m.rotation.y = THUMB_POSE[g.id] === undefined ? 0.45 : THUMB_POSE[g.id];
       if (g.id === 'faisca' || g.id === 'estrela') m.traverse(o => { const q = o.material; if (q && q.emissiveIntensity) { o.material = q.clone(); o.material.emissiveIntensity *= 0.12; } }); // sem isto o brilho estoura e fica tudo branco
@@ -9112,13 +9114,13 @@ function makeThumbnails(only) {
       thumbR.render(thumbS, thumbCam);
       const url = thumbRecorta(thumbR.domElement); keep[key] = url; thumbShow(g, url);
       thumbS.remove(m); disposeTree(m);
-    });
+    }
     lin.value = lin0; thumbR.setSize(96, 96); thumbFree(); // libera o 3D das fotos logo depois
   }
-  // guarda só as fotos atuais (as velhas saem); sem espaço no aparelho, segue sem guardar
-  try { localStorage.setItem(THUMB_KEY, JSON.stringify(keep)); } catch (e) {}
+  // guarda só as fotos atuais (as velhas saem)
+  if (todo.length) jogoBanco(keep, THUMB_KEY);
 }
-function onLook(gen) { try { makeThumbnails(gen); } catch (e) {} layoutFamiliars(); try { renderShop(true); } catch (e) {} }
+function onLook(gen) { makeThumbnails(gen).then(() => renderShop(true)).catch(() => {}); layoutFamiliars(); try { renderShop(true); } catch (e) {} }
 
 /* ---------- Modelos dos inimigos ----------
    Modelados no Blender (modelos/monstros.py). Aqui ficam só as cores (a ordem dos números está no topo de cada monstro
@@ -10989,8 +10991,9 @@ const FOE_POSE = { lobo: 0.7, morcego: 0.3, gosma: 0.3, ogro: 0.3, arqueiro: 0.3
 function foeFotos() { // retratos guardados no aparelho, para o 3D não refazer os 12 toda vez que o jogo abre
   if (BESTV.sig) return; let h = 5381; for (const k in BLENDER) if (k.startsWith('m_')) for (const x of BLENDER[k]) { const t = String(x); for (let i = 0; i < t.length; i += 7) h = (h * 33 + t.charCodeAt(i)) | 0; }
   for (const f of FOES) { const t = FOE_MODELS[f.id].toString(); for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0; }
-  BESTV.sig = (h >>> 0).toString(36); try { const c = JSON.parse(localStorage.getItem('torre-monstros') || '{}'); if (c.sig === BESTV.sig) BESTV.pics = c.pics; } catch (e) {}
+  BESTV.sig = (h >>> 0).toString(36);
 }
+async function foeAbre() { foeFotos(); const c = await jogoBanco(null, 'torre-monstros'); if (c && c.sig === BESTV.sig) { BESTV.pics = Object.assign(c.pics, BESTV.pics); BESTV.dirty = true; } }
 function foeThumb(f) { // igual ao retrato dos familiares: grande, com a linha preta em volta
   if (!THREEOK) return ''; foeFotos(); if (BESTV.pics[f.id] !== undefined) return BESTV.pics[f.id];
   try { if (!thumbInit()) return ''; thumbR.setSize(384, 384); const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.0085;
@@ -10999,7 +11002,7 @@ function foeThumb(f) { // igual ao retrato dos familiares: grande, com a linha p
     const c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3()).length();
     thumbCam.position.set(c.x, c.y + sz * 0.2, c.z + sz * 1.45); thumbCam.lookAt(c); thumbR.render(thumbS, thumbCam);
     BESTV.pics[f.id] = thumbRecorta(thumbR.domElement); thumbS.remove(m); disposeTree(m); lin.value = lin0; thumbR.setSize(96, 96); thumbFree();
-    if (FOES.every(x => BESTV.pics[x.id])) localStorage.setItem('torre-monstros', JSON.stringify({ sig: BESTV.sig, pics: BESTV.pics }));
+    if (FOES.every(x => BESTV.pics[x.id])) jogoBanco({ sig: BESTV.sig, pics: { ...BESTV.pics } }, 'torre-monstros');
   } catch (e) { BESTV.pics[f.id] = BESTV.pics[f.id] || ''; }
   return BESTV.pics[f.id];
 }
@@ -12679,11 +12682,11 @@ const TOCA_PAL = {
   sala_pe_tigela: ['#3a7fd8', '#a8d4ff', '#3fc0c8', '#a8f0ec', '#141024'], sala_pe_novelo: ['#4fb86a', '#a4ecae'], sala_pe_torre: ['#d9b27a', '#f0d6a4', '#7a4320', '#6a58c8'], sala_pe_lanterna: ['#e8b84a', '#fff1a8'],
 };
 let ARTE_TOCA = '';
-function artesMascote() {
+async function artesMascote() {
   if (!THREEOK) return; const t = artesMascote.toString() + pintaSala3d.toString() + JSON.stringify(TOCA_PAL) + Object.keys(TOCA_PAL).map(n => BLENDER[n].join()).join();
   let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0;
-  let c = {}; try { c = JSON.parse(localStorage.getItem('torre-toca') || '{}') || {}; } catch (e) { c = {}; }
-  if (c.h !== h) { if (!thumbInit()) return; const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.0042; c = { h, sala: pintaSala3d(TOCA_PAL) }; lin.value = lin0; thumbR.setSize(96, 96); thumbFree(); try { localStorage.setItem('torre-toca', JSON.stringify(c)); } catch (e) {} }
+  let c = await jogoBanco(null, 'torre-toca') || {};
+  if (c.h !== h) { if (!thumbInit()) return; const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.0042; c = { h, sala: pintaSala3d(TOCA_PAL) }; lin.value = lin0; thumbR.setSize(96, 96); thumbFree(); jogoBanco(c, 'torre-toca'); }
   ARTE_TOCA = c.sala; _petSig = '';
 }
 // a raposa fica na almofada; em expedição, a almofada fica vazia
@@ -13042,21 +13045,22 @@ const OURO = ['#f2b838', '#ffe08a'], ICO3D = {
   sun: ['#ffd23f', '#ff9326', '#fff3b8'], moon: ['#cbb8ff', '#9a84e0', '#ffe08a'], crown: [OURO[0], OURO[1], '#e8405a', '#4ad8ff'],
 };
 const ICO3D_IMG = {};
-function icones3d() {
+async function icones3d() {
   const nomes = Object.keys(ICO3D), t = icones3d.toString() + arteLinha.toString() + JSON.stringify(ICO3D) + nomes.map(n => BLENDER['ic_' + n].join()).join();
   let h = 0; for (let i = 0; i < t.length; i++) h = h * 31 + t.charCodeAt(i) | 0;
-  let c = null; try { c = JSON.parse(localStorage.getItem('torre-icones-3d')); } catch (e) {}
+  let c = await jogoBanco(null, 'torre-icones-3d');
   const pronto = () => { Object.assign(ICO3D_IMG, c.f); document.querySelectorAll('.cfgsec[data-ic]').forEach(h => { const u = ICO3D_IMG[h.dataset.ic]; if (u && !h.querySelector('img')) h.insertAdjacentHTML('afterbegin', `<img alt="" src="${u}">`); }); document.querySelectorAll('.item[data-ic3]').forEach(b => ico3d(b, b.dataset.ic3)); hud3d(); icosGuerra(); FUSV.sig = ''; };
   if (c && c.h === h) return pronto();
   if (!thumbInit()) return; const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.01; thumbR.setSize(256, 256);
   const cam = new THREE.OrthographicCamera(-1.2, 1.2, 1.2, -1.2, .1, 20); cam.position.set(0, 0, 6);
   const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight('#d8e4ff', '#2a2440', 0.6)); const sol = new THREE.DirectionalLight('#fff', 0.72); sol.position.set(-2, 2.6, 3); cena.add(sol);
-  const mat = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), fotos = nomes.map(n => {
-    const m = new THREE.Mesh(blenderGeo('ic_' + n, ICO3D[n]), mat), g = new THREE.Group(); g.add(m); g.rotation.set(0.22, -0.36, 0); outline(g); cena.add(g); thumbR.render(cena, cam);
-    const u = arteLinha(thumbR.domElement); cena.remove(g); return [n, u];
-  });
+  const mat = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), fotos = []; let n0 = 0;
+  for (const n of nomes) {
+    await fotoRespira(n0++, 256, 0.01, lin0); const m = new THREE.Mesh(blenderGeo('ic_' + n, ICO3D[n]), mat), g = new THREE.Group(); g.add(m); g.rotation.set(0.22, -0.36, 0); outline(g); cena.add(g); thumbR.render(cena, cam);
+    const u = arteLinha(thumbR.domElement); cena.remove(g); fotos.push([n, u]);
+  }
   lin.value = lin0; thumbR.setSize(96, 96); thumbFree(); mat.dispose();
-  c = { h, f: Object.fromEntries(fotos) }; try { localStorage.setItem('torre-icones-3d', JSON.stringify(c)); } catch (e) {} pronto();
+  c = { h, f: Object.fromEntries(fotos) }; jogoBanco(c, 'torre-icones-3d'); pronto();
 }
 function ico3d(b, forma) {
   b.dataset.ic3 = forma; const src = ICO3D_IMG[forma], ico = b.querySelector('.ico'); if (!src || !ico || ico.querySelector('.th')) return;
@@ -13068,24 +13072,26 @@ function hud3d() {
     const s = document.querySelector(q), src = ICO3D_IMG[n]; if (s && src) { s.setAttribute('viewBox', '2 2 20 20'); s.innerHTML = `<image href="${src}" width="24" height="24"/>`; }
   }
 }
-function artesMelhorias() {
+async function artesMelhorias() {
   if (!THREEOK) return;
   const nomes = Object.keys(ARTE_PAL);
   let h = 5381; const t = artesMelhorias.toString() + salaFoto.toString() + JSON.stringify([SALA_PAL, SALA_OBJ]) + Object.keys(SALA_PAL).map(n => BLENDER[n].join()).join() + nomes.map(n => BLENDER[n].join() + ARTE_PAL[n] + ARTE_VISTA[n] + ARTE_ZOOM[n]).join(); for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0;
-  let c = {}; try { c = JSON.parse(localStorage.getItem(ARTE_KEY) || '{}') || {}; } catch (e) { c = {}; }
+  let c = await jogoBanco(null, ARTE_KEY) || {};
   if (c.h !== h) {
     if (!thumbInit()) return; thumbR.setSize(384, 384); const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.0065;
     const cam = new THREE.OrthographicCamera(-1.2, 1.2, 1.2, -1.2, 0.1, 30); cam.position.set(0, 0, 8);
     c = { h };
     const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight('#d8e4ff', '#2a2440', 0.55)); const sol = new THREE.DirectionalLight('#fff', 0.75); sol.position.set(-2, 3, 4); cena.add(sol); // luz própria, mais baixa: com a das fotos as cores claras estouravam
+    let n0 = 0;
     for (const n of nomes) {
+      await fotoRespira(n0++, 384, 0.0065, lin0);
       const mat = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), g = new THREE.Group(); g.add(new THREE.Mesh(blenderGeo(n, ARTE_PAL[n]), mat));
       const [ry, rx] = ARTE_VISTA[n] || [0, 0.12]; g.rotation.set(rx, ry, 0); g.scale.setScalar(ARTE_ZOOM[n] || 1); outline(g);
       cena.add(g); g.updateMatrixWorld(true); thumbR.render(cena, cam); c[n] = arteLinha(thumbR.domElement); cena.remove(g); mat.dispose();
     }
-    lin.value = 0.0042; c.sala = salaFoto();
+    await fotoRespira(0, 384, 0.0042, lin0); c.sala = salaFoto();
     lin.value = lin0; thumbR.setSize(96, 96); thumbFree();
-    try { localStorage.setItem(ARTE_KEY, JSON.stringify(c)); } catch (e) {}
+    jogoBanco(c, ARTE_KEY);
   }
   ARTE_SALA = c.sala || '';
   const img = n => `<image href="${c[n]}" width="64" height="64"/>`;
@@ -13299,22 +13305,24 @@ function pintaSala3d(pal) {
   const cam = new THREE.PerspectiveCamera(22, 414 / 130, 0.1, 60); cam.position.set(0, 2.55, 6.6); cam.lookAt(0, 1.08, 0);
   thumbR.setSize(828, 260); thumbR.render(cena, cam); const url = thumbR.domElement.toDataURL('image/jpeg', 0.9); mat.dispose(); return url;
 }
-function artesGuerra() {
+async function artesGuerra() {
   if (!THREEOK) return;
   const nomes = Object.keys(CARTA_PAL), t = artesGuerra.toString() + pintaSala3d.toString() + arteLinha.toString() + JSON.stringify([GUERRA_PAL, CARTA_PAL]) + Object.keys(GUERRA_PAL).concat(nomes).map(n => BLENDER[n].join()).join();
   let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0;
-  let c = {}; try { c = JSON.parse(localStorage.getItem(GUERRA_KEY) || '{}') || {}; } catch (e) { c = {}; }
+  let c = await jogoBanco(null, GUERRA_KEY) || {};
   if (c.h !== h) {
     if (!thumbInit()) return; thumbR.setSize(384, 384); const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.0065;
     const cam = new THREE.OrthographicCamera(-1.2, 1.2, 1.2, -1.2, 0.1, 30); cam.position.set(0, 0, 8); c = { h };
     const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight('#d8e4ff', '#2a2440', 0.55)); const sol = new THREE.DirectionalLight('#fff', 0.75); sol.position.set(-2, 3, 4); cena.add(sol);
+    let n0 = 0;
     for (const n of nomes) {
+      await fotoRespira(n0++, 384, 0.0065, lin0);
       const mat = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), g = new THREE.Group(); g.add(new THREE.Mesh(blenderGeo(n, CARTA_PAL[n]), mat));
       g.rotation.set(0.1, n === 'gu_torre' ? 0.3 : 0, 0); outline(g); cena.add(g); g.updateMatrixWorld(true); thumbR.render(cena, cam); c[n] = arteLinha(thumbR.domElement); cena.remove(g); mat.dispose();
     }
-    lin.value = 0.0042; c.sala = pintaSala3d(GUERRA_PAL);
+    await fotoRespira(0, 384, 0.0042, lin0); c.sala = pintaSala3d(GUERRA_PAL);
     lin.value = lin0; thumbR.setSize(96, 96); thumbFree();
-    try { localStorage.setItem(GUERRA_KEY, JSON.stringify(c)); } catch (e) {}
+    jogoBanco(c, GUERRA_KEY);
   }
   ARTE_GUERRA = c.sala || '';
   const img = n => `<image href="${c[n]}" width="64" height="64"/>`, poe = (q, html) => { const s = document.querySelector(q); if (s) s.innerHTML = html; };
@@ -13362,22 +13370,24 @@ const RELIC_ART = {
   plumav: ['co_pena', ['#2fc09a', '#a8f8dc', '#f0fff8'], 0], sentinela: ['ic_eye', ['#8a94b0', '#f4f8ff', '#3fa8f0', '#141024', '#ffffff'], -0.2],
 };
 let ARTE_MUSEU = ''; const COL_IMG = {};
-function artesColecao() {
+async function artesColecao() {
   if (!THREEOK) return;
   const lista = Object.entries(COLECAO_PAL).concat(Object.entries(RELIC_ART).map(([k, v]) => ['r:' + k, v])).map(([k, [peca, cor, giro]]) => [k, peca, cor || ICO3D[peca.slice(3)], giro]), salas = Object.keys(MUSEU_PAL);
   const t = artesColecao.toString() + pintaSala3d.toString() + arteLinha.toString() + JSON.stringify([MUSEU_PAL, lista]) + salas.concat(lista.map(l => l[1])).map(n => BLENDER[n].join()).join();
   let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0;
-  let c = {}; try { c = JSON.parse(localStorage.getItem(COLECAO_KEY) || '{}') || {}; } catch (e) { c = {}; }
+  let c = await jogoBanco(null, COLECAO_KEY) || {};
   if (c.h !== h) {
     if (!thumbInit()) return; thumbR.setSize(384, 384); const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.0075; c = { h, f: {} };
     const cam = new THREE.OrthographicCamera(-1.25, 1.25, 1.25, -1.25, 0.1, 30); cam.position.set(0, 0, 8);
     const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight('#d8e4ff', '#2a2440', 0.6)); const sol = new THREE.DirectionalLight('#fff', 0.72); sol.position.set(-2, 2.6, 3); cena.add(sol);
+    let n0 = 0;
     for (const [k, peca, cor, giro] of lista) {
+      await fotoRespira(n0++, 384, 0.0075, lin0);
       const mat = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), g = new THREE.Group(); g.add(new THREE.Mesh(blenderGeo(peca, cor), mat));
       g.rotation.set(0.14, giro, 0); outline(g); cena.add(g); g.updateMatrixWorld(true); thumbR.render(cena, cam); c.f[k] = arteLinha(thumbR.domElement); cena.remove(g); mat.dispose();
     }
-    lin.value = 0.0042; c.sala = pintaSala3d(MUSEU_PAL); lin.value = lin0; thumbR.setSize(96, 96); thumbFree();
-    try { localStorage.setItem(COLECAO_KEY, JSON.stringify(c)); } catch (e) {}
+    await fotoRespira(0, 384, 0.0042, lin0); c.sala = pintaSala3d(MUSEU_PAL); lin.value = lin0; thumbR.setSize(96, 96); thumbFree();
+    jogoBanco(c, COLECAO_KEY);
   }
   ARTE_MUSEU = c.sala || ''; Object.assign(COL_IMG, c.f); $('achList').style.setProperty('--med', `url(${COL_IMG.medalha})`); $('achList').style.setProperty('--cad', `url(${COL_IMG.cadeado})`);
   const img = (u, x = 0, y = 0, w = 64) => `<image href="${u}" x="${x}" y="${y}" width="${w}" height="${w}"/>`, poe = (k, html) => { const s = document.querySelector(`[data-cv="rel:${k}"] svg`); if (s) { s.setAttribute('class', 'co-svg'); s.innerHTML = html; } };
@@ -13404,21 +13414,23 @@ const DESPERTAR_PAL = {
   furia: [['#e0303c', '#ff7a68', '#fff1d0', '#ffe45a', '#1a0c18', '#ffffff', '#ff9326'], -0.15], noite: [['#ffe9a8', '#eac25a', '#fff6c8', '#8a7ae0', '#c8bcff'], 0],
 };
 let ARTE_DESPERTAR = ''; const AW_IMG = {};
-function artesDespertar() {
+async function artesDespertar() {
   if (!THREEOK) return;
   const lista = Object.entries(DESPERTAR_PAL), t = artesDespertar.toString() + pintaSala3d.toString() + arteLinha.toString() + JSON.stringify([CAMARA_PAL, DESPERTAR_PAL]) + Object.keys(CAMARA_PAL).concat(lista.map(l => 'aw_' + l[0])).map(n => BLENDER[n].join()).join();
   let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0;
-  let c = {}; try { c = JSON.parse(localStorage.getItem(DESPERTAR_KEY) || '{}') || {}; } catch (e) { c = {}; }
+  let c = await jogoBanco(null, DESPERTAR_KEY) || {};
   if (c.h !== h) {
     if (!thumbInit()) return; thumbR.setSize(384, 384); const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.0075; c = { h, f: {} };
     const cam = new THREE.OrthographicCamera(-1.25, 1.25, 1.25, -1.25, 0.1, 30); cam.position.set(0, 0, 8);
     const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight('#d8e4ff', '#2a2440', 0.6)); const sol = new THREE.DirectionalLight('#fff', 0.72); sol.position.set(-2, 2.6, 3); cena.add(sol);
+    let n0 = 0;
     for (const [k, [cor, giro]] of lista) {
+      await fotoRespira(n0++, 384, 0.0075, lin0);
       const mat = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), g = new THREE.Group(); g.add(new THREE.Mesh(blenderGeo('aw_' + k, cor), mat));
       g.rotation.set(0.14, giro, 0); outline(g); cena.add(g); g.updateMatrixWorld(true); thumbR.render(cena, cam); c.f[k] = arteLinha(thumbR.domElement); cena.remove(g); mat.dispose();
     }
-    lin.value = 0.0042; c.sala = pintaSala3d(CAMARA_PAL); lin.value = lin0; thumbR.setSize(96, 96); thumbFree();
-    try { localStorage.setItem(DESPERTAR_KEY, JSON.stringify(c)); } catch (e) {}
+    await fotoRespira(0, 384, 0.0042, lin0); c.sala = pintaSala3d(CAMARA_PAL); lin.value = lin0; thumbR.setSize(96, 96); thumbFree();
+    jogoBanco(c, DESPERTAR_KEY);
   }
   ARTE_DESPERTAR = c.sala || ''; Object.assign(AW_IMG, c.f); DESV.sig = '';
   const luz = (x, y, r, d) => `<path class="gu-estrela" style="transform-origin:${x}px ${y}px;animation-delay:${d}s" d="M${x} ${y - r}l${r * .26} ${r * .74} ${r * .74} ${r * .26}-${r * .74} ${r * .26}-${r * .26} ${r * .74}-${r * .26}-${r * .74}-${r * .74}-${r * .26} ${r * .74}-${r * .26}Z" fill="#fff"/>`;
@@ -13438,21 +13450,23 @@ const TREINO_PAL = {
   alqr: [['#4a4a72', '#7a7ca8', '#6fe06a', '#c8ffb0', '#ff9326', '#d4f3ff', '#b87a42', '#7a4a24'], 0], esp: [['#f2b838', '#8fc4f4', '#d8f0ff', '#5a4ed8', '#141024', '#fff6c8', '#b87a2a', '#ff5a8a', '#ffd0dc'], -0.12],
 };
 let ARTE_SALAO = ''; const TR_IMG = {};
-function artesTreinos() {
+async function artesTreinos() {
   if (!THREEOK) return;
   const lista = Object.entries(TREINO_PAL), t = artesTreinos.toString() + pintaSala3d.toString() + arteLinha.toString() + JSON.stringify([SALAO_PAL, TREINO_PAL]) + Object.keys(SALAO_PAL).concat(lista.map(l => 'tr_' + l[0])).map(n => BLENDER[n].join()).join();
   let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0;
-  let c = {}; try { c = JSON.parse(localStorage.getItem(TREINO_KEY) || '{}') || {}; } catch (e) { c = {}; }
+  let c = await jogoBanco(null, TREINO_KEY) || {};
   if (c.h !== h) {
     if (!thumbInit()) return; thumbR.setSize(384, 384); const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.0075; c = { h, f: {} };
     const cam = new THREE.OrthographicCamera(-1.25, 1.25, 1.25, -1.25, 0.1, 30); cam.position.set(0, 0, 8);
     const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight('#d8e4ff', '#2a2440', 0.6)); const sol = new THREE.DirectionalLight('#fff', 0.72); sol.position.set(-2, 2.6, 3); cena.add(sol);
+    let n0 = 0;
     for (const [k, [cor, giro, tam = 1]] of lista) {
+      await fotoRespira(n0++, 384, 0.0075, lin0);
       const mat = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), g = new THREE.Group(); g.add(new THREE.Mesh(blenderGeo('tr_' + k, cor), mat));
       g.rotation.set(0.12, giro, 0); g.scale.setScalar(tam); if (tam < 1) g.position.x = -0.08; outline(g); cena.add(g); g.updateMatrixWorld(true); thumbR.render(cena, cam); c.f[k] = arteLinha(thumbR.domElement); cena.remove(g); mat.dispose();
     }
-    lin.value = 0.0042; c.sala = pintaSala3d(SALAO_PAL); lin.value = lin0; thumbR.setSize(96, 96); thumbFree();
-    try { localStorage.setItem(TREINO_KEY, JSON.stringify(c)); } catch (e) {}
+    await fotoRespira(0, 384, 0.0042, lin0); c.sala = pintaSala3d(SALAO_PAL); lin.value = lin0; thumbR.setSize(96, 96); thumbFree();
+    jogoBanco(c, TREINO_KEY);
   }
   ARTE_SALAO = c.sala || ''; Object.assign(TR_IMG, c.f); MEMV.sig = ''; TRNV.sig = {}; CPSV.sig = ''; TRNUPV.sig = '';
   const alvo = document.querySelector('[data-cv="tre:up"] svg'); if (alvo && ICO3D_IMG.target) { alvo.setAttribute('class', 'tr-svg'); alvo.innerHTML = `<image href="${ICO3D_IMG.target}" width="64" height="64"/>`; }
@@ -13493,7 +13507,9 @@ function jogoFiguras() {
   return F;
 }
 // lê (sem valor) ou guarda o pacote de fotos; sem banco, devolve null e as fotos são refeitas
+const BANCO_JA = {}; // leituras pedidas de uma vez no começo do jogo, para as abas não esperarem uma pela outra
 function jogoBanco(valor, nome = JOGO_KEY) {
+  const ja = BANCO_JA[nome]; delete BANCO_JA[nome]; if (ja && !valor) return ja;
   return new Promise(ok => { try {
     const q = indexedDB.open(nome, 1); q.onupgradeneeded = () => q.result.createObjectStore('f'); q.onerror = q.onblocked = () => ok(null);
     q.onsuccess = () => { try { const b = q.result, o = b.transaction('f', valor ? 'readwrite' : 'readonly').objectStore('f'), r = valor ? o.put(valor, 1) : o.get(1); r.onsuccess = () => { ok(r.result || null); b.close(); }; r.onerror = () => { ok(null); b.close(); }; } catch (e) { ok(null); } };
@@ -13555,7 +13571,11 @@ const ATIV_PAL = {
 };
 const AT_IMG = {}; let atPac = null, atFila = Promise.resolve();
 const atImg = (k, c = '') => AT_IMG[k] ? `<img alt="" class="${c}" src="${AT_IMG[k]}">` : '';
-const atRespira = () => new Promise(ok => setTimeout(ok, 30)); // entre um punhado de fotos e outro o jogo continua andando
+// pausa entre as fotos: só depois de trabalhar um pouco (o dobro do que o aparelho levou para desenhar o jogo na última pausa), e nunca durante a abertura
+const AT_R = { fim: 0, pausa: 0 };
+const atCansou = () => !window.__fotosJa && (OPEN.on || performance.now() - AT_R.fim > Math.max(50, Math.min(1500, AT_R.pausa * 2))); // os testes ligam __fotosJa para tirar tudo de uma vez
+async function atRespira() { if (!atCansou()) return; if (OPEN.on) await new Promise(opened); const t = performance.now(); await atQuadro(); AT_R.fim = performance.now(); AT_R.pausa = AT_R.fim - t; }
+const atQuadro = () => new Promise(ok => { const c = new MessageChannel(); let n = 0; c.port1.onmessage = () => ++n < 3 ? c.port2.postMessage(0) : (c.port1.close(), ok()); c.port2.postMessage(0); }); // entre um punhado de fotos e outro o jogo continua andando
 function atRefaz() { RESV.sig = CONTRV.sig = COFREV.sig = ALQV.sig = GARV.sig = REI.sig = FESTV.sig = dailyKey = ''; $('expList').dataset.sig = ''; if (curTab === 'lib') { renderDaily(); renderContr(); renderCofre(); renderExps(); renderGarden(); renderLib(); renderAlq(); renderReino(); renderFest(); } }
 function atCartoes() { for (const k of ['daily', 'contr', 'cofre', 'exp', 'gar', 'lib', 'alq', 'reino', 'fest']) { const s = document.querySelector(`[data-cv="lib:${k}"] svg`), u = AT_IMG[k === 'lib' ? 'lv_toque' : k]; if (s && u) { s.setAttribute('class', 'tr-svg'); s.innerHTML = `<image class="at-${k}" href="${u}" width="64" height="64"/>` + (k === 'lib' ? `<image href="${ICO3D_IMG.r7 || ''}" x="21.5" y="16" width="27" height="27"/>` : k === 'reino' ? `<g class="a-spin at-pas"><image href="${AT_IMG.pas}" x="8" y="-5.9" width="64" height="64"/></g>` : ''); } } } // as pás giram no eixo do moinho
 async function artesAtividades() {
@@ -13569,8 +13589,8 @@ async function artesAtividades() {
     const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight('#d8e4ff', '#2a2440', 0.6)); const sol = new THREE.DirectionalLight('#fff', 0.72); sol.position.set(-2, 2.6, 3); cena.add(sol);
     const lote = fn => { if (!thumbInit()) return false; const l0 = lin.value; fn(); lin.value = l0; thumbR.setSize(96, 96); thumbFree(); return true; };
     if (!lote(() => { lin.value = 0.0042; c.f.sala = pintaSala3d(PRACA_PAL); })) return;
-    for (let i = 0; i < nomes.length; i += 4) { await atRespira();
-      lote(() => { lin.value = 0.0075; thumbR.setSize(384, 384); for (const n of nomes.slice(i, i + 4)) { const [peca, cor, gx, gy, tam = 1] = ATIV_PAL[n], mat = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), g = new THREE.Group();
+    for (let i = 0; i < nomes.length; i += 2) { await atRespira();
+      lote(() => { lin.value = 0.0075; thumbR.setSize(384, 384); for (const n of nomes.slice(i, i + 2)) { const [peca, cor, gx, gy, tam = 1] = ATIV_PAL[n], mat = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), g = new THREE.Group();
         g.add(new THREE.Mesh(blenderGeo(peca, cor), mat)); g.rotation.set(gx, gy, 0); g.scale.setScalar(tam); outline(g); cena.add(g); g.updateMatrixWorld(true); thumbR.render(cena, cam); c.f[n] = arteLinha(thumbR.domElement); cena.remove(g); disposeTree(g); } }); }
     jogoBanco(c, ATIV_KEY);
   }
@@ -13964,7 +13984,15 @@ function frame(now) {
   if (saveAcc > 10) { saveAcc = 0; save(); }
   requestAnimationFrame(frame);
 }
+// as artes das abas: na primeira vez o aparelho tira as fotos aos poucos, com o jogo já andando; depois só lê do banco
+async function artesAbrem() {
+  window.__artes = 0;
+  for (const k of ['torre-fotos', 'torre-monstros', 'torre-artes']) try { localStorage.removeItem(k); } catch (e) {} // versões antigas guardavam as fotos no mesmo espaço do progresso
+  for (const f of [foeAbre, icones3d, makeThumbnails, artesMelhorias, artesGuerra, artesColecao, artesDespertar, artesMascote, artesTreinos, artesAtividades, artesCosmeticos]) { try { await f(); } catch (e) { console.warn('arte fora', e); } }
+  renderShop(true); renderRelics(); salaPinta(); window.__artes = 1; // os testes esperam por aqui
+}
 function start() {
+  for (const k of ['torre-monstros', 'torre-icones-3d', THUMB_KEY, ARTE_KEY, GUERRA_KEY, COLECAO_KEY, DESPERTAR_KEY, 'torre-toca', TREINO_KEY, ATIV_KEY, COS_KEY]) BANCO_JA[k] = jogoBanco(null, k);
   const had = load();
   if (THREEOK) { try { initScene(); } catch (e) { THREEOK = false; console.error("3D falhou:", e); } }
   gfxApply(false);
@@ -13980,8 +14008,7 @@ function start() {
   lastFloor = fi(); wall = wallMax();
   UPGRADES.forEach(u => { if (u.req(S)) knownUnlocks.add(u.id); });
   renderShop(true); renderRelics(); scheduleComet(); nextComet = Date.now() + 35000; toDay(); CYC.left = 60;
-  try { makeThumbnails(); artesMelhorias(); artesGuerra(); artesColecao(); artesDespertar(); artesMascote(); icones3d(); artesTreinos(); artesAtividades(); artesCosmeticos(); renderShop(true); } catch (e) {}
-  skinCheck(); renderUI(); abaZera(); booted = true; window.__booted = true;
+  skinCheck(); renderUI(); abaZera(); booted = true; window.__booted = true; artesAbrem();
   const gTry = () => { if (INTRO.on || OPEN.on) { setTimeout(gTry, 3000); return; } if (giftReady() && $('awayView').hidden) giftOpen(true); }; if (giftCheck()) setTimeout(gTry, had ? 2500 : 60000);
   requestAnimationFrame(t => { last = t; frame(t); });
 }

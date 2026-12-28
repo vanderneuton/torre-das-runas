@@ -3408,6 +3408,169 @@ def sala_atividades():
         cristal(c, (x, 0.38, 0.0), h, 0.09, (4, 5, 5), (0, 12, g))
 
 
+def _leva(tris, M):
+    """Leva faces já prontas para outro lugar."""
+    return [([M @ v for v in vs], k) for vs, k in tris]
+
+
+def acessorios():
+    """Acessórios da raposa que já existiam no jogo, nos mesmos lugares da cabeça e do pescoço."""
+    def anel(c, y, r, g, cor, n=22, k=1.0):
+        tubo(c, [(math.cos(i / n * math.tau) * r, y, math.sin(i / n * math.tau) * r * k) for i in range(n)], [g], cor, 7, fechado=True)
+    # laço: 0 fita · 1 dobra · 2 nó
+    c = parte('ch_laco')
+    for s in (-1, 1):
+        prisma(c, [(s * x, y) for x, y in ((0.01, -0.03), (0.08, -0.07), (0.17, -0.1), (0.21, -0.03), (0.21, 0.06), (0.17, 0.12), (0.08, 0.08), (0.01, 0.03))][::s], 0.09, 0, 0, 0.022)
+        prisma(c, [(s * x, y) for x, y in ((0.06, -0.022), (0.145, -0.05), (0.16, 0.012), (0.145, 0.07), (0.06, 0.03))][::s], 0.03, 1, 0.045, 0.006)
+        prisma(c, [(s * x, y) for x, y in ((0.0, 0.0), (0.05, -0.2), (0.1, -0.15), (0.155, -0.17), (0.06, 0.02))][::s], 0.04, 0, -0.02, 0.01)
+    bola(c, (0, 0.004, 0.035), (0.052, 0.058, 0.05), 2, seg=12, aneis=8)
+    # gorro: 0 lã · 1 lã clara · 2 pelo
+    c = parte('ch_gorro')
+    tubo(c, [(0, -0.02, 0), (0, 0.13, 0), (0.02, 0.25, -0.02), (0.1, 0.34, -0.03), (0.2, 0.32, -0.02)], [0.21, 0.19, 0.135, 0.075, 0.04], 0, 14, 14)
+    anel(c, 0.125, 0.188, 0.018, 1)
+    anel(c, 0.18, 0.166, 0.018, 1)
+    for i in range(13):
+        a = i / 13 * math.tau
+        bola(c, (math.cos(a) * 0.205, -0.01 + 0.008 * (i % 2), math.sin(a) * 0.205), (0.066, 0.062, 0.066), 2, seg=8, aneis=6)
+    for x, y, z, r in ((0.23, 0.29, -0.02, 0.07), (0.26, 0.255, 0.01, 0.05), (0.19, 0.26, 0.02, 0.045)):
+        bola(c, (x, y, z), (r, r, r), 2, seg=9, aneis=7)
+    # coroa de flores: 0 ramo · 1 folha · 2 rosa · 3 amarela · 4 branca · 5 lilás · 6 miolo
+    c = parte('ch_flores')
+    anel(c, 0, 0.215, 0.026, 0)
+    for i in range(9):
+        a = i / 9 * math.tau + math.pi / 2
+        x, z = math.cos(a), math.sin(a)
+        gy = -math.degrees(a)
+        bola(c, (math.cos(a + 0.35) * 0.23, 0.02, math.sin(a + 0.35) * 0.23), (0.055, 0.016, 0.03), 1, (0, gy - 20, 24), 8, 5)
+        e = 1.2 if i == 0 else 0.92
+        fx, fy, fz = x * 0.232, 0.03, z * 0.232
+        for k in range(5):
+            b = k / 5 * math.tau + 0.3
+            u, v = math.cos(b) * 0.042 * e, math.sin(b) * 0.042 * e
+            bola(c, (fx - z * u, fy + v, fz + x * u), (0.032 * e, 0.032 * e, 0.032 * e), 2 + (i * 3) % 4, seg=7, aneis=4)
+        bola(c, (fx + x * 0.026, fy, fz + z * 0.026), (0.026 * e, 0.026 * e, 0.026 * e), 6 if (i * 3) % 4 != 1 else 4, seg=7, aneis=4)
+    # chapéu de aprendiz: 0 pano · 1 pano claro · 2 fita · 3 estrela
+    c = parte('ch_chapeu')
+    tubo(c, [(0, -0.02, 0), (0, 0.004, 0), (0, 0.02, 0)], [0.27, 0.285, 0.25], 0, 20, 4)
+    tubo(c, [(0, 0.0, 0), (0, 0.14, 0), (-0.015, 0.27, -0.02), (-0.08, 0.38, -0.04), (-0.19, 0.4, -0.04)], [0.172, 0.135, 0.095, 0.058, 0.015], 0, 14, 14)
+    anel(c, 0.045, 0.168, 0.03, 2)
+    prisma(c, _estrela(0, 0.155, 0.075), 0.035, 3, 0.145, 0.006, rot=(-16, 0, 0))
+    for a, y, r in ((0.6, 0.2, 0.028), (2.5, 0.21, 0.024), (2.0, 0.3, 0.02)):
+        bola(c, (math.cos(a) * 0.115, y, math.sin(a) * 0.115), (r, r, r), 3, seg=8, aneis=5)
+    # coroa real: 0 ouro · 1 ouro claro · 2 veludo · 3 rubi · 4 safira
+    c = parte('ch_coroa')
+    bola(c, (0, 0.045, 0), (0.15, 0.13, 0.15), 2, seg=14, aneis=8)
+    cone(c, (0, 0.0, 0), 0.165, 0.178, 0.1, 0, lados=18)
+    anel(c, -0.045, 0.17, 0.02, 1)
+    anel(c, 0.05, 0.18, 0.016, 1)
+    for i in range(6):
+        a = i / 6 * math.tau + math.pi / 2
+        x, z = math.cos(a), math.sin(a)
+        cone(c, (x * 0.178, 0.12, z * 0.178), 0.05, 0.012, 0.16, 0, (0, -math.degrees(a), 0), 4)
+        bola(c, (x * 0.18, 0.212, z * 0.18), (0.028, 0.028, 0.028), 1, seg=8, aneis=6)
+        bola(c, (x * 0.183, 0.002, z * 0.183), (0.03, 0.034, 0.03), 3 + i % 2, seg=8, aneis=6)
+    # cachecol: 0 azul · 1 branco
+    c = parte('ch_cachecol')
+    for i in range(12):
+        a0, a1 = i / 12 * math.tau, (i + 1.04) / 12 * math.tau
+        tubo(c, [(math.cos(a0 + (a1 - a0) * k / 3) * 0.2, 0, math.sin(a0 + (a1 - a0) * k / 3) * 0.2) for k in range(4)], [0.07], i % 2, 9, 3)
+    P = [(0.07, 0.0, 0.2), (0.1, -0.08, 0.27), (0.115, -0.17, 0.27), (0.12, -0.26, 0.25), (0.13, -0.35, 0.235)]
+    for i in range(4):
+        a, b = P[i], P[i + 1]
+        m = tuple((p + q) / 2 for p, q in zip(a, b))
+        bloco(c, m, (0.125, 0.105, 0.055), i % 2, (12 if i else -38, 0, 7), 0.018)
+    for t in (-0.04, 0, 0.04):
+        tubo(c, [(0.133 + t, -0.34, 0.235), (0.14 + t * 1.2, -0.41, 0.225)], [0.016], 1, 5)
+    bola(c, (0.06, 0.0, 0.235), (0.072, 0.066, 0.05), 0, seg=10, aneis=7)
+
+
+def sala_cosmeticos():
+    """Sala do alto de Cosméticos: o ateliê do alfaiate, com o tablado, o espelho, a arara de mantos e a prateleira de chapéus."""
+    # parede e chão: 0 parede · 1 faixa · 2 madeira · 3 madeira clara · 4 ouro · 5 tábua · 6 tábua clara
+    c = parte('sala_co_parede')
+    bloco(c, (0, 1.4, -1.6), (11, 3.6, 0.1), 0, borda=0)
+    for i in range(16):
+        bloco(c, (-5.2 + i * 0.7, 1.75, -1.53), (0.3, 2.1, 0.03), 1, borda=0)
+    bloco(c, (0, 0.36, -1.5), (11, 0.72, 0.12), 2, borda=0)
+    for i in range(12):
+        bloco(c, (-5.0 + i * 0.92, 0.36, -1.42), (0.74, 0.44, 0.05), 3, borda=0.03)
+    bloco(c, (0, 0.76, -1.44), (11, 0.09, 0.16), 4, borda=0.02)
+    for i in range(6):
+        bloco(c, (0, -0.06, -1.2 + i * 0.44), (11, 0.12, 0.42), 5 + i % 2, borda=0.02)
+    # tablado redondo e tapete: 0 madeira · 1 topo · 2 ouro · 3 tapete · 4 franja
+    c = parte('sala_co_tablado')
+    X, Z = 0.62, -0.1
+    cone(c, (X, 0.015, Z + 0.12), 1.5, 1.5, 0.03, 3, lados=36)
+    tubo(c, [(X + math.cos(i / 36 * math.tau) * 1.42, 0.035, Z + 0.12 + math.sin(i / 36 * math.tau) * 1.42) for i in range(36)], [0.03], 4, 6, fechado=True)
+    cone(c, (X, 0.13, Z), 1.06, 1.06, 0.22, 0, lados=32)
+    cone(c, (X, 0.265, Z), 1.12, 1.12, 0.06, 1, lados=32)
+    tubo(c, [(X + math.cos(i / 32 * math.tau) * 1.1, 0.235, Z + math.sin(i / 32 * math.tau) * 1.1) for i in range(32)], [0.035], 2, 6, fechado=True)
+    # espelho de três folhas: 0 ouro · 1 vidro · 2 reflexo · 3 pedra
+    c = parte('sala_co_espelho')
+    for dx, w, h, g, z in ((-0.88, 0.62, 1.5, 24, -0.98), (0.88, 0.62, 1.5, -24, -0.98), (0, 0.98, 1.86, 0, -1.22)):
+        pts = [(-w / 2, 0), (w / 2, 0), (w / 2, h - w / 2)] + [(math.cos(i / 9 * math.pi) * w / 2, h - w / 2 + math.sin(i / 9 * math.pi) * w / 2) for i in range(1, 9)] + [(-w / 2, h - w / 2)]
+        q = []
+        prisma(q, pts, 0.1, 0, 0, 0.03)
+        prisma(q, [(x * 0.82, 0.1 + y * 0.87) for x, y in pts], 0.03, 1, 0.055, 0)
+        for t, l in ((-0.02, 0.1), (0.13, 0.05)):
+            prisma(q, [((t - 0.12) * w - 0.05, h * 0.36), ((t - 0.12) * w - 0.05 + l, h * 0.36), ((t + 0.2) * w + l, h * 0.72), ((t + 0.2) * w, h * 0.72)], 0.012, 2, 0.075, 0)
+        bola(q, (0, h + 0.03, 0.03), (0.08, 0.08, 0.06), 3, seg=10, aneis=7)
+        M = Matrix.Translation((X + dx, 0.2, z)) @ girar((0, g, 0))
+        c.extend(_leva(q, M))
+    # arara de mantos: 0 ferro dourado · 1 cabide · 2 a 5 mantos · 6 a 9 barras · 10 fecho
+    c = parte('sala_co_arara')
+    X, Z = 3.05, -0.35
+    for s in (-1, 1):
+        tubo(c, [(X + s * 0.92, 0.05, Z), (X + s * 0.92, 1.84, Z)], [0.045], 0, 8)
+        tubo(c, [(X + s * 0.92, 0.06, Z - 0.3), (X + s * 0.92, 0.06, Z + 0.3)], [0.05], 0, 8)
+        bola(c, (X + s * 0.92, 1.9, Z), (0.085, 0.085, 0.085), 0, seg=10, aneis=7)
+    tubo(c, [(X - 0.92, 1.76, Z), (X + 0.92, 1.76, Z)], [0.04], 0, 8)
+    for i in range(4):
+        x = X - 0.63 + i * 0.42
+        tubo(c, [(x, 1.6, Z), (x + 0.03, 1.72, Z), (x, 1.82, Z), (x - 0.04, 1.78, Z)], [0.018], 1, 5)
+        tubo(c, [(x, 1.58, Z), (x, 1.44, Z), (x, 1.0, Z), (x, 0.42, Z)], [0.06, 0.15, 0.19, 0.27], 2 + i, 12, 9)
+        tubo(c, [(x + math.cos(k / 14 * math.tau) * 0.262, 0.44, Z + math.sin(k / 14 * math.tau) * 0.262) for k in range(14)], [0.03], 6 + i, 6, fechado=True)
+        tubo(c, [(x, 1.42, Z + 0.15), (x, 0.96, Z + 0.2), (x, 0.44, Z + 0.27)], [0.02], 6 + i, 5)
+        bola(c, (x, 1.36, Z + 0.17), (0.045, 0.045, 0.03), 10, seg=8, aneis=6)
+    # prateleira de chapéus, caixas e rolos de pano: 0 madeira · 1 roxo · 2 vermelho · 3 ouro · 4 creme · 5 verde · 6 azul · 7 rosa
+    c = parte('sala_co_chapeus')
+    X, Z = -1.62, -1.24
+    bloco(c, (X, 1.34, Z), (1.5, 0.09, 0.42), 0, borda=0.02)
+    for s in (-1, 1):
+        bloco(c, (X + s * 0.6, 1.2, Z - 0.06), (0.08, 0.22, 0.26), 0, borda=0.02)
+    x = X - 0.42
+    tubo(c, [(x, 1.39, Z), (x, 1.41, Z), (x, 1.43, Z)], [0.28, 0.29, 0.25], 1, 16, 4)
+    tubo(c, [(x, 1.4, Z), (x, 1.56, Z), (x + 0.02, 1.74, Z), (x + 0.12, 1.86, Z), (x + 0.22, 1.84, Z)], [0.18, 0.14, 0.09, 0.05, 0.015], 1, 12, 12)
+    tubo(c, [(x + math.cos(k / 14 * math.tau) * 0.172, 1.46, Z + math.sin(k / 14 * math.tau) * 0.172) for k in range(14)], [0.03], 3, 6, fechado=True)
+    x = X + 0.32
+    cone(c, (x, 1.52, Z), 0.27, 0.27, 0.26, 7, lados=18, borda=0.01)
+    cone(c, (x, 1.67, Z), 0.3, 0.3, 0.08, 4, lados=18, borda=0.01)
+    for s in (-1, 1):
+        bola(c, (x + s * 0.09, 1.76, Z + 0.05), (0.09, 0.05, 0.05), 2, (0, 0, s * 20), 8, 6)
+    # rolos de pano no cesto e o manequim com a fita métrica
+    X, Z = -1.0, -0.3
+    for i, (dx, dz, h, k) in enumerate(((-0.17, 0, 1.0, 5), (0.02, -0.08, 1.16, 6), (0.18, 0.02, 0.94, 7), (0.0, 0.12, 0.8, 3))):
+        cone(c, (X + dx, h / 2, Z + dz), 0.1, 0.1, h, k, (0, 0, -dx * 26), 12)
+        cone(c, (X + dx * (1 + h * 0.45), h + 0.01, Z + dz), 0.05, 0.05, 0.05, 4, (0, 0, -dx * 26), 10)
+    cone(c, (X, 0.23, Z), 0.3, 0.36, 0.44, 0, lados=16, borda=0.02)
+    tubo(c, [(X + math.cos(k / 18 * math.tau) * 0.36, 0.45, Z + math.sin(k / 18 * math.tau) * 0.36) for k in range(18)], [0.04], 4, 6, fechado=True)
+    X = -2.75
+    cone(c, (X, 0.05, Z), 0.3, 0.22, 0.1, 0, lados=16)
+    tubo(c, [(X, 0.08, Z), (X, 0.7, Z)], [0.05], 0, 8)
+    tubo(c, [(X, 0.66, Z), (X, 0.84, Z), (X, 1.06, Z), (X, 1.36, Z), (X, 1.52, Z), (X, 1.62, Z)], [0.25, 0.26, 0.2, 0.3, 0.22, 0.09], 4, 16, 14)
+    bola(c, (X, 1.7, Z), (0.08, 0.09, 0.08), 0, seg=10, aneis=7)
+    for s in (-1, 1):
+        tubo(c, [(X, 1.55, Z - 0.16), (X + s * 0.16, 1.55, Z + 0.06), (X + s * 0.17, 1.36, Z + 0.28), (X + s * 0.15, 1.0 - s * 0.12, Z + 0.22)], [0.035], 3, 5)
+    # pufe com alfinetes: 0 pufe · 1 botão · 2 pé · 3 linha
+    c = parte('sala_co_pufe')
+    X, Z = 1.98, 0.62
+    bola(c, (X, 0.2, Z), (0.36, 0.2, 0.32), 0, seg=18, aneis=10)
+    bola(c, (X, 0.39, Z), (0.05, 0.03, 0.05), 1, seg=8, aneis=6)
+    cone(c, (X - 0.62, 0.13, Z + 0.12), 0.1, 0.1, 0.2, 3, lados=12)
+    for y in (0.03, 0.24):
+        cone(c, (X - 0.62, y, Z + 0.12), 0.14, 0.14, 0.04, 2, lados=12)
+
+
 def letras(v):
     """Número inteiro em letras: até 56 numa letra só; acima disso, letras de continuação (31 valores cada)."""
     r = ''
@@ -3849,6 +4012,8 @@ def main():
     joguinhos()
     atividades()
     sala_atividades()
+    acessorios()
+    sala_cosmeticos()
     bau()
     peixes()
     for f in (faisca, vela, sala, fantasma, wyrm, estrela, fenix, grifo, ent, tita, kraken, dragao):

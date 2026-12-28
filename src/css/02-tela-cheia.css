@@ -231,13 +231,6 @@ body.blood .view::after { opacity: var(--bk, 1); animation: bloodp 3s ease-in-ou
 .gday.now { border-color: var(--ember); background: #3a3050; color: var(--parchment); animation: gnow 1s ease-in-out infinite; } @keyframes gnow { 50% { box-shadow: 0 0 0 3px rgba(242,180,90,.35); } }
 .petseg { display: flex; gap: 6px; padding: 4px 4px 8px; } .petseg button { flex: 1; background: linear-gradient(#4b5682, #2c3354); color: var(--parchment); border: 2px solid #05060c; border-radius: 8px; padding: 7px 8px; font-family: var(--f-fantasy); font-size: 16px; cursor: pointer; }
 .petseg button[aria-pressed="true"] { background: linear-gradient(var(--gold-hi, #ffe08a), var(--gold, #f2b45a) 55%, var(--gold-lo, #b07a2a)); color: #2a1606; }
-.wrgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
-.wr { display: grid; gap: 4px; justify-items: start; text-align: left; background: var(--night-2); border: 2px solid var(--line); border-radius: 10px; padding: 8px 10px; color: var(--parchment); cursor: pointer; font: inherit; }
-.wr .sw { display: flex; } .wr .sw i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #05060c; margin-right: -5px; }
-.wr b { font-family: var(--f-display); font-weight: 400; font-size: 15px; } .wr small { font-size: 11px; color: var(--muted); line-height: 1.25; }
-.wr.on { border-color: var(--ember); box-shadow: 0 0 0 2px rgba(242,180,90,.25) inset; } .wr.on small { color: var(--ember); }
-.wr.lock { opacity: .55; cursor: default; } .wr.lock .sw { filter: grayscale(1); }
-.wrnote { font-size: 12px; color: var(--muted); margin: 0; }
 .autob { background: linear-gradient(#4b5682, #2c3354) !important; color: var(--muted) !important; border: 2px solid #05060c !important; border-radius: 6px; padding: 4px 9px !important; font-family: var(--f-fantasy); font-size: 13px !important; cursor: pointer; margin-right: auto; }
 .autob[aria-pressed="true"] { background: linear-gradient(#5fe8d6, #2fa898) !important; color: #05201c !important; animation: autop 1.6s ease-in-out infinite; }
 @keyframes autop { 50% { filter: brightness(1.2); } }

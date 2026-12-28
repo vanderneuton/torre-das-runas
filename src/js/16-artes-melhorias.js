@@ -181,20 +181,24 @@ function castDoJogo(k) {
 /* retratos do Caminho do Arquimago: o próprio mago do jogador (mesmo manto e cajado) com a mana da cor do caminho, na frente do sol ou da lua em 3D */
 const CAMF = {};
 const mageSig = () => [S.skins.mage, skinLv('mat'), skinLv('luz'), skinLv('run')].join('|'); // roupa do Guarda-roupa e cajado da Forja: mudou, o retrato é refeito
+// cópia do mago (corpo e braço, sem os enfeites que flutuam em volta) para as fotos; P troca a cor da mana; semCajado mostra só a roupa
+function mageCopia(soltos, P, semCajado) {
+  const u = mage.userData, fora = new Set(semCajado ? [...u.arm.userData.cj.pecas, u.gem, u.halo, u.afin && u.afin.g] : []), copia = o => { let n;
+    if (o.isMesh && !o.isInstancedMesh) { let m = o.material; if (P && (o === u.gem || o === u.halo)) { m = m.clone(); m.color.set(o === u.gem ? P.gem : P.beam); m.emissive.set(P.emi); soltos.push(m); } n = new THREE.Mesh(o.geometry, m); n.userData.noOutline = o.userData.noOutline; }
+    else n = new THREE.Group();
+    n.position.copy(o.position); n.quaternion.copy(o.quaternion); n.scale.copy(o.scale);
+    o.children.forEach(c => { if (c.visible && !fora.has(c) && !c.userData.isHull && (c.isMesh || c.isGroup)) n.add(copia(c)); });
+    return n; };
+  const g = new THREE.Group(); g.add(copia(u.body), copia(u.arm)); return g;
+}
 function caminhoFoto(p) {
   if (!THREEOK || !mage || !thumbInit()) return '';
   const P = PATHS[p], sig = p + '|' + mageSig();
   if (CAMF[sig]) return CAMF[sig];
-  const u = mage.userData, soltos = [];
+  const soltos = [];
   forgeLook(); // o cajado do retrato é sempre o que está na mão do mago
-  const copia = o => { let n;
-    if (o.isMesh && !o.isInstancedMesh) { let m = o.material; if (o === u.gem || o === u.halo) { m = m.clone(); m.color.set(o === u.gem ? P.gem : P.beam); m.emissive.set(P.emi); soltos.push(m); } n = new THREE.Mesh(o.geometry, m); n.userData.noOutline = o.userData.noOutline; }
-    else n = new THREE.Group();
-    n.position.copy(o.position); n.quaternion.copy(o.quaternion); n.scale.copy(o.scale);
-    o.children.forEach(c => { if (c.visible && !c.userData.isHull && (c.isMesh || c.isGroup)) n.add(copia(c)); });
-    return n; };
   const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight(p === 'luz' ? '#fff0cc' : '#c8b8ff', '#2a2440', 0.66)); const sol = new THREE.DirectionalLight('#fff', 0.72); sol.position.set(-2, 3, 4); cena.add(sol);
-  const g = new THREE.Group(), m = new THREE.Group(); m.add(copia(u.body), copia(u.arm)); /* sem os enfeites que flutuam em volta */ m.rotation.set(0, -0.22, 0); m.scale.setScalar(1); g.add(m);
+  const g = new THREE.Group(), m = mageCopia(soltos, P); m.rotation.set(0, -0.22, 0); m.scale.setScalar(1); g.add(m);
   const n = p === 'luz' ? 'mel_sol' : 'mel_lua', mat = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), astro = new THREE.Mesh(blenderGeo(n, ARTE_PAL[n]), mat);
   astro.position.set(0, 2.25, -1.5); astro.scale.setScalar(p === 'luz' ? 1.9 : 1.7); g.add(astro); soltos.push(mat);
   const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = .0055; outlineFino(outline(g)); cena.add(g);

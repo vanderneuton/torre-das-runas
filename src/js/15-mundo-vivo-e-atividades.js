@@ -185,7 +185,7 @@ function cardOpen(tab, v) {
   const P = $('panel-' + tab); if (!P) return; CV[tab] = v || null;
   const view = !v ? '' : tab + ':' + v;
   P.querySelector('[data-cards]').hidden = !!v; P.querySelectorAll('.cview').forEach(e => e.hidden = e.dataset.view !== view); P.scrollTop = 0; queueMicrotask(salaPinta);
-  if (!v) { playCards(tab); return; }
+  if (!v) { if (tab === 'cos') renderWardrobe(); playCards(tab); return; }
   if (tab === 'upg') { FORGEV.sig = ''; FUSV.sig = ''; CASTLEV.sig = ''; renderShop(true); }
   GARV.on = tab === 'lib' && v === 'gar';
   if (tab === 'lib') { RESV.sig = ''; CONTRV.sig = ''; COFREV.sig = ''; dailyKey = ''; renderLib(); renderAlq(); renderDaily(); renderContr(); renderCofre(); if (v === 'exp') { $('expList').dataset.sig = ''; renderExps(); } if (v === 'gar') { GARV.sig = ''; renderGarden(); } }
@@ -725,7 +725,7 @@ const skinOwned = (kind, sk) => !sk.req || !!(S.skins.own && S.skins.own[kind + 
 function skinCheck() { // libera de vez o que já cumpriu a meta
   const o = S.skins.own || (S.skins.own = {}); let nw = null;
   for (const kind of ['mage', 'pet', 'hat']) for (const sk of SKINS[kind]) if (sk.req && !o[kind + ':' + sk.id] && sk.req(S)) { o[kind + ':' + sk.id] = 1; nw = sk; }
-  if (nw && booted) { $('cosDot').dataset.sk = '1'; }
+  if (nw && booted) { $('cosDot').dataset.sk = '1'; if (curTab === 'cos') renderWardrobe(); }
 }
 const skinSig = () => S.skins.mage + '|' + S.skins.pet + '|' + (S.skins.hat || '') + '|' + Object.keys(S.skins.own || {}).length;
 function skinPetPal(st) { if (!st) return null; const sk = SKINS.pet.find(k => k.id === S.skins.pet); return sk && sk.c ? sk.c : null; }
@@ -740,17 +740,4 @@ function wearSkin(kind, id) {
   if (kind === 'mage') { applyMageSkin(); if (THREEOK && mage) burst3(mage.position.clone().setY(mage.position.y + 1.5), 30, sk.c[3]); }
   else { PET.skinDirty = true; if (THREEOK && petG) burst3(petG.position.clone().setY(petG.position.y + 0.7), 24, kind === 'hat' ? sk.col[0] : (sk.c && sk.c.fur) || '#f08a3a'); if (kind === 'hat' && PET.hop <= 0) PET.hop = 0.45; }
   _petSig = ''; renderWardrobe();
-}
-function renderWardrobe() {
-  for (const kind of ['mage', 'pet', 'hat']) {
-    const L = $(kind === 'mage' ? 'wrMage' : kind === 'hat' ? 'wrHat' : 'wrPet'); L.innerHTML = ''; const cur = S.skins[kind] || (kind === 'hat' ? 'none' : '');
-    for (const sk of SKINS[kind]) {
-      const own = skinOwned(kind, sk), on = cur === sk.id, b = document.createElement('button');
-      b.type = 'button'; b.className = 'wr' + (on ? ' on' : '') + (own ? '' : ' lock'); b.disabled = !own;
-      const cols = kind === 'hat' ? sk.col : kind === 'mage' ? sk.c : sk.c ? [sk.c.fur, sk.c.cream, sk.c.dark] : ['#f08a3a', '#fff1dc', '#3a2418'];
-      b.innerHTML = `<span class="sw">${cols.map(c => `<i style="background:${c}"></i>`).join('')}</span><b></b><small></small>`;
-      b.querySelector('b').textContent = sk.name; b.querySelector('small').textContent = on ? 'Usando' : own ? 'Vestir' : sk.rt;
-      b.addEventListener('click', () => wearSkin(kind, sk.id)); L.appendChild(b);
-    }
-  }
 }

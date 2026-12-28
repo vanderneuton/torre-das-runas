@@ -32,8 +32,8 @@
 @media (max-width: 860px) { .sala { height: 90px; padding-top: 6px; } .salast { bottom: 6px; font-size: 13px; padding: 3px 10px; } .book { border-radius: 16px 16px 0 0; border-bottom: 0; } .sala .sub { font-size: 23px; } }
 
 /* ---------- cartões: chapados, com contorno e degrau ---------- */
-.book :is(.item, .arm, .ach, .atl, .rescard, .wr, .petcard, .cstl, .ftrack, .fart, .wcard, .treeopen, .petstg, .descard, .ceucard, .pcard, .foec) { border: 2.5px solid var(--ink); border-radius: 14px; background-image: none; box-shadow: 0 3px 0 var(--ink); }
-.book :is(.item, .arm, .ach, .atl, .rescard, .wr, .petcard, .cstl, .ftrack, .fart, .petstg, .wcard.info) { background-color: var(--s3); }
+.book :is(.item, .arm, .ach, .atl, .rescard, .petcard, .cstl, .ftrack, .fart, .wcard, .treeopen, .petstg, .descard, .ceucard, .pcard, .foec) { border: 2.5px solid var(--ink); border-radius: 14px; background-image: none; box-shadow: 0 3px 0 var(--ink); }
+.book :is(.item, .arm, .ach, .atl, .rescard, .petcard, .cstl, .ftrack, .fart, .petstg, .wcard.info) { background-color: var(--s3); }
 .book :is(.ds, .rd, small, .drw, .dt) { color: #dfe3f6; }
 .book :is(.item, .arm) .ico { background: color-mix(in srgb, var(--s1) 80%, #fff 12%); border: 2.5px solid var(--ink); border-radius: 12px; box-shadow: none; }
 .book .sub:not(.sala .sub) { font-size: 20px; color: #fff1c8; }
@@ -73,7 +73,7 @@
 /* Coleções, treinos, atividades e o resto */
 .book .ach { opacity: 1; color: #dfe3f6; } .book .ach:not(.on) { background-color: var(--s4); } .book .ach.on b { color: #ffe08a; }
 .book .atl.on { border-color: #ffd36a; } .book .atl:not(.on) { background-color: var(--s4); }
-.book .wr.on { border-color: #ffd36a; box-shadow: 0 3px 0 var(--ink); } .book .wr.lock { background-color: var(--s4); opacity: 1; }
+
 .book .seg i { border: 2px solid var(--ink); border-radius: 4px; height: 10px; box-shadow: none; } .book .seg i.on { background: #ff8aa8; border-color: var(--ink); box-shadow: none; }
 .book :is(.dp, .meter, .rb, .runeBar) { height: 12px; border: 2px solid var(--ink); border-radius: 8px; background: var(--s4); box-sizing: border-box; }
 .book .treeopen { background-color: #8a6ae8; } .awake .hrow h3 { font-size: 22px; color: #fff1c8; }
@@ -82,7 +82,7 @@
 
 /* barrinhas de 20 ou mais níveis: sem contorno em cada uma, senão some a cor */
 .book .seg:has(> :nth-child(20)) { gap: 1.5px !important; padding: 2px; border-radius: 5px; background: var(--ink); } .book .seg:has(> :nth-child(20)) i { height: 9px; border: 0; border-radius: 1.5px; background: color-mix(in srgb, var(--s1) 55%, #222a44); } .book .seg:has(> :nth-child(20)) i.on { background: #ff8aa8; }
-.book .arm.pact .act button.buy, .book #awakeBtn, .wr:not(.on):not(.lock) small { background-image: none; } .book .wr:not(.on):not(.lock) small { background-color: #ffc93c; color: #2a1606; } .book #awakeBtn { min-width: 190px; min-height: 48px; font-size: 21px; }
+.book .arm.pact .act button.buy, .book #awakeBtn { background-image: none; } .book #awakeBtn { min-width: 190px; min-height: 48px; font-size: 21px; }
 .book .bst { background: var(--s4); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); } .book .bst.on { background: color-mix(in srgb, var(--fc) 45%, #14182c); }
 
 /* ---------- janelas soltas: mesma placa chapada, cada uma com a sua cor ---------- */

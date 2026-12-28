@@ -74,18 +74,12 @@ function petFx() {
 }
 // v161: acessórios da raposa (presos na cabeça; o cachecol vai no pescoço)
 function petHat(g, head) {
-  const id = S.skins && S.skins.hat; if (!id || id === 'none') return; const h = new THREE.Group(), m = c => std(c);
+  const id = S.skins && S.skins.hat; if (!id || id === 'none') return; const h = new THREE.Group();
   { const sk = SKINS.hat.find(k => k.id === id); if (sk && sk.fest) { const a = new THREE.Group(), b = new THREE.Group(); FESTA_ARTE[sk.fest].raposa(a, b); head.add(festaJunta(a)); g.add(festaJunta(b)); return; } } // v286: acessórios das festas
-  if (id === 'gorro') { const c = mesh(new THREE.ConeGeometry(0.2, 0.46, 10), m('#d83a3a'), 0, 0.2, 0); c.rotation.x = -0.15; const tip = new THREE.Group(); tip.position.set(0, 0.42, -0.06); tip.add(mesh(new THREE.SphereGeometry(0.075, 8, 6), m('#ffffff')));
-    const br = mesh(new THREE.TorusGeometry(0.19, 0.055, 6, 16), m('#ffffff'), 0, 0, 0); br.rotation.x = Math.PI / 2; h.add(c, br, tip); h.position.set(0, 0.27, -0.03); h.rotation.x = -0.35; }
-  if (id === 'coroa') { const gd = m('#f2c45a'); h.add(mesh(new THREE.CylinderGeometry(0.17, 0.15, 0.1, 12, 1, true), gd, 0, 0, 0)); for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; h.add(mesh(new THREE.ConeGeometry(0.04, 0.12, 4), gd, Math.sin(a) * 0.16, 0.1, Math.cos(a) * 0.16)); }
-    h.add(mesh(new THREE.SphereGeometry(0.035, 6, 5), m('#e0404a'), 0, 0.01, 0.165)); h.position.set(0, 0.3, -0.02); }
-  if (id === 'flores') { const v = mesh(new THREE.TorusGeometry(0.21, 0.025, 5, 18), m('#4a9a4a')); v.rotation.x = Math.PI / 2; h.add(v); ['#ff9ccf', '#ffe066', '#ffffff', '#ff9ccf', '#c48cff', '#ffe066', '#ffffff'].forEach((c, k) => { const a = k / 7 * Math.PI * 2; h.add(mesh(new THREE.SphereGeometry(0.05, 6, 5), m(c), Math.sin(a) * 0.21, 0.02, Math.cos(a) * 0.21)); });
-    h.position.set(0, 0.22, 0); h.rotation.x = -0.2; }
-  if (id === 'laco') { const pk = m('#ff7aa8'); [-1, 1].forEach(s => { const c = mesh(new THREE.ConeGeometry(0.07, 0.14, 4), pk, s * 0.07, 0, 0); c.rotation.z = s * Math.PI / 2; h.add(c); }); h.add(mesh(new THREE.SphereGeometry(0.035, 6, 5), m('#ffd6e6'))); h.position.set(0.17, 0.3, 0.06); h.rotation.z = -0.4; }
-  if (id === 'chapeu') { const p = m('#5a4ed8'); h.add(mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.03, 14), p)); const c = mesh(new THREE.ConeGeometry(0.15, 0.42, 10), p, 0, 0.21, 0); c.rotation.x = -0.25; h.add(c); h.add(mesh(new THREE.OctahedronGeometry(0.05, 0), glow('#ffd36a', 0.5), 0, 0.2, 0.1)); h.position.set(0, 0.3, -0.02); }
-  if (id === 'cachecol') { const s = new THREE.Group(); const t1 = mesh(new THREE.TorusGeometry(0.2, 0.06, 6, 16), m('#3a8adf')); t1.rotation.x = Math.PI / 2; s.add(t1); const t2 = mesh(new THREE.TorusGeometry(0.2, 0.062, 6, 16, Math.PI * 0.5), m('#ffffff')); t2.rotation.x = Math.PI / 2; s.add(t2);
-    const tl = mesh(new THREE.BoxGeometry(0.1, 0.26, 0.04), m('#3a8adf'), 0.1, -0.14, 0.16); tl.rotation.z = 0.25; s.add(tl); s.position.set(0, 0.84, 0.36); s.rotation.x = 0.35; g.add(outline(s)); return; }
+  // peças do Blender (acessorios() em modelos/familiares.py)
+  const p = CHAPEU_PAL[id] && new THREE.Mesh(blenderGeo('ch_' + id, CHAPEU_PAL[id]), std('#ffffff', { vertexColors: true })); if (!p) return; h.add(p);
+  if (id === 'cachecol') { h.position.set(0, 0.84, 0.36); h.rotation.x = 0.35; g.add(outline(h)); return; }
+  const [x, y, z, rx, rz] = { gorro: [0, 0.27, -0.03, -0.35, 0], coroa: [0, 0.3, -0.02, 0, 0], flores: [0, 0.22, 0, -0.2, 0], laco: [0.17, 0.3, 0.06, 0, -0.4], chapeu: [0, 0.3, -0.02, 0, 0] }[id]; h.position.set(x, y, z); h.rotation.set(rx, 0, rz);
   h.scale.multiplyScalar(1.25); head.add(outline(h));
 }
 function petRebuild(st) {

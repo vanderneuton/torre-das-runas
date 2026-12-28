@@ -2730,6 +2730,229 @@ def treinos():
     tubo(c, [(0.62, -0.5, 0.32), (0.36, -0.3, 0.2), (0.16, -0.18, 0.1)], [0.19, 0.11, 0.02], 7, 9)
 
 
+def _estrela(x, y, r, n=5, dentro=0.46):
+    return [(x + math.cos(math.pi / 2 + i * math.pi / n) * (r if i % 2 == 0 else r * dentro), y + math.sin(math.pi / 2 + i * math.pi / n) * (r if i % 2 == 0 else r * dentro)) for i in range(n * 2)]
+
+
+def _simbolo(c, k, x, y, z, e, cor):
+    """Desenho de cada magia do Duelo: fogo, gelo, raio, sombra, folha e flor."""
+    f = lambda pts: prisma(c, [(x + a * e, y + b * e) for a, b in pts], 0.09, cor, z, 0.015)
+    if k == 0:
+        f([(0, -0.5), (0.3, -0.36), (0.38, -0.06), (0.26, 0.22), (0.17, 0.04), (0.06, 0.52), (-0.2, 0.2), (-0.37, -0.08), (-0.3, -0.36)])
+    elif k == 1:
+        for g in (0, 60, 120):
+            a = math.radians(g)
+            u, v = math.cos(a), math.sin(a)
+            f([(u * 0.5 + v * 0.075, v * 0.5 - u * 0.075), (u * 0.5 - v * 0.075, v * 0.5 + u * 0.075), (-u * 0.5 - v * 0.075, -v * 0.5 + u * 0.075), (-u * 0.5 + v * 0.075, -v * 0.5 - u * 0.075)])
+        f(_disco(0.17, 6))
+    elif k == 2:
+        f([(0.1, 0.54), (-0.3, -0.06), (-0.04, -0.06), (-0.12, -0.54), (0.32, 0.12), (0.05, 0.12), (0.26, 0.54)])
+    elif k == 3:
+        f([(math.cos(math.radians(a)) * 0.46, math.sin(math.radians(a)) * 0.46) for a in range(60, 301, 20)] + [(math.cos(math.radians(a)) * 0.36 + 0.2, math.sin(math.radians(a)) * 0.36) for a in range(270, 89, -20)])
+    elif k == 4:
+        f([(-0.4, -0.44), (-0.1, -0.4), (0.24, -0.2), (0.4, 0.14), (0.38, 0.46), (0.04, 0.42), (-0.26, 0.2), (-0.36, -0.14)])
+    else:
+        for i in range(5):
+            a = math.pi / 2 + i * math.tau / 5
+            prisma(c, _disco(0.19 * e, 12, x + math.cos(a) * 0.29 * e, y + math.sin(a) * 0.29 * e), 0.09, cor, z, 0.015)
+        prisma(c, _disco(0.17 * e, 12, x, y), 0.12, cor, z + 0.03, 0.015)
+
+
+def joguinhos():
+    """Peças de dentro dos treinos: fundos (quadro de -1 a 1) e figuras soltas."""
+    # pedra de runa: 0 pedra · 1 borda · 2 miolo
+    c = parte('jg_runa')
+    prisma(c, _disco(1.02, 30), 0.34, 0, 0, 0.06, 1)
+    prisma(c, _disco(0.76, 28), 0.1, 2, 0.2, 0.03)
+    # cristal da memória: 0 a 2
+    c = parte('jg_cristal')
+    cristal(c, (0, -1.04, 0), 2.08, 0.56, (0, 1, 2), (0, 14, 0))
+    # esfera: 0 cor · 1 brilho
+    c = parte('jg_esfera')
+    bola(c, (0, 0, 0), (1, 1, 1), 0, seg=26, aneis=16)
+    bola(c, (-0.36, 0.44, 0.78), (0.26, 0.17, 0.1), 1, (0, 0, 34), 12, 7)
+    bola(c, (-0.64, 0.08, 0.72), (0.09, 0.12, 0.06), 1, seg=9, aneis=6)
+    # esfera sombria: 0 corpo · 1 olho · 2 boca
+    c = parte('jg_sombria')
+    bola(c, (0, 0, 0), (0.78, 0.78, 0.7), 0, seg=20, aneis=13)
+    for i in range(10):
+        a = i / 10 * math.tau + 0.3
+        cone(c, (math.cos(a) * 0.92, math.sin(a) * 0.92, 0), 0.22, 0, 0.42, 0, (0, 0, math.degrees(a) - 90), 8)
+    for s in (-1, 1):
+        prisma(c, [(s * 0.1, 0.0), (s * 0.34, -0.06), (s * 0.5, 0.08), (s * 0.48, 0.32)][::s], 0.08, 1, 0.68, 0.01)
+    prisma(c, [(-0.34, -0.26), (-0.17, -0.38), (0, -0.28), (0.17, -0.38), (0.34, -0.26), (0.2, -0.5), (-0.2, -0.5)], 0.08, 2, 0.62, 0.01)
+    # cajado do equilíbrio, com a ponta em (0, -1.05): 0 madeira · 1 madeira clara · 2 ouro · 3 e 4 cristal
+    c = parte('jg_cajado')
+    cone(c, (0, -0.97, 0), 0.04, 0.075, 0.18, 2, lados=10)
+    tubo(c, [(0, -0.92, 0), (0.012, -0.3, 0), (-0.012, 0.2, 0), (0, 0.5, 0)], [0.058, 0.07, 0.066, 0.07], 0, 10)
+    for y in (-0.5, 0.02, 0.44):
+        cone(c, (0, y, 0), 0.1, 0.1, 0.075, 2, lados=12, borda=0.015)
+    for s in (-1, 1):
+        tubo(c, [(0, 0.46, 0), (s * 0.19, 0.58, 0), (s * 0.25, 0.8, 0), (s * 0.13, 1.03, 0)], [0.065, 0.06, 0.048, 0.02], 2, 9)
+    prisma(c, [(0, 0.55), (0.14, 0.78), (0, 1.03), (-0.14, 0.78)], 0.18, 3, 0.02, 0.04, 4)
+    # caldeirão: 0 ferro · 1 aro · 2 poção · 3 poção clara
+    c = parte('jg_caldeirao')
+    bola(c, (0, -0.34, 0), (0.98, 0.72, 0.8), 0, seg=24, aneis=15)
+    cone(c, (0, 0.26, 0), 0.82, 0.92, 0.2, 1, lados=24, borda=0.05)
+    cone(c, (0, 0.38, 0), 0.78, 0.78, 0.05, 2, lados=24)
+    for x, y, r, k in ((-0.42, 0.44, 0.24, 2), (0.1, 0.5, 0.3, 2), (0.5, 0.42, 0.19, 3), (-0.14, 0.62, 0.13, 3)):
+        bola(c, (x, y, 0.16), (r, r * 0.8, r), k, seg=14, aneis=9)
+    for s in (-1, 1):
+        _anel(c, s * 1.02, -0.02, 0, 0.15, 0.05, 1, 14)
+        cone(c, (s * 0.5, -1.0, 0.2), 0.08, 0.13, 0.26, 1, lados=8)
+    # ingredientes
+    c = parte('jg_cogumelo')  # 0 chapéu · 1 pé · 2 pinta
+    cone(c, (0, -0.5, 0), 0.38, 0.28, 0.9, 1, lados=14, borda=0.06)
+    bola(c, (0, 0.12, 0), (0.95, 0.72, 0.7), 0, seg=22, aneis=13, forma=lambda x, y, z: (x, max(y, -0.12), z))
+    for x, y, z, r in ((-0.45, 0.42, 0.5, 0.17), (0.18, 0.6, 0.48, 0.2), (0.6, 0.28, 0.46, 0.13), (-0.08, 0.2, 0.68, 0.12)):
+        bola(c, (x, y, z), (r, r, 0.08), 2, seg=12, aneis=6)
+    c = parte('jg_pena')  # 0 pena · 1 clara · 2 haste
+    prisma(c, [(-0.62, -0.62), (-0.2, -0.6), (0.34, -0.2), (0.7, 0.36), (0.82, 0.96), (0.24, 0.86), (-0.3, 0.46), (-0.66, -0.12)], 0.14, 0, 0, 0.05)
+    prisma(c, [(-0.6, -0.56), (0.02, 0.06), (0.74, 0.9), (0.24, 0.8), (-0.28, 0.42), (-0.6, -0.12)], 0.06, 1, 0.1, 0.02)
+    tubo(c, [(-0.92, -0.98, 0.1), (-0.3, -0.26, 0.15), (0.6, 0.72, 0.13)], [0.06, 0.05, 0.02], 2, 8)
+    c = parte('jg_gema')  # 0 a 2 cristal
+    for x, y, h, r, g in ((0, -0.92, 1.9, 0.4, 0), (-0.42, -0.84, 1.1, 0.26, 24), (0.44, -0.84, 1.22, 0.27, -22)):
+        cristal(c, (x, y, 0.1 if x else 0), h, r, (0, 1, 2), (0, 12, g))
+    c = parte('jg_flor')  # 0 pétala · 1 miolo · 2 pétala clara
+    for i in range(5):
+        a = math.pi / 2 + i * math.tau / 5
+        bola(c, (math.cos(a) * 0.56, math.sin(a) * 0.56, 0), (0.42, 0.42, 0.2), 0, seg=16, aneis=9)
+        bola(c, (math.cos(a) * 0.6, math.sin(a) * 0.6, 0.15), (0.22, 0.22, 0.1), 2, seg=12, aneis=7)
+    bola(c, (0, 0, 0.16), (0.32, 0.32, 0.2), 1, seg=16, aneis=9)
+    c = parte('jg_osso')  # 0 osso
+    tubo(c, [(-0.6, -0.42, 0), (0.6, 0.42, 0)], [0.24, 0.19, 0.24], 0, 12)
+    for s in (-1, 1):
+        for a, b in ((0.82, 0.36), (0.56, 0.74)):
+            bola(c, (s * a, s * b, 0), (0.28, 0.28, 0.24), 0, seg=14, aneis=9)
+    c = parte('jg_estrela')  # 0 estrela · 1 clara
+    prisma(c, _estrela(0, -0.04, 1.06), 0.3, 0, 0, 0.09, 1)
+    c = parte('jg_folha')  # 0 folha · 1 clara · 2 nervura
+    prisma(c, [(0, -0.7), (0.48, -0.42), (0.7, 0.06), (0.52, 0.56), (0, 1.06), (-0.52, 0.56), (-0.7, 0.06), (-0.48, -0.42)], 0.16, 0, 0, 0.05)
+    prisma(c, [(0, -0.6), (0, 0.94), (-0.46, 0.5), (-0.6, 0.06), (-0.42, -0.36)], 0.06, 1, 0.11, 0.02)
+    tubo(c, [(0.04, -1.06, 0.1), (0, -0.6, 0.15), (0, 0.6, 0.15)], [0.07, 0.055, 0.02], 2, 8)
+    for s in (-1, 1):
+        for y in (-0.3, 0.1):
+            tubo(c, [(0, y, 0.15), (s * 0.36, y + 0.3, 0.15)], [0.04, 0.02], 2, 6)
+    c = parte('jg_gota')  # 0 água · 1 brilho
+    bola(c, (0, -0.28, 0), (0.72, 0.72, 0.6), 0, seg=22, aneis=14)
+    cone(c, (0, 0.5, 0), 0.655, 0.0, 1.0, 0, lados=22)
+    bola(c, (-0.3, -0.2, 0.5), (0.14, 0.24, 0.08), 1, (0, 0, -14), 12, 7)
+    c = parte('jg_lua')  # 0 lua · 1 borda
+    prisma(c, [(math.cos(math.radians(a)) * 0.98, math.sin(math.radians(a)) * 0.98) for a in range(56, 305, 12)] + [(math.cos(math.radians(a)) * 0.76 + 0.42, math.sin(math.radians(a)) * 0.76) for a in range(276, 83, -12)], 0.3, 0, 0, 0.07, 1)
+    # escudos e magias do Duelo: 0 aro · 1 cor · 2 símbolo · 3 cor clara
+    esc = [(0, -1.08), (0.62, -0.68), (0.92, -0.04), (0.92, 0.72), (0.46, 0.76), (0, 0.98), (-0.46, 0.76), (-0.92, 0.72), (-0.92, -0.04), (-0.62, -0.68)]
+    for k in range(6):
+        c = parte('jg_escudo%d' % k)
+        prisma(c, esc, 0.24, 0, -0.04, 0.06)
+        prisma(c, [(x * 0.8, y * 0.8) for x, y in esc], 0.16, 1, 0.12, 0.04, 3)
+        _simbolo(c, k, 0, 0.02, 0.24, 1.02, 2)
+        c = parte('jg_magia%d' % k)
+        for i in range(8):
+            a = i / 8 * math.tau + 0.2
+            cone(c, (math.cos(a) * 0.94, math.sin(a) * 0.94, -0.2), 0.24, 0, 0.36, 3, (0, 0, math.degrees(a) - 90), 7)
+        bola(c, (0, 0, 0), (0.86, 0.86, 0.6), 1, seg=22, aneis=13)
+        _simbolo(c, k, 0, 0, 0.62, 1.0, 2)
+    # círculo da memória: 0 pedra · 1 pedra clara · 2 ouro · 3 miolo · 4 traço
+    c = parte('jf_mem')
+    prisma(c, _disco(1.16, 48), 0.12, 0, -0.5, 0.03, 1)
+    for i in range(16):
+        a = i / 16 * math.tau
+        u, v = math.cos(a), math.sin(a)
+        prisma(c, [(u * 0.86 - v * 0.012, v * 0.86 + u * 0.012), (u * 0.86 + v * 0.012, v * 0.86 - u * 0.012), (u * 1.12 + v * 0.012, v * 1.12 - u * 0.012), (u * 1.12 - v * 0.012, v * 1.12 + u * 0.012)], 0.02, 4, -0.43, 0.0)
+    _anel(c, 0, 0, -0.42, 1.14, 0.03, 2, 48)
+    _anel(c, 0, 0, -0.42, 0.56, 0.026, 2, 40)
+    prisma(c, _disco(0.55, 36), 0.03, 3, -0.43, 0.0)
+    for g in (90, 270):
+        q = [(math.cos(math.radians(g + k * 120)) * 0.53, math.sin(math.radians(g + k * 120)) * 0.53) for k in range(3)]
+        for k in range(3):
+            tubo(c, [(*q[k], -0.4), (*q[(k + 1) % 3], -0.4)], [0.012, 0.012], 4, 6)
+    # fundo do selo, mesa vista de cima: 0 e 1 tábua · 2 disco · 3 ouro · 4 traço · 5 cristal
+    c = parte('jf_selo')
+    for i in range(5):
+        bloco(c, (-0.88 + i * 0.44, 0, -0.5), (0.42, 2.4, 0.1), i % 2, borda=0.015, borda_cor=1)
+    prisma(c, _disco(0.95, 40), 0.1, 2, -0.3, 0.02)
+    _anel(c, 0, 0, -0.24, 0.95, 0.045, 3, 44)
+    _anel(c, 0, 0, -0.25, 0.84, 0.009, 4, 44)
+    for i in range(12):
+        a = i / 12 * math.tau + 0.13
+        prisma(c, [(math.cos(a) * 0.895 + u, math.sin(a) * 0.895 + v) for u, v in ((0, -0.03), (0.022, 0), (0, 0.03), (-0.022, 0))], 0.02, 3, -0.22, 0.0)
+    for x, y in ((0.86, 0.86), (-0.86, -0.86), (-0.86, 0.86), (0.86, -0.86)):
+        prisma(c, [(x, y - 0.12), (x + 0.075, y), (x, y + 0.12), (x - 0.075, y)], 0.12, 5, -0.2, 0.03)
+    # fundo das esferas, gruta: 0 fundo · 1 pedra · 2 pedra clara · 3 poço · 4 mana · 5 a 7 cristais · 8 espinho · 9 fundo claro
+    c = parte('jf_esf')
+    bloco(c, (0, 0, -0.9), (2.4, 2.4, 0.1), 0, borda=0)
+    prisma(c, [(-0.52, -1.1), (0.52, -1.1), (0.74, -0.2), (0.5, 0.6), (0, 0.92), (-0.5, 0.6), (-0.74, -0.2)], 0.05, 9, -0.8, 0.0)
+    for s in (-1, 1):
+        for x, y, r, k in ((1.02, -0.7, 0.3, 1), (1.06, -0.2, 0.24, 2), (1.04, 0.3, 0.26, 1), (1.0, 0.76, 0.3, 2), (0.78, -1.02, 0.22, 2)):
+            pedra(c, (s * x, y, -0.5), (r * 1.5, r * 1.7, 0.3), k, 2, int(x * 100 + y * 50) + (s + 1) * 7)
+        cristal(c, (s * 0.9, -0.92, -0.2), 0.42, 0.075, (5, 6, 7), (0, 0, s * 12))
+        cristal(c, (s * 0.76, -0.98, -0.1), 0.26, 0.055, (5, 6, 7), (0, 0, -s * 16))
+        cristal(c, (s * 0.95, 0.12, -0.2), 0.24, 0.05, (5, 6, 7), (0, 0, s * 40))
+    for i in range(9):
+        x = -1.0 + i * 0.25
+        cone(c, (x, 0.95, -0.2), 0.1, 0, 0.3 if i % 2 else 0.22, 8, (180, 0, 0), 8)
+    bola(c, (0, -1.04, -0.1), (0.62, 0.16, 0.3), 3, seg=24, aneis=10)
+    bola(c, (0, -0.98, 0.0), (0.5, 0.1, 0.24), 4, seg=24, aneis=9)
+    # fundo do equilíbrio, alto da torre: 0 céu · 1 sol · 2 nuvem · 3 monte · 4 monte claro · 5 pedra · 6 pedra clara · 7 pedestal · 8 ouro
+    c = parte('jf_equ')
+    bloco(c, (0, 0, -0.9), (2.4, 2.4, 0.1), 0, borda=0)
+    prisma(c, _disco(0.17, 22, 0.66, 0.66), 0.04, 1, -0.8, 0.0)
+    for x, y, e in ((-0.68, 0.62, 1.0), (0.78, 0.3, 0.8), (-0.9, 0.1, 0.7)):
+        for a, b, r in ((-0.14, 0, 0.1), (0, 0.05, 0.14), (0.15, 0, 0.1)):
+            bola(c, (x + a * e, y + b * e, -0.7), (r * e, r * e * 0.8, 0.05), 2, seg=14, aneis=8)
+    prisma(c, [(-1.2, -1.1), (1.2, -1.1), (1.2, -0.3), (0.86, -0.12), (0.5, -0.42), (0.1, -0.2), (-0.34, -0.46), (-0.76, -0.08), (-1.2, -0.38)], 0.05, 3, -0.6, 0.0)
+    prisma(c, [(-1.2, -1.1), (1.2, -1.1), (1.2, -0.5), (0.7, -0.44), (0.2, -0.56), (-0.4, -0.5), (-0.8, -0.42), (-1.2, -0.56)], 0.05, 4, -0.5, 0.0)
+    for i in range(5):
+        x = -0.96 + i * 0.48
+        bloco(c, (x, -0.98, -0.3), (0.46, 0.4, 0.2), 5, borda=0.03, borda_cor=6)
+        if i != 2:
+            bloco(c, (x, -0.7, -0.3), (0.28, 0.2, 0.2), 6, borda=0.03)
+    cone(c, (0, -0.86, 0), 0.38, 0.28, 0.22, 7, lados=10, borda=0.03, borda_cor=6)
+    cone(c, (0, -0.735, 0), 0.2, 0.17, 0.07, 8, lados=14, borda=0.015)
+    # fundo da alquimia, laboratório: 0 parede · 1 tijolo · 2 madeira · 3 madeira clara · 4 pergaminho · 5 a 7 frascos · 8 vidro · 9 fogo
+    c = parte('jf_alqr')
+    bloco(c, (0, 0, -0.9), (2.4, 2.4, 0.1), 0, borda=0)
+    for i in range(7):
+        for k in range(6):
+            if (i * 5 + k * 3) % 4 < 2:
+                bloco(c, (-1.1 + k * 0.44 + (i % 2) * 0.22, 0.96 - i * 0.18, -0.84), (0.4, 0.15, 0.05), 1, borda=0.015)
+    bloco(c, (0, -0.62, -0.5), (2.4, 0.98, 0.2), 2, borda=0.02)
+    bloco(c, (0, -0.1, -0.4), (2.4, 0.09, 0.4), 3, borda=0.02)
+    for s in (-1, 1):
+        bloco(c, (s * 0.78, 0.2, -0.55), (0.4, 0.05, 0.2), 3, borda=0.012)
+        for i, (x, k, h) in enumerate(((0.66, 5, 0.13), (0.78, 6, 0.18), (0.9, 7, 0.12))):
+            k = 5 + (k - 5 + (s + 1)) % 3
+            bola(c, (s * x, 0.29, -0.5), (0.058, 0.066, 0.05), k, seg=12, aneis=8)
+            cone(c, (s * x, 0.36, -0.5), 0.022, 0.022, h * 0.5, 8, lados=8)
+        cone(c, (s * 0.8, 0.0, -0.3), 0.045, 0.045, 0.16, 8, lados=10)
+        chama(c, (s * 0.8, 0.09, -0.3), 0.1, 0.03, 9)
+    prisma(c, [(-0.6, 0.55), (0.6, 0.55), (0.6, 0.88), (-0.6, 0.88)], 0.04, 4, -0.5, 0.01)
+    for s in (-1, 1):
+        cone(c, (s * 0.62, 0.715, -0.46), 0.045, 0.045, 0.4, 3, lados=10, borda=0.01)
+    # fundo do duelo, salão do espelho: 0 parede · 1 coluna · 2 coluna clara · 3 piso · 4 piso claro · 5 tapete · 6 ouro · 7 vidro · 8 vidro claro · 9 manto · 10 sombra · 11 olho · 12 cortina
+    c = parte('jf_esp')
+    bloco(c, (0, 0, -0.95), (2.4, 2.4, 0.1), 0, borda=0)
+    prisma(c, [(-1.2, -1.1), (1.2, -1.1), (1.2, 0.24), (-1.2, 0.24)], 0.04, 3, -0.8, 0.0)
+    for i in range(6):
+        x = -1.0 + i * 0.4
+        if i % 2:
+            prisma(c, [(x * 1.9, -1.1), ((x + 0.4) * 1.9, -1.1), ((x + 0.4) * 0.62, 0.24), (x * 0.62, 0.24)], 0.02, 4, -0.77, 0.0)
+    prisma(c, [(-0.86, -1.1), (0.86, -1.1), (0.26, 0.24), (-0.26, 0.24)], 0.03, 5, -0.74, 0.0)
+    for s in (-1, 1):
+        prisma(c, [(s * 0.86, -1.1), (s * 0.94, -1.1), (s * 0.3, 0.24), (s * 0.26, 0.24)][::s], 0.04, 6, -0.72, 0.0)
+        cone(c, (s * 0.84, 0.5, -0.5), 0.11, 0.11, 1.1, 1, lados=12)
+        cone(c, (s * 0.84, 0.02, -0.5), 0.16, 0.14, 0.12, 2, lados=12, borda=0.02)
+        prisma(c, [(s * 0.4, 1.1), (s * 0.7, 1.1), (s * 0.68, 0.3), (s * 0.56, 0.24), (s * 0.5, 0.62)][::-s], 0.06, 12, -0.6, 0.01)
+    prisma(c, _disco(0.31, 30, 0, 0.66), 0.05, 7, -0.45, 0.0)
+    _anel(c, 0, 0.66, -0.4, 0.325, 0.045, 6, 34)
+    prisma(c, [(-0.24, 0.72), (-0.06, 0.92), (0.04, 0.94), (-0.26, 0.6)], 0.02, 8, -0.41, 0.0)
+    prisma(c, [(-0.2, 0.44), (0, 0.38), (0.2, 0.44), (0.15, 0.62), (0.15, 0.74), (0, 0.92), (-0.15, 0.74), (-0.15, 0.62)], 0.04, 9, -0.38, 0.01)
+    bola(c, (0, 0.69, -0.34), (0.1, 0.11, 0.03), 10, seg=14, aneis=8)
+    for s in (-1, 1):
+        bola(c, (s * 0.042, 0.7, -0.3), (0.023, 0.036, 0.012), 11, seg=9, aneis=6)
+    prisma(c, _estrela(0, 1.0, 0.09), 0.05, 6, -0.34, 0.01)
+
+
 def sala_treinos():
     """Sala do alto dos Treinos: o salão de treino do mago, com alvo, boneco, cajados e círculo de runas."""
     # parede: 0 reboco · 1 reboco claro · 2 viga · 3 pedra
@@ -3237,6 +3460,7 @@ def main():
     sala_mascote()
     treinos()
     sala_treinos()
+    joguinhos()
     bau()
     peixes()
     for f in (faisca, vela, sala, fantasma, wyrm, estrela, fenix, grifo, ent, tita, kraken, dragao):

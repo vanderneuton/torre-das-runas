@@ -19,14 +19,14 @@ const ARTE_PAL = {
 const ARTE_VISTA = { mel_livro: [-0.4, 0.14], mel_seta: [-0.4, 0.14], mel_bigorna: [0.35, 0.3], mel_martelo: [0.3, 0.2], mel_muro_tras: [0, 0.42], mel_torre: [0, 0.42], mel_muro_frente: [0, 0.42], mel_sol: [0, 0.08], mel_lua: [0, 0.08] }; // giro [para o lado, de cima]
 const ARTE_ZOOM = { mel_muro_tras: 0.84, mel_torre: 0.84, mel_muro_frente: 0.84, mel_sol: 1 }; // o castelo é largo e alto: menor na foto para nada sair cortado
 /* linha preta em volta, sem recortar: as partes de uma mesma arte precisam continuar no mesmo lugar */
-function arteLinha(src, N = 192) {
+function arteLinha(src, N = 192, L = N / 32) { // L: grossura da linha preta
   const tela = () => { const e = document.createElement('canvas'); e.width = e.height = N; return e; };
   const a = tela(), c = a.getContext('2d', { willReadFrequently: true }); c.drawImage(src, 0, 0, N, N);
   const d = c.getImageData(0, 0, N, N), P = d.data;
   for (let i = 0; i < P.length; i += 4) { const cheio = P[i + 3] > 110; P[i] = 5; P[i + 1] = 6; P[i + 2] = 12; P[i + 3] = cheio ? 255 : 0; }
   const s = tela(); s.getContext('2d').putImageData(d, 0, 0);
   const o = tela(), oc = o.getContext('2d');
-  for (let k = 0; k < 24; k++) oc.drawImage(s, Math.cos(k * Math.PI / 12) * N / 32, Math.sin(k * Math.PI / 12) * N / 32);
+  for (let k = 0; k < 24; k++) oc.drawImage(s, Math.cos(k * Math.PI / 12) * L, Math.sin(k * Math.PI / 12) * L);
   oc.drawImage(a, 0, 0); return o.toDataURL("image/webp", 0.92);
 }
 /* a sala do alto da aba, em 3D: paredes, chão, janela, estante e velas, com a forja acesa e a bigorna com o cajado */

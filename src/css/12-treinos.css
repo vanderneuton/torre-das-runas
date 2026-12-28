@@ -27,3 +27,10 @@
 .memv .membox > .btn { min-height: 48px; border: 2.5px solid var(--ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ink); background-image: none; text-shadow: none; font: 400 19px/1.1 var(--f-fantasy); } .memv .memstat { color: #f4f0f6; }
 :is(body.calm, body.sheet-min) [class^="tr-"] { animation: none !important; } @media (prefers-reduced-motion: reduce) { [class^="tr-"] { animation: none !important; } }
 @media (max-width: 860px) { #trCards, #panel-tre .libgrid { padding-bottom: 58px; } } /* o botão redondo não cobre o fim */
+/* Runas de Memória com as peças do Blender */
+.memring.arte::before { content: ''; position: absolute; inset: -4%; background: var(--disco) center / 100% no-repeat; } .memring.arte .mbg { display: none; }
+.memring.arte .memcris { width: 37%; filter: none; } .memring.arte .memcris img { width: 100%; display: block; animation: memBob 2.6s ease-in-out infinite; } .memring.arte.lit .memcris { transform: translate(-50%, -50%) scale(1.12); }
+.memring.arte .mrune, .memring.arte .mrune.on, .memring.arte .mrune.bad { width: 27%; border: 0; box-shadow: none; background: var(--pedra) center / 100% no-repeat; }
+.memring.arte .mrune.on { background-image: var(--acesa); } .memring.arte .mrune.bad { background-image: var(--errada); }
+.memring.arte .mrune svg { width: 48%; height: 48%; } .memring.arte .mrune svg path { opacity: 1; stroke-width: 5; }
+.memring.arte + .memdots { margin-top: 12px; }

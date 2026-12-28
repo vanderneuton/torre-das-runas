@@ -17,7 +17,7 @@ const memReady = () => !!S.mem && Date.now() >= (S.mem.next || 0);
 function memNote(i, bad) { if (!SND.on) return; try { const E = SND.eng.efeitos, t = E.t; if (bad) { E.v.tone(t, 220, 140, 'triangle', 0.12, 0.45, 0.3, 1400); return; } E.v.bell(t, MEM_NOTE[i], 0.15, 0.7, 0.45, 'triangle'); } catch (e) {} }
 function memClear() { MEM.tm.forEach(clearTimeout); MEM.tm = []; clearTimeout(MEM.to); }
 function memLater(f, ms) { MEM.tm.push(setTimeout(f, ms)); }
-function memLight(i, on) { const b = document.querySelector(`#memRing [data-mr="${i}"]`); if (b) b.classList.toggle('on', on); const r = $('memRing'); r.classList.toggle('lit', on); if (on) r.style.setProperty('--mc', MEM_COL[i]); }
+function memLight(i, on) { const b = document.querySelector(`#memRing [data-mr="${i}"]`); if (b) b.classList.toggle('on', on); const r = $('memRing'); r.classList.toggle('lit', on); if (on) r.style.setProperty('--mc', MEM_COL[i]); const cr = r.querySelector('.memcris img'), a = TJ['cristal' + (on ? i : '')]; if (cr && a) cr.src = a.src; }
 function memMsg(t, c) { const m = $('memMsg'); m.textContent = t; m.className = 'memmsg' + (c ? ' ' + c : ''); }
 function memDots() { const n = MEM.seq.length, d = $('memDots'); if (d.children.length !== n) d.innerHTML = '<i></i>'.repeat(n); [...d.children].forEach((e, k) => e.classList.toggle('d', MEM.st === 'in' && k < MEM.i)); }
 function memStat() { $('memRnd').textContent = `${Math.min(MEM.need, MEM.ok + 1)} de ${MEM.need}`; $('memPrz').textContent = MEM.ok ? `+${Math.round(memPct(MEM.ok, MEM.need) * trnLvMul('mem'))}% · ${Math.round(memMin(MEM.ok, MEM.need))} min` : '—'; }
@@ -25,7 +25,7 @@ function memOpen() {
   if (MEM.st || TRNG.cur) return false;
   if (H_.active) { return false; }
   if (!memReady()) { return false; }
-  if (TRNG.cur) return false; MEM.seq = []; MEM.ok = 0; MEM.life = has('lembranca') ? 1 : 0; const d = trnD('mem'); Object.assign(MEM, memVars(d)); memPlace(MEM.kinds); $('memDf').innerHTML = trnPares(memPares(d)); $('memView').style.setProperty('--tr', SALAS['tre:mem'].c); for (let k = 0; k < 3; k++) MEM.seq.push(Math.floor(MEM.rnd() * MEM.kinds));
+  artesJogos(); MEM.seq = []; MEM.ok = 0; MEM.life = has('lembranca') ? 1 : 0; const d = trnD('mem'); Object.assign(MEM, memVars(d)); memPlace(MEM.kinds); $('memDf').innerHTML = trnPares(memPares(d)); $('memView').style.setProperty('--tr', SALAS['tre:mem'].c); for (let k = 0; k < 3; k++) MEM.seq.push(Math.floor(MEM.rnd() * MEM.kinds));
   $('memView').hidden = false; memStat(); SND.play('invocacao'); memShow(900); return true;
 }
 function memShow(delay) {
@@ -84,7 +84,7 @@ function renderMem() {
 const TRN_MAX = 6, TRN_REST = 600; // v238: 6 níveis, XP mais difícil e tudo zera ao despertar
 // v238: Melhorias dos Treinos (zeram no Despertar): umas com mana, outras com Fragmentos
 const TRN_UP = [ // num: o que o cartão mostra no nível l
-  { id: 'calma', name: 'Mente Calma', cur: 'mana', max: 3, sec: 600, grow: 8, ic: 'orb', cor: '#3f6fc8', txt: 'Todos os treinos ficam mais fáceis.', num: ['Dificuldade', l => l ? `−${15 * l}%` : 'Normal'] },
+  { id: 'calma', name: 'Mente Calma', cur: 'mana', max: 3, sec: 600, grow: 8, ic: 'orb', cor: '#3f6fc8', txt: 'Todos os treinos ficam mais fáceis.', num: ['Dificuldade', l => ['Normal', 'Menor', 'Bem menor', 'Mínima'][l]] },
   { id: 'descanso', name: 'Descanso Curto', cur: 'mana', max: 2, sec: 1200, grow: 10, ic: 'hourglass', cor: '#2f8a68', txt: 'O mago volta a treinar mais cedo.', num: ['Descanso', l => `${10 - 3 * l} min`] },
   { id: 'foco', name: 'Foco Total', cur: 'shard', max: 2, base: 20, grow: 3, ic: 'target', cor: '#8a5ac8', txt: 'Os treinos sobem de nível mais rápido.', num: ['Experiência extra', l => `+${l}`] },
   { id: 'premio', name: 'Prêmio Maior', cur: 'shard', max: 3, base: 30, grow: 3, ic: 'gift', cor: '#b0436c', txt: 'O bônus de todos os treinos cresce.', num: ['Bônus', l => `+${25 * l}%`] },
@@ -160,13 +160,15 @@ const TRN = {
     up(G) { if (G.down && G.i > 0 && G.i < G.P.length) G.msg = 'Soltou! Comece da runa 1'; G.down = false; G.i = 0; G.trail = []; },
     q: G => G.ok / G.R, stat: G => [`Selo ${Math.min(G.k + 1, G.R)} de ${G.R}`, `Feitos ${G.ok}`],
     draw(c, G) {
-      tBg(c, '#2a2f66', '#0d1026'); c.lineWidth = 2; c.strokeStyle = 'rgba(159,216,255,.25)'; c.setLineDash([5, 6]); c.beginPath(); c.arc(180, 180, 165, 0, 6.2832); c.stroke(); c.setLineDash([]);
-      const P = G.P || []; { c.strokeStyle = 'rgba(255,211,106,.28)'; c.lineWidth = 3; c.setLineDash([6, 7]); c.beginPath(); P.forEach((p, k) => k ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)); c.stroke(); c.setLineDash([]); }
-      if (G.i > 0) { c.strokeStyle = TCOL.ink; c.lineWidth = 9; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); for (let k = 0; k < G.i; k++) k ? c.lineTo(P[k].x, P[k].y) : c.moveTo(P[k].x, P[k].y); c.stroke(); c.strokeStyle = TCOL.gold; c.lineWidth = 5; c.stroke(); }
-      if (G.trail && G.trail.length > 1) { c.strokeStyle = 'rgba(159,243,230,.85)'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); G.trail.forEach((t, k) => k ? c.lineTo(t[0], t[1]) : c.moveTo(t[0], t[1])); c.stroke(); }
-      P.forEach((p, k) => { const done = k < G.i, nx = k === G.i; if (nx) { c.beginPath(); c.arc(p.x, p.y, G.tol, 0, 6.2832); c.fillStyle = 'rgba(255,211,106,.16)'; c.fill(); }
-        tDot(c, p.x, p.y, nx ? 17 : 14, done ? TCOL.gold : nx ? '#fff6c8' : '#3a4478', 3); tTxt(c, String(k + 1), p.x, p.y + 1, 18, done ? '#3a2606' : nx ? '#3a2606' : '#cfd8ff'); });
-      const k = Math.max(0, G.tl / G.T); c.fillStyle = 'rgba(0,0,0,.4)'; c.fillRect(30, 342, 300, 8); c.fillStyle = k > 0.3 ? TCOL.mana : TCOL.red; c.fillRect(30, 342, 300 * k, 8);
+      tFundo(c, 'selo', '#2a2f66', '#0d1026'); const P = G.P || [], linha = (L, cor, lw) => { c.strokeStyle = cor; c.lineWidth = lw; c.beginPath(); L.forEach(([x, y], k) => k ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); };
+      c.lineCap = c.lineJoin = 'round'; const L = P.map(p => [p.x, p.y]);
+      c.setLineDash([2, 10]); linha(L, '#fff1c8', 4); c.setLineDash([]);
+      if (G.i > 1) { linha(L.slice(0, G.i), TCOL.ink, 14); linha(L.slice(0, G.i), '#ffb52e', 9); linha(L.slice(0, G.i), '#fff1b8', 3); }
+      if (G.trail && G.trail.length > 1) { linha(G.trail, TCOL.ink, 9); linha(G.trail, TCOL.mana, 5); }
+      P.forEach((p, k) => { const done = k < G.i, nx = k === G.i; if (nx) { c.beginPath(); c.arc(p.x, p.y, G.tol, 0, 6.2832); c.fillStyle = 'rgba(255,241,200,.25)'; c.fill(); }
+        if (!tFig(c, done ? 'feita' : nx ? 'vez' : 'falta', p.x, p.y, nx ? 50 : 43)) tDot(c, p.x, p.y, nx ? 17 : 14, done ? TCOL.gold : nx ? '#fff6c8' : '#3a4478', 3);
+        if (done || nx) { c.font = `${nx ? 21 : 18}px "Lilita One", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#2a1640'; c.fillText(k + 1, p.x, p.y + 1); } else tTxt(c, String(k + 1), p.x, p.y + 1, 18, '#fff1c8'); });
+      const k = Math.max(0, G.tl / G.T); tBarra(c, k, k > 0.3 ? TCOL.mana : TCOL.red);
     } },
   // 2. ESFERAS DE MANA: toque nas esferas antes que escapem; evite as esferas sombrias
   esf: { name: 'Esferas de Mana', ico: 'esf', rw: 'mana', what: 'de mana na hora',
@@ -175,19 +177,20 @@ const TRN = {
     pares(d) { const v = this.vars(d); return [[v.tot, 'esferas'], [`${trnNum(v.v / 70)}×`, 'de velocidade'], [v.nd, v.nd > 1 ? 'são sombrias' : 'é sombria']]; },
     secs: q => 3, // s de produção por esfera pega (×nível)
     start(G, d) { Object.assign(G, this.vars(d)); G.bag = Array.from({ length: G.tot }, (_, k) => k < G.nd); for (let k = G.tot - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [G.bag[k], G.bag[j]] = [G.bag[j], G.bag[k]]; } G.O = []; G.sp = 0.3; G.every = 18 / G.tot; G.r = 23; G.got = 0; G.miss = 0; G.good = 0; G.bad = 0; G.msg = 'Toque nas esferas de mana!'; },
-    tick(G, dt) { G.sp -= dt; if (!G.bag.length && !G.O.some(o => !o.hit)) return trnFinish(); if (G.sp <= 0 && G.bag.length) { G.sp = G.every * (0.7 + Math.random() * 0.6); const dk = G.bag.pop(); G.O.push({ x: 40 + Math.random() * 280, y: 380, ph: Math.random() * 6, dk, v: G.v * (0.85 + Math.random() * 0.3), c: dk ? '#4a2a6a' : [TCOL.mana, TCOL.sky, TCOL.rune, TCOL.pink][Math.floor(Math.random() * 4)] }); if (!dk) G.good++; }
+    tick(G, dt) { G.sp -= dt; if (!G.bag.length && !G.O.some(o => !o.hit)) return trnFinish(); if (G.sp <= 0 && G.bag.length) { G.sp = G.every * (0.7 + Math.random() * 0.6); const dk = G.bag.pop(); const i = Math.floor(Math.random() * 4); G.O.push({ x: 40 + Math.random() * 280, y: 380, ph: Math.random() * 6, dk, i, v: G.v * (0.85 + Math.random() * 0.3), c: dk ? '#4a2a6a' : [TCOL.mana, TCOL.sky, TCOL.rune, TCOL.pink][i] }); if (!dk) G.good++; }
       for (const o of G.O) { o.y -= o.v * dt; o.ph += dt * 2; o.x += Math.sin(o.ph) * 30 * dt; if (o.y < -30 && !o.gone) { o.gone = true; if (!o.dk) G.miss++; } }
       if (G.O.length > 30 || G.O.some(o => o.gone || o.hit)) G.O = G.O.filter(o => !o.gone && !(o.hit > 0.35)); for (const o of G.O) if (o.hit) o.hit += dt; },
     down(G, x, y) { let best = null, bd = 1e9; for (const o of G.O) { if (o.hit) continue; const d = Math.hypot(o.x - x, o.y - y); if (d < G.r + 14 && d < bd) { bd = d; best = o; } } if (!best) return; best.hit = 0.001;
       if (best.dk) { G.got = Math.max(0, G.got - 2); G.bad++; G.msg = 'Esfera sombria! −2'; trnFx(false); } else { G.got++; trnNote(G.got % 6 + 1); G.msg = `${G.got} esferas`; } },
     q: G => G.good ? Math.min(1, G.got / Math.max(6, G.good * 0.9)) : 0, stat: G => [`Faltam ${G.bag.length + G.O.filter(o => !o.hit && !o.gone).length} esferas`, `Pegas ${G.got}`],
     draw(c, G) {
-      tBg(c, '#1e3a5e', '#08101e'); c.fillStyle = 'rgba(255,90,106,.12)'; c.fillRect(0, 0, 360, 26); c.strokeStyle = 'rgba(255,90,106,.5)'; c.setLineDash([6, 6]); c.lineWidth = 2; c.beginPath(); c.moveTo(0, 26); c.lineTo(360, 26); c.stroke(); c.setLineDash([]);
+      tFundo(c, 'esf', '#1e3a5e', '#08101e');
       for (const o of G.O) { const s = o.hit ? 1 + o.hit * 3 : 1; c.globalAlpha = o.hit ? Math.max(0, 1 - o.hit * 3) : 1;
-        if (o.dk) { c.save(); c.translate(o.x, o.y); c.rotate(o.ph); c.beginPath(); for (let k = 0; k < 16; k++) { const a = k / 16 * 6.2832, rr = (k % 2 ? G.r * 0.8 : G.r * 1.15) * s; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } c.closePath(); c.fillStyle = o.c; c.fill(); c.lineWidth = 3; c.strokeStyle = TCOL.ink; c.stroke(); tDot(c, -5, -3, 3, '#ff4f6d', 1.5); tDot(c, 5, -3, 3, '#ff4f6d', 1.5); c.restore(); }
-        else { tDot(c, o.x, o.y, G.r * s, o.c, 3); c.beginPath(); c.arc(o.x - G.r * 0.3, o.y - G.r * 0.3, G.r * 0.28, 0, 6.2832); c.fillStyle = 'rgba(255,255,255,.75)'; c.fill(); }
+        if (o.dk) { c.save(); c.translate(o.x, o.y); c.rotate(Math.sin(o.ph) * 0.25); if (!tFig(c, 'sombria', 0, 0, G.r * 2.35 * s)) tDot(c, 0, 0, G.r * s, o.c, 3); c.restore(); }
+        else if (!tFig(c, 'esfera' + o.i, o.x, o.y, G.r * 2.45 * s)) tDot(c, o.x, o.y, G.r * s, o.c, 3);
+        if (o.hit) { c.strokeStyle = o.dk ? TCOL.red : '#fff'; c.lineWidth = 4; for (let k = 0; k < 8; k++) { const a = k * 0.7854 + 0.4, r = G.r * (1 + o.hit * 4); c.beginPath(); c.moveTo(o.x + Math.cos(a) * r, o.y + Math.sin(a) * r); c.lineTo(o.x + Math.cos(a) * (r + 9), o.y + Math.sin(a) * (r + 9)); c.stroke(); } }
         c.globalAlpha = 1; }
-      const k = G.bag.length / G.tot; c.fillStyle = 'rgba(0,0,0,.4)'; c.fillRect(30, 342, 300, 8); c.fillStyle = TCOL.mana; c.fillRect(30, 342, 300 * k, 8);
+      tBarra(c, G.bag.length / G.tot, TCOL.mana);
     } },
   // 3. EQUILÍBRIO DO CAJADO: mantenha o cajado em pé na faixa verde, segurando o lado para onde quer empurrar
   equ: { name: 'Equilíbrio do Cajado', ico: 'equ', rw: 'escudo', what: 'de escudo da torre',
@@ -203,16 +206,14 @@ const TRN = {
     down(G, x) { G.push = x < 180 ? -1 : 1; G.px = x; }, move(G, x) { if (G.push) G.push = x < 180 ? -1 : 1; }, up(G) { G.push = 0; },
     q: G => Math.min(1, G.inz / G.dur), stat: G => [`Faltam ${Math.ceil(Math.max(0, G.left))} s`, `Na faixa ${Math.round(G.inz)} s`],
     draw(c, G) {
-      tBg(c, '#2e4a3a', '#0c1610'); const cx = 180, cy = 300, L = 200;
-      c.lineWidth = 26; c.lineCap = 'butt'; c.strokeStyle = 'rgba(255,90,106,.35)'; c.beginPath(); c.arc(cx, cy, L * 0.62, -Math.PI / 2 - 1.0, -Math.PI / 2 + 1.0); c.stroke();
-      c.strokeStyle = 'rgba(143,240,122,.6)'; c.beginPath(); c.arc(cx, cy, L * 0.62, -Math.PI / 2 + G.zc - G.zone, -Math.PI / 2 + G.zc + G.zone); c.stroke();
-      if (G.push) { c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(G.push < 0 ? 0 : 180, 0, 180, 360); }
-      tTxt(c, '‹', 34, 180, 54, G.push < 0 ? TCOL.gold : 'rgba(255,255,255,.4)'); tTxt(c, '›', 326, 180, 54, G.push > 0 ? TCOL.gold : 'rgba(255,255,255,.4)');
-      c.save(); c.translate(cx, cy); c.rotate(G.a); c.lineCap = 'round'; c.strokeStyle = TCOL.ink; c.lineWidth = 16; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -L); c.stroke(); c.strokeStyle = '#a8703f'; c.lineWidth = 10; c.stroke();
-      c.strokeStyle = TCOL.ink; c.lineWidth = 4; c.beginPath(); c.arc(0, -L - 4, 15, Math.PI * 0.15, Math.PI * 0.85, true); c.stroke(); tDot(c, 0, -L - 10, 13, Math.abs(G.a - G.zc) < G.zone ? TCOL.mana : '#ff9a8a', 3); c.restore();
-      tDot(c, cx, cy + 6, 14, '#6b7290', 3); c.fillStyle = '#3a4060'; c.fillRect(cx - 60, cy + 18, 120, 14); c.strokeStyle = TCOL.ink; c.lineWidth = 3; c.strokeRect(cx - 60, cy + 18, 120, 14);
-      const wx = Math.max(-1, Math.min(1, G.wind / 1.8)); tTxt(c, wx > 0.1 ? 'vento →' : wx < -0.1 ? '← vento' : 'vento calmo', 180, 30, 20, '#d8f0ff');
-      const k = Math.max(0, G.left / G.dur); c.fillStyle = 'rgba(0,0,0,.4)'; c.fillRect(30, 342, 300, 8); c.fillStyle = TCOL.green; c.fillRect(30, 342, 300 * k, 8);
+      tFundo(c, 'equ', '#2e4a3a', '#0c1610'); const cx = 180, cy = 300, R = 124, na = Math.abs(G.a - G.zc) < G.zone, arco = (a, b, cor, lw) => { c.lineWidth = lw; c.strokeStyle = cor; c.beginPath(); c.arc(cx, cy, R, a - Math.PI / 2, b - Math.PI / 2); c.stroke(); };
+      c.lineCap = 'butt'; arco(-1.025, 1.025, TCOL.ink, 32); arco(-1, 1, '#d8505a', 25); arco(G.zc - G.zone - 0.02, G.zc + G.zone + 0.02, TCOL.ink, 25); arco(G.zc - G.zone, G.zc + G.zone, na ? '#9cf47e' : '#5fc85a', 25);
+      const wx = Math.max(-1, Math.min(1, G.wind / 1.8)); // o vento risca o céu para o lado em que empurra
+      if (Math.abs(wx) > 0.1) { c.lineCap = 'round'; c.strokeStyle = '#fff'; c.lineWidth = 3.5; const d = Math.sign(wx), t = (G.dur - G.left) * 150; for (let k = 0; k < 5; k++) { const w = 26 + 46 * Math.abs(wx), x = ((t + k * 97) % 460) - 50, X = d > 0 ? x : 360 - x, y = 62 + (k * 53) % 150; c.beginPath(); c.moveTo(X, y); c.quadraticCurveTo(X + d * w / 2, y - 7, X + d * w, y); c.stroke(); } }
+      for (const d of [-1, 1]) { const on = G.push === d, x = 180 + d * 148; c.save(); c.translate(x + (on ? d * 4 : 0), 236); c.scale(d, 1); c.beginPath(); c.moveTo(-15, -11); c.lineTo(0, -11); c.lineTo(0, -23); c.lineTo(21, 0); c.lineTo(0, 23); c.lineTo(0, 11); c.lineTo(-15, 11); c.closePath(); c.lineJoin = 'round'; c.lineWidth = 7; c.strokeStyle = TCOL.ink; c.stroke(); c.fillStyle = on ? '#fff1c8' : '#8f5cf5'; c.fill(); c.restore(); }
+      c.save(); c.translate(cx, cy); c.rotate(G.a); if (!tFig(c, na ? 'cajado' : 'cajadoFora', 0, -120, 285)) { c.lineCap = 'round'; c.strokeStyle = '#a8703f'; c.lineWidth = 12; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -200); c.stroke(); tDot(c, 0, -210, 13, na ? TCOL.mana : '#ff9a8a', 3); } c.restore();
+      tTxt(c, wx > 0.1 ? 'Vento para a direita' : wx < -0.1 ? 'Vento para a esquerda' : 'Vento calmo', 180, 24, 20, '#fff1c8');
+      tBarra(c, Math.max(0, G.left / G.dur), TCOL.green);
     } },
   // 4. ALQUIMIA RÁPIDA: ponha os ingredientes da receita no caldeirão na ordem certa, o mais rápido possível
   alqr: { name: 'Alquimia Rápida', ico: 'alqr', rw: 'fragmentos', what: 'de Fragmentos dos inimigos',
@@ -225,13 +226,13 @@ const TRN = {
     recipe(G) { G.rec = []; for (let k = 0; k < 4; k++) G.rec.push(Math.floor(Math.random() * G.V)); G.i = 0; G.tl = G.T; },
     next(G, ok) { if (ok) { G.done++; G.msg = `Poção ${G.done} pronta!`; } else G.bad = 0.5; trnFx(ok); G.k++; if (G.k >= G.R) return trnFinish(); this.recipe(G); },
     // centro e meia altura de cada pote; a última fileira fica centralizada
-    pos(k, V) { const r = Math.floor(k / 3), n = Math.min(3, V - r * 3), x = 180 + (k % 3 - (n - 1) / 2) * 110; return V > 6 ? [x, 219 + r * 46, 20] : [x, 238 + r * 74, 30]; },
+    pos(k, V) { const r = Math.floor(k / 3), n = Math.min(3, V - r * 3), x = 180 + (k % 3 - (n - 1) / 2) * 110; return V > 6 ? [x, 219 + r * 46, 20] : [x, 236 + r * 65, 29]; },
     tick(G, dt) { if (G.bub > 0) G.bub -= dt; if (G.bad > 0) G.bad -= dt; G.tl -= dt; if (G.tl <= 0) { G.msg = 'O tempo da receita acabou!'; this.next(G, false); } },
     down(G, x, y) { for (let k = 0; k < G.V; k++) { const [px, py, hh] = this.pos(k, G.V); if (Math.abs(x - px) < 50 && Math.abs(y - py) <= hh + 3) { const ing = G.slot[k];
       if (ing === G.rec[G.i]) { G.i++; G.bub = 0.3; trnNote(G.i + 1); if (G.i >= G.rec.length) this.next(G, true); }
       else { G.msg = 'Ingrediente errado! A poção estragou'; this.next(G, false); } return; } } },
     q: G => G.done / G.R, stat: G => [`Receita ${Math.min(G.k + 1, G.R)} de ${G.R}`, `Poções ${G.done}`],
-    icon(c, i, x, y, s) { const [n, col] = this.ING[i]; c.save(); c.translate(x, y); c.scale(s, s); c.lineWidth = 3; c.strokeStyle = TCOL.ink; c.fillStyle = col; c.lineJoin = 'round';
+    icon(c, i, x, y, s) { const [n, col] = this.ING[i]; if (tFig(c, n === 'cristal' ? 'gema' : n, x, y, 40 * s)) return; c.save(); c.translate(x, y); c.scale(s, s); c.lineWidth = 3; c.strokeStyle = TCOL.ink; c.fillStyle = col; c.lineJoin = 'round';
       if (n === 'cogumelo') { c.fillStyle = '#f1e6c8'; c.fillRect(-5, -2, 10, 14); c.strokeRect(-5, -2, 10, 14); c.fillStyle = col; c.beginPath(); c.arc(0, -2, 15, Math.PI, 0); c.closePath(); c.fill(); c.stroke(); tDot(c, -6, -8, 2.6, '#fff', 1.2); tDot(c, 5, -6, 2.2, '#fff', 1.2); }
       else if (n === 'pena') { c.beginPath(); c.moveTo(-10, 14); c.quadraticCurveTo(-12, -6, 10, -16); c.quadraticCurveTo(8, 6, -10, 14); c.fill(); c.stroke(); c.beginPath(); c.moveTo(-10, 14); c.lineTo(6, -10); c.stroke(); }
       else if (n === 'cristal') { c.beginPath(); c.moveTo(0, -16); c.lineTo(11, -2); c.lineTo(0, 16); c.lineTo(-11, -2); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.moveTo(-11, -2); c.lineTo(11, -2); c.stroke(); }
@@ -243,15 +244,14 @@ const TRN = {
       else { c.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k / 10 * 6.2832, r = k % 2 ? 6.5 : 15; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.fill(); c.stroke(); }
       c.restore(); },
     draw(c, G) {
-      tBg(c, '#3a2a4a', '#120c18');
-      // caldeirão e receita
-      c.fillStyle = '#3a3446'; c.strokeStyle = TCOL.ink; c.lineWidth = 4; c.beginPath(); c.moveTo(118, 120); c.quadraticCurveTo(116, 190, 180, 192); c.quadraticCurveTo(244, 190, 242, 120); c.closePath(); c.fill(); c.stroke();
-      c.fillStyle = G.bad > 0 ? '#8a3a3a' : '#7fe37a'; c.beginPath(); c.ellipse(180, 120, 64, 12, 0, 0, 6.2832); c.fill(); c.stroke();
-      if (G.bub > 0) for (let k = 0; k < 3; k++) tDot(c, 160 + k * 20, 104 - (0.3 - G.bub) * 80 - k * 6, 6, '#9ff3a0', 2);
-      const n = G.rec.length, w = 48; G.rec.forEach((r, k) => { const x = 180 - (n - 1) * w / 2 + k * w, y = 52; c.globalAlpha = k < G.i ? 0.3 : 1; c.fillStyle = k === G.i ? 'rgba(255,211,106,.25)' : 'rgba(0,0,0,.3)'; c.beginPath(); c.arc(x, y, 21, 0, 6.2832); c.fill(); if (k === G.i) { c.lineWidth = 3; c.strokeStyle = TCOL.gold; c.stroke(); } this.icon(c, r, x, y, 0.9); c.globalAlpha = 1; });
-      // prateleira
-      for (let k = 0; k < G.V; k++) { const [px, py, hh] = this.pos(k, G.V); c.fillStyle = '#5a3a2a'; c.strokeStyle = TCOL.ink; c.lineWidth = 3; c.beginPath(); c.roundRect ? c.roundRect(px - 46, py - hh, 92, 2 * hh, 12) : c.rect(px - 46, py - hh, 92, 2 * hh); c.fill(); c.stroke(); this.icon(c, G.slot[k], px, py, G.V > 6 ? 0.95 : 1.25); }
-      const k = Math.max(0, G.tl / G.T); c.fillStyle = 'rgba(0,0,0,.4)'; c.fillRect(30, 342, 300, 8); c.fillStyle = TCOL.rune; c.fillRect(30, 342, 300 * k, 8);
+      tFundo(c, 'alqr', '#3a2a4a', '#120c18');
+      if (!tFig(c, G.bad > 0 ? 'estragou' : 'caldeirao', 180, 139, 128)) { c.fillStyle = '#3a3446'; c.fillRect(120, 118, 120, 72); }
+      if (G.bub > 0) for (let k = 0; k < 5; k++) tDot(c, 146 + k * 17, 112 - (0.3 - G.bub) * 90 - (k * 7) % 12, 5 + k % 3 * 2, k % 2 ? '#c8ffb0' : '#6fe06a', 2.5);
+      const n = G.rec.length, w = 50; G.rec.forEach((r, k) => { const x = 180 - (n - 1) * w / 2 + k * w, y = 51; if (k === G.i) { c.beginPath(); c.arc(x, y, 23, 0, 6.2832); c.fillStyle = '#8f5cf5'; c.fill(); c.lineWidth = 3; c.strokeStyle = TCOL.ink; c.stroke(); }
+        c.globalAlpha = k < G.i ? 0.3 : 1; this.icon(c, r, x, y, 1); c.globalAlpha = 1; });
+      const placa = (x, y, a, b, r, cor) => { c.fillStyle = cor; c.beginPath(); c.roundRect ? c.roundRect(x - a, y - b, 2 * a, 2 * b, r) : c.rect(x - a, y - b, 2 * a, 2 * b); c.fill(); };
+      for (let k = 0; k < G.V; k++) { const [px, py, hh] = this.pos(k, G.V); placa(px, py, 48, hh + 1, 13, TCOL.ink); placa(px, py, 45, hh - 2, 11, '#c98a48'); placa(px, py + 1.5, 45, hh - 3.5, 10, '#e8b87a'); this.icon(c, G.slot[k], px, py, G.V > 6 ? 0.98 : 1.36); }
+      const k = Math.max(0, G.tl / G.T); tBarra(c, k, k > 0.3 ? TCOL.rune : TCOL.red);
     } },
   // 5. DUELO DE ESPELHO: o reflexo do mago lança magias; toque no escudo da mesma cor antes que cheguem
   esp: { name: 'Duelo de Espelho', ico: 'esp', rw: 'dano', what: 'de dano da torre nas hordas',
@@ -270,16 +270,13 @@ const TRN = {
       if (b.e === e) { b.out = 0.001; G.blk++; trnNote(e + 2); G.msg = `Bloqueou ${this.EL[e][0]}!`; } else { G.msg = `Esse era ${this.EL[b.e][0]}!`; b.k = Math.min(0.99, b.k + 0.25); trnFx(false); } },
     q: G => G.blk / G.tot, stat: G => [`Magia ${Math.min(G.shot, G.tot)} de ${G.tot}`, `Bloqueios ${G.blk}`],
     draw(c, G) {
-      tBg(c, '#30284e', '#0c0a1a');
-      // espelho com o reflexo
-      c.fillStyle = '#c9a24a'; c.strokeStyle = TCOL.ink; c.lineWidth = 4; c.beginPath(); c.ellipse(180, 58, 50, 50, 0, 0, 6.2832); c.fill(); c.stroke();
-      c.fillStyle = '#4a5a8a'; c.beginPath(); c.ellipse(180, 58, 39, 39, 0, 0, 6.2832); c.fill(); c.stroke();
-      c.fillStyle = '#5a4ed8'; c.beginPath(); c.moveTo(180, 28); c.lineTo(164, 60); c.lineTo(196, 60); c.closePath(); c.fill(); c.lineWidth = 3; c.stroke(); tDot(c, 180, 68, 9, '#ffd8b0', 2.4); c.fillStyle = '#e9e1cc'; c.beginPath(); c.moveTo(172, 72); c.lineTo(180, 92); c.lineTo(188, 72); c.closePath(); c.fill(); c.stroke();
-      if (G.cast > 0) tDot(c, 180, 104, 10 + G.cast * 20, 'rgba(255,255,255,.5)', 2);
-      for (const b of G.B) { const y = 110 + b.k * 180, x = 180 + (b.x - 180) * b.k, col = this.EL[b.e][1]; if (b.out) { c.globalAlpha = Math.max(0, 1 - b.out * 2.5); tDot(c, x, y, 16 + b.out * 40, b.miss ? '#ff5a6a' : col, 3); c.globalAlpha = 1; continue; }
-        c.strokeStyle = col; c.globalAlpha = 0.4; c.lineWidth = 8; c.beginPath(); c.moveTo(180 + (b.x - 180) * Math.max(0, b.k - 0.12), 110 + Math.max(0, b.k - 0.12) * 180); c.lineTo(x, y); c.stroke(); c.globalAlpha = 1; tDot(c, x, y, 15, col, 3); tDot(c, x - 4, y - 4, 4, '#fff', 0.1); }
+      tFundo(c, 'esp', '#30284e', '#0c0a1a');
+      if (G.cast > 0) { c.beginPath(); c.arc(180, 61, 57 + (0.3 - G.cast) * 40, 0, 6.2832); c.lineWidth = 5; c.globalAlpha = G.cast / 0.3; c.strokeStyle = '#d8f0ff'; c.stroke(); c.globalAlpha = 1; }
+      for (const b of G.B) { const em = k => [180 + (b.x - 180) * k, 118 + k * 170], [x, y] = em(b.k), col = this.EL[b.e][1]; if (b.out) { c.globalAlpha = Math.max(0, 1 - b.out * 2.5); if (!tFig(c, 'magia' + b.e, x, y, 46 + b.out * 110)) tDot(c, x, y, 16 + b.out * 40, col, 3); c.globalAlpha = 1; continue; }
+        for (let q = 3; q > 0; q--) if (b.k > q * 0.055) { const [a, d] = em(b.k - q * 0.055); tDot(c, a, d, 11 - q * 2.4, JOGO_ESC[b.e][1], 2.5); }
+        if (!tFig(c, 'magia' + b.e, x, y, 46)) tDot(c, x, y, 15, col, 3); }
       if (G.fl > 0) { c.fillStyle = `rgba(255,60,80,${G.fl * 0.6})`; c.fillRect(0, 0, 360, 360); }
-      const w = 360 / G.nE; for (let e = 0; e < G.nE; e++) { const x = w * e + w / 2, pr = G.press === e && G.pt > 0; c.save(); c.translate(x, 322 + (pr ? 3 : 0)); c.fillStyle = this.EL[e][1]; c.strokeStyle = TCOL.ink; c.lineWidth = 4; c.beginPath(); c.moveTo(0, -26); c.lineTo(26, -18); c.lineTo(22, 10); c.lineTo(0, 26); c.lineTo(-22, 10); c.lineTo(-26, -18); c.closePath(); c.fill(); c.stroke(); c.restore(); tTxt(c, this.EL[e][0], x, 322 + (pr ? 3 : 0), 16, '#fff'); }
+      const w = 360 / G.nE, t = G.nE > 5 ? 68 : G.nE > 4 ? 76 : 82; for (let e = 0; e < G.nE; e++) { const x = w * e + w / 2, pr = G.press === e && G.pt > 0; if (!tFig(c, 'escudo' + e, x, 311 - (pr ? 6 : 0), t * (pr ? 1.1 : 1))) tDot(c, x, 311, 24, this.EL[e][1], 4); tTxt(c, this.EL[e][0], x, 348, 15, '#fff'); }
       if (G.pt > 0) G.pt -= 1 / 60;
     } },
 };
@@ -291,6 +288,7 @@ function trnOpen(id) {
   if (TRNG.cur || MEM.st) return false; const D = TRN[id]; if (!D) return false;
   if (H_.active) { return false; }
   if (!trnReady(id)) { return false; }
+  artesJogos();
   const cv = $('trnCv'), dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== 360 * dpr) { cv.width = cv.height = 360 * dpr; } TRNG.cx = cv.getContext('2d'); TRNG.cx.setTransform(dpr, 0, 0, dpr, 0, 0); TRNG.cv = cv;
   const G = { id, msg: '' }; D.start(G, trnD(id)); G.ready = 1.3; TRNG.cur = id; TRNG.G = G;
   $('trnT').textContent = D.name; $('trnLv').innerHTML = trnPares(D.pares(trnD(id))); $('trnView').style.setProperty('--tr', SALAS['tre:' + id].c); $('trnView').hidden = false; SND.play('invocacao'); trnTick(0); return true;
@@ -325,7 +323,7 @@ function trnRw(id) { const D = TRN[id], lm = trnLvMul(id), k = owns('tr_' + id +
   if (D.rw === 'mana') return [fmtTime(D.secs(1) * lm * upMul('trnesf')), 'de produção por esfera que você pega'];
   return [`+${Math.round(D.pct(0.25) * lm)}% a +${Math.round(D.pct(1) * lm)}%`, `${D.what}, por ${Math.round(12 * k)} a ${Math.round(20 * k)} min`]; }
 function renderTrn() {
-  if (curTab !== 'tre') return; const v = CV.tre; if (!TRN[v]) return; const id = v, D = TRN[id], s = trnS(id), now = Date.now(), on = trnOn(id), rd = trnReady(id), box = $('trnBox-' + id); if (!box) return;
+  if (curTab !== 'tre') return; if (!tjPronto) artesJogos(); const v = CV.tre; if (!TRN[v]) return; const id = v, D = TRN[id], s = trnS(id), now = Date.now(), on = trnOn(id), rd = trnReady(id), box = $('trnBox-' + id); if (!box) return;
   const sig = s.lv + '|' + s.xp + '|' + on + '|' + rd + '|' + (H_.active ? 1 : 0) + '|' + s.best + '|' + trnProd();
   if (sig !== TRNV.sig[id]) { TRNV.sig[id] = sig;
     const [faixa, oq] = trnRw(id);

@@ -515,63 +515,32 @@ function updateShield(dt, t, n) {
   shieldMesh.userData.ring.material.emissive.copy(u.uColor.value);
 }
 
-/* ---------- v259: o castelo. Muralha de pedra em volta da torre, com ameias, torres redondas, portão na frente (+z) e pátio de pedra ----------
-   Tudo junto por material (poucos desenhos): muralha + torres + portão ~8 desenhos com contorno, ameias numa InstancedMesh só. */
+/* ---------- v259: o castelo. Muralha em volta da torre, com torres redondas, portão na frente (+z) e pátio de pedra ----------
+   Peças do Blender (modelos/castelo.py). Tudo junto por material: 5 desenhos, mais o contorno. */
 const CASTLE = { g: null, R: 0, torres: [] };
-const WALL_T = 1.7, WALL_WH = 4.4, GATE_W = 7; // espessura, altura da muralha e largura da abertura do portão
+const WALL_T = 1.7, WALL_WH = 4.4, GATE_W = 7, MURO_L = 6.9; // espessura, altura da muralha, largura da abertura do portão e comprimento de um pedaço de muro
 function castleMats() {
   if (CASTLE.m) return CASTLE.m;
-  const st = MAT.stone.map.clone(); st.needsUpdate = true; st.repeat.set(1, 1); st.userData.keep = true;
-  const m = { wall: std('#ffffff', { map: st }), top: std('#7d84a3'), cren: std('#8d94b4'), roof: MAT.roof, trim: MAT.trimPlain, wood: std('#6b4a32'), iron: std('#2a2838'), win: MAT.win, flag: std('#7fe3d4', { side: THREE.DoubleSide }), patio: std('#767c98', { map: _tex(cobbleCanvas(), PATIO_R / 1.3, PATIO_R / 1.3) }), curb: std('#5d6482'), curbF: std('#3e4360') };
-  m.col = toonMat({ color: '#ffffff', vertexColors: true }); ['top', 'cren', 'roof', 'trim', 'wood', 'iron', 'curb'].forEach(k => { m[k] = std(m[k].color.getStyle()); m[k].userData.flat = true; }); // só servem de cor: viram m.col
+  const m = { flag: std('#7fe3d4', { side: THREE.DoubleSide }), patio: std('#767c98', { map: _tex(cobbleCanvas(), PATIO_R / 1.3, PATIO_R / 1.3) }), curbF: std('#3e4360') };
   Object.values(m).forEach(x => { x.userData.keep = true; }); m.patio.map.userData.keep = true; layerFix(m.patio, 3);
   return CASTLE.m = m;
 }
 function buildCastle(R = WALL_R) {
   if (!THREEOK) return; if (CASTLE.g) { scene.remove(CASTLE.g); CASTLE.g.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); }
-  const M = castleMats(), g = new THREE.Group(), half = GATE_W / 2 / R, a0 = half, len = Math.PI * 2 - 2 * half;
-  // muralha: face de fora (um pouco inclinada), face de dentro (virada para dentro) e o caminho de ronda em cima
-  const reps = Math.round(Math.PI * 2 * R / 10);
-  const outer = new THREE.CylinderGeometry(R, R + 0.35, WALL_WH, 160, 1, true, a0, len); outer.translate(0, WALL_WH / 2, 0);
-  { const uv = outer.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * reps); }
-  const inner = new THREE.CylinderGeometry(R - WALL_T, R - WALL_T, WALL_WH, 160, 1, true, a0, len); inner.translate(0, WALL_WH / 2, 0); inner.scale(-1, 1, 1); // espelhar: as faces passam a olhar para dentro
-  { const nn = inner.attributes.normal, uv = inner.attributes.uv; for (let i = 0; i < nn.count; i++) { nn.setXYZ(i, -nn.getX(i), 0, -nn.getZ(i)); uv.setX(i, uv.getX(i) * reps); } }
-  const top = new THREE.RingGeometry(R - WALL_T, R, 160, 1, a0 - Math.PI / 2, len); top.rotateX(-Math.PI / 2); top.translate(0, WALL_WH, 0);
-  // ameias na beira de fora (uma InstancedMesh só, com contorno)
-  const step = 2.3, n = Math.floor(len * R / step), crenG = new THREE.BoxGeometry(1.15, 0.95, 0.55);
-  const parts = new THREE.Group(); parts.add(mesh(outer, M.wall), mesh(inner, M.wall), mesh(top, M.top));
-  for (let i = 0; i < n; i++) { const a = a0 + (i + 0.5) / n * len, r = R - 0.3, c = mesh(crenG, M.cren, Math.sin(a) * r, WALL_WH + 0.47, Math.cos(a) * r); c.rotation.y = a; parts.add(c); }
-  // torres redondas: duas no portão e o resto espalhado pela volta
-  const tcyl = new THREE.CylinderGeometry(1, 1.08, 1, 18), tcone = new THREE.ConeGeometry(1, 1, 18), tbox = new THREE.BoxGeometry(1, 1, 1), win = new THREE.BoxGeometry(0.5, 1.1, 0.3);
-  CASTLE.torres = [];
-  const tower = (a, big) => { CASTLE.torres.push(a);
-    const r = R - WALL_T / 2, x = Math.sin(a) * r, z = Math.cos(a) * r, tr = big ? 2.7 : 2.3, th = big ? 8.2 : 7;
-    const body = mesh(tcyl, M.wall, x, th / 2, z); body.scale.set(tr, th, tr); parts.add(body);
-    const crown = mesh(tcyl, M.top, x, th + 0.35, z); crown.scale.set(tr * 1.16, 0.7, tr * 1.16); parts.add(crown);
-    for (let k = 0; k < 8; k++) { const b = (k + 0.5) / 8 * Math.PI * 2, c = mesh(tbox, M.cren, x + Math.sin(b) * tr * 1.05, th + 1.05, z + Math.cos(b) * tr * 1.05); c.scale.set(0.75, 0.75, 0.45); c.rotation.y = b; parts.add(c); }
-    const roof = mesh(tcone, M.roof, x, th + 0.7 + tr * 1.1, z); roof.scale.set(tr * 1.22, tr * 2.2, tr * 1.22); parts.add(roof);
-    const pole = mesh(tbox, M.iron, x, th + 0.7 + tr * 2.2 + 0.7, z); pole.scale.set(0.12, 1.6, 0.12); parts.add(pole);
-    const fl = mesh(new THREE.PlaneGeometry(1.3, 0.75), M.flag, x + Math.cos(a) * 0.68, th + 0.7 + tr * 2.2 + 1.1, z - Math.sin(a) * 0.68); fl.rotation.y = a + Math.PI / 2; parts.add(fl); // bandeirinha virada de lado
-    // janelinhas acesas (magia lá dentro), viradas para dentro e para fora
-    for (const s of [1, -1]) { const w = mesh(win, M.win, x + Math.sin(a) * tr * s * 0.98, th * 0.62, z + Math.cos(a) * tr * s * 0.98); w.rotation.y = a; parts.add(w); }
+  const M = castleMats(), g = new THREE.Group(), half = GATE_W / 2 / R, a0 = half, len = Math.PI * 2 - 2 * half, forma = [], rente = [], luz = [], jan = [], flags = new THREE.Group(); CASTLE.torres = [];
+  const torre = (a, big) => { CASTLE.torres.push(a); // torres redondas: duas no portão (telhado rubro) e o resto espalhado pela volta
+    const r = R - WALL_T / 2, k = big ? 1.17 : 1, x = Math.sin(a) * r, z = Math.cos(a) * r, m = lugar(a, x, 0, z, k, k);
+    forma.push(['mur_torre', big ? TELHA_RUBRA : CASTELO_COR, m]); rente.push(['mur_torre_pedra', CASTELO_COR, m]); jan.push(['mur_torre_janela', COR_JANELA, m]);
+    const fl = mesh(new THREE.PlaneGeometry(1.5, 0.85), M.flag, x + Math.cos(a) * 0.8, 13.45 * k, z - Math.sin(a) * 0.8); fl.rotation.y = a; flags.add(fl); // bandeirinha virada de lado
   };
-  tower(half + 2.6 / R, true); tower(-half - 2.6 / R, true);
-  const NT = Math.max(4, Math.round(len * R / 34)); for (let i = 1; i < NT; i++) tower(a0 + i / NT * len, false);
-  // portão: arco de pedra sobre a abertura, portas de madeira abertas e uma faixa de runas acesas
-  { const z = R - WALL_T / 2, gw = GATE_W + 0.2, gh = WALL_WH + 2.2;
-    const fr = archShape(gw + 1.6, gh); fr.holes.push(archShape(gw - 1.2, gh - 1.4));
-    const arch = mesh(new THREE.ExtrudeGeometry(fr, { depth: WALL_T + 0.4, bevelEnabled: false, curveSegments: 12 }), M.trim, 0, 0, z - WALL_T / 2 - 0.2); parts.add(arch);
-    const lw = (gw - 1.2) / 2;
-    for (const s of [-1, 1]) { const leaf = mesh(tbox, M.wood, s * (lw + 0.15), (gh - 1.6) / 2 - 0.3, z - WALL_T / 2 - 0.9 - lw / 2 * 0); leaf.scale.set(0.25, gh - 2.6, lw); leaf.position.set(s * (lw - 0.1), (gh - 2.6) / 2, z - WALL_T / 2 - lw / 2 - 0.2); parts.add(leaf);
-      for (const yy of [0.25, 0.7]) { const band = mesh(tbox, M.iron, s * (lw - 0.1), (gh - 2.6) * yy, z - WALL_T / 2 - lw / 2 - 0.2); band.scale.set(0.3, 0.22, lw * 0.96); parts.add(band); } }
-    const rune = mesh(tbox, M.win, 0, gh - 0.55, z + WALL_T / 2 + 0.25); rune.scale.set(gw * 0.55, 0.35, 0.12); parts.add(rune);
-    const rune2 = rune.clone(); rune2.position.z = z - WALL_T / 2 - 0.25; parts.add(rune2);
-  }
-  // as peças de cor lisa viram uma malha só com cor por vértice (1 desenho + contorno em vez de 1 por cor)
-  parts.updateMatrixWorld(true);
-  parts.children.forEach(m => { const mt = m.material; if (!mt.userData.flat) return; let q = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); const k = q.attributes.position.count, A = new Float32Array(k * 3);
-    for (let i = 0; i < k; i++) { A[i * 3] = mt.color.r; A[i * 3 + 1] = mt.color.g; A[i * 3 + 2] = mt.color.b; } q.setAttribute('color', new THREE.BufferAttribute(A, 3)); m.geometry = q; m.material = M.col; });
-  g.add(mergeByMat(parts)); [tcyl, tcone, tbox, win, crenG].forEach(x => x.dispose());
+  const NT = Math.max(4, Math.round(len * R / 34)); torre(half + 2.6 / R, true); torre(-half - 2.6 / R, true); for (let i = 1; i < NT; i++) torre(a0 + i / NT * len, false);
+  // muro: entre uma torre e outra cabem pedaços inteiros, curvados até o raio; o pilar com cristal entra um sim, um não
+  for (let i = 0; i < NT; i++) { const n = Math.max(1, Math.round(len / NT * R / MURO_L)), da = len / NT / n;
+    for (let k = 0; k < n; k++) { const am = a0 + i / NT * len + (k + 0.5) * da, nome = k % 2 ? 'mur_pilar' : 'mur_liso';
+      const curva = (p, nn) => { const a = am + p.x / MURO_L * da, s = Math.sin(a), c = Math.cos(a), r = R + p.z; p.set(s * r, p.y, c * r); nn.set(nn.x * c + nn.z * s, nn.y, nn.z * c - nn.x * s); };
+      forma.push([nome, CASTELO_COR, curva]); rente.push([nome + '_pedra', CASTELO_COR, curva]); if (k % 2) luz.push(['mur_pilar_luz', COR_RUNA, curva]); } }
+  const mp = lugar(0, 0, 0, R - WALL_T / 2); forma.push(['mur_portao', CASTELO_COR, mp]); rente.push(['mur_portao_pedra', CASTELO_COR, mp]); luz.push(['mur_portao_luz', COR_RUNA, mp]);
+  g.add(outline(juntaPecas(forma, MAT.pedra)), juntaPecas(rente, MAT.pedra, true), outline(juntaPecas(luz, MAT.runa)), juntaPecas(jan, MAT.win, true), mergeByMat(flags, true));
   CASTLE.g = g; CASTLE.R = R; scene.add(g);
   if (!CASTLE.patio) { // pátio de pedra em volta da torre, com meio-fio (fica fixo; só a muralha se mexe)
     const patio = new THREE.Mesh(new THREE.RingGeometry(RT * 1.18 + 1.6, PATIO_R, 64, 1), M.patio); patio.rotation.x = -Math.PI / 2; patio.position.y = 0.1; scene.add(patio);

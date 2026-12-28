@@ -445,20 +445,6 @@ function grassMat(hex, span) {
   m.customProgramCacheKey = () => 'grasssnow2'; return m;
 }
 function _tex(cv, rx, ry, srgb) { const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; if (srgb === false) t.encoding = THREE.LinearEncoding; return t; }
-// devolve as texturas de um nível (2 a 4) e quanto tempo levou para desenhar
-function towerTexLevel(L) {
-  const cf = TEXLV.cfg[L]; if (!cf) return null; const t0 = performance.now();
-  const st = paintStones(Object.assign({ H: cf.W / 2, minW: 46, maxW: 80, base: [78, 86, 122], seed: 7 }, cf));
-  const tr = paintStones(Object.assign({}, cf, { W: cf.W / 2, H: cf.W / 8, rows: 1, fixedW: 64 * 2, base: [80, 88, 126], seed: 3, moss: cf.moss * 0.6, ivy: 0, runes: false, stains: 0, ao: 0 }));
-  const rf = cf.roof ? paintStones(Object.assign({}, cf, { W: cf.W / 4, H: cf.W / 4, rows: 2, fixedW: 300, base: [86, 72, 124], seed: 9, moss: cf.moss, ivy: 0, runes: false, stains: 0, ao: 0, hatch: 0 })) : null;
-  const out = {
-    stone: { map: _tex(st.color, 3, 1), glow: _tex(st.glow, 3, 1), normal: st.normal ? _tex(st.normal, 3, 1, false) : null },
-    trim: { map: _tex(tr.color, 8, 1), normal: tr.normal ? _tex(tr.normal, 8, 1, false) : null },
-    roof: rf ? { map: _tex(rf.color, 1, 1), normal: rf.normal ? _tex(rf.normal, 1, 1, false) : null } : null,
-  };
-  out.ms = Math.round(performance.now() - t0);
-  return out;
-}
 function archShape(w, h) { const s = new THREE.Shape(); s.moveTo(-w/2, 0); s.lineTo(-w/2, h - w/2); s.absarc(0, h - w/2, w/2, Math.PI, 0, true); s.lineTo(w/2, 0); s.lineTo(-w/2, 0); return s; }
 
 let MAT = {};
@@ -469,10 +455,10 @@ function initScene() {
   renderer.shadowMap.enabled = false;
   scene = new THREE.Scene(); scene.background = C('#0b0f22');
   camera = new THREE.PerspectiveCamera(42, 1, 0.5, 900);
-  const TT = towerTexLevel(3);
   MAT = {
-    stone: std('#ffffff', { map: TT.stone.map, normalMap: TT.stone.normal, emissiveMap: TT.stone.glow, emissive: '#ffffff', emissiveIntensity: 0.9, flatShading: false, roughness: 0.9 }),
-    trim: std('#ffffff', { map: TT.trim.map, normalMap: TT.trim.normal }), merlon: std('#ffffff', { map: TT.roof.map, normalMap: TT.roof.normal }), trimPlain: std('#4a5277'), roof: std('#4b3f6e'), door: std('#120f1c'),
+    pedra: std('#ffffff', { vertexColors: true }), // torre e muralha feitas no Blender: a cor vem nos pontos
+    runa: toonMat({ color: '#ffffff', vertexColors: true, emissive: '#35c9b8', emissiveIntensity: 0.9 }), // cristais do castelo, que pulsam
+    trimPlain: std('#4a5277'), roof: std('#4b3f6e'), door: std('#120f1c'),
     win: toonMat({ color: '#f2b45a', emissive: '#f2b45a', emissiveIntensity: 1.2, side: THREE.DoubleSide }),
   };
   Object.values(MAT).forEach(m => { m.userData.keep = true; });
@@ -567,34 +553,30 @@ function initScene() {
   buildShield();
   GENS.forEach(g => famG[g.id] = []);
 }
-// entrada da torre: portal de pedra em arco, porta de madeira, degraus, lanternas e caminho até o escudo
-function buildEntrance() {
-  const g = new THREE.Group(), wood = std('#6b4a32'), iron = std('#2a2838'), pave = std('#4a4e63'), y0 = 0.4, Z = RT * 1.02;
-  [wood, iron, pave].forEach(m => { m.userData.keep = true; });
-  const ow = 2.7, oh = 3.7, iw = 1.9, ih = 3.2;
-  const frameS = archShape(ow, oh); frameS.holes.push(archShape(iw, ih));
-  const frame = mesh(new THREE.ExtrudeGeometry(frameS, { depth: 1.3, bevelEnabled: false, curveSegments: 10 }), MAT.trimPlain, 0, y0, Z - 0.45); g.add(frame);
-  const back = mesh(new THREE.ShapeGeometry(archShape(iw, ih)), MAT.door, 0, y0, Z - 0.3); g.add(back); // fundo escuro do arco
-  const leaf = mesh(new THREE.ExtrudeGeometry(archShape(iw - 0.05, ih - 0.03), { depth: 0.12, bevelEnabled: false, curveSegments: 10 }), wood, 0, y0, Z + 0.35); g.add(leaf);
-  const bandG = new THREE.BoxGeometry(iw - 0.1, 0.12, 0.06);
-  g.add(mesh(bandG, iron, 0, y0 + 0.7, Z + 0.5), mesh(bandG, iron, 0, y0 + 2.1, Z + 0.5));
-  g.add(mesh(new THREE.BoxGeometry(0.06, ih - 0.15, 0.05), iron, 0, y0 + (ih - 0.15) / 2, Z + 0.5)); // junta das duas folhas
-  const ringG = new THREE.TorusGeometry(0.13, 0.035, 6, 12);
-  g.add(mesh(ringG, MAT.trimPlain, -0.25, y0 + 1.35, Z + 0.53), mesh(ringG, MAT.trimPlain, 0.25, y0 + 1.35, Z + 0.53));
-  const key = mesh(new THREE.OctahedronGeometry(0.22, 0), glow('#7fe3d4', 1.3), 0, y0 + oh - 0.15, Z + 0.88); key.scale.y = 1.4; g.add(key); // runa na pedra-chave
-  // telhadinho sobre o portal
-  const tri = new THREE.Shape(); tri.moveTo(-1.75, 0); tri.lineTo(0, 1.1); tri.lineTo(1.75, 0); tri.lineTo(-1.75, 0);
-  g.add(mesh(new THREE.ExtrudeGeometry(tri, { depth: 1.6, bevelEnabled: false }), MAT.roof, 0, y0 + oh, Z - 0.55));
-  // degraus
-  g.add(mesh(new THREE.BoxGeometry(3.4, 0.2, 1.7), MAT.trimPlain, 0, 0.1, Z + 1.15), mesh(new THREE.BoxGeometry(2.9, 0.2, 1.1), MAT.trimPlain, 0, 0.3, Z + 0.9));
-  // lanternas dos dois lados
-  const postG = new THREE.CylinderGeometry(0.08, 0.11, 2.3, 6), lampG = new THREE.BoxGeometry(0.36, 0.42, 0.36), capG = new THREE.ConeGeometry(0.32, 0.35, 4);
-  for (const sx of [-1, 1]) {
-    const x = sx * 2.1, z = Z + 1.6;
-    g.add(mesh(postG, iron, x, 1.15, z), mesh(lampG, MAT.win, x, 2.5, z));
-    const c = mesh(capG, MAT.roof, x, 2.88, z); c.rotation.y = Math.PI / 4; g.add(c);
+/* ---------- Torre e muralha feitas no Blender (modelos/castelo.py) ----------
+   Peças que se repetem (andar, cinta, pedaço de muro...) entram todas numa malha só por material: forma com contorno, pedras rentes sem contorno, cristais e janelas acesas. */
+//               parede     clara      escura     junta      moldura    sombra     madeira    madeira2   ferro      ouro       ouro2      telha      telha2     beiral     pano       chão
+const CASTELO_COR = ['#6a71a4', '#7e86ba', '#565d90', '#2b3058', '#959dcb', '#474d7e', '#96592f', '#66391f', '#34334c', '#d59a2c', '#f2c860', '#3a52b8', '#4a64d0', '#232f74', '#6630b0', '#737aa6'];
+const castCor = o => Object.assign(CASTELO_COR.slice(), o), COR_RUNA = ['#7fe3d4', '#b8fff2', '#4fc4b6'], COR_JANELA = ['#ffd36a'];
+const TELHA_ROXA = castCor({ 11: '#6334b4', 12: '#7848cc', 13: '#371a70' }), TELHA_RUBRA = castCor({ 11: '#b83440', 12: '#cf4a54', 13: '#701a2c' });
+// list: [nome da peça, cores, lugar]; lugar é uma Matrix4 ou uma função que move o ponto e a normal (o muro é curvado assim)
+function juntaPecas(list, mat, noOutline) {
+  const gs = list.map(([n, c, m]) => [blenderGeo(n, c), m]); let nv = 0, ni = 0; for (const [g] of gs) { nv += g.attributes.position.count; ni += g.index.count; }
+  const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), K = new Float32Array(nv * 3), I = new Uint32Array(ni), v = new THREE.Vector3(), w = new THREE.Vector3(), n3 = new THREE.Matrix3(); let o = 0, q = 0;
+  for (const [g, m] of gs) {
+    const p = g.attributes.position, n = g.attributes.normal, ix = g.index.array, f = typeof m === 'function'; if (!f) n3.getNormalMatrix(m);
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); w.fromBufferAttribute(n, i); if (f) m(v, w); else { v.applyMatrix4(m); w.applyMatrix3(n3).normalize(); } v.toArray(P, (o + i) * 3); w.toArray(N, (o + i) * 3); }
+    K.set(g.attributes.color.array, o * 3); for (let i = 0; i < ix.length; i++) I[q + i] = ix[i] + o; o += p.count; q += ix.length;
   }
-  scene.add(ENTR = mergeByMat(g));
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); geo.setAttribute('color', new THREE.BufferAttribute(K, 3)); geo.setIndex(new THREE.BufferAttribute(I, 1));
+  const r = new THREE.Mesh(geo, mat); if (noOutline) r.userData.noOutline = true; return r;
+}
+const lugar = (a, x, y, z, k = 1, ky = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), a), new THREE.Vector3(k, ky, k));
+// entrada da torre: portal de pedra, porta de duas folhas, telhadinho, degraus e lanternas
+function buildEntrance() {
+  const g = new THREE.Group(), m = lugar(0, 0, 0, RT * 1.02);
+  g.add(juntaPecas([['tor_porta', TELHA_ROXA, m]], MAT.pedra), juntaPecas([['tor_porta_pedra', CASTELO_COR, m]], MAT.pedra, true), juntaPecas([['tor_porta_luz', COR_RUNA, m]], MAT.runa), juntaPecas([['tor_porta_janela', COR_JANELA, m]], MAT.win, true));
+  scene.add(ENTR = outline(g));
 }
 // junta as peças paradas que usam o mesmo material numa malha só (menos draw calls)
 function mergeByMat(g, noOutline) {
@@ -734,7 +716,7 @@ function ringWall(out, mat, o) {
     const hw = Math.asin(Math.min(0.99, (bd.wo / 2) / lerpR((ya + yb) / 2, d) * 1.01)), s = opens.slice().sort((p, q) => p - q);
     for (let i = 0; i < s.length; i++) { const a0 = s[i] + hw, a1 = (i + 1 < s.length ? s[i + 1] : s[0] + Math.PI * 2) - hw; if (a1 - a0 > 0.005) push(seg(a0, a1 - a0, ya, yb, d)); }
   };
-  for (const bd of all) doBand(bd, 0, g => out.add(new THREE.Mesh(g, mat)));
+  if (out) for (const bd of all) doBand(bd, 0, g => out.add(new THREE.Mesh(g, mat))); // sem out: só o forro de dentro (a torre usa a parede do Blender)
   if (o.lining) for (const bd of all) doBand(bd, o.T, g => o.lining.f.geo(g, bd.ya < o.y0 + (o.wainscot || 0) - 0.01 ? (o.wainCol || WOOD2) : o.liningCol || PLASTER));
   return lerpR;
 }
@@ -820,19 +802,22 @@ function towerRoom(B, kind, i, aw, ri, y) {
   }
   B.reset();
 }
+const CINTA_LISA = castCor({ 9: CASTELO_COR[1] }), COROA_COR = castCor({ 0: '#5a6194', 4: '#6f77a8', 9: '#b9801f', 15: '#4a5180' }); // o alto fica mais escuro: a luz do cristal bate nele
 function buildTower(stage) {
   const fl = towerFloors(stage);
   if (towerG) { scene.remove(towerG); disposeTree(towerG); }
   towerG = new THREE.Group();
-  const B = PB3(), T = 0.42, WO = 1.8, HO = 2.35, WI = 1.32, YA = 0.8; // vão na parede WO×HO; arco por dentro WI de largura
-  const frames = new THREE.Group(), stairs = [], stepsG = new THREE.Group(), stepG = new THREE.BoxGeometry(1.15, 0.14, 0.62), stepM = MAT.stairs || (MAT.stairs = std(WOODL)); stepM.userData.keep = true;
+  const B = PB3(), T = 0.42, WO = 1.8, HO = 2.35, YA = 0.8; // vão na parede WO×HO (igual ao de modelos/castelo.py)
+  const forma = [], rente = [], stairs = [], stepsG = new THREE.Group(), stepG = new THREE.BoxGeometry(1.15, 0.14, 0.62), stepM = MAT.stairs || (MAT.stairs = std(WOODL)); stepM.userData.keep = true;
   for (let i = 0; i < fl; i++) {
     const r = R0 * (1 - i * 0.03), y0 = i * FH, aw = [];
     for (let k = 0; k < 3; k++) aw.push(k * Math.PI * 2 / 3 + (i % 2 ? 0.35 : Math.PI / 3)); // 3 janelas; no térreo nenhuma fica na frente, onde está a entrada
     const rT = r * 0.97, rAt = y => r + (rT - r) * (y - y0) / FH;
-    const ro = { y0, h: FH, rB: r, rT, T, bands: [{ ya: y0 + YA, yb: y0 + YA + HO, opens: aw, wo: WO, wi: WI }], lining: B, wainscot: YA - 0.15, uvH: FH };
-    ringWall(towerG, MAT.stone, ro); ringFrames(frames, MAT.trimPlain, ro, B);
-    towerG.add(mesh(new THREE.CylinderGeometry(r * 1.07, r * 1.07, 0.2, 24), MAT.trim, 0, y0 + FH, 0));
+    const ro = { y0, h: FH, rB: r, rT, T, bands: [{ ya: y0 + YA, yb: y0 + YA + HO, opens: aw, wo: WO * r / R0 }], lining: B, wainscot: YA - 0.15, uvH: FH };
+    ringWall(null, null, ro);
+    const kr = r / R0, ma = lugar(aw[0], 0, y0, 0, kr); forma.push(['tor_andar', CASTELO_COR, ma]); rente.push(['tor_andar_pedra', CASTELO_COR, ma]);
+    if (i < fl - 1) forma.push(['tor_cinta', i % 2 ? CASTELO_COR : CINTA_LISA, lugar(0, 0, y0 + FH, 0, kr)]);
+    if ((fl - 1 - i) % 3 === 0 && i) for (const a of aw) { const b = a + Math.PI / 3, rb = r * 0.985, me = lugar(b, Math.sin(b) * rb, y0 + FH - 0.62, Math.cos(b) * rb); forma.push(['tor_estandarte', CASTELO_COR, me]); rente.push(['tor_estandarte_pedra', CASTELO_COR, me]); }
     const ri = rAt(y0 + 1.5) - T;
     B.reset(); B.f.geo(new THREE.CircleGeometry(ri + 0.02, 28), '#74492e', 0, y0 + (i ? 0.12 : 0.42), 0, -Math.PI / 2); // assoalho
     for (let k = 0; k < 6; k++) B.f.box(ri * 2 * Math.sqrt(Math.max(0, 1 - Math.pow((k - 2.5) / 3.1, 2))), 0.005, 0.03, 0, y0 + (i ? 0.13 : 0.43), (k - 2.5) * ri / 3.1, '#5a3a26'); // tábuas
@@ -842,13 +827,10 @@ function buildTower(stage) {
     { const fy = y0 + (i ? 0.12 : 0.42), a0 = aw[0] - 0.75, span = 1.5, N = 14, rr = ri - 0.62; stairs.push({ a0, span, r: rr, y0: fy, y1: y0 + FH + 0.12 });
       for (let k = 0; k < N; k++) { const a = a0 + (k + 0.5) / N * span, st = mesh(stepG, stepM, Math.sin(a) * rr, fy + (k + 1) * (FH - 0.1) / N - 0.06, Math.cos(a) * rr); st.rotation.y = a; stepsG.add(st); } }
   }
-  towerG.add(mesh(new THREE.CylinderGeometry(R0 * 1.12, R0 * 1.18, 0.4, 24), MAT.trim, 0, 0.2, 0));
-  const rTop = R0 * (1 - fl * 0.03);
-  towerG.add(mesh(new THREE.CylinderGeometry(rTop + 0.55, rTop + 0.15, 0.4, 24), MAT.trim, 0, fl * FH + 0.2, 0)); // terraço
-  const merG = new THREE.BoxGeometry(0.75, 1.0, 0.45);
-  for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; const mm = mesh(merG, MAT.merlon, Math.sin(a) * (rTop + 0.35), fl * FH + 0.9, Math.cos(a) * (rTop + 0.35)); mm.rotation.y = a; towerG.add(mm); }
-  towerG.add(frames); towerG.add(mergeByMat(stepsG)); B.add(towerG);
-  outline(towerG); bakeModel(towerG, true); towerG.userData.stairs = stairs; towerG.userData.fl = fl;
+  const mc = lugar(0, 0, fl * FH, 0, R0 * (1 - fl * 0.03) / 3.4); // o alto foi modelado com raio 3,4
+  forma.push(['tor_base', CASTELO_COR, lugar(0, 0, 0, 0)], ['tor_coroa', COROA_COR, mc]); rente.push(['tor_coroa_pedra', COROA_COR, mc]);
+  towerG.add(juntaPecas(forma, MAT.pedra), juntaPecas(rente, MAT.pedra, true), juntaPecas([['tor_coroa_luz', COR_RUNA, mc]], MAT.runa), mergeByMat(stepsG)); B.add(towerG);
+  outline(towerG); towerG.userData.stairs = stairs; towerG.userData.fl = fl;
   towerG.scale.set(TS, TS * TOWER_GY, TS); TH = fl * FH * TS * TOWER_GY; SH = TH + 8.5; scene.add(towerG); builtFloors = stage;
   layoutFamiliars(true);
 }

@@ -39,12 +39,12 @@ const COLHER = `async () => {
   // retratos dos familiares com o visual comprado também
   const retratos = await jogoBancoCru(null, THUMB_KEY) || {};
   const tinha = { ...S.upgrades }; GENS.forEach(g => { S.upgrades['look_' + g.id] = true; });
-  await makeThumbnails(); await new Promise(r => setTimeout(r, 500)); Object.assign(retratos, await jogoBancoCru(null, THUMB_KEY)); S.upgrades = tinha;
+  GENS.forEach(g => galeriaFoto(g.id)); await makeThumbnails(); await new Promise(r => setTimeout(r, 500)); Object.assign(retratos, await jogoBancoCru(null, THUMB_KEY)); GENS.forEach(g => { delete S.upgrades['look_' + g.id]; }); GENS.forEach(g => galeriaFoto(g.id)); S.upgrades = tinha;
 
   const banco = { [THUMB_KEY]: retratos, 'torre-monstros': { sig: BESTV.sig, pics: { ...BESTV.pics } } };
-  for (const k of ['torre-icones-3d', ARTE_KEY, GUERRA_KEY, HORDA_KEY, COLECAO_KEY, DESPERTAR_KEY, 'torre-toca', TREINO_KEY, JOGO_KEY]) banco[k] = await jogoBancoCru(null, k);
+  for (const k of ['torre-icones-3d', ARTE_KEY, GUERRA_KEY, HORDA_KEY, COLECAO_KEY, DESPERTAR_KEY, 'torre-toca', GALERIA_KEY, TREINO_KEY, JOGO_KEY]) banco[k] = await jogoBancoCru(null, k);
   banco[ATIV_KEY] = atPac; banco[COS_KEY] = COSF.c;
-  const memoria = { cast: CASTF, caminho: CAMF, cajado: [...CAJADO_IMG], raposa: [...PETF], bau: BAU_IMG };
+  const memoria = { cast: CASTF, caminho: CAMF, cajado: [...CAJADO_IMG], raposa: [...PETF], galeria: [...GALF], bau: BAU_IMG };
 
   // as imagens em PNG viram WebP, que pesa bem menos
   const feitas = new Map();

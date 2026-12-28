@@ -1,0 +1,29 @@
+/* ================= TREINOS: cartões da entrada, a tela de cada treino, melhorias e as janelas dos minijogos ================= */
+#trCards { grid-template-columns: repeat(2, minmax(0, 1fr)); } #trCards .wcard { padding: 10px 6px 13px; } #trCards .wcard svg { width: 104px; height: 104px; overflow: visible; } #trCards .wcard b { font-size: 20px; } #trCards .wcard small { font: 700 14px/1.2 var(--f-body); }
+#trCards .c-tup { grid-column: auto; grid-template-columns: none; justify-items: center; text-align: center; } #trCards .c-tup small { justify-self: center; text-align: center; }
+.tr-pend { transform-origin: 32px 44.8px; animation: trPend 1.5s ease-in-out infinite alternate; } @keyframes trPend { from { transform: rotate(-17deg); } to { transform: rotate(17deg); } }
+.tr-esf { transform-origin: 32px 32px; animation: trSobe 2.6s ease-in-out infinite; } @keyframes trSobe { 50% { transform: translateY(-3px); } }
+.tr-equ { transform-origin: 32px 56px; animation: trPesa 2.4s ease-in-out infinite; } @keyframes trPesa { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+
+/* a tela de um treino */
+#panel-tre .libgrid { gap: 10px; } #panel-tre .libgrid > .sub { margin: 5px 0 -2px; }
+.trcard { --p1: var(--s1); --p2: color-mix(in srgb, var(--p1) 84%, #fff); border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 0 3px 0 var(--ink); background: color-mix(in srgb, var(--p1) 52%, #10122a); overflow: hidden; color: #fff; }
+.trcard .plc { position: relative; display: grid; place-items: center; height: 176px; border-bottom: 2.5px solid var(--ink); background: repeating-conic-gradient(from 0deg at 50% 50%, var(--p1) 0 15deg, var(--p2) 0 30deg); } .trcard .plc svg { width: 164px; height: 164px; overflow: visible; }
+.trcard .lv { position: absolute; left: 10px; top: 10px; padding: 5px 11px 4px; border-radius: 99px; background: var(--ink); font: 900 15px/1.1 var(--f-body); color: #fff1c8; }
+.trcard .cx { display: grid; gap: 11px; padding: 12px; } .trcard .cx p, .trnota { margin: 0; font: 600 15px/1.32 var(--f-body); color: #f4f0f6; }
+.trcard .btn { width: 100%; min-height: 52px; font: 400 21px/1.1 var(--f-fantasy); } .book .trcard .btn:not(:disabled), .memv .membox > .btn { background: #8f5cf5; color: #fff1c8; }
+.tron { padding: 8px 11px; border-radius: 10px; background: #05060c73; } .tron span { font: 700 13.5px/1.2 var(--f-body); color: #f4f0f6; } .trcard .tron p { font-weight: 700; } .tron b { color: #8dffa8; font-weight: 900; }
+#panel-tre .runeBar { display: block; overflow: hidden; } #panel-tre .runeBar i { display: block; height: 100%; }
+/* quadros: número grande e o que ele quer dizer */
+.trq { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; } .trq div { padding: 9px 5px 10px; border: 2.5px solid var(--ink); border-radius: 12px; background: color-mix(in srgb, var(--s1, var(--tr)) 58%, #10122a); text-align: center; font: 700 13.5px/1.18 var(--f-body); color: #f4f0f6; } .trq b { display: block; margin-bottom: 2px; font: 900 22px/1.1 var(--f-num); color: #fff1c8; } .trq.verde b { color: #8dffa8; }
+.trcard .trq div { border: 0; background: #05060c73; }
+.trpremio { display: flex; align-items: center; gap: 11px; padding: 9px 12px; border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 0 3px 0 var(--ink); background: color-mix(in srgb, var(--s1) 58%, #10122a); } .trpremio img { width: 54px; height: 54px; } .trpremio p { margin: 0; font: 700 14.5px/1.25 var(--f-body); color: #f4f0f6; } .trpremio b { display: block; font: 900 23px/1.1 var(--f-num); color: #8dffa8; }
+.trplacar { display: grid; gap: 6px; padding: 10px 12px; border-radius: 12px; background: #05060c73; } .trplacar p { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0; font: 700 14.5px/1.25 var(--f-body); color: #f4f0f6; } .trplacar b { font: 900 16px/1.2 var(--f-num); color: #fff; white-space: nowrap; }
+/* melhorias */
+.trup .plc img { width: 88px; height: 88px; } .trup .lv { padding: 4px 10px 3px; border-radius: 99px; background: var(--ink); font: 900 14px/1.1 var(--f-body); color: #fff1c8; white-space: nowrap; } .trup h3 { margin: 0; font: 400 20px/1.1 var(--f-fantasy); color: #fff1c8; } .trup .cx > p { margin: 0; font: 600 14px/1.28 var(--f-body); color: #f1ecf4; } .trup .nums p { font-weight: 700; } .trup .btn { width: 100%; min-height: 44px; margin: 0; } .trup .selo { justify-self: start; }
+
+/* janelas dos minijogos: a cor de cada treino */
+#trnView .membox, #memView .membox { --s1: var(--tr); gap: 9px; } .memv #trnLv, .memv .trndf { width: min(360px, 100%); } .memv .trq div { padding: 6px 4px 7px; border: 0; background: #05060c73; font-size: 13px; } .memv .trq b { font-size: 18px; }
+.memv .membox > .btn { min-height: 48px; border: 2.5px solid var(--ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ink); background-image: none; text-shadow: none; font: 400 19px/1.1 var(--f-fantasy); } .memv .memstat { color: #f4f0f6; }
+:is(body.calm, body.sheet-min) [class^="tr-"] { animation: none !important; } @media (prefers-reduced-motion: reduce) { [class^="tr-"] { animation: none !important; } }
+@media (max-width: 860px) { #trCards, #panel-tre .libgrid { padding-bottom: 58px; } } /* o botão redondo não cobre o fim */

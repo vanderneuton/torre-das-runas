@@ -354,23 +354,32 @@ function updateHorde(dt, t) {
 /* ================= FEITIÇOS DE BATALHA ================= */
 const spellLvl = id => (S.spells && S.spells[id]) || 0;
 const spellCost = sp => Math.ceil(sp.base * Math.pow(sp.grow, spellLvl(sp.id)));
-const spellPow = sp => (1 + 0.35 * (spellLvl(sp.id) - 1)) * (1 + 0.25 * enchLvl('ardente')) * efM('spow'); // v260: Feitiços Ardentes
+const spellPow = (sp, lv = spellLvl(sp.id)) => (1 + 0.35 * (lv - 1)) * (1 + 0.25 * enchLvl('ardente')) * efM('spow'); // v260: Feitiços Ardentes
 // v282 (pedido do Vander): nenhum feitiço recarrega em menos de 4 s. Com tudo no máximo, a recarga fica em cerca de um terço da inicial (antes, 13%)
 const SPELL_CD_MIN = 4;
-const spellCd = sp => Math.max(SPELL_CD_MIN, sp.cd * Math.pow(0.97, Math.max(0, spellLvl(sp.id) - 1)) * (1 - Math.min(relicVal('spell'), 0.2)) * (1 - 0.03 * enchLvl('grimorio')) * (1 - 0.03 * enchLvl('mestrefeit')) / efM('cd'));
+const spellCd = (sp, lv = spellLvl(sp.id)) => Math.max(SPELL_CD_MIN, sp.cd * Math.pow(0.97, Math.max(0, lv - 1)) * (1 - Math.min(relicVal('spell'), 0.2)) * (1 - 0.03 * enchLvl('grimorio')) * (1 - 0.03 * enchLvl('mestrefeit')) / efM('cd'));
+// força de cada feitiço: a mesma conta vale na batalha e nos números do cartão
+const SPELL_HIT = { fogo: 5, raio: 14, gelo: 1.2, cadeia: 6, vento: 2 }; // dano, em segundos de tiros da torre
+const spellHeal = pow => Math.min((has('cura2') ? 0.5 : 0.3) * pow, 0.9), spellHops = lv => 5 + Math.floor((lv - 1) / 2) + (has('tempestade') ? 3 : 0), spellCold = () => has('gelo2') ? 10 : 6;
+const spellPush = lv => (0.18 + 0.02 * (lv - 1)) * (has('ciclone') ? 1.5 : 1) * (1 + relicVal('gust'));
+function spellNums(sp, lv, dps) {
+  const pow = spellPow(sp, lv), n = SPELL_HIT[sp.id] ? [['Dano', fmt(dps * SPELL_HIT[sp.id] * (sp.id === 'vento' && has('ciclone') ? 3 : 1) * pow)]] : [['Escudo', `+${fmtPct(spellHeal(pow))}`]];
+  if (sp.id === 'gelo') n.push(['Congela por', `${spellCold()} s`]); if (sp.id === 'cadeia') n.push(['Pulos', String(spellHops(lv))]); if (sp.id === 'vento') n.push(['Empurrão', fmtPct(spellPush(lv))]);
+  n.push(['Recarga', `${nfmt(spellCd(sp, lv), 1)} s`]); return n;
+}
 const spellReady = {}, spellMin = {}; let spellAim = null; // spellMin: antes desta hora nem a Vigília do Cajado libera o feitiço
 const spellEls = {}, spellBtns = {};
 SPELLS.forEach(sp => {
-  const el = makeArm(sp, false); el.querySelector('.buy').addEventListener('click', () => buySpell(sp)); { const c = document.createElement('div'); c.className = 'spcd'; el.querySelector('.ds').after(c); } $('spellList').appendChild(el); spellEls[sp.id] = el;
+  const el = makeArm(sp, false); el.querySelector('.buy').addEventListener('click', () => buySpell(sp)); $('spellList').appendChild(el); spellEls[sp.id] = el;
   const b = document.createElement('button'); b.type = 'button'; b.className = 'sp'; b.hidden = true; b.title = `${sp.name} (tecla ${sp.key}): ${sp.txt}`; b.setAttribute('aria-label', `${sp.name}, tecla ${sp.key}`);
   b.innerHTML = `<canvas></canvas><span class="k">${sp.key}</span><span class="cdv"></span><span class="cdn"></span>`; drawIcon(b.querySelector('canvas'), icoOf('SPELLS', sp), sp.color);
   b.addEventListener('click', () => trySpell(sp)); $('spellBar').appendChild(b); spellBtns[sp.id] = b;
 });
 function buySpell(sp) { if (spellLvl(sp.id) >= sp.max || !hordesOpen()) return; const c = spellCost(sp); if (S.shards < c) return; S.shards -= c; S.spells[sp.id] = spellLvl(sp.id) + 1; renderSpells(); renderSpellBar(); SND.play('compra'); }
 function renderSpells() {
-  const open = hordesOpen();
+  const open = hordesOpen(), dps = towerDps();
   SPELLS.forEach(sp => { const lv = spellLvl(sp.id), c = spellCost(sp); paintArm(spellEls[sp.id], lv, sp.max, lv ? `Melhorar ◆ ${fmt(c)}` : `Aprender ◆ ${fmt(c)}`, open && S.shards >= c);
-    const cd = spellEls[sp.id].querySelector('.spcd'), tx = `Recarga: ${nfmt(spellCd(sp), 1)} s`; if (cd.textContent !== tx) cd.textContent = tx; });
+    const a = lv ? spellNums(sp, lv, dps) : [], b = lv < sp.max ? spellNums(sp, lv + 1, dps) : []; armNums(spellEls[sp.id], (lv ? a : b).map(([nome], i) => [nome, a[i] && a[i][1], b[i] && b[i][1]])); });
 }
 function spellLeft(sp) { return Math.max(0, ((spellReady[sp.id] || 0) - performance.now()) / 1000); }
 function renderSpellBar() {
@@ -429,20 +438,20 @@ function spellHit(sp, at) {
   const alive = H_.enemies.filter(e => e.hp > 0);
   if (sp.id === 'fogo') {
     const R = has('fogo2') ? 9 : 6;
-    for (const e of alive) if (foePos(e).distanceTo(at) < R + (e.f.boss ? 1.5 : 0)) damage(e, base * 5 * pow);
+    for (const e of alive) if (foePos(e).distanceTo(at) < R + (e.f.boss ? 1.5 : 0)) damage(e, base * SPELL_HIT.fogo * pow);
     ringFx(at, R * 1.3, '#ff8a5b', 0.6); ringFx(at, R * 0.7, '#f2d35a', 0.6); burst3(at.clone().setY(0.6), 50, '#ff8a5b'); burst3(at.clone().setY(0.6), 26, '#f2d35a');
     if (THREEOK) { flashFx(at.clone().setY(1.5), R * 5, '#ff9a5b', 0.7); flashFx(at.clone().setY(1.8), R * 2.8, '#ffe08a', 0.45); columnFx(at, '#ff8a5b', 7); fxShake(0.7); } // v259: explosão bem maior
   } else if (sp.id === 'raio') {
     if (!alive.length) return; const tgt = alive.reduce((a, b) => a.hp > b.hp ? a : b); const p = foePos(tgt);
-    damage(tgt, base * 14 * pow); boltFx(p, '#d9ccff'); burst3(p.clone().setY(1), 36, '#d9ccff'); ringFx(p, 5, '#b59cff', 0.6); fxShake(0.6);
-    if (has('raio2')) { const rest = alive.filter(e => e !== tgt && e.hp > 0); if (rest.length) { const t2 = rest.reduce((a, b) => a.hp > b.hp ? a : b), p2 = foePos(t2); damage(t2, base * 14 * pow); boltFx(p2, '#d9ccff'); burst3(p2.clone().setY(1), 20, '#d9ccff'); } }
+    damage(tgt, base * SPELL_HIT.raio * pow); boltFx(p, '#d9ccff'); burst3(p.clone().setY(1), 36, '#d9ccff'); ringFx(p, 5, '#b59cff', 0.6); fxShake(0.6);
+    if (has('raio2')) { const rest = alive.filter(e => e !== tgt && e.hp > 0); if (rest.length) { const t2 = rest.reduce((a, b) => a.hp > b.hp ? a : b), p2 = foePos(t2); damage(t2, base * SPELL_HIT.raio * pow); boltFx(p2, '#d9ccff'); burst3(p2.clone().setY(1), 20, '#d9ccff'); } }
   } else if (sp.id === 'gelo') {
-    let nf = 0; for (const e of alive) { e.slowT = has('gelo2') ? 10 : 6; damage(e, base * 1.2 * pow); if (THREEOK) { const q = foePos(e).setY(1); burst3(q, 8, '#bfeaff'); if (nf++ < 14) flashFx(q, 6, '#9fe2ff', 0.6); } }
+    let nf = 0; for (const e of alive) { e.slowT = spellCold(); damage(e, base * SPELL_HIT.gelo * pow); if (THREEOK) { const q = foePos(e).setY(1); burst3(q, 8, '#bfeaff'); if (nf++ < 14) flashFx(q, 6, '#9fe2ff', 0.6); } }
     ringFx(new THREE.Vector3(0, 0, 0), FOREST_R + 2, '#5fd0ff', 0.75); ringFx(new THREE.Vector3(0, 0, 0), (SR + FOREST_R) / 2, '#bfeaff', 0.75); ringFx(new THREE.Vector3(0, 0, 0), SR + 1, '#5fd0ff', 0.6);
     if (THREEOK) { columnFx(new THREE.Vector3(0, 0, 0), '#9fe2ff', TH + 14); fxShake(0.35); } // v259: onda de gelo bem visível
   } else if (sp.id === 'cadeia') {
     if (!alive.length) return;
-    const hops = 5 + Math.floor((spellLvl(sp.id) - 1) / 2) + (has('tempestade') ? 3 : 0), left = alive.slice(); let cur = null, n = 0, dmg = base * 6 * pow;
+    const hops = spellHops(spellLvl(sp.id)), left = alive.slice(); let cur = null, n = 0, dmg = base * SPELL_HIT.cadeia * pow;
     while (left.length && n < hops) {
       const from = cur ? foePos(cur) : new THREE.Vector3(0, 0, 0); let bi = 0, bd = Infinity;
       left.forEach((e, i) => { const d = foePos(e).distanceTo(from); if (d < bd) { bd = d; bi = i; } });
@@ -453,11 +462,11 @@ function spellHit(sp, at) {
     }
     fxShake(0.45);
   } else if (sp.id === 'vento') {
-    const cic = has('ciclone'), push = (0.18 + 0.02 * (spellLvl(sp.id) - 1)) * (cic ? 1.5 : 1) * (1 + relicVal('gust'));
-    for (const e of alive) { e.d = Math.min(1, e.d + push * (e.f.boss ? 0.3 : 1)); if (has('furacao')) e.slowT = Math.max(e.slowT || 0, 4); damage(e, base * 2 * pow * (cic ? 3 : 1)); if (THREEOK) burst3(foePos(e).setY(1), 6, '#bff7e3'); }
+    const cic = has('ciclone'), push = spellPush(spellLvl(sp.id));
+    for (const e of alive) { e.d = Math.min(1, e.d + push * (e.f.boss ? 0.3 : 1)); if (has('furacao')) e.slowT = Math.max(e.slowT || 0, 4); damage(e, base * SPELL_HIT.vento * pow * (cic ? 3 : 1)); if (THREEOK) burst3(foePos(e).setY(1), 6, '#bff7e3'); }
     if (THREEOK) { gustFx(FOREST_R + 4, '#8ff0cf'); ringFx(new THREE.Vector3(0, 0, 0), SR + 2, '#8ff0cf', 0.75); ringFx(new THREE.Vector3(0, 0, 0), FOREST_R, '#bff7e3', 0.75); fxShake(0.4); }
   } else if (sp.id === 'cura') {
-    const heal = wallMax() * Math.min((has('cura2') ? 0.5 : 0.3) * pow, 0.9); wall = Math.min(wallMax(), wall + heal); shieldHit = 0.6;
+    const heal = wallMax() * spellHeal(pow); wall = Math.min(wallMax(), wall + heal); shieldHit = 0.6;
     ringFx(new THREE.Vector3(0, 0, 0), SR, '#7fe3d4', 0.7);
     if (THREEOK) { columnFx(new THREE.Vector3(0, 0, 0), '#7fe3d4', TH + 16); burst3(crystal.position, 40, '#7fe3d4'); // v259: o selo sobe pela torre e se espalha no escudo
       [250, 500].forEach((d, i) => setTimeout(() => ringFx(new THREE.Vector3(0, 0, 0), SR * (0.55 + 0.25 * i), i ? '#bff7ef' : '#7fe3d4', 0.7), d)); }

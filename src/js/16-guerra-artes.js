@@ -51,8 +51,8 @@ function artesGuerra() {
 // ícones 3D (os mesmos de Poderes Arcanos) nos feitiços, nas melhorias da torre, nos pactos e nos botões de feitiço da horda
 const GUERRA_ICO = {
   spell: { fogo: 'flame', raio: 'bolt', gelo: 'floco', cura: 'heart', cadeia: 'chain', vento: 'swirl' },
-  arm: { dano: 'arrow', cad: 'orb', toque: 'hand', gelo: 'floco', saque: 'bag', muralha: 'shield', altar: 'cup' },
-  pact: { carne: 'meat', furia: 'flame', multidao: 'skull', coroa: 'crown' },
+  arm: { dano: 'arrow', cad: 'veloz', toque: 'punho', gelo: 'fosso', saque: 'bag', muralha: 'shield', altar: 'cup' },
+  pact: { carne: 'meat', furia: 'furia', multidao: 'multidao', coroa: 'crown' },
 };
 function icosGuerra() {
   const poe = (el, forma) => { if (!el || !ICO3D_IMG[forma]) return; const cv = el.querySelector('canvas'); let im = el.querySelector('img.i3');

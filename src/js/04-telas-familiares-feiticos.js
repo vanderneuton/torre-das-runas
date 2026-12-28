@@ -505,14 +505,31 @@ function renderShop(force) {
 const armEls = {}, pactEls = {};
 function makeArm(def, isPact) {
   const el = document.createElement('div'); el.className = 'arm' + (isPact ? ' pact' : '');
-  el.innerHTML = `<span class="ico"><canvas></canvas></span><div style="min-width:0"><div class="nm"></div><div class="ds"></div></div><div class="act"><span class="lv"></span>${isPact ? '<button type="button" class="minus" aria-label="Desfazer um nível">−</button>' : ''}<button type="button" class="buy"></button></div><div class="seg"></div>`;
+  // placa colorida com o desenho e o nível; ao lado, nome, o que faz, os números (agora e no próximo nível) e o botão
+  el.dataset.k = def.id; el.innerHTML = `<div class="plc"><span class="ico"><canvas></canvas></span><span class="lv"></span><div class="seg"></div></div><div class="cx"><div class="nm"></div><div class="ds"></div><div class="nums"></div><div class="act">${isPact ? '<button type="button" class="minus" aria-label="Desfazer um nível">−</button>' : ''}<button type="button" class="buy"></button></div></div>`;
   drawIcon(el.querySelector('canvas'), icoOf(isPact ? 'PACTS' : 'ARSENAL', def), def.color);
   el.querySelector('.nm').textContent = def.name; el.querySelector('.ds').textContent = def.txt;
-  const seg = el.querySelector('.seg'); if (def.max === Infinity) { seg.className = 'armnow'; return el; } // sem limite: no lugar das barrinhas, quanto dá agora
+  const seg = el.querySelector('.seg'); if (def.max === Infinity) { seg.remove(); return el; }
+  if (def.max > 10) { seg.classList.add('cheia'); seg.appendChild(document.createElement('i')); return el; } // muitos níveis: uma barra só que enche
   seg.style.gridTemplateColumns = `repeat(${def.max}, 1fr)`;
   for (let i = 0; i < def.max; i++) seg.appendChild(document.createElement('i'));
   return el;
 }
+/* números do item: [nome, agora, no próximo nível, tipo]. Sem "agora" (ainda não comprado) ou sem "próximo" (nível máximo) aparece um valor só */
+const SETA_NUM = '<svg viewBox="0 0 16 12" aria-label="passa para"><path d="M1 4.2h7V1l7 5-7 5V7.8H1Z"/></svg>';
+function armNums(el, linhas) {
+  const curto = (a, b) => { const i = a.indexOf(' '); return i > 0 && b.endsWith(a.slice(i)) ? a.slice(0, i) : a; }; // mesma unidade dos dois lados: escreve uma vez só
+  const h = linhas.map(([nome, a, b, tipo]) => `<p class="${tipo || ''}"><span>${nome}</span><b>${a && b && a !== b ? `${curto(a, b)}${SETA_NUM}<em>${b}</em>` : a || `<em>${b}</em>`}</b></p>`).join('');
+  if (el._nums !== h) { el._nums = h; el.querySelector('.nums').innerHTML = h; }
+}
+const ARM_NUM = { dano: 'Dano', cad: 'Tiros e dano', toque: 'Dano', gelo: 'Lentidão', saque: 'Fragmentos', muralha: 'Vida do escudo', altar: 'Mana' };
+// cada nível de dificuldade tem um lado ruim e um prêmio
+const PACT_NUM = {
+  carne: [['Vida deles', l => `+${fmtPct(0.4 * l)}`], ['Fragmentos', l => `+${fmtPct(0.35 * l)}`]],
+  furia: [['Dano deles', l => `+${fmtPct(0.35 * l)}`], ['Fragmentos', l => `+${fmtPct(0.3 * l)}`]],
+  multidao: [['Inimigos', l => `+${2 * l}`], ['Achar relíquia', l => `+${fmtPct(0.005 * l)}`]],
+  coroa: [['Vida do chefe', l => `+${fmtPct(0.6 * l)}`], ['Relíquia lendária', l => fmtPct(0.08 + 0.04 * l)]],
+};
 ARSENAL.forEach(a => { const el = makeArm(a, false); el.querySelector('.buy').addEventListener('click', () => buyArm(a)); $('armList').appendChild(el); armEls[a.id] = el; });
 PACTS.forEach(a => { const el = makeArm(a, true); el.querySelector('.buy').addEventListener('click', () => buyPact(a)); el.querySelector('.minus').addEventListener('click', () => dropPact(a)); $('pactList').appendChild(el); pactEls[a.id] = el; });
 const armCost = a => Math.ceil(a.base * Math.pow(a.grow, armLvl(a.id)));
@@ -532,17 +549,18 @@ function buyPact(a) {
 }
 function dropPact(a) { if (pactsLocked() || pactLvl(a.id) <= 0) return; S.pacts[a.id] = pactLvl(a.id) - 1; renderArsenal(); }
 function paintArm(el, lv, max, costTxt, canBuy) {
-  el.querySelector('.lv').textContent = max === Infinity ? `Nv ${lv}` : `${lv}/${max}`;
+  const nv = el.querySelector('.lv'), tx = `Nível ${lv}`; if (nv.textContent !== tx) nv.textContent = tx; el.classList.toggle('novo', !lv);
   const b = el.querySelector('.buy'); shardBtn(b, lv >= max ? 'Máximo' : costTxt); b.disabled = !canBuy || lv >= max; b.classList.toggle('selo', lv >= max);
-  el.querySelectorAll('.seg i').forEach((c, i) => c.classList.toggle('on', i < lv));
+  const ch = el.querySelector('.seg.cheia i'); if (ch) ch.style.width = lv / max * 100 + '%'; else el.querySelectorAll('.seg i').forEach((c, i) => c.classList.toggle('on', i < lv));
 }
 function renderArsenal() {
   const open = hordesOpen(); renderSpells();
   ARSENAL.forEach(a => { const lv = armLvl(a.id), c = armCost(a); paintArm(armEls[a.id], lv, a.max, `Melhorar ◆ ${fmt(c)}`, open && S.shards >= c);
-    if (a.max === Infinity) { const n = armEls[a.id].querySelector('.armnow'), tx = `Agora: +${fmtPct(armVal(a.id))} de mana · sem limite de nível`; if (n.textContent !== tx) n.textContent = tx; } });
+    const v = l => (a.id === 'gelo' ? '' : '+') + fmtPct(armVal(a.id, l)); armNums(armEls[a.id], [[ARM_NUM[a.id], lv ? v(lv) : '', lv < a.max ? v(lv + 1) : '']]); });
   PACTS.forEach(a => {
     const lv = pactLvl(a.id), free = pactPaid(a.id) > lv, c = free ? 0 : pactCost(a);
-    const el = pactEls[a.id]; paintArm(el, lv, a.max, free ? 'Refazer (grátis)' : `${lv ? 'Aumentar' : 'Aceitar'} ◆ ${fmt(c)}`, open && !pactsLocked() && S.shards >= c);
+    const el = pactEls[a.id]; paintArm(el, lv, a.max, free ? 'Refazer grátis' : `${lv ? 'Aumentar' : 'Aceitar'} ◆ ${fmt(c)}`, open && !pactsLocked() && S.shards >= c);
+    armNums(el, PACT_NUM[a.id].map(([nome, f], i) => [nome, lv || a.id === 'coroa' && i ? f(lv) : '', lv < a.max ? f(lv + 1) : '', i ? 'bom' : 'mau']));
     el.querySelector('.minus').disabled = !open || pactsLocked() || lv <= 0;
   });
 }

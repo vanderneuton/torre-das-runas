@@ -2027,6 +2027,68 @@ def icones_batalha():
 
 
 
+def icones_itens():
+    """Ícones próprios dos itens de compra da Batalha, para nenhum repetir o desenho de outro."""
+    # punho fechado: 0 pele · 1 pele escura · 2 manga · 3 ouro · 4 mana
+    c = parte('ic_punho')
+    bloco(c, (0.02, 0.2, 0), (1.12, 0.86, 0.6), 1, borda=0.16)
+    for x, alto in ((-0.42, 0.56), (-0.14, 0.68), (0.14, 0.66), (0.42, 0.54)):
+        tubo(c, [(x, 0.02, 0.36), (x, 0.1 + alto * 0.5, 0.42), (x, 0.14 + alto * 0.76, 0.24)], [0.15, 0.165, 0.15], 0, 10)
+        bola(c, (x, 0.14 + alto * 0.76, 0.24), (0.15, 0.14, 0.15), 0, seg=10, aneis=7)
+        bola(c, (x, 0.02, 0.36), (0.15, 0.13, 0.15), 0, seg=10, aneis=7)
+    tubo(c, [(-0.6, -0.06, 0.28), (-0.3, -0.12, 0.56), (0.16, -0.06, 0.58)], [0.17, 0.17, 0.15], 0, 10)
+    bola(c, (0.18, -0.06, 0.58), (0.16, 0.15, 0.15), 0, seg=10, aneis=7)
+    bloco(c, (0.02, -0.62, 0), (0.98, 0.5, 0.62), 2, borda=0.1)
+    bloco(c, (0.02, -0.38, 0.01), (1.12, 0.14, 0.72), 3, borda=0.04)
+    cristal(c, (0.02, -0.86, 0.3), 0.42, 0.17, (4, 4, 4))
+    # cristal com asas: 0 cristal · 1 claro · 2 escuro · 3 asa · 4 sombra da asa · 5 ouro
+    c = parte('ic_veloz')
+    for s in (-1, 1):
+        for k, (comp, ang, y) in enumerate(((0.86, 38, 0.1), (0.72, 14, -0.04), (0.52, -10, -0.16))):
+            a = math.radians(ang)
+            ca, sa = math.cos(a), math.sin(a)
+            fig = [(0, -0.1), (comp * 0.7, -0.14), (comp, 0.04), (comp * 0.66, 0.13), (0, 0.12)]
+            pts = [(s * (0.2 + px * ca - py * sa), y + px * sa + py * ca) for px, py in fig]
+            prisma(c, pts if s > 0 else pts[::-1], 0.14, 3 if k != 1 else 4, -0.12 + k * 0.07, 0.03)
+    cristal(c, (0, -0.1, 0.12), 1.02, 0.36, (0, 1, 2))
+    cristal(c, (0, -0.08, 0.12), 0.84, 0.36, (2, 0, 1), (180, 0, 0))
+    bloco(c, (0, -0.09, 0.12), (0.72, 0.13, 0.72), 5, (0, 30, 0), borda=0.05)
+    # fosso de gelo: 0 azul · 1 claro · 2 fundo · 3 água
+    c = parte('ic_fosso')
+    cone(c, (0, -0.66, 0), 1.0, 0.92, 0.26, 2, lados=18, borda=0.05)
+    cone(c, (0, -0.52, 0), 0.86, 0.86, 0.06, 3, lados=18)
+    for x, z, comp, raio, gz in ((0, -0.12, 1.42, 0.3, 0), (-0.42, 0.02, 1.0, 0.25, 16), (0.44, 0, 1.08, 0.25, -15), (-0.68, 0.24, 0.56, 0.18, 30), (0.7, 0.24, 0.54, 0.18, -30), (-0.14, 0.42, 0.62, 0.2, 8), (0.26, 0.44, 0.46, 0.17, -10)):
+        cristal(c, (x, -0.56, z), comp, raio, (0, 1, 2), (0, 0, gz))
+    # machado da fúria: 0 aço · 1 fio claro · 2 cabo · 3 ouro · 4 fogo · 5 fogo claro
+    c = parte('ic_furia')
+    chama(c, (-0.3, -0.62, -0.9), 1.36, 0.62, 4, vira=0.2)
+    for s in (-1, 1):
+        chama(c, (-0.25 + s * 0.46, -0.56, -0.7), 0.92, 0.34, 4, (0, 0, -s * 22))
+    tubo(c, [(0, -1.0, 0), (0, 0.66, 0)], [0.095, 0.085], 2, 10)
+    for s in (-1, 1):
+        lam = [(0.06, 0.02), (0.34, -0.1), (0.62, -0.32), (0.84, 0.0), (0.88, 0.24), (0.84, 0.48), (0.62, 0.8), (0.34, 0.56), (0.06, 0.44)]
+        fio = [(0.62, -0.32), (0.84, 0.0), (0.88, 0.24), (0.84, 0.48), (0.62, 0.8), (0.72, 0.46), (0.74, 0.24), (0.72, 0.0)]
+        for pts, cor, z, esp in ((lam, 0, 0, 0.16), (fio, 1, 0.02, 0.18)):
+            q = [(s * x, y) for x, y in pts]
+            prisma(c, q if s > 0 else q[::-1], esp, cor, z, 0.02)
+    bloco(c, (0, 0.23, 0), (0.3, 0.62, 0.3), 3, borda=0.06)
+    bola(c, (0, 0.23, 0.17), (0.1, 0.13, 0.07), 5, seg=10, aneis=7)
+    bola(c, (0, 0.7, 0), (0.13, 0.13, 0.13), 3, seg=10, aneis=7)
+    bola(c, (0, -0.98, 0), (0.14, 0.12, 0.14), 3, seg=10, aneis=7)
+    # multidão: 0 osso · 1 escuro · 2 olho · 3 osso de trás · 4 chifre
+    c = parte('ic_multidao')
+    for x, y, z, e, osso in ((-0.6, 0.18, -0.5, 0.54, 3), (0.3, 0.18, -0.5, 0.54, 3), (0, -0.2, 0.2, 0.72, 0)):
+        bola(c, (x, y + 0.18 * e, z), (0.78 * e, 0.7 * e, 0.55 * e), osso, seg=12, aneis=8)
+        bloco(c, (x, y - 0.5 * e, z + 0.06 * e), (0.8 * e, 0.46 * e, 0.46 * e), osso, borda=0.13 * e)
+        for s in (-1, 1):
+            bola(c, (x + s * 0.3 * e, y + 0.06 * e, z + 0.46 * e), (0.23 * e, 0.26 * e, 0.13 * e), 1, seg=8, aneis=5)
+            bola(c, (x + s * 0.3 * e, y + 0.04 * e, z + 0.6 * e), (0.1 * e, 0.1 * e, 0.06 * e), 2, seg=6, aneis=4)
+            tubo(c, [(x + s * 0.56 * e, y + 0.6 * e, z), (x + s * 0.86 * e, y + 0.82 * e, z), (x + s * 0.84 * e, y + 1.18 * e, z)], [0.15 * e, 0.11 * e, 0.02], 4, 7)
+        prisma(c, [(x, y - 0.14 * e), (x - 0.11 * e, y - 0.34 * e), (x + 0.11 * e, y - 0.34 * e)], 0.1 * e, 1, z + 0.52 * e, 0.015)
+        for s in (-0.18, 0, 0.18):
+            bloco(c, (x + s * e, y - 0.6 * e, z + 0.3 * e), (0.055 * e, 0.24 * e, 0.04 * e), 1, borda=0.006)
+
+
 def letras(v):
     """Número inteiro em letras: até 56 numa letra só; acima disso, letras de continuação (31 valores cada)."""
     r = ''
@@ -2455,6 +2517,7 @@ def main():
     sala_guerra()
     cartoes_guerra()
     icones_batalha()
+    icones_itens()
     bau()
     peixes()
     for f in (faisca, vela, sala, fantasma, wyrm, estrela, fenix, grifo, ent, tita, kraken, dragao):

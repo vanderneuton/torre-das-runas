@@ -147,8 +147,8 @@ function treeSway(mat) {
 let _outTree = null;
 function outlineTreeMat() {
   if (_outTree) return _outTree; const b = outlineMat();
-  _outTree = new THREE.ShaderMaterial({ side: THREE.BackSide, fog: true, uniforms: Object.assign(THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { thick: { value: 0.0042 } }]), { swT: SWAY.t, swG: SWAY.g }),
-    vertexShader: b.vertexShader.replace('uniform float thick;', 'uniform float thick; uniform float swT; uniform float swG;').replace('p = instanceMatrix * p; nn = mat3(instanceMatrix) * nn;', `p = instanceMatrix * p; nn = mat3(instanceMatrix) * nn; { vec4 tsW = p; vec3 tsI = instanceMatrix[3].xyz; ${TREE_SWAY_GLSL()} p = tsW; }`),
+  _outTree = new THREE.ShaderMaterial({ side: THREE.BackSide, fog: true, uniforms: Object.assign(THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { thick: { value: 0.0042 }, teto: { value: 60 } }]), { swT: SWAY.t, swG: SWAY.g }),
+    vertexShader: b.vertexShader.replace('uniform float thick, teto;', 'uniform float thick, teto; uniform float swT; uniform float swG;').replace('p = instanceMatrix * p; nn = mat3(instanceMatrix) * nn;', `p = instanceMatrix * p; nn = mat3(instanceMatrix) * nn; { vec4 tsW = p; vec3 tsI = instanceMatrix[3].xyz; ${TREE_SWAY_GLSL()} p = tsW; }`),
     fragmentShader: b.fragmentShader });
   _outTree.userData.keep = true; return _outTree;
 }

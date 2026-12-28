@@ -28,9 +28,6 @@ body { font-variant-numeric: lining-nums; }
 .item .rt .cost { grid-area: cost; align-self: center; justify-self: end; }
 .item:not(:has(.own)) .nm { grid-column: 2 / -1; }
 .item .rt .cost[hidden] { display: none; }
-.arm { grid-template-columns: 44px minmax(0,1fr) auto; grid-template-areas: "ico nm nm" "ico ds act" "seg seg seg"; row-gap: 4px; }
-.arm > div:nth-child(2) { display: contents; }
-.arm .ico { grid-area: ico; } .arm .nm { grid-area: nm; } .arm .ds { grid-area: ds; align-self: start; } .arm .act { grid-area: act; } .arm .seg { grid-area: seg; }
 .arm .lv { min-width: 40px; }
 
 /* ---------- 2) botões de compra: cor pela moeda ---------- */

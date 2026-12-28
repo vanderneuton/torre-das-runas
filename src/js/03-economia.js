@@ -6,7 +6,7 @@ const relicLvl = id => S.relics[id] || 0;
 const RELIC_SOFT = 25, relicEff = l => l <= RELIC_SOFT ? l : RELIC_SOFT * (1 + Math.log(l / RELIC_SOFT));
 const relicVal = stat => { let t = 0; for (const r of RELICS) if (r.stat === stat) t += r.per * relicEff(relicLvl(r.id)); return t; };
 const armLvl = id => S.arsenal[id] || 0;
-const armVal = id => { const a = ARSENAL.find(x => x.id === id), l = armLvl(id); return a.soft && l > a.soft ? a.per * a.soft + a.per2 * (l - a.soft) : a.per * l; };
+const armVal = (id, l = armLvl(id)) => { const a = ARSENAL.find(x => x.id === id); return a.soft && l > a.soft ? a.per * a.soft + a.per2 * (l - a.soft) : a.per * l; };
 const floorMult = () => 1 + 0.1 * fi();
 // Árvore Rúnica (v62): as runas ganhas no Despertar são gastas aqui; o bônus de produção das runas conta todas as runas já ganhas
 // col/row: posição no desenho da árvore; req: nó que precisa estar COMPLETO (v245); base/grow: custo em runas

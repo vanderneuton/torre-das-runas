@@ -418,17 +418,27 @@ function alqFx(dt, t, war) {
     const a = t * 1.3 + i / act.length * Math.PI * 2; sp.position.set(Math.cos(a) * 1.15, 0.18 * Math.sin(t * 2.2 + i * 1.7), Math.sin(a) * 1.0); sp.scale.setScalar(0.55 + 0.1 * Math.sin(t * 5 + i)); });
 }
 // v206: Duelo Arcano: de tempos em tempos um mago rival aparece do lado de fora do castelo e lança um raio contra o cajado; os dois raios se chocam no meio e cada toque empurra o choque na direção do rival. Levar o choque até ele vence (mana e o rival sobe de nível); deixar chegar ao mago, ou o tempo acabar do lado dele, perde.
-const DUEL_PMAX = 1.25, DUEL_S = 3; // tamanho do rival (v279: o dobro, porque agora ele fica longe, fora da muralha)
+const DUEL_PMAX = 1.25, DUEL_S = 3.5; // tamanho do rival (v279: o dobro, porque agora ele fica longe, fora da muralha)
 const DUEL = { st: '', next: 60, cz: 1, zk: 1, cp: 0, pk: 0, t: 0, pos: 0.5, g: null, at: null, push: 0.06, dur: 25, k: 0, bar: null, _a: null, _b: null, _c: null, force: false, kick: 0, win: false, gy: 0 };
 const duelPush = () => DUEL.push * (has('esgrima') ? 1.5 : 1);
 const duelRate = () => Math.min(0.55, 0.2 + 0.01 * (S.duelLv || 0));
+// o mago rival: feiticeiro de chapéu torto, gola alta e barba, modelado no Blender (modelos/rival.py; a ordem das cores está no topo do arquivo)
+const RIVAL_COR = ['#d4233f', '#8a1230', '#2b1d3d', '#ffc23a', '#a88cc4', '#eceaf4', '#1a0f1e', '#ffe14a', '#ffffff', '#5a2f2a', '#4a2f52', '#ff3a2c', '#ffc2a8', '#c0102a', '#b3aecb'];
 function duelBuild() {
-  const robe = std('#b8324a'), trim = std('#f2c45a'), skin = std('#f1c9a5'), wood = std('#6b4a2e'), tmp = new THREE.Group();
-  tmp.add(mesh(new THREE.ConeGeometry(0.55, 1.5, 10), robe, 0, 0.75, 0)); { const tr = mesh(new THREE.TorusGeometry(0.42, 0.06, 6, 14), trim, 0, 0.32, 0); tr.rotation.x = Math.PI / 2; tmp.add(tr); }
-  tmp.add(mesh(new THREE.SphereGeometry(0.26, 12, 10), skin, 0, 1.6, 0)); tmp.add(mesh(new THREE.ConeGeometry(0.42, 0.85, 10), robe, 0, 2.15, 0)); tmp.add(mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.06, 14), robe, 0, 1.78, 0));
-  { const bd = mesh(new THREE.ConeGeometry(0.16, 0.5, 8), std('#e8e2d8'), 0, 1.35, 0.18); bd.rotation.x = Math.PI; tmp.add(bd); }
-  const st = mesh(new THREE.CylinderGeometry(0.04, 0.05, 2.0, 6), wood, 0.55, 1.1, 0.1); tmp.add(st); tmp.add(mesh(new THREE.OctahedronGeometry(0.16), std('#ff5a4a'), 0.55, 2.2, 0.1));
-  const G = new THREE.Group(); G.add(mergeByMat(tmp)); G.userData.tip = new THREE.Vector3(0.55, 2.2, 0.1); G.scale.setScalar(DUEL_S); scene.add(G); return G;
+  const G = new THREE.Group(), b = new THREE.Group(), P = foePecas('rival', RIVAL_COR); G.add(b); P('corpo', b);
+  const cab = P('cabeca', b, 0, 1.98, 0.02), capa = P('capa', b, 0, 1.86, 0), arm = P('braco', b, 0.5, 1.72, 0.04), gema = P('gema', arm, 0.2, 0.98, 0.34), chama = P('chama', b, -0.78, 1.52, 0.68); P('rosto', cab, 0, 0, 0, 'rosto');
+  { const m = outlineMat().clone(); m.uniforms.teto.value = 34; m.userData.keep = true; outline(G).traverse(n => { if (n.userData.isHull) { n.material = m; n.userData.sempre = true; } }); } // contorno sempre à vista, um pouco mais fino que o do castelo
+  G.userData.gema = gema; G.scale.setScalar(DUEL_S); scene.add(G);
+  // st: walk (anda apoiado no cajado), ready (ergue o cajado), fight (empurra o raio) e end
+  let erg = 0; G.userData.anima = (t, dt, st, perto, kick) => {
+    const luta = st === 'fight' || st === 'ready' || st === 'end' && !DUEL.win, h = Math.min(dt, 0.05), p = Math.sin(t * 7.5); erg += ((luta ? 1 : 0) - erg) * Math.min(1, h * 6);
+    arm.rotation.x = (1 - erg) * (st === 'walk' ? 0.16 * p : 0) + erg * (0.34 + 0.03 * Math.sin(t * 24)) - 0.3 * kick; arm.position.y = 1.72 + 0.12 * erg;
+    cab.rotation.x = 0.1 * erg - 0.32 * kick - 0.2 * Math.max(0, perto - 0.5) * erg; cab.rotation.z = 0.05 * Math.sin(t * (st === 'walk' ? 7.5 : 2.4));
+    capa.rotation.x = 0.1 + 0.05 * Math.sin(t * 2.6) + erg * (0.2 + 0.07 * Math.sin(t * 11)) + (st === 'walk' ? 0.12 + 0.05 * p : 0); // a força do raio sopra a capa para trás
+    gema.rotation.y = t * (1 + 3 * erg); gema.scale.setScalar(1 + 0.12 * erg * Math.sin(t * 20));
+    chama.scale.set(1 + 0.14 * Math.sin(t * 17), (1.15 + 0.35 * erg) * (1 + 0.18 * Math.sin(t * 13)), 1 + 0.14 * Math.cos(t * 15)); chama.rotation.y = t * 3;
+  };
+  return G;
 }
 function duelUI(on) {
   if (!DUEL.bar) { const d = document.createElement('div'); d.id = 'duelBar'; d.style.cssText = 'position:absolute;left:50%;top:84px;transform:translateX(-50%);margin-top:40px;width:min(360px,70%);z-index:6;pointer-events:none;font-family:var(--f-fantasy);color:#fff;text-align:center;text-shadow:0 2px 0 #000';
@@ -451,9 +461,9 @@ function duelSpot() {
     { const p = Math.min(DUEL_PMAX, p0 + cp), d = d0 / DUEL.zk * cz; cam.position.set(Math.sin(camYaw) * Math.cos(p), Math.sin(p), Math.cos(camYaw) * Math.cos(p)).multiplyScalar(d).add(_lookA); cam.lookAt(_lookA); cam.updateMatrixWorld(true); } const tx = scr(v.set(0, TH, 0))[0];
     for (const off of [2.35, 2.1, 2.5, 1.85, 2.65, 2.75, 2.85, 2.95]) for (const sd of [side, -side]) { // do fundo para os lados
       const a = camYaw + sd * off; foot.set(Math.sin(a) * r, 0, Math.cos(a) * r);
-      const [x, y, z] = scr(foot.clone().setY(4)), top = scr(foot.clone().setY(9)); if (z > 1 || x < 45 || x > x1 - 45 || top[1] < H * 0.2 || y > y1 - 110 || Math.abs(x - tx) < Math.min(100, W * gap)) continue;
-      const lx = Math.cos(camYaw) * 2.2, lz = -Math.sin(camYaw) * 2.2; // corpo, pés, chapéu e os dois lados precisam estar à vista
-      if ([[0, 2], [0, 7.5], [1, 4], [-1, 4]].some(([k, h]) => { v.set(foot.x + lx * k, h, foot.z + lz * k); rc.far = cam.position.distanceTo(v) - 3; rc.set(cam.position, v.clone().sub(cam.position).normalize()); return rc.intersectObjects(solid, true).length > 0; })) continue;
+      const [x, y, z] = scr(foot.clone().setY(4)), top = scr(foot.clone().setY(11)); if (z > 1 || x < 45 || x > x1 - 45 || top[1] < H * 0.2 || y > y1 - 110 || (lado && x > x1 - 470 && y > H - 230) /* canto dos avisos, no computador */ || Math.abs(x - tx) < Math.min(100, W * gap)) continue;
+      const lx = Math.cos(camYaw) * 2.8, lz = -Math.sin(camYaw) * 2.8; // corpo, pés, chapéu e os dois lados precisam estar à vista
+      if ([[0, 2], [0, 9.5], [1, 5], [-1, 5]].some(([k, h]) => { v.set(foot.x + lx * k, h, foot.z + lz * k); rc.far = cam.position.distanceTo(v) - 3; rc.set(cam.position, v.clone().sub(cam.position).normalize()); return rc.intersectObjects(solid, true).length > 0; })) continue;
       return { p: foot.clone(), cz, cp }; } }
   return null;
 }
@@ -483,7 +493,7 @@ function duelTick(dt, t, war) {
   if (war && DUEL.st && DUEL.st !== 'end') { DUEL.st = 'end'; DUEL.t = 0.01; DUEL.next = duelNext(); duelUI(false); }
   if (!DUEL.st) { if (DUEL.g) DUEL.g.visible = false; raioSome();
     if (!war && (S.totalClicks >= 300 || DUEL.force)) { if (CYC.phase === 'day' && DUEL.next > 0) DUEL.next -= dt; if (DUEL.next <= 0 && (DUEL.force || !duelBusy())) duelStart(); } return; }
-  const G = DUEL.g;
+  const G = DUEL.g; G.userData.anima(t, dt, DUEL.st, DUEL.pos, DUEL.kick);
   if (DUEL.st === 'walk') { DUEL.t += dt; const W = 5, u = Math.min(1, DUEL.t / W), e = u < 0.85 ? u / 0.85 * 0.92 : 0.92 + (u - 0.85) / 0.15 * 0.08;
     G.position.lerpVectors(DUEL.from, DUEL.to, e); const st = Math.sin(DUEL.t * 7.5); G.position.y = Math.max(0, terrY(G.position.x, G.position.z)) + Math.abs(st) * 0.16;
     G.lookAt(DUEL._a.copy(DUEL.to).setY(G.position.y)); G.rotateZ(st * 0.07); G.rotateX(0.06); G.scale.setScalar(DUEL_S);
@@ -505,7 +515,7 @@ function duelTick(dt, t, war) {
   // raios: do cajado e do rival até o ponto de choque (desenho em 06-duelo-raios.js). Na preparação a bola de energia cresce em cada cajado
   const fight = DUEL.st === 'fight'; DUEL.k = Math.max(0, Math.min(1, DUEL.k + (fight ? 3 : -1.6) * dt));
   const ch = DUEL.st === 'ready' ? 1 - Math.max(0, DUEL.t) / 1.2 : DUEL.k; if (ch <= 0.01) { raioSome(); return; }
-  const a = staffTip(DUEL._a); G.updateMatrixWorld(true); const b = G.localToWorld(DUEL._b.copy(G.userData.tip)), c = DUEL._c.copy(a).lerp(b, DUEL.pos);
+  const a = staffTip(DUEL._a); G.updateMatrixWorld(true); const b = G.userData.gema.getWorldPosition(DUEL._b), c = DUEL._c.copy(a).lerp(b, DUEL.pos);
   raioDuelo(a, b, c, ch, DUEL.k, DUEL.kick, t, DUEL.st === 'end');
   if (fight && Math.random() < dt * 10) burst3(c, 3, Math.random() < 0.5 ? raioMago()[1] : RAIO_COR.rival[1]);
 }

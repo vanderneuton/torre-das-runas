@@ -27,7 +27,11 @@ function jogoFiguras() {
 // lê (sem valor) ou guarda o pacote de fotos; sem banco, devolve null e as fotos são refeitas
 const BANCO_JA = {}; // leituras pedidas de uma vez no começo do jogo, para as abas não esperarem uma pela outra
 function jogoBanco(valor, nome = JOGO_KEY) {
-  const ja = BANCO_JA[nome]; delete BANCO_JA[nome]; if (ja && !valor) return ja;
+  if (valor) { delete BANCO_JA[nome]; return jogoBancoCru(valor, nome); }
+  const ja = BANCO_JA[nome]; delete BANCO_JA[nome];
+  return (ja || jogoBancoCru(null, nome)).then(v => juntaPronta(nome, v));
+}
+function jogoBancoCru(valor, nome) {
   return new Promise(ok => { try {
     const q = indexedDB.open(nome, 1); q.onupgradeneeded = () => q.result.createObjectStore('f'); q.onerror = q.onblocked = () => ok(null);
     q.onsuccess = () => { try { const b = q.result, o = b.transaction('f', valor ? 'readwrite' : 'readonly').objectStore('f'), r = valor ? o.put(valor, 1) : o.get(1); r.onsuccess = () => { ok(r.result || null); b.close(); }; r.onerror = () => { ok(null); b.close(); }; } catch (e) { ok(null); } };

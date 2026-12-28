@@ -68,10 +68,10 @@ body.calm :is(img.i3, .wcard [class^="gu-"]), body.sheet-min :is(img.i3, .wcard 
 .book .arm .seg i { height: 100%; border: 0; border-radius: 0; background: none; box-shadow: none; } .book .arm .seg i + i { border-left: 1.5px solid var(--ink); } .book .arm .seg i.on, .book .arm .seg.cheia i { background: #ffd23f; }
 .book .arm .cx { display: grid; align-content: center; gap: 5px; min-width: 0; padding: 9px 10px 11px; }
 .book .arm .nm { font: 400 20px/1.1 var(--f-fantasy); color: #fff1c8; } .book .arm .ds { font: 600 14px/1.25 var(--f-body); color: #f1ecf4; }
-:is(.arm, .frow) .nums { display: grid; gap: 4px; margin: 1px 0 3px; padding: 6px 9px; border-radius: 10px; background: #05060c73; }
-:is(.arm, .frow) .nums p { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 8px; margin: 0; font: 700 14px/1.25 var(--f-body); color: #e6e0ee; }
-:is(.arm, .frow) .nums b { display: flex; align-items: center; gap: 6px; margin-left: auto; font: 900 15px/1.2 var(--f-num); color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
-:is(.arm, .frow) .nums em { font-style: normal; color: #8dffa8; } :is(.arm, .frow) .nums svg { width: 14px; height: 11px; flex: none; fill: #8dffa8; } :is(.arm, .frow) .nums .mau :is(em) { color: #ff9f9f; } :is(.arm, .frow) .nums .mau svg { fill: #ff9f9f; }
+:is(.arm, .frow, .awcard) .nums { display: grid; gap: 4px; margin: 1px 0 3px; padding: 6px 9px; border-radius: 10px; background: #05060c73; }
+:is(.arm, .frow, .awcard) .nums p { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 8px; margin: 0; font: 700 14px/1.25 var(--f-body); color: #e6e0ee; }
+:is(.arm, .frow, .awcard) .nums b { display: flex; align-items: center; gap: 6px; margin-left: auto; font: 900 15px/1.2 var(--f-num); color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
+:is(.arm, .frow, .awcard) .nums em { font-style: normal; color: #8dffa8; } :is(.arm, .frow, .awcard) .nums svg { width: 14px; height: 11px; flex: none; fill: #8dffa8; } :is(.arm, .frow, .awcard) .nums .mau :is(em) { color: #ff9f9f; } :is(.arm, .frow, .awcard) .nums .mau svg { fill: #ff9f9f; }
 .book .arm .act { display: flex; gap: 8px; } .book .arm .act button { min-height: 42px; margin: 0; font: 400 17px/1 var(--f-fantasy); } .book .arm .act .buy { flex: 1; min-width: 0; padding: 6px 8px; gap: 6px; } .book .arm .act .minus { flex: none; width: 46px; padding: 0; font-size: 24px; }
 .arm .act button.buy .cur { width: 21px; height: 21px; }
 .arm[data-k="fogo"] { --p1: #7a2f78; } .arm[data-k="raio"] { --p1: #4a4fc0; } .arm[data-k="gelo"] { --p1: #2a5fae; } .arm[data-k="cura"] { --p1: #2f8f6a; } .arm[data-k="cadeia"] { --p1: #6a3fb0; } .arm[data-k="vento"] { --p1: #4fa8a0; }

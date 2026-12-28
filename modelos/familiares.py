@@ -2303,6 +2303,176 @@ def colecao():
     bloco(c, (0, -0.5, 0.26), (0.13, 0.32, 0.06), 2, borda=0.02)
 
 
+def _arvore_runica(c, x, y, z, e):
+    """Árvore Rúnica de pedra com esferas: 0 pedra · 1 pedra clara · 2 a 6 esferas · 7 brilho · 8 ouro."""
+    q = lambda a, b, d=0: (x + a * e, y + b * e, z + d * e)
+    cone(c, q(0, -0.92), 0.62 * e, 0.5 * e, 0.16 * e, 1, lados=14, borda=0.03 * e)
+    cone(c, q(0, -0.8), 0.46 * e, 0.4 * e, 0.12 * e, 8, lados=14, borda=0.02 * e)
+    tubo(c, [q(0.02, -0.78), q(-0.05, -0.4), q(0.03, -0.06), q(0, 0.3)], [0.2 * e, 0.14 * e, 0.12 * e, 0.09 * e], 0, 9, 10)
+    for s in (-1, 1):
+        tubo(c, [q(s * 0.06, -0.72), q(s * 0.26, -0.8)], [0.1 * e, 0.03 * e], 0, 7)
+    pontas = [(-0.72, 0.16, 2), (-0.42, 0.62, 3), (0.02, 0.8, 4), (0.46, 0.6, 5), (0.74, 0.12, 6)]
+    for i, (a, b, cor) in enumerate(pontas):
+        base = -0.24 if i in (0, 4) else 0.02
+        tubo(c, [q(0, base), q(a * 0.55, base + (b - base) * 0.35), q(a, b)], [0.1 * e, 0.07 * e, 0.045 * e], 0 if i % 2 else 1, 8, 8)
+        bola(c, q(a, b, 0.04), (0.2 * e, 0.2 * e, 0.2 * e), cor, seg=14, aneis=9)
+        bola(c, q(a - 0.07, b + 0.08, 0.2), (0.055 * e, 0.055 * e, 0.03 * e), 7, seg=7, aneis=5)
+
+
+def sala_despertar():
+    """Sala do alto do Despertar: câmara das runas, com o cristal no altar, os monólitos e a Árvore Rúnica."""
+    # parede: 0 roxo · 1 pedra clara · 2 pilar · 3 ouro · 4 nicho escuro
+    c = parte('sala_aw_parede')
+    bloco(c, (0, 1.5, -1.0), (12, 4.4, 0.1), 0, borda=0)
+    for y in range(6):
+        for k in range(9):
+            if (y * 3 + k * 5) % 4 == 0:
+                bloco(c, (-5.6 + k * 1.3 + (y % 2) * 0.6, 0.35 + y * 0.42, -0.95), (0.7, 0.3, 0.05), 1, borda=0.04)
+    for x in (-3.4, -1.75, 2.0, 3.7):
+        cone(c, (x, 1.35, -0.86), 0.2, 0.17, 2.8, 2, lados=10, borda=0.0)
+        bloco(c, (x, 0.12, -0.8), (0.56, 0.24, 0.46), 2, borda=0.04)
+        bloco(c, (x, 0.3, -0.8), (0.48, 0.09, 0.42), 3, borda=0.02)
+        bloco(c, (x, 2.3, -0.8), (0.5, 0.1, 0.42), 3, borda=0.02)
+    # janela grande atrás do cristal: 0 ouro · 1 céu · 2 estrela · 3 lua
+    c = parte('sala_aw_janela')
+    jan = [(-0.62, 0.55), (0.98, 0.55), (0.98, 1.4)] + [(0.18 + math.cos(math.radians(a)) * 0.8, 1.4 + math.sin(math.radians(a)) * 0.78) for a in range(15, 180, 15)] + [(-0.62, 1.4)]
+    prisma(c, jan, 0.06, 1, -0.93, 0.0)
+    tubo(c, [(x, y, -0.86) for x, y in jan], [0.06], 0, 8, fechado=True)
+    for x, y, r in ((-0.36, 1.5, 0.04), (0.72, 1.62, 0.045), (-0.42, 0.98, 0.03), (0.78, 1.05, 0.035), (-0.08, 1.92, 0.035), (0.5, 1.95, 0.03)):
+        prisma(c, [(x + math.cos(math.radians(90 + i * 45)) * (r * 1.6 if i % 2 == 0 else r * 0.6), y + math.sin(math.radians(90 + i * 45)) * (r * 1.6 if i % 2 == 0 else r * 0.6)) for i in range(8)], 0.02, 2, -0.86, 0.0)
+    # chão: 0 laje · 1 laje clara · 2 runa acesa
+    c = parte('sala_aw_chao')
+    for i in range(5):
+        for k in range(9):
+            bloco(c, (-6 + k * 1.45 + (i % 2) * 0.7, -0.06, -0.8 + i * 0.42), (1.41, 0.12, 0.4), (i * 2 + k) % 2, borda=0.03, borda_cor=1)
+    for rx, rz, g in ((1.25, 0.6, 0.028), (1.02, 0.47, 0.018)):
+        tubo(c, [(0.18 + math.cos(i / 32 * math.tau) * rx, 0.02, -0.1 + math.sin(i / 32 * math.tau) * rz) for i in range(32)], [g], 2, 6, fechado=True)
+    # altar: 0 pedra · 1 clara · 2 ouro
+    c = parte('sala_aw_altar')
+    cone(c, (0.18, 0.09, -0.25), 0.66, 0.6, 0.18, 0, lados=14, borda=0.03, borda_cor=1)
+    cone(c, (0.18, 0.26, -0.25), 0.46, 0.4, 0.18, 1, lados=14, borda=0.03)
+    cone(c, (0.18, 0.38, -0.25), 0.36, 0.3, 0.07, 2, lados=14, borda=0.02)
+    # cristal: 0 a 2 cristal · 3 ouro · 4 luz
+    c = parte('sala_aw_cristal')
+    cristal(c, (0.18, 0.44, -0.25), 0.98, 0.25, (0, 1, 2), (0, 12, 0))
+    for s in (-1, 1):
+        cristal(c, (0.18 + s * 0.3, 0.42, -0.15), 0.4, 0.09, (0, 1, 2), (0, 0, s * -24))
+    tubo(c, [(0.18 + math.cos(i / 28 * math.tau) * 0.46, 0.86 + math.cos(i / 28 * math.tau) * 0.13, -0.25 + math.sin(i / 28 * math.tau) * 0.42) for i in range(28)], [0.035], 3, 8, fechado=True)
+    # monólitos: 0 pedra · 1 clara · 2 runa
+    c = parte('sala_aw_monolito')
+    for x, h, k in ((-1.12, 1.25, 0), (1.42, 1.05, 1)):
+        prisma(c, [(x - 0.26, 0), (x + 0.26, 0), (x + 0.22, h - 0.14), (x + 0.04, h), (x - 0.2, h - 0.08)], 0.26, 0, -0.35, 0.05, 1)
+        t = [(x - 0.06, h * 0.26, -0.18), (x - 0.06, h * 0.76, -0.18)]
+        tubo(c, t, [0.028], 2, 6)
+        tubo(c, [(x - 0.06, h * 0.74, -0.18), (x + 0.1, h * 0.62, -0.18), (x - 0.06, h * 0.5, -0.18)] if k else [(x - 0.06, h * 0.72, -0.18), (x + 0.11, h * 0.6, -0.18)], [0.028], 2, 6)
+        tubo(c, [(x - 0.06, h * 0.5, -0.18), (x + 0.11, h * (0.28 if k else 0.4), -0.18)], [0.028], 2, 6)
+    # Árvore Rúnica em pedra
+    _arvore_runica(parte('sala_aw_arvore'), 2.78, 0.86, -0.3, 0.86)
+
+
+def despertar():
+    """Artes dos cartões da aba Despertar: o cristal, a árvore e os seis desafios."""
+    # despertar: 0 a 2 cristal · 3 ouro · 4 ouro claro · 5 pedra
+    c = parte('aw_despertar')
+    cristal(c, (0, -0.62, 0), 1.6, 0.42, (0, 1, 2), (0, 14, 0))
+    for s in (-1, 1):
+        cristal(c, (s * 0.5, -0.5, 0.1), 0.62, 0.15, (0, 1, 2), (0, 0, -s * 24))
+    tubo(c, [(math.cos(i / 28 * math.tau) * 0.78, 0.06 + math.cos(i / 28 * math.tau) * 0.16, math.sin(i / 28 * math.tau) * 0.5) for i in range(28)], [0.07], 3, 9, fechado=True)
+    cone(c, (0, -0.92, 0), 0.68, 0.56, 0.2, 5, lados=14, borda=0.04)
+    cone(c, (0, -0.76, 0), 0.46, 0.36, 0.14, 4, lados=14, borda=0.03)
+    # árvore
+    _arvore_runica(parte('aw_arvore'), 0, -0.02, 0, 1.0)
+    # silêncio, livro de feitiços acorrentado: 0 capa · 1 capa clara · 2 folhas · 3 corrente · 4 cadeado · 5 escuro
+    c = parte('aw_silencio')
+    bloco(c, (0.03, 0, 0), (1.26, 1.56, 0.3), 2, borda=0.03)
+    for z in (-0.2, 0.2):
+        bloco(c, (0, 0, z), (1.4, 1.7, 0.12), 0, borda=0.05, borda_cor=1)
+    bloco(c, (-0.68, 0, 0), (0.14, 1.7, 0.5), 1, borda=0.05)
+    for s in (-1, 1):
+        n = 9
+        for i in range(n):
+            k = -1 + 2 * i / (n - 1)
+            x, y, g = k * 0.78, s * k * 0.82, math.atan2(s * 0.82, 0.78)
+            w = 0.05 if i % 2 else 0.1
+            tubo(c, [(x + math.cos(t) * 0.15 * math.cos(g) - math.sin(t) * w * math.sin(g), y + math.cos(t) * 0.15 * math.sin(g) + math.sin(t) * w * math.cos(g), 0.36 + (0.03 if i % 2 else 0)) for t in (j / 10 * math.tau for j in range(10))], [0.038], 3, 6, fechado=True)
+    tubo(c, [(-0.17, 0.06, 0.48), (-0.17, 0.28, 0.48), (0, 0.4, 0.48), (0.17, 0.28, 0.48), (0.17, 0.06, 0.48)], [0.055], 3, 8, 12)
+    bloco(c, (0, -0.1, 0.48), (0.56, 0.46, 0.22), 4, borda=0.06)
+    bola(c, (0, -0.06, 0.6), (0.07, 0.07, 0.03), 5, seg=9, aneis=5)
+    bloco(c, (0, -0.18, 0.6), (0.06, 0.16, 0.04), 5, borda=0.01)
+    # mãos atadas: 0 pele · 1 pele sombra · 2 manga · 3 ouro · 4 corda · 5 corda escura
+    c = parte('aw_maos')
+    cone(c, (0, -0.86, 0), 0.5, 0.42, 0.36, 2, lados=14, borda=0.04)
+    cone(c, (0, -0.68, 0), 0.48, 0.48, 0.1, 3, lados=14, borda=0.03)
+    cone(c, (0, -0.42, 0), 0.3, 0.34, 0.5, 0, lados=12)
+    bola(c, (0, 0.02, 0), (0.46, 0.44, 0.26), 0, seg=16, aneis=10)
+    for x, h, g in ((-0.33, 0.74, 9), (-0.12, 0.92, 3), (0.11, 0.9, -3), (0.33, 0.7, -10)):
+        tubo(c, [(x, 0.18, 0), (x * 1.18, h, 0.02)], [0.125, 0.11], 0, 10)
+        bola(c, (x * 1.18, h, 0.02), (0.112, 0.112, 0.112), 0, seg=10, aneis=7)
+    tubo(c, [(-0.3, -0.16, 0.06), (-0.62, 0.08, 0.1), (-0.7, 0.32, 0.1)], [0.15, 0.13, 0.1], 0, 10, 8)
+    bola(c, (-0.7, 0.33, 0.1), (0.1, 0.1, 0.1), 0, seg=9, aneis=6)
+    for i, y in enumerate((-0.5, -0.34, -0.18)):
+        tubo(c, [(math.cos(k / 18 * math.tau) * (0.4 + i * 0.04), y + math.cos(k / 18 * math.tau) * 0.05, math.sin(k / 18 * math.tau) * 0.38) for k in range(18)], [0.085], 4 if i % 2 == 0 else 5, 8, fechado=True)
+    bola(c, (0.12, -0.34, 0.42), (0.17, 0.15, 0.12), 4, seg=10, aneis=7)
+    for s in (-1, 1):
+        tubo(c, [(0.12, -0.36, 0.44), (0.12 + s * 0.16, -0.58, 0.46), (0.12 + s * 0.22, -0.84, 0.44)], [0.06, 0.055, 0.05], 5 if s > 0 else 4, 7, 8)
+    # poucos amigos: 0 amigo · 1 amigo claro · 2 branco · 3 preto · 4 vazio · 5 vazio claro · 6 bochecha
+    c = parte('aw_poucos')
+    def amigo(x, y, z, e, cor, claro, vivo):
+        bola(c, (x, y, z), (0.52 * e, 0.56 * e, 0.44 * e), cor, seg=18, aneis=12)
+        bola(c, (x, y - 0.16 * e, z + 0.2 * e), (0.34 * e, 0.34 * e, 0.28 * e), claro, seg=14, aneis=8)
+        for s in (-1, 1):
+            cone(c, (x + s * 0.32 * e, y + 0.52 * e, z), 0.17 * e, 0.0, 0.42 * e, cor, (0, 0, -s * 16), 8)
+            bola(c, (x + s * 0.24 * e, y - 0.52 * e, z + 0.14 * e), (0.17 * e, 0.1 * e, 0.2 * e), claro, seg=10, aneis=6)
+            if vivo:
+                bola(c, (x + s * 0.19 * e, y + 0.13 * e, z + 0.38 * e), (0.13 * e, 0.15 * e, 0.07 * e), 2, seg=12, aneis=8)
+                bola(c, (x + s * 0.17 * e, y + 0.12 * e, z + 0.45 * e), (0.065 * e, 0.085 * e, 0.03 * e), 3, seg=10, aneis=6)
+                bola(c, (x + s * 0.35 * e, y - 0.06 * e, z + 0.33 * e), (0.08 * e, 0.05 * e, 0.04 * e), 6, seg=8, aneis=5)
+        if vivo:
+            sorriso(c, (x, y - 0.04 * e, z + 0.47 * e), 0.16 * e, 3, 0.03, 0.022)
+    amigo(-0.62, 0.24, -0.5, 0.74, 4, 5, False)
+    amigo(0.66, 0.24, -0.5, 0.74, 4, 5, False)
+    amigo(0, -0.2, 0.2, 1.12, 0, 1, True)
+    # muralha de vidro: 0 vidro · 1 vidro claro · 2 ouro · 3 trinca · 4 vidro fundo
+    c = parte('aw_vidro')
+    esc = [(0, -0.98), (0.46, -0.64), (0.74, -0.16), (0.78, 0.66), (0.4, 0.74), (0, 0.94), (-0.4, 0.74), (-0.78, 0.66), (-0.74, -0.16), (-0.46, -0.64)]
+    prisma(c, esc, 0.2, 2, -0.04, 0.05)
+    prisma(c, [(x * 0.82, y * 0.82) for x, y in esc], 0.22, 0, 0.06, 0.04, 1)
+    prisma(c, [(x * 0.82, y * 0.82) for x, y in ((0, 0.94), (-0.4, 0.74), (-0.78, 0.66), (-0.74, -0.16), (-0.46, -0.64), (-0.1, 0.0))], 0.05, 1, 0.2, 0.0)
+    for t in ([(0.12, 0.72), (-0.06, 0.34), (0.16, 0.12), (-0.06, -0.18), (0.08, -0.7)], [(0.16, 0.12), (0.42, 0.24), (0.56, 0.14)], [(-0.06, 0.34), (-0.36, 0.26), (-0.52, 0.4)], [(-0.06, -0.18), (-0.32, -0.28)]):
+        for a, b in zip(t, t[1:]):
+            tubo(c, [(*a, 0.24), (*b, 0.24)], [0.036], 3, 6)
+    for x, y, g in ((0.86, -0.62, 20), (-0.84, -0.72, -30), (0.62, -0.94, 60)):
+        prisma(c, [(x - 0.12, y - 0.08), (x + 0.13, y - 0.04), (x + 0.02, y + 0.15)], 0.08, 1, 0.12, 0.01)
+    # horda furiosa: 0 vermelho · 1 claro · 2 chifre · 3 olho · 4 preto · 5 presa · 6 fogo
+    c = parte('aw_furia')
+    bola(c, (0, -0.1, 0), (0.74, 0.66, 0.56), 0, seg=18, aneis=12)
+    bola(c, (0, -0.42, 0.14), (0.54, 0.38, 0.46), 1, seg=16, aneis=9)
+    for s in (-1, 1):
+        tubo(c, [(s * 0.46, 0.26, 0), (s * 0.84, 0.42, 0), (s * 0.94, 0.78, 0.02), (s * 0.74, 1.02, 0.04)], [0.19, 0.16, 0.1, 0.015], 2, 10, 12)
+        prisma(c, [(s * 0.66, -0.02), (s * 1.02, 0.12), (s * 0.7, 0.2)][::s], 0.12, 0, 0, 0.02)
+        bola(c, (s * 0.27, 0.02, 0.5), (0.18, 0.14, 0.08), 3, (0, 0, s * 18), 12, 8)
+        bola(c, (s * 0.23, 0.0, 0.58), (0.055, 0.075, 0.03), 4, seg=9, aneis=6)
+        tubo(c, [(s * 0.08, 0.1, 0.6), (s * 0.3, 0.2, 0.56), (s * 0.5, 0.3, 0.44)], [0.07, 0.075, 0.05], 4, 8)
+        cone(c, (s * 0.2, -0.33, 0.6), 0.07, 0.0, 0.2, 5, lados=8)
+    bola(c, (0, -0.42, 0.5), (0.34, 0.11, 0.12), 4, seg=14, aneis=8)
+    for s in (-1, 1):
+        cone(c, (s * 0.2, -0.36, 0.62), 0.075, 0.0, 0.24, 5, lados=8)
+    for x, h in ((-0.2, 0.5), (0.02, 0.72), (0.22, 0.46)):
+        chama(c, (x, 0.42, 0.02), h, 0.2, 6)
+    # noite sem fim: 0 lua · 1 lua sombra · 2 estrela · 3 nuvem · 4 nuvem clara
+    c = parte('aw_noite')
+    fora = [(math.cos(math.radians(a)) * 0.86 - 0.04, math.sin(math.radians(a)) * 0.86 + 0.08) for a in range(52, 330, 12)]
+    dentro = [(math.cos(math.radians(a)) * 0.68 + 0.3, math.sin(math.radians(a)) * 0.68 + 0.18) for a in range(302, 66, -12)]
+    prisma(c, fora + dentro, 0.3, 0, 0, 0.05, 1)
+    for x, y, r in ((-0.52, 0.12, 0.1), (-0.36, -0.36, 0.08), (-0.38, 0.5, 0.06)):
+        bola(c, (x, y, 0.16), (r, r, 0.03), 1, seg=10, aneis=5)
+    for x, y, r in ((0.42, 0.38, 0.32), (0.84, 0.78, 0.18), (0.8, 0.0, 0.15)):
+        prisma(c, [(x + math.cos(math.radians(90 + i * 36)) * (r if i % 2 == 0 else r * 0.46), y + math.sin(math.radians(90 + i * 36)) * (r if i % 2 == 0 else r * 0.46)) for i in range(10)], 0.14, 2, 0.1, 0.02)
+    for x, y, r in ((-0.1, -0.76, 0.24), (0.22, -0.64, 0.32), (0.58, -0.72, 0.26), (0.84, -0.8, 0.16)):
+        bola(c, (x, y, 0.3), (r, r * 0.86, r * 0.7), 3, seg=14, aneis=9)
+        bola(c, (x - r * 0.2, y + r * 0.3, 0.3 + r * 0.32), (r * 0.6, r * 0.42, r * 0.36), 4, seg=10, aneis=6)
+
+
 def letras(v):
     """Número inteiro em letras: até 56 numa letra só; acima disso, letras de continuação (31 valores cada)."""
     r = ''
@@ -2734,6 +2904,8 @@ def main():
     icones_itens()
     sala_museu()
     colecao()
+    sala_despertar()
+    despertar()
     bau()
     peixes()
     for f in (faisca, vela, sala, fantasma, wyrm, estrela, fenix, grifo, ent, tita, kraken, dragao):

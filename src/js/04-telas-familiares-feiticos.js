@@ -794,8 +794,8 @@ setInterval(escribaTick, 400);
 let enchKey = '';
 function renderEnch() {
   const f = enchFree();
-  { const t = $('treeOpenPts'), tx = `${fmt(f)}/${fmt(S.runes || 0)}`; if (t.textContent !== tx) t.textContent = tx; }
-  { const k = f + '|' + marco() + '|' + S.path + '|' + (S.runeSpent || 0); if (k !== TREEV.ck) { TREEV.ck = k; TREEV.cn = treeCan().length; const c = $('treeOpenCan'); c.hidden = !TREEV.cn; c.textContent = `${TREEV.cn} para aprender`; } } // v271
+  { const t = $('treeOpenPts'), tx = `${fmt(f)} ${f === 1 ? 'runa' : 'runas'} para gastar`; if (t.textContent !== tx) t.textContent = tx; }
+  { const k = f + '|' + marco() + '|' + S.path + '|' + (S.runeSpent || 0); if (k !== TREEV.ck) { TREEV.ck = k; TREEV.cn = treeCan().length; const c = $('treeOpenCan'); c.hidden = !TREEV.cn; c.textContent = `${TREEV.cn} ${TREEV.cn > 1 ? 'melhorias liberadas' : 'melhoria liberada'}`; } } // v271
   if (!TREEV.open || !TREEV.L) return;
   const key = f + '|' + marco() + '|' + enchSel + '|' + TREEV.mk + '|' + (S.runes || 0) + '|' + S.path + '|' + TREEV.br + '|' + (S.chcV || 0) + '|' + S.refundAw + '|' + ENCH.map(e => enchLvl(e.id)).join(); if (key === enchKey) return; enchKey = key;
   renderTrail(); renderEsc();

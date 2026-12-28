@@ -186,10 +186,14 @@ document.querySelector('.book').addEventListener('scroll', closeHelp, true);
 function renderStats() {
   renderEnch(); renderPath(); renderCeu(); renderDes();
   const g = awakeGain(); $('runeGain').textContent = g ? `+${fmt(g)}` : '0';
-  { const now = runeMult(), aft = 1 + runePct() / 100 * runeEffOf((S.runes || 0) + g); $('runeGainPct').textContent = g ? `Produção: ×${fmt2(now)} → ×${fmt2(aft)} (+${fmt(Math.round((aft / now - 1) * 100))}%)` : ''; }
-  { const nx = Math.max(g, runesFor(S.lifeMana)) + 1, need = runeManaFor(nx), pr = Math.max(0, Math.min(1, (Math.log10(Math.max(1, S.lifeMana)) - Math.log10(runeManaFor(nx - 1 || 0.0001))) / (Math.log10(need) - Math.log10(runeManaFor(nx - 1 || 0.0001))))); $('runeBar').style.setProperty('--p', (g ? pr : Math.min(1, S.lifeMana / runeManaFor(1))).toFixed(3)); }
-  $('runeNeed').textContent = (g ? `Próxima runa com ${fmt(runeManaFor(Math.max(g, runesFor(S.lifeMana)) + 1))} de mana nesta torre.` + (!(S.awakenings > 0) ? ' O 1º Despertar dá pelo menos 3 runas.' : '') : `Junte ${fmt(runeManaFor(1))} de mana nesta torre para ganhar runas (agora: ${fmt(S.lifeMana)}).`)
-    + (marco() < MARCO_MAX ? ((S.runes || 0) + g >= MARCO_NEED[marco() + 1] ? ` Despertando agora você abre o Marco ${marco() + 1} da árvore!` : ` Marco ${marco() + 1}: ${fmt(MARCO_NEED[marco() + 1])} runas no total (você terá ${fmt((S.runes || 0) + g)}).`) : '');
+  { const now = runeMult(), aft = 1 + runePct() / 100 * runeEffOf((S.runes || 0) + g), nx = Math.max(g, runesFor(S.lifeMana)) + 1;
+    armNums($('awCard'), [['Produção', `×${fmt2(now)}`, g ? `×${fmt2(aft)}` : ''], [g ? 'Próxima runa' : 'Primeira runa', `${fmt(runeManaFor(g ? nx : 1))} de mana`, '']]); }
+  { // barra: sem runas a ganhar, a mana que falta; depois, o próximo Marco da árvore
+    const m = marco(), tem = (S.runes || 0) + g, abre = g && m < MARCO_MAX && tem >= MARCO_NEED[m + 1], fim = g && m >= MARCO_MAX;
+    $('runeBar').hidden = fim; $('runeBar').classList.toggle('ok', !!abre);
+    $('runeNeed').textContent = !g ? 'Mana desta torre' : abre ? `Despertando agora, você abre o Marco ${m + 1} da árvore!` : `Marco ${m + 1} da árvore`;
+    $('runeNeedN').textContent = !g ? `${fmt(S.lifeMana)} de ${fmt(runeManaFor(1))}` : abre || fim ? '' : `${fmt(tem)} de ${fmt(MARCO_NEED[m + 1])} runas`;
+    $('runeBar').style.setProperty('--p', (!g ? Math.min(1, S.lifeMana / runeManaFor(1)) : fim ? 1 : Math.min(1, tem / MARCO_NEED[m + 1])).toFixed(3)); }
   if (!armed) $('awakeBtn').disabled = g <= 0;
   const rows = [
     ['Runas Ancestrais', `${fmt(S.runes)} (+${fmt(runeEff()*runePct())}%)`], ['Despertares', S.awakenings], ['Mana nesta torre', fmt(S.lifeMana)],

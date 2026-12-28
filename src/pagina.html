@@ -17,7 +17,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700;800&family=Pirata+One&family=Alegreya+Sans:wght@400;500;700;800&family=Spline+Sans+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;500;700;800;900&family=Spline+Sans+Mono:wght@400;600&display=swap">
 <style>
 <!-- incluir css/01-base.css -->
 <!-- incluir css/02-tela-cheia.css -->
@@ -25,6 +25,14 @@
 <!-- incluir css/04-animacoes-dos-icones.css -->
 <!-- incluir css/05-abas-treinos-arvore.css -->
 <!-- incluir css/06-letras-e-botoes.css -->
+<!-- incluir css/07-salas-da-torre.css -->
+<!-- incluir css/08-batalha-artes.css -->
+<!-- incluir css/09-colecao.css -->
+<!-- incluir css/10-despertar.css -->
+<!-- incluir css/11-mascote.css -->
+<!-- incluir css/12-treinos.css -->
+<!-- incluir css/13-atividades.css -->
+<!-- incluir css/14-cosmeticos.css -->
 </style>
 <!-- incluir corpo.html -->
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
@@ -39,6 +47,8 @@
 <!-- incluir js/06-treinos.js -->
 <!-- incluir js/07-eventos-do-mundo.js -->
 <!-- incluir js/08-cena-3d-mundo.js -->
+<!-- incluir js/08-modelos-blender.js -->
+<!-- incluir js/08-monstros-blender.js -->
 <!-- incluir js/09-cena-3d-modelos.js -->
 <!-- incluir js/10-cena-3d-camera.js -->
 <!-- incluir js/11-hordas-e-batalha.js -->
@@ -56,6 +66,15 @@
 <!-- incluir js/16-desafios.js -->
 <!-- incluir js/16-ceu-do-arquimago.js -->
 <!-- incluir js/16-abas-aos-poucos.js -->
+<!-- incluir js/16-artes-melhorias.js -->
+<!-- incluir js/16-guerra-artes.js -->
+<!-- incluir js/16-colecao-artes.js -->
+<!-- incluir js/16-despertar-artes.js -->
+<!-- incluir js/16-treinos-artes.js -->
+<!-- incluir js/16-treinos-joguinhos.js -->
+<!-- incluir js/16-atividades-artes.js -->
+<!-- incluir js/16-cosmeticos-artes.js -->
+<!-- incluir js/16-salas-da-torre.js -->
 <!-- incluir js/16-copia-de-seguranca.js -->
 <!-- incluir js/16-abertura-do-app.js -->
 <!-- incluir js/17-laco-e-inicio.js -->
@@ -68,7 +87,7 @@
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol) || /claude|anthropic/.test(location.hostname)) return; // só no app
-  var VER = 'v295-hordas-colheita', NAME = 'v295', shown = false;
+  var VER = 'v296-visual-novo', NAME = 'v296', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

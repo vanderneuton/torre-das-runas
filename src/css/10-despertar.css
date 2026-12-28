@@ -1,0 +1,31 @@
+/* ================= DESPERTAR: cartões com placa de raios (o Despertar, a árvore e os desafios) e o Céu do Arquimago ================= */
+.awake > .hrow { margin-top: 6px; } .awake > .hrow[hidden] { display: none; }
+:is(.awcard, .descard) { --p2: color-mix(in srgb, var(--p1) 84%, #fff); display: grid; grid-template-columns: 116px minmax(0, 1fr); padding: 0; gap: 0; border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 0 3px 0 var(--ink); background: color-mix(in srgb, var(--p1) 42%, #120e28); overflow: hidden; color: #fff; }
+.book .descard { background: color-mix(in srgb, var(--p1) 42%, #120e28); } .awcard { --p1: #6f4fd0; } #awTree { --p1: #3f6fc8; }
+:is(.awcard, .descard) .plc { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px 4px; border-right: 2.5px solid var(--ink); background: repeating-conic-gradient(from 0deg at 50% 45%, var(--p1) 0 15deg, var(--p2) 0 30deg); }
+.awimg { position: relative; display: block; width: 108px; height: 108px; } .awimg :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; } .descard .plc > :is(img, svg) { position: static; width: 98px; height: 98px; }
+.descard .lv { padding: 4px 10px 3px; border-radius: 99px; background: var(--ink); font: 900 14px/1.1 var(--f-body); color: #fff1c8; white-space: nowrap; } .descard.won .lv { color: #8dffa8; }
+:is(.awcard, .descard) .cx { display: grid; align-content: center; gap: 6px; min-width: 0; padding: 10px 11px 11px; } .awake :is(.awcard, .descard) h3 { font: 400 20px/1.1 var(--f-fantasy); color: #fff1c8; }
+.awake :is(.awcard, .descard, .ceucard) p { margin: 0; font: 600 14px/1.28 var(--f-body); color: #f1ecf4; } .awcard .hrow { justify-content: space-between; }
+.awganha b { display: block; margin-top: 1px; font: 900 30px/1.1 var(--f-num); color: #8dffa8; font-variant-numeric: tabular-nums; } .awake .awcard .nums p { font-weight: 700; }
+.awpe { grid-column: 1 / -1; display: grid; gap: 11px; padding: 11px; border-top: 2.5px solid var(--ink); background: color-mix(in srgb, var(--p1) 26%, #0e0b20); }
+.awmeta { display: grid; grid-template-columns: 1fr auto; gap: 5px 10px; font: 700 14px/1.2 var(--f-body); color: #f1ecf4; } .awmeta[hidden] { display: none; } .awmeta b { font-weight: 900; font-variant-numeric: tabular-nums; } .awmeta.ok { color: #8dffa8; }
+.book .awmeta .runeBar { grid-column: 1 / -1; max-width: none; height: 13px; box-sizing: border-box; margin: 0; border: 2px solid var(--ink); border-radius: 7px; background: #14122a; } .book .awmeta .runeBar i { background: #ffd23f; } .book .awmeta.ok .runeBar i { background: #8dffa8; }
+.awcard .btnrow { display: grid; gap: 8px; } .awake :is(.awcard, .descard, .ceucard) .btn { width: 100%; min-height: 44px; margin: 0; padding: 7px 10px; border: 2.5px solid var(--ink); border-radius: 12px; background: #8f5cf5; box-shadow: 0 3px 0 var(--ink); color: #fff1c8; font: 400 18px/1.15 var(--f-fantasy); text-shadow: none; }
+.awake .awcard #awakeBtn { min-height: 52px; font-size: 22px; } .book .awake .awcard #awakeBtn:not(:disabled) { background: #8f5cf5; color: #fff1c8; } .awake :is(.awcard, .descard, .ceucard) .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); } .awake :is(.awcard, .descard, .ceucard) .btn.ghost { background: #4a4270; } .awake .descard .btn.sim { background: #2f9a62; }
+.awake :is(.awcard, .descard, .ceucard) .btn:disabled { background: #6d6888; color: #d8d4e6; box-shadow: 0 3px 0 var(--ink); }
+#awTree .btn { margin-top: 3px; } #awTree .to-can { justify-self: start; padding: 4px 10px 3px; border-radius: 99px; background: #ffd23f; color: #2a1606; font: 900 14px/1.1 var(--f-body); } #awTree .to-can[hidden] { display: none; }
+.awpremio { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: 8px; padding: 6px 9px 6px 7px; border-radius: 10px; background: #05060c73; } .awpremio img { width: 34px; height: 34px; } .awpremio b { display: block; font: 400 16px/1.15 var(--f-fantasy); color: #ffe08a; } .awpremio span { display: block; font: 600 13.5px/1.25 var(--f-body); color: #f1ecf4; } .awpremio > div:first-child { grid-column: 1 / -1; }
+.descard.now, .descard.next { box-shadow: 0 0 0 3px #ffd23f, 0 5px 0 1px var(--ink); } .desfim { text-align: left; } .desfim.ok { color: #fff !important; }
+.despips { display: grid; grid-template-columns: repeat(6, 1fr); height: 13px; border: 2px solid var(--ink); border-radius: 7px; overflow: hidden; background: #14122a; } .despips i + i { border-left: 2px solid var(--ink); } .despips i.on { background: #ffd23f; }
+/* céu: a constelação do Arquimago num céu chapado, igual às da aba Colecionáveis */
+.book .ceucard { padding: 0; gap: 0; overflow: hidden; background: #1a2468; } .ceucard .ceumap { display: block; width: 100%; height: 236px; border-bottom: 2.5px solid var(--ink); } .ceumap line { stroke: #6a7cd0; stroke-width: 1.5; stroke-dasharray: none; stroke-linecap: round; } .ceumap line.on { stroke: #ffd36a; stroke-width: 1.9; }
+.ceumap path[class] { fill: #7f90dc; stroke: #05060c; stroke-width: 2; paint-order: stroke; } .ceumap path.on { fill: #ffd95e; } .ceumap path.nx { fill: #fff; } .ceunext { padding: 11px; } .awake .ceunext h3 { font: 400 21px/1.1 var(--f-fantasy); }
+.ceucard summary { font: 700 14px/1.2 var(--f-body); }
+.awimg[data-aw="despertar"] img { animation: awSobe 2.8s ease-in-out infinite; } @keyframes awSobe { 50% { transform: translateY(-3px) scale(1.03); } }
+:is(body.calm, body.sheet-min) .awimg * { animation: none !important; } @media (prefers-reduced-motion: reduce) { .awimg * { animation: none !important; } }
+@media (max-width: 860px) {
+  .awake { padding-bottom: 58px; } /* o botão redondo não cobre o último cartão */
+  /* Árvore Rúnica: título e fechar em cima, os botões numa linha só */
+  .tvhead { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 8px; } .tvhead > div:first-child { order: 1; flex: 1 1 60%; } .tvhead .tclose { order: 2; position: static; margin: 0; } .tvhead > .btn { order: 3; flex: 1 1 26%; min-width: 0; margin: 0; padding: 6px; justify-content: center; font-size: 14px; line-height: 1.1; min-height: 42px; } .tvhead > .btn canvas { width: 20px; height: 20px; } .tvhead .mtrail { order: 4; flex: 1 1 100%; }
+}

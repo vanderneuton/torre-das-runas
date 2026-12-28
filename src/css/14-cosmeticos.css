@@ -1,0 +1,23 @@
+/* ================= COSMÉTICOS: cartões da entrada e as três telas de roupas (pedido do Vander) ================= */
+[data-cards="cos"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } [data-cards="cos"] .wcard { grid-column: auto; padding: 10px 6px 13px; } [data-cards="cos"] .wcard:first-child { grid-column: 1 / -1; }
+[data-cards="cos"] .wcard svg { width: 124px; height: 124px; overflow: visible; } [data-cards="cos"] .wcard:first-child svg { width: 176px; height: 176px; } [data-cards="cos"] .wcard b { font-size: 20px; } [data-cards="cos"] .wcard:first-child b { font-size: 24px; } [data-cards="cos"] .wcard small { font: 700 14px/1.2 var(--f-body); }
+.cos-mage { transform-origin: 32px 60px; animation: trPesa 3.6s ease-in-out infinite; } .cos-pet, .cos-hat { animation: trSobe 3s ease-in-out infinite; }
+#panel-cos .wrnote { margin: 10px 6px 0; font: 600 14px/1.35 var(--f-body); color: #f4f0f6; }
+#panel-cos .wrgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 11px; padding: 4px; }
+
+/* o que está sendo usado agora, bem grande */
+.cosf, .cosf img { display: block; } .cosf img { width: 100%; height: 100%; object-fit: contain; }
+#panel-cos .cosp .plc { height: 236px; } .cosp .plc .cosf { width: 200px; height: 200px; } .cosp.mage .plc .cosf { height: 222px; } #panel-cos .cosp .plc img { width: 100%; height: 100%; } #panel-cos .cosp h3 { margin: 0; font: 400 24px/1.12 var(--f-fantasy); color: #fff1c8; text-align: center; }
+
+/* cada roupa: a foto na placa de raios e, embaixo, o nome e o que falta */
+.cosg { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 11px; }
+.cosc { --p2: color-mix(in srgb, var(--p1) 84%, #fff); display: grid; grid-template-rows: auto 1fr; min-width: 0; padding: 0; overflow: hidden; border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 0 3px 0 var(--ink); background: color-mix(in srgb, var(--p1) 46%, #10122a); color: #fff; font: inherit; text-align: center; cursor: pointer; }
+.cosc .plc { display: grid; place-items: center; height: 142px; padding: 6px; border-bottom: 2.5px solid var(--ink); background: repeating-conic-gradient(from 0deg at 50% 50%, var(--p1) 0 15deg, var(--p2) 0 30deg); } .cosc .cosf { width: 128px; height: 130px; } #wrHat .plc { align-items: end; padding-bottom: 0; } #wrHat .cosc .cosf { width: 134px; height: 134px; } /* o retrato encosta na borda */ #wrHat .cosp .plc .cosf { width: 222px; height: 222px; }
+.cosc .cx { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 9px 9px 11px; } .cosc b { font: 400 18px/1.12 var(--f-fantasy); color: #fff1c8; } .cosc small { font: 600 14px/1.25 var(--f-body); color: #f4f0f6; margin-bottom: auto; } .cosc em { font: 900 14px/1.1 var(--f-num); color: #ffe27a; font-style: normal; }
+.cosc :is(.btn, .uso) { margin-top: auto; } .cosc .btn { display: grid; place-items: center; width: 100%; min-height: 42px; border: 2.5px solid var(--ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ink); background: #8f5cf5; color: #fff1c8; font: 400 18px/1.1 var(--f-fantasy); text-shadow: none; } .cosc:active:not(:disabled) .btn { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.cosc .uso { display: grid; place-items: center; width: 100%; min-height: 42px; border-radius: 12px; background: #05060c80; font: 400 18px/1.1 var(--f-fantasy); color: #8dffa8; } .cosc.on { box-shadow: 0 0 0 3px #8dffa8, 0 5px 0 1px var(--ink); }
+.cosc .runeBar { display: block; width: 100%; height: 12px; overflow: hidden; } .cosc .runeBar i { display: block; height: 100%; border-radius: 9px; background: #5fd9c6; }
+.cosc.lock { --p1: #565a78 !important; cursor: default; opacity: 1; } .cosc.lock .cosf img { filter: brightness(0); }
+
+@media (max-width: 860px) { [data-cards="cos"], [data-view^="cos:"] { padding-bottom: 58px; } #panel-cos .wrnote { padding-right: 62px; } } /* o botão redondo não cobre o fim */
+:is(body.calm, body.sheet-min) [class^="cos-"] { animation: none !important; } @media (prefers-reduced-motion: reduce) { [class^="cos-"] { animation: none !important; } }

@@ -6,17 +6,17 @@ body { font-synthesis: none; }
 .sub { font-size: 15px; text-transform: none; letter-spacing: .03em; color: var(--ember); }
 .floater { font-size: 18px; }
 /* família de botões: placa com contorno preto, brilho em cima e "degrau" embaixo (estilo desenho) */
-.btn, .arm .act button, .qty button, .daily button, .mshop .moffer, .sp, .tnode, .wcard, .cfgclose {
+.btn, .arm .act button, .qty button, .mshop .moffer, .sp, .tnode, .wcard, .cfgclose {
   border: 2px solid var(--ink); border-radius: 10px; cursor: pointer;
   box-shadow: inset 0 2px 0 rgba(255,255,255,.28), inset 0 -3px 0 rgba(0,0,0,.22), 0 3px 0 var(--ink);
   transition: transform .08s ease-out, box-shadow .08s ease-out, filter .15s;
 }
-.btn, .arm .act button, .qty button, .daily button { font-family: var(--f-fantasy); font-weight: 400; letter-spacing: .03em; line-height: 1.1; }
-.btn:hover:not(:disabled), .arm .act button:hover:not(:disabled), .qty button:hover, .daily button:hover:not(:disabled), .moffer:hover:not(:disabled), .sp:hover:not(:disabled), .tnode:hover, .wcard:hover, .cfgclose:hover { filter: brightness(1.1); }
-.btn:active:not(:disabled), .arm .act button:active:not(:disabled), .qty button:active, .daily button:active:not(:disabled), .moffer:active:not(:disabled), .sp:active:not(:disabled), .tnode:active, .wcard:active, .cfgclose:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255,255,255,.2), inset 0 -1px 0 rgba(0,0,0,.2), 0 1px 0 var(--ink); }
-.btn:disabled, .arm .act button:disabled, .daily button:disabled { filter: grayscale(.75) brightness(.7); opacity: 1; cursor: not-allowed; }
+.btn, .arm .act button, .qty button { font-family: var(--f-fantasy); font-weight: 400; letter-spacing: .03em; line-height: 1.1; }
+.btn:hover:not(:disabled), .arm .act button:hover:not(:disabled), .qty button:hover, .moffer:hover:not(:disabled), .sp:hover:not(:disabled), .tnode:hover, .wcard:hover, .cfgclose:hover { filter: brightness(1.1); }
+.btn:active:not(:disabled), .arm .act button:active:not(:disabled), .qty button:active, .moffer:active:not(:disabled), .sp:active:not(:disabled), .tnode:active, .wcard:active, .cfgclose:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255,255,255,.2), inset 0 -1px 0 rgba(0,0,0,.2), 0 1px 0 var(--ink); }
+.btn:disabled, .arm .act button:disabled { filter: grayscale(.75) brightness(.7); opacity: 1; cursor: not-allowed; }
 /* cores: ouro (principal), rubi (batalha), ametista (runas), pedra (secundário) */
-.btn, .daily button { background: linear-gradient(var(--gold-hi), var(--gold) 55%, var(--gold-lo)); color: #2a1606; font-size: 18px; padding: 9px 18px; }
+.btn { background: linear-gradient(var(--gold-hi), var(--gold) 55%, var(--gold-lo)); color: #2a1606; font-size: 18px; padding: 9px 18px; }
 .btn.war { background: linear-gradient(#ffc0cf, #ef5f83 55%, #b8345a); color: #2a0612; }
 .btn.rune, #awakeBtn { background: linear-gradient(#ece4ff, #a88bff 55%, #6f4fd0); color: #170c36; }
 .btn.small, .btn.ghost, .qty button, .arm button.minus { background: linear-gradient(#4b5682, #2c3354); color: var(--parchment); font-size: 15px; padding: 6px 12px; text-shadow: 0 1px 0 var(--ink); }
@@ -40,7 +40,7 @@ body { font-synthesis: none; }
 .book .tabs button { border-radius: 8px 8px 0 0; border: 2px solid transparent; border-bottom: 0; color: var(--muted); margin-bottom: -2px; }
 .book .tabs button[aria-selected="true"] { color: var(--gold-hi); background: linear-gradient(#2c3354, var(--night-2)); border-color: var(--ink); box-shadow: inset 0 3px 0 var(--gold); }
 /* cards de compra */
-.item, .arm, .daily, .ach { border: 2px solid var(--ink); box-shadow: 0 3px 0 rgba(0,0,0,.35); border-radius: 10px; }
+.item, .arm, .ach { border: 2px solid var(--ink); box-shadow: 0 3px 0 rgba(0,0,0,.35); border-radius: 10px; }
 .item:hover:not(:disabled) { border-color: var(--ink); box-shadow: 0 3px 0 rgba(0,0,0,.35), 0 0 0 2px var(--mana) inset; }
 .item .rt .cost { font-size: 15px; }
 .item .rt .cost.sh { background: linear-gradient(#5a2436, #2f1520); }
@@ -132,11 +132,11 @@ body { font-synthesis: none; }
 .arm .act button.buy { display: inline-flex; align-items: center; gap: 4px; }
 .arm .act button.buy .cur { width: 18px; height: 18px; flex: none; }
 @media (prefers-reduced-motion: reduce) { .item .rt .cost::after { animation: none; display: none; } }
-/* v69: padrão de letras — Pirata One (títulos, nomes, números e botões, nunca menor que 15px) e Alegreya Sans (textos e descrições) */
-.ach b, .mtag, .debug summary, .item .rt .own, .btn.small, #waitBtn, #runeGain, .floorbar .row .name, .floorbar .row .bonus, .stats span:last-child, .daily .dn, .arm .lv, .chip .r, .tnode .tl, .item .tag, .hint .war { font-family: var(--f-fantasy); font-weight: 400; }
+/* v69: padrão de letras — Lilita One (títulos, nomes e botões) e Nunito (textos e descrições) */
+.ach b, .mtag, .debug summary, .item .rt .own, .btn.small, #waitBtn, #runeGain, .floorbar .row .name, .floorbar .row .bonus, .stats span:last-child, .arm .lv, .chip .r, .tnode .tl, .item .tag, .hint .war { font-family: var(--f-fantasy); font-weight: 400; }
 .ach b { font-size: 17px; letter-spacing: .02em; } .ach { font-size: 13px; }
 .mtag { font-size: 17px; } .debug summary { font-size: 15px; } .floorbar .row .name { font-size: 17px; } .floorbar .row .bonus { font-size: 15px; }
-.stats span:last-child { font-size: 16px; } .daily .dn { font-size: 15px; } .arm .lv { font-size: 16px; } .chip .r { font-size: 15px; }
+.stats span:last-child { font-size: 16px; } .arm .lv { font-size: 16px; } .chip .r { font-size: 15px; }
 .item .tag { font-size: 13px; padding: 1px 6px; letter-spacing: .03em; } .hint .war { font-size: 17px; color: var(--shard); }
 .cfgclose { font: 400 18px/1 var(--f-fantasy); }
 .debug .btn.small { font-family: var(--f-fantasy); font-size: 15px; }
@@ -283,7 +283,7 @@ body { font-synthesis: none; }
 .book { background-image: var(--grain), var(--stain), linear-gradient(180deg, rgba(150,170,255,.07), transparent 120px); background-blend-mode: normal; }
 .book::before, .book::after { content: ''; position: absolute; width: 30px; height: 30px; bottom: 6px; background: var(--corner) center / contain no-repeat; pointer-events: none; opacity: .75; z-index: 1; }
 .book::before { left: 6px; transform: scaleY(-1); } .book::after { right: 6px; transform: scale(-1, -1); }
-.item, .arm, .daily, .ach { background-image: var(--grain), linear-gradient(180deg, rgba(255,255,255,.06), transparent 45%, rgba(0,0,0,.12)); }
+.item, .arm, .ach { background-image: var(--grain), linear-gradient(180deg, rgba(255,255,255,.06), transparent 45%, rgba(0,0,0,.12)); }
 .item .ico { background-image: radial-gradient(circle at 50% 38%, rgba(255,255,255,.12), transparent 62%), var(--grain); box-shadow: inset 0 0 0 2px rgba(242,196,90,.22), inset 0 -3px 6px rgba(0,0,0,.35); }
 @media (max-width: 860px) { .book::before, .book::after { display: none; } }
 

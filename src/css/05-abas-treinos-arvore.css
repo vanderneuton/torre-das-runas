@@ -92,8 +92,7 @@ body.calm *, body.calm *::before, body.calm *::after { animation-duration: .001s
 .c-equ { background: linear-gradient(#2e4a3a, #12201a); } .c-alqr { background: linear-gradient(#4a2a4a, #221222); } .c-esp { background: linear-gradient(#3a305e, #18122e); }
 .c-tup { background: linear-gradient(#5a3a2a, #241410); }
 .c-cmage { background: linear-gradient(#3a347a, #1c1840); } .c-cpet { background: linear-gradient(#5e3a1e, #2e1a0c); } .c-chat { background: linear-gradient(#5a2030, #2a0e16); }
-.panel > *, #panel-pet .petinfo { min-width: 0; } .petbox, .petinfo { grid-template-columns: minmax(0, 1fr); } #panel-pet .petnm input { min-width: 0; }
-#panel-cos .wrgrid { padding: 4px; } #panel-cos .wrnote { margin: 6px 4px 0; }
+.panel > * { min-width: 0; } .petbox { grid-template-columns: minmax(0, 1fr); } #panel-pet .petnm input { min-width: 0; }
 .trnxp { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); }
 .trnxp b { font: 400 18px/1 var(--f-fantasy); color: var(--gold-hi); } .trnxp small { font-size: 13px; color: var(--parchment); font-variant-numeric: tabular-nums; }
 .trnxp .m { height: 10px; border-radius: 5px; border: 2px solid var(--ink); background: rgba(0,0,0,.35); overflow: hidden; } .trnxp .m i { display: block; height: 100%; background: linear-gradient(90deg, #ffd36a, #ff9a4a); }

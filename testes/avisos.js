@@ -13,9 +13,10 @@ async function tudo(tela, { abrir, foto, ok }) {
   ok(!r.t.length, `${tela}: aviso de feitiço na horda: ${r.t.join(' | ')}`); ok(r.s > 0, `${tela}: a Sinfonia Arcana não aconteceu`);
   await sim('() => { endHorde(true); __anda(60); toDay(); CYC.left = 1e6; __anda(5); }');
   for (const win of [true, false]) { const d = await sim(DUELO(win)); ok(d.chegou && !d.avisos, `${tela}: duelo ${win ? 'ganho' : 'perdido'}: ${JSON.stringify(d)}`); }
+  await p.waitForFunction(() => document.querySelector('.c-reino .a-spin image'), null, { polling: 300 }); // as artes novas ficam prontas pouco depois de abrir
   // moinho: o miolo das pás não sai do lugar em nenhum ponto da volta, e nada mais no ícone se mexe
   const g = await p.evaluate(() => { const c = document.querySelector('.c-reino'), out = { meio: 0, outros: 0, anima: 0 }; document.querySelector('[data-tab="lib"]').click(); c.hidden = false; c.classList.remove('enter'); c.classList.add('play');
-    const s = c.querySelector('.a-spin'), h = s.querySelector('circle'), an = s.getAnimations().find(a => a.animationName === 'ciSpin'); const eixo = () => { const m = h.getScreenCTM(), x = 44.5, y = 26; return [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]; };
+    const s = c.querySelector('.a-spin'), h = s.querySelector('image'), an = s.getAnimations().find(a => a.animationName === 'ciSpin'); const eixo = () => { const m = h.getScreenCTM(), x = 40, y = 26.1; return [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]; };
     an.pause(); an.currentTime = 0; const a = eixo(); for (const t of [400, 750, 1500, 2300]) { an.currentTime = t; const b = eixo(); out.meio = Math.max(out.meio, Math.hypot(b[0] - a[0], b[1] - a[1])); }
     out.anima = c.querySelector('svg').getAnimations({ subtree: true }).filter(a => a.animationName === 'ciSpin').length; out.outros = c.querySelector('svg').getAnimations({ subtree: true }).filter(a => !s.contains(a.effect.target) && a.animationName !== 'cEnter').length; return out; });
   ok(g.meio < 0.1 && g.anima === 1 && !g.outros, `${tela}: moinho do Reino Vivo ${JSON.stringify(g)}`);

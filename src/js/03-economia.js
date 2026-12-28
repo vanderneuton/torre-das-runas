@@ -6,7 +6,7 @@ const relicLvl = id => S.relics[id] || 0;
 const RELIC_SOFT = 25, relicEff = l => l <= RELIC_SOFT ? l : RELIC_SOFT * (1 + Math.log(l / RELIC_SOFT));
 const relicVal = stat => { let t = 0; for (const r of RELICS) if (r.stat === stat) t += r.per * relicEff(relicLvl(r.id)); return t; };
 const armLvl = id => S.arsenal[id] || 0;
-const armVal = id => { const a = ARSENAL.find(x => x.id === id), l = armLvl(id); return a.soft && l > a.soft ? a.per * a.soft + a.per2 * (l - a.soft) : a.per * l; };
+const armVal = (id, l = armLvl(id)) => { const a = ARSENAL.find(x => x.id === id); return a.soft && l > a.soft ? a.per * a.soft + a.per2 * (l - a.soft) : a.per * l; };
 const floorMult = () => 1 + 0.1 * fi();
 // Árvore Rúnica (v62): as runas ganhas no Despertar são gastas aqui; o bônus de produção das runas conta todas as runas já ganhas
 // col/row: posição no desenho da árvore; req: nó que precisa estar COMPLETO (v245); base/grow: custo em runas
@@ -579,14 +579,15 @@ function contrDecline() { const C = S.contr; if (C.offer < 0) return false; C.of
 function renderContr() {
   if (curTab !== 'lib' || !S.contr) return; const C = S.contr, now = Date.now(), box = $('contrBox');
   const sig = (C.cur ? 'c' + C.cur.id : C.offer >= 0 ? 'o' + C.offer : 'n') + '|' + (C.done || 0) + (has('lacre') ? 'L' : '') + (has('conselheiro') ? 'K' : '');
-  if (sig !== CONTRV.sig) { CONTRV.sig = sig;
-    if (C.cur) { const k = CONTR.find(q => q.id === C.cur.id); box.innerHTML = `<div class="rescard on"><h4>${k.txt(C.cur.goal)}<small>prêmio: ${fmtTime(contrRw(k))} de produção</small></h4><button class="btn" disabled id="contrLeft">…</button><div class="rd" id="contrProg"></div><div class="rp"><i id="contrBar"></i></div></div>`; }
-    else if (C.offer >= 0) { const k = CONTR[C.offer]; box.innerHTML = `<div class="rescard"><h4>${k.txt(k.goal())}<small>prazo ${+contrMin(k).toFixed(1)} min</small></h4><button class="btn" id="contrOk">Aceitar</button><div class="rd">Prêmio: <b>${fmtTime(contrRw(k))} de produção</b> · <a href="#" id="contrNo">recusar</a></div></div>`; $('contrOk').addEventListener('click', contrAccept); $('contrNo').addEventListener('click', e => { e.preventDefault(); contrDecline(); }); }
-    else box.innerHTML = `<div class="rescard max"><h4>Nenhum contrato agora<small>${C.done || 0} cumpridos</small></h4><div class="rd" id="contrWait"></div></div>`;
+  const quadro = (sel, h, meio) => `<div class="trcard${sel ? ' avselo' : ''}"><div class="plc">${atImg('contr')}${sel}</div><div class="cx"><h3>${h}</h3>${meio}</div></div>${trnPares([[fmt(C.done || 0), (C.done || 0) === 1 ? 'contrato cumprido' : 'contratos cumpridos'], [fmt(C.fail || 0), (C.fail || 0) === 1 ? 'prazo perdido' : 'prazos perdidos']])}`;
+  if (sig !== CONTRV.sig) { CONTRV.sig = sig; const paga = k => [fmt((mps() + mpc()) * contrRw(k)), 'de mana de prêmio'];
+    if (C.cur) { const k = CONTR.find(q => q.id === C.cur.id); box.innerHTML = quadro('<span class="lv">Em andamento</span>', k.txt(C.cur.goal), `<span class="runeBar"><i id="contrBar"></i></span>${trnPares([['<span id="contrProg"></span>', 'já feito'], ['<span id="contrLeft"></span>', 'para acabar']])}${trnPares([paga(k)])}`); }
+    else if (C.offer >= 0) { const k = CONTR[C.offer]; box.innerHTML = quadro('<span class="lv">Proposta nova</span>', k.txt(k.goal()), `${trnPares([[atTempo(contrMin(k) * 60), 'de prazo'], [paga(k)[0], 'de mana de prêmio']])}<div class="avb"><button class="btn sec" type="button" id="contrNo">Recusar</button><button class="btn" type="button" id="contrOk">Aceitar</button></div>`); $('contrOk').addEventListener('click', contrAccept); $('contrNo').addEventListener('click', contrDecline); }
+    else box.innerHTML = quadro('', 'Nenhum contrato agora', '<p id="contrWait"></p>');
   }
-  if (C.cur) { const k = CONTR.find(q => q.id === C.cur.id), got = Math.max(0, k.val() - C.cur.base), f = Math.min(1, got / C.cur.goal);
-    $('contrBar').style.width = (f * 100).toFixed(1) + '%'; $('contrProg').textContent = `${k.id === 'mana' ? fmt(got) : Math.floor(got)} / ${k.id === 'mana' ? fmt(C.cur.goal) : C.cur.goal}`; $('contrLeft').textContent = 'Faltam ' + fmtTime((C.cur.end - now) / 1000); }
-  else if (C.offer < 0) { const w = $('contrWait'); if (w) w.textContent = S.totalClicks < 30 ? 'Toque mais no cristal para chamar a atenção do Conselho.' : `O próximo chega em ${fmtTime(Math.max(0, C.next - now) / 1000)}.`; }
+  if (C.cur) { const k = CONTR.find(q => q.id === C.cur.id), got = Math.max(0, k.val() - C.cur.base), f = Math.min(1, got / C.cur.goal), n = v => k.id === 'mana' ? fmt(v) : String(Math.floor(v));
+    $('contrBar').style.width = (f * 100).toFixed(1) + '%'; atTexto($('contrProg'), k.id === 'mana' ? n(got) : `${n(got)} de ${n(C.cur.goal)}`); atTexto($('contrLeft'), atTempo((C.cur.end - now) / 1000)); }
+  else if (C.offer < 0) atTexto($('contrWait'), S.totalClicks < 30 ? 'Toque mais no cristal para chamar a atenção do Conselho.' : `O Conselho manda outro em ${atTempo(Math.max(0, C.next - now) / 1000)}.`);
 }
 // R139 (v214): Cofre Rúnico: guarde metade da mana (até 1 h de produção) num cristal selado; ela rende 1% por minuto (até +60%, também com o jogo fechado); retire quando quiser
 const COFRE = { get rate() { return has('juros') ? 0.015 : 0.01; }, get max() { return has('tesouraria') ? 1 : 0.6; }, get hrs() { return has('tesouraria') ? 2 : 1; } }, COFREV = { sig: '', ripe: false };
@@ -613,14 +614,18 @@ function fusPick(i) { const F = S.fus; if (!F || i < 0 || i >= F.g.length) retur
 function fusAll() { const F = S.fus; let k = 0, go = true; while (go) { go = false; for (let lv = 1; lv < FUS.max && !go; lv++) { const a = F.g.indexOf(lv), b = a < 0 ? -1 : F.g.indexOf(lv, a + 1); if (b >= 0) { fusMerge(b, a); k++; go = true; } } }
   FUS.sel = -1; FUSV.sig = ''; renderFus(); return k; }
 const fusCanAll = () => { const g = S.fus ? S.fus.g : []; for (let lv = 1; lv < FUS.max; lv++) if (g.filter(v => v === lv).length >= 2) return true; return false; };
+// o desenho do botão Fundir tudo: o menor par que dá para fundir e a pedra que sai dele
+function fusPar(pedra) { const g = S.fus.g; let l = 1; for (let i = 1; i < FUS.max; i++) if (g.filter(v => v === i).length >= 2) { l = i; break; } return `<em aria-hidden="true">${pedra(l)}${pedra(l)}<s>➜</s>${pedra(l + 1)}</em>`; }
 function renderFus() {
   if (curTab !== 'upg' || !S.fus) return; fusFit(); const F = S.fus, box = $('fusBox'); if (!box) return;
   if (!FUSV.bound) { FUSV.bound = true; box.addEventListener('click', e => { const b = e.target.closest('.fslot'); if (b) fusPick(+b.dataset.i); else if (e.target.closest('#fusAll')) fusAll(); }); }
-  const sig = F.g.join(',') + '|' + FUS.sel + '|' + FUS.pop;
+  const sig = F.g.join(',') + '|' + FUS.sel + '|' + FUS.pop + '|' + !!ICO3D_IMG.r1;
+  const pedra = lv => ICO3D_IMG['r' + lv] ? `<img alt="" src="${ICO3D_IMG['r' + lv]}">` : '<i></i>';
   if (sig !== FUSV.sig) { FUSV.sig = sig; const sl = FUS.sel >= 0 ? F.g[FUS.sel] : 0;
-    box.innerHTML = `<div class="fusgrid">${F.g.map((lv, i) => `<button type="button" class="fslot${i === FUS.sel ? ' sel' : ''}${sl && i !== FUS.sel && F.g[i] === sl && sl < FUS.max ? ' can' : ''}${i === FUS.pop ? ' pop' : ''}" data-i="${i}" aria-label="${lv ? 'Pedra nível ' + lv : 'Espaço vazio'}"${lv ? ` style="--c:${FUS.COR[lv]}"` : ''}>${lv ? `<i></i><b>${FUS.ROM[lv]}</b>` : ''}</button>`).join('')}</div><div class="fusinfo"><span id="fusInfo"></span><button class="btn small" id="fusAll" type="button"${fusCanAll() ? '' : ' disabled'}>Fundir tudo</button></div>`;
+    box.innerHTML = `<div class="fusgrid">${F.g.map((lv, i) => `<button type="button" class="fslot${i === FUS.sel ? ' sel' : ''}${sl && i !== FUS.sel && F.g[i] === sl && sl < FUS.max ? ' can' : ''}${i === FUS.pop ? ' pop' : ''}" data-i="${i}" aria-label="${lv ? 'Pedra nível ' + lv : 'Espaço vazio'}"${lv ? ` style="--c:${FUS.COR[lv]}"` : ''}>${lv ? `${pedra(lv)}<b>${FUS.ROM[lv]}</b>` : ''}</button>`).join('')}</div><div class="fusinfo"><div class="fusprod"><b id="fusProd"></b><span>de produção</span></div><div class="fusprox">${pedra(1)}<div><span id="fusProx"></span><i><u id="fusBar"></u></i></div></div></div><button class="btn" id="fusAll" type="button"${fusCanAll() ? '' : ' disabled'}>${fusPar(pedra)}<span>Fundir tudo</span></button><div class="fusesc" aria-label="Quanto vale cada pedra">${FUS_VAL.slice(1).map((v, i) => `<div${F.best && F.best > i ? '' : ' class="no"'} style="--c:${FUS.COR[i + 1]}">${pedra(i + 1)}+${nfmt(v * 100, 1)}%</div>`).join('')}</div>`;
     FUS.pop = -1; }
-  const inf = $('fusInfo'); if (inf) { const cheio = F.g.slice(0, FUS.slots).indexOf(0) < 0; inf.innerHTML = `<b>+${+(fusSum() * 100).toFixed(1)}%</b> de produção · ` + (cheio ? 'mesa cheia: funda pedras' : `próxima pedra em ${FUS.every - (F.c || 0)} toques`); } }
+  const bar = $('fusBar'); if (bar) { const cheio = F.g.slice(0, FUS.slots).indexOf(0) < 0; $('fusProd').textContent = `+${nfmt(fusSum() * 100, 1)}%`;
+    $('fusProx').innerHTML = cheio ? '<b>Mesa cheia</b>funda pedras' : `<b>${FUS.every - (F.c || 0)} toques</b>próxima pedra`; bar.style.width = (cheio ? 100 : 100 * (F.c || 0) / FUS.every) + '%'; } }
 const cofreCap = () => Math.max(1000, mps() * 3600 * COFRE.hrs), cofreMin = () => S.cofre && S.cofre.amt > 0 ? Math.max(0, (Date.now() - S.cofre.t0) / 60000) : 0;
 const cofreBonus = () => Math.min(COFRE.max, cofreMin() * COFRE.rate), cofreVal = () => S.cofre && S.cofre.amt > 0 ? S.cofre.amt * (1 + cofreBonus()) : 0;
 function cofrePut() { const K = S.cofre; if (!K || K.amt > 0) return false; const v = Math.min(S.mana * 0.5, cofreCap()); if (!(v >= 100)) return false;
@@ -632,20 +637,23 @@ function cofreTick() { if (!S.cofre || !(S.cofre.amt > 0) || COFREV.ripe) return
 function renderCofre() {
   if (curTab !== 'lib' || !S.cofre) return; const K = S.cofre, box = $('cofreBox'), on = K.amt > 0;
   const sig = (on ? 'on' : 'off') + '|' + (K.n || 0) + (has('juros') ? 'J' : '') + (has('tesouraria') ? 'T' : '');
+  const taxa = `+${nfmt(COFRE.rate * 100, 1)}%`, teto = `+${Math.round(COFRE.max * 100)}%`;
   if (sig !== COFREV.sig) { COFREV.sig = sig;
-    box.innerHTML = on ? `<div class="rescard on"><h4>Mana selada<small>${fmt(K.amt)}</small></h4><button class="btn" id="cofreTake">Retirar</button><div class="rd" id="cofreInfo"></div><div class="rp"><i id="cofreBar"></i></div></div>`
-      : `<div class="rescard"><h4>Cofre vazio<small>${K.n ? `${K.n} retiradas · +${fmt(K.gain || 0)}` : `rende ${+(COFRE.rate * 100).toFixed(1)}% por minuto`}</small></h4><button class="btn" id="cofrePut">Guardar</button><div class="rd" id="cofreInfo"></div></div>`;
+    box.innerHTML = `<div class="trcard"><div class="plc">${atImg('cofre')}${on ? '<span class="lv">Rendendo</span>' : ''}</div><div class="cx"><h3>${on ? 'Mana guardada' : 'Cofre vazio'}</h3>`
+      + (on ? `${trnPares([[fmt(K.amt), 'você guardou'], ['<span id="cofreVal"></span>', 'vale agora']])}<span class="runeBar"><i id="cofreBar"></i></span><p id="cofreInfo"></p><button class="btn" type="button" id="cofreTake">Retirar</button>`
+        : `${trnPares([[taxa, 'por minuto'], [teto, 'no máximo']])}<p>Guarda metade da sua mana, até ${COFRE.hrs} h de produção.</p><button class="btn" type="button" id="cofrePut">Guardar <span id="cofreInfo"></span></button>`)
+      + `</div></div>${K.n ? trnPares([[fmt(K.n), K.n === 1 ? 'retirada' : 'retiradas'], [`+${fmt(K.gain || 0)}`, 'de mana rendida']]) : ''}`;
     const b = $(on ? 'cofreTake' : 'cofrePut'); b.addEventListener('click', on ? cofreTake : cofrePut); }
   const inf = $('cofreInfo'); if (!inf) return;
-  if (on) { const f = cofreBonus() / COFRE.max; $('cofreBar').style.width = (f * 100).toFixed(1) + '%'; inf.innerHTML = `Vale <b>${fmt(cofreVal())}</b> (+${Math.floor(cofreBonus() * 100)}%)` + (f < 1 ? ` · máximo em ${fmtTime((COFRE.max - cofreBonus()) / COFRE.rate * 60)}` : ' · rendimento máximo!'); }
-  else { const v = Math.min(S.mana * 0.5, cofreCap()); inf.innerHTML = `Guarda <b>${fmt(v)}</b> (metade da mana, até ${COFRE.hrs} h de produção)`; const b = $('cofrePut'); if (b) b.disabled = !(v >= 100); }
+  if (on) { const f = cofreBonus() / COFRE.max; $('cofreBar').style.width = (f * 100).toFixed(1) + '%'; atTexto($('cofreVal'), fmt(cofreVal())); atTexto(inf, `Rendeu +${Math.floor(cofreBonus() * 100)}%. ` + (f < 1 ? `Chega ao máximo de ${teto} em ${atTempo((COFRE.max - cofreBonus()) / COFRE.rate * 60)}.` : 'É o máximo, já pode retirar!')); }
+  else { const v = Math.min(S.mana * 0.5, cofreCap()), h = priceH('mana', v); if (inf.dataset.k !== h) { inf.dataset.k = h; inf.innerHTML = h; } const b = $('cofrePut'); if (b) b.disabled = !(v >= 100); }
 }
 // v178: Forja do Cajado: a mana forja o cajado em materiais mais raros (v280: as três trilhas zeram no Despertar); cada forja = toques ×1,3 e muda a cor
 // v265 (pedido do Vander): a forja ganhou 3 trilhas, cada uma com um efeito diferente: Material (toques), Luz (dano na horda) e Runas (produção)
 const FORGE = [
   { name: 'Madeira Velha', c: '#6b4a32', e: '#000000' }, { name: 'Carvalho Rúnico', c: '#9a5f2a', e: '#3a1a00' }, { name: 'Prata Lunar', c: '#d4dde8', e: '#334455' },
   { name: 'Ouro Solar', c: '#f2c445', e: '#5a3a00' }, { name: 'Cristal Vivo', c: '#8fe8ff', e: '#1f6a80' }, { name: 'Obsidiana Estelar', c: '#3b2c55', e: '#2a1050' }, { name: 'Luz Astral', c: '#e6d2ff', e: '#7a4ad0' },
-], FORGE_MAX = FORGE.length - 1, FORGEV = { sig: '', fx: 0 };
+], FORGE_MAX = FORGE.length - 1, FORGEV = { sig: '', fx: 0, aba: 'mat' };
 const FLUZ = [ // a luz que nasce na ponta do cajado
   { name: 'Faísca Apagada', c: '#7fe3d4' }, { name: 'Brasa Viva', c: '#ff8a3d' }, { name: 'Luar Prateado', c: '#c9d4ff' }, { name: 'Aurora Verde', c: '#7dff9a' },
   { name: 'Sol do Meio-Dia', c: '#ffd36a' }, { name: 'Estrela Rosa', c: '#ff8ad0' }, { name: 'Supernova', c: '#fff6d8' },
@@ -668,17 +676,29 @@ const FTRACK = {
 };
 const ftCost = (k, l) => FTRACK[k].base * Math.pow(100, l) * (has('bigorna') ? 0.5 : 1);
 const forgeTotal = () => forgeLv() + fluzLv() + frunLv(), FORGE_ALL = FORGE_MAX + FLUZ.length - 1 + FRUN.length - 1;
+/* skin do cajado (pedido do Vander): pode usar o desenho de qualquer nível já alcançado de Material, Luz e Runas; muda só a aparência, os bônus
+   continuam os do nível atual. O Despertar zera a forja e a escolha junto. Sem escolha, o desenho acompanha o nível atual */
+const skinLv = k => { const v = S && S.cajSkin ? S.cajSkin[k] : undefined; return v >= 0 && v <= FTRACK[k].lv() ? v : FTRACK[k].lv(); };
+function escolheSkin(k, l) {
+  if (!FTRACK[k] || !(l >= 0 && l <= FTRACK[k].lv())) return false; S.cajSkin = Object.assign({}, S.cajSkin); if (l === FTRACK[k].lv()) delete S.cajSkin[k]; else S.cajSkin[k] = l;
+  forgeLook(); FORGEV.sig = ''; SND.play('melhoria'); save(); renderForge(); return true;
+}
+// a escolha: um quadro grande por desenho, com o próprio cajado em 3D (ponta no Material e na Luz, haste gravada nas Runas)
+function skinPicker(k) {
+  const T = FTRACK[k], top = T.lv(), sel = skinLv(k), m = skinLv('mat'), r = skinLv('run');
+  return `<div class="fskins fsk-${k}" role="group" aria-label="Aparência: ${T.t}">` + T.list.map((x, i) => {
+    if (i > top) return `<button type="button" class="trancada" disabled title="${x.name}: ainda não alcançado" aria-label="${x.name}, trancado"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="#d9ccf2" stroke-width="2.6"/><rect x="4.5" y="10.5" width="15" height="11" rx="2.5" fill="#d9ccf2"/></svg></button>`;
+    const foto = cajadoFoto(k === 'mat' ? i : m, k === 'run' ? i : 0);
+    return `<button type="button" data-skin="${k}:${i}" aria-pressed="${i === sel}" title="${x.name}" aria-label="${x.name}">${k === 'luz' && i ? `<i class="fsluz" style="--c:${x.c}"></i>` : ''}<span class="fsfoto" style="background-image:url(${foto})"></span></button>`;
+  }).join('') + '</div>';
+}
 function forgeLook() {
-  if (!THREEOK || !mage) return; const A = mage.userData.arm, sh = A && A.userData.shaft; if (!sh) return; const f = FORGE[forgeLv()]; sh.material.color.set(f.c); sh.material.emissive && sh.material.emissive.set(f.e);
+  if (!THREEOK || !mage) return; const A = mage.userData.arm; if (!A || !A.userData.cj) return; cajadoVeste(A.userData.cj); // material e runas
   // Luz: brilho em volta da gema (um sprite) e o anel da gema na cor da luz; nível 0 = cor do caminho (applyPathLook)
-  const ll = fluzLv(), u = mage.userData; let G = A.userData.lglow;
+  const ll = skinLv('luz'), u = mage.userData; let G = A.userData.lglow;
   if (ll && !G) { G = A.userData.lglow = new THREE.Sprite(new THREE.SpriteMaterial({ map: spriteTex('rgba(255,255,255,.95)', 'rgba(255,255,255,.45)'), depthWrite: false, transparent: true })); G.position.copy(u.gem.position); G.renderOrder = 3; A.add(G); }
   if (G) { G.visible = ll > 0; if (ll) { G.material.color.set(FLUZ[ll].c); G.userData.s = 1.4 + 0.2 * ll; u.halo.material.color.set(FLUZ[ll].c); u.halo.material.emissive.set(FLUZ[ll].c); } }
-  // Runas: anéis brilhantes na haste, um por runa (uma malha só)
-  const rl = frunLv(); if (A.userData.rlv !== rl) { A.userData.rlv = rl; const old = A.userData.rings; if (old) { A.remove(old); old.traverse(o => { if (o.geometry) o.geometry.dispose(); }); A.userData.rings = null; }
-    if (rl) { const R = new THREE.Group(), m = FORGEV.rm || (FORGEV.rm = new THREE.MeshBasicMaterial({ color: '#c9b3ff' })), YS = [-0.9, -0.55, -0.18, 0.22, 0.62, 1.0], x = sh.position.x, z = sh.position.z;
-      for (let i = 0; i < rl; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.024, 4, 14), m); r.rotation.x = Math.PI / 2; r.position.set(x, sh.position.y + YS[i], z); R.add(r); }
-      const M = mergeByMat(R, true); A.add(M); A.userData.rings = M; } }
+
 }
 function forgeUp(k) {
   k = FTRACK[k] ? k : 'mat'; const T = FTRACK[k], l = T.lv(); if (l >= T.max) return false; const c = ftCost(k, l); if (S.mana < c) return false;
@@ -686,50 +706,39 @@ function forgeUp(k) {
   if (THREEOK && mage) { const p = staffTip(), cc = T.c(l + 1); burst3(p, 36, cc); ringFx(p, 1.2, cc); }
   checkAchs(); renderForge(); return true;
 }
-// desenho do cajado (SVG, estilo desenho animado: cores chapadas e contorno preto), muda com material, luz e runas
-const RUNE_G = ['M-5 -6 0 6 5 -6', 'M-5 6V-6l10 6-10 6', 'M0 -7V7M-5 -2 0 -7 5 -2', 'M-5 -6 5 6M5 -6-5 6', 'M-5 0h10M0 -7l5 7-5 7-5-7Z', 'M-5 -7v14M5 -7v14M-5 0h10'];
+// o cajado na tela da Forja: a foto do mesmo modelo 3D que o mago segura, com a luz atrás
 function staffSvg() {
-  const f = FORGE[forgeLv()], ll = fluzLv(), L = FLUZ[ll], rl = frunLv(), dk = shade(f.c, -0.35), hi = shade(f.c, 0.35), RY = [256, 236, 216, 144, 122, 100], mt = forgeLv() === 3 ? '#d4dde8' : '#e0b84a';
+  const f = FORGE[skinLv('mat')], ll = skinLv('luz'), L = FLUZ[ll], rl = skinLv('run'), foto = cajadoFoto();
   let s = `<svg class="fstaff" viewBox="0 0 120 300" aria-label="Cajado de ${f.name}, luz ${L.name}, ${rl} runa${rl === 1 ? '' : 's'}">`;
-  s += `<g class="fs-aura" style="--lc:${L.c}"><circle cx="60" cy="56" r="${30 + ll * 6}" fill="${L.c}" opacity="${(0.1 + ll * 0.05).toFixed(2)}"/><circle cx="60" cy="56" r="${22 + ll * 3}" fill="${L.c}" opacity="${(0.12 + ll * 0.05).toFixed(2)}"/></g>`;
-  if (ll >= 2) { s += '<g class="fs-rays">'; const n = 4 + ll * 2; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, r1 = 27, r2 = 32 + ll * 3 + (i % 2) * 6; s += `<path d="M${(60 + Math.cos(a) * r1).toFixed(1)} ${(56 + Math.sin(a) * r1).toFixed(1)}L${(60 + Math.cos(a) * r2).toFixed(1)} ${(56 + Math.sin(a) * r2).toFixed(1)}" stroke="${L.c}" stroke-width="3" stroke-linecap="round"/>`; } s += '</g>'; }
-  // haste
-  s += `<path d="M50 78h20l-3 202a7 7 0 0 1-14 0Z" fill="${f.c}" stroke="#05060c" stroke-width="3" stroke-linejoin="round"/><path d="M63 80h5.5l-2.8 198a5 5 0 0 1-3.5 5Z" fill="${dk}"/><path d="M54.5 84v188" stroke="${hi}" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>`;
-  s += `<path d="M50 270h20l-3.5 15a6.5 6.5 0 0 1-13 0Z" fill="${mt}" stroke="#05060c" stroke-width="2.6" stroke-linejoin="round"/>`; // ponteira
-  for (const y of [196, 70]) s += `<rect x="47" y="${y}" width="26" height="9" rx="3" fill="${mt}" stroke="#05060c" stroke-width="2.6"/><path d="M50 ${y + 3}h10" stroke="#fff1c8" stroke-width="2" stroke-linecap="round"/>`;
-  s += `<path d="M49 166h22M49 172h22M49 178h22" stroke="${dk}" stroke-width="3"/><path d="M48 162h24v20H48Z" fill="none" stroke="#05060c" stroke-width="2.6"/>`; // empunhadura
-  // runas: as gravadas brilham, as que faltam ficam marcadas de leve
-  RY.forEach((y, i) => { const g = RUNE_G[i], on = i < rl; s += `<g transform="translate(60 ${y})" class="${on ? 'fs-run' : 'fs-off'}" style="--d:${(i * 0.35).toFixed(2)}s">${on ? `<path d="${g}" stroke="#05060c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="${g}" stroke="#c9b3ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>` : `<path d="${g}" stroke="${dk}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".7"/>`}</g>`; });
-  // garras e gema
-  s += `<path d="M44 74c-8-10-8-24 0-34M76 74c8-10 8-24 0-34" stroke="#05060c" stroke-width="8.6" fill="none" stroke-linecap="round"/><path d="M44 74c-8-10-8-24 0-34M76 74c8-10 8-24 0-34" stroke="${mt}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
-  s += `<path d="M46 76h28l-4 6H50Z" fill="${mt}" stroke="#05060c" stroke-width="2.6" stroke-linejoin="round"/>`;
-  s += `<g class="fs-gem"><path d="M60 30l13 26-13 26-13-26Z" fill="${L.c}" stroke="#05060c" stroke-width="3" stroke-linejoin="round"/><path d="M60 30l6 26-6 26Z" fill="${shade(L.c, -0.25)}"/><path d="M55 44l4-8" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/></g>`;
-  if (ll >= 4) s += `<g class="fs-tw"><path d="M88 22l1.6 5 5 1.6-5 1.6-1.6 5-1.6-5-5-1.6 5-1.6Z" fill="#fff6d8"/><path d="M30 92l1.2 3.6 3.6 1.2-3.6 1.2-1.2 3.6-1.2-3.6-3.6-1.2 3.6-1.2Z" fill="${L.c}"/></g>`;
+  // a Luz é só luz (pedido do Vander): um clarão macio em volta do cristal, maior a cada nível, sem riscos
+  if (ll) s += `<defs><radialGradient id="fsLuz"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset=".3" stop-color="${L.c}" stop-opacity=".75"/><stop offset="1" stop-color="${L.c}" stop-opacity="0"/></radialGradient></defs><g class="fs-aura"><circle cx="60" cy="61" r="${31 + ll * 6.5}" fill="url(#fsLuz)"/></g>`;
+  if (foto) s += `<image href="${foto}" width="120" height="300"/>`;
   return s + '</svg>';
 }
 function shade(hex, k) { const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k)); return '#' + c.map(v => v.toString(16).padStart(2, '0')).join(''); }
 function renderForge() {
   if (curTab !== 'upg') return; const box = $('forgeBox'); if (!box) return;
   const st = Object.keys(FTRACK).map(k => { const T = FTRACK[k], l = T.lv(), mx = l >= T.max, c = mx ? 0 : ftCost(k, l); return { k, T, l, mx, c, ok: !mx && S.mana >= c }; });
-  const sig = st.map(x => x.l + ':' + x.ok + ':' + x.c).join('|'); if (sig === FORGEV.sig) return; FORGEV.sig = sig; const hit = FORGEV.hit; FORGEV.hit = '';
-  const f = FORGE[forgeLv()];
-  const card = x => { const { k, T, l, mx, c, ok } = x, cur = T.list[l], nx = T.list[l + 1], pips = Array.from({ length: T.max }, (_, i) => `<i${i < l ? ' class="on"' : ''}></i>`).join('');
-    return `<div class="ftrack ft-${k}${mx ? ' max' : ''}${hit === k ? ' hit' : ''}" style="--tc:${T.c(Math.max(l, 1))}"><div class="fth"><b>${T.t}</b><span class="fpips" aria-label="nível ${l} de ${T.max}">${pips}</span></div>`
-      + `<div class="ftn"><i class="fdot" style="background:${T.c(l)}"></i>${cur.name}</div><div class="fte">${T.eff} <b>${T.val(l)}</b>${mx ? '' : ` <span class="fnx">→ ${T.val(l + 1)}</span>`}</div>`
-      + (mx ? '<span class="selo">Completo</span>' : `<button class="btn" type="button" data-ft="${k}"${ok ? '' : ' disabled'} title="${T.tip}">${T.verb} ${priceH('mana', c)}</button>`)
-      + (mx ? '' : `<div class="ftx">Próximo: ${nx.name}</div>`) + '</div>'; };
-  if (!box.dataset.on) { box.dataset.on = 1; box.addEventListener('click', e => { const b = e.target.closest('[data-ft]'); if (b && !b.disabled) forgeUp(b.dataset.ft); }); }
-  box.innerHTML = `<div class="forgewrap"><div class="fart${hit ? ' hit' : ''}">${staffSvg()}<b>Cajado de ${f.name}</b><small>${forgeTotal()}/${FORGE_ALL} melhorias</small></div><div class="ftracks">${st.map(card).join('')}</div></div>`;
+  const aba = FTRACK[FORGEV.aba] ? FORGEV.aba : 'mat';
+  const sig = aba + '|' + st.map(x => x.l + ':' + x.ok + ':' + x.c + ':' + skinLv(x.k)).join('|') + '|' + (S.path || ''); if (sig === FORGEV.sig) return; FORGEV.sig = sig; const hit = FORGEV.hit; FORGEV.hit = '';
+  const { T, l, mx, c, ok } = st.find(x => x.k === aba);
+  if (!box.dataset.on) { box.dataset.on = 1; box.addEventListener('click', e => { const a = e.target.closest('[data-aba]'); if (a) { FORGEV.aba = a.dataset.aba; FORGEV.sig = ''; renderForge(); return; } const s = e.target.closest('[data-skin]'); if (s) { const [k, n] = s.dataset.skin.split(':'); escolheSkin(k, +n); return; } const b = e.target.closest('[data-ft]'); if (b && !b.disabled) forgeUp(b.dataset.ft); }); }
+  box.innerHTML = `<div class="forgewrap"><div class="fart${hit ? ' hit' : ''}">${staffSvg()}<b>${T.list[skinLv(aba)].name}</b></div>`
+    + `<div class="fabas" role="tablist">${st.map(x => `<button type="button" role="tab" data-aba="${x.k}" aria-selected="${x.k === aba}">${x.T.t}<small>${x.l}/${x.T.max}</small>${x.ok ? '<i class="fpode"></i>' : ''}</button>`).join('')}</div>`
+    + `<div class="ftrack ft-${aba}${mx ? ' max' : ''}${hit === aba ? ' hit' : ''}">${skinPicker(aba)}`
+    + `<div class="fte"><span>${T.eff}</span><b>${T.val(l)}</b>${mx ? '' : `<i class="fseta">➜</i><b class="fnx">${T.val(l + 1)}</b>`}</div>`
+    + (mx ? '<span class="selo">Completo</span>' : `<button class="btn" type="button" data-ft="${aba}"${ok ? '' : ' disabled'} title="${T.tip}">${T.verb} ${priceH('mana', c)}</button>`)
+    + `</div></div>`;
 }
 /* ---------- v259 (pedido do Vander): Expansão do Castelo ----------
    O castelo começa pequeno (só o pátio e 3 casas). Cada expansão, feita com o cajado, afasta a muralha e o escudo e libera familiares e lugares
    que ficam mais longe da torre. Zera no Despertar, junto com os familiares (escolha do Vander). O preço é 1,5× o preço base do 1º familiar que o nível libera. */
 const CASTLE_LV = [null,
-  { n: 'Pátio de Pedra', R: 28, gen: null, txt: 'A torre, o pátio de pedra e as casas do Aprendiz, da Coruja e do Golem' },
-  { n: 'Campo de Ervas', R: 33, gen: 'sala', txt: 'Salamandra da Forja, Bibliotecário Fantasma e o Jardim de Ervas' },
-  { n: 'Muro do Poço', R: 37, gen: 'wyrm', txt: 'Wyrm de Cristal, Estrela Cativa, Fênix Rúnica e o Poço dos Desejos' },
-  { n: 'Muro do Lago', R: 41, gen: 'grifo', txt: 'Grifo das Alturas, Ent Ancião e o Lago (pesca)' },
-  { n: 'Grande Muralha', R: 46, gen: 'tita', txt: 'Titã de Runas, Kraken do Poço e Dragão Ancestral' }];
+  { n: 'Pátio de Pedra', R: 28, gen: null, it: ['torre', 'patio', 'vela', 'coruja', 'golem'] },
+  { n: 'Campo de Ervas', R: 33, gen: 'sala', it: ['sala', 'fantasma', 'jardim'] },
+  { n: 'Muro do Poço', R: 37, gen: 'wyrm', it: ['wyrm', 'estrela', 'fenix', 'poco'] },
+  { n: 'Muro do Lago', R: 41, gen: 'grifo', it: ['grifo', 'ent', 'lago'] },
+  { n: 'Grande Muralha', R: 46, gen: 'tita', it: ['tita', 'kraken', 'dragao'] }];
 const CASTLE_MAX = CASTLE_LV.length - 1;
 const GEN_CASTLE = { faisca: 1, vela: 1, coruja: 1, golem: 1, sala: 2, fantasma: 2, wyrm: 3, estrela: 3, fenix: 3, grifo: 4, ent: 4, tita: 5, kraken: 5, dragao: 5 };
 const castleLv = () => Math.max(1, Math.min(CASTLE_MAX, S.castle || 1));
@@ -739,18 +748,23 @@ const gardenOpen = () => castleLv() >= 2, wellOpen = () => castleLv() >= 3, pond
 const castleCost = l => 1.5 * G[CASTLE_LV[l].gen].base;
 const castleNeedFor = () => { const l = castleLv(); return l < CASTLE_MAX && GENS.some((g, gi) => unlockedGen(gi) && !castleOk(g.id)); }; // algum familiar já descoberto espera a muralha
 const CASTLEV = { sig: '' };
+const castBatalha = () => H_.active ? 'Termine a horda primeiro' : DUEL.st ? 'Termine o duelo primeiro' : ''; // v295 (pedido do Vander): não dá para expandir no meio da luta
 function castleUp() {
-  const l = castleLv(); if (l >= CASTLE_MAX) return false; const c = castleCost(l + 1); if (!(S.mana >= c)) return false;
+  const l = castleLv(); if (l >= CASTLE_MAX || castBatalha()) return false; const c = castleCost(l + 1); if (!(S.mana >= c)) return false;
   S.mana -= c; S.castle = l + 1; CASTLEV.sig = ''; if (typeof SND !== 'undefined' && booted) SND.play('reliquia'); return true;
 }
 // autocompra de familiares: quando um familiar já descoberto não cabe no castelo, ela também paga a expansão
 const castleAuto = () => castleNeedFor() && castleUp();
 function renderCastle() {
-  if (curTab !== 'upg' || !$('castleBox')) return; const l = castleLv(), mx = l >= CASTLE_MAX, c = mx ? 0 : castleCost(l + 1), ok = !mx && S.mana >= c, sig = l + '|' + ok + '|' + c;
+  if (curTab !== 'upg' || !$('castleBox')) return; const l = castleLv(), mx = l >= CASTLE_MAX, c = mx ? 0 : castleCost(l + 1), luta = castBatalha(), ok = !mx && !luta && S.mana >= c, sig = l + '|' + ok + '|' + c + '|' + luta;
   if (sig === CASTLEV.sig) return; CASTLEV.sig = sig;
-  const rows = CASTLE_LV.slice(1).map((L, i) => { const k = i + 1, st = k <= l ? 'ok' : k === l + 1 ? 'next' : 'lock';
-    return `<div class="cstl ${st}"><i>${k}</i><div><b>${L.n}</b><small>${L.txt}</small></div>${k <= l ? '<em>✓</em>' : ''}</div>`; }).join('');
-  $('castleBox').innerHTML = `<div class="rescard castle${mx ? ' max' : ''}"><h4>${CASTLE_LV[l].n}<small>expansão ${l}/${CASTLE_MAX}</small></h4>${mx ? '<span class="selo">Completo</span>' : `<button class="btn" id="castleBtn" ${ok ? '' : 'disabled'}>Expandir ${priceH('mana', c)}</button>`}<div class="rd">${mx ? 'O castelo está completo.' : `Próxima: <b>${CASTLE_LV[l + 1].n}</b>. O mago afasta a muralha com o cajado e o escudo cresce junto.`}</div></div><div class="cstlist">${rows}</div>`;
+  // v295 (pedido do Vander): o desenho do castelo de agora, o que o próximo nível libera e o que já é seu; o resto é segredo
+  const NOME = { torre: 'Torre', patio: 'Pátio', vela: 'Aprendiz', coruja: 'Coruja', golem: 'Golem', sala: 'Salamandra', fantasma: 'Fantasma', jardim: 'Jardim', wyrm: 'Wyrm', estrela: 'Estrela', fenix: 'Fênix', poco: 'Poço', grifo: 'Grifo', ent: 'Ent', lago: 'Lago', tita: 'Titã', kraken: 'Kraken', dragao: 'Dragão' };
+  const ret = id => { const u = G[id] ? THUMB[id] : castFoto(id); return `<figure>${u ? `<img alt="" src="${u}">` : '<i></i>'}<figcaption>${NOME[id]}</figcaption></figure>`; };
+  const passos = CASTLE_LV.slice(1).map((L, i) => `<i class="${i + 1 <= l ? 'ok' : i === l ? 'next' : ''}">${i + 1 <= l ? '✓' : i + 1}</i>`).join('');
+  const foto = castFoto(l);
+  $('castleBox').innerHTML = `<div class="csthero">${foto ? `<img alt="" src="${foto}">` : ''}<b>${CASTLE_LV[l].n}</b><div class="cstpassos">${passos}</div></div>`
+    + (mx ? '<span class="selo cstfim">Castelo completo</span>' : `<button class="btn" id="castleBtn" ${ok ? '' : 'disabled'}><b>Expandir o castelo</b>${priceH('mana', c)}</button>${luta ? `<p class="cstluta">${luta}</p>` : ''}<div class="cstbox next"><h5>Você vai ganhar</h5><div class="cstfigs">${CASTLE_LV[l + 1].it.map(ret).join('')}</div></div>`);
   const b = $('castleBtn'); if (b) b.addEventListener('click', () => { if (castleUp()) { renderShop(true); renderCastle(); } });
 }
 // v174: Biblioteca Arcana: estudos em tempo real (um por vez), pagos com mana; os níveis ficam até depois do Despertar
@@ -801,28 +815,31 @@ function renderAlq() {
   if (curTab !== 'lib' || !S.alq) return; const A = S.alq, now = Date.now(), c = alqCost();
   const sig = A.cur + '|' + ALQ.map(k => (A.inv[k.id] || 0) + (alqOn(k.id) ? 'a' : '')).join() + '|' + (enchFree() >= c ? 1 : 0) + '|' + fmt(c) + (has('alambique') ? 'A' : '') + (has('destilaria') ? 'D' : '');
   if (sig !== ALQV.sig) { ALQV.sig = sig;
-    $('alqList').innerHTML = ALQ.map(k => { const n = A.inv[k.id] || 0, on = A.cur === k.id, full = n >= alqCap();
-      const brew = on ? `<button class="btn" disabled data-at="${k.id}">Borbulhando</button>` : A.cur ? '<button class="btn" disabled>Caldeirão ocupado</button>' : full ? '<button class="btn" disabled>Prateleira cheia</button>' : `<button class="btn" data-brew="${k.id}" ${enchFree() >= c ? '' : 'disabled'}>Preparar ${priceH('rune', c)}</button>`;
-      return `<div class="rescard${on ? ' on' : ''}"><h4><span class="fdot" style="background:${k.c}"></span>${k.name}<small>${n}/${alqCap()} prontos</small></h4>${brew}<div class="rd">Efeito: <b>${k.txt}</b> por ${+alqDur(k).toFixed(1)} min · <span data-aa="${k.id}"></span>${n ? ` <a href="#" data-drink="${k.id}">beber</a>` : ''}</div><div class="rp"><i data-ap="${k.id}" style="width:0%"></i></div></div>`; }).join('');
+    $('alqList').innerHTML = ALQ.map(k => { const n = A.inv[k.id] || 0, on = A.cur === k.id, cap = alqCap(), full = n >= cap;
+      const brew = on ? '' : A.cur ? '<button class="btn" type="button" disabled>Caldeirão ocupado</button>' : full ? '<button class="btn" type="button" disabled>Prateleira cheia</button>' : `<button class="btn" type="button" data-brew="${k.id}" ${enchFree() >= c ? '' : 'disabled'}>Preparar ${priceH('rune', c)}</button>`;
+      const vidros = `<span class="avv" role="img" aria-label="${n} de ${cap} prontos">${Array.from({ length: cap }, (_, i) => atImg('fr_' + k.id, i < n ? '' : 'no')).join('')}</span>`;
+      return `<div class="avl alto${on ? ' on' : ''}${alqOn(k.id) ? ' ok' : ''}" style="--p1:${ALQ_COR[k.id]}"><div class="plc">${atImg('fr_' + k.id)}</div><div class="cx"><h3>${k.name}</h3><p class="efe"><b>${k.txt[0].toUpperCase() + k.txt.slice(1)}</b> por ${nfmt(alqDur(k), 1)} min</p><div class="ave">${vidros}<span class="avm">${n} de ${cap}</span></div>`
+        + (alqOn(k.id) ? `<p class="avon">Faz efeito por <b data-aa="${k.id}"></b></p>` : '') + (on ? `<span class="runeBar"><i data-ap="${k.id}"></i></span><p class="avon">Fica pronto em <b data-at="${k.id}"></b></p>` : '')
+        + `${brew || n ? `<div class="avb">${n ? `<button class="btn" type="button" data-drink="${k.id}">Beber</button>` : ''}${brew}</div>` : ''}</div></div>`; }).join('');
     $('alqList').querySelectorAll('[data-brew]').forEach(b => b.addEventListener('click', () => alqBrew(b.dataset.brew)));
-    $('alqList').querySelectorAll('[data-drink]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); alqDrink(b.dataset.drink); }));
+    $('alqList').querySelectorAll('[data-drink]').forEach(b => b.addEventListener('click', () => alqDrink(b.dataset.drink)));
   }
-  for (const k of ALQ) { const el = $('alqList').querySelector(`[data-aa="${k.id}"]`); if (el) el.textContent = alqOn(k.id) ? 'ativo, faltam ' + fmtTime((A.act[k.id] - now) / 1000) : 'inativo'; }
-  if (A.cur) { const f = Math.min(1, 1 - (A.end - now) / A.t), bar = $('alqList').querySelector(`[data-ap="${A.cur}"]`), bt = $('alqList').querySelector(`[data-at="${A.cur}"]`);
-    if (bar) bar.style.width = (f * 100).toFixed(1) + '%'; if (bt) bt.textContent = 'Faltam ' + fmtTime((A.end - now) / 1000); }
+  for (const k of ALQ) if (alqOn(k.id)) atTexto($('alqList').querySelector(`[data-aa="${k.id}"]`), atTempo((A.act[k.id] - now) / 1000));
+  if (A.cur) { const f = Math.min(1, 1 - (A.end - now) / A.t), bar = $('alqList').querySelector(`[data-ap="${A.cur}"]`); if (bar) bar.style.width = (f * 100).toFixed(1) + '%'; atTexto($('alqList').querySelector(`[data-at="${A.cur}"]`), atTempo((A.end - now) / 1000)); }
 }
+const ALQ_COR = { vigor: '#7a3a48', fartura: '#7a5c1c', raposa: '#7a4424', estelar: '#34589a' }, RES_ART = { tratado: ['mana', '#22606c'], toque: ['hand', '#5c3494'], economia: ['coin', '#2c6236'], cronos: ['hourglass', '#2c4488'], cerco: ['sword', '#80282e'], fauna: ['paw', '#884a1c'] };
 function renderLib() {
   if (curTab !== 'lib' || !S.res) return; const now = Date.now();
   const sig = RES.map(r => resLv(r.id)).join() + '|' + S.res.cur + '|' + RES.map(r => S.mana >= resCost(r, resLv(r.id)) ? 1 : 0).join('');
   if (sig !== RESV.sig) {
     RESV.sig = sig;
-    $('libList').innerHTML = RES.map(r => { const l = resLv(r.id), mx = l >= RES_MAX, on = S.res.cur === r.id;
-      const btn = mx ? '<span class="selo">Completo</span>' : on ? `<button class="btn" disabled data-rt="${r.id}">Lendo…</button>` : S.res.cur ? '<button class="btn" disabled>Outro livro aberto</button>' : `<button class="btn" data-res="${r.id}" ${S.mana >= resCost(r, l) ? '' : 'disabled'}>Ler ${priceH('mana', resCost(r, l))}</button>`;
-      return `<div class="rescard${on ? ' on' : ''}${mx ? ' max' : ''}"><h4>${r.name}<small>nível ${l}/${RES_MAX}</small></h4>${btn}<div class="rq">${r.d}</div><div class="rd">${l ? `Você tem: <b>${r.txt(l)}</b>` : 'Ainda não lido'}${mx ? '' : `<br>Próximo nível: <b>${r.txt(l + 1)}</b> · leva ${fmtTime(resTime(r, l))}`}</div><div class="rp"><i data-rp="${r.id}" style="width:${mx ? 100 : 0}%"></i></div></div>`; }).join('');
+    const val = (r, l) => l ? r.txt(l).match(/\+?\d+%/)[0] : '0%';
+    $('libList').innerHTML = RES.map(r => { const l = resLv(r.id), mx = l >= RES_MAX, on = S.res.cur === r.id, [ic, cor] = RES_ART[r.id];
+      const btn = mx ? '<span class="selo">Completo</span>' : on ? `<span class="runeBar"><i data-rp="${r.id}"></i></span><p class="avon">Termina em <b data-rt="${r.id}"></b></p>` : S.res.cur ? '<button class="btn" type="button" disabled>Outro livro aberto</button>' : `<button class="btn" type="button" data-res="${r.id}" ${S.mana >= resCost(r, l) ? '' : 'disabled'}>Ler ${priceH('mana', resCost(r, l))}</button>`;
+      return `<div class="avl alto${on ? ' on' : ''}" style="--p1:${cor}"><div class="plc livro">${atImg('lv_' + r.id)}${trIco(ic)}<span class="lv">Nível ${l} de ${RES_MAX}</span></div><div class="cx"><h3>${r.name}</h3><p>${r.d}</p><div class="avn"><b>${val(r, l)}</b>${mx ? '' : `${SETA_NUM}<b class="mais">${val(r, l + 1)}</b>`}</div>${mx || on ? '' : `<span class="avm">Leva ${atTempo(resTime(r, l))} de leitura</span>`}${btn}</div></div>`; }).join('');
     $('libList').querySelectorAll('[data-res]').forEach(b => b.addEventListener('click', () => resStart(b.dataset.res)));
   }
-  if (S.res.cur) { const k = Math.min(1, 1 - (S.res.end - now) / S.res.t), bar = $('libList').querySelector(`[data-rp="${S.res.cur}"]`), bt = $('libList').querySelector(`[data-rt="${S.res.cur}"]`);
-    if (bar) bar.style.width = (k * 100).toFixed(1) + '%'; if (bt) bt.textContent = 'Pronto em ' + fmtTime((S.res.end - now) / 1000); }
+  if (S.res.cur) { const k = Math.min(1, 1 - (S.res.end - now) / S.res.t), bar = $('libList').querySelector(`[data-rp="${S.res.cur}"]`); if (bar) bar.style.width = (k * 100).toFixed(1) + '%'; atTexto($('libList').querySelector(`[data-rt="${S.res.cur}"]`), atTempo((S.res.end - now) / 1000)); }
 }
 const manaMult = () => fusMult() * leyMult() * pathMult() * treeMult() * moonMult() * floorMult() * runeMult() * achMult() * blessMul('prod') * buffMult() * serieMult() * focoMult() * globalMult() * (1 + relicVal('mana')) * (1 + armVal('altar')) * villageMult() * charmMult() * memMult();
 // v254 (pedido do Vander): bônus pequenos juntos em dois grupos. Bônus da Vila (permanentes) e Encantos do dia (que passam)

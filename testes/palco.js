@@ -22,13 +22,14 @@ async function palco(nome, titulo, partes) {
     await p.route('**/three.min.js', r => r.fulfill({ body: T3, contentType: 'application/javascript' })); await p.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
     const hora = Date.parse('2027-08-10T15:00:00Z'); let s = null;
     if (muda) { s = JSON.parse(fs.readFileSync(path.join(__dirname, 'save-prints.json'), 'utf8')); s.lastSave = s.lastGift = s.started = hora; s.castle = 5; Object.assign(s, muda); }
+    await p.addInitScript(() => { window.__fotosJa = true; }); // as fotos das abas saem de uma vez, sem pausas
     await p.addInitScript(([s, hora]) => {
       if (s) localStorage.setItem('torre-das-runas-v1', s); localStorage.setItem('torre-som', '0'); localStorage.setItem('torre-gfx', JSON.stringify({ auto: false }));
       let T = 1000, q = []; const RD = Date; window.Date = class extends RD { constructor(...a) { if (a.length) super(...a); else super(hora + T); } static now() { return hora + T; } }; performance.now = () => T;
       window.requestAnimationFrame = f => { q.push(f); return q.length; }; window.__pula = ms => { T += ms; };
       window.__anda = n => { for (let i = 0; i < n; i++) { T += 100; const c = q; q = []; c.forEach(f => f(T)); } };
     }, [s && JSON.stringify(s), hora]);
-    await p.goto('file://' + arquivo, { timeout: 120000 }); await p.waitForFunction(() => window.__booted && window.__sim, null, { timeout: 120000 });
+    await p.goto('file://' + arquivo, { timeout: 120000 }); await p.waitForFunction(() => window.__booted && window.__artes !== 0 && window.__sim, null, { timeout: 120000, polling: 200 });
     await p.evaluate(() => { const r = __t3.renderer(); r.__r = r.render; window.__des = on => { r.render = on ? r.__r : () => {}; }; __des(false); __sim('() => { DUEL.next = 1e6; INTRO.on = false; OPEN.on = false; S.intro = 1; S.gift.last = dayStr(); CYC.phase = "day"; CYC.left = 1e6; }'); ['openView', 'giftView', 'awayView', 'introUi'].forEach(i => { const e = document.getElementById(i); if (e) e.hidden = true; }); __anda(12); });
     return { p, ctx, erros, sim: f => p.evaluate(f => __sim(f), typeof f === 'function' ? f.toString() : f) };
   }

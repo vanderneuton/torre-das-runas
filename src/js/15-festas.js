@@ -166,11 +166,13 @@ function festaManto(id) {
   if (!THREEOK || !mage || !mage.userData.mats) return; const u = mage.userData, M = u.mats, O = MANTO, A = id && FESTA_ARTE[id];
   if (!O.map) O.map = M.robeM.map;
   if (O.id !== id) {
-    O.add.forEach(o => { o.parent.remove(o); disposeTree(o); }); O.pos.forEach(([a, c]) => { a.array.set(c); a.needsUpdate = true; }); O.add = []; O.pos = []; if (O.olho) { O.olho.forEach(([m, mt]) => { m.material = mt; }); O.olho = null; }
+    O.add.forEach(o => { o.parent.remove(o); disposeTree(o); }); O.pos.forEach(([a, c]) => { a.array.set(c); a.needsUpdate = true; }); O.add = []; O.pos = []; if (O.capuz) { O.capuz.visible = true; u.hat.remove(O.liso); O.liso.geometry.dispose(); O.capuz = O.liso = null; } if (O.olho) { O.olho.forEach(([m, mt]) => { m.material = mt; }); O.olho = null; }
     O.id = id;
     if (A) { const h = new THREE.Group(), b = new THREE.Group(); A.manto(h, b);
-      if (A.chapeu) u.hat.children.forEach(m => { if (m.material !== M.robeM) return; const P = m.geometry.attributes.position; O.pos.push([P, P.array.slice()]); // a ponta do capuz some debaixo do chapéu
-        for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), n = Math.hypot(x / 0.58, y / 0.638, z / 0.615); if (z < -0.12 && n > 1.1) P.setXYZ(i, x * 0.97 / n, y * 0.97 / n, z * 0.97 / n); } P.needsUpdate = true; });
+      if (A.chapeu) { // chapéu por cima: o capuz troca pelo liso, sem a ponta, e o que sobra dela (forro e pingente) encolhe para dentro
+        u.hat.children.forEach(m => { if (!m.isMesh) return; if (m.material === M.robeM) { O.capuz = m; m.visible = false; return; } const P = m.geometry.attributes.position; O.pos.push([P, P.array.slice()]);
+          for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), n = Math.hypot(x / 0.58, y / 0.638, z / 0.615); if (z < -0.12 && n > 1) P.setXYZ(i, x * 0.88 / n, y * 0.88 / n, z * 0.88 / n); } P.needsUpdate = true; });
+        const c = outline(u.hat.userData.liso()); u.hat.add(c); O.liso = c; }
       if (A.olhos) { O.olho = []; const mt = glow(A.olhos, 0.9); u.eyes.traverse(m => { if (m.isMesh && !m.userData.isHull) { O.olho.push([m, m.material]); m.material = mt; } }); }
       const H = festaJunta(h), B = festaJunta(b); u.hat.add(H); u.body.add(B); O.add.push(H, B); }
   }
@@ -180,13 +182,13 @@ function festaManto(id) {
 /* ---------- cartão em Atividades ---------- */
 const FESTV = { sig: '' };
 function renderFest() {
-  const B = $('festBox'); if (!B) return; const id = festaAgora(), n = festaN(id), sig = id + n + new Date().getDate() + skinSig(); if (sig === FESTV.sig) return; FESTV.sig = sig;
+  const B = $('festBox'); if (!B) return; const id = festaAgora(), n = festaN(id), sig = id + n + new Date().getDate() + skinSig() + !!ICO3D_IMG.paw; if (sig === FESTV.sig) return; FESTV.sig = sig;
   const dm = d => d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }).replace(/^1 /, '1º '), tem = (k, s) => skinOwned(k, s);
+  const foto = f => f.id === 'natal' ? atImg('fe_natal') : atFoto('festa.' + f.id), premio = (s, k, q, x) => `<div class="avpz${tem(k, s) ? ' ok' : ''}">${trIco(k === 'hat' ? 'paw' : 'wand')}<p><b>${s.name}</b>${q}${tem(k, s) ? ', já é seu' : x}</p></div>`;
   let h = '';
   if (id) { const F = festaDe(id), p = festaPremios(id), y = festaTemp(id), fim = festaDatas(id, y)[1], b = id === 'natal' ? n : Math.round(FESTA_BONUS * 1000 * Math.min(1, n / F.meta)) / 10;
-    const pz = (s, k, m, q) => `<div class="${tem(k, s) ? 'ok' : ''}"><b>${s.name}</b><span>${q} · ${tem(k, s) ? 'é seu!' : `com ${m} ${F.item}`}</span></div>`;
-    h += `<div class="festcard" style="--f1:${F.cor[0]};--f2:${F.cor[1]}"><h3>${F.nome}</h3><p>${F.como}</p><div class="festbar" role="progressbar" aria-label="${F.item}" aria-valuemin="0" aria-valuemax="${F.meta}" aria-valuenow="${n}"><i style="width:${n / F.meta * 100}%"></i></div><div class="festnums"><b>${n} de ${F.meta} ${F.item}</b><span>Produção +${nfmt(b, 1)}% até ${dm(fim)}</span></div><div class="festpz">${pz(p.hat, 'hat', F.metade, 'Raposa')}${pz(p.mage, 'mage', F.meta, 'Mago')}</div></div>`; }
-  const L = FESTAS.filter(f => f.id !== id).map(f => ({ f, q: festaProx(f.id) })).sort((a, b) => a.q.a - b.q.a);
-  h += `<div class="sub">${id ? 'Próximas festas' : 'Nenhuma festa agora'}</div>` + L.map(({ f, q }) => { const p = festaPremios(f.id); return `<div class="festrow" style="--f1:${f.cor[0]}"><div class="fw"><b>${f.nome}</b><small>${festaFalta(q.dias)}</small></div><span>${dm(q.a)} a ${dm(q.b)}</span><small>${tem('hat', p.hat) ? '✓ ' : ''}${p.hat.name} · ${tem('mage', p.mage) ? '✓ ' : ''}${p.mage.name}</small></div>`; }).join('');
+    h += `<div class="trcard avilha" style="--p1:${F.cor[0]}"><div class="plc">${foto(F)}<span class="lv">Até ${dm(fim)}</span></div><div class="cx"><h3>${F.nome}</h3><p>${F.como}</p>${trnPares([[`${n} de ${F.meta}`, F.item], [`+${nfmt(b, 1)}%`, 'de produção']])}<div class="runeBar" role="progressbar" aria-label="${F.item}" aria-valuemin="0" aria-valuemax="${F.meta}" aria-valuenow="${n}"><i style="width:${Math.min(100, n / F.meta * 100)}%"></i></div>${premio(p.hat, 'hat', 'Para a raposa', `, com ${F.metade} ${F.item}`)}${premio(p.mage, 'mage', 'Para o mago', `, com ${F.meta} ${F.item}`)}</div></div>`; }
+  const L = FESTAS.filter(f => f.id !== id).map(f => ({ f, q: festaProx(f.id) })).sort((a, b) => a.q.a - b.q.a), falta = d => { const t = festaFalta(d); return t[0].toUpperCase() + t.slice(1); };
+  h += `<h3 class="avt">${id ? 'Próximas festas' : 'Nenhuma festa agora'}</h3>` + L.map(({ f, q }) => { const p = festaPremios(f.id); return `<div class="festrow avl alto" style="--p1:${f.cor[0]}"><div class="plc">${foto(f)}</div><div class="cx"><h3>${f.nome}</h3><p class="efe"><b>${falta(q.dias)}</b><br>${dm(q.a)} a ${dm(q.b)}</p>${premio(p.hat, 'hat', 'Para a raposa', '')}${premio(p.mage, 'mage', 'Para o mago', '')}</div></div>`; }).join('');
   B.innerHTML = h;
 }

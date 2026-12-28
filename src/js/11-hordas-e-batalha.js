@@ -1,18 +1,23 @@
 /* ================= HORDAS ================= */
-const BOLT = THREEOK ? { geo: new THREE.SphereGeometry(0.5, 10, 8), mat: new THREE.MeshBasicMaterial({ color: '#fff4f8' }), spr: null, trail: null, burstT: 0 } : {};
-function boltSpr() { if (!BOLT.spr) BOLT.spr = new THREE.SpriteMaterial({ map: spriteTex('rgba(255,200,220,1)', 'rgba(255,92,140,.55)'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }); return BOLT.spr; }
-// v259 (pedido do Vander): a magia que a torre lança nos monstros ficou maior, com rastro de 3 brilhos e um clarão quando acerta
-function boltTrail() { if (!BOLT.trail) BOLT.trail = new THREE.SpriteMaterial({ map: spriteTex('rgba(255,190,215,.9)', 'rgba(255,92,140,.3)'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.7 }); return BOLT.trail; }
-function boltOrb() { // orbe de desenho: miolo branco, rosa por fora e contorno preto (aparece bem em cima da grama)
-  if (BOLT.orb) return BOLT.orb; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
-  const gr = g.createRadialGradient(26, 26, 2, 32, 32, 26); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.45, '#ffd0e0'); gr.addColorStop(1, '#ff4f8a');
+const BOLT = THREEOK ? { geo: new THREE.SphereGeometry(0.5, 10, 8), mat: new THREE.MeshBasicMaterial({ color: '#ffffff' }), burstT: 0 } : {};
+// os raios seguem a cor do cristal do mago (pedido do Vander): azul sem escolha, amarelo na Aurora, roxo no Eclipse
+const BOLT_COR = { nenhum: { clara: '#d4f8ff', cor: '#1fc4ff', brilho: '31,180,255', faisca: '#8fe6ff' }, luz: { clara: '#fff3b0', cor: '#ffbf10', brilho: '255,200,30', faisca: '#ffe08a' }, trevas: { clara: '#ecd4ff', cor: '#9a3cff', brilho: '160,80,255', faisca: '#d48cff' } };
+const boltCor = () => BOLT_COR[S.path] || BOLT_COR.nenhum;
+function boltMats() {
+  const k = BOLT_COR[S.path] ? S.path : 'nenhum', C = BOLT_COR[k], M = BOLT.porCor || (BOLT.porCor = {}); if (M[k]) return M[k];
+  const brilho = (a, b, op) => new THREE.SpriteMaterial({ map: spriteTex(a, b), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: op });
+  // orbe de desenho: miolo branco, a cor do caminho por fora e contorno preto (aparece bem em cima da grama)
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(26, 26, 2, 32, 32, 26); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.45, C.clara); gr.addColorStop(1, C.cor);
   g.beginPath(); g.arc(32, 32, 26, 0, 7); g.fillStyle = gr; g.fill(); g.lineWidth = 5; g.strokeStyle = '#05060c'; g.stroke();
-  const t = new THREE.CanvasTexture(c); t.userData.keep = true; return BOLT.orb = new THREE.SpriteMaterial({ map: t, depthWrite: false, transparent: true });
+  const t = new THREE.CanvasTexture(c); t.userData.keep = true;
+  // v259 (pedido do Vander): a magia que a torre lança nos monstros ficou maior, com rastro de 3 brilhos e um clarão quando acerta
+  return M[k] = { spr: brilho(`rgba(${C.brilho},1)`, `rgba(${C.brilho},.55)`, 1), trail: brilho(`rgba(${C.brilho},.9)`, `rgba(${C.brilho},.3)`, 0.7), orb: new THREE.SpriteMaterial({ map: t, depthWrite: false, transparent: true }) };
 }
 function boltMesh() {
-  const m = new THREE.Mesh(BOLT.geo, BOLT.mat), g = new THREE.Sprite(boltSpr()); g.scale.set(8, 8, 1); m.add(g);
-  const o = new THREE.Sprite(boltOrb()); o.scale.set(3.4, 3.4, 1); o.renderOrder = 25; m.add(o); boltLayer.add(m);
-  m.userData.tr = [0.75, 0.55, 0.38].map(k => { const t = new THREE.Sprite(boltTrail()); t.scale.set(6.5 * k, 6.5 * k, 1); boltLayer.add(t); return t; }); return m;
+  const P = boltMats(), m = new THREE.Mesh(BOLT.geo, BOLT.mat), g = new THREE.Sprite(P.spr); g.scale.set(8, 8, 1); m.add(g);
+  const o = new THREE.Sprite(P.orb); o.scale.set(3.4, 3.4, 1); o.renderOrder = 25; m.add(o); boltLayer.add(m);
+  m.userData.tr = [0.75, 0.55, 0.38].map(k => { const t = new THREE.Sprite(P.trail); t.scale.set(6.5 * k, 6.5 * k, 1); boltLayer.add(t); return t; }); return m;
 }
 function boltDrop(b) { if (!b.m) return; boltLayer.remove(b.m); b.m.userData.tr.forEach(t => boltLayer.remove(t)); }
 const H_ = { active: false, enemies: [], toSpawn: [], a0: 0, hitSum: 0, hitT: 0, killed: 0, total: 0, shotT: 0, bolts: [], shots: [] };
@@ -82,18 +87,18 @@ function foeKit(id) {
   if (FBAT.kits[id]) return FBAT.kits[id];
   if (!FBAT.g) {
     FBAT.g = new THREE.Group(); scene.add(FBAT.g);
-    FBAT.mats = { toon: toonMat({ color: '#ffffff', vertexColors: true }), dupla: toonMat({ color: '#ffffff', vertexColors: true, side: THREE.DoubleSide }), brilho: new THREE.MeshBasicMaterial({ color: '#ffffff', vertexColors: true }) };
+    FBAT.mats = { toon: toonMat({ color: '#ffffff', vertexColors: true }), dupla: toonMat({ color: '#ffffff', vertexColors: true, side: THREE.DoubleSide }), brilho: new THREE.MeshBasicMaterial({ color: '#ffffff', vertexColors: true }) }; FBAT.mats.rosto = FBAT.mats.brilho; // rosto: igual ao brilho, mas sem contorno
     for (const k in FBAT.mats) FBAT.mats[k].userData.keep = true;
   }
-  const mv = foeMovers(id), m = foeBuild(id), L = foeNodes(m), by = new Map(), inv = new THREE.Matrix4(), rel = new THREE.Matrix4(), c = new THREE.Color(), moss = new THREE.Color('#44643a');
+  const mv = foeMovers(id), m = foeBuild(id), L = foeNodes(m), by = new Map(), inv = new THREE.Matrix4(), rel = new THREE.Matrix4(), c = new THREE.Color();
   m.position.set(0, 0, 0); m.scale.setScalar(1); m.updateMatrixWorld(true);
   L.forEach((n, i) => {
     if (!n.isMesh) return; let a = n; while (!mv.has(L.indexOf(a))) a = a.parent; // a peça que mexe mais próxima (ou o corpo)
-    const mt = n.material, em = mt.emissive && mt.emissive.getHex() !== 0, kind = em ? 'brilho' : mt.side === THREE.DoubleSide ? 'dupla' : 'toon', key = L.indexOf(a) + '|' + kind;
+    const mt = n.material, em = mt.emissive && mt.emissive.getHex() !== 0, kind = n.userData.noOutline ? 'rosto' : em || mt.isMeshBasicMaterial ? 'brilho' : mt.side === THREE.DoubleSide ? 'dupla' : 'toon', key = L.indexOf(a) + '|' + kind;
     const q = n.geometry.index ? n.geometry.toNonIndexed() : n.geometry.clone(); rel.copy(inv.copy(a.matrixWorld).invert()).multiply(n.matrixWorld); q.applyMatrix4(rel);
     c.copy(mt.color); if (em) { const k = mt.emissiveIntensity; c.setRGB(Math.min(1, c.r * 0.7 + mt.emissive.r * k), Math.min(1, c.g * 0.7 + mt.emissive.g * k), Math.min(1, c.b * 0.7 + mt.emissive.b * k)); }
-    const N = q.attributes.normal, C = new Float32Array(N.count * 3), musgo = mt.customProgramCacheKey && String(mt.customProgramCacheKey()).startsWith('moss');
-    for (let v = 0; v < N.count; v++) { const k = musgo && N.getY(v) > 0.6 ? moss : c; C[v * 3] = k.r; C[v * 3 + 1] = k.g; C[v * 3 + 2] = k.b; }
+    const N = q.attributes.normal, C = new Float32Array(N.count * 3), V = mt.vertexColors ? q.attributes.color : null; // modelo do Blender: a cor já vem em cada ponto
+    for (let v = 0; v < N.count; v++) { C[v * 3] = c.r * (V ? V.getX(v) : 1); C[v * 3 + 1] = c.g * (V ? V.getY(v) : 1); C[v * 3 + 2] = c.b * (V ? V.getZ(v) : 1); }
     if (!by.has(key)) by.set(key, { i: L.indexOf(a), kind, list: [] }); by.get(key).list.push({ q, C });
   });
   const parts = [...by.values()].map(({ i, kind, list }) => {
@@ -101,7 +106,7 @@ function foeKit(id) {
     for (const x of list) { P.set(x.q.attributes.position.array, o); N.set(x.q.attributes.normal.array, o); C.set(x.C, o); o += x.C.length; }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); geo.setAttribute('color', new THREE.BufferAttribute(C, 3)); geo.userData.keep = true;
     const im = new THREE.InstancedMesh(geo, FBAT.mats[kind], FBAT.MAX); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled = false; im.count = 0; FBAT.g.add(im);
-    let hull = null; if (kind !== 'dupla') { hull = new THREE.InstancedMesh(hullGeo(geo), outlineMat(), FBAT.MAX); hull.instanceMatrix = im.instanceMatrix; hull.frustumCulled = false; hull.count = 0; hull.userData.isHull = true; FBAT.g.add(hull); }
+    let hull = null; if (kind !== 'dupla' && kind !== 'rosto') { hull = new THREE.InstancedMesh(hullGeo(geo), outlineMat(), FBAT.MAX); hull.instanceMatrix = im.instanceMatrix; hull.frustumCulled = false; hull.count = 0; hull.userData.isHull = true; FBAT.g.add(hull); }
     return { i, im, hull, n: 0 };
   });
   disposeTree(m); return FBAT.kits[id] = { parts };
@@ -348,7 +353,7 @@ function updateHorde(dt, t) {
     if (b.m) { b.m.position.lerpVectors(b.from, to, k); b.m.position.y += Math.sin(k * Math.PI) * 2; 
       b.hist.unshift(b.m.position.clone()); if (b.hist.length > 7) b.hist.pop(); b.m.userData.tr.forEach((t, i) => t.position.copy(b.hist[Math.min(b.hist.length - 1, i * 2 + 2)])); }
     if (k >= 1 && !b.done) { b.done = true; boltDrop(b); b.target.pend = Math.max(0, b.target.pend - b.pend); damage(b.target, b.dmg * (b.target.f.armor || 1));
-      if (THREEOK) { flashFx(to, 8, '#ff9cc0', 0.3); if (b.target.f.armor) burst3(to, 4, '#b8c2d4'); else if (BOLT.burstT <= 0) { BOLT.burstT = 0.2; burst3(to, 6, '#ffc0d6'); } } }
+      if (THREEOK) { flashFx(to, 8, boltCor().faisca, 0.3); if (b.target.f.armor) burst3(to, 4, '#b8c2d4'); else if (BOLT.burstT <= 0) { BOLT.burstT = 0.2; burst3(to, 6, boltCor().faisca); } } }
   }
   H_.bolts = H_.bolts.filter(b => !b.done); BOLT.burstT -= dt;
   updateFoeShots(dt); golpeTick(dt);
@@ -360,23 +365,32 @@ function updateHorde(dt, t) {
 /* ================= FEITIÇOS DE BATALHA ================= */
 const spellLvl = id => (S.spells && S.spells[id]) || 0;
 const spellCost = sp => Math.ceil(sp.base * Math.pow(sp.grow, spellLvl(sp.id)));
-const spellPow = sp => (1 + 0.35 * (spellLvl(sp.id) - 1)) * (1 + 0.25 * enchLvl('ardente')) * efM('spow'); // v260: Feitiços Ardentes
+const spellPow = (sp, lv = spellLvl(sp.id)) => (1 + 0.35 * (lv - 1)) * (1 + 0.25 * enchLvl('ardente')) * efM('spow'); // v260: Feitiços Ardentes
 // v282 (pedido do Vander): nenhum feitiço recarrega em menos de 4 s. Com tudo no máximo, a recarga fica em cerca de um terço da inicial (antes, 13%)
 const SPELL_CD_MIN = 4;
-const spellCd = sp => Math.max(SPELL_CD_MIN, sp.cd * Math.pow(0.97, Math.max(0, spellLvl(sp.id) - 1)) * (1 - Math.min(relicVal('spell'), 0.2)) * (1 - 0.03 * enchLvl('grimorio')) * (1 - 0.03 * enchLvl('mestrefeit')) / efM('cd'));
+const spellCd = (sp, lv = spellLvl(sp.id)) => Math.max(SPELL_CD_MIN, sp.cd * Math.pow(0.97, Math.max(0, lv - 1)) * (1 - Math.min(relicVal('spell'), 0.2)) * (1 - 0.03 * enchLvl('grimorio')) * (1 - 0.03 * enchLvl('mestrefeit')) / efM('cd'));
+// força de cada feitiço: a mesma conta vale na batalha e nos números do cartão
+const SPELL_HIT = { fogo: 5, raio: 14, gelo: 1.2, cadeia: 6, vento: 2 }; // dano, em segundos de tiros da torre
+const spellHeal = pow => Math.min((has('cura2') ? 0.5 : 0.3) * pow, 0.9), spellHops = lv => 5 + Math.floor((lv - 1) / 2) + (has('tempestade') ? 3 : 0), spellCold = () => has('gelo2') ? 10 : 6;
+const spellPush = lv => (0.18 + 0.02 * (lv - 1)) * (has('ciclone') ? 1.5 : 1) * (1 + relicVal('gust'));
+function spellNums(sp, lv, dps) {
+  const pow = spellPow(sp, lv), n = SPELL_HIT[sp.id] ? [['Dano', fmt(dps * SPELL_HIT[sp.id] * (sp.id === 'vento' && has('ciclone') ? 3 : 1) * pow)]] : [['Escudo', `+${fmtPct(spellHeal(pow))}`]];
+  if (sp.id === 'gelo') n.push(['Congela por', `${spellCold()} s`]); if (sp.id === 'cadeia') n.push(['Pulos', String(spellHops(lv))]); if (sp.id === 'vento') n.push(['Empurrão', fmtPct(spellPush(lv))]);
+  n.push(['Recarga', `${nfmt(spellCd(sp, lv), 1)} s`]); return n;
+}
 const spellReady = {}, spellMin = {}; let spellAim = null; // spellMin: antes desta hora nem a Vigília do Cajado libera o feitiço
 const spellEls = {}, spellBtns = {};
 SPELLS.forEach(sp => {
-  const el = makeArm(sp, false); el.querySelector('.buy').addEventListener('click', () => buySpell(sp)); { const c = document.createElement('div'); c.className = 'spcd'; el.querySelector('.ds').after(c); } $('spellList').appendChild(el); spellEls[sp.id] = el;
+  const el = makeArm(sp, false); el.querySelector('.buy').addEventListener('click', () => buySpell(sp)); $('spellList').appendChild(el); spellEls[sp.id] = el;
   const b = document.createElement('button'); b.type = 'button'; b.className = 'sp'; b.hidden = true; b.title = `${sp.name} (tecla ${sp.key}): ${sp.txt}`; b.setAttribute('aria-label', `${sp.name}, tecla ${sp.key}`);
   b.innerHTML = `<canvas></canvas><span class="k">${sp.key}</span><span class="cdv"></span><span class="cdn"></span>`; drawIcon(b.querySelector('canvas'), icoOf('SPELLS', sp), sp.color);
   b.addEventListener('click', () => trySpell(sp)); $('spellBar').appendChild(b); spellBtns[sp.id] = b;
 });
 function buySpell(sp) { if (spellLvl(sp.id) >= sp.max || !hordesOpen()) return; const c = spellCost(sp); if (S.shards < c) return; S.shards -= c; S.spells[sp.id] = spellLvl(sp.id) + 1; renderSpells(); renderSpellBar(); SND.play('compra'); }
 function renderSpells() {
-  const open = hordesOpen();
+  const open = hordesOpen(), dps = spellDps();
   SPELLS.forEach(sp => { const lv = spellLvl(sp.id), c = spellCost(sp); paintArm(spellEls[sp.id], lv, sp.max, lv ? `Melhorar ◆ ${fmt(c)}` : `Aprender ◆ ${fmt(c)}`, open && S.shards >= c);
-    const cd = spellEls[sp.id].querySelector('.spcd'), tx = `Recarga: ${nfmt(spellCd(sp), 1)} s`; if (cd.textContent !== tx) cd.textContent = tx; });
+    const a = lv ? spellNums(sp, lv, dps) : [], b = lv < sp.max ? spellNums(sp, lv + 1, dps) : []; armNums(spellEls[sp.id], (lv ? a : b).map(([nome], i) => [nome, a[i] && a[i][1], b[i] && b[i][1]])); });
 }
 function spellLeft(sp) { return Math.max(0, ((spellReady[sp.id] || 0) - performance.now()) / 1000); }
 function renderSpellBar() {
@@ -435,20 +449,20 @@ function spellHit(sp, at) {
   const alive = H_.enemies.filter(e => e.hp > 0);
   if (sp.id === 'fogo') {
     const R = has('fogo2') ? 9 : 6;
-    for (const e of alive) if (foePos(e).distanceTo(at) < R + (e.f.boss ? 1.5 : 0)) damage(e, base * 5 * pow);
+    for (const e of alive) if (foePos(e).distanceTo(at) < R + (e.f.boss ? 1.5 : 0)) damage(e, base * SPELL_HIT.fogo * pow);
     ringFx(at, R * 1.3, '#ff8a5b', 0.6); ringFx(at, R * 0.7, '#f2d35a', 0.6); burst3(at.clone().setY(0.6), 50, '#ff8a5b'); burst3(at.clone().setY(0.6), 26, '#f2d35a');
     if (THREEOK) { flashFx(at.clone().setY(1.5), R * 5, '#ff9a5b', 0.7); flashFx(at.clone().setY(1.8), R * 2.8, '#ffe08a', 0.45); columnFx(at, '#ff8a5b', 7); fxShake(0.7); } // v259: explosão bem maior
   } else if (sp.id === 'raio') {
     if (!alive.length) return; const tgt = alive.reduce((a, b) => a.hp > b.hp ? a : b); const p = foePos(tgt);
-    damage(tgt, base * 14 * pow); boltFx(p, '#d9ccff'); burst3(p.clone().setY(1), 36, '#d9ccff'); ringFx(p, 5, '#b59cff', 0.6); fxShake(0.6);
-    if (has('raio2')) { const rest = alive.filter(e => e !== tgt && e.hp > 0); if (rest.length) { const t2 = rest.reduce((a, b) => a.hp > b.hp ? a : b), p2 = foePos(t2); damage(t2, base * 14 * pow); boltFx(p2, '#d9ccff'); burst3(p2.clone().setY(1), 20, '#d9ccff'); } }
+    damage(tgt, base * SPELL_HIT.raio * pow); boltFx(p, '#d9ccff'); burst3(p.clone().setY(1), 36, '#d9ccff'); ringFx(p, 5, '#b59cff', 0.6); fxShake(0.6);
+    if (has('raio2')) { const rest = alive.filter(e => e !== tgt && e.hp > 0); if (rest.length) { const t2 = rest.reduce((a, b) => a.hp > b.hp ? a : b), p2 = foePos(t2); damage(t2, base * SPELL_HIT.raio * pow); boltFx(p2, '#d9ccff'); burst3(p2.clone().setY(1), 20, '#d9ccff'); } }
   } else if (sp.id === 'gelo') {
-    let nf = 0; for (const e of alive) { e.slowT = has('gelo2') ? 10 : 6; damage(e, base * 1.2 * pow); if (THREEOK) { const q = foePos(e).setY(1); burst3(q, 8, '#bfeaff'); if (nf++ < 14) flashFx(q, 6, '#9fe2ff', 0.6); } }
+    let nf = 0; for (const e of alive) { e.slowT = spellCold(); damage(e, base * SPELL_HIT.gelo * pow); if (THREEOK) { const q = foePos(e).setY(1); burst3(q, 8, '#bfeaff'); if (nf++ < 14) flashFx(q, 6, '#9fe2ff', 0.6); } }
     ringFx(new THREE.Vector3(0, 0, 0), FOREST_R + 2, '#5fd0ff', 0.75); ringFx(new THREE.Vector3(0, 0, 0), (SR + FOREST_R) / 2, '#bfeaff', 0.75); ringFx(new THREE.Vector3(0, 0, 0), SR + 1, '#5fd0ff', 0.6);
     if (THREEOK) { columnFx(new THREE.Vector3(0, 0, 0), '#9fe2ff', TH + 14); fxShake(0.35); } // v259: onda de gelo bem visível
   } else if (sp.id === 'cadeia') {
     if (!alive.length) return;
-    const hops = 5 + Math.floor((spellLvl(sp.id) - 1) / 2) + (has('tempestade') ? 3 : 0), left = alive.slice(); let cur = null, n = 0, dmg = base * 6 * pow;
+    const hops = spellHops(spellLvl(sp.id)), left = alive.slice(); let cur = null, n = 0, dmg = base * SPELL_HIT.cadeia * pow;
     while (left.length && n < hops) {
       const from = cur ? foePos(cur) : new THREE.Vector3(0, 0, 0); let bi = 0, bd = Infinity;
       left.forEach((e, i) => { const d = foePos(e).distanceTo(from); if (d < bd) { bd = d; bi = i; } });
@@ -459,11 +473,11 @@ function spellHit(sp, at) {
     }
     fxShake(0.45);
   } else if (sp.id === 'vento') {
-    const cic = has('ciclone'), push = (0.18 + 0.02 * (spellLvl(sp.id) - 1)) * (cic ? 1.5 : 1) * (1 + relicVal('gust'));
-    for (const e of alive) { e.d = Math.min(1, e.d + push * (e.f.boss ? 0.3 : 1)); if (has('furacao')) e.slowT = Math.max(e.slowT || 0, 4); damage(e, base * 2 * pow * (cic ? 3 : 1)); if (THREEOK) burst3(foePos(e).setY(1), 6, '#bff7e3'); }
+    const cic = has('ciclone'), push = spellPush(spellLvl(sp.id));
+    for (const e of alive) { e.d = Math.min(1, e.d + push * (e.f.boss ? 0.3 : 1)); if (has('furacao')) e.slowT = Math.max(e.slowT || 0, 4); damage(e, base * SPELL_HIT.vento * pow * (cic ? 3 : 1)); if (THREEOK) burst3(foePos(e).setY(1), 6, '#bff7e3'); }
     if (THREEOK) { gustFx(FOREST_R + 4, '#8ff0cf'); ringFx(new THREE.Vector3(0, 0, 0), SR + 2, '#8ff0cf', 0.75); ringFx(new THREE.Vector3(0, 0, 0), FOREST_R, '#bff7e3', 0.75); fxShake(0.4); }
   } else if (sp.id === 'cura') {
-    const heal = wallMax() * Math.min((has('cura2') ? 0.5 : 0.3) * pow, 0.9); wall = Math.min(wallMax(), wall + heal); shieldHit = 0.6;
+    const heal = wallMax() * spellHeal(pow); wall = Math.min(wallMax(), wall + heal); shieldHit = 0.6;
     ringFx(new THREE.Vector3(0, 0, 0), SR, '#7fe3d4', 0.7);
     if (THREEOK) { columnFx(new THREE.Vector3(0, 0, 0), '#7fe3d4', TH + 16); burst3(crystal.position, 40, '#7fe3d4'); // v259: o selo sobe pela torre e se espalha no escudo
       [250, 500].forEach((d, i) => setTimeout(() => ringFx(new THREE.Vector3(0, 0, 0), SR * (0.55 + 0.25 * i), i ? '#bff7ef' : '#7fe3d4', 0.7), d)); }

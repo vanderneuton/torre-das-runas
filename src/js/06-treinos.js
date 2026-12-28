@@ -7,7 +7,7 @@ const MEMV = { sig: '' };
 const MEM_COL = ['#ffd36a', '#7fe3d4', '#ff8ad0', '#9fd8ff', '#b59cff', '#8ff07a', '#ff5a6a', '#f4f1ff'], MEM_NOTE = [72, 74, 76, 79, 81, 84, 86, 88];
 // v277: o que muda com a dificuldade d (0 no nível 1, 1 no nível 6; a Mente Calma diminui): runas diferentes, velocidade das piscadas e nº de sequências
 const memVars = d => ({ kinds: Math.max(4, Math.min(8, Math.round(5 + 3 * d))), spd: Math.max(1, 1.15 + 0.75 * d), need: Math.round(6 + 4 * d), wait: 5.5 - 2 * d });
-const memDiff = d => { const v = memVars(d); return `${v.kinds} runas diferentes, ${v.spd < 1.05 ? 'piscadas em velocidade normal' : `piscadas ${trnNum(v.spd)} vezes mais rápidas`} e ${v.need} sequências`; };
+const memPares = d => { const v = memVars(d); return [[v.kinds, 'runas diferentes'], [trnNum(v.spd) + '×', 'de velocidade'], [v.need, 'sequências']]; };
 const memPct = (ok, need) => ok < 1 ? 0 : Math.round(10 + 90 * Math.min(1, ok / need));
 const memMin = (ok, need) => ok < 1 ? 0 : (10 + 20 * Math.min(1, ok / need)) * (has('mnemos') ? 1.5 : 1);
 // só as runas do nível aparecem, espalhadas por igual em volta do cristal
@@ -17,7 +17,7 @@ const memReady = () => !!S.mem && Date.now() >= (S.mem.next || 0);
 function memNote(i, bad) { if (!SND.on) return; try { const E = SND.eng.efeitos, t = E.t; if (bad) { E.v.tone(t, 220, 140, 'triangle', 0.12, 0.45, 0.3, 1400); return; } E.v.bell(t, MEM_NOTE[i], 0.15, 0.7, 0.45, 'triangle'); } catch (e) {} }
 function memClear() { MEM.tm.forEach(clearTimeout); MEM.tm = []; clearTimeout(MEM.to); }
 function memLater(f, ms) { MEM.tm.push(setTimeout(f, ms)); }
-function memLight(i, on) { const b = document.querySelector(`#memRing [data-mr="${i}"]`); if (b) b.classList.toggle('on', on); const r = $('memRing'); r.classList.toggle('lit', on); if (on) r.style.setProperty('--mc', MEM_COL[i]); }
+function memLight(i, on) { const b = document.querySelector(`#memRing [data-mr="${i}"]`); if (b) b.classList.toggle('on', on); const r = $('memRing'); r.classList.toggle('lit', on); if (on) r.style.setProperty('--mc', MEM_COL[i]); const cr = r.querySelector('.memcris img'), a = TJ['cristal' + (on ? i : '')]; if (cr && a) cr.src = a.src; }
 function memMsg(t, c) { const m = $('memMsg'); m.textContent = t; m.className = 'memmsg' + (c ? ' ' + c : ''); }
 function memDots() { const n = MEM.seq.length, d = $('memDots'); if (d.children.length !== n) d.innerHTML = '<i></i>'.repeat(n); [...d.children].forEach((e, k) => e.classList.toggle('d', MEM.st === 'in' && k < MEM.i)); }
 function memStat() { $('memRnd').textContent = `${Math.min(MEM.need, MEM.ok + 1)} de ${MEM.need}`; $('memPrz').textContent = MEM.ok ? `+${Math.round(memPct(MEM.ok, MEM.need) * trnLvMul('mem'))}% · ${Math.round(memMin(MEM.ok, MEM.need))} min` : '—'; }
@@ -25,11 +25,11 @@ function memOpen() {
   if (MEM.st || TRNG.cur) return false;
   if (H_.active) { return false; }
   if (!memReady()) { return false; }
-  if (TRNG.cur) return false; MEM.seq = []; MEM.ok = 0; MEM.life = has('lembranca') ? 1 : 0; const d = trnD('mem'); Object.assign(MEM, memVars(d)); memPlace(MEM.kinds); $('memDf').textContent = 'Dificuldade: ' + memDiff(d); for (let k = 0; k < 3; k++) MEM.seq.push(Math.floor(MEM.rnd() * MEM.kinds));
+  artesJogos(); MEM.seq = []; MEM.ok = 0; MEM.life = has('lembranca') ? 1 : 0; const d = trnD('mem'); Object.assign(MEM, memVars(d)); memPlace(MEM.kinds); $('memDf').innerHTML = trnPares(memPares(d)); $('memView').style.setProperty('--tr', SALAS['tre:mem'].c); for (let k = 0; k < 3; k++) MEM.seq.push(Math.floor(MEM.rnd() * MEM.kinds));
   $('memView').hidden = false; memStat(); SND.play('invocacao'); memShow(900); return true;
 }
 function memShow(delay) {
-  memClear(); MEM.st = 'show'; MEM.i = 0; $('memView').classList.add('wait'); memMsg('Observe o cristal...'); memDots(); memStat();
+  memClear(); MEM.st = 'show'; MEM.i = 0; $('memView').classList.add('wait'); memMsg('Observe o cristal'); memDots(); memStat();
   const on = 560 / MEM.spd, gap = 200 / MEM.spd;
   MEM.seq.forEach((r, k) => { const at = delay + k * (on + gap); memLater(() => { memLight(r, true); memNote(r); MEM.flash = 1; MEM.fc = MEM_COL[r]; }, at); memLater(() => memLight(r, false), at + on); });
   memLater(() => { MEM.st = 'in'; $('memView').classList.remove('wait'); memMsg('Sua vez!', 'go'); memArm(); }, delay + MEM.seq.length * (on + gap));
@@ -70,13 +70,11 @@ function renderMem() {
   if (curTab !== 'tre' || CV.tre !== 'mem' || !S.mem) return; const M = S.mem, now = Date.now(), on = memMult() > 1, rd = memReady();
   const T_ = trnS('mem'), lm = trnLvMul('mem'), sig = (on ? 'a' + M.mult : '') + '|' + rd + '|' + (H_.active ? 1 : 0) + '|' + M.best + '|' + has('mnemos') + has('lembranca') + '|' + T_.lv + '|' + T_.xp + '|' + trnProd();
   if (sig !== MEMV.sig) { MEMV.sig = sig;
-    const d = trnD('mem'), nd = memVars(d).need, tab = Array.from({ length: nd }, (_, i) => i + 1).map(k => `<span class="${k <= (M.best || 0) ? 'got' : ''}">${k} sequência${k > 1 ? 's' : ''}<br><b>+${Math.round(memPct(k, nd) * lm)}%</b> · ${Math.round(memMin(k, nd))} min</span>`).join('');
-    $('memList').innerHTML = `<div class="rescard memgo"><h4>Treino do Mago</h4><div class="rd">O cristal acende as runas em sequência. Repita na mesma ordem: a primeira tem 3 runas e cada uma cresce uma runa. Acerte todas para completar o treino.</div>${trnXpHtml('mem')}<div class="rd">Dificuldade: <b>${memDiff(d)}</b>.</div>${trnGainHtml('mem')}`
-      + `<div class="rd" data-mon>${on ? '' : 'Nenhum bônus ativo agora.'}</div><div class="mtab">${tab}</div>`
-      + `<div class="rd">Recorde: <b>${M.best ? `${M.best} sequência${M.best > 1 ? 's' : ''}` : 'nenhum ainda'}</b>${has('lembranca') ? ' · 1 chance extra por treino' : ''}</div>`
-      + `<button class="btn" type="button" id="memGo" ${rd && !H_.active ? '' : 'disabled'}>${H_.active ? 'Termine a horda primeiro' : rd ? 'Começar treino' : 'Descansando'}</button></div>`;
+    const d = trnD('mem'), nd = memVars(d).need;
+    $('memList').innerHTML = trnFicha('mem', { txt: 'O cristal acende as runas. Toque nelas na mesma ordem. A cada acerto vem uma runa a mais.', on, pares: memPares(d), ic: 'mana', faixa: `+${Math.round(memPct(1, nd) * lm)}% a +${Math.round(100 * lm)}%`, oq: `de mana, por ${Math.round(memMin(1, nd))} a ${Math.round(memMin(nd, nd))} min`,
+      rec: M.best ? `${M.best} sequência${M.best > 1 ? 's' : ''}` : 'Nenhum', feitos: M.n || 0, extra: has('lembranca') ? 'Você tem 1 chance extra por treino.' : '', bt: `id="memGo" ${rd && !H_.active ? '' : 'disabled'}`, btx: H_.active ? 'Termine a horda primeiro' : rd ? 'Começar treino' : 'Descansando' });
     $('memGo').addEventListener('click', () => memOpen()); }
-  const mo = $('memList').querySelector('[data-mon]'); if (on && mo) mo.innerHTML = `Bônus ativo: <b>+${Math.round((M.mult - 1) * 100)}% de mana</b>, faltam ${fmtTime((M.until - now) / 1000)}.`;
+  const mo = $('memList').querySelector('[data-on]'); if (on && mo) mo.innerHTML = `<b>+${Math.round((M.mult - 1) * 100)}% de mana</b> por mais ${fmtTime((M.until - now) / 1000)}`;
   const g = $('memGo'); if (g && !rd && !H_.active) g.textContent = 'Descansando · ' + fmtTime((M.next - now) / 1000);
 }
 /* ================= v237: TREINOS DO MAGO COM NÍVEIS (pedido do Vander) =================
@@ -85,11 +83,11 @@ function renderMem() {
    descansa 10 minutos daquele treino (os outros continuam livres). */
 const TRN_MAX = 6, TRN_REST = 600; // v238: 6 níveis, XP mais difícil e tudo zera ao despertar
 // v238: Melhorias dos Treinos (zeram no Despertar): umas com mana, outras com Fragmentos
-const TRN_UP = [
-  { id: 'calma', name: 'Mente Calma', cur: 'mana', max: 3, sec: 600, grow: 8, txt: l => l > 1 ? 'Deixa todos os treinos ainda mais fáceis.' : 'Deixa todos os treinos mais fáceis.' },
-  { id: 'descanso', name: 'Descanso Curto', cur: 'mana', max: 2, sec: 1200, grow: 10, txt: l => `O mago descansa menos depois de qualquer treino: ${10 - 3 * l} minutos.` },
-  { id: 'foco', name: 'Foco Total', cur: 'shard', max: 2, base: 20, grow: 3, txt: l => `Cada treino dá +${l} XP a mais.` },
-  { id: 'premio', name: 'Prêmio Maior', cur: 'shard', max: 3, base: 30, grow: 3, txt: l => `O bônus de todos os treinos fica ${25 * l}% maior.` },
+const TRN_UP = [ // num: o que o cartão mostra no nível l
+  { id: 'calma', name: 'Mente Calma', cur: 'mana', max: 3, sec: 600, grow: 8, ic: 'orb', cor: '#3f6fc8', txt: 'Todos os treinos ficam mais fáceis.', num: ['Dificuldade', l => ['Normal', 'Menor', 'Bem menor', 'Mínima'][l]] },
+  { id: 'descanso', name: 'Descanso Curto', cur: 'mana', max: 2, sec: 1200, grow: 10, ic: 'hourglass', cor: '#2f8a68', txt: 'O mago volta a treinar mais cedo.', num: ['Descanso', l => `${10 - 3 * l} min`] },
+  { id: 'foco', name: 'Foco Total', cur: 'shard', max: 2, base: 20, grow: 3, ic: 'target', cor: '#8a5ac8', txt: 'Os treinos sobem de nível mais rápido.', num: ['Experiência extra', l => `+${l}`] },
+  { id: 'premio', name: 'Prêmio Maior', cur: 'shard', max: 3, base: 30, grow: 3, ic: 'gift', cor: '#b0436c', txt: 'O bônus de todos os treinos cresce.', num: ['Bônus', l => `+${25 * l}%`] },
 ];
 const trnUpLv = k => (S.trnUp && S.trnUp[k]) || 0;
 const trnUpCost = u => u.cur === 'mana' ? Math.max(1e4, Math.ceil(Math.max(mps(), 1) * u.sec * Math.pow(u.grow, trnUpLv(u.id)) / 100) * 100) : Math.ceil(u.base * Math.pow(u.grow, trnUpLv(u.id)));
@@ -100,9 +98,7 @@ const TRNUPV = { sig: '' };
 function renderTrnUp() {
   if (curTab !== 'tre' || CV.tre !== 'up') return; const box = $('trnUpBox'); if (!box) return;
   const sig = TRN_UP.map(u => trnUpLv(u.id) + ':' + fmt(trnUpCost(u)) + ((u.cur === 'mana' ? S.mana : S.shards) >= trnUpCost(u) ? 1 : 0)).join('|'); if (sig === TRNUPV.sig) return; TRNUPV.sig = sig;
-  box.innerHTML = `<div class="rescard memgo"><h4>Melhorias dos Treinos</h4><div class="rd">Deixam os treinos mais fáceis e o prêmio maior. Valem para todos os treinos e <b>zeram ao despertar</b>, junto com os níveis dos treinos.</div></div>`
-    + TRN_UP.map(u => { const l = trnUpLv(u.id), mx = l >= u.max, c = trnUpCost(u), ok = (u.cur === 'mana' ? S.mana : S.shards) >= c;
-      return `<div class="rescard"><h4>${u.name}<small>nível ${l}/${u.max}</small></h4><button class="btn" type="button" data-tup="${u.id}" ${mx || !ok ? 'disabled' : ''}${mx ? ' style="display:none"' : ''}>${mx ? '' : 'Comprar ' + priceH(u.cur, c)}</button>${mx ? '<span class="selo">Máximo</span>' : ''}<div class="rq">${u.txt(Math.max(1, mx ? l : l + 1))}</div><div class="rd">${l ? `Agora: ${u.txt(l)}` : 'Ainda não comprada'}</div></div>`; }).join('');
+  box.innerHTML = `<p class="trnota">Valem para todos os treinos. Voltam ao zero quando você desperta.</p>` + TRN_UP.map(u => { const c = trnUpCost(u); return trnMelhoria(u, trnUpLv(u.id), `data-tup="${u.id}" ${(u.cur === 'mana' ? S.mana : S.shards) >= c ? '' : 'disabled'}`, priceH(u.cur, c)); }).join('');
   box.querySelectorAll('[data-tup]').forEach(b => b.addEventListener('click', () => trnUpBuy(b.dataset.tup)));
 }
 const trnS = id => { const T = S.trn || (S.trn = {}); return T[id] || (T[id] = { xp: 0, lv: 1, until: 0, pct: 0, next: 0, best: 0, n: 0 }); };
@@ -112,7 +108,6 @@ const trnNum = (x, n = 1) => x.toFixed(n).replace('.', ',');
 // v277 (pedido do Vander): cada nível ganho em qualquer treino aumenta a produção; zera no Despertar, junto com os níveis
 const TRN_PROD = 0.02;
 const trnProd = () => { let n = 0; const T = S.trn; if (T) for (const k in T) n += Math.max(0, (T[k].lv || 1) - 1); return 1 + TRN_PROD * n; };
-const trnGainHtml = id => `<div class="rd">Cada nível: prêmio +20% e <b>produção +${Math.round(TRN_PROD * 100)}%</b>. Este treino já dá <b>+${Math.round(TRN_PROD * 100 * (trnS(id).lv - 1))}%</b> de produção; os seis juntos, <b>+${Math.round((trnProd() - 1) * 100)}%</b>.</div>`;
 const trnLvMul = (id, lv) => (1 + 0.2 * ((lv || trnS(id).lv) - 1)) * (1 + 0.25 * trnUpLv('premio')); // prêmio: +20% por nível
 const trnOn = id => { const s = S.trn && S.trn[id]; return s && s.until > Date.now() ? s.pct : 0; };
 const trnMul = id => 1 + trnOn(id) / 100;
@@ -126,20 +121,35 @@ function trnXp(id, q) {
 }
 function trnXpHtml(id) {
   const s = trnS(id), mx = s.lv >= TRN_MAX, k = mx ? 100 : s.xp / trnNeed(s.lv) * 100;
-  return `<div class="trnxp"><span>Nível <b>${s.lv}</b>/${TRN_MAX}</span><span class="m"><i style="width:${k.toFixed(0)}%"></i></span><small>${mx ? 'máximo' : `${s.xp}/${trnNeed(s.lv)} XP`}</small></div>`;
+  return `<div class="awmeta"><span>Experiência</span><b>${mx ? 'Nível máximo' : `${s.xp} de ${trnNeed(s.lv)}`}</b><div class="runeBar"><i style="width:${k.toFixed(0)}%"></i></div></div>`;
+}
+const trIco = n => ICO3D_IMG[n] ? `<img alt="" src="${ICO3D_IMG[n]}">` : '';
+const trnPares = L => `<div class="trq">${L.map(([v, t]) => `<div><b>${v}</b>${t}</div>`).join('')}</div>`;
+// a tela de um treino: retrato, como se joga, botão, prêmio, desafio do nível e o que cada nível dá
+function trnFicha(id, o) {
+  return `<section class="trcard"><div class="plc"><svg viewBox="0 0 64 64" aria-hidden="true">${trArte(id)}</svg><span class="lv">Nível ${trnS(id).lv} de ${TRN_MAX}</span></div><div class="cx"><p>${o.txt}</p>${trnXpHtml(id)}${o.on ? '<div class="tron"><span>Bônus ativo</span><p data-on></p></div>' : ''}<button class="btn" type="button" ${o.bt}>${o.btx}</button></div></section>`
+    + `<div class="sub">Prêmio do treino</div><div class="trpremio">${trIco(o.ic)}<p><b>${o.faixa}</b>${o.oq}</p></div>${o.extra ? `<p class="trnota">${o.extra}</p>` : ''}`
+    + `<div class="sub">Desafio deste nível</div>${trnPares(o.pares)}`
+    + `<div class="sub">Cada nível dá</div><div class="trq verde"><div><b>+20%</b>de prêmio</div><div><b>+${Math.round(TRN_PROD * 100)}%</b>de produção</div></div>`
+    + `<div class="trplacar"><p><span>Produção que seus treinos já dão</span><b>+${Math.round((trnProd() - 1) * 100)}%</b></p><p><span>Seu recorde</span><b>${o.rec}</b></p><p><span>Treinos feitos</span><b>${o.feitos}</b></p></div>`;
+}
+// cartão de melhoria: placa com desenho e nível, o que muda e o botão
+function trnMelhoria(u, l, bt, preco) {
+  const mx = l >= u.max, a = u.num[1](l);
+  return `<section class="awcard trup" style="--p1:${u.cor}"><div class="plc">${trIco(u.ic)}<span class="lv">${l} de ${u.max}</span></div><div class="cx"><h3>${u.name}</h3><p>${u.txt}</p><div class="nums"><p><span>${u.num[0]}</span><b>${mx ? `<em>${a}</em>` : `${a}${SETA_NUM}<em>${u.num[1](l + 1)}</em>`}</b></p></div>${mx ? '<span class="selo">Máximo</span>' : `<button class="btn" type="button" ${bt}>${preco}</button>`}</div></section>`;
 }
 const TRNV = { sig: {} };
 const TCOL = { ink: '#05060c', gold: '#ffd36a', mana: '#7fe3d4', rune: '#b59cff', pink: '#ff8ad0', sky: '#9fd8ff', red: '#ff5a6a', green: '#8ff07a' };
 // desenho em estilo desenho animado: preenchimento chapado + contorno preto
 function tDot(c, x, y, r, fill, lw) { c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fillStyle = fill; c.fill(); c.lineWidth = lw || 3; c.strokeStyle = TCOL.ink; c.stroke(); }
-function tTxt(c, t, x, y, sz, col) { c.font = `${sz}px "Algarismos", "Pirata One", serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 4; c.strokeStyle = TCOL.ink; c.strokeText(t, x, y); c.fillStyle = col || '#fff'; c.fillText(t, x, y); }
+function tTxt(c, t, x, y, sz, col) { c.font = `${sz}px "Lilita One", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 4; c.strokeStyle = TCOL.ink; c.strokeText(t, x, y); c.fillStyle = col || '#fff'; c.fillText(t, x, y); }
 function tBg(c, top, bot) { const g = c.createRadialGradient(180, 150, 20, 180, 180, 260); g.addColorStop(0, top); g.addColorStop(1, bot); c.fillStyle = g; c.fillRect(0, 0, 360, 360); }
 const TRN = {
   // 1. DESENHAR O SELO: ligue os pontos do selo em ordem sem soltar o dedo
   selo: { name: 'Desenhar o Selo', ico: 'selo', rw: 'toques', what: 'de mana por toque',
-    txt: 'Um selo aparece no círculo. Arraste o dedo pelas runas na ordem dos números, sem soltar, antes que o tempo acabe. São 4 selos por treino.',
+    ic: 'hand', txt: 'Passe o dedo pelas runas na ordem dos números, sem soltar. São 4 selos.',
     vars: d => ({ N: Math.max(4, Math.round(5 + 3 * d)), tol: 27 - 11 * d, T: 8.2 - 2.8 * d }),
-    diff(d) { const v = this.vars(d); return `${v.N} runas por selo, ${Math.round(100 - v.tol / 0.9)}% de precisão no desenho e ${trnNum(v.T)} s por selo`; },
+    pares(d) { const v = this.vars(d); return [[v.N, 'runas por selo'], [`${Math.round(100 - v.tol / 0.9)}%`, 'de precisão'], [`${trnNum(v.T)} s`, 'por selo']]; },
     pct: q => 20 + 80 * q,
     start(G, d) { Object.assign(G, this.vars(d)); G.R = 4; G.k = 0; G.ok = 0; this.make(G); G.msg = 'Ligue as runas em ordem, sem soltar'; },
     make(G) { const P = []; let guard = 0, gap = 82; while (P.length < G.N) { if (++guard % 60 === 0) gap -= 4; const x = 50 + Math.random() * 260, y = 60 + Math.random() * 240; if (P.every(p => Math.hypot(p.x - x, p.y - y) > gap)) P.push({ x, y }); } G.P = P; G.i = 0; G.tl = G.T; G.trail = []; G.down = false; },
@@ -150,40 +160,43 @@ const TRN = {
     up(G) { if (G.down && G.i > 0 && G.i < G.P.length) G.msg = 'Soltou! Comece da runa 1'; G.down = false; G.i = 0; G.trail = []; },
     q: G => G.ok / G.R, stat: G => [`Selo ${Math.min(G.k + 1, G.R)} de ${G.R}`, `Feitos ${G.ok}`],
     draw(c, G) {
-      tBg(c, '#2a2f66', '#0d1026'); c.lineWidth = 2; c.strokeStyle = 'rgba(159,216,255,.25)'; c.setLineDash([5, 6]); c.beginPath(); c.arc(180, 180, 165, 0, 6.2832); c.stroke(); c.setLineDash([]);
-      const P = G.P || []; { c.strokeStyle = 'rgba(255,211,106,.28)'; c.lineWidth = 3; c.setLineDash([6, 7]); c.beginPath(); P.forEach((p, k) => k ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)); c.stroke(); c.setLineDash([]); }
-      if (G.i > 0) { c.strokeStyle = TCOL.ink; c.lineWidth = 9; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); for (let k = 0; k < G.i; k++) k ? c.lineTo(P[k].x, P[k].y) : c.moveTo(P[k].x, P[k].y); c.stroke(); c.strokeStyle = TCOL.gold; c.lineWidth = 5; c.stroke(); }
-      if (G.trail && G.trail.length > 1) { c.strokeStyle = 'rgba(159,243,230,.85)'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); G.trail.forEach((t, k) => k ? c.lineTo(t[0], t[1]) : c.moveTo(t[0], t[1])); c.stroke(); }
-      P.forEach((p, k) => { const done = k < G.i, nx = k === G.i; if (nx) { c.beginPath(); c.arc(p.x, p.y, G.tol, 0, 6.2832); c.fillStyle = 'rgba(255,211,106,.16)'; c.fill(); }
-        tDot(c, p.x, p.y, nx ? 17 : 14, done ? TCOL.gold : nx ? '#fff6c8' : '#3a4478', 3); tTxt(c, String(k + 1), p.x, p.y + 1, 18, done ? '#3a2606' : nx ? '#3a2606' : '#cfd8ff'); });
-      const k = Math.max(0, G.tl / G.T); c.fillStyle = 'rgba(0,0,0,.4)'; c.fillRect(30, 342, 300, 8); c.fillStyle = k > 0.3 ? TCOL.mana : TCOL.red; c.fillRect(30, 342, 300 * k, 8);
+      tFundo(c, 'selo', '#2a2f66', '#0d1026'); const P = G.P || [], linha = (L, cor, lw) => { c.strokeStyle = cor; c.lineWidth = lw; c.beginPath(); L.forEach(([x, y], k) => k ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); };
+      c.lineCap = c.lineJoin = 'round'; const L = P.map(p => [p.x, p.y]);
+      c.setLineDash([2, 10]); linha(L, '#fff1c8', 4); c.setLineDash([]);
+      if (G.i > 1) { linha(L.slice(0, G.i), TCOL.ink, 14); linha(L.slice(0, G.i), '#ffb52e', 9); linha(L.slice(0, G.i), '#fff1b8', 3); }
+      if (G.trail && G.trail.length > 1) { linha(G.trail, TCOL.ink, 9); linha(G.trail, TCOL.mana, 5); }
+      P.forEach((p, k) => { const done = k < G.i, nx = k === G.i; if (nx) { c.beginPath(); c.arc(p.x, p.y, G.tol, 0, 6.2832); c.fillStyle = 'rgba(255,241,200,.25)'; c.fill(); }
+        if (!tFig(c, done ? 'feita' : nx ? 'vez' : 'falta', p.x, p.y, nx ? 50 : 43)) tDot(c, p.x, p.y, nx ? 17 : 14, done ? TCOL.gold : nx ? '#fff6c8' : '#3a4478', 3);
+        if (done || nx) { c.font = `${nx ? 21 : 18}px "Lilita One", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#2a1640'; c.fillText(k + 1, p.x, p.y + 1); } else tTxt(c, String(k + 1), p.x, p.y + 1, 18, '#fff1c8'); });
+      const k = Math.max(0, G.tl / G.T); tBarra(c, k, k > 0.3 ? TCOL.mana : TCOL.red);
     } },
   // 2. ESFERAS DE MANA: toque nas esferas antes que escapem; evite as esferas sombrias
   esf: { name: 'Esferas de Mana', ico: 'esf', rw: 'mana', what: 'de mana na hora',
-    txt: 'Esferas de mana sobem pelo círculo. Toque nelas antes que escapem pelo alto. Cuidado: as esferas sombrias roubam 2 esferas pegas.',
+    ic: 'mana', txt: 'Toque nas esferas antes que escapem pelo alto. As sombrias roubam 2 esferas suas.',
     vars: d => { const tot = Math.round(29 + 27 * d); return { v: Math.max(70, 84 + 112 * d), tot, nd: Math.round(tot * (0.15 + 0.2 * d)) }; },
-    diff(d) { const v = this.vars(d); return `${v.tot} esferas, ${v.v < 74 ? 'em velocidade normal' : `${trnNum(v.v / 70)} vezes mais rápidas`}, ${v.nd} sombria${v.nd > 1 ? 's' : ''}`; },
+    pares(d) { const v = this.vars(d); return [[v.tot, 'esferas'], [`${trnNum(v.v / 70)}×`, 'de velocidade'], [v.nd, v.nd > 1 ? 'são sombrias' : 'é sombria']]; },
     secs: q => 3, // s de produção por esfera pega (×nível)
     start(G, d) { Object.assign(G, this.vars(d)); G.bag = Array.from({ length: G.tot }, (_, k) => k < G.nd); for (let k = G.tot - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [G.bag[k], G.bag[j]] = [G.bag[j], G.bag[k]]; } G.O = []; G.sp = 0.3; G.every = 18 / G.tot; G.r = 23; G.got = 0; G.miss = 0; G.good = 0; G.bad = 0; G.msg = 'Toque nas esferas de mana!'; },
-    tick(G, dt) { G.sp -= dt; if (!G.bag.length && !G.O.some(o => !o.hit)) return trnFinish(); if (G.sp <= 0 && G.bag.length) { G.sp = G.every * (0.7 + Math.random() * 0.6); const dk = G.bag.pop(); G.O.push({ x: 40 + Math.random() * 280, y: 380, ph: Math.random() * 6, dk, v: G.v * (0.85 + Math.random() * 0.3), c: dk ? '#4a2a6a' : [TCOL.mana, TCOL.sky, TCOL.rune, TCOL.pink][Math.floor(Math.random() * 4)] }); if (!dk) G.good++; }
+    tick(G, dt) { G.sp -= dt; if (!G.bag.length && !G.O.some(o => !o.hit)) return trnFinish(); if (G.sp <= 0 && G.bag.length) { G.sp = G.every * (0.7 + Math.random() * 0.6); const dk = G.bag.pop(); const i = Math.floor(Math.random() * 4); G.O.push({ x: 40 + Math.random() * 280, y: 380, ph: Math.random() * 6, dk, i, v: G.v * (0.85 + Math.random() * 0.3), c: dk ? '#4a2a6a' : [TCOL.mana, TCOL.sky, TCOL.rune, TCOL.pink][i] }); if (!dk) G.good++; }
       for (const o of G.O) { o.y -= o.v * dt; o.ph += dt * 2; o.x += Math.sin(o.ph) * 30 * dt; if (o.y < -30 && !o.gone) { o.gone = true; if (!o.dk) G.miss++; } }
       if (G.O.length > 30 || G.O.some(o => o.gone || o.hit)) G.O = G.O.filter(o => !o.gone && !(o.hit > 0.35)); for (const o of G.O) if (o.hit) o.hit += dt; },
     down(G, x, y) { let best = null, bd = 1e9; for (const o of G.O) { if (o.hit) continue; const d = Math.hypot(o.x - x, o.y - y); if (d < G.r + 14 && d < bd) { bd = d; best = o; } } if (!best) return; best.hit = 0.001;
       if (best.dk) { G.got = Math.max(0, G.got - 2); G.bad++; G.msg = 'Esfera sombria! −2'; trnFx(false); } else { G.got++; trnNote(G.got % 6 + 1); G.msg = `${G.got} esferas`; } },
     q: G => G.good ? Math.min(1, G.got / Math.max(6, G.good * 0.9)) : 0, stat: G => [`Faltam ${G.bag.length + G.O.filter(o => !o.hit && !o.gone).length} esferas`, `Pegas ${G.got}`],
     draw(c, G) {
-      tBg(c, '#1e3a5e', '#08101e'); c.fillStyle = 'rgba(255,90,106,.12)'; c.fillRect(0, 0, 360, 26); c.strokeStyle = 'rgba(255,90,106,.5)'; c.setLineDash([6, 6]); c.lineWidth = 2; c.beginPath(); c.moveTo(0, 26); c.lineTo(360, 26); c.stroke(); c.setLineDash([]);
+      tFundo(c, 'esf', '#1e3a5e', '#08101e');
       for (const o of G.O) { const s = o.hit ? 1 + o.hit * 3 : 1; c.globalAlpha = o.hit ? Math.max(0, 1 - o.hit * 3) : 1;
-        if (o.dk) { c.save(); c.translate(o.x, o.y); c.rotate(o.ph); c.beginPath(); for (let k = 0; k < 16; k++) { const a = k / 16 * 6.2832, rr = (k % 2 ? G.r * 0.8 : G.r * 1.15) * s; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } c.closePath(); c.fillStyle = o.c; c.fill(); c.lineWidth = 3; c.strokeStyle = TCOL.ink; c.stroke(); tDot(c, -5, -3, 3, '#ff4f6d', 1.5); tDot(c, 5, -3, 3, '#ff4f6d', 1.5); c.restore(); }
-        else { tDot(c, o.x, o.y, G.r * s, o.c, 3); c.beginPath(); c.arc(o.x - G.r * 0.3, o.y - G.r * 0.3, G.r * 0.28, 0, 6.2832); c.fillStyle = 'rgba(255,255,255,.75)'; c.fill(); }
+        if (o.dk) { c.save(); c.translate(o.x, o.y); c.rotate(Math.sin(o.ph) * 0.25); if (!tFig(c, 'sombria', 0, 0, G.r * 2.35 * s)) tDot(c, 0, 0, G.r * s, o.c, 3); c.restore(); }
+        else if (!tFig(c, 'esfera' + o.i, o.x, o.y, G.r * 2.45 * s)) tDot(c, o.x, o.y, G.r * s, o.c, 3);
+        if (o.hit) { c.strokeStyle = o.dk ? TCOL.red : '#fff'; c.lineWidth = 4; for (let k = 0; k < 8; k++) { const a = k * 0.7854 + 0.4, r = G.r * (1 + o.hit * 4); c.beginPath(); c.moveTo(o.x + Math.cos(a) * r, o.y + Math.sin(a) * r); c.lineTo(o.x + Math.cos(a) * (r + 9), o.y + Math.sin(a) * (r + 9)); c.stroke(); } }
         c.globalAlpha = 1; }
-      const k = G.bag.length / G.tot; c.fillStyle = 'rgba(0,0,0,.4)'; c.fillRect(30, 342, 300, 8); c.fillStyle = TCOL.mana; c.fillRect(30, 342, 300 * k, 8);
+      tBarra(c, G.bag.length / G.tot, TCOL.mana);
     } },
   // 3. EQUILÍBRIO DO CAJADO: mantenha o cajado em pé na faixa verde, segurando o lado para onde quer empurrar
   equ: { name: 'Equilíbrio do Cajado', ico: 'equ', rw: 'escudo', what: 'de escudo da torre',
-    txt: 'O cajado fica em pé sobre a ponta e o vento tenta derrubá-lo. Segure o lado esquerdo ou direito do círculo para empurrar. A faixa verde se mexe: acompanhe. Quanto mais tempo nela (20 s), melhor.',
+    ic: 'shield', txt: 'O vento empurra o cajado. Segure de um lado ou do outro para ele ficar na faixa verde por 20 segundos.',
     vars: d => ({ wk: Math.max(0.2, 0.7 + 1.3 * d), zg: 15 - 6 * d, zv: Math.max(1, 4 + 8 * d) }),
-    diff(d) { const v = this.vars(d); return `vento de força ${Math.round(v.wk * 5)}, faixa verde de ${Math.round(2 * v.zg)}° que anda ${Math.round(v.zv)}° por segundo`; },
+    pares(d) { const v = this.vars(d); return [[Math.round(v.wk * 5), 'força do vento'], [`${Math.round(2 * v.zg)}°`, 'de faixa verde'], [`${Math.round(v.zv)}°`, 'anda por segundo']]; },
     pct: q => 20 + 80 * q,
     start(G, d) { const v = this.vars(d), g = Math.PI / 180; G.dur = 20; G.left = 20; G.a = (Math.random() < 0.5 ? -1 : 1) * 0.03; G.w = 0; G.g = 1.6; G.wind = 0; G.wt = 0; G.wk = v.wk; G.zone = v.zg * g; G.zs = v.zv * g; G.zc = 0; G.zv = 0; G.zd = Math.random() < 0.5 ? -1 : 1; G.zt = 3; G.inz = 0; G.push = 0; G.msg = 'Siga a faixa: segure à esquerda ou à direita'; },
     tick(G, dt) { G.left -= dt; G.wt -= dt; if (G.wt <= 0) { G.wt = 0.8 + Math.random() * 1.2; G.wtar = (Math.random() * 2 - 1) * G.wk; } G.wind += ((G.wtar || 0) - G.wind) * Math.min(1, dt * 2);
@@ -193,35 +206,33 @@ const TRN = {
     down(G, x) { G.push = x < 180 ? -1 : 1; G.px = x; }, move(G, x) { if (G.push) G.push = x < 180 ? -1 : 1; }, up(G) { G.push = 0; },
     q: G => Math.min(1, G.inz / G.dur), stat: G => [`Faltam ${Math.ceil(Math.max(0, G.left))} s`, `Na faixa ${Math.round(G.inz)} s`],
     draw(c, G) {
-      tBg(c, '#2e4a3a', '#0c1610'); const cx = 180, cy = 300, L = 200;
-      c.lineWidth = 26; c.lineCap = 'butt'; c.strokeStyle = 'rgba(255,90,106,.35)'; c.beginPath(); c.arc(cx, cy, L * 0.62, -Math.PI / 2 - 1.0, -Math.PI / 2 + 1.0); c.stroke();
-      c.strokeStyle = 'rgba(143,240,122,.6)'; c.beginPath(); c.arc(cx, cy, L * 0.62, -Math.PI / 2 + G.zc - G.zone, -Math.PI / 2 + G.zc + G.zone); c.stroke();
-      if (G.push) { c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(G.push < 0 ? 0 : 180, 0, 180, 360); }
-      tTxt(c, '‹', 34, 180, 54, G.push < 0 ? TCOL.gold : 'rgba(255,255,255,.4)'); tTxt(c, '›', 326, 180, 54, G.push > 0 ? TCOL.gold : 'rgba(255,255,255,.4)');
-      c.save(); c.translate(cx, cy); c.rotate(G.a); c.lineCap = 'round'; c.strokeStyle = TCOL.ink; c.lineWidth = 16; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -L); c.stroke(); c.strokeStyle = '#a8703f'; c.lineWidth = 10; c.stroke();
-      c.strokeStyle = TCOL.ink; c.lineWidth = 4; c.beginPath(); c.arc(0, -L - 4, 15, Math.PI * 0.15, Math.PI * 0.85, true); c.stroke(); tDot(c, 0, -L - 10, 13, Math.abs(G.a - G.zc) < G.zone ? TCOL.mana : '#ff9a8a', 3); c.restore();
-      tDot(c, cx, cy + 6, 14, '#6b7290', 3); c.fillStyle = '#3a4060'; c.fillRect(cx - 60, cy + 18, 120, 14); c.strokeStyle = TCOL.ink; c.lineWidth = 3; c.strokeRect(cx - 60, cy + 18, 120, 14);
-      const wx = Math.max(-1, Math.min(1, G.wind / 1.8)); tTxt(c, wx > 0.1 ? 'vento →' : wx < -0.1 ? '← vento' : 'vento calmo', 180, 30, 20, '#d8f0ff');
-      const k = Math.max(0, G.left / G.dur); c.fillStyle = 'rgba(0,0,0,.4)'; c.fillRect(30, 342, 300, 8); c.fillStyle = TCOL.green; c.fillRect(30, 342, 300 * k, 8);
+      tFundo(c, 'equ', '#2e4a3a', '#0c1610'); const cx = 180, cy = 300, R = 124, na = Math.abs(G.a - G.zc) < G.zone, arco = (a, b, cor, lw) => { c.lineWidth = lw; c.strokeStyle = cor; c.beginPath(); c.arc(cx, cy, R, a - Math.PI / 2, b - Math.PI / 2); c.stroke(); };
+      c.lineCap = 'butt'; arco(-1.025, 1.025, TCOL.ink, 32); arco(-1, 1, '#d8505a', 25); arco(G.zc - G.zone - 0.02, G.zc + G.zone + 0.02, TCOL.ink, 25); arco(G.zc - G.zone, G.zc + G.zone, na ? '#9cf47e' : '#5fc85a', 25);
+      const wx = Math.max(-1, Math.min(1, G.wind / 1.8)); // o vento risca o céu para o lado em que empurra
+      if (Math.abs(wx) > 0.1) { c.lineCap = 'round'; c.strokeStyle = '#fff'; c.lineWidth = 3.5; const d = Math.sign(wx), t = (G.dur - G.left) * 150; for (let k = 0; k < 5; k++) { const w = 26 + 46 * Math.abs(wx), x = ((t + k * 97) % 460) - 50, X = d > 0 ? x : 360 - x, y = 62 + (k * 53) % 150; c.beginPath(); c.moveTo(X, y); c.quadraticCurveTo(X + d * w / 2, y - 7, X + d * w, y); c.stroke(); } }
+      for (const d of [-1, 1]) { const on = G.push === d, x = 180 + d * 148; c.save(); c.translate(x + (on ? d * 4 : 0), 236); c.scale(d, 1); c.beginPath(); c.moveTo(-15, -11); c.lineTo(0, -11); c.lineTo(0, -23); c.lineTo(21, 0); c.lineTo(0, 23); c.lineTo(0, 11); c.lineTo(-15, 11); c.closePath(); c.lineJoin = 'round'; c.lineWidth = 7; c.strokeStyle = TCOL.ink; c.stroke(); c.fillStyle = on ? '#fff1c8' : '#8f5cf5'; c.fill(); c.restore(); }
+      c.save(); c.translate(cx, cy); c.rotate(G.a); if (!tFig(c, na ? 'cajado' : 'cajadoFora', 0, -120, 285)) { c.lineCap = 'round'; c.strokeStyle = '#a8703f'; c.lineWidth = 12; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -200); c.stroke(); tDot(c, 0, -210, 13, na ? TCOL.mana : '#ff9a8a', 3); } c.restore();
+      tTxt(c, wx > 0.1 ? 'Vento para a direita' : wx < -0.1 ? 'Vento para a esquerda' : 'Vento calmo', 180, 24, 20, '#fff1c8');
+      tBarra(c, Math.max(0, G.left / G.dur), TCOL.green);
     } },
   // 4. ALQUIMIA RÁPIDA: ponha os ingredientes da receita no caldeirão na ordem certa, o mais rápido possível
   alqr: { name: 'Alquimia Rápida', ico: 'alqr', rw: 'fragmentos', what: 'de Fragmentos dos inimigos',
-    txt: 'O caldeirão pede 6 receitas, uma de cada vez. Toque nos 4 ingredientes na ordem mostrada antes que o tempo da receita acabe. Errar estraga a poção.',
+    ic: 'shard', txt: 'Toque nos 4 ingredientes na ordem da receita, antes que o tempo acabe.',
     vars: d => ({ V: Math.max(4, Math.round(6 + 3 * d)), T: 5.5 - 2.4 * d }),
-    diff(d) { const v = this.vars(d); return `${v.V} ingredientes na prateleira e ${trnNum(v.T)} s por receita`; },
+    pares(d) { const v = this.vars(d); return [[v.V, 'ingredientes'], [6, 'receitas'], [`${trnNum(v.T)} s`, 'por receita']]; },
     pct: q => 15 + 60 * q,
     ING: [['cogumelo', '#ff6a5a'], ['pena', '#9fd8ff'], ['cristal', '#b59cff'], ['flor', '#ff8ad0'], ['osso', '#f1e6c8'], ['estrela', '#ffd36a'], ['folha', '#7fe37a'], ['gota', '#4a8aff'], ['lua', '#f4f1ff']],
     start(G, d) { Object.assign(G, this.vars(d)); G.R = 6; G.k = 0; G.done = 0; G.slot = Array.from({ length: G.V }, (_, k) => k); for (let k = G.V - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [G.slot[k], G.slot[j]] = [G.slot[j], G.slot[k]]; } this.recipe(G); G.msg = 'Siga a receita!'; },
     recipe(G) { G.rec = []; for (let k = 0; k < 4; k++) G.rec.push(Math.floor(Math.random() * G.V)); G.i = 0; G.tl = G.T; },
     next(G, ok) { if (ok) { G.done++; G.msg = `Poção ${G.done} pronta!`; } else G.bad = 0.5; trnFx(ok); G.k++; if (G.k >= G.R) return trnFinish(); this.recipe(G); },
     // centro e meia altura de cada pote; a última fileira fica centralizada
-    pos(k, V) { const r = Math.floor(k / 3), n = Math.min(3, V - r * 3), x = 180 + (k % 3 - (n - 1) / 2) * 110; return V > 6 ? [x, 219 + r * 46, 20] : [x, 238 + r * 74, 30]; },
+    pos(k, V) { const r = Math.floor(k / 3), n = Math.min(3, V - r * 3), x = 180 + (k % 3 - (n - 1) / 2) * 110; return V > 6 ? [x, 219 + r * 46, 20] : [x, 236 + r * 65, 29]; },
     tick(G, dt) { if (G.bub > 0) G.bub -= dt; if (G.bad > 0) G.bad -= dt; G.tl -= dt; if (G.tl <= 0) { G.msg = 'O tempo da receita acabou!'; this.next(G, false); } },
     down(G, x, y) { for (let k = 0; k < G.V; k++) { const [px, py, hh] = this.pos(k, G.V); if (Math.abs(x - px) < 50 && Math.abs(y - py) <= hh + 3) { const ing = G.slot[k];
       if (ing === G.rec[G.i]) { G.i++; G.bub = 0.3; trnNote(G.i + 1); if (G.i >= G.rec.length) this.next(G, true); }
       else { G.msg = 'Ingrediente errado! A poção estragou'; this.next(G, false); } return; } } },
     q: G => G.done / G.R, stat: G => [`Receita ${Math.min(G.k + 1, G.R)} de ${G.R}`, `Poções ${G.done}`],
-    icon(c, i, x, y, s) { const [n, col] = this.ING[i]; c.save(); c.translate(x, y); c.scale(s, s); c.lineWidth = 3; c.strokeStyle = TCOL.ink; c.fillStyle = col; c.lineJoin = 'round';
+    icon(c, i, x, y, s) { const [n, col] = this.ING[i]; if (tFig(c, n === 'cristal' ? 'gema' : n, x, y, 40 * s)) return; c.save(); c.translate(x, y); c.scale(s, s); c.lineWidth = 3; c.strokeStyle = TCOL.ink; c.fillStyle = col; c.lineJoin = 'round';
       if (n === 'cogumelo') { c.fillStyle = '#f1e6c8'; c.fillRect(-5, -2, 10, 14); c.strokeRect(-5, -2, 10, 14); c.fillStyle = col; c.beginPath(); c.arc(0, -2, 15, Math.PI, 0); c.closePath(); c.fill(); c.stroke(); tDot(c, -6, -8, 2.6, '#fff', 1.2); tDot(c, 5, -6, 2.2, '#fff', 1.2); }
       else if (n === 'pena') { c.beginPath(); c.moveTo(-10, 14); c.quadraticCurveTo(-12, -6, 10, -16); c.quadraticCurveTo(8, 6, -10, 14); c.fill(); c.stroke(); c.beginPath(); c.moveTo(-10, 14); c.lineTo(6, -10); c.stroke(); }
       else if (n === 'cristal') { c.beginPath(); c.moveTo(0, -16); c.lineTo(11, -2); c.lineTo(0, 16); c.lineTo(-11, -2); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.moveTo(-11, -2); c.lineTo(11, -2); c.stroke(); }
@@ -233,21 +244,20 @@ const TRN = {
       else { c.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k / 10 * 6.2832, r = k % 2 ? 6.5 : 15; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.fill(); c.stroke(); }
       c.restore(); },
     draw(c, G) {
-      tBg(c, '#3a2a4a', '#120c18');
-      // caldeirão e receita
-      c.fillStyle = '#3a3446'; c.strokeStyle = TCOL.ink; c.lineWidth = 4; c.beginPath(); c.moveTo(118, 120); c.quadraticCurveTo(116, 190, 180, 192); c.quadraticCurveTo(244, 190, 242, 120); c.closePath(); c.fill(); c.stroke();
-      c.fillStyle = G.bad > 0 ? '#8a3a3a' : '#7fe37a'; c.beginPath(); c.ellipse(180, 120, 64, 12, 0, 0, 6.2832); c.fill(); c.stroke();
-      if (G.bub > 0) for (let k = 0; k < 3; k++) tDot(c, 160 + k * 20, 104 - (0.3 - G.bub) * 80 - k * 6, 6, '#9ff3a0', 2);
-      const n = G.rec.length, w = 48; G.rec.forEach((r, k) => { const x = 180 - (n - 1) * w / 2 + k * w, y = 52; c.globalAlpha = k < G.i ? 0.3 : 1; c.fillStyle = k === G.i ? 'rgba(255,211,106,.25)' : 'rgba(0,0,0,.3)'; c.beginPath(); c.arc(x, y, 21, 0, 6.2832); c.fill(); if (k === G.i) { c.lineWidth = 3; c.strokeStyle = TCOL.gold; c.stroke(); } this.icon(c, r, x, y, 0.9); c.globalAlpha = 1; });
-      // prateleira
-      for (let k = 0; k < G.V; k++) { const [px, py, hh] = this.pos(k, G.V); c.fillStyle = '#5a3a2a'; c.strokeStyle = TCOL.ink; c.lineWidth = 3; c.beginPath(); c.roundRect ? c.roundRect(px - 46, py - hh, 92, 2 * hh, 12) : c.rect(px - 46, py - hh, 92, 2 * hh); c.fill(); c.stroke(); this.icon(c, G.slot[k], px, py, G.V > 6 ? 0.95 : 1.25); }
-      const k = Math.max(0, G.tl / G.T); c.fillStyle = 'rgba(0,0,0,.4)'; c.fillRect(30, 342, 300, 8); c.fillStyle = TCOL.rune; c.fillRect(30, 342, 300 * k, 8);
+      tFundo(c, 'alqr', '#3a2a4a', '#120c18');
+      if (!tFig(c, G.bad > 0 ? 'estragou' : 'caldeirao', 180, 139, 128)) { c.fillStyle = '#3a3446'; c.fillRect(120, 118, 120, 72); }
+      if (G.bub > 0) for (let k = 0; k < 5; k++) tDot(c, 146 + k * 17, 112 - (0.3 - G.bub) * 90 - (k * 7) % 12, 5 + k % 3 * 2, k % 2 ? '#c8ffb0' : '#6fe06a', 2.5);
+      const n = G.rec.length, w = 50; G.rec.forEach((r, k) => { const x = 180 - (n - 1) * w / 2 + k * w, y = 51; if (k === G.i) { c.beginPath(); c.arc(x, y, 23, 0, 6.2832); c.fillStyle = '#8f5cf5'; c.fill(); c.lineWidth = 3; c.strokeStyle = TCOL.ink; c.stroke(); }
+        c.globalAlpha = k < G.i ? 0.3 : 1; this.icon(c, r, x, y, 1); c.globalAlpha = 1; });
+      const placa = (x, y, a, b, r, cor) => { c.fillStyle = cor; c.beginPath(); c.roundRect ? c.roundRect(x - a, y - b, 2 * a, 2 * b, r) : c.rect(x - a, y - b, 2 * a, 2 * b); c.fill(); };
+      for (let k = 0; k < G.V; k++) { const [px, py, hh] = this.pos(k, G.V); placa(px, py, 48, hh + 1, 13, TCOL.ink); placa(px, py, 45, hh - 2, 11, '#c98a48'); placa(px, py + 1.5, 45, hh - 3.5, 10, '#e8b87a'); this.icon(c, G.slot[k], px, py, G.V > 6 ? 0.98 : 1.36); }
+      const k = Math.max(0, G.tl / G.T); tBarra(c, k, k > 0.3 ? TCOL.rune : TCOL.red);
     } },
   // 5. DUELO DE ESPELHO: o reflexo do mago lança magias; toque no escudo da mesma cor antes que cheguem
   esp: { name: 'Duelo de Espelho', ico: 'esp', rw: 'dano', what: 'de dano da torre nas hordas',
-    txt: 'Seu reflexo no espelho lança magias coloridas. Toque no escudo da mesma cor antes que a magia chegue até você. 14 magias por duelo.',
+    ic: 'sword', txt: 'Toque no escudo da mesma cor antes que a magia chegue. São 14 magias.',
     vars: d => ({ nE: Math.max(3, Math.min(6, Math.round(3.4 + 2.6 * d))), tt: 2 - 0.95 * d, gap: 1.2 - 0.6 * d }),
-    diff(d) { const v = this.vars(d); return `${v.nE} cores, magias chegam em ${trnNum(v.tt)} s e uma nova é lançada a cada ${trnNum(v.gap)} s`; },
+    pares(d) { const v = this.vars(d); return [[v.nE, 'cores'], [`${trnNum(v.tt)} s`, 'para bloquear'], [`${trnNum(v.gap)} s`, 'entre as magias']]; },
     pct: q => 20 + 80 * q,
     EL: [['Fogo', '#ff6a3d'], ['Gelo', '#7fd8ff'], ['Raio', '#ffe04a'], ['Sombra', '#b46aff'], ['Folha', '#6fdc6a'], ['Flor', '#ff8ad0']],
     start(G, d) { Object.assign(G, this.vars(d)); G.tot = 14; G.shot = 0; G.blk = 0; G.hit = 0; G.B = []; G.sp = 0.6; G.fl = 0; G.msg = 'Bloqueie com a cor certa!'; },
@@ -260,16 +270,13 @@ const TRN = {
       if (b.e === e) { b.out = 0.001; G.blk++; trnNote(e + 2); G.msg = `Bloqueou ${this.EL[e][0]}!`; } else { G.msg = `Esse era ${this.EL[b.e][0]}!`; b.k = Math.min(0.99, b.k + 0.25); trnFx(false); } },
     q: G => G.blk / G.tot, stat: G => [`Magia ${Math.min(G.shot, G.tot)} de ${G.tot}`, `Bloqueios ${G.blk}`],
     draw(c, G) {
-      tBg(c, '#30284e', '#0c0a1a');
-      // espelho com o reflexo
-      c.fillStyle = '#c9a24a'; c.strokeStyle = TCOL.ink; c.lineWidth = 4; c.beginPath(); c.ellipse(180, 58, 50, 50, 0, 0, 6.2832); c.fill(); c.stroke();
-      c.fillStyle = '#4a5a8a'; c.beginPath(); c.ellipse(180, 58, 39, 39, 0, 0, 6.2832); c.fill(); c.stroke();
-      c.fillStyle = '#5a4ed8'; c.beginPath(); c.moveTo(180, 28); c.lineTo(164, 60); c.lineTo(196, 60); c.closePath(); c.fill(); c.lineWidth = 3; c.stroke(); tDot(c, 180, 68, 9, '#ffd8b0', 2.4); c.fillStyle = '#e9e1cc'; c.beginPath(); c.moveTo(172, 72); c.lineTo(180, 92); c.lineTo(188, 72); c.closePath(); c.fill(); c.stroke();
-      if (G.cast > 0) tDot(c, 180, 104, 10 + G.cast * 20, 'rgba(255,255,255,.5)', 2);
-      for (const b of G.B) { const y = 110 + b.k * 180, x = 180 + (b.x - 180) * b.k, col = this.EL[b.e][1]; if (b.out) { c.globalAlpha = Math.max(0, 1 - b.out * 2.5); tDot(c, x, y, 16 + b.out * 40, b.miss ? '#ff5a6a' : col, 3); c.globalAlpha = 1; continue; }
-        c.strokeStyle = col; c.globalAlpha = 0.4; c.lineWidth = 8; c.beginPath(); c.moveTo(180 + (b.x - 180) * Math.max(0, b.k - 0.12), 110 + Math.max(0, b.k - 0.12) * 180); c.lineTo(x, y); c.stroke(); c.globalAlpha = 1; tDot(c, x, y, 15, col, 3); tDot(c, x - 4, y - 4, 4, '#fff', 0.1); }
+      tFundo(c, 'esp', '#30284e', '#0c0a1a');
+      if (G.cast > 0) { c.beginPath(); c.arc(180, 61, 57 + (0.3 - G.cast) * 40, 0, 6.2832); c.lineWidth = 5; c.globalAlpha = G.cast / 0.3; c.strokeStyle = '#d8f0ff'; c.stroke(); c.globalAlpha = 1; }
+      for (const b of G.B) { const em = k => [180 + (b.x - 180) * k, 118 + k * 170], [x, y] = em(b.k), col = this.EL[b.e][1]; if (b.out) { c.globalAlpha = Math.max(0, 1 - b.out * 2.5); if (!tFig(c, 'magia' + b.e, x, y, 46 + b.out * 110)) tDot(c, x, y, 16 + b.out * 40, col, 3); c.globalAlpha = 1; continue; }
+        for (let q = 3; q > 0; q--) if (b.k > q * 0.055) { const [a, d] = em(b.k - q * 0.055); tDot(c, a, d, 11 - q * 2.4, JOGO_ESC[b.e][1], 2.5); }
+        if (!tFig(c, 'magia' + b.e, x, y, 46)) tDot(c, x, y, 15, col, 3); }
       if (G.fl > 0) { c.fillStyle = `rgba(255,60,80,${G.fl * 0.6})`; c.fillRect(0, 0, 360, 360); }
-      const w = 360 / G.nE; for (let e = 0; e < G.nE; e++) { const x = w * e + w / 2, pr = G.press === e && G.pt > 0; c.save(); c.translate(x, 322 + (pr ? 3 : 0)); c.fillStyle = this.EL[e][1]; c.strokeStyle = TCOL.ink; c.lineWidth = 4; c.beginPath(); c.moveTo(0, -26); c.lineTo(26, -18); c.lineTo(22, 10); c.lineTo(0, 26); c.lineTo(-22, 10); c.lineTo(-26, -18); c.closePath(); c.fill(); c.stroke(); c.restore(); tTxt(c, this.EL[e][0], x, 322 + (pr ? 3 : 0), 16, '#fff'); }
+      const w = 360 / G.nE, t = G.nE > 5 ? 68 : G.nE > 4 ? 76 : 82; for (let e = 0; e < G.nE; e++) { const x = w * e + w / 2, pr = G.press === e && G.pt > 0; if (!tFig(c, 'escudo' + e, x, 311 - (pr ? 6 : 0), t * (pr ? 1.1 : 1))) tDot(c, x, 311, 24, this.EL[e][1], 4); tTxt(c, this.EL[e][0], x, 348, 15, '#fff'); }
       if (G.pt > 0) G.pt -= 1 / 60;
     } },
 };
@@ -281,15 +288,16 @@ function trnOpen(id) {
   if (TRNG.cur || MEM.st) return false; const D = TRN[id]; if (!D) return false;
   if (H_.active) { return false; }
   if (!trnReady(id)) { return false; }
+  artesJogos();
   const cv = $('trnCv'), dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== 360 * dpr) { cv.width = cv.height = 360 * dpr; } TRNG.cx = cv.getContext('2d'); TRNG.cx.setTransform(dpr, 0, 0, dpr, 0, 0); TRNG.cv = cv;
   const G = { id, msg: '' }; D.start(G, trnD(id)); G.ready = 1.3; TRNG.cur = id; TRNG.G = G;
-  $('trnT').textContent = D.name; $('trnLv').innerHTML = trnXpHtml(id) + `<div class="trndf">Dificuldade: ${D.diff(trnD(id))}</div>`; $('trnView').hidden = false; SND.play('invocacao'); trnTick(0); return true;
+  $('trnT').textContent = D.name; $('trnLv').innerHTML = trnPares(D.pares(trnD(id))); $('trnView').style.setProperty('--tr', SALAS['tre:' + id].c); $('trnView').hidden = false; SND.play('invocacao'); trnTick(0); return true;
 }
 function trnTick(dt) {
   const G = TRNG.G, D = TRN[TRNG.cur]; if (!G || !D) return; dt = Math.min(dt, 0.05);
   if (G.ready > 0) { G.ready -= dt; } else if (!G.end) D.tick(G, dt);
   if (!TRNG.cur) return; const c = TRNG.cx; D.draw(c, G);
-  if (G.ready > 0) { c.fillStyle = 'rgba(5,6,12,.55)'; c.fillRect(0, 0, 360, 360); tTxt(c, G.ready > 0.9 ? 'Prepare-se...' : 'Já!', 180, 180, 46, TCOL.gold); }
+  if (G.ready > 0) { c.fillStyle = 'rgba(5,6,12,.55)'; c.fillRect(0, 0, 360, 360); tTxt(c, G.ready > 0.9 ? 'Prepare-se!' : 'Já!', 180, 180, 46, TCOL.gold); }
   const m = $('trnMsg'); if (m.textContent !== G.msg) m.textContent = G.msg; const st = D.stat(G); if ($('trnS1').textContent !== st[0]) $('trnS1').textContent = st[0]; if ($('trnS2').textContent !== st[1]) $('trnS2').textContent = st[1];
 }
 function trnXY(e) { const r = TRNG.cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 360, (e.clientY - r.top) / r.height * 360]; }
@@ -311,29 +319,25 @@ function trnFinish() {
   }
   SND.play('reliquia'); if (THREEOK && mage) burst3(staffTip(), 36, '#ffd36a'); checkAchs(); return q;
 }
-function trnRwTxt(id, lv) { const D = TRN[id], lm = trnLvMul(id, lv);
-  if (D.rw === 'mana') return `cada esfera pega vale ${fmtTime(D.secs(1) * lm)} de produção`;
-  return `de +${Math.round(D.pct(0.25) * lm)}% até +${Math.round(D.pct(1) * lm)}% ${D.what}, por 12 a 20 min`; }
+function trnRw(id) { const D = TRN[id], lm = trnLvMul(id), k = owns('tr_' + id + '6') ? 1.5 : 1; // [quanto, o quê]
+  if (D.rw === 'mana') return [fmtTime(D.secs(1) * lm * upMul('trnesf')), 'de produção por esfera que você pega'];
+  return [`+${Math.round(D.pct(0.25) * lm)}% a +${Math.round(D.pct(1) * lm)}%`, `${D.what}, por ${Math.round(12 * k)} a ${Math.round(20 * k)} min`]; }
 function renderTrn() {
-  if (curTab !== 'tre') return; const v = CV.tre; if (!TRN[v]) return; const id = v, D = TRN[id], s = trnS(id), now = Date.now(), on = trnOn(id), rd = trnReady(id), box = $('trnBox-' + id); if (!box) return;
+  if (curTab !== 'tre') return; if (!tjPronto) artesJogos(); const v = CV.tre; if (!TRN[v]) return; const id = v, D = TRN[id], s = trnS(id), now = Date.now(), on = trnOn(id), rd = trnReady(id), box = $('trnBox-' + id); if (!box) return;
   const sig = s.lv + '|' + s.xp + '|' + on + '|' + rd + '|' + (H_.active ? 1 : 0) + '|' + s.best + '|' + trnProd();
   if (sig !== TRNV.sig[id]) { TRNV.sig[id] = sig;
-    box.innerHTML = `<div class="rescard memgo"><h4>Treino do Mago</h4><div class="rd">${D.txt}</div>${trnXpHtml(id)}`
-      + `<div class="rd">Dificuldade: <b>${D.diff(trnD(id))}</b>.</div>`
-      + `<div class="rd">Prêmio: <b>${trnRwTxt(id)}</b>.</div>${trnGainHtml(id)}`
-      + `<div class="rd" data-on>${on ? '' : D.rw === 'mana' ? '' : 'Nenhum bônus deste treino ativo agora.'}</div>`
-      + `<div class="rd">Recorde: <b>${s.best ? s.best + '%' : 'nenhum ainda'}</b> · Treinos feitos: <b>${s.n || 0}</b></div>`
-      + `<button class="btn" type="button" data-tgo="${id}" ${rd && !H_.active ? '' : 'disabled'}>${H_.active ? 'Termine a horda primeiro' : rd ? 'Começar treino' : 'Descansando'}</button></div>`;
+    const [faixa, oq] = trnRw(id);
+    box.innerHTML = trnFicha(id, { txt: D.txt, on, pares: D.pares(trnD(id)), ic: D.ic, faixa, oq, rec: s.best ? s.best + '%' : 'Nenhum', feitos: s.n || 0, bt: `data-tgo="${id}" ${rd && !H_.active ? '' : 'disabled'}`, btx: H_.active ? 'Termine a horda primeiro' : rd ? 'Começar treino' : 'Descansando' });
     box.querySelector('[data-tgo]').addEventListener('click', () => trnOpen(id)); }
-  const mo = box.querySelector('[data-on]'); if (on && mo) mo.innerHTML = `Bônus ativo: <b>+${on}% ${D.what}</b>, faltam ${fmtTime((s.until - now) / 1000)}.`;
+  const mo = box.querySelector('[data-on]'); if (on && mo) mo.innerHTML = `<b>+${on}% ${D.what}</b> por mais ${fmtTime((s.until - now) / 1000)}`;
   const g = box.querySelector('[data-tgo]'); if (g && !rd && !H_.active) g.textContent = 'Descansando · ' + fmtTime((s.next - now) / 1000);
 }
 /* ================= v237: GRANDE COMPASSO (pedido do Vander) =================
    A sequência do Toque no Compasso tem um máximo. Ao chegar nele: prêmio grande (minutos de produção + Fragmentos) e a sequência recomeça.
    Melhorias na aba Treinos: Pêndulo Rúnico (+5 batidas no máximo) e Coro do Compasso (prêmio maior). */
 const CPS_UP = [
-  { id: 'max', name: 'Pêndulo Rúnico', max: 6, base: 2e6, grow: 25, txt: l => `Sequência máxima +5 batidas (agora ${20 + 5 * l}). Mais batidas = bônus maior por toque e prêmio maior.` },
-  { id: 'prize', name: 'Coro do Compasso', max: 6, base: 5e6, grow: 25, txt: l => `Prêmio do Grande Compasso +75% e +3 Fragmentos por nível (agora +${75 * l}%).` },
+  { id: 'max', name: 'Pêndulo Rúnico', max: 6, base: 2e6, grow: 25, ic: 'note', cor: '#8a5ac8', txt: 'A sequência fica mais longa e o prêmio cresce junto.', num: ['Batidas', l => 20 + 5 * l] },
+  { id: 'prize', name: 'Coro do Compasso', max: 6, base: 5e6, grow: 25, ic: 'bell', cor: '#b0436c', txt: 'O Grande Compasso dá mais mana e mais Fragmentos.', num: ['Prêmio', l => `+${75 * l}%`] },
 ];
 const cpsLv = k => (S.cps && S.cps[k]) || 0;
 const ritmoMax = () => RITMO_MAX + 5 * cpsLv('max');
@@ -353,10 +357,10 @@ function renderCps() {
   if (curTab !== 'tre' || CV.tre !== 'cps') return; const box = $('cpsBox'); if (!box) return;
   const sig = cpsLv('max') + '|' + cpsLv('prize') + '|' + ((S.cps && S.cps.n) || 0) + '|' + (S.ritmoBest || 0) + '|' + CPS_UP.map(u => S.mana >= cpsCost(u) ? 1 : 0).join('') + '|' + fmt(mps() * cpsSecs());
   if (sig === CPSV.sig) return; CPSV.sig = sig;
-  box.innerHTML = `<div class="rescard memgo"><h4>Toque no Compasso</h4><div class="rd">Toque no cristal quando a barra embaixo do mago acender. Cada batida seguida soma <b>+10%</b> ao bônus do toque. Errar ou pular uma batida zera a sequência.</div>`
-    + `<div class="rd">Sequência máxima: <b>${ritmoMax()} batidas</b> (bônus de até +${ritmoMax() * 10}%). Ao chegar nela você ganha o <b>Grande Compasso</b>: <b>${fmtTime(cpsSecs())} de produção</b> (+${fmt(mps() * cpsSecs())} de mana agora)${hordesOpen() ? ` e <b>+${cpsShards()} Fragmentos</b>` : ''}, e a sequência recomeça.</div>`
-    + `<div class="rd">Recorde: <b>${S.ritmoBest || 0} batidas</b> · Grandes Compassos: <b>${(S.cps && S.cps.n) || 0}</b></div></div>`
-    + CPS_UP.map(u => { const l = cpsLv(u.id), mx = l >= u.max, c = cpsCost(u); return `<div class="rescard"><h4>${u.name}<small>${l}/${u.max}</small></h4><div class="rd">${u.txt(l)}</div><button class="btn" type="button" data-cps="${u.id}" ${mx || S.mana < c ? 'disabled' : ''}${mx ? ' style="display:none"' : ''}>${mx ? '' : 'Melhorar ' + priceH('mana', c)}</button>${mx ? '<span class="selo">Máximo</span>' : ''}</div>`; }).join('');
+  box.innerHTML = `<section class="trcard"><div class="plc"><svg viewBox="0 0 64 64" aria-hidden="true">${trArte('cps')}</svg><span class="lv">Recorde ${S.ritmoBest || 0}</span></div><div class="cx"><p>Toque no cristal quando a barra embaixo do mago acender. Se errar ou pular uma batida, a sequência volta ao zero.</p>`
+    + `<div class="trq verde"><div><b>+10%</b>no toque a cada batida</div><div><b>+${ritmoMax() * 10}%</b>com ${ritmoMax()} batidas seguidas</div></div></div></section>`
+    + `<div class="sub">Grande Compasso</div><p class="trnota">Chegue a ${ritmoMax()} batidas seguidas para ganhar:</p><div class="trpremio">${trIco('mana')}<p><b>+${fmt(mps() * cpsSecs())}</b>de mana, igual a ${fmtTime(cpsSecs())} de produção</p></div>${hordesOpen() ? `<div class="trpremio">${trIco('shard')}<p><b>+${cpsShards()}</b>Fragmentos</p></div>` : ''}<div class="trplacar"><p><span>Grandes Compassos feitos</span><b>${(S.cps && S.cps.n) || 0}</b></p></div>`
+    + `<div class="sub">Melhorias</div>` + CPS_UP.map(u => { const c = cpsCost(u); return trnMelhoria(u, cpsLv(u.id), `data-cps="${u.id}" ${S.mana < c ? 'disabled' : ''}`, priceH('mana', c)); }).join('');
   box.querySelectorAll('[data-cps]').forEach(b => b.addEventListener('click', () => cpsBuy(b.dataset.cps)));
 }
 /* ================= v237: TRÉGUA DA LUA (Árvore Rúnica) =================

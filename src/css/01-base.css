@@ -12,9 +12,9 @@
   --shard: #ff7a9c;
   --bad: #ff8f87;
   --good: #8fe39a;
-  --f-fantasy: "Pirata One", "Alegreya SC", "Palatino Linotype", Georgia, serif; /* fonte de fantasia do jogo (trocar só aqui) */
+  --f-fantasy: "Lilita One", "Nunito", system-ui, sans-serif; /* fonte de fantasia do jogo (trocar só aqui) */
   --f-display: var(--f-fantasy);
-  --f-body: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Nunito", "Segoe UI", system-ui, sans-serif;
   --f-num: var(--f-fantasy);
   color-scheme: dark;
 }
@@ -183,12 +183,6 @@ header.top { flex-wrap: wrap; align-items: end; justify-content: space-between; 
 .ach b { display: block; font-family: var(--f-display); color: var(--parchment); }
 .ach.on { opacity: 1; border-color: color-mix(in srgb, var(--rune) 60%, var(--line)); }
 .ach.on b::before { content: '★ '; color: var(--rune); }
-.daily { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--slate); }
-.daily .dt { font-size: 14px; display: grid; gap: 2px; } .daily .drw { font-size: 12px; color: #7fe3d4; } .daily.got .drw { display: none; } .daily .dp { grid-column: 1; height: 5px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
-.daily .dp i { display: block; height: 100%; background: var(--rune); width: 0; }
-.daily .dn { font-family: var(--f-num); color: var(--muted); }
-.daily button { grid-row: 1 / span 2; grid-column: 2; padding: 7px 12px; font-size: 13px; }
-.daily.ok { border-color: var(--ember); } .daily.got { opacity: .55; }
 .sub { font-family: var(--f-display); font-weight: 700; margin-top: 6px; }
 
 .qty { display: flex; gap: 6px; align-items: center; justify-content: flex-end; font-size: 13px; color: var(--muted); }

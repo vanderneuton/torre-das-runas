@@ -1,5 +1,5 @@
 let coverAcc = 0, _covers = null;
-const coverOpen = () => { if (!_covers) _covers = ['treeView', 'trnView', 'giftView', 'awayView', 'mbView', 'bkView'].map(id => $(id)).filter(Boolean); for (const e of _covers) if (!e.hidden) return true; return false; };
+const coverOpen = () => { if (!_covers) _covers = ['treeView', 'trnView', 'giftView', 'awayView', 'mbView', 'bkView'].map(id => $(id)).filter(Boolean); for (const e of _covers) if (!e.hidden) return true; return SHEET.mob() && document.documentElement.classList.contains('cheia'); };
 function frame(now) {
   if (GFX.fps30 && now - last < 30) { requestAnimationFrame(frame); return; } // v231: limite de 30 quadros por segundo
   const rawDt = (now - last) / 1000, dt = Math.min(0.1, rawDt); last = now; const t = now / 1000;
@@ -11,7 +11,7 @@ function frame(now) {
   transTick(); focoTick(); constTick(dt); autoTick(dt); if (HEAT.h > 0) HEAT.h = Math.max(0, HEAT.h - heatDec() * dt);
   updateMerchant(dt, t); updateRain(dt);
   updateCycle(dt); desTick(dt); abaTick(dt);
-  updateHorde(dt, t); reinoHorda(dt);
+  updateHorde(dt, t); reinoHorda(dt); SHEET.horda(H_.active);
   if (TRNG.cur) trnTick(dt);
   if (THREEOK) {
     const sig = GENS.map(g => Math.min(S.gens[g.id], SHOW_MAX) + (has('look_' + g.id) ? 'f' : '')).join(','); if (sig !== famCount) { famCount = sig; layoutFamiliars(); }
@@ -25,7 +25,15 @@ function frame(now) {
   if (saveAcc > 10) { saveAcc = 0; save(); }
   requestAnimationFrame(frame);
 }
+// as artes das abas: na primeira vez o aparelho tira as fotos aos poucos, com o jogo já andando; depois só lê do banco
+async function artesAbrem() {
+  window.__artes = 0;
+  for (const k of ['torre-fotos', 'torre-monstros', 'torre-artes']) try { localStorage.removeItem(k); } catch (e) {} // versões antigas guardavam as fotos no mesmo espaço do progresso
+  for (const f of [foeAbre, icones3d, makeThumbnails, artesMelhorias, artesGuerra, artesColecao, artesDespertar, artesMascote, artesTreinos, artesAtividades, artesCosmeticos]) { try { await f(); } catch (e) { console.warn('arte fora', e); } }
+  renderShop(true); renderRelics(); salaPinta(); window.__artes = 1; // os testes esperam por aqui
+}
 function start() {
+  for (const k of ['torre-monstros', 'torre-icones-3d', THUMB_KEY, ARTE_KEY, GUERRA_KEY, COLECAO_KEY, DESPERTAR_KEY, 'torre-toca', TREINO_KEY, ATIV_KEY, COS_KEY]) BANCO_JA[k] = jogoBanco(null, k);
   const had = load();
   if (THREEOK) { try { initScene(); } catch (e) { THREEOK = false; console.error("3D falhou:", e); } }
   gfxApply(false);
@@ -41,8 +49,7 @@ function start() {
   lastFloor = fi(); wall = wallMax();
   UPGRADES.forEach(u => { if (u.req(S)) knownUnlocks.add(u.id); });
   renderShop(true); renderRelics(); scheduleComet(); nextComet = Date.now() + 35000; toDay(); CYC.left = 60;
-  try { makeThumbnails(); renderShop(true); } catch (e) {}
-  skinCheck(); renderUI(); abaZera(); booted = true; window.__booted = true;
+  skinCheck(); renderUI(); abaZera(); booted = true; window.__booted = true; artesAbrem();
   const gTry = () => { if (INTRO.on || OPEN.on) { setTimeout(gTry, 3000); return; } if (giftReady() && $('awayView').hidden) giftOpen(true); }; if (giftCheck()) setTimeout(gTry, had ? 2500 : 60000);
   requestAnimationFrame(t => { last = t; frame(t); });
 }

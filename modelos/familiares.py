@@ -3022,6 +3022,392 @@ def sala_treinos():
     cristal(c, (-1.0, 0.18, -0.1), 0.86, 0.2, (0, 1, 2), (0, 12, 0))
 
 
+def _placa(c, w, h, r, z, esp, cor, x=0.0, y=0.0, borda=0.03, n=4):
+    """Placa de cantos redondos, de frente para a câmera."""
+    pts = []
+    for sx, sy, a0 in ((1, -1, -90), (1, 1, 0), (-1, 1, 90), (-1, -1, 180)):
+        for i in range(n + 1):
+            a = math.radians(a0 + 90 * i / n)
+            pts.append((x + sx * (w / 2 - r) + math.cos(a) * r, y + sy * (h / 2 - r) + math.sin(a) * r))
+    prisma(c, pts, esp, cor, z, borda)
+
+
+def _moinho(c, x, y, z, e, k, pas=True, casa=True):
+    """Moinho de vento; k = números das cores: parede, telhado, madeira, vela, ouro."""
+    if casa:
+        cone(c, (x, y + 0.42 * e, z), 0.36 * e, 0.25 * e, 0.84 * e, k[0], lados=10, borda=0.03 * e)
+        cone(c, (x, y + 0.03 * e, z), 0.41 * e, 0.41 * e, 0.1 * e, k[2], lados=10)
+        cone(c, (x, y + 1.02 * e, z), 0.36 * e, 0.02 * e, 0.42 * e, k[1], lados=10)
+        prisma(c, [(x - 0.09 * e, y + 0.07 * e), (x + 0.09 * e, y + 0.07 * e), (x + 0.09 * e, y + 0.28 * e), (x, y + 0.36 * e), (x - 0.09 * e, y + 0.28 * e)], 0.05 * e, k[2], z + 0.35 * e, 0.01)
+    cx, cy, cz = x, y + 0.8 * e, z + 0.36 * e
+    for i in range(4 if pas else 0):
+        a = math.radians(20 + i * 90)
+        dx, dy = math.sin(a), math.cos(a)
+        px, py = dy, -dx
+        tubo(c, [(cx, cy, cz), (cx + dx * 0.78 * e, cy + dy * 0.78 * e, cz)], [0.028 * e], k[2], 6)
+        q = [(0.2, 0.0), (0.2, 0.22), (0.76, 0.22), (0.76, 0.0)]
+        prisma(c, [(cx + (dx * u + px * v) * e, cy + (dy * u + py * v) * e) for u, v in q], 0.03 * e, k[3], cz - 0.01, 0.0)
+        for u in (0.38, 0.57):
+            tubo(c, [(cx + dx * u * e, cy + dy * u * e, cz + 0.03 * e), (cx + (dx * u + px * 0.22) * e, cy + (dy * u + py * 0.22) * e, cz + 0.03 * e)], [0.014 * e], k[2], 5)
+    bola(c, (cx, cy, cz + 0.04 * e), (0.075 * e, 0.075 * e, 0.06 * e), k[4], seg=10, aneis=7)
+
+
+def _pinheiro(c, x, y, z, e, k, neve=None):
+    cone(c, (x, y + 0.08 * e, z), 0.05 * e, 0.05 * e, 0.18 * e, k[0], lados=7)
+    for i, (r, h) in enumerate(((0.26, 0.3), (0.2, 0.52), (0.14, 0.72))):
+        cone(c, (x, y + h * e, z), r * e, 0.01, 0.34 * e, k[1] if i % 2 == 0 or neve is None else neve, lados=9)
+
+
+def atividades():
+    """Artes da aba Atividades: os nove cartões da entrada, as viagens, as plantas, o livro e o elixir."""
+    # tarefas do dia: 0 tábua · 1 papel · 2 tinta · 3 certo · 4 ouro · 5 lápis · 6 madeira clara · 7 ponta
+    c = parte('at_daily')
+    _placa(c, 1.6, 2.0, 0.16, -0.06, 0.18, 0, -0.12, -0.08, 0.05)
+    _placa(c, 1.32, 1.66, 0.07, 0.06, 0.06, 1, -0.12, -0.14, 0.015)
+    _placa(c, 0.62, 0.24, 0.08, 0.12, 0.16, 4, -0.12, 0.86, 0.03)
+    _anel(c, -0.12, 1.02, 0.12, 0.12, 0.045, 4, 14)
+    for i, y in enumerate((0.36, -0.12, -0.6)):
+        _placa(c, 0.3, 0.3, 0.05, 0.11, 0.05, 2, -0.52, y, 0.01)
+        _placa(c, 0.2, 0.2, 0.03, 0.14, 0.04, 1, -0.52, y, 0.0)
+        tubo(c, [(-0.24, y + 0.06, 0.12), (0.4, y + 0.06, 0.12)], [0.035], 2, 6)
+        tubo(c, [(-0.24, y - 0.08, 0.12), (0.16, y - 0.08, 0.12)], [0.026], 2, 6)
+        if i < 2:
+            tubo(c, [(-0.63, y + 0.02, 0.22), (-0.53, y - 0.1, 0.22), (-0.35, y + 0.2, 0.22)], [0.055], 3, 7)
+    tubo(c, [(0.36, -0.72, 0.36), (0.98, 0.42, 0.3)], [0.105], 5, 6)
+    tubo(c, [(0.99, 0.44, 0.3), (1.06, 0.58, 0.3)], [0.11], 3, 8)
+    tubo(c, [(0.36, -0.72, 0.36), (0.24, -0.94, 0.37)], [0.1, 0.012], 6, 6)
+    # contrato: 0 pergaminho · 1 claro · 2 tinta · 3 lacre · 4 lacre claro · 5 fita · 6 pena · 7 pena clara · 8 haste
+    c = parte('at_contr')
+    prisma(c, [(-0.72, -0.82), (0.62, -0.82), (0.66, -0.3), (0.6, 0.3), (0.66, 0.84), (-0.74, 0.84), (-0.68, 0.3), (-0.76, -0.3)], 0.08, 0, 0, 0.02)
+    for y in (0.9, -0.88):
+        cone(c, (-0.05, y, 0.05), 0.17, 0.17, 1.56, 1, (0, 0, 90), 14, 0.03)
+        for s in (-1, 1):
+            cone(c, (-0.05 + s * 0.79, y, 0.05), 0.1, 0.1, 0.05, 8, (0, 0, 90), 12)
+    for i, y in enumerate((0.54, 0.32, 0.1, -0.12)):
+        tubo(c, [(-0.5, y, 0.06), ((0.4, 0.28, 0.42, 0.0)[i], y, 0.06)], [0.032], 2, 6)
+    prisma(c, [(-0.46, -0.36), (-0.36, -0.98), (-0.24, -0.84), (-0.1, -0.94), (-0.2, -0.36)], 0.05, 5, 0.12, 0.0)
+    prisma(c, [(math.cos(i / 20 * math.tau) * (0.29 + 0.03 * (i % 2)) - 0.3, math.sin(i / 20 * math.tau) * (0.29 + 0.03 * (i % 2)) - 0.38) for i in range(20)], 0.14, 3, 0.2, 0.03)
+    prisma(c, _estrela(-0.3, -0.38, 0.19), 0.05, 4, 0.29, 0.01)
+    prisma(c, [(0.2, -0.5), (0.5, -0.42), (0.86, 0.04), (1.08, 0.56), (1.06, 1.06), (0.66, 0.8), (0.36, 0.36), (0.2, -0.1)], 0.09, 6, 0.34, 0.03)
+    prisma(c, [(0.24, -0.44), (0.62, 0.18), (1.03, 0.98), (0.66, 0.74), (0.38, 0.32), (0.24, -0.08)], 0.05, 7, 0.42, 0.01)
+    tubo(c, [(0.02, -0.86, 0.42), (0.32, -0.3, 0.46), (0.9, 0.7, 0.45)], [0.045, 0.045, 0.018], 8, 7)
+    # cofre: 0 aço · 1 aço claro · 2 ouro · 3 porta · 4 a 6 cristal · 7 aço escuro
+    c = parte('at_cofre')
+    bloco(c, (0, 0.02, -0.2), (1.9, 1.84, 1.0), 0, borda=0.1, borda_cor=1)
+    for s in (-1, 1):
+        bloco(c, (s * 0.62, -0.98, -0.1), (0.36, 0.18, 0.7), 7, borda=0.04)
+        for t in (-1, 1):
+            bola(c, (s * 0.77, 0.02 + t * 0.74, 0.31), (0.07, 0.07, 0.05), 2, seg=9, aneis=6)
+    prisma(c, _disco(0.8, 32, 0, 0.02), 0.12, 2, 0.36, 0.03)
+    prisma(c, _disco(0.67, 32, 0, 0.02), 0.12, 3, 0.43, 0.03)
+    for i in range(6):
+        a = math.radians(30 + i * 60)
+        tubo(c, [(math.cos(a) * 0.3, 0.02 + math.sin(a) * 0.3, 0.54), (math.cos(a) * 0.54, 0.02 + math.sin(a) * 0.54, 0.54)], [0.05], 2, 7)
+        bola(c, (math.cos(a) * 0.55, 0.02 + math.sin(a) * 0.55, 0.55), (0.08, 0.08, 0.07), 2, seg=9, aneis=6)
+    _anel(c, 0, 0.02, 0.54, 0.31, 0.055, 2, 22)
+    prisma(c, [(0, -0.24), (0.2, 0.02), (0, 0.3), (-0.2, 0.02)], 0.14, 5, 0.56, 0.05)
+    prisma(c, [(0, -0.1), (0.08, 0.02), (0, 0.16), (-0.08, 0.02)], 0.05, 4, 0.65, 0.01)
+    for y in (0.5, -0.46):
+        cone(c, (-0.97, y, 0.24), 0.09, 0.09, 0.3, 2, lados=10, borda=0.02)
+    # mochila: 0 couro · 1 couro claro · 2 couro escuro · 3 ouro · 4 manta · 5 manta clara · 6 mapa · 7 tinta · 8 cordão
+    c = parte('at_exp')
+    bola(c, (-0.08, -0.3, 0), (0.86, 0.78, 0.52), 0, seg=22, aneis=14, forma=lambda x, y, z: (max(-0.9, min(0.9, x * 1.06)), max(-0.88, y), z))
+    bola(c, (-0.08, 0.14, 0.02), (0.88, 0.56, 0.58), 1, seg=22, aneis=14, forma=lambda x, y, z: (max(-0.92, min(0.92, x * 1.06)), max(-0.45, y), z))
+    cone(c, (-0.08, 0.84, -0.02), 0.27, 0.27, 1.6, 4, (0, 0, 90), 16, 0.04)
+    for x in (-0.52, 0.36):
+        cone(c, (x, 0.84, -0.02), 0.285, 0.285, 0.13, 2, (0, 0, 90), 16)
+    for s in (-1, 1):
+        prisma(c, _disco(0.17, 14, -0.08 + s * 0.8, 0.84), 0.02, 5, -0.02, 0.0, rot=(0, 0, 0))
+        tubo(c, [(-0.08 + s * 0.4, 0.5, 0.42), (-0.08 + s * 0.42, 0.1, 0.62), (-0.08 + s * 0.42, -0.3, 0.6)], [0.07], 2, 8)
+        _placa(c, 0.26, 0.22, 0.05, 0.66, 0.08, 3, -0.08 + s * 0.42, -0.2, 0.02)
+    _placa(c, 0.72, 0.46, 0.12, 0.5, 0.18, 1, -0.08, -0.68, 0.04)
+    bloco(c, (-0.08, -0.52, 0.6), (0.74, 0.1, 0.1), 2, borda=0.02)
+    prisma(c, [(0.18, -1.0), (1.02, -0.86), (1.12, -0.1), (0.94, -0.16), (0.72, -0.08), (0.5, -0.2), (0.28, -0.14)], 0.05, 6, 0.74, 0.01)
+    tubo(c, [(0.38, -0.78, 0.8), (0.56, -0.5, 0.8), (0.74, -0.62, 0.8), (0.88, -0.4, 0.8)], [0.032], 7, 6)
+    for s in (-1, 1):
+        tubo(c, [(0.88 - 0.09, -0.32 - s * 0.09, 0.8), (0.88 + 0.09, -0.32 + s * 0.09, 0.8)], [0.035], 8, 6)
+    # vaso com flor: 0 vaso · 1 borda · 2 terra · 3 folha · 4 folha clara · 5 pétala · 6 pétala clara · 7 miolo · 8 botão
+    c = parte('at_gar')
+    cone(c, (0, -0.72, 0), 0.4, 0.58, 0.66, 0, lados=20, borda=0.04)
+    cone(c, (0, -0.36, 0), 0.68, 0.68, 0.2, 1, lados=20, borda=0.04)
+    cone(c, (0, -0.25, 0), 0.58, 0.58, 0.05, 2, lados=20)
+    tubo(c, [(0, -0.26, 0), (0.05, 0.1, 0), (0, 0.4, 0)], [0.07, 0.06, 0.05], 3, 8)
+    for s, y, g in ((-1, 0.0, 28), (1, -0.1, -28)):
+        bola(c, (s * 0.38, y, 0.08), (0.36, 0.13, 0.2), 4, (0, 0, -g), 12, 8)
+    for i in range(6):
+        a = math.radians(i * 60)
+        bola(c, (math.sin(a) * 0.36, 0.56 + math.cos(a) * 0.36, 0.05), (0.2, 0.28, 0.1), 5 + i % 2, (0, 0, -math.degrees(a)), 12, 8)
+    bola(c, (0, 0.56, 0.14), (0.21, 0.21, 0.13), 7, seg=14, aneis=9)
+    for x, y in ((-0.62, 0.42), (0.7, 0.3)):
+        tubo(c, [(x * 0.2, -0.24, -0.05), (x * 0.85, y - 0.3, -0.05), (x, y, -0.05)], [0.045], 3, 7)
+        bola(c, (x, y + 0.08, -0.04), (0.13, 0.17, 0.12), 8, seg=10, aneis=8)
+    # livro: 0 capa · 1 capa clara · 2 folhas · 3 ouro · 4 fita
+    c = parte('at_livro')
+    _placa(c, 1.62, 2.02, 0.12, -0.28, 0.1, 0, 0.02, 0, 0.03)
+    bloco(c, (0.04, 0, -0.04), (1.46, 1.84, 0.4), 2, borda=0.02)
+    for i in range(4):
+        bloco(c, (0.05, 0, -0.18 + i * 0.09), (1.49, 1.87, 0.02), 3, borda=0)
+    _placa(c, 1.62, 2.02, 0.12, 0.22, 0.1, 0, 0.02, 0, 0.03)
+    cone(c, (-0.79, 0, -0.03), 0.3, 0.3, 2.02, 0, lados=14, borda=0.02)
+    _placa(c, 1.14, 1.62, 0.1, 0.28, 0.05, 1, 0.12, 0, 0.02)
+    prisma(c, _disco(0.5, 28, 0.12, 0.08), 0.05, 0, 0.32, 0.01)
+    _anel(c, 0.12, 0.08, 0.34, 0.5, 0.045, 3, 26)
+    for x in (-0.53, 0.77):
+        for y in (-0.92, 0.92):
+            s, t = (1 if x < 0 else -1), (1 if y < 0 else -1)
+            q = [(x, y), (x + s * 0.3, y), (x, y + t * 0.3)]
+            prisma(c, q if s * t > 0 else q[::-1], 0.07, 3, 0.3, 0.0)
+    prisma(c, [(0.4, -1.2), (0.5, -1.1), (0.6, -1.2), (0.6, -0.9), (0.4, -0.9)], 0.04, 4, -0.02, 0.0)
+    for y in (-0.6, 0.6):
+        cone(c, (-0.79, y, -0.03), 0.32, 0.32, 0.09, 3, lados=14)
+    # elixir: 0 vidro · 1 líquido · 2 líquido claro · 3 rolha · 4 ouro · 5 brilho
+    c = parte('at_frasco')
+    bola(c, (0, -0.34, 0), (0.78, 0.72, 0.6), 1, seg=24, aneis=15, forma=lambda x, y, z: (x, max(-0.86, y), z))
+    cone(c, (0, 0.5, 0), 0.27, 0.24, 0.56, 0, lados=18, borda=0.02)
+    cone(c, (0, 0.22, 0), 0.42, 0.28, 0.16, 1, lados=18)
+    cone(c, (0, 0.78, 0), 0.33, 0.33, 0.14, 4, lados=18, borda=0.03)
+    cone(c, (0, 0.95, 0), 0.2, 0.24, 0.26, 3, lados=14, borda=0.04)
+    _anel(c, 0, 0.3, 0, 0.0, 0.001, 4, 6)
+    tubo(c, [(math.cos(i / 22 * math.tau) * 0.33, 0.28, math.sin(i / 22 * math.tau) * 0.3) for i in range(22)], [0.05], 4, 7, fechado=True)
+    for x, y, r in ((-0.34, -0.56, 0.1), (0.3, -0.68, 0.075), (0.4, -0.3, 0.12), (-0.14, -0.8, 0.06)):
+        bola(c, (x, y, 0.5), (r, r, 0.05), 2, seg=10, aneis=6)
+    tubo(c, [(-0.55, -0.42, 0.42), (-0.56, -0.14, 0.38), (-0.38, 0.1, 0.4)], [0.045, 0.06, 0.03], 5, 7)
+    prisma(c, _estrela(0.02, -0.3, 0.27), 0.08, 5, 0.6, 0.02)
+    # vila: 0 grama · 1 terra · 2 parede · 3 telhado · 4 madeira · 5 vela · 6 ouro · 7 folha · 8 telhado 2 · 9 caminho
+    c = parte('at_reino')
+    cone(c, (0, -0.72, 0), 1.1, 1.1, 0.16, 0, lados=30, borda=0.05)
+    cone(c, (0, -0.95, 0), 0.72, 1.04, 0.32, 1, lados=16, borda=0.02)
+    prisma(c, [(-0.3, -0.75), (0.3, -0.75), (0.14, -0.6), (-0.16, -0.6)], 0.05, 9, 0.99, 0.0)
+    _moinho(c, 0.34, -0.66, -0.2, 1.28, (2, 3, 4, 5, 6), pas=False)
+    for x, z, e, t in ((-0.58, 0.2, 1.0, 8), (-0.1, 0.62, 0.78, 3)):
+        bloco(c, (x, -0.64 + 0.24 * e, z), (0.6 * e, 0.48 * e, 0.5 * e), 2, borda=0.02)
+        prisma(c, [(x - 0.4 * e, -0.64 + 0.46 * e), (x + 0.4 * e, -0.64 + 0.46 * e), (x, -0.64 + 0.9 * e)], 0.62 * e, t, z, 0.02)
+        _placa(c, 0.16 * e, 0.28 * e, 0.05 * e, z + 0.26 * e, 0.04, 4, x, -0.64 + 0.15 * e, 0.0)
+    for x, z, r in ((-0.98, -0.1, 0.24), (0.9, 0.42, 0.2)):
+        tubo(c, [(x, -0.66, z), (x, -0.4, z)], [0.05], 4, 6)
+        bola(c, (x, -0.24, z), (r, r * 1.1, r), 7, seg=10, aneis=7)
+    c = parte('at_pas')  # as pás do moinho, à parte para girarem no cartão: mesmas cores da vila
+    _moinho(c, 0, -0.8 * 1.2, -0.36 * 1.2, 1.2, (0, 1, 2, 3, 4), casa=False)
+    # máscara: 0 rosa · 1 roxo · 2 ouro · 3 escuro · 4 a 6 penas · 7 gema
+    c = parte('at_fest')
+    for i, (x, g, h, k) in enumerate(((-0.42, 34, 0.86, 4), (-0.22, 17, 1.08, 5), (0, 0, 1.2, 6), (0.22, -17, 1.08, 5), (0.42, -34, 0.86, 4))):
+        a = math.radians(-g)
+        d = (math.sin(a), math.cos(a))
+        bola(c, (x + d[0] * h * 0.52, 0.12 + d[1] * h * 0.52, -0.12 - abs(x) * 0.2), (0.16, h * 0.52, 0.06), k, (0, 0, g), 12, 10)
+        tubo(c, [(x, 0.1, 0.0 - abs(x) * 0.2), (x + d[0] * h * 0.9, 0.12 + d[1] * h * 0.9, -0.02 - abs(x) * 0.2)], [0.022], 2, 5)
+    lado = [(0.0, -0.32), (0.2, -0.52), (0.52, -0.62), (0.84, -0.46), (1.02, -0.12), (1.1, 0.3), (0.72, 0.28), (0.36, 0.3), (0, 0.22)]
+    prisma(c, lado, 0.16, 0, 0.12, 0.04)
+    prisma(c, [(-x, y) for x, y in lado][::-1], 0.16, 1, 0.12, 0.04)
+    for s in (-1, 1):
+        olho = [(s * 0.5 + math.cos(i / 18 * math.tau) * 0.24, -0.1 + math.sin(i / 18 * math.tau) * 0.15 + s * math.cos(i / 18 * math.tau) * 0.05) for i in range(18)]
+        prisma(c, olho, 0.06, 3, 0.2, 0.0)
+        tubo(c, [(x, y, 0.23) for x, y in olho], [0.035], 2, 6, fechado=True)
+        bola(c, (s * 0.86, 0.12, 0.22), (0.06, 0.06, 0.04), 2, seg=9, aneis=6)
+    prisma(c, [(0, -0.02), (0.13, 0.17), (0, 0.38), (-0.13, 0.17)], 0.12, 7, 0.26, 0.04)
+    for s in (-1, 1):
+        tubo(c, [(s * 0.96, -0.12, 0.06), (s * 1.02, -0.5, 0.05), (s * 0.9, -0.76, 0.06), (s * 1.02, -1.04, 0.05)], [0.05, 0.06, 0.05, 0.02], 6, 7)
+
+    # pinheiro de Natal: 0 folha · 1 folha clara · 2 tronco · 3 ouro · 4 vermelho · 5 azul · 6 neve
+    c = parte('at_natal')
+    cone(c, (0, -0.94, 0), 0.16, 0.16, 0.3, 2, lados=10)
+    for i, (y, r, h) in enumerate(((-0.5, 0.92, 0.76), (-0.02, 0.72, 0.7), (0.44, 0.5, 0.64))):
+        cone(c, (0, y, 0), r, 0.05, h, i % 2, (0, i * 15, 0), 14, 0.03, 6)
+    for x, y, z, k in ((-0.5, -0.62, 0.62, 4), (0.05, -0.56, 0.72, 3), (0.56, -0.6, 0.56, 5), (-0.3, -0.12, 0.56, 5), (0.3, -0.08, 0.56, 4), (-0.08, 0.36, 0.38, 3), (0.72, -0.72, 0.3, 3), (0.2, 0.42, 0.34, 5)):
+        bola(c, (x, y, z), (0.11, 0.11, 0.11), k, seg=10, aneis=8)
+    prisma(c, _estrela(0, 0.92, 0.26), 0.12, 3, 0, 0.03)
+    for x, k, e in ((-0.66, 4, 0.36), (0.6, 5, 0.3)):
+        bloco(c, (x, -0.94, 0.7), (e, e * 0.8, e), k, borda=0.02)
+        bloco(c, (x, -0.94, 0.7), (e * 0.24, e * 0.84, e * 1.04), 3, borda=0)
+
+    # viagens: 0 topo · 1 terra · 2 em diante, de cada lugar
+    def ilha(c, r=1.1):
+        cone(c, (0, -0.72, 0), r, r, 0.16, 0, lados=30, borda=0.05)
+        cone(c, (0, -0.96, 0), r * 0.6, r * 0.95, 0.34, 1, lados=13, borda=0.02)
+    c = parte('at_bosque')  # 2 pé · 3 chapéu · 4 pinta · 5 folha · 6 chapéu azul · 7 madeira
+    ilha(c)
+    for x, z, e, k in ((-0.24, -0.05, 1.0, 3), (0.56, 0.2, 0.62, 6), (-0.78, 0.36, 0.42, 3)):
+        cone(c, (x, -0.64 + 0.38 * e, z), 0.2 * e, 0.14 * e, 0.78 * e, 2, lados=12, borda=0.03 * e)
+        bola(c, (x, -0.64 + 0.78 * e, z), (0.62 * e, 0.52 * e, 0.56 * e), k, seg=20, aneis=12, forma=lambda a, b, d: (a, max(b, -0.08), d))
+        for a, b, r in ((-0.3, 0.26, 0.1), (0.1, 0.36, 0.13), (0.38, 0.14, 0.09), (-0.05, 0.12, 0.08)):
+            bola(c, (x + a * e, -0.64 + (0.78 + b) * e, z + 0.44 * e), (r * e, r * e, 0.07 * e), 4, seg=9, aneis=6)
+    for x, z, e in ((0.86, -0.42, 0.95), (-0.95, -0.35, 0.85), (0.4, -0.6, 1.15)):
+        _pinheiro(c, x, -0.66, z, e, (7, 5))
+    c = parte('at_ruinas')  # 2 pedra · 3 pedra clara · 4 musgo · 5 runa · 6 cristal
+    ilha(c)
+    for i, (x, z, h) in enumerate(((-0.72, 0.0, 1.3), (-0.12, -0.24, 1.3), (0.5, -0.1, 0.72), (0.88, 0.22, 0.34))):
+        bloco(c, (x, -0.58, z), (0.38, 0.14, 0.38), 3, borda=0.03)
+        cone(c, (x, -0.52 + h / 2, z), 0.15, 0.14, h, 2, lados=10, borda=0.02)
+        if i < 2:
+            bloco(c, (x, -0.52 + h + 0.05, z), (0.36, 0.13, 0.36), 3, borda=0.03)
+    bloco(c, (-0.42, 0.95, -0.12), (1.06, 0.2, 0.38), 2, (0, 21, 0), 0.04, 3)
+    for x, y, z, r in ((-0.6, 1.07, -0.02, 0.17), (0.5, 0.2, -0.1, 0.14), (0.1, -0.62, 0.7, 0.2), (-0.96, -0.62, 0.4, 0.16)):
+        bola(c, (x, y, z), (r, r * 0.45, r), 4, seg=10, aneis=6)
+    pedra(c, (0.42, -0.46, 0.52), (0.5, 0.46, 0.34), 2, 3, 5)
+    prisma(c, _disco(0.12, 14, 0.42, -0.44), 0.05, 5, 0.72, 0.01)
+    cristal(c, (-0.42, -0.6, 0.3), 0.62, 0.14, (6, 6, 5), (0, 10, 6))
+    c = parte('at_picos')  # 2 rocha · 3 rocha clara · 4 neve · 5 pinheiro · 6 madeira · 7 bandeira
+    ilha(c)
+    for x, z, r, h in ((-0.1, -0.18, 0.72, 1.62), (0.62, 0.0, 0.46, 1.02), (-0.72, 0.1, 0.42, 0.86)):
+        cone(c, (x, -0.64 + h / 2, z), r, 0.03, h, 2 if x < 0.3 else 3, (0, x * 60, 0), 7)
+        cone(c, (x, -0.64 + h * 0.81, z), r * 0.42, 0.02, h * 0.4, 4, (0, x * 60, 0), 7)
+    for x, z, e in ((-0.36, 0.62, 0.72), (0.3, 0.7, 0.62), (0.9, 0.46, 0.6)):
+        _pinheiro(c, x, -0.66, z, e, (6, 5), 4)
+    tubo(c, [(-0.1, 0.9, -0.18), (-0.1, 1.24, -0.18)], [0.022], 6, 6)
+    prisma(c, [(-0.09, 1.0), (0.22, 1.11), (-0.09, 1.22)], 0.04, 7, -0.18, 0.0)
+    c = parte('at_lago')  # 2 água · 3 água clara · 4 folha · 5 flor · 6 miolo · 7 lua · 8 junco · 9 pedra
+    ilha(c)
+    cone(c, (0, -0.63, 0.06), 0.86, 0.86, 0.05, 2, lados=28)
+    for r, x, z in ((0.3, 0.3, 0.1), (0.5, 0.3, 0.1)):
+        tubo(c, [(x + math.cos(i / 22 * math.tau) * r, -0.6, z + math.sin(i / 22 * math.tau) * r * 0.7) for i in range(22)], [0.016], 3, 5, fechado=True)
+    for x, z, r, f in ((-0.4, 0.42, 0.24, 1), (0.42, 0.62, 0.17, 0), (-0.62, 0.02, 0.17, 0), (0.62, -0.1, 0.2, 1)):
+        cone(c, (x, -0.58, z), r, r, 0.04, 4, lados=14)
+        if f:
+            for i in range(6):
+                a = i / 6 * math.tau
+                bola(c, (x + math.cos(a) * 0.1, -0.46, z + math.sin(a) * 0.1), (0.06, 0.13, 0.05), 5, (math.degrees(math.sin(a)) * 0.5, 0, -math.degrees(math.cos(a)) * 0.5), 8, 6)
+            bola(c, (x, -0.46, z), (0.06, 0.06, 0.06), 6, seg=8, aneis=6)
+    fora = [(0.12 + math.cos(math.radians(a)) * 0.44, 0.52 + math.sin(math.radians(a)) * 0.44) for a in range(55, 306, 10)]
+    dentro = [(0.3 + math.cos(math.radians(a)) * 0.36, 0.52 + math.sin(math.radians(a)) * 0.36) for a in range(280, 79, -10)]
+    prisma(c, fora + dentro, 0.12, 7, -0.3, 0.02)
+    for x, z, h in ((-0.9, -0.34, 0.9), (-0.74, -0.5, 1.15), (0.88, -0.38, 1.0), (1.0, -0.14, 0.7)):
+        tubo(c, [(x, -0.66, z), (x + 0.03, -0.66 + h, z)], [0.024], 4, 6)
+        cone(c, (x + 0.03, -0.66 + h, z), 0.055, 0.055, 0.26, 8, lados=8, borda=0.02)
+    for i, (x, z) in enumerate(((0.96, 0.4), (-0.98, 0.36), (0.1, 1.0))):
+        pedra(c, (x, -0.6, z), (0.28, 0.22, 0.24), 9, 9, i + 3)
+
+    # jardim: 0 madeira · 1 madeira clara · 2 terra · 3 terra clara
+    c = parte('at_terra')
+    bloco(c, (0, -0.86, 0), (1.9, 0.34, 1.2), 0, borda=0.05, borda_cor=1)
+    bloco(c, (0, -0.7, 0), (1.66, 0.1, 0.98), 2, borda=0.02)
+    for i in range(3):
+        bola(c, (-0.52 + i * 0.52, -0.66, 0.1), (0.24, 0.09, 0.36), 3, seg=12, aneis=7)
+    c = parte('at_broto')  # 0 caule · 1 folha
+    tubo(c, [(0, -0.66, 0.1), (0.02, -0.44, 0.1), (0, -0.24, 0.1)], [0.055, 0.045], 0, 7)
+    for s in (-1, 1):
+        bola(c, (s * 0.22, -0.14, 0.12), (0.24, 0.1, 0.14), 1, (0, 0, s * 28), 12, 8)
+    # plantas: 0 caule · 1 folha · 2 em diante, a flor
+    c = parte('at_p_luz')  # 2 luz · 3 luz clara · 4 cálice
+    for x, h, r in ((-0.44, 0.86, 0.2), (0.02, 1.3, 0.27), (0.46, 0.98, 0.21)):
+        tubo(c, [(x * 0.3, -0.66, 0.1), (x * 0.9, -0.66 + h * 0.55, 0.1), (x, -0.66 + h, 0.1)], [0.05, 0.04], 0, 7)
+        cone(c, (x, -0.62 + h, 0.1), 0.1, 0.17, 0.12, 4, lados=10)
+        bola(c, (x, -0.6 + h + r, 0.1), (r, r * 1.12, r), 2, seg=14, aneis=10)
+        bola(c, (x - r * 0.3, -0.6 + h + r * 1.4, 0.1 + r * 0.8), (r * 0.3, r * 0.36, r * 0.2), 3, seg=8, aneis=6)
+    for s in (-1, 1):
+        bola(c, (s * 0.36, -0.52, 0.2), (0.34, 0.1, 0.16), 1, (0, 0, s * 22), 12, 8)
+    c = parte('at_p_cogu')  # 2 pé · 3 chapéu · 4 pinta
+    for x, z, e in ((-0.14, 0.0, 1.0), (0.52, 0.2, 0.66), (-0.62, 0.24, 0.5)):
+        cone(c, (x, -0.68 + 0.32 * e, z), 0.18 * e, 0.13 * e, 0.66 * e, 2, lados=12, borda=0.03 * e)
+        bola(c, (x, -0.68 + 0.66 * e, z), (0.52 * e, 0.5 * e, 0.46 * e), 3, seg=18, aneis=12, forma=lambda a, b, d: (a, max(b, -0.08), d))
+        for a, b, r in ((-0.24, 0.24, 0.09), (0.08, 0.34, 0.11), (0.31, 0.12, 0.075), (-0.03, 0.12, 0.06)):
+            bola(c, (x + a * e, -0.68 + (0.66 + b) * e, z + 0.36 * e), (r * e, r * e, 0.06 * e), 4, seg=9, aneis=6)
+    c = parte('at_p_estrela')  # 2 pétala · 3 pétala clara · 4 miolo
+    tubo(c, [(0, -0.66, 0.1), (0.05, -0.2, 0.08), (0, 0.2, 0.05)], [0.06, 0.05], 0, 8)
+    for s, y in ((-1, -0.3), (1, -0.42)):
+        bola(c, (s * 0.32, y, 0.14), (0.34, 0.12, 0.17), 1, (0, 0, s * 26), 12, 8)
+    prisma(c, _estrela(0, 0.36, 0.66), 0.14, 2, 0.1, 0.05)
+    prisma(c, _estrela(0, 0.36, 0.4), 0.06, 3, 0.2, 0.02)
+    bola(c, (0, 0.36, 0.22), (0.15, 0.15, 0.1), 4, seg=12, aneis=8)
+    c = parte('at_p_lirio')  # 2 pétala · 3 pétala clara · 4 miolo
+    for x, h, e in ((0, 0.86, 1.0), (-0.56, 0.56, 0.58), (0.56, 0.62, 0.62)):
+        tubo(c, [(x * 0.2, -0.66, 0.05), (x * 0.9, -0.66 + h * 0.6, 0.05), (x, -0.66 + h, 0.05)], [0.05, 0.04], 0, 7)
+        for i, (g, k) in enumerate(((46, 2), (-46, 2), (22, 3), (-22, 3), (0, 2))):
+            a = math.radians(-g)
+            bola(c, (x + math.sin(a) * 0.34 * e, -0.66 + h + math.cos(a) * 0.34 * e, 0.0 + (0.05 if k == 3 else 0.1) + (0.08 if g == 0 else 0)), (0.15 * e, 0.4 * e, 0.09 * e), k, (0, 0, g), 12, 9)
+        bola(c, (x, -0.62 + h, 0.12), (0.11 * e, 0.12 * e, 0.12 * e), 4, seg=10, aneis=7)
+    for s in (-1, 1):
+        bola(c, (s * 0.38, -0.54, 0.22), (0.38, 0.09, 0.15), 1, (0, 0, s * 18), 12, 8)
+
+
+def sala_atividades():
+    """Sala do alto de Atividades: a praça do castelo, com o quadro de avisos, a barraca, o moinho e as bandeirinhas."""
+    # céu e morros: 0 céu · 1 nuvem · 2 morro longe · 3 morro perto · 4 muralha · 5 muralha clara · 6 telhado
+    c = parte('sala_at_ceu')
+    bloco(c, (0, 1.5, -1.6), (13, 4.6, 0.1), 0, borda=0)
+    for x, y, e in ((-3.2, 2.0, 1.0), (1.0, 2.02, 0.8), (3.5, 1.86, 0.9)):
+        for a, b, r in ((-0.36, 0, 0.22), (0, 0.08, 0.31), (0.38, 0, 0.23)):
+            bola(c, (x + a * e, y + b * e, -1.5), (r * 1.25 * e, r * e, 0.04), 1, seg=14, aneis=8)
+    for x, r, h, k in ((-3.6, 2.2, 1.1, 2), (0.4, 2.5, 1.0, 2), (4.2, 2.0, 1.2, 2), (-1.6, 2.0, 0.74, 3), (2.6, 2.4, 0.7, 3)):
+        bola(c, (x, 0, -1.45 if k == 2 else -1.2), (r, h, 0.05), k, seg=30, aneis=14)
+    for i in range(10):
+        bloco(c, (-5.0 + i * 1.1, 0.3, -1.0), (1.08, 0.5, 0.16), 4, borda=0.03, borda_cor=5)
+        for t in (-0.36, 0, 0.36):
+            bloco(c, (-5.0 + i * 1.1 + t, 0.62, -1.0), (0.2, 0.16, 0.18), 5, borda=0)
+    for x in (-1.4, 3.95):
+        cone(c, (x, 0.62, -0.98), 0.3, 0.27, 1.24, 4, lados=12, borda=0.03)
+        cone(c, (x, 1.24, -0.98), 0.35, 0.35, 0.14, 5, lados=12, borda=0.02)
+        cone(c, (x, 1.6, -0.98), 0.38, 0.01, 0.6, 6, lados=12)
+    # chão: 0 pedra · 1 pedra clara · 2 grama
+    c = parte('sala_at_chao')
+    r = random.Random(4)
+    for i in range(5):
+        x = -5.4
+        while x < 5.2:
+            w = r.uniform(0.5, 0.86)
+            bloco(c, (x + w / 2, -0.06, -0.8 + i * 0.42), (w - 0.03, 0.12, 0.39), r.choice((0, 0, 1)), borda=0.03, borda_cor=1)
+            x += w
+    # quadro de avisos: 0 madeira · 1 madeira clara · 2 papel · 3 tinta · 4 alfinete · 5 lacre · 6 telhado
+    c = parte('sala_at_quadro')
+    X, Z = 0.62, -0.25
+    for s in (-1, 1):
+        bloco(c, (X + s * 0.74, 0.82, Z), (0.14, 1.64, 0.14), 0, borda=0.03)
+    bloco(c, (X, 1.02, Z), (1.36, 0.94, 0.1), 1, borda=0.03)
+    for y in (0.56, 1.48):
+        bloco(c, (X, y, Z + 0.03), (1.4, 0.1, 0.14), 0, borda=0.02)
+    prisma(c, [(X - 1.0, 1.6), (X + 1.0, 1.6), (X, 2.0)], 0.44, 6, Z, 0.03)
+    for x, y, w, h, g in ((-0.38, 1.08, 0.46, 0.6, 3), (0.12, 1.16, 0.38, 0.44, -4), (0.5, 0.98, 0.3, 0.42, 3), (0.1, 0.78, 0.32, 0.2, 2)):
+        bloco(c, (X + x, y, Z + 0.08), (w, h, 0.03), 2, (0, 0, g), 0.005)
+        for t in range(3 if h > 0.3 else 1):
+            tubo(c, [(X + x - w * 0.32, y + h * 0.18 - t * 0.1, Z + 0.11), (X + x + w * 0.3, y + h * 0.18 - t * 0.1, Z + 0.11)], [0.014], 3, 5)
+        bola(c, (X + x, y + h * 0.4, Z + 0.12), (0.035, 0.035, 0.03), 4, seg=8, aneis=6)
+    prisma(c, _disco(0.075, 12, X - 0.25, 0.88), 0.04, 5, Z + 0.12, 0.01)
+    # barraca: 0 madeira · 1 madeira clara · 2 listra · 3 listra clara · 4 maçã · 5 laranja · 6 folha · 7 pote
+    c = parte('sala_at_barraca')
+    X, Z = 2.42, -0.2
+    bloco(c, (X, 0.34, Z + 0.1), (1.5, 0.62, 0.5), 0, borda=0.03, borda_cor=1)
+    for i in range(5):
+        bloco(c, (X - 0.6 + i * 0.3, 0.32, Z + 0.36), (0.27, 0.52, 0.04), 1, borda=0.02)
+    bloco(c, (X, 0.68, Z + 0.12), (1.66, 0.09, 0.66), 1, borda=0.03)
+    for s in (-1, 1):
+        tubo(c, [(X + s * 0.74, 0.0, Z - 0.12), (X + s * 0.74, 1.6, Z - 0.12)], [0.05], 0, 8)
+    for i in range(7):
+        x = X - 0.9 + i * 0.257
+        k = 2 + i % 2
+        bloco(c, (x + 0.128, 1.62, Z + 0.1), (0.257, 0.06, 0.86), k, (24, 0, 0), 0)
+        cone(c, (x + 0.128, 1.4, Z + 0.49), 0.128, 0.128, 0.05, k, (90, 0, 0), 14)
+    for x0, k in ((-0.46, 4), (0.12, 5)):
+        bloco(c, (X + x0, 0.78, Z + 0.16), (0.5, 0.14, 0.4), 0, borda=0.02, borda_cor=1)
+        for a, b, d in ((-0.14, 0.88, 0.26), (0.02, 0.88, 0.28), (0.17, 0.88, 0.24), (-0.07, 0.99, 0.2), (0.1, 0.99, 0.2)):
+            bola(c, (X + x0 + a, b, Z + d), (0.085, 0.08, 0.085), k, seg=10, aneis=7)
+    cone(c, (X + 0.6, 0.84, Z + 0.2), 0.12, 0.14, 0.24, 7, lados=12, borda=0.02)
+    for s in (-1, 0, 1):
+        bola(c, (X + 0.6 + s * 0.08, 1.04, Z + 0.2), (0.06, 0.13, 0.05), 6, (0, 0, -s * 24), 8, 6)
+    # moinho ao fundo: 0 parede · 1 telhado · 2 madeira · 3 vela · 4 ouro
+    c = parte('sala_at_moinho')
+    _moinho(c, -0.62, 0.5, -1.02, 1.2, (0, 1, 2, 3, 4))
+    # bandeirinhas: 0 cordão · 1 a 4 cores
+    c = parte('sala_at_festa')
+    for x0, x1, y0, y1 in ((-0.9, 1.7, 2.3, 2.3), (1.7, 4.4, 2.3, 2.2)):
+        P = [(x0 + (x1 - x0) * i / 12, y0 + (y1 - y0) * i / 12 - math.sin(i / 12 * math.pi) * 0.2, 0.1) for i in range(13)]
+        tubo(c, P, [0.014], 0, 5)
+        for i in range(1, 12):
+            x, y, z = P[i]
+            prisma(c, [(x - 0.08, y), (x - 0.08, y - 0.2), (x, y - 0.13), (x + 0.08, y - 0.2), (x + 0.08, y)], 0.02, 1 + i % 4, z, 0.0)
+    # lampião e caixas: 0 ferro · 1 luz · 2 madeira · 3 madeira clara · 4 cristal · 5 cristal claro
+    c = parte('sala_at_lampiao')
+    X, Z = 3.62, 0.1
+    cone(c, (X, 0.07, Z), 0.17, 0.13, 0.14, 0, lados=10, borda=0.02)
+    tubo(c, [(X, 0.1, Z), (X, 1.3, Z)], [0.045], 0, 8)
+    bloco(c, (X, 1.5, Z), (0.24, 0.32, 0.24), 1, borda=0.02)
+    for a in (-1, 1):
+        for b in (-1, 1):
+            tubo(c, [(X + a * 0.13, 1.32, Z + b * 0.13), (X + a * 0.13, 1.68, Z + b * 0.13)], [0.022], 0, 5)
+    cone(c, (X, 1.3, Z), 0.2, 0.2, 0.05, 0, lados=12)
+    cone(c, (X, 1.79, Z), 0.25, 0.03, 0.22, 0, lados=8)
+    bloco(c, (-0.52, 0.2, 0.0), (0.46, 0.4, 0.4), 2, (0, 14, 0), 0.05, 3)
+    for x, h, g in ((-0.62, 0.34, 10), (-0.48, 0.46, -4), (-0.38, 0.3, -16)):
+        cristal(c, (x, 0.38, 0.0), h, 0.09, (4, 5, 5), (0, 12, g))
+
+
 def letras(v):
     """Número inteiro em letras: até 56 numa letra só; acima disso, letras de continuação (31 valores cada)."""
     r = ''
@@ -3461,6 +3847,8 @@ def main():
     treinos()
     sala_treinos()
     joguinhos()
+    atividades()
+    sala_atividades()
     bau()
     peixes()
     for f in (faisca, vela, sala, fantasma, wyrm, estrela, fenix, grifo, ent, tita, kraken, dragao):

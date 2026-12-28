@@ -228,11 +228,11 @@ function renderCards() {
       { const f = festaAgora(), F = festaDe(f || festaProx().id); ccSet('ccFest', f ? `${F.nome} · ${festaN(f)}/${F.meta}` : `${F.nome} ${festaFalta(festaProx().dias)}`, !!f && !festaN(f)); }
       { const nv = VILAS.reduce((a, V) => a + vilaS(V.id).lv, 0), nc = VILAS.reduce((a, V) => a + vilaS(V.id).n, 0); ccSet('ccReino', !reinoOpen() ? `Círculo Estelar ${REINO_CIRC}` : nc ? `${nc} carroça${nc > 1 ? 's' : ''} esperando` : nv ? `Vilarejos ${nv}/${VILAS.length * VILA_MAX}` : 'Vilarejos na névoa', reinoAviso() || (reinoOpen() && !nv)); }
       const K = S.cofre || {}; ccSet('ccCofre', K.amt > 0 ? `Rendendo +${Math.round(cofreBonus() * 100)}%` : 'Cofre vazio', !!COFREV.ripe);
-      ccSet('ccExp', expDone() ? 'Voltou com uma bolsa!' : petAway() ? `Volta em ${fmtTime(Math.max(0, (S.pet.exp.end - Date.now()) / 1000))}` : 'Pronta para explorar', expDone());
+      ccSet('ccExp', expDone() ? 'Voltou com uma bolsa!' : petAway() ? `Volta em ${atTempo(Math.max(0, (S.pet.exp.end - Date.now()) / 1000))}` : 'Pronta para explorar', expDone());
       { const gc = document.querySelector('[data-cv="lib:gar"]'); if (gc && gc.hidden === gardenOpen()) gc.hidden = !gardenOpen(); } // v259: o jardim só aparece com a Expansão 2
       const gr = gardenReadyN(); ccSet('ccGar', gr ? `${gr} planta${gr > 1 ? 's' : ''} para colher!` : 'Plantas crescendo', gr > 0);
-      const R_ = S.res && S.res.cur; ccSet('ccLib', R_ ? (Date.now() >= S.res.end ? 'Livro pronto!' : 'Lendo um livro…') : 'Escolha um livro para ler', !!R_ && Date.now() >= S.res.end);
-      const A = S.alq || {}; ccSet('ccAlq', A.cur ? (Date.now() >= A.end ? 'Elixir pronto!' : 'Preparando...') : 'Prepare um elixir', !!A.cur && Date.now() >= A.end);
+      const R_ = S.res && S.res.cur; ccSet('ccLib', R_ ? (Date.now() >= S.res.end ? 'Livro pronto!' : 'Lendo um livro') : 'Escolha um livro para ler', !!R_ && Date.now() >= S.res.end);
+      const A = S.alq || {}; ccSet('ccAlq', A.cur ? (Date.now() >= A.end ? 'Elixir pronto!' : 'Elixir no fogo') : 'Prepare um elixir', !!A.cur && Date.now() >= A.end);
     }
   } catch (e) {}
 }
@@ -388,13 +388,7 @@ const SEEDS = [
   { id: 'estrela', name: 'Flor-estrela', dur: 7200, cost: 1200, txt: '×1,5 na produção por 20 min', ok: () => fi() >= 10, need: 'Círculo Estelar 11' },
   { id: 'lirio', name: 'Lírio-lunar', dur: 28800, cost: 3600, txt: '3 h de produção e xp para a raposa', ok: () => S.awakenings >= 1, need: '1 Despertar' },
 ];
-const SEED_ICO = {
-  luz: '<svg viewBox="0 0 40 40"><path d="M20 36V18M20 26l-7-6M20 24l7-7" stroke="#2f8a4a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="20" cy="14" r="6" fill="#fff3a0" stroke="#05060c" stroke-width="2"/><circle cx="12" cy="19" r="4" fill="#ffe066" stroke="#05060c" stroke-width="2"/><circle cx="28" cy="16" r="4" fill="#ffe066" stroke="#05060c" stroke-width="2"/></svg>',
-  cogu: '<svg viewBox="0 0 40 40"><path d="M16 36v-12h8v12Z" fill="#f2ead8" stroke="#05060c" stroke-width="2"/><path d="M6 25c0-10 6-16 14-16s14 6 14 16Z" fill="#9a5ae0" stroke="#05060c" stroke-width="2.4"/><circle cx="14" cy="19" r="2.4" fill="#e8dcff"/><circle cx="24" cy="15" r="2" fill="#e8dcff"/><circle cx="27" cy="21" r="2.2" fill="#e8dcff"/></svg>',
-  estrela: '<svg viewBox="0 0 40 40"><path d="M20 38V22" stroke="#2f8a4a" stroke-width="3"/><path d="M20 4l4.5 9.5 10 1.3-7.3 7 1.9 10L20 27l-9.1 4.8 1.9-10-7.3-7 10-1.3Z" fill="#ffd36a" stroke="#05060c" stroke-width="2.2" stroke-linejoin="round"/><circle cx="20" cy="17" r="3.5" fill="#ff8a3a"/></svg>',
-  lirio: '<svg viewBox="0 0 40 40"><path d="M20 38V24" stroke="#2f8a4a" stroke-width="3"/><path d="M20 26c-9-2-13-10-12-18 5 3 9 8 12 18Zm0 0c9-2 13-10 12-18-5 3-9 8-12 18Zm0 0c-3-8-3-16 0-22 3 6 3 14 0 22Z" fill="#dfe8ff" stroke="#05060c" stroke-width="2.2" stroke-linejoin="round"/><circle cx="20" cy="20" r="2" fill="#9fd8ff"/></svg>',
-};
-const GARV = { on: false, sig: '', g: null, plots: [], built: [] , spark: null };
+const GARV = { on: false, sig: '', sel: -1, g: null, plots: [], built: [] , spark: null };
 const GARDEN_POS = { a: 0.9, r: 26 }, GARDEN_X = Math.sin(0.9) * 26, GARDEN_Z = Math.cos(0.9) * 26; // v259: dentro da muralha
 const gardenMult = () => S.garden && S.garden.buff > Date.now() ? 1.5 : 1;
 const gardenSlots = () => 3 + (fi() >= 7 ? 1 : 0) + (fi() >= 14 ? 1 : 0) + (S.awakenings >= 1 ? 1 : 0);
@@ -425,31 +419,26 @@ function gardenHit(x, y) {
     if (Math.hypot(s.x - x, s.y - y) < 36) { gardenHarvest(i); return true; } }
   return false;
 }
-function renderGarden() {
-  if (!GARV.on) return; const k = gardenSlots(), now = Date.now(), L = $('garPlots');
-  const sig = k + '|' + SEEDS.map(s => s.ok() ? 1 : 0).join('') + '|' + S.garden.plots.slice(0, k).map(p => p ? p.s + (plotGrowth(p, now) >= 1 ? 'r' : 'g') : '-').join(',') + '|' + Math.floor(now / 1000);
-  if (sig.split('|').slice(0, 3).join('|') !== GARV.sig.split('|').slice(0, 3).join('|')) {
-    L.innerHTML = '';
-    for (let i = 0; i < 6; i++) { const d = document.createElement('div'); d.className = 'gplot'; L.appendChild(d);
-      if (i >= k) { const miss = [[fi() >= 7, 'Abre no Círculo Estelar 8'], [fi() >= 14, 'Abre no Círculo Estelar 15'], [S.awakenings >= 1, 'Abre com 1 Despertar']].filter(c => !c[0]); d.classList.add('lock'); d.innerHTML = `<div class="gico">🔒</div><b>Canteiro fechado</b><small>${(miss[i - k] || [0, ''])[1]}</small>`; continue; }
-      const p = gardenPlot(i);
-      if (!p) { d.classList.add('empty'); d.innerHTML = '<b>Canteiro vazio</b><small>Escolha uma semente:</small><div class="gseeds"></div>'; const R = d.querySelector('.gseeds');
-        SEEDS.forEach(sd => { const b = document.createElement('button'); b.type = 'button'; b.className = 'gseed'; b.dataset.seed = sd.id; b.dataset.i = i;
-          b.innerHTML = `${SEED_ICO[sd.id]}<span></span><em></em>`; b.querySelector('span').textContent = sd.name; b.querySelector('em').textContent = sd.ok() ? `${fmtTime(sd.dur * (1 - 0.04 * amz('elfica')) * (has('regador') ? 0.75 : 1))}` : sd.need; b.title = sd.ok() ? `${sd.name}: ${sd.txt}` : `Abre com ${sd.need}`;
-          if (!sd.ok()) b.disabled = true; b.addEventListener('click', () => gardenPlant(i, sd.id)); R.appendChild(b); });
-        continue; }
-      const sd = SEEDS.find(s => s.id === p.s), rd = plotGrowth(p, now) >= 1; d.classList.add(rd ? 'ready' : 'grow');
-      d.innerHTML = `<div class="gico">${celStr(SEED_ICO[p.s])}</div><b></b><small class="gtxt"></small><div class="meter"><i></i></div>${rd ? '<button class="btn small" type="button">Colher</button>' : ''}`;
-      d.querySelector('b').textContent = sd.name; if (rd) d.querySelector('button').addEventListener('click', () => { gardenHarvest(i); renderGarden(); });
-    }
+const seedDur = sd => Math.round(sd.dur * (1 - 0.04 * amz('elfica')) * (has('regador') ? 0.75 : 1));
+function renderGarden() { // em cima os seis canteiros; embaixo, o que dá para fazer no canteiro escolhido
+  if (!GARV.on) return; const k = gardenSlots(), now = Date.now(), L = $('garPlots'), B = $('garSel'), P = Array.from({ length: k }, (_, i) => gardenPlot(i)), pronta = p => plotGrowth(p, now) >= 1;
+  if (GARV.sel < 0 || GARV.sel >= k) { const v = P.findIndex(p => !p); GARV.sel = v < 0 ? 0 : v; }
+  const sig = [k, GARV.sel, SEEDS.map(s => s.ok() ? 1 : 0).join(''), P.map(p => p ? p.s + (pronta(p) ? 'r' : plotGrowth(p, now) < 0.3 ? 'b' : 'g') : '-').join()].join('|'), sel = P[GARV.sel];
+  if (sig !== GARV.sig) { GARV.sig = sig;
+    L.innerHTML = Array.from({ length: 6 }, (_, i) => { const p = P[i], falta = i < k ? '' : ([[fi() >= 7, 'Círculo Estelar 8'], [fi() >= 14, 'Círculo Estelar 15'], [S.awakenings >= 1, '1 Despertar']].filter(c => !c[0])[i - k] || [0, ''])[1], r = p && pronta(p);
+      return `<button type="button" class="avc${i >= k ? ' lock' : !p ? ' vazio' : r ? ' pronta' : ''}${i === GARV.sel ? ' sel' : ''}" data-i="${i}"${i >= k ? ' disabled' : ` aria-pressed="${i === GARV.sel}"`}><span class="vaso">${atImg('terra')}${p ? atImg(plotGrowth(p, now) < 0.3 ? 'broto' : 'pl_' + p.s, 'pl') : i < k ? '<i class="mais"></i>' : ''}</span><b>${i >= k ? 'Fechado' : !p ? 'Vazio' : r ? 'Colher' : SEEDS.find(s => s.id === p.s).name}</b><small>${falta}</small></button>`; }).join('');
+    const sd = sel && SEEDS.find(s => s.id === sel.s);
+    B.innerHTML = sel ? `<div class="avl${pronta(sel) ? ' ok' : ''}"><div class="plc muda">${atImg('pl_' + sel.s)}</div><div class="cx"><h3>${sd.name}</h3><p>Dá ${sd.txt}.</p>${pronta(sel) ? '<button class="btn" type="button" data-colhe>Colher</button>' : '<span class="runeBar"><i></i></span><p class="avon">Pronta em <b></b></p>'}</div></div>`
+      : '<h3 class="avt">Escolha uma semente</h3>' + SEEDS.map(s => `<div class="avl${s.ok() ? '' : ' fechada'}"><div class="plc muda">${atImg('pl_' + s.id)}</div><div class="cx"><h3>${s.ok() ? s.name : '???'}</h3>${s.ok() ? `<p>Dá ${s.txt}.</p><div class="ave"><span class="avm">Cresce em ${atTempo(seedDur(s))}</span></div><button class="btn" type="button" data-seed="${s.id}"></button>` : `<p>Abre com ${s.need}.</p>`}</div></div>`).join('');
   }
-  GARV.sig = sig;
-  [...L.children].forEach((d, i) => { const p = S.garden.plots[i]; if (!p || i >= k) { d.querySelectorAll('.gseed').forEach(b => { const sd = SEEDS.find(s => s.id === b.dataset.seed); if (sd.ok()) { const gr = reinoS().sem > 0, c = gr ? 0 : seedCost(sd); b.classList.toggle('poor', S.mana < c); { const h = `${gr ? 'Grátis' : priceH('mana', c)} · ${fmtTime(Math.round(sd.dur * (1 - 0.04 * amz('elfica')) * (has('regador') ? 0.75 : 1)))}`, em = b.querySelector('em'); if (em.dataset.h !== h) { em.dataset.h = h; em.innerHTML = h; } } } }); return; }
-    const g = plotGrowth(p, now), m = d.querySelector('.meter > i'), t = d.querySelector('.gtxt'); if (m) m.style.width = (g * 100).toFixed(1) + '%';
-    if (t) t.textContent = g >= 1 ? SEEDS.find(s => s.id === p.s).txt : `Pronta em ${fmtTime(Math.ceil((p.t0 + p.dur * 1000 - now) / 1000))}`; });
-  const rn = gardenReadyN(); $('garAll').hidden = rn < 2;
-  const bf = (S.garden.buff || 0) - now; $('garBuff').hidden = !(bf > 0); if (bf > 0) $('garBuff').textContent = `Flor-estrela: produção ×1,5 por mais ${fmtTime(Math.ceil(bf / 1000))}`;
+  P.forEach((p, i) => { if (!p) return; const g = plotGrowth(p, now), e = L.children[i], im = e.querySelector('.pl'); if (im && g >= 0.3) im.style.setProperty('--k', (0.55 + 0.45 * g).toFixed(2)); if (g < 1) atTexto(e.querySelector('small'), atTempo((p.t0 + p.dur * 1000 - now) / 1000)); else atTexto(e.querySelector('small'), SEEDS.find(s => s.id === p.s).name); });
+  if (sel && !pronta(sel)) { B.querySelector('.runeBar i').style.width = (plotGrowth(sel, now) * 100).toFixed(1) + '%'; atTexto(B.querySelector('.avon b'), atTempo((sel.t0 + sel.dur * 1000 - now) / 1000)); }
+  B.querySelectorAll('[data-seed]').forEach(b => { const sd = SEEDS.find(s => s.id === b.dataset.seed), gr = reinoS().sem > 0, c = gr ? 0 : seedCost(sd), h = gr ? `Plantar grátis (${reinoS().sem})` : `Plantar ${priceH('mana', c)}`; b.disabled = S.mana < c; if (b.dataset.k !== h) { b.dataset.k = h; b.innerHTML = h; } });
+  $('garAll').hidden = gardenReadyN() < 2;
+  const bf = (S.garden.buff || 0) - now; $('garBuff').hidden = !(bf > 0); if (bf > 0) atTexto($('garBuff'), `Flor-estrela: produção ×1,5 por ${atTempo(bf / 1000)}`);
 }
+$('garPlots').addEventListener('click', e => { const b = e.target.closest('.avc'); if (!b || b.disabled) return; const i = +b.dataset.i, p = gardenPlot(i); GARV.sel = i; if (p && plotGrowth(p) >= 1) gardenHarvest(i); renderGarden(); });
+$('garSel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.dataset.seed) { const i = GARV.sel; GARV.sel = -1; gardenPlant(i, b.dataset.seed); } else gardenHarvest(GARV.sel); renderGarden(); });
 // ---- 3D: canteiros de terra com borda de madeira e plantas que crescem ----
 function soilCanvas() { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#6a4a32'; g.fillRect(0, 0, 128, 128);
   for (let i = 0; i < 5; i++) { const y = 12 + i * 26; g.fillStyle = '#7d5a3c'; g.fillRect(0, y, 128, 12); g.fillStyle = '#54381f'; g.fillRect(0, y + 12, 128, 3); }
@@ -468,19 +457,10 @@ function buildGarden() {
   GARV.plots = GARV.local.map(([cx, cz]) => new THREE.Vector3(cx, 0, cz).applyMatrix4(G.matrixWorld));
   GARV.g = G; GARV.built = []; GARV.sparkM = new THREE.SpriteMaterial({ map: spriteTex('rgba(255,255,230,1)', 'rgba(255,220,120,.5)'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
 }
-const PLANT_MATS = {};
-function plantMat(k) { if (!PLANT_MATS[k]) { const M = { stem: () => std('#3f9a4a'), leaf: () => std('#5fc05a'), bulb: () => glow('#ffe066', 0.9), cap: () => std('#9a5ae0'), capS: () => std('#f2ead8'), petal: () => std('#ffd36a'), core: () => glow('#ff8a3a', 0.6), lily: () => toonMat({ color: '#e6eeff', emissive: '#9fc8ff', emissiveIntensity: 0.35 }), seed: () => std('#5a3a22') }; PLANT_MATS[k] = M[k](); PLANT_MATS[k].userData.keep = true; } return PLANT_MATS[k]; }
-function plantModel(id) {
-  const g = new THREE.Group(), m = plantMat;
-  if (id === 'luz') { [[0, 0], [-0.3, 0.2], [0.3, 0.15]].forEach(([x, z], k) => { const h = 0.8 + k * 0.15; const st = mesh(new THREE.CylinderGeometry(0.035, 0.05, h, 5), m('stem'), x, h / 2, z); st.rotation.z = x * 0.6; g.add(st); g.add(mesh(new THREE.SphereGeometry(0.16, 8, 6), m('bulb'), x * 1.5, h, z)); });
-    [-1, 1].forEach(s => { const l = mesh(new THREE.SphereGeometry(0.2, 6, 4), m('leaf'), s * 0.18, 0.25, 0); l.scale.set(1.4, 0.35, 0.6); l.rotation.z = s * 0.5; g.add(l); }); }
-  if (id === 'cogu') { [[0, 0, 1], [0.4, 0.25, 0.7], [-0.35, -0.2, 0.6]].forEach(([x, z, s]) => { g.add(mesh(new THREE.CylinderGeometry(0.1 * s, 0.13 * s, 0.6 * s, 7), m('capS'), x, 0.3 * s, z)); const c = mesh(new THREE.SphereGeometry(0.36 * s, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), m('cap'), x, 0.58 * s, z); g.add(c);
-    [[0.15, 0.2], [-0.18, 0.12], [0.02, -0.2]].forEach(([a, b]) => g.add(mesh(new THREE.SphereGeometry(0.05 * s, 5, 4), m('capS'), x + a * s, 0.58 * s + 0.26 * s, z + b * s))); }); }
-  if (id === 'estrela') { g.add(mesh(new THREE.CylinderGeometry(0.04, 0.06, 1.1, 5), m('stem'), 0, 0.55, 0)); const st = mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.08, 5), m('petal'), 0, 1.15, 0.05); st.rotation.x = Math.PI / 2 - 0.35; g.add(st); g.add(mesh(new THREE.SphereGeometry(0.14, 8, 6), m('core'), 0, 1.17, 0.12));
-    [-1, 1].forEach(s => { const l = mesh(new THREE.SphereGeometry(0.22, 6, 4), m('leaf'), s * 0.2, 0.45, 0); l.scale.set(1.4, 0.3, 0.6); l.rotation.z = s * 0.45; g.add(l); }); }
-  if (id === 'lirio') { g.add(mesh(new THREE.CylinderGeometry(0.04, 0.06, 0.9, 5), m('stem'), 0, 0.45, 0)); for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2, p = mesh(new THREE.SphereGeometry(0.2, 7, 5), m('lily'), Math.sin(a) * 0.2, 1.05, Math.cos(a) * 0.2); p.scale.set(0.6, 1.5, 0.35); p.rotation.set(Math.cos(a) * 0.6, 0, -Math.sin(a) * 0.6); g.add(p); }
-    g.add(mesh(new THREE.SphereGeometry(0.08, 6, 5), m('bulb'), 0, 1.0, 0)); [-1, 1].forEach(s => { const l = mesh(new THREE.SphereGeometry(0.26, 6, 4), m('leaf'), s * 0.25, 0.12, 0.1); l.scale.set(1.5, 0.25, 0.7); g.add(l); }); }
-  return mergeByMat(g);
+function plantMat() { if (!plantMat.m) { plantMat.m = std('#7a5238'); plantMat.m.userData.keep = true; } return plantMat.m; } // montinho de terra em cima da semente
+function plantModel(id) { // as mesmas plantas do Blender que aparecem na tela do Jardim
+  const g = new THREE.Group(), [peca, cor] = ATIV_PAL['pl_' + id], m = new THREE.Mesh(blenderGeo(peca, cor), toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }));
+  m.position.set(0, 0.68, -0.1); g.add(m); outline(g); return g;
 }
 /* ================= POÇO DOS DESEJOS (v160) ================= */
 // um poço na clareira: tocar nele joga uma moeda de mana (1 min de produção); a cada 10 min ele enche de novo; o prêmio é sorteado
@@ -540,7 +520,7 @@ function updateGarden(dt, t, war) {
   const G = GARV.g; G.visible = !war && gardenOpen(); if (!G.visible) return; const k = gardenSlots(), now = Date.now();
   for (let i = 0; i < 6; i++) { const p = i < k ? S.garden.plots[i] : null, id = p ? p.s : (i < k ? '' : 'x'), B = GARV.built[i] || (GARV.built[i] = { id: null, o: null, sp: null, seed: null });
     if (B.id !== id) { if (B.o) { G.remove(B.o); disposeTree(B.o); B.o = null; } if (B.seed) { G.remove(B.seed); B.seed.geometry.dispose(); B.seed = null; }
-      if (p) { B.o = plantModel(p.s); B.o.position.set(GARV.local[i][0], 0.28, GARV.local[i][1]); G.add(B.o); const sd = mesh(new THREE.SphereGeometry(0.22, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2), plantMat('seed'), GARV.local[i][0], 0.28, GARV.local[i][1]); sd.scale.y = 0.6; B.seed = sd; G.add(sd); }
+      if (p) { B.o = plantModel(p.s); B.o.position.set(GARV.local[i][0], 0.28, GARV.local[i][1]); G.add(B.o); const sd = mesh(new THREE.SphereGeometry(0.22, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2), plantMat(), GARV.local[i][0], 0.28, GARV.local[i][1]); sd.scale.y = 0.6; B.seed = sd; G.add(sd); }
       B.id = id; }
     if (!p) { if (B.sp) B.sp.visible = false; continue; }
     const g = plotGrowth(p, now), ready = g >= 1, s = 0.12 + 0.88 * Math.pow(g, 0.7);
@@ -726,19 +706,19 @@ function expClaim() {
   if (THREEOK && petG) { burst3(petG.position.clone().setY(petG.position.y + 1), 36, '#ffd36a'); ringFx(petG.position.clone(), 2.4, '#f2c45a'); }
   _petSig = ''; renderPet();
 }
+const EXP_COR = { bosque: '#3f8a4a', ruinas: '#8a7038', picos: '#5a6fa8', lago: '#3a4a94' };
 function renderExps() {
   const L = $('expList'), l = petLv(), X = S.pet.exp, now = Date.now();
-  const sig = (X ? X.id + (expDone() ? 'd' : '') : '-') + '|' + l;
-  if (L.dataset.sig !== sig) { L.dataset.sig = sig; L.innerHTML = '';
-    EXPS.forEach(E => { const d = document.createElement('div'); d.className = 'exp'; d.dataset.id = E.id;
-      d.innerHTML = `<span class="ico"><canvas></canvas></span><div class="ein"><b></b><small></small><div class="meter" hidden><i></i></div></div><button class="btn small" type="button"></button>`;
-      drawIcon(d.querySelector('canvas'), icoOf('EXPS', E), { bosque: '#e8453c', ruinas: '#c9a46a', picos: '#7a9ad8', lago: '#9ff3e6' }[E.id] || '#f2b45a'); d.querySelector('b').textContent = `${E.name} · ${E.min < 60 ? E.min + ' min' : E.min / 60 + ' h'}`; d.querySelector('small').textContent = E.txt;
-      d.querySelector('button').addEventListener('click', () => { if (S.pet.exp && S.pet.exp.id === E.id) expClaim(); else expStart(E.id); }); L.appendChild(d); });
+  const sig = (X ? X.id + (expDone() ? 'd' : '') : '-') + '|' + l + '|' + petStage();
+  if (L.dataset.sig !== sig) { L.dataset.sig = sig;
+    L.innerHTML = EXPS.map(E => { const mine = X && X.id === E.id, lock = !mine && (l < E.lv || petStage() < 1);
+      return `<div class="avl alto${mine ? expDone() ? ' ok' : ' on' : ''}${lock ? ' fechada' : ''}" data-id="${E.id}" style="--p1:${EXP_COR[E.id]}"><div class="plc">${atImg('ex_' + E.id)}<span class="lv">${atTempo(E.min * 60 * expSpeed())}</span></div><div class="cx"><h3>${E.name}</h3>${lock ? `<p>Abre com a raposa no nível ${E.lv}. A sua está no nível ${l}.</p>` : '<div class="avfs"></div>'}`
+        + (lock ? '' : mine ? expDone() ? `<p class="avon">Ela voltou com uma bolsa cheia!</p><button class="btn" type="button">Receber</button>` : `<span class="runeBar"><i></i></span><p class="avon">Volta em <b></b></p>` : `<button class="btn" type="button"${X ? ' disabled' : ''}>${X ? 'Raposa ocupada' : 'Explorar'}</button>`) + '</div></div>'; }).join('');
+    L.querySelectorAll('.btn').forEach(b => b.addEventListener('click', () => { const id = b.closest('.avl').dataset.id; if (S.pet.exp && S.pet.exp.id === id) expClaim(); else expStart(id); }));
   }
-  L.querySelectorAll('.exp').forEach(d => { const E = EXPS.find(e => e.id === d.dataset.id), b = d.querySelector('button'), mt = d.querySelector('.meter'), mine = X && X.id === E.id;
-    d.classList.toggle('on', !!mine); mt.hidden = !mine;
-    if (mine) { const left = Math.max(0, X.end - now); mt.firstChild.style.width = (100 - left / ((X.dur || E.min * 60000) / 100)) + '%'; b.disabled = left > 0; b.textContent = left > 0 ? `Volta em ${fmtTime(left / 1000)}` : 'Receber'; }
-    else { const lock = l < E.lv || petStage() < 1; b.disabled = lock || !!X; b.textContent = lock ? `Nível ${E.lv}` : X ? 'Ocupada' : 'Enviar'; } });
+  L.querySelectorAll('.avl').forEach(d => { const E = EXPS.find(e => e.id === d.dataset.id), mine = X && X.id === E.id, f = d.querySelector('.avfs');
+    if (f) { const r = mine && X.rew || expReward(E); atFichas(f, [['mana', r.mana], ...(r.shards ? [['shard', r.shards]] : []), ...(r.runes ? [['rune', r.runes]] : []), ['paw', `${fmt(r.xp)} xp`]]); }
+    if (mine && !expDone()) { const left = Math.max(0, X.end - now); d.querySelector('.runeBar i').style.width = Math.min(100, 100 - left / ((X.dur || E.min * 60000) / 100)).toFixed(1) + '%'; atTexto(d.querySelector('.avon b'), atTempo(left / 1000)); } });
 }
 /* ================= GUARDA-ROUPA (v141) ================= */
 const skinOwned = (kind, sk) => !sk.req || !!(S.skins.own && S.skins.own[kind + ':' + sk.id]);

@@ -579,14 +579,15 @@ function contrDecline() { const C = S.contr; if (C.offer < 0) return false; C.of
 function renderContr() {
   if (curTab !== 'lib' || !S.contr) return; const C = S.contr, now = Date.now(), box = $('contrBox');
   const sig = (C.cur ? 'c' + C.cur.id : C.offer >= 0 ? 'o' + C.offer : 'n') + '|' + (C.done || 0) + (has('lacre') ? 'L' : '') + (has('conselheiro') ? 'K' : '');
-  if (sig !== CONTRV.sig) { CONTRV.sig = sig;
-    if (C.cur) { const k = CONTR.find(q => q.id === C.cur.id); box.innerHTML = `<div class="rescard on"><h4>${k.txt(C.cur.goal)}<small>prêmio: ${fmtTime(contrRw(k))} de produção</small></h4><button class="btn" disabled id="contrLeft">…</button><div class="rd" id="contrProg"></div><div class="rp"><i id="contrBar"></i></div></div>`; }
-    else if (C.offer >= 0) { const k = CONTR[C.offer]; box.innerHTML = `<div class="rescard"><h4>${k.txt(k.goal())}<small>prazo ${+contrMin(k).toFixed(1)} min</small></h4><button class="btn" id="contrOk">Aceitar</button><div class="rd">Prêmio: <b>${fmtTime(contrRw(k))} de produção</b> · <a href="#" id="contrNo">recusar</a></div></div>`; $('contrOk').addEventListener('click', contrAccept); $('contrNo').addEventListener('click', e => { e.preventDefault(); contrDecline(); }); }
-    else box.innerHTML = `<div class="rescard max"><h4>Nenhum contrato agora<small>${C.done || 0} cumpridos</small></h4><div class="rd" id="contrWait"></div></div>`;
+  const quadro = (sel, h, meio) => `<div class="trcard${sel ? ' avselo' : ''}"><div class="plc">${atImg('contr')}${sel}</div><div class="cx"><h3>${h}</h3>${meio}</div></div>${trnPares([[fmt(C.done || 0), (C.done || 0) === 1 ? 'contrato cumprido' : 'contratos cumpridos'], [fmt(C.fail || 0), (C.fail || 0) === 1 ? 'prazo perdido' : 'prazos perdidos']])}`;
+  if (sig !== CONTRV.sig) { CONTRV.sig = sig; const paga = k => [fmt((mps() + mpc()) * contrRw(k)), 'de mana de prêmio'];
+    if (C.cur) { const k = CONTR.find(q => q.id === C.cur.id); box.innerHTML = quadro('<span class="lv">Em andamento</span>', k.txt(C.cur.goal), `<span class="runeBar"><i id="contrBar"></i></span>${trnPares([['<span id="contrProg"></span>', 'já feito'], ['<span id="contrLeft"></span>', 'para acabar']])}${trnPares([paga(k)])}`); }
+    else if (C.offer >= 0) { const k = CONTR[C.offer]; box.innerHTML = quadro('<span class="lv">Proposta nova</span>', k.txt(k.goal()), `${trnPares([[atTempo(contrMin(k) * 60), 'de prazo'], [paga(k)[0], 'de mana de prêmio']])}<div class="avb"><button class="btn sec" type="button" id="contrNo">Recusar</button><button class="btn" type="button" id="contrOk">Aceitar</button></div>`); $('contrOk').addEventListener('click', contrAccept); $('contrNo').addEventListener('click', contrDecline); }
+    else box.innerHTML = quadro('', 'Nenhum contrato agora', '<p id="contrWait"></p>');
   }
-  if (C.cur) { const k = CONTR.find(q => q.id === C.cur.id), got = Math.max(0, k.val() - C.cur.base), f = Math.min(1, got / C.cur.goal);
-    $('contrBar').style.width = (f * 100).toFixed(1) + '%'; $('contrProg').textContent = `${k.id === 'mana' ? fmt(got) : Math.floor(got)} / ${k.id === 'mana' ? fmt(C.cur.goal) : C.cur.goal}`; $('contrLeft').textContent = 'Faltam ' + fmtTime((C.cur.end - now) / 1000); }
-  else if (C.offer < 0) { const w = $('contrWait'); if (w) w.textContent = S.totalClicks < 30 ? 'Toque mais no cristal para chamar a atenção do Conselho.' : `O próximo chega em ${fmtTime(Math.max(0, C.next - now) / 1000)}.`; }
+  if (C.cur) { const k = CONTR.find(q => q.id === C.cur.id), got = Math.max(0, k.val() - C.cur.base), f = Math.min(1, got / C.cur.goal), n = v => k.id === 'mana' ? fmt(v) : String(Math.floor(v));
+    $('contrBar').style.width = (f * 100).toFixed(1) + '%'; atTexto($('contrProg'), k.id === 'mana' ? n(got) : `${n(got)} de ${n(C.cur.goal)}`); atTexto($('contrLeft'), atTempo((C.cur.end - now) / 1000)); }
+  else if (C.offer < 0) atTexto($('contrWait'), S.totalClicks < 30 ? 'Toque mais no cristal para chamar a atenção do Conselho.' : `O Conselho manda outro em ${atTempo(Math.max(0, C.next - now) / 1000)}.`);
 }
 // R139 (v214): Cofre Rúnico: guarde metade da mana (até 1 h de produção) num cristal selado; ela rende 1% por minuto (até +60%, também com o jogo fechado); retire quando quiser
 const COFRE = { get rate() { return has('juros') ? 0.015 : 0.01; }, get max() { return has('tesouraria') ? 1 : 0.6; }, get hrs() { return has('tesouraria') ? 2 : 1; } }, COFREV = { sig: '', ripe: false };
@@ -636,13 +637,16 @@ function cofreTick() { if (!S.cofre || !(S.cofre.amt > 0) || COFREV.ripe) return
 function renderCofre() {
   if (curTab !== 'lib' || !S.cofre) return; const K = S.cofre, box = $('cofreBox'), on = K.amt > 0;
   const sig = (on ? 'on' : 'off') + '|' + (K.n || 0) + (has('juros') ? 'J' : '') + (has('tesouraria') ? 'T' : '');
+  const taxa = `+${nfmt(COFRE.rate * 100, 1)}%`, teto = `+${Math.round(COFRE.max * 100)}%`;
   if (sig !== COFREV.sig) { COFREV.sig = sig;
-    box.innerHTML = on ? `<div class="rescard on"><h4>Mana selada<small>${fmt(K.amt)}</small></h4><button class="btn" id="cofreTake">Retirar</button><div class="rd" id="cofreInfo"></div><div class="rp"><i id="cofreBar"></i></div></div>`
-      : `<div class="rescard"><h4>Cofre vazio<small>${K.n ? `${K.n} retiradas · +${fmt(K.gain || 0)}` : `rende ${+(COFRE.rate * 100).toFixed(1)}% por minuto`}</small></h4><button class="btn" id="cofrePut">Guardar</button><div class="rd" id="cofreInfo"></div></div>`;
+    box.innerHTML = `<div class="trcard"><div class="plc">${atImg('cofre')}${on ? '<span class="lv">Rendendo</span>' : ''}</div><div class="cx"><h3>${on ? 'Mana guardada' : 'Cofre vazio'}</h3>`
+      + (on ? `${trnPares([[fmt(K.amt), 'você guardou'], ['<span id="cofreVal"></span>', 'vale agora']])}<span class="runeBar"><i id="cofreBar"></i></span><p id="cofreInfo"></p><button class="btn" type="button" id="cofreTake">Retirar</button>`
+        : `${trnPares([[taxa, 'por minuto'], [teto, 'no máximo']])}<p>Guarda metade da sua mana, até ${COFRE.hrs} h de produção.</p><button class="btn" type="button" id="cofrePut">Guardar <span id="cofreInfo"></span></button>`)
+      + `</div></div>${K.n ? trnPares([[fmt(K.n), K.n === 1 ? 'retirada' : 'retiradas'], [`+${fmt(K.gain || 0)}`, 'de mana rendida']]) : ''}`;
     const b = $(on ? 'cofreTake' : 'cofrePut'); b.addEventListener('click', on ? cofreTake : cofrePut); }
   const inf = $('cofreInfo'); if (!inf) return;
-  if (on) { const f = cofreBonus() / COFRE.max; $('cofreBar').style.width = (f * 100).toFixed(1) + '%'; inf.innerHTML = `Vale <b>${fmt(cofreVal())}</b> (+${Math.floor(cofreBonus() * 100)}%)` + (f < 1 ? ` · máximo em ${fmtTime((COFRE.max - cofreBonus()) / COFRE.rate * 60)}` : ' · rendimento máximo!'); }
-  else { const v = Math.min(S.mana * 0.5, cofreCap()); inf.innerHTML = `Guarda <b>${fmt(v)}</b> (metade da mana, até ${COFRE.hrs} h de produção)`; const b = $('cofrePut'); if (b) b.disabled = !(v >= 100); }
+  if (on) { const f = cofreBonus() / COFRE.max; $('cofreBar').style.width = (f * 100).toFixed(1) + '%'; atTexto($('cofreVal'), fmt(cofreVal())); atTexto(inf, `Rendeu +${Math.floor(cofreBonus() * 100)}%. ` + (f < 1 ? `Chega ao máximo de ${teto} em ${atTempo((COFRE.max - cofreBonus()) / COFRE.rate * 60)}.` : 'É o máximo, já pode retirar!')); }
+  else { const v = Math.min(S.mana * 0.5, cofreCap()), h = priceH('mana', v); if (inf.dataset.k !== h) { inf.dataset.k = h; inf.innerHTML = h; } const b = $('cofrePut'); if (b) b.disabled = !(v >= 100); }
 }
 // v178: Forja do Cajado: a mana forja o cajado em materiais mais raros (v280: as três trilhas zeram no Despertar); cada forja = toques ×1,3 e muda a cor
 // v265 (pedido do Vander): a forja ganhou 3 trilhas, cada uma com um efeito diferente: Material (toques), Luz (dano na horda) e Runas (produção)
@@ -811,28 +815,31 @@ function renderAlq() {
   if (curTab !== 'lib' || !S.alq) return; const A = S.alq, now = Date.now(), c = alqCost();
   const sig = A.cur + '|' + ALQ.map(k => (A.inv[k.id] || 0) + (alqOn(k.id) ? 'a' : '')).join() + '|' + (enchFree() >= c ? 1 : 0) + '|' + fmt(c) + (has('alambique') ? 'A' : '') + (has('destilaria') ? 'D' : '');
   if (sig !== ALQV.sig) { ALQV.sig = sig;
-    $('alqList').innerHTML = ALQ.map(k => { const n = A.inv[k.id] || 0, on = A.cur === k.id, full = n >= alqCap();
-      const brew = on ? `<button class="btn" disabled data-at="${k.id}">Borbulhando</button>` : A.cur ? '<button class="btn" disabled>Caldeirão ocupado</button>' : full ? '<button class="btn" disabled>Prateleira cheia</button>' : `<button class="btn" data-brew="${k.id}" ${enchFree() >= c ? '' : 'disabled'}>Preparar ${priceH('rune', c)}</button>`;
-      return `<div class="rescard${on ? ' on' : ''}"><h4><span class="fdot" style="background:${k.c}"></span>${k.name}<small>${n}/${alqCap()} prontos</small></h4>${brew}<div class="rd">Efeito: <b>${k.txt}</b> por ${+alqDur(k).toFixed(1)} min · <span data-aa="${k.id}"></span>${n ? ` <a href="#" data-drink="${k.id}">beber</a>` : ''}</div><div class="rp"><i data-ap="${k.id}" style="width:0%"></i></div></div>`; }).join('');
+    $('alqList').innerHTML = ALQ.map(k => { const n = A.inv[k.id] || 0, on = A.cur === k.id, cap = alqCap(), full = n >= cap;
+      const brew = on ? '' : A.cur ? '<button class="btn" type="button" disabled>Caldeirão ocupado</button>' : full ? '<button class="btn" type="button" disabled>Prateleira cheia</button>' : `<button class="btn" type="button" data-brew="${k.id}" ${enchFree() >= c ? '' : 'disabled'}>Preparar ${priceH('rune', c)}</button>`;
+      const vidros = `<span class="avv" role="img" aria-label="${n} de ${cap} prontos">${Array.from({ length: cap }, (_, i) => atImg('fr_' + k.id, i < n ? '' : 'no')).join('')}</span>`;
+      return `<div class="avl alto${on ? ' on' : ''}${alqOn(k.id) ? ' ok' : ''}" style="--p1:${ALQ_COR[k.id]}"><div class="plc">${atImg('fr_' + k.id)}</div><div class="cx"><h3>${k.name}</h3><p class="efe"><b>${k.txt[0].toUpperCase() + k.txt.slice(1)}</b> por ${nfmt(alqDur(k), 1)} min</p><div class="ave">${vidros}<span class="avm">${n} de ${cap}</span></div>`
+        + (alqOn(k.id) ? `<p class="avon">Faz efeito por <b data-aa="${k.id}"></b></p>` : '') + (on ? `<span class="runeBar"><i data-ap="${k.id}"></i></span><p class="avon">Fica pronto em <b data-at="${k.id}"></b></p>` : '')
+        + `${brew || n ? `<div class="avb">${n ? `<button class="btn" type="button" data-drink="${k.id}">Beber</button>` : ''}${brew}</div>` : ''}</div></div>`; }).join('');
     $('alqList').querySelectorAll('[data-brew]').forEach(b => b.addEventListener('click', () => alqBrew(b.dataset.brew)));
-    $('alqList').querySelectorAll('[data-drink]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); alqDrink(b.dataset.drink); }));
+    $('alqList').querySelectorAll('[data-drink]').forEach(b => b.addEventListener('click', () => alqDrink(b.dataset.drink)));
   }
-  for (const k of ALQ) { const el = $('alqList').querySelector(`[data-aa="${k.id}"]`); if (el) el.textContent = alqOn(k.id) ? 'ativo, faltam ' + fmtTime((A.act[k.id] - now) / 1000) : 'inativo'; }
-  if (A.cur) { const f = Math.min(1, 1 - (A.end - now) / A.t), bar = $('alqList').querySelector(`[data-ap="${A.cur}"]`), bt = $('alqList').querySelector(`[data-at="${A.cur}"]`);
-    if (bar) bar.style.width = (f * 100).toFixed(1) + '%'; if (bt) bt.textContent = 'Faltam ' + fmtTime((A.end - now) / 1000); }
+  for (const k of ALQ) if (alqOn(k.id)) atTexto($('alqList').querySelector(`[data-aa="${k.id}"]`), atTempo((A.act[k.id] - now) / 1000));
+  if (A.cur) { const f = Math.min(1, 1 - (A.end - now) / A.t), bar = $('alqList').querySelector(`[data-ap="${A.cur}"]`); if (bar) bar.style.width = (f * 100).toFixed(1) + '%'; atTexto($('alqList').querySelector(`[data-at="${A.cur}"]`), atTempo((A.end - now) / 1000)); }
 }
+const ALQ_COR = { vigor: '#7a3a48', fartura: '#7a5c1c', raposa: '#7a4424', estelar: '#34589a' }, RES_ART = { tratado: ['mana', '#22606c'], toque: ['hand', '#5c3494'], economia: ['coin', '#2c6236'], cronos: ['hourglass', '#2c4488'], cerco: ['sword', '#80282e'], fauna: ['paw', '#884a1c'] };
 function renderLib() {
   if (curTab !== 'lib' || !S.res) return; const now = Date.now();
   const sig = RES.map(r => resLv(r.id)).join() + '|' + S.res.cur + '|' + RES.map(r => S.mana >= resCost(r, resLv(r.id)) ? 1 : 0).join('');
   if (sig !== RESV.sig) {
     RESV.sig = sig;
-    $('libList').innerHTML = RES.map(r => { const l = resLv(r.id), mx = l >= RES_MAX, on = S.res.cur === r.id;
-      const btn = mx ? '<span class="selo">Completo</span>' : on ? `<button class="btn" disabled data-rt="${r.id}">Lendo…</button>` : S.res.cur ? '<button class="btn" disabled>Outro livro aberto</button>' : `<button class="btn" data-res="${r.id}" ${S.mana >= resCost(r, l) ? '' : 'disabled'}>Ler ${priceH('mana', resCost(r, l))}</button>`;
-      return `<div class="rescard${on ? ' on' : ''}${mx ? ' max' : ''}"><h4>${r.name}<small>nível ${l}/${RES_MAX}</small></h4>${btn}<div class="rq">${r.d}</div><div class="rd">${l ? `Você tem: <b>${r.txt(l)}</b>` : 'Ainda não lido'}${mx ? '' : `<br>Próximo nível: <b>${r.txt(l + 1)}</b> · leva ${fmtTime(resTime(r, l))}`}</div><div class="rp"><i data-rp="${r.id}" style="width:${mx ? 100 : 0}%"></i></div></div>`; }).join('');
+    const val = (r, l) => l ? r.txt(l).match(/\+?\d+%/)[0] : '0%';
+    $('libList').innerHTML = RES.map(r => { const l = resLv(r.id), mx = l >= RES_MAX, on = S.res.cur === r.id, [ic, cor] = RES_ART[r.id];
+      const btn = mx ? '<span class="selo">Completo</span>' : on ? `<span class="runeBar"><i data-rp="${r.id}"></i></span><p class="avon">Termina em <b data-rt="${r.id}"></b></p>` : S.res.cur ? '<button class="btn" type="button" disabled>Outro livro aberto</button>' : `<button class="btn" type="button" data-res="${r.id}" ${S.mana >= resCost(r, l) ? '' : 'disabled'}>Ler ${priceH('mana', resCost(r, l))}</button>`;
+      return `<div class="avl alto${on ? ' on' : ''}" style="--p1:${cor}"><div class="plc livro">${atImg('lv_' + r.id)}${trIco(ic)}<span class="lv">Nível ${l} de ${RES_MAX}</span></div><div class="cx"><h3>${r.name}</h3><p>${r.d}</p><div class="avn"><b>${val(r, l)}</b>${mx ? '' : `${SETA_NUM}<b class="mais">${val(r, l + 1)}</b>`}</div>${mx || on ? '' : `<span class="avm">Leva ${atTempo(resTime(r, l))} de leitura</span>`}${btn}</div></div>`; }).join('');
     $('libList').querySelectorAll('[data-res]').forEach(b => b.addEventListener('click', () => resStart(b.dataset.res)));
   }
-  if (S.res.cur) { const k = Math.min(1, 1 - (S.res.end - now) / S.res.t), bar = $('libList').querySelector(`[data-rp="${S.res.cur}"]`), bt = $('libList').querySelector(`[data-rt="${S.res.cur}"]`);
-    if (bar) bar.style.width = (k * 100).toFixed(1) + '%'; if (bt) bt.textContent = 'Pronto em ' + fmtTime((S.res.end - now) / 1000); }
+  if (S.res.cur) { const k = Math.min(1, 1 - (S.res.end - now) / S.res.t), bar = $('libList').querySelector(`[data-rp="${S.res.cur}"]`); if (bar) bar.style.width = (k * 100).toFixed(1) + '%'; atTexto($('libList').querySelector(`[data-rt="${S.res.cur}"]`), atTempo((S.res.end - now) / 1000)); }
 }
 const manaMult = () => fusMult() * leyMult() * pathMult() * treeMult() * moonMult() * floorMult() * runeMult() * achMult() * blessMul('prod') * buffMult() * serieMult() * focoMult() * globalMult() * (1 + relicVal('mana')) * (1 + armVal('altar')) * villageMult() * charmMult() * memMult();
 // v254 (pedido do Vander): bônus pequenos juntos em dois grupos. Bônus da Vila (permanentes) e Encantos do dia (que passam)

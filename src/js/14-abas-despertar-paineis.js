@@ -245,31 +245,32 @@ function dailyReward() { return Math.max(200, mps() * 600) * (has('diario') ? 3 
 const dailyMins = () => Math.round(10 * (has('diario') ? 3 : 1) * (1 + 0.5 * enchLvl('diario2')) * (1 + enchLvl('diario3'))); // v231: o prêmio da tarefa em minutos de produção, escrito no cartão
 function claimDaily(i) {
   const D = ensureDaily(), t = D.list[i]; if (!t || t.got || t.prog < t.goal) return;
-  t.got = true; const m = dailyReward(); gain(m); { const row = document.querySelectorAll('#dailyList .daily button')[i] || $('dailyList'); flyFrom(row, 'mana', 8); } let sh = 0; if (hordesOpen()) { sh = 10 + S.bestWave * 2; S.shards += sh; }
+  t.got = true; const m = dailyReward(); gain(m); { const row = document.querySelectorAll('#dailyList .avl button')[i] || $('dailyList'); flyFrom(row, 'mana', 8); } let sh = 0; if (hordesOpen()) { sh = 10 + S.bestWave * 2; S.shards += sh; }
   SND.play('melhoria');
   if (D.list.every(x => x.got)) { S.dailySets = (S.dailySets || 0) + 1; toast(`Todas as tarefas do dia cumpridas! (${S.dailySets} no total)`, 3500); }
   else toast(`Tarefa cumprida: +${fmt(m)} de mana (${dailyMins()} min de produção)${sh ? ` e +${sh} Fragmentos` : ''}.`, 2500);
   dailyKey = ''; renderShop(true);
 }
 let dailyKey = '';
+const DAILY_ART = { tap: ['hand', '#2f8a9a'], buy: ['bag', '#a86a24'], comet: ['comet', '#3f5fb8'], kill: ['skull', '#a03a44'], rain: ['cloud', '#4a6f9a'], mer: ['coin', '#8a6a1c'] };
 function renderDaily() {
   const D = ensureDaily(), el = $('dailyList'); if (!el) return false;
   const key = D.day + D.list.map(t => t.id + t.got).join();
   if (key !== dailyKey) {
-    dailyKey = key; el.innerHTML = '';
+    dailyKey = key; el.innerHTML = trnPares([[`${D.list.filter(t => t.got).length} de ${D.list.length}`, 'feitas hoje'], [fmt(S.dailySets || 0), (S.dailySets || 0) === 1 ? 'dia completo' : 'dias completos']]);
     D.list.forEach((t, i) => {
-      const def = DAILY_POOL.find(d => d.id === t.id), row = document.createElement('div'); row.className = 'daily';
-      row.innerHTML = '<span class="dt"><span class="dtt"></span><small class="drw"></small></span><button class="btn" type="button">Receber</button><span class="dp"><i></i></span><span class="dn"></span>';
-      row.querySelector('.dtt').textContent = def ? def.txt(t.goal) : t.id; row.querySelector('button').addEventListener('click', () => claimDaily(i)); el.appendChild(row);
+      const def = DAILY_POOL.find(d => d.id === t.id), [ic, cor] = DAILY_ART[t.id] || ['hand', '#a8842a'], row = document.createElement('div'); row.className = 'avl'; row.style.setProperty('--p1', cor);
+      row.innerHTML = `<div class="plc">${trIco(ic)}</div><div class="cx"><h3></h3><div class="avfs"></div><span class="runeBar"><i></i></span><div class="ave"><b class="dn"></b><button class="btn" type="button">Receber</button></div></div>`;
+      row.querySelector('h3').textContent = def ? def.txt(t.goal) : t.id; row.querySelector('button').addEventListener('click', () => claimDaily(i)); el.appendChild(row);
     });
   }
   let any = false;
-  [...el.children].forEach((row, i) => {
+  el.querySelectorAll('.avl').forEach((row, i) => {
     const t = D.list[i]; if (!t) return; const ok = t.prog >= t.goal && !t.got; any = any || ok;
-    row.querySelector('.dp i').style.width = (t.prog / t.goal * 100).toFixed(1) + '%';
-    row.querySelector('.dn').textContent = t.got ? 'Recebida' : `${fmt(Math.floor(t.prog))} / ${fmt(t.goal)}`;
-    { const rw = row.querySelector('.drw'), tx = t.got ? '' : `Prêmio: ${dailyMins()} min de produção (+${fmt(dailyReward())} de mana)${hordesOpen() ? ` e +${fmt(10 + S.bestWave * 2)} Fragmentos` : ''}`; if (rw.textContent !== tx) rw.textContent = tx; }
-    const b = row.querySelector('button'); b.disabled = !ok; b.hidden = t.got; row.classList.toggle('ok', ok); row.classList.toggle('got', t.got);
+    row.querySelector('.runeBar i').style.width = (t.got ? 100 : t.prog / t.goal * 100).toFixed(1) + '%';
+    atTexto(row.querySelector('.dn'), t.got ? 'Prêmio recebido' : `${fmt(Math.floor(t.prog))} de ${fmt(t.goal)}`);
+    atFichas(row.querySelector('.avfs'), t.got ? [] : [['mana', dailyReward()], ...(hordesOpen() ? [['shard', 10 + S.bestWave * 2]] : [])]);
+    const b = row.querySelector('button'); b.disabled = !ok; b.hidden = !ok; row.classList.toggle('ok', ok); row.classList.toggle('got', t.got);
   });
   return any;
 }

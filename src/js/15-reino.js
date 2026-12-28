@@ -3,9 +3,9 @@
    mandam carroças com ajuda e fazem pedidos. A ajuda é em itens e batalha, nunca em produção de mana, para não acelerar a economia.
    Nada volta atrás no Despertar. Modelos em 15-reino-modelos.js. */
 const VILAS = [
-  { id: 'moinho', nome: 'Vila do Moinho', cor: ['#a8642a', '#4a260e'], glow: '#ffd36a', manda: 'Refeições para a raposa e sementes para o jardim', obra: 'Moinho gigante' },
-  { id: 'forja', nome: 'Vila da Forja', cor: ['#3f5a94', '#1a2748'], glow: '#7fd4ff', manda: 'Fragmentos', obra: 'Grande forja' },
-  { id: 'arqueiros', nome: 'Vila dos Arqueiros', cor: ['#2f7a48', '#123a22'], glow: '#9fe87a', manda: 'Flechas: os arqueiros atiram nas hordas', obra: 'Torre de vigia' },
+  { id: 'moinho', nome: 'Vila do Moinho', cor: ['#a8642a', '#4a260e'], glow: '#ffd36a', manda: 'Refeições para a raposa e sementes para o jardim', traz: 'refeições para a raposa e sementes para o jardim', obra: 'Moinho gigante' },
+  { id: 'forja', nome: 'Vila da Forja', cor: ['#3f5a94', '#1a2748'], glow: '#7fd4ff', manda: 'Fragmentos', traz: 'Fragmentos', obra: 'Grande forja' },
+  { id: 'arqueiros', nome: 'Vila dos Arqueiros', cor: ['#2f7a48', '#123a22'], glow: '#9fe87a', manda: 'Flechas: os arqueiros atiram nas hordas', traz: 'flechas para os arqueiros atirarem nas hordas', obra: 'Torre de vigia' },
 ];
 const REINO_CIRC = 8, VILA_MAX = 5;
 const VILA_SEG = [300, 1800, 5400, 10800, 21600]; // preço de cada nível, em segundos de produção
@@ -177,20 +177,23 @@ function renderReino() {
   const B = $('reinoBox'); if (!B) return; const R = reinoS(), aberto = reinoOpen(), now = Date.now();
   const sig = guerraSig() + REI.foc + aberto + R.fl + '|' + R.sem + '|' + H_.active + '|' + VILAS.map(V => { const v = vilaS(V.id), p = pedidoProg(V.id); return [v.lv, v.n, v.pc, p && p.P.id + p.n + p.pode, vilaFalta(V.id), S.mana >= vilaCusto(V.id), (v.tr || 0) > now].join(); }).join('|');
   if (sig !== REI.sig) { REI.sig = sig;
-    const abas = `<div class="rtabs" role="tablist">${[['v', 'Vilarejos'], ['k', 'Reinos'], ['f', 'Fortaleza']].map(([k, n]) => `<button class="btn small${REI.aba === k ? ' on' : ' sec'}" type="button" role="tab" aria-selected="${REI.aba === k}" data-rv="aba" data-id="${k}">${n}</button>`).join('')}</div>`;
-    if (REI.aba !== 'v') B.innerHTML = abas + (REI.aba === 'k' ? reinosHtml() : fortHtml()); else B.innerHTML = abas + (aberto ? '' : `<div class="rescard"><h4>Vilarejos na névoa</h4><div class="rd">O mago aprende a restaurá-los no <b>Círculo Estelar ${REINO_CIRC}</b>.</div></div>`) + VILAS.map(V => { const v = vilaS(V.id), p = pedidoProg(V.id), f = vilaFalta(V.id), pode = !f && S.mana >= vilaCusto(V.id) && !H_.active;
-      const est = Array.from({ length: VILA_MAX }, (_, i) => `<i class="${i < v.lv ? 'on' : ''}"></i>`).join('');
-      const extra = V.id === 'arqueiros' && v.lv ? `<span>Flechas guardadas: <b>${R.fl}/${FLECHA_MAX}</b></span>` : V.id === 'moinho' && R.sem ? `<span>Sementes grátis: <b>${R.sem}</b></span>` : '';
-      return `<div class="vila${v.lv ? '' : ' apag'}${REI.foc === V.id ? ' foco' : ''}" style="--f1:${V.cor[0]};--f2:${V.cor[1]}"><div class="vtop"><h3>${V.nome}</h3><div class="vlv" role="img" aria-label="Nível ${v.lv} de ${VILA_MAX}">${est}</div><button class="btn small" type="button" data-rv="ver" data-id="${V.id}">${REI.foc === V.id ? 'Voltar' : 'Ver'}</button></div>`
-        + `<p>${v.lv ? `Manda: ${V.manda.toLowerCase()}.` : `Está na névoa. Restaurada, manda: ${V.manda.toLowerCase()}.`}</p>`
-        + (v.lv ? `<div class="vlin"><span>${v.n ? `<b>${v.n} carroça${v.n > 1 ? 's' : ''}</b> esperando` : ''}<em data-vt="${V.id}"></em></span>${v.n ? `<button class="btn small" type="button" data-rv="rec" data-id="${V.id}">Receber</button>` : ''}</div>${extra ? `<div class="vlin">${extra}</div>` : ''}` : '')
-        + (v.lv ? `<div class="vped${p && p.ok ? ' ok' : ''}">${p ? `<span><b>Pedido:</b> ${p.P.txt}<small>${p.pode || p.ok ? `${p.n} de ${p.P.n}` : 'Ainda fechado neste Despertar'} · paga 2 cargas</small></span>${p.ok ? `<button class="btn small" type="button" data-rv="ent" data-id="${V.id}">Entregar</button>` : `<button class="btn small sec" type="button" data-rv="tro" data-id="${V.id}" ${(v.tr || 0) > now ? 'disabled' : ''}>Trocar</button>`}` : `<span data-vp="${V.id}"></span>`}</div>` : '')
-        + (v.lv >= VILA_MAX ? `<div class="vmax">${V.obra} de pé: vilarejo completo</div>` : `<button class="btn vbuy" type="button" data-rv="up" data-id="${V.id}" ${pode ? '' : 'disabled'}>${f ? f : `${v.lv ? `Crescer ao nível ${v.lv + 1}` : 'Restaurar'} <span data-vc="${V.id}">${priceH('mana', vilaCusto(V.id))}</span>`}</button>`) + '</div>'; }).join(''); }
+    const abas = `<div class="avabas" role="tablist">${[['v', 'Vilarejos'], ['k', 'Reinos'], ['f', 'Fortaleza']].map(([k, n]) => `<button class="btn${REI.aba === k ? ' on' : ''}" type="button" role="tab" aria-selected="${REI.aba === k}" data-rv="aba" data-id="${k}">${n}</button>`).join('')}</div>`;
+    B.innerHTML = abas + (REI.aba === 'k' ? reinosHtml() : REI.aba === 'f' ? fortHtml() : (aberto ? '' : `<div class="avaviso"><h3>Vilarejos na névoa</h3><p>O mago aprende a restaurá-los no Círculo Estelar ${REINO_CIRC}.</p></div>`) + VILAS.map(V => vilaHtml(V, now)).join('')); }
   for (const k of REINOS) { const e = B.querySelector(`[data-am="${k.id}"]`); if (e && fi() + 1 >= REINO_CIRC) { const h = fmt(amzMana(k.id)); if (e.dataset.k !== h) { e.dataset.k = h; e.innerHTML = priceH('mana', amzMana(k.id)); } } }
   for (const V of VILAS) { const v = vilaS(V.id), e = B.querySelector(`[data-vt="${V.id}"]`), q = B.querySelector(`[data-vp="${V.id}"]`), c = B.querySelector(`[data-vc="${V.id}"]`);
-    if (e) { const tx = v.n >= cargaMax(v.lv) ? ' · estrada cheia' : `${v.n ? ' · próxima' : 'Próxima carroça'} em ${fmtTime(Math.max(1, (v.t + VILA_MIN[v.lv] * 60000 - now) / 1000))}`; if (e.textContent !== tx) e.textContent = tx; }
-    if (q) { const tx = `Próximo pedido em ${fmtTime(Math.max(1, ((v.pn || 0) - now) / 1000))}`; if (q.textContent !== tx) q.textContent = tx; }
+    atTexto(e, v.n >= cargaMax(v.lv) ? 'A estrada está cheia' : `Próxima carroça em ${atTempo(Math.max(1, (v.t + VILA_MIN[v.lv] * 60000 - now) / 1000))}`); atTexto(q, `Próximo pedido em ${atTempo(Math.max(1, ((v.pn || 0) - now) / 1000))}`);
     if (c) { const k = fmt(vilaCusto(V.id)); if (c.dataset.k !== k) { c.dataset.k = k; c.innerHTML = priceH('mana', vilaCusto(V.id)); } } }
+}
+// cartão grande do Reino Vivo: foto do lugar como ele está no mapa, nome, medidor e o botão Ver
+const reinoCarta = (id, foto, cor, nome, medidor, meio, cinza) => `<div class="trcard avilha${REI.foc === id ? ' foco' : ''}${cinza ? ' cinza' : ''}" style="--p1:${cor}"><div class="plc">${atFoto(foto)}<button class="btn sec" type="button" data-rv="ver" data-id="${id}">${REI.foc === id ? 'Voltar' : 'Ver no mapa'}</button></div><div class="cx"><div class="ave"><h3>${nome}</h3>${medidor}</div>${meio}</div></div>`;
+const reinoNivel = (n, max, fala) => `<span class="avniv" role="img" aria-label="${fala}">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
+function vilaHtml(V, now) {
+  const R = reinoS(), v = vilaS(V.id), p = pedidoProg(V.id), f = vilaFalta(V.id), pode = !f && S.mana >= vilaCusto(V.id) && !H_.active;
+  const guarda = V.id === 'arqueiros' && v.lv ? `<p class="avlin"><span>Flechas guardadas</span><b>${R.fl} de ${FLECHA_MAX}</b></p>` : V.id === 'moinho' && R.sem ? `<p class="avlin"><span>Sementes grátis</span><b>${R.sem}</b></p>` : '';
+  return reinoCarta(V.id, `vila.${V.id}.${v.lv}`, V.cor[0], V.nome, reinoNivel(v.lv, VILA_MAX, `Nível ${v.lv} de ${VILA_MAX}`), `<p>${v.lv ? 'Manda' : 'Está na névoa. Restaurada, manda'} ${V.traz}.</p>`
+    + (v.lv ? `<div class="avlin${v.n ? ' ok' : ''}"><span>${v.n ? `<b>${v.n} carroça${v.n > 1 ? 's' : ''} na porta</b>` : ''}<small data-vt="${V.id}"></small></span>${v.n ? `<button class="btn" type="button" data-rv="rec" data-id="${V.id}">Receber</button>` : ''}</div>${guarda}`
+      + (p ? `<div class="avlin${p.ok ? ' ok' : ''}"><span><b>Pedido: ${p.P.txt[0].toLowerCase() + p.P.txt.slice(1)}</b><small>${p.pode || p.ok ? `${p.n} de ${p.P.n}` : 'Ainda fechado neste Despertar'}, paga 2 cargas</small></span>${p.ok ? `<button class="btn" type="button" data-rv="ent" data-id="${V.id}">Entregar</button>` : `<button class="btn sec" type="button" data-rv="tro" data-id="${V.id}" ${(v.tr || 0) > now ? 'disabled' : ''}>Trocar</button>`}</div>` : `<div class="avlin"><small data-vp="${V.id}"></small></div>`) : '')
+    + (v.lv >= VILA_MAX ? `<span class="selo">Completa: ${V.obra.toLowerCase()} de pé</span>` : `<button class="btn" type="button" data-rv="up" data-id="${V.id}" ${pode ? '' : 'disabled'}>${f ? f : `${v.lv ? `Crescer ao nível ${v.lv + 1}` : 'Restaurar'} <span data-vc="${V.id}">${priceH('mana', vilaCusto(V.id))}</span>`}</button>`), !v.lv);
 }
 $('reinoBox').addEventListener('click', e => { const b = e.target.closest('[data-rv]'); if (!b || b.disabled) return; const id = b.dataset.id, a = b.dataset.rv;
   if (a === 'ver') { if (REI.foc === id) reinoSolta(); else if (H_.active) toast('Termine a horda primeiro.', 2500); else reinoFoca(id); }

@@ -12,13 +12,14 @@ const CARTA_PAL = {
 };
 let ARTE_GUERRA = '';
 // foto da sala do alto: a primeira cor da paleta é a da parede
+function salaCena() { const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight('#ffe4d8', '#2a1830', 0.62)); const sol = new THREE.DirectionalLight('#fff', 0.68); sol.position.set(-3, 4, 4); cena.add(sol); return cena; }
+function salaCam() { const cam = new THREE.PerspectiveCamera(22, 414 / 130, 0.1, 60); cam.position.set(0, 2.55, 6.6); cam.lookAt(0, 1.08, 0); return cam; }
 function pintaSala3d(pal) {
-  const cena = new THREE.Scene(); cena.background = new THREE.Color(Object.values(pal)[0][0]); cena.add(new THREE.HemisphereLight('#ffe4d8', '#2a1830', 0.62)); const sol = new THREE.DirectionalLight('#fff', 0.68); sol.position.set(-3, 4, 4); cena.add(sol);
+  const cena = salaCena(); cena.background = new THREE.Color(Object.values(pal)[0][0]);
   const mat = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), g = new THREE.Group();
   for (const n in pal) g.add(new THREE.Mesh(blenderGeo(n, pal[n]), mat));
   outline(g); cena.add(g); g.updateMatrixWorld(true);
-  const cam = new THREE.PerspectiveCamera(22, 414 / 130, 0.1, 60); cam.position.set(0, 2.55, 6.6); cam.lookAt(0, 1.08, 0);
-  thumbR.setSize(828, 260); thumbR.render(cena, cam); const url = thumbR.domElement.toDataURL('image/jpeg', 0.9); mat.dispose(); return url;
+  thumbR.setSize(828, 260); thumbR.render(cena, salaCam()); const url = thumbR.domElement.toDataURL('image/jpeg', 0.9); mat.dispose(); return url;
 }
 async function artesGuerra() {
   if (!THREEOK) return;

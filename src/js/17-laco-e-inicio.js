@@ -29,11 +29,11 @@ function frame(now) {
 async function artesAbrem() {
   window.__artes = 0;
   for (const k of ['torre-fotos', 'torre-monstros', 'torre-artes']) try { localStorage.removeItem(k); } catch (e) {} // versões antigas guardavam as fotos no mesmo espaço do progresso
-  for (const f of [foeAbre, icones3d, makeThumbnails, artesMelhorias, artesGuerra, artesColecao, artesDespertar, artesMascote, artesTreinos, artesAtividades, artesCosmeticos]) { try { await f(); } catch (e) { console.warn('arte fora', e); } }
+  for (const f of [foeAbre, icones3d, makeThumbnails, artesMelhorias, artesGuerra, artesHorda, artesColecao, artesDespertar, artesMascote, artesTreinos, artesAtividades, artesCosmeticos]) { try { await f(); } catch (e) { console.warn('arte fora', e); } }
   renderShop(true); renderRelics(); salaPinta(); window.__artes = 1; // os testes esperam por aqui
 }
 function start() {
-  for (const k of ['torre-monstros', 'torre-icones-3d', THUMB_KEY, ARTE_KEY, GUERRA_KEY, COLECAO_KEY, DESPERTAR_KEY, 'torre-toca', TREINO_KEY, ATIV_KEY, COS_KEY]) BANCO_JA[k] = jogoBanco(null, k);
+  for (const k of ['torre-monstros', 'torre-icones-3d', THUMB_KEY, ARTE_KEY, GUERRA_KEY, HORDA_KEY, COLECAO_KEY, DESPERTAR_KEY, 'torre-toca', TREINO_KEY, ATIV_KEY, COS_KEY]) BANCO_JA[k] = jogoBanco(null, k);
   const had = load();
   if (THREEOK) { try { initScene(); } catch (e) { THREEOK = false; console.error("3D falhou:", e); } }
   gfxApply(false);

@@ -897,7 +897,19 @@ $('treeOpen').addEventListener('click', openTree); $('treeClose').addEventListen
 $('treeView').addEventListener('pointerdown', e => { e.stopPropagation(); if (e.target === $('treeView')) closeTree(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && TREEV.open) closeTree(); });
 const achEls = {};
-ACHS.forEach(([id, nm, tx]) => { const d = document.createElement('div'); d.className = 'ach'; d.innerHTML = `<b></b>`; d.querySelector('b').textContent = nm; d.append(tx); $('achList').appendChild(d); achEls[id] = d; });
+// conquistas em grupos que abrem com um toque: [nome, ícone, cor, começos dos ids]
+const ACH_GRUPOS = [
+  ['Toques', 'hand', '#2f8f9a', 'toq cmb raj rit'], ['Cajado', 'wand', '#7a4ac8', 'ond car afi tra cen foc eru for tem vig'], ['Familiares', 'paw', '#c0702c', 'fam fenix ent tita kraken dragao'], ['Mana e Despertar', 'mana', '#2f7fc0', 'man awk pth arv'],
+  ['Batalha', 'sword', '#b03a4a', 'kil tro gos lic hor ser blo bes sin spl ven due'], ['Céu', 'comet', '#3f50b8', 'com cst chu wx met bal'], ['Natureza', 'sprout', '#4a8f3a', 'pet gar fis vag wel nat'], ['Ofícios e tesouros', 'key', '#b8862a', ''],
+].map(([nome, ico, cor, ids]) => ({ nome, ico, cor, ids: ids.split(' ').filter(Boolean), itens: [] }));
+const achGrupo = id => ACH_GRUPOS.find(g => g.ids.includes(id) || g.ids.includes(id.replace(/\d+$/, ''))) || ACH_GRUPOS[ACH_GRUPOS.length - 1]; // o último junta o que sobrar
+ACHS.forEach(([id, nm, tx]) => { const d = document.createElement('div'); d.className = 'ach'; d.innerHTML = `<i></i><b></b><span></span>`; d.querySelector('b').textContent = nm; d.querySelector('span').textContent = tx; achGrupo(id).itens.push(id); achEls[id] = d; });
+ACH_GRUPOS.forEach(g => {
+  const s = document.createElement('section'); s.className = 'agr'; s.style.setProperty('--p1', g.cor);
+  s.innerHTML = `<button type="button" class="agh" aria-expanded="false"><span class="agi"></span><b>${g.nome}</b><em></em><span class="agb"><i></i></span></button><div class="agl" hidden></div>`;
+  const b = s.firstChild, L = s.lastChild; g.itens.forEach(id => L.appendChild(achEls[id])); b.addEventListener('click', () => { L.hidden = !L.hidden; b.setAttribute('aria-expanded', String(!L.hidden)); });
+  $('achList').appendChild(s); g.el = s;
+});
 let achBoot = true;
 function checkAchs() {
   if (!S.ach) S.ach = {}; const got = [];
@@ -909,17 +921,20 @@ function checkAchs() {
 function renderAchs() {
   $('achHead').firstChild.textContent = 'Conquistas';
   ACHS.forEach(([id]) => achEls[id].classList.toggle('on', !!S.ach[id]));
+  ACH_GRUPOS.forEach(g => { const n = g.itens.filter(id => S.ach[id]).length, tot = g.itens.length, q = s => g.el.querySelector(s); q('em').textContent = `${n} de ${tot}`; q('.agb i').style.width = n / tot * 100 + '%'; g.el.classList.toggle('cheio', n === tot);
+    if (ICO3D_IMG[g.ico] && !q('.agi img')) q('.agi').innerHTML = `<img alt="" src="${ICO3D_IMG[g.ico]}">`; });
 }
 const relEls = {};
-RELICS.forEach(r => { const b = makeItem(icoOf('RELICS', r), r.color, true); b.classList.add('static'); b.tabIndex = -1; $('relList').appendChild(b); relEls[r.id] = b; });
+RELICS.forEach(r => { const b = document.createElement('div'); b.className = 'relq'; b.style.setProperty('--p1', `color-mix(in srgb, ${r.color} 60%, #1c1238)`); b.innerHTML = '<div class="plc"><canvas></canvas><span class="lv"></span></div><b></b><strong></strong><span class="ds"></span>'; drawIcon(b.querySelector('canvas'), icoOf('RELICS', r), r.color); $('relList').appendChild(b); relEls[r.id] = b; });
 function renderRelics() {
   RELICS.forEach(r => {
     const b = relEls[r.id]; const lv = relicLvl(r.id);
-    b.querySelector('.nm').textContent = lv ? r.name : '???';
-    b.querySelector('.ds').textContent = lv ? r.txt(relicVal(r.stat)) : 'Ainda não encontrada. Derrote inimigos das hordas.';
-    b.querySelector('.own').textContent = lv ? `nv ${lv}` : '';
-    setCost(b, '');
-    b.classList.toggle('locked', !lv);
+    const u = COL_IMG['r:' + r.id], cv = b.querySelector('canvas'); if (u && cv) { const im = document.createElement('img'); im.alt = ''; im.src = u; cv.replaceWith(im); }
+    const [, antes, num, depois] = /^(.*?)([+]?[\d.,]+%)\s*(.*)$/.exec(r.txt(relicVal(r.stat))) || [0, '', '', '']; // o número vai em destaque; o resto da frase embaixo
+    b.querySelector('b').textContent = lv ? r.name : '???'; b.querySelector('strong').textContent = lv ? num : '';
+    b.querySelector('.ds').textContent = lv ? (antes.trim() + ' ' + depois).trim() : 'Ainda não encontrada';
+    b.querySelector('.lv').textContent = lv ? `Nível ${lv}` : ''; b.querySelector('.lv').hidden = !lv;
+    b.classList.toggle('oculta', !lv);
   });
 }
 let unseenRelic = false;

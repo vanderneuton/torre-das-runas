@@ -74,6 +74,7 @@ const SALAS = {
 };
 // as telas de dentro de Melhorias usam a mesma forja em 3D da entrada; muda só o nome (pedido do Vander)
 for (const k of ['war', 'war:spells', 'war:arm', 'war:pact']) { const antes = SALAS[k].d, v0 = SALAS[k].v; Object.assign(SALAS[k], { v: () => ARTE_GUERRA ? 'g' : v0 ? v0() : 1, d: () => ARTE_GUERRA ? `<image href="${ARTE_GUERRA}" width="414" height="130"/>` : antes() }); } // a mesma sala de guerra em 3D nas quatro telas da Batalha
+for (const k of ['rel', 'rel:relic', 'rel:achs', 'rel:atlas', 'rel:fish']) { const antes = SALAS[k].d; Object.assign(SALAS[k], { v: () => ARTE_MUSEU ? 'm' : 1, d: () => ARTE_MUSEU ? `<image href="${ARTE_MUSEU}" width="414" height="130"/>` : antes() }); } // o mesmo museu em 3D nas cinco telas de Colecionáveis
 for (const k of ['upg:list', 'upg:forja', 'upg:fus', 'upg:castelo', 'upg:path']) Object.assign(SALAS[k], { v: SALAS.upg.v, d: SALAS.upg.d });
 function salaChave() { if (curTab in CV) return CV[curTab] ? curTab + ':' + CV[curTab] : curTab;
   if (curTab === 'war') for (const k of ['spells', 'arm', 'pact']) if (!$('wv-' + k).hidden) return 'war:' + k; return curTab; }

@@ -27,7 +27,7 @@ function arteLinha(src) {
   const s = tela(); s.getContext('2d').putImageData(d, 0, 0);
   const o = tela(), oc = o.getContext('2d');
   for (let k = 0; k < 24; k++) oc.drawImage(s, Math.cos(k * Math.PI / 12) * 6, Math.sin(k * Math.PI / 12) * 6);
-  oc.drawImage(a, 0, 0); return o.toDataURL();
+  oc.drawImage(a, 0, 0); return o.toDataURL("image/webp", 0.92);
 }
 /* a sala do alto da aba, em 3D: paredes, chão, janela, estante e velas, com a forja acesa e a bigorna com o cajado */
 const SALA_PAL = {

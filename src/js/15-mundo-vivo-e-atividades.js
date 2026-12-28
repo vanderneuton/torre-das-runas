@@ -108,9 +108,12 @@ function constTick(dt) {
 function renderAtlas() {
   const L = $('atlasList'); if (!L) return; L.innerHTML = '';
   CONSTS.forEach(C => { const n = S.consts[C.id] || 0, d = document.createElement('div'); d.className = 'atl' + (n ? ' on' : '');
-    const pts = C.p.map(([u, v]) => `${4 + u * 52},${4 + v * 36}`).join(' ');
-    d.innerHTML = `<svg viewBox="0 0 60 44"><polyline points="${pts}${C.close ? ' ' + (4 + C.p[0][0] * 52) + ',' + (4 + C.p[0][1] * 36) : ''}" fill="none" stroke="${n ? '#fff1a8' : '#4a5278'}" stroke-width="2"/>${C.p.map(([u, v]) => `<circle cx="${4 + u * 52}" cy="${4 + v * 36}" r="2.6" fill="${n ? '#ffffff' : '#5a6390'}"/>`).join('')}</svg><b></b><small></small>`;
-    d.querySelector('b').textContent = n ? C.name : '???'; d.querySelector('small').textContent = n ? `${n}× desenhada` : 'Ainda não vista'; L.appendChild(d); });
+    const X = u => 26 + u * 68, Y = v => 17 + v * 48, pts = C.p.map(([u, v]) => `${X(u)},${Y(v)}`).join(' ');
+    const linha = pts + (C.close ? ' ' + X(C.p[0][0]) + ',' + Y(C.p[0][1]) : ''), ponta = (x, y, r, cor, s) => `<path d="M${x} ${y - r}l${r * .3} ${r * .7} ${r * .7} ${r * .3}-${r * .7} ${r * .3}-${r * .3} ${r * .7}-${r * .3}-${r * .7}-${r * .7}-${r * .3} ${r * .7}-${r * .3}Z" fill="${cor}"${s ? ' stroke="#05060c" stroke-width="2" stroke-linejoin="round" paint-order="stroke"' : ''}/>`;
+    // céu com morros embaixo; a constelação achada acende em ouro
+    d.innerHTML = `<svg viewBox="0 0 120 92" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="120" height="92" fill="${n ? '#2b3fae' : '#1a2358'}"/><circle cx="60" cy="40" r="44" fill="${n ? '#3a54cc' : '#202b68'}"/>${[[10, 14], [108, 20], [16, 58], [104, 60], [52, 6], [90, 8]].map(([x, y], i) => ponta(x, y, 2 + i % 3, n ? '#cfe0ff' : '#4a5796')).join('')}
+      <path d="M-4 84Q18 70 40 80T84 78T124 74V96H-4Z" fill="${n ? '#1a2468' : '#121840'}"/><polyline points="${linha}" fill="none" stroke="#05060c" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${linha}" fill="none" stroke="${n ? '#ffd36a' : '#46528e'}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${C.p.map(([u, v]) => ponta(X(u), Y(v), n ? 8 : 6, n ? '#fff6c8' : '#6a78b8', 1)).join('')}</svg><b></b><small></small>`;
+    d.querySelector('b').textContent = n ? C.name : '???'; d.querySelector('small').textContent = n ? `Desenhada ${n} ${n > 1 ? 'vezes' : 'vez'}` : 'Ainda não vista'; L.appendChild(d); });
   $('atlasBonus').textContent = `+${2 * constFound()}% de produção`; renderFishLog();
 }
 /* ================= BESTIÁRIO (v152) ================= */
@@ -614,15 +617,17 @@ function renderFishLog(live) {
   FISH.forEach((f, i) => { const n = S.fish[f.id] || 0, mk = fishMarks(f.id), nx = FISH_MARKS[mk], prev = mk ? FISH_MARKS[mk - 1] : 0;
     const d = document.createElement('div'); d.className = 'frow' + (n ? ' on' : '') + (mk >= 4 ? ' done' : ''); d.style.setProperty('--fc', f.col);
     const bar = FISH_MARKS.map((m, j) => `<i class="${n >= m ? 'ok' : ''}" style="left:${25 * (j + 1)}%"><span>${m}</span></i>`).join(''), fw = mk >= 4 ? 100 : 25 * (mk + (n - prev) / (nx - prev)); // metas com o mesmo espaço entre si
-    const ups = FISH_UPS.filter(u => u.fish === f.id).map(u => { const own = has(u.id), ok = u.req(S);
-      if (own) return `<div class="fup own"><b>${u.mark}</b><span class="fn"></span><span class="fd">✓</span></div>`;
+    // aparecem os prêmios já liberados e só o próximo; os outros continuam em segredo
+    const meus = FISH_UPS.filter(u => u.fish === f.id).filter(u => has(u.id) || u.req(S) || u.mark === nx);
+    const ups = meus.map(u => { const own = has(u.id), ok = u.req(S);
+      if (own) return `<div class="fup own"><b>${u.mark}</b><span class="fn"></span><span class="fd">Ativo</span></div>`;
       if (ok) return `<button class="fup buy" type="button" data-fup="${u.id}"${S.mana < u.cost ? ' aria-disabled="true"' : ''}><b>${u.mark}</b><span class="fn"></span>${priceH('mana', u.cost)}</button>`;
-      return `<div class="fup lock"><b>${u.mark}</b><span class="fn"></span><span class="fd">Pesque ${u.mark}</span></div>`; }).join('');
-    d.innerHTML = `<div class="fhead">${fishIco(f, n)}<div class="ftx"><b class="fnm"></b><small class="frar">${'★'.repeat(f.st)}<span>${f.rar}</span></small><small class="finfo"></small></div><div class="fcount">${fmt(n)}</div></div>
-      <div class="fmeta"><div class="fmfill" style="width:${fw}%"></div>${bar}</div><div class="fups">${ups}</div>`;
+      return `<div class="fup lock"><b>${u.mark}</b><span class="fn"></span></div>`; }).join('');
+    d.innerHTML = `<div class="plc">${fishIco(f, n)}<span class="lv">${n ? fmt(n) + (n > 1 ? ' pescados' : ' pescado') : 'Nenhum'}</span></div><div class="cx"><b class="fnm"></b><small class="frar">${'★'.repeat(f.st)}<i>${'★'.repeat(5 - f.st)}</i><span>${f.rar}</span></small>
+      <div class="nums"></div><div class="fmeta"><div class="fmfill" style="width:${fw}%"></div>${bar}</div></div>${n ? `<div class="fups">${ups}</div>` : ''}`;
+    armNums(d, [['Cada pesca', `${f.min} min de mana`, ''], ['Produção', mk ? `+${pct(f.pm * mk)}` : '', mk < 4 ? `+${pct(f.pm * (mk + 1))}` : '']]);
     d.querySelector('.fnm').textContent = n ? f.name : '???';
-    d.querySelector('.finfo').textContent = n ? `Cada pesca: ${f.min} min de produção · cada meta: +${pct(f.pm)}${mk ? ` (agora +${pct(f.pm * mk)})` : ''}` : `Ainda não pescado · cada meta: +${pct(f.pm)} de produção`;
-    d.querySelectorAll('.fup').forEach((el, k) => { const u = FISH_UPS.filter(u => u.fish === f.id)[k]; el.querySelector('.fn').textContent = n >= u.mark || has(u.id) ? u.name : '???'; el.title = n >= u.mark || has(u.id) ? `${u.name}: ${u.desc}` : `Pesque ${u.mark} ${f.name} para liberar`;
+    d.querySelectorAll('.fup').forEach((el, k) => { const u = meus[k]; el.querySelector('.fn').textContent = n >= u.mark || has(u.id) ? u.name : `Pesque ${u.mark} para abrir o prêmio`; el.title = n >= u.mark || has(u.id) ? `${u.name}: ${u.desc}` : `Pesque ${u.mark} ${f.name} para liberar`;
       if (n >= u.mark) { const s = document.createElement('small'); s.className = 'fdesc'; s.textContent = u.desc; el.appendChild(s); } });
     L.appendChild(d); });
 }

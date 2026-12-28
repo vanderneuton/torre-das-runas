@@ -11,17 +11,18 @@ const CARTA_PAL = {
   gu_caveira: ['#f4eeda', '#cfc4a4', '#1a0c1c', '#7a3a8a', '#f2b838', '#ff4f6d'],
 };
 let ARTE_GUERRA = '';
-function guerraSala() {
-  const cena = new THREE.Scene(); cena.background = new THREE.Color(GUERRA_PAL.sala_gu_parede[0]); cena.add(new THREE.HemisphereLight('#ffe4d8', '#2a1830', 0.62)); const sol = new THREE.DirectionalLight('#fff', 0.68); sol.position.set(-3, 4, 4); cena.add(sol);
+// foto da sala do alto: a primeira cor da paleta é a da parede
+function pintaSala3d(pal) {
+  const cena = new THREE.Scene(); cena.background = new THREE.Color(Object.values(pal)[0][0]); cena.add(new THREE.HemisphereLight('#ffe4d8', '#2a1830', 0.62)); const sol = new THREE.DirectionalLight('#fff', 0.68); sol.position.set(-3, 4, 4); cena.add(sol);
   const mat = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), g = new THREE.Group();
-  for (const n in GUERRA_PAL) g.add(new THREE.Mesh(blenderGeo(n, GUERRA_PAL[n]), mat));
+  for (const n in pal) g.add(new THREE.Mesh(blenderGeo(n, pal[n]), mat));
   outline(g); cena.add(g); g.updateMatrixWorld(true);
   const cam = new THREE.PerspectiveCamera(22, 414 / 130, 0.1, 60); cam.position.set(0, 2.55, 6.6); cam.lookAt(0, 1.08, 0);
   thumbR.setSize(828, 260); thumbR.render(cena, cam); const url = thumbR.domElement.toDataURL('image/jpeg', 0.9); mat.dispose(); return url;
 }
 function artesGuerra() {
   if (!THREEOK) return;
-  const nomes = Object.keys(CARTA_PAL), t = artesGuerra.toString() + guerraSala.toString() + arteLinha.toString() + JSON.stringify([GUERRA_PAL, CARTA_PAL]) + Object.keys(GUERRA_PAL).concat(nomes).map(n => BLENDER[n].join()).join();
+  const nomes = Object.keys(CARTA_PAL), t = artesGuerra.toString() + pintaSala3d.toString() + arteLinha.toString() + JSON.stringify([GUERRA_PAL, CARTA_PAL]) + Object.keys(GUERRA_PAL).concat(nomes).map(n => BLENDER[n].join()).join();
   let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0;
   let c = {}; try { c = JSON.parse(localStorage.getItem(GUERRA_KEY) || '{}') || {}; } catch (e) { c = {}; }
   if (c.h !== h) {
@@ -32,7 +33,7 @@ function artesGuerra() {
       const mat = toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }), g = new THREE.Group(); g.add(new THREE.Mesh(blenderGeo(n, CARTA_PAL[n]), mat));
       g.rotation.set(0.1, n === 'gu_torre' ? 0.3 : 0, 0); outline(g); cena.add(g); g.updateMatrixWorld(true); thumbR.render(cena, cam); c[n] = arteLinha(thumbR.domElement); cena.remove(g); mat.dispose();
     }
-    lin.value = 0.0042; c.sala = guerraSala();
+    lin.value = 0.0042; c.sala = pintaSala3d(GUERRA_PAL);
     lin.value = lin0; thumbR.setSize(96, 96); thumbFree();
     try { localStorage.setItem(GUERRA_KEY, JSON.stringify(c)); } catch (e) {}
   }

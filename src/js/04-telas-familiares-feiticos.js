@@ -282,7 +282,7 @@ function hullTick(dt) {
     if (h.userData.forest && leve) { h.visible = false; continue; }
     if (h.userData.sempre) { h.visible = true; continue; } // carroças do Reino Vivo: poucas e de tocar, com contorno em qualquer distância
     const g = h.geometry; let r;
-    if (h.isInstancedMesh) { const bs = g.boundingSphere; if (!bs || bs.radius < 3) { h.visible = true; continue; } v.copy(bs.center); r = bs.radius; } // floresta: uma esfera por fatia, já no mundo
+    if (h.isInstancedMesh) { const bs = g.boundingSphere; if (!bs || bs.radius < 3) { h.visible = true; continue; } v.copy(bs.center).applyMatrix4(h.matrixWorld); r = bs.radius; } // floresta: uma esfera por fatia, girada com ela
     else { if (!g.boundingSphere) g.computeBoundingSphere(); const bs = g.boundingSphere; v.copy(bs.center).applyMatrix4(h.matrixWorld); r = bs.radius * h.matrixWorld.getMaxScaleOnAxis(); }
     h.visible = Math.hypot(v.x, v.z) < HULLS.keepR || v.distanceTo(cam) - r * 0.5 < far;
   }

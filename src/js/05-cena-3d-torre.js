@@ -124,25 +124,31 @@ function mossy(mat, moss = '#3c5e32', thr = 0.6) {
 }
 // v77: grama e flores balançam ao vento (ondas que correm na direção do WIND) e se abrem para fora quando o cristal pulsa (toque = sopro de mana); tudo no shader, sem custo de CPU
 const SWAY = { t: { value: 0 }, p: { value: 0 }, g: { value: 0 } };
-// v142: copas da mata balançam pela altura no mundo (os 3 cones de cada pinheiro andam juntos); swG = rajada de vento
+// v142: copas da mata balançam pela altura no mundo; swG = rajada de vento. Cada fatia da mata é girada (modelMatrix), então o vento é calculado no mundo e volta para o eixo da fatia
 const TREE_SWAY_GLSL = () => `
       float ts_h = max(tsW.y - 1.2, 0.0) * 0.05;
+      tsI = (modelMatrix * vec4(tsI, 1.0)).xyz;
       float ts_ph = dot(tsI.xz, vec2(${WIND[0]}, ${WIND[1]})) * 0.07 - swT * 1.3;
       float ts_w = (0.55 * sin(ts_ph) + 0.22 * sin(ts_ph * 2.7 + tsI.z * 0.3)) * (0.6 + 1.8 * swG * (0.5 + 0.5 * sin(ts_ph * 0.5 + swT)));
-      tsW.xz += vec2(${WIND[0]}, ${WIND[1]}) * ts_w * ts_h * 3.0;`;
+      tsW.xz += (vec2(${WIND[0]}, ${WIND[1]}) * ts_w * ts_h * 3.0) * mat2(modelMatrix[0].xz, modelMatrix[2].xz);`;
+// material das árvores: a cor de cada árvore (instância) pinta só as folhas (o tronco é marrom, com mais vermelho que verde); a neve cobre o que olha para cima
 function treeSway(mat) {
   mat.onBeforeCompile = sh => {
     sh.uniforms.swT = SWAY.t; sh.uniforms.swG = SWAY.g; sh.uniforms.snK = SNOW.k;
-    sh.fragmentShader = 'uniform float snK;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-      if (snK > 0.001) { float snL = dot(diffuseColor.rgb, vec3(0.333)); float snP = smoothstep(0.1, 0.22, snL + 0.08 * sin(vUv.x * 40.0) ); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.95, 1.0), snK * mix(0.25, 0.92, snP) * smoothstep(0.15, 0.6, 1.0 - vUv.y)); }`);
-    sh.vertexShader = 'uniform float swT; uniform float swG;\n' + sh.vertexShader.replace('#include <project_vertex>', `vec4 tsW = vec4(transformed, 1.0); vec3 tsI = vec3(0.0);
+    sh.fragmentShader = 'uniform float snK; varying float vCima;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      if (snK > 0.001) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.95, 1.0), snK * mix(0.12, 0.92, smoothstep(0.3, 0.55, vCima)));`);
+    sh.vertexShader = 'uniform float swT; uniform float swG; varying float vCima;\n' + sh.vertexShader.replace('#include <color_vertex>', `#include <color_vertex>
+      #ifdef USE_INSTANCING_COLOR
+        if (color.r > color.g * 1.15) vColor.xyz = color.xyz;
+      #endif
+      vCima = normal.y;`).replace('#include <project_vertex>', `vec4 tsW = vec4(transformed, 1.0); vec3 tsI = vec3(0.0);
       #ifdef USE_INSTANCING
         tsW = instanceMatrix * tsW; tsI = instanceMatrix[3].xyz;
       #endif
       ${TREE_SWAY_GLSL()}
       vec4 mvPosition = modelViewMatrix * tsW; gl_Position = projectionMatrix * mvPosition;`);
   };
-  mat.customProgramCacheKey = () => 'treesway'; return mat;
+  mat.customProgramCacheKey = () => 'treesway2'; return mat;
 }
 let _outTree = null;
 function outlineTreeMat() {
@@ -350,7 +356,6 @@ function grassCanvas() {
 }
 // material de chão com a grama: cor final ≈ cor pedida (a textura é multiplicada por cor/média)
 // v143: texturas pintadas à mão (canvas) para a mata e o calçamento em volta da torre
-// pinheiro: 2 camadas de galhos por cone, borda serrilhada escura, pontas claras e risquinhos de agulhas; branco = cor do material
 // v157: tecido do manto em tons de cinza (a cor vem do material e das roupas do guarda-roupa): dobras, estrelinhas bordadas e barra com runas
 const ROBE_K = 1 / 0.86;
 function robeCanvas() {
@@ -367,28 +372,6 @@ function robeCanvas() {
   g.lineWidth = 3.2; for (let i = 0; i < 8; i++) { const x = 16 + i * 32, y = 210; g.save(); g.translate(x, y); g.beginPath(); const k = i % 4;
     if (k === 0) { g.moveTo(0, -10); g.lineTo(0, 10); g.moveTo(0, -4); g.lineTo(7, -10); } else if (k === 1) { g.moveTo(-6, -10); g.lineTo(0, 10); g.lineTo(6, -10); } else if (k === 2) { g.moveTo(-6, 10); g.lineTo(-6, -10); g.lineTo(6, 0); g.lineTo(-6, 0); } else { g.moveTo(0, -10); g.lineTo(6, 0); g.lineTo(0, 10); g.lineTo(-6, 0); g.closePath(); }
     g.stroke(); g.restore(); }
-  return c;
-}
-function pineCanvas() {
-  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
-  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 256, 256);
-  const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
-  for (const [y0, y1] of [[0, 128], [128, 256]]) {
-    const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, 'rgba(0,0,0,0.22)'); gr.addColorStop(0.75, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, y0, 256, y1 - y0);
-    // agulhas
-    g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 2;
-    for (let i = 0; i < 70; i++) { const x = rnd() * 256, y = y0 + 25 + rnd() * (y1 - y0 - 45); g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rnd() - 0.5) * 8, y + 9); g.stroke(); }
-    g.strokeStyle = 'rgba(0,0,0,0.18)';
-    for (let i = 0; i < 50; i++) { const x = rnd() * 256, y = y0 + 15 + rnd() * (y1 - y0 - 35); g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rnd() - 0.5) * 8, y + 8); g.stroke(); }
-    // borda serrilhada da camada (embaixo): faixa clara das pontas + traço escuro
-    const n = 16, w = 256 / n; g.beginPath(); g.moveTo(0, y1 - 26);
-    for (let i = 0; i < n; i++) { g.lineTo(i * w + w / 2, y1 - 6); g.lineTo((i + 1) * w, y1 - 26); }
-    g.lineTo(256, y1); g.lineTo(0, y1); g.closePath(); g.fillStyle = 'rgba(255,255,255,0.0)'; g.fill();
-    g.beginPath(); g.moveTo(0, y1 - 34); for (let i = 0; i < n; i++) { g.lineTo(i * w + w / 2, y1 - 14); g.lineTo((i + 1) * w, y1 - 34); }
-    g.strokeStyle = 'rgba(255,255,255,0.65)'; g.lineWidth = 5; g.stroke();
-    g.beginPath(); g.moveTo(0, y1 - 26); for (let i = 0; i < n; i++) { g.lineTo(i * w + w / 2, y1 - 6); g.lineTo((i + 1) * w, y1 - 26); }
-    g.strokeStyle = 'rgba(10,20,15,0.75)'; g.lineWidth = 4; g.stroke();
-  }
   return c;
 }
 function barkCanvas() {
@@ -481,17 +464,7 @@ function initScene() {
   buildSkyFx();
   buildKingdoms(); try { buildWorldLife(); } catch (e) { console.warn('mundo vivo', e); } try { buildWaterfall(); } catch (e) { console.warn('cachoeira', e); }
   scene.fog = new THREE.Fog('#7fb3dd', 150, 430);
-  // montanhas grandes fechando o horizonte
-  // uma peça só por montanha: a neve vai pintada nas faces de cima, sem tampa separada
-  const mtMat = toonMat({ color: '#ffffff', vertexColors: true }); mtMat.userData.keep = true; MT_MAT = mtMat;
-  const ringN = 26;
-  for (let ring = 0; ring < 2; ring++) for (let i = 0; i < ringN; i++) {
-    const a = (i + ring * 0.5) / ringN * Math.PI * 2 + (Math.random() - 0.5) * 0.08;
-    const r = (ring ? 330 : 300) + Math.random() * 14, h = (ring ? 130 : 95) + Math.random() * 40, w = (ring ? 62 : 50) + Math.random() * 18; // bem longe, atrás da barreira de nuvens
-    const mt = new THREE.Mesh(mountainGeo(w, h, Math.random() * 100, ring), mtMat);
-    mt.position.set(Math.sin(a) * r, landH(r) - 6, Math.cos(a) * r); mt.rotation.y = Math.random() * 6;
-    outline(mt); scene.add(mt);
-  }
+  buildMountains();
   // v155: céu em degradê (cúpula atrás de tudo): zênite mais fundo, horizonte claro, brilho do sol e da lua, faixas suaves de desenho
   { const mat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
       uniforms: { top: { value: new THREE.Color() }, hz: { value: new THREE.Color() }, glow: { value: new THREE.Color() }, sunD: { value: new THREE.Vector3(0, 1, 0) }, moonD: { value: new THREE.Vector3(0, 1, 0) }, sk: { value: 1 }, mk: { value: 0 } },
@@ -501,6 +474,11 @@ function initScene() {
           float b = pow(h, 0.55); float q = floor(b * 6.0) / 6.0; b = mix(b, q + smoothstep(0.0, 1.0, fract(b * 6.0)) / 6.0, 0.55);
           vec3 c = mix(hz, top, b);
           float s = max(dot(d, sunD), 0.0); c += glow * (pow(s, 6.0) * 0.55 + pow(s, 60.0) * 0.5) * sk;
+          // nuvens finas e compridas pintadas no céu: três faixas onduladas, mais claras que o fundo
+          float an = atan(d.x, d.z); float ci = 0.0;
+          for (int i = 0; i < 3; i++) { float k = float(i); float w = d.y - (0.13 + k * 0.085) - 0.012 * sin(an * (5.0 + k) + k * 2.1) - 0.006 * sin(an * 17.0 + k * 4.0);
+            float g = smoothstep(0.1, 0.75, sin(an * (4.0 + k * 2.0) + k * 1.9) * 0.6 + sin(an * (9.0 - k) + k) * 0.4) * 0.02; ci += smoothstep(g, g * 0.55, abs(w)) * step(0.002, g) * (0.5 - k * 0.1); }
+          c = mix(c, mix(vec3(1.0), glow, 0.35), ci * sk * 0.75);
           float m = max(dot(d, moonD), 0.0); c += vec3(0.35, 0.42, 0.7) * pow(m, 18.0) * 0.4 * mk;
           gl_FragColor = vec4(c, 1.0); }` });
     SKYD.mesh = new THREE.Mesh(new THREE.SphereGeometry(840, 32, 16), mat); SKYD.mesh.renderOrder = -20; SKYD.mesh.frustumCulled = false; scene.add(SKYD.mesh); }
@@ -832,14 +810,11 @@ let houseG = null, houseKey = '';
 const CSH = { mesh: null };
 let clouds = null, smoke = null, birds = null, flutter = null, runeRing = null; const FLUT = []; const BIRD_FLOCKS = [{ r: 44, h: 13, sp: 0.12, a: 0 }, { r: 62, h: 16, sp: -0.09, a: 2.1 }, { r: 50, h: 14, sp: 0.11, a: 4.2 }]; const CLOUD_SPAN = 250, WIND = [0.94, 0.34]; /* vento: direção fixa */ const SMK = [], _sv = THREEOK ? new THREE.Vector3() : null, _sd = THREEOK ? new THREE.Object3D() : null;
 function buildSkyFx() {
-  // nuvens fofas espalhadas pelo mapa todo, andando em linha reta com o vento (uma InstancedMesh só: 1 desenho + contorno)
-  const NC = 26, PU = 6, cm = std('#f4f1ff', { emissive: '#3a3a5a', emissiveIntensity: 0.25 }); cm.userData.keep = true;
-  clouds = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), cm, NC * PU); clouds.frustumCulled = false; clouds.userData.mat = cm; clouds.userData.list = [];
-  for (let i = 0; i < NC; i++) {
-    const sc = 2.6 + Math.random() * 2.2, puffs = [];
-    for (let k = 0; k < PU; k++) puffs.push([(k - 2.5) * sc * 0.9, Math.sin(k * 1.3) * sc * 0.35 + (k > 0 && k < 5 ? sc * 0.3 : 0), (Math.random() - 0.5) * sc, sc * (k > 0 && k < 5 ? 1.15 : 0.8)]);
-    clouds.userData.list.push({ u: (Math.random() - 0.5) * 2 * CLOUD_SPAN, v: (Math.random() - 0.5) * 2 * 230, y: 20 + Math.random() * 18, sp: 2.2 + Math.random() * 2.4, puffs, sc });
-  }
+  // nuvens fofas espalhadas pelo mapa todo, andando em linha reta com o vento: duas formas do Blender (modelos/paisagem.py), uma InstancedMesh para cada
+  const NC = 24, cm = std('#f4f1ff', { emissive: '#5a6088', emissiveIntensity: 0.3 }); cm.userData.keep = true;
+  clouds = new THREE.Group(); clouds.userData.mat = cm; clouds.userData.list = [];
+  for (const nome of ['nuv_a', 'nuv_b']) { const m = new THREE.InstancedMesh(blenderGeo(nome, ['#ffffff']), cm, NC / 2); m.frustumCulled = false; clouds.add(m); }
+  for (let i = 0; i < NC; i++) clouds.userData.list.push({ u: (Math.random() - 0.5) * 2 * CLOUD_SPAN, v: (Math.random() - 0.5) * 2 * 230, y: 22 + Math.random() * 20, sp: 2.2 + Math.random() * 2.4, sc: 2.6 + Math.random() * 2.2, vira: (i % 4 < 2 ? 0 : Math.PI) + (Math.random() - 0.5) * 0.7 });
   scene.add(outline(clouds));
   // v164: sombra de cada nuvem passando pelo chão (manchas suaves numa InstancedMesh só, embaixo da nuvem de verdade)
   { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 4, 32, 32, 31); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.6, 'rgba(255,255,255,.85)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
@@ -1271,18 +1246,19 @@ function snowHit(x, y) {
 function updateSkyFx(dt, t, n, war) {
   if (!clouds) return;
   clouds.visible = !war && REI.fk < 0.2 && LAGO.k < 0.2; /* v287: sem nuvem na frente do vilarejo que se está vendo */ clouds.userData.mat.color.setRGB(1 - n * 0.55, 1 - n * 0.55, 1 - n * 0.4); // à noite ficam azuladas
-  if (!war) { let j = 0; const [wx, wz] = WIND;
-    for (const c of clouds.userData.list) {
+  if (!war) { const [wx, wz] = WIND, cx = camera.position.x, cz = camera.position.z, cd = Math.hypot(cx, cz) || 1;
+    clouds.userData.list.forEach((c, i) => {
       c.u += c.sp * dt; if (c.u > CLOUD_SPAN) c.u -= CLOUD_SPAN * 2; // passou do fim: volta pelo outro lado, atrás da barreira
       // v259 (pedido do Vander): cada nuvem anda numa linha reta que passa longe da torre. Em vez de contornar a torre, a faixa
-      // da nuvem (distância lateral v) nunca fica mais perto do centro que a torre + o tamanho da nuvem; ela só passa ao lado.
-      const vmin = RT * 1.35 + c.sc * 2.4 + 3, v = Math.abs(c.v) < vmin ? (c.v < 0 ? -vmin : vmin) : c.v;
+      // da nuvem (distância lateral v) nunca passa por cima do castelo: vai sempre por fora do escudo.
+      const vmin = SR + c.sc * 3.5, v = Math.abs(c.v) < vmin ? (c.v < 0 ? -vmin : vmin) : c.v;
       const x = c.u * wx - v * wz, z = c.u * wz + v * wx, r = Math.hypot(x, z); const y = Math.max(c.y, landH(r) + 12);
-      const fade = Math.max(0, Math.min(1, (BARRIER_R - r) / 25));
-      if (CSH.mesh) { const i = j / c.puffs.length, k = r < 98 ? fade * Math.min(1, (98 - r) / 12) : 0; _sd.position.set(x, 0.12 + Math.max(0, landH(r)), z); _sd.rotation.set(0, Math.atan2(wx, wz), 0); _sd.scale.set(3.2 * c.sc * k + 0.0001, 1, 6.2 * c.sc * k + 0.0001); _sd.updateMatrix(); CSH.mesh.setMatrixAt(i, _sd.matrix); }
-      for (const [px, py, pz, ps] of c.puffs) { _sd.position.set(x + px * wx - pz * wz, y + py, z + px * wz + pz * wx); _sd.rotation.set(0, 0, 0); _sd.scale.set(ps * fade, ps * 0.8 * fade, ps * fade); _sd.updateMatrix(); clouds.setMatrixAt(j++, _sd.matrix); }
-    }
-    clouds.instanceMatrix.needsUpdate = true; if (CSH.mesh) CSH.mesh.instanceMatrix.needsUpdate = true; }
+      const fr = -((x - cx) * cx + (z - cz) * cz) / cd, la = Math.abs((x - cx) * cz - (z - cz) * cx) / cd, livre = fr > 0 && fr < cd ? Math.max(0, Math.min(1, (la / fr * cd - 50) / 18)) : 1; // some quando passaria na frente do castelo
+      const fade = Math.max(0, Math.min(1, (BARRIER_R - r) / 25)) * Math.max(0, Math.min(1, (Math.hypot(x - camera.position.x, y - camera.position.y, z - camera.position.z) - 38) / 22)) * livre; // encolhe perto da câmera, para não tampar a tela
+      if (CSH.mesh) { const k = r < 98 ? fade * Math.min(1, (98 - r) / 12) : 0; _sd.position.set(x, 0.12 + Math.max(0, landH(r)), z); _sd.rotation.set(0, Math.atan2(wx, wz), 0); _sd.scale.set(3.2 * c.sc * k + 0.0001, 1, 6.2 * c.sc * k + 0.0001); _sd.updateMatrix(); CSH.mesh.setMatrixAt(i, _sd.matrix); }
+      _sd.position.set(x, y, z); _sd.rotation.set(0, Math.atan2(-wz, wx) + c.vira, 0); _sd.scale.setScalar(c.sc * 2.5 * fade + 0.0001); _sd.updateMatrix(); clouds.children[i % 2].setMatrixAt(i >> 1, _sd.matrix);
+    });
+    clouds.children.forEach(m => { m.instanceMatrix.needsUpdate = true; }); if (CSH.mesh) CSH.mesh.instanceMatrix.needsUpdate = true; }
   if (CSH.mesh) { CSH.mesh.visible = !war && n < 0.6; CSH.mesh.material.opacity = 0.32 * (1 - n / 0.6) * (1 - 0.75 * WX.cl); }
   if (runeRing) { const c = COMBO.n / 50, m = runeRing.material; runeRing.rotation.z += dt * (0.05 + 0.25 * Math.min(2, c));
     m.opacity = Math.min(0.9, 0.12 + n * 0.12 + pulse * 0.35 + Math.min(1, c) * 0.3); m.color.set(war ? '#ff9fb8' : c >= 1 ? '#ffd36a' : '#7fe3d4');

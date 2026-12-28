@@ -29,6 +29,7 @@ function frame(now) {
 // as artes das abas saem todas durante a abertura (pedido do Vander). Na primeira vez o aparelho tira as fotos; depois quase tudo é lido do banco
 async function artesAbrem() {
   window.__artes = 0;
+  try { prontasNaMemoria(); } catch (e) { console.warn('arte fora', e); }
   for (const k of ['torre-fotos', 'torre-monstros', 'torre-artes']) try { localStorage.removeItem(k); } catch (e) {} // versões antigas guardavam as fotos no mesmo espaço do progresso
   await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))); // o mundo (lago, poço...) se monta nos primeiros quadros
   const abas = [foeAbre, icones3d, makeThumbnails, artesMelhorias, artesGuerra, artesColecao, artesDespertar, artesMascote, artesTreinos, artesAtividades, artesCosmeticos];
@@ -41,7 +42,7 @@ async function artesAbrem() {
   prepBarra(1); OPEN.ready = true; window.__artes = 1; // os testes esperam por aqui
 }
 function start() {
-  for (const k of ['torre-monstros', 'torre-icones-3d', THUMB_KEY, ARTE_KEY, GUERRA_KEY, COLECAO_KEY, DESPERTAR_KEY, 'torre-toca', TREINO_KEY, ATIV_KEY, COS_KEY]) BANCO_JA[k] = jogoBanco(null, k);
+  for (const k of ['torre-monstros', 'torre-icones-3d', THUMB_KEY, ARTE_KEY, GUERRA_KEY, COLECAO_KEY, DESPERTAR_KEY, 'torre-toca', TREINO_KEY, ATIV_KEY, COS_KEY]) BANCO_JA[k] = jogoBancoCru(null, k);
   const had = load();
   if (THREEOK) { try { initScene(); } catch (e) { THREEOK = false; console.error("3D falhou:", e); } }
   gfxApply(false);

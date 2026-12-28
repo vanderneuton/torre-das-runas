@@ -1,6 +1,21 @@
 /* ---------- pedido do Vander: o jogo abre com todos os desenhos prontos. A abertura espera aqui, para nenhuma aba
    mostrar um desenho provisório nem travar no primeiro clique. ---------- */
 const PREP = { guarda: [], vistas: new Set() }; // as imagens já abertas ficam guardadas para não serem abertas de novo na hora do clique
+/* desenhos que já vêm prontos com o jogo (artes-prontas.js, feito por gerar-artes.js). Só valem se foram feitos com este mesmo
+   código de arte (o selo, posto pelo build.py); senão o aparelho desenha como antes. O que o aparelho desenhou depois se soma a eles. */
+const ARTE_SELO = '__ARTE_SELO__';
+const PRONTAS = window.PRONTAS && window.PRONTAS.selo === ARTE_SELO ? window.PRONTAS : null;
+function juntaPronta(nome, v) {
+  const p = PRONTAS && PRONTAS.banco[nome]; if (!p) return v;
+  if (nome === THUMB_KEY) return { ...p, ...v };
+  const s = p.h !== undefined ? 'h' : 'sig'; if (!v || v[s] !== p[s]) return structuredClone(p);
+  const o = { ...p, ...v }; for (const k of ['f', 'pics']) if (p[k]) o[k] = { ...p[k], ...v[k] }; return o;
+}
+// os que só ficam na memória enquanto o jogo está aberto
+function prontasNaMemoria() {
+  const m = PRONTAS && PRONTAS.memoria; if (!m) return;
+  Object.assign(CASTF, m.cast); Object.assign(CAMF, m.caminho); m.cajado.forEach(([k, u]) => CAJADO_IMG.set(k, u)); m.raposa.forEach(([k, u]) => PETF.set(k, u)); BAU_IMG = m.bau;
+}
 // desenhos que antes só eram feitos quando a tela pedia: um por vez, com um respiro entre eles
 function prepExtras() {
   const L = [], um = f => L.push(async () => { await atRespira(); await f(); });

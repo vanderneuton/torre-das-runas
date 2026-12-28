@@ -10,7 +10,7 @@
   var v = document.getElementById('openView'), p = null; window.__openT = performance.now();
   try { p = localStorage.getItem((innerWidth <= 860 ? 'torre-cristal-c' : 'torre-cristal-p')); } catch (e) {}
   p = (p || (innerWidth <= 860 ? '0.5,0.22' : '0.348,0.408')).split(','); v.style.setProperty('--ox', p[0] * innerWidth + 'px'); v.style.setProperty('--oy', p[1] * innerHeight + 'px');
-  var sai = function () { if (!window.__booted) v.hidden = true; }; window.addEventListener('error', sai); setTimeout(sai, 30000);
+  var sai = function () { if (!window.__booted) v.hidden = true; }; window.addEventListener('error', sai); setTimeout(sai, 60000);
 })();
 </script>
 

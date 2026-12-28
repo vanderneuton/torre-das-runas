@@ -42,6 +42,7 @@ function updateWorld(dt, t) {
   hemi.intensity = lerp(0.5, 0.42, n);
   MAT.win.emissiveIntensity = lerp(0.25, 1.6, n) + Math.sin(t * 2) * 0.05;
   if (IM) IM.flat.emissiveIntensity = lerp(0.1, 0.5, n); // salas de dentro acendem à noite
+  if (CASA_M) CASA_M.dentro.emissiveIntensity = lerp(0.12, 0.6, n);
   // cristal
   pulse = Math.max(0, pulse - dt * 3);
   crystal.position.set(0, TH + CRY_Y + Math.sin(t * 1.4) * 0.25, 0);

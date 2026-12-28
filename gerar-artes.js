@@ -22,7 +22,7 @@ const COLHER = `async () => {
   const padrao = Object.fromEntries(Object.keys(SKINS).map(t => [t, SKINS[t][0].id]));
   for (const veste of [{}, padrao]) {
     S.skins = { ...veste };
-    PET_ST.forEach((_, i) => petFoto(i));
+    PET_ST.forEach((_, i) => { petFoto(i); petDeitado(i); });
     ['luz', 'trevas'].forEach(p => caminhoFoto(p));
   }
   S.skins = { ...padrao };
@@ -42,7 +42,7 @@ const COLHER = `async () => {
   await makeThumbnails(); await new Promise(r => setTimeout(r, 500)); Object.assign(retratos, await jogoBancoCru(null, THUMB_KEY)); S.upgrades = tinha;
 
   const banco = { [THUMB_KEY]: retratos, 'torre-monstros': { sig: BESTV.sig, pics: { ...BESTV.pics } } };
-  for (const k of ['torre-icones-3d', ARTE_KEY, GUERRA_KEY, COLECAO_KEY, DESPERTAR_KEY, 'torre-toca', TREINO_KEY, JOGO_KEY]) banco[k] = await jogoBancoCru(null, k);
+  for (const k of ['torre-icones-3d', ARTE_KEY, GUERRA_KEY, HORDA_KEY, COLECAO_KEY, DESPERTAR_KEY, 'torre-toca', TREINO_KEY, JOGO_KEY]) banco[k] = await jogoBancoCru(null, k);
   banco[ATIV_KEY] = atPac; banco[COS_KEY] = COSF.c;
   const memoria = { cast: CASTF, caminho: CAMF, cajado: [...CAJADO_IMG], raposa: [...PETF], bau: BAU_IMG };
 
@@ -73,6 +73,7 @@ const COLHER = `async () => {
   p.on('pageerror', e => erros.push(e.message)); p.on('console', m => { if (/arte fora|3D falhou/.test(m.text())) erros.push(m.text()); });
   await p.addInitScript(() => { window.__fotosJa = true; });
   await p.route('**/three.min.js', r => r.fulfill({ body: THREE, contentType: 'application/javascript' }));
+  await p.route('**/artes-prontas.js*', r => r.fulfill({ body: '', contentType: 'application/javascript' })); // desenha tudo de novo, sem aproveitar as antigas
   await p.goto('file://' + html, { timeout: 200000 });
   await p.waitForFunction(() => window.__artes === 1, null, { timeout: 600000, polling: 500 });
   const json = await p.evaluate(c => window.__sim(c), COLHER);

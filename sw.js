@@ -1,6 +1,6 @@
 // Torre das Runas: o jogo funciona sem internet e se atualiza sozinho.
 // O index.html é buscado primeiro na rede (pega a versão nova, sem cache do navegador); sem rede, usa a cópia guardada.
-const CACHE = 'torre-v282';
+const CACHE = 'torre-v283';
 // as artes prontas são grandes: ficam numa gaveta própria, que não é apagada a cada versão (o endereço muda quando a arte muda)
 const ARTES = 'torre-artes-prontas';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-512-maskable.png',

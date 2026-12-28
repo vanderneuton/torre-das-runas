@@ -64,7 +64,8 @@ def main(args):
     if args[:1] == ['--teste']:
         destino = Path(args[1])
         destino.parent.mkdir(parents=True, exist_ok=True)
-        destino.write_text(montar(teste=True), encoding='utf-8')
+        # a cópia fica em outra pasta: aponta para as artes prontas daqui
+        destino.write_text(montar(teste=True).replace('src="artes-prontas.js', 'src="%s/artes-prontas.js' % RAIZ.as_uri()), encoding='utf-8')
         print('cópia de teste:', destino)
         return 0
     (RAIZ / 'index.html').write_text(montar(), encoding='utf-8')

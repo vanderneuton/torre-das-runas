@@ -34,6 +34,7 @@ function prepExtras() {
   Object.keys(FTRACK).forEach(k => { for (let i = 0; i <= FTRACK[k].lv(); i++) um(() => cajadoFoto(k === 'mat' ? i : skinLv('mat'), k === 'run' ? i : k === 'mat' ? 0 : skinLv('run'))); });
   um(() => cajadoFoto(skinLv('mat'), 0)); um(() => cajadoFoto());
   PET_ST.forEach((_, i) => um(() => petFoto(i)));
+  um(() => petDeitado(petStage()));
   FOES.forEach(f => um(() => foeThumb(f)));
   return L;
 }

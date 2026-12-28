@@ -32,7 +32,7 @@ async function artesAbrem() {
   try { prontasNaMemoria(); } catch (e) { console.warn('arte fora', e); }
   try { await Promise.all(['400 16px "Lilita One"', '400 16px Nunito'].map(f => document.fonts.load(f))); } catch (e) {} // as letras já entram prontas
   for (const k of ['torre-fotos', 'torre-monstros', 'torre-artes']) try { localStorage.removeItem(k); } catch (e) {} // versões antigas guardavam as fotos no mesmo espaço do progresso
-  await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))); // o mundo (lago, poço...) se monta nos primeiros quadros
+  if (!(window.__fotosJa && PRONTAS)) await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))); // (nos testes o relógio fica parado, e com as artes prontas não precisa esperar) o mundo (lago, poço...) se monta nos primeiros quadros
   const abas = [foeAbre, icones3d, makeThumbnails, artesMelhorias, artesGuerra, artesHorda, artesColecao, artesDespertar, artesMascote, artesTreinos, artesAtividades, artesCosmeticos];
   let feito = 0, total = abas.length + 60; // os desenhos avulsos só são contados depois que as peças das abas chegam
   const passo = async f => { try { await f(); } catch (e) { console.warn('arte fora', e); } prepBarra(Math.min(1, ++feito / total)); };

@@ -22,7 +22,7 @@ function three() {
   await p.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   await p.addInitScript(() => { window.__fotosJa = true; }); // as fotos das abas saem de uma vez, sem pausas
   await p.addInitScript(save => { const s = JSON.parse(save); s.lastSave = s.lastGift = s.started = Date.now(); localStorage.setItem('torre-das-runas-v1', JSON.stringify(s)); localStorage.setItem('torre-som', '0'); }, save);
-  await p.goto('file://' + copia, { timeout: 120000 }); await p.waitForFunction(() => window.__booted && window.__artes !== 0 && window.__sim, null, { timeout: 120000 });
+  await p.goto('file://' + copia, { timeout: 120000 }); await p.waitForFunction(() => window.__booted && window.__artes !== 0 && window.__sim, null, { timeout: 120000, polling: 200 });
   const jogo = src => p.evaluate(s => window.__sim(s), `() => { ${src} }`);
   // relógio dos toques na mão do teste (o robô desenha o 3D devagar, então o tempo de verdade não serve para contar)
   // sem telas por cima e, fora das fotos, sem desenhar o 3D (deixa o teste rápido)

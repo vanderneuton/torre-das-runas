@@ -29,7 +29,7 @@ async function palco(nome, titulo, partes) {
       window.requestAnimationFrame = f => { q.push(f); return q.length; }; window.__pula = ms => { T += ms; };
       window.__anda = n => { for (let i = 0; i < n; i++) { T += 100; const c = q; q = []; c.forEach(f => f(T)); } };
     }, [s && JSON.stringify(s), hora]);
-    await p.goto('file://' + arquivo, { timeout: 120000 }); await p.waitForFunction(() => window.__booted && window.__artes !== 0 && window.__sim, null, { timeout: 120000 });
+    await p.goto('file://' + arquivo, { timeout: 120000 }); await p.waitForFunction(() => window.__booted && window.__artes !== 0 && window.__sim, null, { timeout: 120000, polling: 200 });
     await p.evaluate(() => { const r = __t3.renderer(); r.__r = r.render; window.__des = on => { r.render = on ? r.__r : () => {}; }; __des(false); __sim('() => { DUEL.next = 1e6; INTRO.on = false; OPEN.on = false; S.intro = 1; S.gift.last = dayStr(); CYC.phase = "day"; CYC.left = 1e6; }'); ['openView', 'giftView', 'awayView', 'introUi'].forEach(i => { const e = document.getElementById(i); if (e) e.hidden = true; }); __anda(12); });
     return { p, ctx, erros, sim: f => p.evaluate(f => __sim(f), typeof f === 'function' ? f.toString() : f) };
   }

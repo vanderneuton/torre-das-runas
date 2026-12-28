@@ -343,7 +343,15 @@ function thumbInit() { // 3D pequeno só para tirar fotos (familiares e bestiár
 }
 // fotos em lote: de tempos em tempos devolve a linha preta do jogo, deixa um quadro passar e volta a preparar o 3D das fotos (outra foto pode ter entrado no meio)
 async function fotoRespira(i, lado, linha, lin0) { if (i && !atCansou()) return; const l = outlineMat().uniforms.thick; l.value = lin0; await atRespira(); if (!thumbInit()) throw Error('sem 3D para as fotos'); thumbR.setSize(lado, lado); l.value = linha; }
-function thumbFree() { clearTimeout(_thumbT); _thumbT = setTimeout(() => { if (thumbR) { thumbR.dispose(); thumbR.forceContextLoss(); thumbR = null; } }, 3000); }
+function thumbFree() { clearTimeout(_thumbT); _thumbT = setTimeout(() => { if (thumbR) { thumbR.dispose(); thumbR.forceContextLoss(); thumbR = null; fotoLimpa(); } }, 3000); }
+// as peças que só serviram para as fotos (ícones, salas, cartões) saem da memória; as que estão na torre ficam
+function fotoLimpa() {
+  const uso = new Set(); scene.traverse(o => { if (o.geometry) uso.add(o.geometry); });
+  for (const [k, g] of _blenderGeo) {
+    if (uso.has(g)) continue; const c = g.userData.hull; if (c && !uso.has(c)) c.dispose(); g.dispose();
+    if (!k.startsWith('m_')) _blenderGeo.delete(k); // os monstros voltam na próxima horda: ficam prontos, só saem da placa de vídeo
+  }
+}
 // v295 (pedido do Vander): o familiar enche o retrato (192×192) e ganha uma linha preta em volta, como os outros ícones do jogo.
 // Ordem do desenho: brilho atrás, linha preta no meio, familiar na frente.
 const THUMB_LINHA = 6, THUMB_T = { wyrm: 0.4, grifo: 0.5, dragao: 0.4 }, THUMB_POSE = { vela: -0.2, wyrm: 0.75, sala: 0.8, grifo: 0.6, estrela: -0.45, coruja: -0.2, golem: 0.3 }; // de que lado cada um aparece no retrato

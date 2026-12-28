@@ -309,6 +309,6 @@ function castFoto(k) {
   }
   if (!gj) outline(g); cena.add(g); cam.updateProjectionMatrix();
   try { thumbR.setSize(w, h); thumbR.render(cena, cam); url = thumbR.domElement.toDataURL('image/png'); } catch (e) {}
-  lin.value = lin0; thumbR.setSize(96, 96); g.traverse(n => { if (n.isMesh && !n.userData.isHull) { n.geometry.dispose(); n.material.dispose(); } }); thumbFree();
+  lin.value = lin0; thumbR.setSize(96, 96); g.traverse(n => { if (n.isMesh) { n.geometry.dispose(); if (!n.userData.isHull) n.material.dispose(); } }); if (gj) gj.traverse(n => { if (n.isMesh) n.geometry.dispose(); }); thumbFree(); // o contorno também sai da memória; o que é da torre volta sozinho no próximo quadro
   if (url) CASTF[k] = url; return url;
 }

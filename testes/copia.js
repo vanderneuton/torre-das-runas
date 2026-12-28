@@ -30,7 +30,7 @@ function three() {
     }, [KEY, sv]);
     await p.goto('file://' + copia, { timeout: 120000 }); await pronto(p); return p;
   };
-  const pronto = async p => { await p.waitForFunction(() => window.__booted && window.__artes !== 0 && window.__sim, null, { timeout: 120000 }); await p.evaluate(() => { ['openView', 'giftView', 'awayView'].forEach(i => { const e = document.getElementById(i); if (e) e.hidden = true; }); __sim('() => { if (THREEOK) { renderer.render(scene, camera); renderer.render = () => {}; } }'); }); }; // desenha uma vez e para: o 3D no robô é lento
+  const pronto = async p => { await p.waitForFunction(() => window.__booted && window.__artes !== 0 && window.__sim, null, { timeout: 120000, polling: 200 }); await p.evaluate(() => { ['openView', 'giftView', 'awayView'].forEach(i => { const e = document.getElementById(i); if (e) e.hidden = true; }); __sim('() => { if (THREEOK) { renderer.render(scene, camera); renderer.render = () => {}; } }'); }); }; // desenha uma vez e para: o 3D no robô é lento
   const clicar = (p, id) => p.evaluate(i => document.getElementById(i).click(), id);
   const estado = p => p.evaluate(() => __sim('() => JSON.stringify({ r: S.runes, a: S.awakenings, g: S.gens.dragao, u: Object.keys(S.upgrades).length, e: Object.keys(S.ench).length, n: S.pet.name })'));
   const recarrega = async p => { const t = await p.evaluate(() => performance.timeOrigin); await clicar(p, 'bkGo'); await p.waitForFunction(x => performance.timeOrigin !== x && window.__booted && window.__artes !== 0, t, { timeout: 120000 }); await pronto(p); }; // espera a página nova de verdade

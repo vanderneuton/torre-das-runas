@@ -136,15 +136,23 @@ function reinoTick(dt, t, n, war) {
   if (R.fogos) { const f = R.fogos; if ((f.t -= dt) <= 0) { f.t = 0.22; const p = R.foc === f.id ? vilaPos(f.id, (Math.random() - 0.5) * 18, 12 + Math.random() * 6, 2, _rq) : _rq.set((Math.random() - 0.5) * 8, TH + 6 + Math.random() * 4, (Math.random() - 0.5) * 8); burst3(p, 26, ['#ffd36a', '#ff7ab0', '#7fe3d4', '#8fe39a'][f.n % 4]); if (--f.n <= 0) R.fogos = null; } }
   carroTick(dt, t, n, war); guerraTick(dt, t, n, war);
 }
+// onde a carroça para: no vão entre as duas torres da muralha mais perto da estrada do vilarejo, para nenhuma torre tampar o cavalo
+function carroVaga(a) {
+  const D = CASTLE.torres.map(b => Math.atan2(Math.sin(b - a), Math.cos(b - a))), dir = Math.min(...D.filter(d => d > 0)), esq = Math.max(...D.filter(d => d <= 0));
+  return isFinite(dir) && isFinite(esq) ? (dir + esq) / 2 : 0;
+}
 /* carroça: sai da floresta, vem até a muralha do lado do seu vilarejo e espera o toque; depois volta para casa */
 function carroTick(dt, t, n, war) {
   for (const V of VILAS) { const v = vilaS(V.id), C = REI.car[V.id] || (REI.car[V.id] = { g: null, st: 'fora', t: 0 }), a = VILA_A[V.id];
-    if (C.st === 'fora') { if (v.n > 0 && !war && !REI.raio) { if (!C.g) { const s = reinoIcone(V.id); C.g = festaJunta(REINO_ARTE.puxa(V.id)); C.ic = s; C.g.add(s); scene.add(C.g); } C.st = 'vem'; C.t = 0; } else { if (C.g) C.g.visible = false; continue; } }
-    C.t += dt; if (v.n < 1 && C.st !== 'sai') { C.st = 'sai'; C.t = 0; } const r0 = FOREST_R - 1, r1 = CASTLE.R + 9.5, dur = 11;
+    if (C.st === 'fora') { if (v.n > 0 && !war && !REI.raio) { if (!C.g) { const s = reinoIcone(V.id); C.g = REINO_ARTE.puxa(V.id); C.d = C.v = C.vira = 0; C.ic = s; C.g.add(s); scene.add(C.g); } C.st = 'vem'; C.t = 0; } else { if (C.g) C.g.visible = false; continue; } }
+    if (C.tor !== CASTLE.torres) { C.tor = CASTLE.torres; C.vao = carroVaga(a); } // só refaz a conta quando a muralha muda
+    C.t += dt; if (v.n < 1 && C.st !== 'sai') { C.st = 'sai'; C.t = 0; } const r0 = FOREST_R - 1, r1 = CASTLE.R + 11.5, dur = 11;
     let k = C.st === 'vem' ? Math.min(1, C.t / dur) : C.st === 'sai' ? 1 - Math.min(1, C.t / dur) : 1; if (C.st === 'vem' && k >= 1) C.st = 'para'; if (C.st === 'sai' && k <= 0) { C.st = 'fora'; C.g.visible = false; continue; }
-    const e = k * k * (3 - 2 * k), r = r0 + (r1 - r0) * e, w = a + Math.sin(e * 5) * 0.05 * (1 - e), anda = C.st !== 'para'; C.g.visible = !war;
-    C.g.position.set(Math.sin(w) * r, 0.1 + (anda ? Math.abs(Math.sin(t * 7)) * 0.16 : 0), Math.cos(w) * r); const vira = C.st === 'sai' ? Math.min(1, C.t / 1.2) * Math.PI : 0; C.g.rotation.set(0, a + vira, anda ? Math.sin(t * 7) * 0.03 : 0); C.g.scale.setScalar(1.55 * Math.min(1, 0.05 + k * 12));
-    C.ic.visible = C.st === 'para' || C.st === 'vem'; C.ic.position.set(0, 5.6 + Math.sin(t * 2.6) * 0.3, 0.5); C.ic.scale.setScalar(2.9); }
+    const e = k * k * (3 - 2 * k), r = r0 + (r1 - r0) * e, w = a + Math.sin(e * 5) * 0.05 * (1 - e) + C.vao * e, anda = C.st !== 'para'; C.g.visible = !war;
+    C.v += ((anda ? 1 : 0) - C.v) * Math.min(1, dt * 5); if (anda) C.d += Math.abs(r - (C.r ?? r)) / 1.8; C.r = r; C.g.userData.anda(C.d, t, C.v);
+    C.g.position.set(Math.sin(w) * r, 0.1 + C.v * Math.abs(Math.sin(C.d * 2.1)) * 0.1, Math.cos(w) * r); if (C.st === 'vem' && C.t <= dt) C.vira = 0; const alvo = C.st === 'sai' ? Math.PI : C.st === 'para' ? 1.05 : 0; C.vira += Math.max(-dt * 2, Math.min(dt * 2, alvo - C.vira)); // parada, fica meio de lado: da torre dá para ver o cavalo e a carga
+    C.g.rotation.set(0, w + C.vira, C.v * Math.sin(C.d * 2.1) * 0.02); C.g.scale.setScalar(1.8 * Math.min(1, 0.05 + k * 12));
+    C.ic.visible = C.st === 'para' || C.st === 'vem'; C.ic.position.set(0, 5.9 + Math.sin(t * 2.6) * 0.3, 0.5); C.ic.scale.setScalar(2.9); }
 }
 function reinoHit(x, y) {
   if (!THREEOK || !REI.pronto) return false;

@@ -517,7 +517,7 @@ function updateShield(dt, t, n) {
 
 /* ---------- v259: o castelo. Muralha de pedra em volta da torre, com ameias, torres redondas, portão na frente (+z) e pátio de pedra ----------
    Tudo junto por material (poucos desenhos): muralha + torres + portão ~8 desenhos com contorno, ameias numa InstancedMesh só. */
-const CASTLE = { g: null, R: 0 };
+const CASTLE = { g: null, R: 0, torres: [] };
 const WALL_T = 1.7, WALL_WH = 4.4, GATE_W = 7; // espessura, altura da muralha e largura da abertura do portão
 function castleMats() {
   if (CASTLE.m) return CASTLE.m;
@@ -543,7 +543,8 @@ function buildCastle(R = WALL_R) {
   for (let i = 0; i < n; i++) { const a = a0 + (i + 0.5) / n * len, r = R - 0.3, c = mesh(crenG, M.cren, Math.sin(a) * r, WALL_WH + 0.47, Math.cos(a) * r); c.rotation.y = a; parts.add(c); }
   // torres redondas: duas no portão e o resto espalhado pela volta
   const tcyl = new THREE.CylinderGeometry(1, 1.08, 1, 18), tcone = new THREE.ConeGeometry(1, 1, 18), tbox = new THREE.BoxGeometry(1, 1, 1), win = new THREE.BoxGeometry(0.5, 1.1, 0.3);
-  const tower = (a, big) => {
+  CASTLE.torres = [];
+  const tower = (a, big) => { CASTLE.torres.push(a);
     const r = R - WALL_T / 2, x = Math.sin(a) * r, z = Math.cos(a) * r, tr = big ? 2.7 : 2.3, th = big ? 8.2 : 7;
     const body = mesh(tcyl, M.wall, x, th / 2, z); body.scale.set(tr, th, tr); parts.add(body);
     const crown = mesh(tcyl, M.top, x, th + 0.35, z); crown.scale.set(tr * 1.16, 0.7, tr * 1.16); parts.add(crown);

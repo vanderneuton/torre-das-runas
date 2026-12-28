@@ -144,10 +144,13 @@ function buildPond() {
   POND.pads = [];
   for (let i = 0; i < 7; i++) { const a = Math.random() * 6.28, r = Math.random() * POND.r * 0.7; POND.pads.push({ x: POND.x + Math.cos(a) * r, z: POND.z + Math.sin(a) * r, s: 0.6 + Math.random() * 0.6, ry: Math.random() * 6, ph: Math.random() * 6 }); }
   outline(pads); scene.add(pads, fl); POND.objs.push(pads, fl); POND.padM = pads; POND.flM = fl;
+  // 2026-12-28 (pedido do Vander: as vitórias-régias sumiam de longe): a água passa à frente das outras peças (layerFix 3), então folhas e flores
+  // precisam passar à frente dela; e as peças repetidas não podem ser descartadas pelo ponto (0,0,0), onde fica o pé da torre
+  for (const m of [pads, fl]) { layerFix(m.material, 6); m.frustumCulled = false; }
   // peixe que pula num arco: um modelo por espécie, só o da vez aparece
   const fg = new THREE.Group(); POND.especie = {}; for (const id in PEIXE_COR) { const m = outline(buildFish(id)); const w = new THREE.Group(); w.add(m); w.visible = id === 'lume'; fg.add(w); POND.especie[id] = w; }
   POND.fish = fg; POND.fish.visible = false; scene.add(POND.fish);
-  POND.ring = new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 24), new THREE.MeshBasicMaterial({ color: '#e8f6ff', transparent: true, opacity: 0, depthWrite: false })); POND.ring.rotation.x = -Math.PI / 2; POND.ring.visible = false; scene.add(POND.ring);
+  POND.ring = new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 24), new THREE.MeshBasicMaterial({ color: '#e8f6ff', transparent: true, opacity: 0, depthWrite: false })); POND.ring.rotation.x = -Math.PI / 2; layerFix(POND.ring.material, 6); POND.ring.visible = false; scene.add(POND.ring);
 }
 function updatePond(dt, t, n, war) {
   if (!POND.mat) return; { const on = pondOpen(); if (POND.on !== on) { POND.on = on; POND.objs.forEach(o => o.visible = on); } if (!on) { POND.fish.visible = POND.ring.visible = false; POND.jump = 0; return; } } // v259: o lago só existe com a Expansão 4

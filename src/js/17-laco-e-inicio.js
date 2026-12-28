@@ -30,6 +30,7 @@ function frame(now) {
 async function artesAbrem() {
   window.__artes = 0;
   try { prontasNaMemoria(); } catch (e) { console.warn('arte fora', e); }
+  try { await Promise.all(['400 16px "Lilita One"', '400 16px Nunito'].map(f => document.fonts.load(f))); } catch (e) {} // as letras já entram prontas
   for (const k of ['torre-fotos', 'torre-monstros', 'torre-artes']) try { localStorage.removeItem(k); } catch (e) {} // versões antigas guardavam as fotos no mesmo espaço do progresso
   await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))); // o mundo (lago, poço...) se monta nos primeiros quadros
   const abas = [foeAbre, icones3d, makeThumbnails, artesMelhorias, artesGuerra, artesColecao, artesDespertar, artesMascote, artesTreinos, artesAtividades, artesCosmeticos];

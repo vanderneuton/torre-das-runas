@@ -33,7 +33,7 @@ async function artesAbrem() {
   try { await Promise.all(['400 16px "Lilita One"', '400 16px Nunito'].map(f => document.fonts.load(f))); } catch (e) {} // as letras já entram prontas
   for (const k of ['torre-fotos', 'torre-monstros', 'torre-artes']) try { localStorage.removeItem(k); } catch (e) {} // versões antigas guardavam as fotos no mesmo espaço do progresso
   await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))); // o mundo (lago, poço...) se monta nos primeiros quadros
-  const abas = [foeAbre, icones3d, makeThumbnails, artesMelhorias, artesGuerra, artesColecao, artesDespertar, artesMascote, artesTreinos, artesAtividades, artesCosmeticos];
+  const abas = [foeAbre, icones3d, makeThumbnails, artesMelhorias, artesGuerra, artesHorda, artesColecao, artesDespertar, artesMascote, artesTreinos, artesAtividades, artesCosmeticos];
   let feito = 0, total = abas.length + 60; // os desenhos avulsos só são contados depois que as peças das abas chegam
   const passo = async f => { try { await f(); } catch (e) { console.warn('arte fora', e); } prepBarra(Math.min(1, ++feito / total)); };
   for (const f of abas) await passo(async () => { await atRespira(); await f(); });
@@ -43,7 +43,7 @@ async function artesAbrem() {
   prepBarra(1); OPEN.ready = true; window.__artes = 1; // os testes esperam por aqui
 }
 function start() {
-  for (const k of ['torre-monstros', 'torre-icones-3d', THUMB_KEY, ARTE_KEY, GUERRA_KEY, COLECAO_KEY, DESPERTAR_KEY, 'torre-toca', TREINO_KEY, ATIV_KEY, COS_KEY]) BANCO_JA[k] = jogoBancoCru(null, k);
+  for (const k of ['torre-monstros', 'torre-icones-3d', THUMB_KEY, ARTE_KEY, GUERRA_KEY, HORDA_KEY, COLECAO_KEY, DESPERTAR_KEY, 'torre-toca', TREINO_KEY, ATIV_KEY, COS_KEY]) BANCO_JA[k] = jogoBancoCru(null, k);
   const had = load();
   if (THREEOK) { try { initScene(); } catch (e) { THREEOK = false; console.error("3D falhou:", e); } }
   gfxApply(false);

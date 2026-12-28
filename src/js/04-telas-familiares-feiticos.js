@@ -35,6 +35,7 @@ function toast(msg, ms = 3400, ico) {
   try { if (INTRO.on) { if (!TOASTQ.some(q => q[0] === msg)) TOASTQ.push([msg, ms, ico]); return; } } catch (e) {}
   try { if (TREEV.open && !TREEV.say) { if (!TREEV.q.some(q => q[0] === msg)) TREEV.q.push([msg, ms, ico]); return; } } catch (e) {} // v271: com a árvore aberta, os avisos esperam
   if (AWAYN.hold) { if (!AWAYN.notes.some(q => q[0] === msg)) { AWAYN.notes.push([msg, ico]); try { awayNotes(); } catch (e) {} } return; }
+  try { if (H_.active) return; } catch (e) {} // pedido do Vander: durante a horda não aparece notificação (o aviso é descartado, não volta depois)
   const box = $('toast'); if (!box) return;
   for (const el of box.children) if (el._msg === msg && !el._gone) { clearTimeout(el._t); el._t = setTimeout(() => toastClose(el), ms); return; } // a mesma mensagem só renova o tempo
   const el = document.createElement('div'); el.className = 'tst'; el._msg = msg; el.setAttribute('role', 'status');

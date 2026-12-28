@@ -419,7 +419,7 @@ function alqFx(dt, t, war) {
 }
 // v206: Duelo Arcano: de tempos em tempos um mago rival aparece do lado de fora do castelo e lança um raio contra o cajado; os dois raios se chocam no meio e cada toque empurra o choque na direção do rival. Levar o choque até ele vence (mana e o rival sobe de nível); deixar chegar ao mago, ou o tempo acabar do lado dele, perde.
 const DUEL_PMAX = 1.25, DUEL_S = 3; // tamanho do rival (v279: o dobro, porque agora ele fica longe, fora da muralha)
-const DUEL = { st: '', next: 60, pa: new Float32Array(39), pb: new Float32Array(39), oa: null, ob: null, cz: 1, zk: 1, cp: 0, pk: 0, t: 0, pos: 0.5, g: null, at: null, bm: null, clash: null, push: 0.06, dur: 25, k: 0, bar: null, _a: null, _b: null, _c: null, force: false, kick: 0, win: false, gy: 0 };
+const DUEL = { st: '', next: 60, cz: 1, zk: 1, cp: 0, pk: 0, t: 0, pos: 0.5, g: null, at: null, push: 0.06, dur: 25, k: 0, bar: null, _a: null, _b: null, _c: null, force: false, kick: 0, win: false, gy: 0 };
 const duelPush = () => DUEL.push * (has('esgrima') ? 1.5 : 1);
 const duelRate = () => Math.min(0.55, 0.2 + 0.01 * (S.duelLv || 0));
 function duelBuild() {
@@ -434,7 +434,7 @@ function duelUI(on) {
   if (!DUEL.bar) { const d = document.createElement('div'); d.id = 'duelBar'; d.style.cssText = 'position:absolute;left:50%;top:84px;transform:translateX(-50%);margin-top:40px;width:min(360px,70%);z-index:6;pointer-events:none;font-family:var(--f-fantasy);color:#fff;text-align:center;text-shadow:0 2px 0 #000';
     d.innerHTML = '<div id="duelTxt" style="font-size:18px;margin-bottom:4px">Duelo Arcano!</div><div style="height:14px;border:2px solid #0d0b1a;border-radius:8px;background:#e0404a;overflow:hidden;box-shadow:0 2px 0 #0d0b1a"><i id="duelFill" style="display:block;height:100%;width:50%;background:linear-gradient(90deg,#4ad8ff,#9ff3e6)"></i></div>';
     $('view').appendChild(d); DUEL.bar = d; }
-  DUEL.bar.hidden = !on;
+  DUEL.bar.hidden = !on; if (on) { const [, cor, clara] = raioMago(); $('duelFill').style.background = `linear-gradient(90deg,${cor},${clara})`; DUEL.bar.children[1].style.background = RAIO_COR.rival[1]; } // a barra tem as cores dos dois raios
 }
 const duelNext = () => (70 + Math.random() * 60) * (has('campeao') ? 0.7 : 1); // v279 (pedido do Vander): segundos de dia entre um duelo e outro (era de 8 a 12 minutos)
 const duelBusy = () => coverOpen() || !!REI.foc || !!TRNG.cur || !!MEM.st || dragState || CYC.phase !== 'day' || CYC.left < 36; // não aparece no meio de um treino, com uma tela por cima, nem quando a noite vai chegar antes do fim
@@ -481,13 +481,13 @@ function duelEnd(win) {
 function duelTap() { if (DUEL.st !== 'fight') return; DUEL.kick = 1; DUEL.pos = Math.min(1, DUEL.pos + duelPush()); if (DUEL.pos >= 1) duelEnd(true); }
 function duelTick(dt, t, war) {
   if (war && DUEL.st && DUEL.st !== 'end') { DUEL.st = 'end'; DUEL.t = 0.01; DUEL.next = duelNext(); duelUI(false); }
-  if (!DUEL.st) { if (DUEL.g) DUEL.g.visible = false; if (DUEL.bm) { DUEL.bm.forEach(m => m.visible = false); DUEL.clash.visible = DUEL.oa.visible = DUEL.ob.visible = false; }
+  if (!DUEL.st) { if (DUEL.g) DUEL.g.visible = false; raioSome();
     if (!war && (S.totalClicks >= 300 || DUEL.force)) { if (CYC.phase === 'day' && DUEL.next > 0) DUEL.next -= dt; if (DUEL.next <= 0 && (DUEL.force || !duelBusy())) duelStart(); } return; }
   const G = DUEL.g;
   if (DUEL.st === 'walk') { DUEL.t += dt; const W = 5, u = Math.min(1, DUEL.t / W), e = u < 0.85 ? u / 0.85 * 0.92 : 0.92 + (u - 0.85) / 0.15 * 0.08;
     G.position.lerpVectors(DUEL.from, DUEL.to, e); const st = Math.sin(DUEL.t * 7.5); G.position.y = Math.max(0, terrY(G.position.x, G.position.z)) + Math.abs(st) * 0.16;
     G.lookAt(DUEL._a.copy(DUEL.to).setY(G.position.y)); G.rotateZ(st * 0.07); G.rotateX(0.06); G.scale.setScalar(DUEL_S);
-    if (DUEL.bm) { DUEL.bm.forEach(m => m.visible = false); DUEL.clash.visible = DUEL.oa.visible = DUEL.ob.visible = false; }
+    raioSome();
     if (u >= 1) duelArrive(); return; }
   G.lookAt(mage.getWorldPosition(DUEL._a).setY(G.position.y));
   if (DUEL.st === 'ready') { DUEL.t -= dt; G.position.y = Math.max(0, terrY(G.position.x, G.position.z)) + Math.max(0, DUEL.t - 1.5) * 4; if (DUEL.t <= 0) { DUEL.st = 'fight'; DUEL.t = DUEL.dur; } }
@@ -502,45 +502,14 @@ function duelTick(dt, t, war) {
     if (DUEL.win) { G.rotateY(u * u * 25); G.position.y = DUEL.gy + u * u * 6; G.scale.setScalar(DUEL_S * Math.max(0.01, 1 - u * u)); if (u > 0.92 && !G.userData.puf) { G.userData.puf = 1; burst3(G.position.clone().setY(G.position.y + 1), 30, '#d8d2e8'); } }
     else { G.position.y = DUEL.gy + Math.abs(Math.sin(u * Math.PI * 3)) * 0.8 * (1 - u) - Math.max(0, u - 0.6) * 6; G.scale.setScalar(DUEL_S * (u > 0.6 ? Math.max(0.01, 1 - (u - 0.6) * 2.5) : 1)); } }
   if (DUEL.st !== 'end') G.userData.puf = 0;
-  // raios: do cajado (azul) e do rival (vermelho) até o ponto de choque. v279 (pedido do Vander): grossos, de cor chapada com contorno preto,
-  // porque o brilho somado de antes sumia no céu claro do dia. Cada raio são 3 fitas (contorno, cor, miolo branco) e a grossura acompanha a distância da câmera
-  const fight = DUEL.st === 'fight'; DUEL.k = Math.max(0, Math.min(1, DUEL.k + (fight ? 3 : -3) * dt));
-  if (!DUEL.bm) { DUEL.bm = [];
-    DUEL_BEAMS.forEach(([c], n) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12 * 18), 3));
-      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: c, transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, fog: false })); m.frustumCulled = false; m.renderOrder = 20 + n; scene.add(m); DUEL.bm.push(m); });
-    const orb = (cor, o) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: duelOrbTex(cor), depthWrite: false, depthTest: false, transparent: true, fog: false })); s.renderOrder = o; scene.add(s); return s; };
-    DUEL.clash = orb('#ffe9a0', 28); DUEL.oa = orb('#2fb4ff', 27); DUEL.ob = orb('#ff3b2f', 27); }
-  // na preparação a bola de energia vermelha cresce no cajado do rival e a azul no do mago
-  const ch = DUEL.st === 'ready' ? 1 - Math.max(0, DUEL.t) / 1.2 : DUEL.k, on = DUEL.k > 0.01, orbs = ch > 0.01 && DUEL.st !== 'end' || on;
-  DUEL.bm.forEach(m => m.visible = on); DUEL.clash.visible = on; DUEL.oa.visible = DUEL.ob.visible = orbs; if (!orbs) return;
+  // raios: do cajado e do rival até o ponto de choque (desenho em 06-duelo-raios.js). Na preparação a bola de energia cresce em cada cajado
+  const fight = DUEL.st === 'fight'; DUEL.k = Math.max(0, Math.min(1, DUEL.k + (fight ? 3 : -1.6) * dt));
+  const ch = DUEL.st === 'ready' ? 1 - Math.max(0, DUEL.t) / 1.2 : DUEL.k; if (ch <= 0.01) { raioSome(); return; }
   const a = staffTip(DUEL._a); G.updateMatrixWorld(true); const b = G.localToWorld(DUEL._b.copy(G.userData.tip)), c = DUEL._c.copy(a).lerp(b, DUEL.pos);
-  const w = Math.min(1.5, Math.max(0.45, camera.position.distanceTo(c) / 85)), pu = 1 + 0.12 * Math.sin(t * 22);
-  const sa = toScreen(a), sb = toScreen(b), ow = w * Math.min(1, Math.max(0.42, Math.hypot(sa.x - sb.x, sa.y - sb.y) / 380)); // raio curto na tela (celular): bolas menores, para não cobrir as cores
-  DUEL.oa.position.copy(a); DUEL.ob.position.copy(b); DUEL.oa.scale.setScalar(3.4 * ow * ch * pu); DUEL.ob.scale.setScalar(3.4 * ow * ch * pu);
-  if (!on) return;
-  DUEL_BEAMS.forEach(([, W0, q], n) => { const p = q ? b : a; if (n % 3 === 0) duelPath(q ? DUEL.pb : DUEL.pa, p, DUEL._d.copy(p).lerp(c, DUEL.k), 0.9 * w); duelStrip(DUEL.bm[n], q ? DUEL.pb : DUEL.pa, W0 * w * (0.4 + 0.6 * DUEL.k) * pu); });
-  DUEL.clash.position.copy(c); DUEL.clash.scale.setScalar((5 + 1 * Math.sin(t * 18) + 1.6 * DUEL.kick) * ow * DUEL.k); DUEL.clash.material.rotation = t * 3;
-  if (fight && Math.random() < dt * 10) burst3(c, 3, Math.random() < 0.5 ? '#2fb4ff' : '#ff3b2f');
+  raioDuelo(a, b, c, ch, DUEL.k, DUEL.kick, t, DUEL.st === 'end');
+  if (fight && Math.random() < dt * 10) burst3(c, 3, Math.random() < 0.5 ? raioMago()[1] : RAIO_COR.rival[1]);
 }
-// [cor, meia grossura, 0 = raio do mago (azul) ou 1 = raio do rival (vermelho)]
-const DUEL_BEAMS = [['#0a0912', 0.95, 0], ['#1f9dff', 0.68, 0], ['#d6f3ff', 0.24, 0], ['#0a0912', 0.95, 1], ['#f5261d', 0.68, 1], ['#ffe0d6', 0.24, 1]];
-function duelOrbTex(cor) { // bola de energia de desenho: miolo branco, cor chapada, pontas e contorno preto
-  const k = document.createElement('canvas'); k.width = k.height = 128; const g = k.getContext('2d');
-  const star = (R, r, c) => { g.beginPath(); for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2, q = i % 2 ? r : R; g[i ? 'lineTo' : 'moveTo'](64 + Math.cos(a) * q, 64 + Math.sin(a) * q); } g.closePath(); g.fillStyle = c; g.fill(); };
-  star(62, 47, '#0a0912'); star(54, 40, cor); g.beginPath(); g.arc(64, 64, 26, 0, 7); g.fillStyle = '#ffffff'; g.fill();
-  const tx = new THREE.CanvasTexture(k); tx.userData.keep = true; return tx;
-}
-function duelPath(P, a, b, jit) { // zigue-zague de um raio: os mesmos pontos servem para o contorno, a cor e o miolo
-  for (let i = 0; i <= 12; i++) { const u = i / 12, j = i === 0 || i === 12 ? 0 : jit * Math.sin(u * Math.PI); P[i * 3] = a.x + (b.x - a.x) * u + (Math.random() - 0.5) * j; P[i * 3 + 1] = a.y + (b.y - a.y) * u + (Math.random() - 0.5) * j; P[i * 3 + 2] = a.z + (b.z - a.z) * u + (Math.random() - 0.5) * j; }
-}
-function duelStrip(m, P, hw) { // fita virada para a câmera, com as emendas juntas (senão o contorno apareceria cortado nas dobras)
-  const O = m.geometry.attributes.position.array, cp = camera.position, dx = P[36] - P[0], dy = P[37] - P[1], dz = P[38] - P[2], S_ = duelStrip.s || (duelStrip.s = new Float32Array(13 * 6));
-  for (let i = 0; i <= 12; i++) { const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], fx = x - cp.x, fy = y - cp.y, fz = z - cp.z;
-    let sx = dy * fz - dz * fy, sy = dz * fx - dx * fz, sz = dx * fy - dy * fx; const l = hw / (Math.hypot(sx, sy, sz) || 1); sx *= l; sy *= l; sz *= l;
-    S_[i * 6] = x - sx; S_[i * 6 + 1] = y - sy; S_[i * 6 + 2] = z - sz; S_[i * 6 + 3] = x + sx; S_[i * 6 + 4] = y + sy; S_[i * 6 + 5] = z + sz; }
-  for (let i = 0, o = 0; i < 12; i++) for (const k of [0, 1, 2, 1, 3, 2]) { const s = (i * 2 + k) * 3; O[o++] = S_[s]; O[o++] = S_[s + 1]; O[o++] = S_[s + 2]; }
-  m.geometry.attributes.position.needsUpdate = true;
-}
+// fita fina de luz virada para a câmera (usada por outros raios do mundo, como o da Fenda)
 function duelRibbon(m, a, b, W, jit) {
   const N = 12, P = m.geometry.attributes.position.array, cam = camera.matrixWorld.elements, dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, fx = cam[8], fy = cam[9], fz = cam[10];
   let px = dy * fz - dz * fy, py = dz * fx - dx * fz, pz = dx * fy - dy * fx; const pl = Math.hypot(px, py, pz) || 1; px /= pl; py /= pl; pz /= pl; const pts = [];

@@ -7,11 +7,11 @@
 //      node testes/prints.js --antes A.html --depois B.html
 // Resultado: testes/prints/<antes|depois|diferenca>/*.png e testes/prints/folha.png (telas que mudaram, lado a lado).
 const { chromium } = require('playwright');
-const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
+const fs = require('fs'), path = require('path'), crypto = require('crypto'), { execFileSync } = require('child_process');
 const RAIZ = path.resolve(__dirname, '..'), CACHE = path.join(__dirname, '.cache'), OUT = path.join(__dirname, 'prints');
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 const exigeIgual = process.argv.includes('--igual');
-const LIMITE = 20; // até 20 pixels soltos diferentes contam como igual (um pontinho de luz que pisca)
+const LIMITE = 40; // até 40 pixels soltos diferentes contam como igual (a faísca na ponta do cajado muda uns 23 pixels entre duas fotos da mesma versão)
 
 const TAMANHOS = {
   celular: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 },
@@ -41,13 +41,15 @@ function comGancho(html, destino) { // põe o gancho de teste logo antes de wind
 
 async function fotografar(browser, arquivo, pasta, THREE, save) {
   fs.mkdirSync(pasta, { recursive: true }); const erros = [];
-  for (const [tam, opts] of Object.entries(TAMANHOS)) { // uma página por tamanho; as telas são abertas em sequência
+  await Promise.all(Object.entries(TAMANHOS).map(async ([tam, opts]) => { // uma página por tamanho, as duas ao mesmo tempo; as telas são abertas em sequência
     const ctx = await browser.newContext({ ...opts, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
     const p = await ctx.newPage();
     await p.route('**/three.min.js', r => r.fulfill({ body: THREE, contentType: 'application/javascript' }));
     p.on('pageerror', e => erros.push(`${tam}: ${e.message}`));
     await p.clock.install({ time: HORA - 1000 }); await p.clock.pauseAt(HORA); // relógio parado: só anda quando o teste manda
     await p.addInitScript(([save, hora]) => {
+      // __semPintar: o jogo anda e monta cada quadro, mas a torre só é pintada na hora da foto (sem placa de vídeo, pintar é o que demora). As miniaturas, fora da página, são sempre pintadas
+      const G = WebGL2RenderingContext.prototype; for (const f of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements']) { const o = G[f]; G[f] = function (...a) { if (!window.__semPintar || !this.canvas.isConnected) o.apply(this, a); }; }
       const p0 = Date.now(); performance.now = () => Date.now() - p0; // mesmo ponto de partida em toda foto
       const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = cb => raf(() => cb(performance.now()));
       let a = 20261215; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -58,9 +60,9 @@ async function fotografar(browser, arquivo, pasta, THREE, save) {
       window.abrirAba = t => { const b = document.querySelector(`.tabs button[data-tab="${t}"]`); const p = document.getElementById('panel-' + t); b.click(); if (p.hidden || document.querySelector('.book.min, body.sheetmin')) b.click(); };
       window.fecharTudo = () => { const ts = document.getElementById('toast'); if (ts) ts.innerHTML = ''; document.querySelectorAll('#treeView,#giftView,#awayView,#introUi,#openView').forEach(v => v.hidden = true); const sp = document.getElementById('sndPanel'); if (sp && !sp.hidden) document.getElementById('sndBtn').click(); };
     }, [save, HORA]);
-    await p.goto('file://' + arquivo);
-    for (let i = 0; i < 300 && !(await p.evaluate(() => window.__booted)); i++) await new Promise(r => setTimeout(r, 100)); // espera sem andar o relógio do jogo
-    await p.evaluate(() => document.fonts.ready);
+    await p.goto('file://' + arquivo, { timeout: 120000 });
+    for (let i = 0; i < 1200 && !(await p.evaluate(() => window.__booted)); i++) await new Promise(r => setTimeout(r, 100)); // espera sem andar o relógio do jogo
+    await p.evaluate(() => { window.__semPintar = true; return document.fonts.ready; });
     // sempre o mesmo instante, não importa quanto o jogo demorou para abrir
     await p.evaluate(() => fecharTudo()); await p.clock.fastForward(17); // a abertura do app (v283) sai antes de contar o tempo
     await p.clock.fastForward(8000); await p.clock.fastForward(17); // pular o tempo sem desenhar cada quadro (o 3D no robô é lento)
@@ -69,10 +71,11 @@ async function fotografar(browser, arquivo, pasta, THREE, save) {
       if (acao) await p.evaluate(acao);
       for (let k = 0; k < passos; k++) await p.clock.fastForward(passos > 1 ? 150 : 400);
       await p.clock.fastForward(17);
+      await p.evaluate(() => { window.__semPintar = false; __t3.renderer().render(__t3.scene(), __t3.camera()); window.__semPintar = true; });
       await p.screenshot({ path: path.join(pasta, `${tam}-${nome}.png`), animations: 'disabled', caret: 'hide' });
     }
     await ctx.close();
-  }
+  }));
   return erros;
 }
 
@@ -124,8 +127,14 @@ async function folha(browser, mudaram) { // antes | depois | diferença, uma lin
   depois = comGancho(fs.readFileSync(depois, 'utf8'), path.join(CACHE, 'p-depois.html'));
   const THREE = three(), save = fs.readFileSync(path.join(__dirname, 'save-prints.json'), 'utf8');
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  const e1 = await fotografar(browser, antes, path.join(OUT, 'antes'), THREE, save);
-  const e2 = await fotografar(browser, depois, path.join(OUT, 'depois'), THREE, save);
+  // as fotos da versão anterior só mudam quando a main ou este teste mudam: ficam guardadas para a próxima vez
+  const guarda = path.join(CACHE, 'prints-antes-' + crypto.createHash('sha1').update(fs.readFileSync(antes)).update(save).update(THREE).update(fs.readFileSync(__filename)).digest('hex').slice(0, 12));
+  const anterior = async () => {
+    const d = path.join(OUT, 'antes');
+    if (fs.existsSync(path.join(guarda, 'erros.json'))) { fs.cpSync(guarda, d, { recursive: true }); fs.rmSync(path.join(d, 'erros.json')); return JSON.parse(fs.readFileSync(path.join(guarda, 'erros.json'), 'utf8')); }
+    const e = await fotografar(browser, antes, d, THREE, save); fs.cpSync(d, guarda, { recursive: true }); fs.writeFileSync(path.join(guarda, 'erros.json'), JSON.stringify(e)); return e;
+  };
+  const [e1, e2] = await Promise.all([anterior(), fotografar(browser, depois, path.join(OUT, 'depois'), THREE, save)]);
   const nomes = fs.readdirSync(path.join(OUT, 'depois')).sort();
   const res = await comparar(browser, nomes), mudaram = res.filter(r => r.dif > LIMITE);
   if (mudaram.length) await folha(browser, mudaram);

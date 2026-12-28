@@ -17,7 +17,10 @@
 //      node testes/desempenho.js --so-memoria    pula as telas, faz só a checagem de memória
 //      node testes/desempenho.js --voltas 6      mais voltas na checagem de memória
 //      node testes/desempenho.js --arquivo X.html
-// Resultado também em testes/desempenho/resultado.json. Leva uns 5 minutos.
+// Resultado também em testes/desempenho/resultado.json.
+// As quatro medidas (telas e memória, no PC e no celular) rodam ao mesmo tempo, e o último passo do desenho, pintar os
+// pixels, fica desligado: sem placa de vídeo é o mais lento, e nada aqui olha a imagem (quem olha é o prints.js). O
+// three.js monta e conta cada quadro igual. O ms/quadro é tempo de processador (threadTicks), que não muda com testes ao lado.
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const RAIZ = path.resolve(__dirname, '..'), CACHE = path.join(__dirname, '.cache'), OUT = path.join(__dirname, 'desempenho');
@@ -95,6 +98,7 @@ async function abrir(browser, arquivo, THREE, perfil, save) {
   await p.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   p.on('pageerror', e => erros.push(e.message));
   await p.clock.install({ time: HORA - 1000 }); await p.clock.pauseAt(HORA);
+  await p.addInitScript(() => { const G = WebGL2RenderingContext.prototype; for (const f of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements']) G[f] = () => {}; });
   await p.addInitScript(([save, hora]) => {
     let a = 20261215; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
     const s = JSON.parse(save); s.lastSave = hora; s.lastGift = hora; s.started = hora;
@@ -105,9 +109,9 @@ async function abrir(browser, arquivo, THREE, perfil, save) {
     window.fecharTudo = () => { document.querySelectorAll('#treeView,#giftView,#awayView,#introUi,#openView').forEach(v => v.hidden = true); const sp = document.getElementById('sndPanel'); if (sp && !sp.hidden) document.getElementById('sndBtn').click(); const ts = document.getElementById('toast'); if (ts) ts.innerHTML = ''; };
   }, [save, HORA]);
   const cdp = await ctx.newCDPSession(p);
-  await cdp.send('Performance.enable');
-  await p.goto('file://' + arquivo);
-  for (let i = 0; i < 600 && !(await p.evaluate(() => window.__booted && window.__sim && window.__t3)); i++) await new Promise(r => setTimeout(r, 100));
+  await cdp.send('Performance.enable', { timeDomain: 'threadTicks' });
+  await p.goto('file://' + arquivo, { timeout: 120000 });
+  for (let i = 0; i < 1200 && !(await p.evaluate(() => window.__booted && window.__sim && window.__t3)); i++) await new Promise(r => setTimeout(r, 100));
   await p.evaluate(() => fecharTudo()); await p.clock.fastForward(17); // a abertura do app (v283) sai antes de contar o tempo
   await p.clock.fastForward(8000);
   if (perfil.cpu > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: perfil.cpu });
@@ -131,21 +135,20 @@ async function cpuPorQuadro(p, cdp, quadros) {
 (async () => {
   fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true }); fs.mkdirSync(CACHE, { recursive: true });
   let arquivo = arg('--arquivo');
-  if (!arquivo) { arquivo = path.join(CACHE, 'jogo-teste.html'); execFileSync('python3', [path.join(RAIZ, 'build.py'), '--teste', arquivo], { stdio: 'ignore' }); }
+  if (!arquivo) { arquivo = path.join(CACHE, 'jogo-desempenho.html'); execFileSync('python3', [path.join(RAIZ, 'build.py'), '--teste', arquivo], { stdio: 'ignore' }); }
   else {
     arquivo = path.resolve(arquivo); let html = fs.readFileSync(arquivo, 'utf8');
     if (!html.includes('window.__sim')) { const i = html.indexOf('\nwindow.__t3 = {'); html = html.slice(0, i + 1) + 'window.__sim = s => eval(s)();\n' + html.slice(i + 1); }
     arquivo = path.join(CACHE, 'desempenho-arquivo.html'); fs.writeFileSync(arquivo, html);
   }
   const THREE = three(), save = fs.readFileSync(path.join(__dirname, 'save-prints.json'), 'utf8');
-  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  const res = {}, falhas = [];
+  const res = {}, falhas = [], navegadores = [];
+  const abreNav = async () => { const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); navegadores.push(b); return b; };
 
-  for (const [nomePerfil, perfil] of Object.entries(PERFIS)) {
-    // 1) peso de cada tela
-    const { ctx, p, cdp, erros } = await abrir(browser, arquivo, THREE, perfil, save);
-    res[nomePerfil] = { telas: {} };
-    for (const [tela, acao, espera = 20] of soMemoria ? [] : TELAS) {
+  // 1) peso de cada tela
+  const medeTelas = async (nomePerfil, perfil) => {
+    const browser = await abreNav(), { ctx, p, cdp, erros } = await abrir(browser, arquivo, THREE, perfil, save);
+    for (const [tela, acao, espera = 20] of TELAS) {
       await p.evaluate(() => fecharTudo());
       if (acao) await p.evaluate(acao);
       await andar(p, espera);
@@ -158,15 +161,16 @@ async function cpuPorQuadro(p, cdp, quadros) {
     }
     if (erros.length) falhas.push(`${nomePerfil}: erro no jogo: ${erros[0]}`);
     await ctx.close();
-    if (!soMemoria) { // limites: mediana e pico dos desenhos entre as telas, pico de triângulos, memória de vídeo
+    { // limites: mediana e pico dos desenhos entre as telas, pico de triângulos, memória de vídeo
       const T = Object.values(res[nomePerfil].telas), L = metas.limites[nomePerfil], ord = T.map(c => c.desenhos).sort((a, b) => a - b);
       const R = res[nomePerfil].resumo = { desenhos_mediana: ord[ord.length >> 1], desenhos_pico: ord.at(-1), triangulos_pico: Math.max(...T.map(c => c.triangulos)), geometrias: Math.max(...T.map(c => c.geometrias)), texturas: Math.max(...T.map(c => c.texturas)) };
       for (const k in L) if (R[k] > L[k]) falhas.push(`${nomePerfil}: ${k.replace('_', ' ')} ${R[k]} passou do limite ${L[k]}`);
     }
-
-    // 2) checagem de memória (memcheck): 3 voltas por tudo, numa página nova
+  };
+  // 2) checagem de memória (memcheck): 3 voltas por tudo, numa página nova
+  const medeMemoria = async (nomePerfil, perfil) => {
     // tela pequena: a memória não depende do tamanho da tela, e desenhar fica rápido
-    const s = await abrir(browser, arquivo, THREE, { ctx: { ...perfil.ctx, viewport: { width: 480, height: 320 }, deviceScaleFactor: 1 }, cpu: 1 }, save);
+    const browser = await abreNav(), s = await abrir(browser, arquivo, THREE, { ctx: { ...perfil.ctx, viewport: { width: 480, height: 320 }, deviceScaleFactor: 1 }, cpu: 1 }, save);
     const voltas = [];
     await andar(s.p, 30); voltas.push(await s.p.evaluate(contar)); // antes de tudo
     for (let v = 0; v < NV; v++) {
@@ -186,8 +190,9 @@ async function cpuPorQuadro(p, cdp, quadros) {
     const ult = voltas[NV];
     if (ult.geoSobra > M.sobra_geometrias) falhas.push(`${nomePerfil}: ${ult.geoSobra} geometrias na memória de vídeo fora da cena (limite ${M.sobra_geometrias})`);
     if (ult.texSobra > M.sobra_texturas) falhas.push(`${nomePerfil}: ${ult.texSobra} texturas na memória de vídeo fora da cena (limite ${M.sobra_texturas})`);
-  }
-  await browser.close();
+  };
+  await Promise.all(Object.entries(PERFIS).flatMap(([n, perfil]) => { res[n] = { telas: {} }; return [soMemoria ? null : medeTelas(n, perfil), medeMemoria(n, perfil)]; }));
+  await Promise.all(navegadores.map(b => b.close()));
   fs.writeFileSync(path.join(OUT, 'resultado.json'), JSON.stringify(res, null, 1));
 
   for (const [perfil, r] of Object.entries(res)) {

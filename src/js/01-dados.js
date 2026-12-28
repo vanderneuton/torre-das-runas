@@ -352,7 +352,7 @@ const RARITY = [ { name:'comum', pts:1, color:'#c9c3b0' }, { name:'rara', pts:2,
 // v280 (pedido do Vander): todas vão até o nível 25 e o Altar não tem limite. soft/per2: depois do nível soft, cada nível vale per2
 const ARSENAL = [
   { id:'dano',  name:'Pontas de Runa',      txt:'Os tiros da torre machucam mais.',            base:10, grow:1.45, per:0.25, max:25, shape:'spark', color:'#ff7a9c' },
-  { id:'cad',   name:'Cristal Veloz',       txt:'A torre atira mais rápido.', base:25, grow:1.6,  per:0.10, max:25, shape:'gem', color:'#7fe3d4' },
+  { id:'cad',   name:'Cristal Veloz',       txt:'A torre atira mais rápido e os feitiços ficam mais fortes.', base:25, grow:1.6,  per:0.10, max:25, shape:'gem', color:'#7fe3d4' },
   { id:'toque', name:'Punho Arcano',        txt:'Seu toque machuca mais os inimigos.', base:15, grow:1.45, per:0.30, max:25, shape:'golem', color:'#c9b38a' },
   { id:'gelo',  name:'Fosso de Geada',      txt:'Os inimigos andam mais devagar.', base:40, grow:1.7, per:0.02, soft:10, per2:0.01, max:25, shape:'ghost', color:'#5fd0ff' },
   { id:'saque', name:'Bolsa Sem Fundo',     txt:'Cada inimigo deixa mais Fragmentos.',   base:30, grow:1.55, per:0.15, max:25, shape:'star', color:'#fff1a8' },

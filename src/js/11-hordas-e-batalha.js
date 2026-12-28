@@ -1,26 +1,5 @@
 /* ================= HORDAS ================= */
-const BOLT = THREEOK ? { geo: new THREE.SphereGeometry(0.5, 10, 8), mat: new THREE.MeshBasicMaterial({ color: '#ffffff' }), burstT: 0 } : {};
-// os raios seguem a cor do cristal do mago (pedido do Vander): azul sem escolha, amarelo na Aurora, roxo no Eclipse
-const BOLT_COR = { nenhum: { clara: '#d4f8ff', cor: '#1fc4ff', brilho: '31,180,255', faisca: '#8fe6ff' }, luz: { clara: '#fff3b0', cor: '#ffbf10', brilho: '255,200,30', faisca: '#ffe08a' }, trevas: { clara: '#ecd4ff', cor: '#9a3cff', brilho: '160,80,255', faisca: '#d48cff' } };
-const boltCor = () => BOLT_COR[S.path] || BOLT_COR.nenhum;
-function boltMats() {
-  const k = BOLT_COR[S.path] ? S.path : 'nenhum', C = BOLT_COR[k], M = BOLT.porCor || (BOLT.porCor = {}); if (M[k]) return M[k];
-  const brilho = (a, b, op) => new THREE.SpriteMaterial({ map: spriteTex(a, b), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: op });
-  // orbe de desenho: miolo branco, a cor do caminho por fora e contorno preto (aparece bem em cima da grama)
-  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
-  const gr = g.createRadialGradient(26, 26, 2, 32, 32, 26); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.45, C.clara); gr.addColorStop(1, C.cor);
-  g.beginPath(); g.arc(32, 32, 26, 0, 7); g.fillStyle = gr; g.fill(); g.lineWidth = 5; g.strokeStyle = '#05060c'; g.stroke();
-  const t = new THREE.CanvasTexture(c); t.userData.keep = true;
-  // v259 (pedido do Vander): a magia que a torre lança nos monstros ficou maior, com rastro de 3 brilhos e um clarão quando acerta
-  return M[k] = { spr: brilho(`rgba(${C.brilho},1)`, `rgba(${C.brilho},.55)`, 1), trail: brilho(`rgba(${C.brilho},.9)`, `rgba(${C.brilho},.3)`, 0.7), orb: new THREE.SpriteMaterial({ map: t, depthWrite: false, transparent: true }) };
-}
-function boltMesh() {
-  const P = boltMats(), m = new THREE.Mesh(BOLT.geo, BOLT.mat), g = new THREE.Sprite(P.spr); g.scale.set(8, 8, 1); m.add(g);
-  const o = new THREE.Sprite(P.orb); o.scale.set(3.4, 3.4, 1); o.renderOrder = 25; m.add(o); boltLayer.add(m);
-  m.userData.tr = [0.75, 0.55, 0.38].map(k => { const t = new THREE.Sprite(P.trail); t.scale.set(6.5 * k, 6.5 * k, 1); boltLayer.add(t); return t; }); return m;
-}
-function boltDrop(b) { if (!b.m) return; boltLayer.remove(b.m); b.m.userData.tr.forEach(t => boltLayer.remove(t)); }
-const H_ = { active: false, enemies: [], toSpawn: [], a0: 0, hitSum: 0, hitT: 0, killed: 0, total: 0, shotT: 0, bolts: [], shots: [] };
+const H_ = { active: false, enemies: [], toSpawn: [], a0: 0, hitSum: 0, hitT: 0, killed: 0, total: 0, shotT: 0, shots: [] };
 function startHorde() {
   if (H_.active || !hordesOpen()) return;
   const n = S.wave; const cnt = waveCount(n) + 2 * pactLvl('multidao'); const q = [];
@@ -28,7 +7,7 @@ function startHorde() {
   if (n >= 7) pool.push(9); if (n >= 12) pool.push(10); if (n >= 24) pool.push(11); // v98: arqueiros, bruxas e ogros atiram de longe
   for (let i = 0; i < cnt; i++) q.push(FOES[pool[Math.floor(Math.random() * pool.length)]]);
   if (n % 5 === 0) q.push(n % 25 === 0 ? FOES[7] : FOES[3]); // a cada 25 hordas vem o Lich
-  Object.assign(H_, { active: true, enemies: [], toSpawn: q, a0: Math.random() * 6.28, hitSum: 0, hitT: 0, killed: 0, total: q.length, bolts: [], shots: [], dur: 0, folego: false });
+  Object.assign(H_, { active: true, enemies: [], toSpawn: q, a0: Math.random() * 6.28, hitSum: 0, hitT: 0, killed: 0, total: q.length, shotT: RAIO_CARGA, aim: null, shots: [], dur: 0, folego: false });
   // pedido do Vander: a horda começa com a tela limpa: somem as notificações e a faixa que estiverem abertas
   $('toast').textContent = ''; { const B = $('circBanner'); clearTimeout(B._t); B.hidden = true; }
   wall = wallMax(); SND.play('hordaChega'); SND.mood('horda'); bloodRoll();
@@ -252,7 +231,7 @@ function killFoe(e) {
 function endHorde(lost) {
   bloodEnd(!lost);
   H_.active = false; golpeLimpa(); setAim(null); const n = S.wave; SND.play(lost ? 'derrota' : 'vitoria'); SND.mood('noite'); if (!lost) setTimeout(victoryFx, 300);
-  H_.enemies.forEach(removeFoe); H_.enemies = []; H_.toSpawn = []; H_.bolts.forEach(boltDrop); H_.bolts = []; H_.shots.forEach(b => { if (b.m) { boltLayer.remove(b.m); b.tr.forEach(sp => boltLayer.remove(sp)); } }); H_.shots = [];
+  H_.enemies.forEach(removeFoe); H_.enemies = []; H_.toSpawn = []; raioPara(); H_.shots.forEach(b => { if (b.m) { boltLayer.remove(b.m); b.tr.forEach(sp => boltLayer.remove(sp)); } }); H_.shots = [];
   CYC.lost = lost;
   if (!lost) {
     const bonus = Math.ceil(shardPer(hordeLvl()) * 3 * lootMult() * pactMul.loot());
@@ -290,10 +269,9 @@ function updateCycle(dt) {
   else if (!H_.active && CYC.left <= 0) { colheita(); toDay(); }
 }
 const wallRegen = () => 0.005 * enchLvl('pedra') + 0.005 * enchOn('l_cura') + (owns('luz4') ? 0.02 : 0) + 0.01 * enchLvl('egide') + efA('regen') + desRegen();
-const VOLLEY = 4; // magias por disparo, no máximo
 function updateHorde(dt, t) {
   if (DYING.length) updateDying(dt);
-  if (!H_.active) return;
+  if (!H_.active) return raioFx(dt);
   H_.dur = (H_.dur || 0) + dt; // tempo de horda (Reservatório Noturno)
   { const rg = wallRegen(); if (rg > 0 && wall > 0) wall = Math.min(wallMax(), wall + wallMax() * rg * dt); }
   if (H_.toSpawn.length) spawnWave();
@@ -329,31 +307,11 @@ function updateHorde(dt, t) {
   }
   if (wall <= 0 && desCaiu()) { wall = 0; endHorde(true); return; }
   H_.enemies = H_.enemies.filter(e => e.hp > 0);
-  // torre dispara. v279: o dano que sobra de um inimigo quase morto passa para o próximo (até 4 magias por disparo), senão a torre
-  // gastaria um disparo inteiro em cada diabrete e a horda, que agora vem toda junta, chegaria ao escudo mesmo com a torre forte
-  H_.shotT -= dt;
-  if (H_.enemies.length && H_.shotT <= 0) {
-    const alvos = H_.enemies.filter(e => e.hp > (e.pend || 0)).sort((a, b) => a.d - b.d); let left = shotDps() / fireRate();
-    if (alvos.length) { H_.shotT = Math.max(0, H_.shotT + 1 / fireRate()); SND.play('tiro'); H_.aim = alvos[0]; }
-    for (let i = 0; i < alvos.length && i < VOLLEY && left > 0; i++) {
-      const e = alvos[i], arm = e.f.armor || 1, need = (e.hp - (e.pend || 0)) / arm * 1.001, dmg = i === alvos.length - 1 ? left : Math.min(left, need); left -= dmg;
-      const b = { t: -0.05 * i, dur: 0.35, target: e, dmg, pend: dmg * arm, from: crystal.position.clone() }; e.pend = (e.pend || 0) + b.pend;
-      if (THREEOK) { b.m = boltMesh(); b.m.position.copy(b.from); b.m.userData.tr.forEach(t => t.position.copy(b.from)); b.hist = []; }
-      H_.bolts.push(b);
-    }
-  }
-  for (const b of H_.bolts) {
-    b.t += dt; const k = Math.max(0, Math.min(1, b.t / b.dur)); const to = foePos(b.target).add(new THREE.Vector3(0, 0.8, 0));
-    if (b.m) { b.m.position.lerpVectors(b.from, to, k); b.m.position.y += Math.sin(k * Math.PI) * 2; 
-      b.hist.unshift(b.m.position.clone()); if (b.hist.length > 7) b.hist.pop(); b.m.userData.tr.forEach((t, i) => t.position.copy(b.hist[Math.min(b.hist.length - 1, i * 2 + 2)])); }
-    if (k >= 1 && !b.done) { b.done = true; boltDrop(b); b.target.pend = Math.max(0, b.target.pend - b.pend); damage(b.target, b.dmg * (b.target.f.armor || 1));
-      if (THREEOK) { flashFx(to, 8, boltCor().faisca, 0.3); if (b.target.f.armor) burst3(to, 4, '#b8c2d4'); else if (BOLT.burstT <= 0) { BOLT.burstT = 0.2; burst3(to, 6, boltCor().faisca); } } }
-  }
-  H_.bolts = H_.bolts.filter(b => !b.done); BOLT.burstT -= dt;
+  raioTick(dt); raioFx(dt); // o raio do cristal (11-raio-do-cristal.js)
   updateFoeShots(dt); golpeTick(dt);
   if (wall <= 0 && desCaiu()) { wall = 0; endHorde(true); return; }
   H_.enemies = H_.enemies.filter(e => e.hp > 0);
-  if (!H_.toSpawn.length && !H_.enemies.length && !H_.bolts.length && !H_.shots.length) endHorde(false);
+  if (!H_.toSpawn.length && !H_.enemies.length && !H_.shots.length) endHorde(false);
 }
 
 /* ================= FEITIÇOS DE BATALHA ================= */

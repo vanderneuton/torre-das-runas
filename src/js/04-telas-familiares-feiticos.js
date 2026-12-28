@@ -524,7 +524,7 @@ function armNums(el, linhas) {
   const h = linhas.map(([nome, a, b, tipo]) => `<p class="${tipo || ''}"><span>${nome}</span><b>${a && b && a !== b ? `${curto(a, b)}${SETA_NUM}<em>${b}</em>` : a || `<em>${b}</em>`}</b></p>`).join('');
   if (el._nums !== h) { el._nums = h; el.querySelector('.nums').innerHTML = h; }
 }
-const ARM_NUM = { dano: 'Dano', cad: 'Tiros e dano', toque: 'Dano', gelo: 'Lentidão', saque: 'Fragmentos', muralha: 'Vida do escudo', altar: 'Mana' };
+const ARM_NUM = { dano: 'Dano', cad: 'Rapidez e dano', toque: 'Dano', gelo: 'Lentidão', saque: 'Fragmentos', muralha: 'Vida do escudo', altar: 'Mana' };
 // cada nível de dificuldade tem um lado ruim e um prêmio
 const PACT_NUM = {
   carne: [['Vida deles', l => `+${fmtPct(0.4 * l)}`], ['Fragmentos', l => `+${fmtPct(0.35 * l)}`]],

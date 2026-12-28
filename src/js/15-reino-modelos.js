@@ -2,6 +2,15 @@
    Só o desenho: os três vilarejos do fundo em cada nível (0 = na névoa, 5 = completo), as partes que mexem, os moradores e as carroças.
    As regras ficam em 15-reino.js. As peças são montadas soltas e festaJunta() (15-festas-modelos.js) junta tudo em poucas malhas.
    Medidas: y = 0 é o chão do vilarejo; -z é o lado da torre (de onde a câmera olha). */
+// cores da carroça de cada vilarejo: 'cor' segue a ordem do corpo e 'carga' a da carga, no topo de cada peça em modelos/carroca.py
+const CARROCA = {
+  moinho: { cor: ['#b4652c', '#8a4a20', '#f3dca6', '#f0cfa0', '#4a3226', '#6e3b22', '#f0b429', '#d8482e', '#a42c22', '#1c1218', '#ffffff', '#a4642e', '#c98a45', '#6b3d20', '#5d6378'],
+    carga: ['#cfa468', '#7a4a26', '#f07a1e', '#4fa83a', '#e8b02e', '#d2a548', '#ee7a22', '#d2601a', '#e4c48c'] },
+  forja: { cor: ['#6c7088', '#50546a', '#262a40', '#b4b4c2', '#23222e', '#4a2c28', '#f0b429', '#3566c4', '#22448e', '#14121c', '#ffffff', '#7c5638', '#a0744a', '#4c3426', '#565c72'],
+    carga: ['#f0509a', '#c8327c', '#ff8cc0', '#35a8e8', '#1f7fc4', '#80d8ff', '#f4b826', '#d28e18', '#ffdc6a', '#565a70', '#7c8098'] },
+  arqueiros: { cor: ['#d8cdb8', '#b8a88e', '#8a5630', '#dba894', '#4a3a30', '#6e3b22', '#f0b429', '#2f9448', '#1f6a36', '#1c1218', '#ffffff', '#96602e', '#bd8644', '#5f3a20', '#5d6378'],
+    carga: ['#a4642e', '#5d6378', '#e4c48c', '#36a852', '#e0402e', '#8d93a8', '#f2e6cc', '#e0402e', '#7a3f1e', '#f2e6cc'] },
+};
 const REINO_ARTE = !THREEOK ? null : (() => {
   const T = THREE, mats = {}, M = c => mats[c] || (mats[c] = std(c)), GL = (c, k = 0.7) => mats['g' + c] || (mats['g' + c] = glow(c, k));
   const add = (g, geo, mat, p = [0, 0, 0], r = [0, 0, 0], s = 1) => { const m = mesh(geo, mat, ...p); m.rotation.set(...r); Array.isArray(s) ? m.scale.set(...s) : m.scale.setScalar(s); g.add(m); return m; };
@@ -91,13 +100,14 @@ const REINO_ARTE = !THREEOK ? null : (() => {
       if (id === 'arqueiros' && lv >= 5) { const g = new T.Group(); add(g, box(3, 1.7, 0.1), M('#ffd23a'), [1.6, 0, 0]); add(g, cone(0.5, 0.9, 3), M('#2f9a5a'), [1.6, 0, -0.08], [0, 0, 0], [1, 1, 0.1]); L.push({ raw: g, tipo: 'bandeira', p: [0, 25.6, 9.5], k: 1 }); }
       return L; },
     morador(id) { const g = new T.Group(); gente(g, ROUPA[id]); return g; },
-    puxa(id) { // carroça com um burrinho; -z é a frente
-      const g = new T.Group(), pelo = '#a89a94'; add(g, box(2, 0.3, 3), M('#a8743f'), [0, 1, 1.3]); for (const s of [-1, 1]) { add(g, box(0.18, 0.8, 3), M(MADEIRA), [s, 1.45, 1.3]); add(g, new T.TorusGeometry(0.75, 0.15, 6, 14), M(ESCURA), [s * 1.2, 0.78, 1.5], [0, Math.PI / 2, 0]); add(g, box(0.12, 1.35, 0.16), M(MADEIRA), [s * 1.2, 0.78, 1.5]); add(g, box(0.12, 0.16, 1.35), M(MADEIRA), [s * 1.2, 0.78, 1.5]); add(g, box(0.12, 0.14, 2.6), M(MADEIRA), [s * 0.62, 1.05, -1.4]); }
-      add(g, box(0.95, 0.95, 1.7), M(pelo), [0, 1.35, -1.9]); add(g, box(0.5, 1, 0.55), M(pelo), [0, 2, -2.75], [-0.4, 0, 0]); add(g, box(0.6, 0.6, 1), M(pelo), [0, 2.45, -3.15]); add(g, box(0.5, 0.42, 0.3), M('#efe6da'), [0, 2.38, -3.7]); for (const s of [-1, 1]) { add(g, cone(0.14, 0.8, 5), M(pelo), [s * 0.2, 3.05, -2.85], [0.1, 0, -s * 0.2]); add(g, sph(0.07, 5, 4), M('#1a1420'), [s * 0.31, 2.55, -3.35]); for (const z of [-2.5, -1.3]) add(g, box(0.24, 0.95, 0.24), M('#8a7c76'), [s * 0.32, 0.47, z]); }
-      if (id === 'moinho') { for (const [x, z] of [[-0.45, 0.6], [0.45, 0.9], [-0.35, 1.9], [0.5, 2.1]]) add(g, sph(0.6, 8, 6), M('#e8d2a0'), [x, 1.75, z], [0, 0, 0], [1, 1.15, 0.9]); for (let i = 0; i < 4; i++) { add(g, cone(0.16, 0.7, 6), M('#f08a2a'), [-0.5 + i * 0.33, 2.55, 1.3], [Math.PI, 0, 0.2]); add(g, ico(0.2, 0), M('#5fbf4a'), [-0.5 + i * 0.33, 2.95, 1.3]); } }
-      if (id === 'forja') { [['#ff6f9a', -0.45, 0.6], ['#5fd8ff', 0.4, 0.8], ['#ff6f9a', 0.45, 1.9], ['#ffd23a', -0.4, 2], ['#ff6f9a', 0, 1.35]].forEach(([c, x, z], i) => add(g, new T.OctahedronGeometry(0.55, 0), GL(c, 0.5), [x, 1.75 + (i === 4 ? 0.45 : 0), z], [0.2 * i, i, 0.15 * i], [0.85, 1.4, 0.85])); }
-      if (id === 'arqueiros') { for (let i = 0; i < 9; i++) { const x = -0.65 + (i % 5) * 0.32, y = 1.5 + (i > 4 ? 0.35 : 0); add(g, cyl(0.07, 0.07, 3, 5), M('#e8c88a'), [x, y, 1.2], [Math.PI / 2, 0, 0]); add(g, cone(0.17, 0.4, 5), M('#8d93a8'), [x, y, -0.45], [-Math.PI / 2, 0, 0]); add(g, box(0.3, 0.3, 0.5), M(i % 2 ? '#e8453c' : '#2f9a5a'), [x, y, 2.75]); } }
-      return g; },
+    puxa(id) { // cavalo e carroça, modelados no Blender (modelos/carroca.py); -z é a frente. anda(d, t, v): d = quanto já andou, v = 0 parada a 1 andando
+      const g = new T.Group(), q = new T.Group(), A = CARROCA[id], pele = CARROCA.pele || (CARROCA.pele = std('#ffffff', { vertexColors: true })), luz = CARROCA.luz || (CARROCA.luz = std('#ffffff', { vertexColors: true, emissive: '#a04a80', emissiveIntensity: 0.35 })); q.rotation.y = Math.PI; g.add(q); pele.userData.keep = luz.userData.keep = true;
+      const peca = (nome, pai, x = 0, y = 0, z = 0) => { const m = mesh(blenderGeo('car_' + nome, A.cor), pele, x, y, z); pai.add(m); return m; };
+      peca('corpo', q); q.add(mesh(blenderGeo('car_carga_' + id, A.carga), id === 'forja' ? luz : pele)); const cab = peca('cabeca', q, 0, 2.2, 2.75); seco(peca('rosto', cab));
+      const rodas = peca('rodas', q, 0, 0.95, -1.55), rabo = peca('rabo', q, 0, 1.85, 0.72), pernas = [[-1, 2.3], [1, 2.3], [-1, 1.02], [1, 1.02]].map(([s, z]) => peca('perna', q, s * 0.31, 1.15, z));
+      g.userData.anda = (d, t, v) => { rodas.rotation.x = d / 0.99; pernas.forEach((p, i) => { p.rotation.x = Math.sin(d * 2.1 + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.5 * v; }); // trote: as pernas andam cruzadas
+        cab.rotation.x = v * Math.sin(d * 4.2) * 0.07 + (1 - v) * (0.05 + Math.max(0, Math.sin(t * 0.7)) ** 6 * 0.35); cab.rotation.y = (1 - v) * Math.sin(t * 0.43) * 0.22; rabo.rotation.z = Math.sin(t * (2 + v * 3)) * 0.22; rabo.rotation.x = -0.12 - v * 0.25; };
+      outline(g).traverse(n => { if (n.userData.isHull) n.userData.sempre = true; }); return g; },
     /* ---------- v288: praça da amizade na estrada de cada reino (cresce com os corações) ---------- */
     praca(id, n) { const g = new T.Group(), c = COR[id]; seco(add(g, cyl(11.5, 21, 22, 26), M(c.chao), [0, -11, 0])); seco(add(g, cyl(7.2, 7.2, 0.24, 20), M(c.piso), [0, 0.02, 0])); seco(add(g, box(3.4, 0.22, 24), M(c.piso), [0, 0.01, 0]));
       { // tenda do embaixador

@@ -279,6 +279,7 @@ function hullTick(dt) {
   const v = HULLS.v || (HULLS.v = new THREE.Vector3()), cam = camera.position, far = cam.distanceTo(_lookA) + 6, leve = GFX.q === 'leve';
   for (const h of HULLS.list) {
     if (h.userData.forest && leve) { h.visible = false; continue; }
+    if (h.userData.sempre) { h.visible = true; continue; } // carroças do Reino Vivo: poucas e de tocar, com contorno em qualquer distância
     const g = h.geometry; let r;
     if (h.isInstancedMesh) { const bs = g.boundingSphere; if (!bs || bs.radius < 3) { h.visible = true; continue; } v.copy(bs.center); r = bs.radius; } // floresta: uma esfera por fatia, já no mundo
     else { if (!g.boundingSphere) g.computeBoundingSphere(); const bs = g.boundingSphere; v.copy(bs.center).applyMatrix4(h.matrixWorld); r = bs.radius * h.matrixWorld.getMaxScaleOnAxis(); }

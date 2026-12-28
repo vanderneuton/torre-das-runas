@@ -2170,6 +2170,100 @@ body.calm .wcard [class^="co-"], body.sheet-min .wcard [class^="co-"] { animatio
 
 @media (max-width: 860px) { [data-cards="cos"], [data-view^="cos:"] { padding-bottom: 58px; } #panel-cos .wrnote { padding-right: 62px; } } /* o botão redondo não cobre o fim */
 :is(body.calm, body.sheet-min) [class^="cos-"] { animation: none !important; } @media (prefers-reduced-motion: reduce) { [class^="cos-"] { animation: none !important; } }
+/* ================= CELULAR COMPACTO: botões e cartões menores em todas as abas (pedido do Vander) =================
+   Só tamanhos: mesmo desenho, mesmos textos e mesma organização. Nenhuma letra abaixo de 12px. */
+@media (max-width: 860px) {
+  /* abas e o alto da sala */
+  .book .panel { --rm: 9px; gap: 8px; } .cview, .wview { gap: 8px; }
+  .book .tabs button { height: 36px; } .book .tabs button[aria-selected="true"] { height: 40px; } .tabs .ti { width: 24px; height: 24px; } .tabs button[aria-selected="true"] .tn { font-size: 16px; }
+  .sala { height: 80px; padding-top: 4px; } .sala .sub { min-height: 32px; font-size: 20px; } .sala:has(.back) .sub { min-height: 30px; margin-top: 2px; } .book .sala :is(.back, .help) { width: 32px; height: 32px; } .book .sala .back { font-size: 22px; } .sala .help { font-size: 17px; } .salast { bottom: 4px; font-size: 12px; padding: 2px 8px; }
+  .book .sub:not(.sala .sub) { font-size: 17px; }
+
+  /* Familiares */
+  .book .qty button { min-width: 42px; min-height: 30px; font-size: 14px; } .qty { font-size: 13px; }
+  #famList { gap: 6px; padding-bottom: 58px; } #famList .item { grid-template-columns: 50px minmax(0, 1fr) 80px auto; min-height: 56px; padding: 5px 7px 6px 0; column-gap: 8px; row-gap: 2px; }
+  #famList .item .ico { width: 50px; margin: -5px 0 -6px; } #famList .item .ico :is(img, canvas) { width: 44px; height: 44px; }
+  #famList .item .nm { font-size: 15px; line-height: 1.1; } #famList .item .ds { font-size: 12px; line-height: 1.15; } #famList .item .own { font-size: 16px !important; }
+  #famList .item .rt .cost { min-height: 30px; padding-top: 3px; padding-bottom: 3px; font-size: 13px; }
+
+  /* cartões que abrem as telas (todas as abas) */
+  .book .wcards { gap: 7px; }
+  .book .wcards .wcard, #trCards .wcard, #panel-rel .wcard, [data-cards="lib"] .wcard, [data-cards="cos"] .wcard { padding: 6px 4px 8px; gap: 2px; }
+  .book .wcards .wcard svg, #trCards .wcard svg, #panel-rel .wcard svg, [data-cards="lib"] .wcard svg { width: 58px; height: 58px; }
+  [data-cards="cos"] .wcard svg { width: 68px; height: 68px; } [data-cards="cos"] .wcard:first-child svg { width: 92px; height: 92px; }
+  .book .wcards .wcard b, #trCards .wcard b, #panel-rel .wcard b, [data-cards="lib"] .wcard b, [data-cards="cos"] .wcard b { font-size: 15px; line-height: 1.08; }
+  [data-cards="cos"] .wcard:first-child b { font-size: 18px; }
+  .book .wcards .wcard small, #trCards .wcard small, #panel-rel .wcard small, [data-cards="lib"] .wcard small, [data-cards="cos"] .wcard small { font-size: 12px; }
+
+  /* Melhorias: Poderes Arcanos */
+  #upgList, #lockList { gap: 7px; } :is(#upgList, #lockList) .item { grid-template-columns: 32px minmax(0, 1fr); gap: 4px 6px; padding: 6px 7px 8px; }
+  :is(#upgList, #lockList) .item .ico { width: 32px; height: 32px; } :is(#upgList, #lockList) .item .ico :is(img, canvas, svg) { max-width: 28px; max-height: 28px; }
+  :is(#upgList, #lockList) .item .nm { font-size: 14px; } :is(#upgList, #lockList) .item .ds { font-size: 12px; line-height: 1.2; }
+  .book .item .rt .cost { min-height: 30px; }
+  :is(#upgList, #lockList) .item .rt .cost { padding-left: 4px; padding-right: 4px; font-size: 13px; white-space: nowrap; }
+  .salape { padding-top: 7px; padding-bottom: 9px; } .book .salape .buyall { min-height: 36px; font-size: 16px !important; }
+
+  /* Melhorias: Forja, Fusão, Castelo e Caminho */
+  .book .fart .fstaff { height: 190px; } .book .fart b { font-size: 15px; }
+  .fusgrid { gap: 6px; padding: 7px; } .book .fslot { aspect-ratio: 1.45; } .book #fusAll { min-height: 36px; font-size: 15px; }
+  .csthero { margin-bottom: 6px; } .csthero img { width: 72%; margin: 22px auto 0; } .csthero > b { font-size: 19px; top: 5px; }
+  .book .pathbox .pcard { gap: 5px; padding-bottom: 7px; } .book .pathbox .pcard b { font-size: 19px; } .book .pathbox .pcard .pbtn { font-size: 13px; }
+
+  /* Batalha */
+  .book .arm { grid-template-columns: 74px minmax(0, 1fr); } .book .arm .plc { gap: 3px; padding: 5px 5px 6px; } .book .arm .ico { width: 52px; height: 52px; } .book .arm .ico img.i3 { width: 52px; height: 52px; } .arm .ico canvas { width: 44px; height: 44px; } .book .arm .lv { font-size: 13px; padding: 3px 6px 2px; }
+  .book .arm .cx { gap: 3px; padding: 6px 8px 8px; } .book .arm .nm { font-size: 16px; } .book .arm .ds { font-size: 12.5px; line-height: 1.2; }
+  :is(.arm, .frow, .awcard) .nums { gap: 2px; padding: 4px 7px; } :is(.arm, .frow, .awcard) .nums p { font-size: 12px; } :is(.arm, .frow, .awcard) .nums b { font-size: 13px; }
+  .book .arm .act button { min-height: 32px; font-size: 14px; } .book .arm .act .minus { width: 36px; font-size: 20px; } .arm .act button.buy .cur { width: 17px; height: 17px; }
+  #warTitle { font-size: 20px; } .wlado { padding: 5px 7px 6px; gap: 4px; } .wlado h4 { font-size: 14px; } .wlado img { width: 22px; height: 22px; } .wlado div { grid-template-columns: 22px 1fr; } .wlado span { font-size: 12px; } .wlado b { font-size: 14px; }
+  .wchefe { grid-template-columns: 38px 1fr; } .wchefe img { width: 38px; height: 38px; } .wchefe span { font-size: 12px; } .wchefe b { font-size: 14px; }
+  .wtres > div { padding: 3px 3px 4px; } .wtres img { width: 22px; height: 22px; } .wtres b { font-size: 14px; } .wtres span { font-size: 12px; }
+  #panel-war .btn { min-height: 34px; font-size: 14px; }
+
+  /* Colecionáveis */
+  #relList { gap: 7px; } .relq { padding-bottom: 7px; } .relq .plc { height: 76px; margin-bottom: 11px; } .relq .plc :is(img, canvas) { width: 68px; height: 68px; } .relq > b { font-size: 15px; } .relq.oculta > b { font-size: 16px; } .relq > strong { margin-top: 2px; font-size: 16px; } .relq .ds { font-size: 12px; } .relq .lv { font-size: 12px; }
+  .book .achs { gap: 7px; } .agh { grid-template-columns: 52px minmax(0, 1fr) auto; column-gap: 8px; } .agi { min-height: 50px; } .agi img { width: 42px; height: 42px; } .agh b { font-size: 16px; } .agh em { font-size: 13px; } .agb { height: 10px; margin-top: 4px; }
+  .agl { gap: 6px; padding: 6px; } .book .agl .ach { padding: 4px 5px 7px; font-size: 12px; } .book .agl .ach i { width: 44px; height: 44px; } .book .agl .ach b { font-size: 14px; }
+  #atlasList { gap: 7px; } #atlasList .atl { padding-bottom: 6px; } #atlasList .atl svg { height: 80px; margin-bottom: 3px; } #atlasList .atl b { font-size: 15px; } #atlasList .atl small { font-size: 12px !important; }
+  .atlas.fishlog { gap: 7px; } .frow { grid-template-columns: 90px minmax(0, 1fr); } .frow .plc { padding: 5px 3px; } .frow .plc :is(img, svg) { width: 78px; height: 58px; } .frow .cx { gap: 2px; padding: 6px 8px 5px; } .frow .fnm { font-size: 16px; } .frow .frar { font-size: 13px; } .frow .frar span, .frow .fmeta i span { font-size: 12px; } .frow .fmeta { margin-top: 4px; margin-bottom: 17px; }
+  .fups { gap: 5px; } .fup { grid-template-columns: 34px minmax(0, 1fr) auto; column-gap: 7px; padding: 5px 7px; } .fup > b { width: 30px; padding: 4px 0 3px; font-size: 12px; } .fup .fn { font-size: 14px; } .fup .fdesc { font-size: 12px; } .fup.buy .pz { padding: 6px 7px; font-size: 13px; }
+
+  /* Despertar */
+  :is(.awcard, .descard) { grid-template-columns: 78px minmax(0, 1fr); } .awimg { width: 70px; height: 70px; } .descard .plc > :is(img, svg) { width: 64px; height: 64px; } :is(.awcard, .descard) .plc { padding: 5px 3px; } .descard .lv { font-size: 12px; padding: 3px 7px 2px; }
+  :is(.awcard, .descard) .cx { gap: 3px; padding: 6px 8px 8px; } .awake :is(.awcard, .descard) h3 { font-size: 16px; } .awake :is(.awcard, .descard, .ceucard) p { font-size: 12.5px; line-height: 1.22; } .awganha b { font-size: 22px; }
+  .awake :is(.awcard, .descard, .ceucard) .btn { min-height: 32px; padding: 4px 8px; font-size: 14px; } .awake .awcard #awakeBtn { min-height: 38px; font-size: 17px; }
+  .awpe { gap: 7px; padding: 7px 8px; } .awmeta { font-size: 12.5px; } .awpremio { grid-template-columns: 26px minmax(0, 1fr); padding: 4px 7px 4px 5px; } .awpremio img { width: 26px; height: 26px; } .awpremio b { font-size: 14px; } .awpremio span { font-size: 12px; }
+  .ceucard .ceumap { height: 160px; } .ceunext { padding: 8px; }
+
+  /* Mascote */
+  .petbox { gap: 8px; } .petcard .plc { height: 140px; } .petpic { width: 132px; height: 132px; } .petcard .plc .lv { font-size: 13px; left: 7px; top: 7px; } .petcard h3 { font-size: 20px; }
+  .petbox h3, .petstg b { font-size: 16px; } .petbox .cx { gap: 4px; padding: 6px 8px 8px; } .petbox p, .petstg .cx span { font-size: 12.5px; line-height: 1.22; } .petnm input { min-height: 32px; font-size: 14px; }
+  .petact { grid-template-columns: 66px minmax(0, 1fr); } .petact .plc img { width: 56px; height: 56px; } .book .petact .btn { min-height: 34px; font-size: 14px; }
+  .petstgs { gap: 7px; } .petstg { grid-template-columns: 78px minmax(0, 1fr); } .petstg .plc { padding: 3px 3px 6px; } .petstg .plc :is(img, svg) { width: 68px; height: 68px; }
+
+  /* Treinos */
+  .trcard .plc { height: 112px; } .trcard .plc svg { width: 104px; height: 104px; } .trcard .lv { font-size: 13px; left: 7px; top: 7px; }
+  .trcard .cx { gap: 7px; padding: 8px; } .trcard .cx p, .trnota { font-size: 13px; } .book .trcard .btn { min-height: 38px; font-size: 16px; }
+  .trq { gap: 6px; } .trq div { padding: 5px 4px 6px; font-size: 12px; } .trq b { font-size: 17px; }
+  .trpremio { gap: 8px; padding: 6px 9px; } .trpremio img { width: 38px; height: 38px; } .trpremio p { font-size: 12.5px; } .trpremio b { font-size: 17px; }
+  .trplacar { gap: 3px; padding: 6px 9px; } .trplacar p { font-size: 12.5px; } .trplacar b { font-size: 14px; }
+  .trup .plc img { width: 58px; height: 58px; } .trup h3 { font-size: 16px; } .trup .cx > p { font-size: 12.5px; } .trup .btn { min-height: 34px; }
+
+  /* Atividades */
+  .avlista { gap: 8px; padding: 2px; } .avt { font-size: 17px; }
+  #panel-lib .btn { min-height: 32px; padding: 4px 8px; font-size: 14px; }
+  #panel-lib .trcard h3 { font-size: 18px; } #panel-lib .trcard .plc img { width: 102px; height: 102px; } #panel-lib .trcard h3, .avl h3, .avaviso h3 { font-size: 16px; }
+  .avl { grid-template-columns: 74px minmax(0, 1fr); } .avl.alto { grid-template-columns: 86px minmax(0, 1fr); } .avl .plc { gap: 3px; padding: 5px 3px; } .avl .plc > img { width: 52px; height: 52px; } .avl.alto .plc > img, #dailyList .plc > img { width: 68px; height: 68px; } .avl .plc.livro > img + img { width: 28px; height: 28px; top: calc(50% - 14px); left: calc(50% + 4px); } .avl .plc .lv { font-size: 12px; padding: 3px 6px 2px; }
+  .avl .cx { gap: 4px; padding: 6px 8px 8px; } .avl p, .avaviso p { font-size: 12.5px; line-height: 1.22; } .avm, .avl .dn { font-size: 12.5px; } .avn { font-size: 16px; } .avf { font-size: 12.5px; padding: 2px 7px 2px 4px; } .avf :is(svg, img) { width: 16px; height: 16px; }
+  .avcs { gap: 6px; } .avc { padding: 3px 3px 5px; } .avc .vaso { max-width: 72px; } .avc b { font-size: 13px; } .avc small { font-size: 12px; }
+  #panel-lib .avabas .btn { font-size: 14px; } #panel-lib .avilha .plc { height: 140px; } #panel-lib .avilha .plc .btn { min-height: 28px; font-size: 13px; right: 6px; bottom: 7px; }
+  .trcard .cx .avlin { min-height: 34px; padding: 5px 8px; font-size: 12.5px; } #panel-lib .avlin .btn { min-height: 30px; font-size: 13px; }
+
+  /* Cosméticos */
+  #panel-cos .cosp .plc { height: 156px; } .cosp .plc .cosf, #wrHat .cosp .plc .cosf { width: 144px; height: 144px; } .cosp.mage .plc .cosf { height: 150px; } #panel-cos .cosp h3 { font-size: 18px; }
+  .cosg { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 7px; } #panel-cos .wrgrid { gap: 8px; padding: 2px; }
+  .cosc .plc { height: 88px; padding: 4px; } .cosc .cosf { width: 80px; height: 80px; } #wrHat .cosc .cosf { width: 86px; height: 86px; }
+  .cosc .cx { gap: 4px; padding: 5px 5px 7px; } .cosc b { font-size: 14px; } .cosc small, .cosc em { font-size: 12px; line-height: 1.18; } .cosc .btn, .cosc .uso { min-height: 30px; font-size: 14px; }
+}
 </style>
 <!-- v283: abertura do app (círculo de runas). Aparece antes de tudo; quem abre é js/16-abertura-do-app.js -->
 <div class="openv" id="openView" role="status" aria-label="Abrindo Torre das Runas">

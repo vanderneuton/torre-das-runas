@@ -1,0 +1,20 @@
+/* ---------- placa "Horda N" (pedido do Vander): foto do modelo do Blender com as letras do jogo por cima (16-horda-arte.js) ---------- */
+.hint .war { --w: 216px; position: relative; display: block; box-sizing: border-box; width: var(--w); height: calc(var(--w) * .46667); padding-top: calc(var(--w) * .2347); font: 400 calc(var(--w) * .127)/1 var(--f-fantasy); letter-spacing: .02em; text-align: center; white-space: nowrap; color: #fff4dc; -webkit-text-stroke: 5px #05060c; paint-order: stroke fill; text-shadow: 0 2px 0 #05060c; background: var(--h-placa) center / 100% 100% no-repeat; }
+.hint .war.longo { font-size: calc(var(--w) * .1); padding-top: calc(var(--w) * .248); }
+/* enquanto a foto não fica pronta: uma tábua simples */
+.hint:not(.arte) .war { width: auto; height: auto; padding: 7px 18px 8px; background: #3b2a63; border: 3px solid #05060c; border-radius: 14px; }
+.hint.arte .war::before { content: ''; position: absolute; inset: 0; background: var(--h-olhos) center / 100% 100% no-repeat; animation: hordaolho 7s ease-in-out infinite; }
+@keyframes hordaolho { 0%, 82%, 100% { opacity: 1; } 86%, 94% { opacity: .15; } 90% { opacity: 1; } }
+.hint.arte .war { animation: hordabate 7s ease-in-out infinite; }
+@keyframes hordabate { 0%, 86%, 100% { transform: none; } 89% { transform: scale(1.05) rotate(-1.2deg); } 92% { transform: rotate(1deg); } 95% { transform: rotate(-.4deg); } }
+body.blood .hint .war { background-image: var(--h-sangue); color: #ffe27a; }
+body.blood .hint:not(.arte) .war { background: #8c1626; }
+/* lugar: no PC, embaixo da barra do escudo; no celular, embaixo do campo de batalha e em cima dos feitiços (perto do escudo ela cobria o mago) */
+body.inwar .hint { padding: 0; }
+@media (min-width: 861px) { body.inwar .hint { top: calc(74px + env(safe-area-inset-top, 0px) + 60px); } }
+@media (min-width: 861px) and (max-height: 820px) { .hint .war { --w: 184px; } }
+@media (max-width: 860px) { body.inwar .hint { top: auto; bottom: calc(var(--sheet) + 106px) !important; } .hint .war { --w: 192px; } }
+/* celular deitado: sobra pouca altura, então vai para o canto, ao lado dos feitiços */
+@media (max-width: 860px) and (max-height: 520px) { body.inwar .hint { justify-content: flex-start; left: 10px; bottom: calc(var(--sheet) + 34px) !important; } .hint .war { --w: 168px; } }
+body.calm .hint.arte .war, body.calm .hint.arte .war::before { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .hint.arte .war, .hint.arte .war::before { animation: none !important; } }

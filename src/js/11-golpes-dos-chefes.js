@@ -3,10 +3,10 @@
 // Cavaleiro Sem Rosto: Investida (ergue a espada: toque nele) e Espada Voadora (toque na espada no ar). Lich: Caveiras (três, toque em cada) e Ritual (toque nele, senão ele se cura).
 // Os avisos são da tela (HTML), não da cena: não gastam modelo 3D e, com o chefe atrás da torre, ficam presos na borda, sempre ao alcance do dedo.
 const GOLPES = {
-  investida: { nome: 'Investida', dica: 'Toque no chefe!', dur: 3, toques: 4, dano: 0.1 },
-  espada:    { nome: 'Espada Voadora', dica: 'Toque na espada!', dur: 2.8, voa: 1, dano: 0.1 },
-  caveiras:  { nome: 'Caveiras do Lich', dica: 'Toque nas caveiras!', dur: 3.2, voa: 3, dano: 0.05 },
-  ritual:    { nome: 'Ritual Sombrio', dica: 'Toque no Lich!', dur: 4, toques: 6, dano: 0.04, cura: 0.12 },
+  investida: { nome: 'Investida', dur: 3, toques: 4, dano: 0.1 },
+  espada:    { nome: 'Espada Voadora', dur: 2.8, voa: 1, dano: 0.1 },
+  caveiras:  { nome: 'Caveiras do Lich', dur: 3.2, voa: 3, dano: 0.05 },
+  ritual:    { nome: 'Ritual Sombrio', dur: 4, toques: 6, dano: 0.04, cura: 0.12 },
 };
 const GOLPE_DE = { chefe: ['investida', 'espada'], lich: ['caveiras', 'ritual'] };
 const GOLPE_1 = 4, GOLPE_CADA = 6.5, GOLPE_MAX = 3, TONTO = 3; // primeiro golpe, intervalo, golpes por chefe e segundos tonto (recebe +50% de dano)
@@ -25,10 +25,9 @@ function golpeTela(p) {
 }
 function golpeComeca(e, id) {
   const G = GOLPES[id]; Object.assign(GP, { e, id, t: 0, n: G.toques || G.voa, voa: [] }); e.golpes = (e.golpes || 0) + 1; SND.play('chefe');
-  const el = GP.el = document.createElement('div'); el.className = 'golpe'; el.innerHTML = `<b>${G.nome}</b>${G.toques ? '<i class="gring"></i><em></em>' : ''}<span>${TOQUE_TXT === 'Clique' ? G.dica.replace('Toque', 'Clique') : G.dica}</span>`; $('foeBars').appendChild(el);
+  const el = GP.el = document.createElement('div'); el.className = 'golpe'; el.innerHTML = `<b>${G.nome}</b>${G.toques ? '<i class="gring"></i><em></em>' : ''}`; $('foeBars').appendChild(el);
   for (let i = 0; i < (G.voa || 0); i++) { const d = document.createElement('div'); d.className = 'gvoa ' + id; d.innerHTML = GOLPE_SVG[id]; d.hidden = true; $('foeBars').appendChild(d); GP.voa.push({ el: d, t: -0.6 - i * 0.55, lado: (i - (G.voa - 1) / 2) * 0.5, x: -999, y: -999, vivo: true }); }
   if (THREEOK) ringFx(foePos(e), 6, e.f.color, 0.8);
-  if (!S.golpeViu) { S.golpeViu = 1; toast('Os chefes agora têm golpes próprios. Quando o aviso aparecer, reaja tocando no chefe ou no que ele lançou. Defender deixa o chefe tonto e ele recebe mais dano.', 8000); }
 }
 function golpeLimpa() { if (GP.el) GP.el.remove(); GP.voa.forEach(v => v.el.remove()); Object.assign(GP, { e: null, id: '', t: 0, n: 0, voa: [], el: null }); }
 function golpeFim(defendeu) {

@@ -239,9 +239,30 @@ function petFoto(st) {
   const h = `<img alt="" src="${arteLinha(thumbR.domElement, 320)}">`; lin.value = lin0; thumbR.setSize(96, 96); thumbFree(); disposeTree(g);
   if (PETF.size > 40) PETF.clear(); PETF.set(k, h); return h;
 }
+// a raposa enrolada na caminha, para o alto da aba (raposa_deitada() em modelos/familiares.py): mesma pelagem, caudas e acessório da raposa que anda na torre
+function buildPetDeitado(st) {
+  const g = new THREE.Group(); if (st === 0) { const o = buildPet(0); o.scale.setScalar(0.92); o.rotation.z = -0.12; g.add(o); return g; }
+  const pal = petPal(st), pele = std('#ffffff', { vertexColors: true }), aceso = std('#ffffff', { vertexColors: true, emissive: pal.glow, emissiveIntensity: 0.5 }), claro = '#' + new THREE.Color(pal.fur).lerp(new THREE.Color(pal.cream), 0.4).getHexString();
+  const peca = (n, cor, onde = g, mat = pele) => { const m = new THREE.Mesh(blenderGeo(n, cor), mat); onde.add(m); return m; }, cor = [pal.fur, pal.cream, pal.dark, '#170f1e', '#ffffff', claro];
+  peca('pet_deita_corpo', [pal.fur, pal.cream, claro, pal.sock]); peca('pet_deita_cauda', [pal.fur, pal.cream]); if (st >= 3) peca('pet_deita_runas', [pal.glow], g, aceso);
+  for (let i = 0, n = PET_ST[st].tails - 1; i < n; i++) { const u = n > 1 ? i / (n - 1) : 0.5, m = peca('pet_deita_leque', [pal.fur, pal.cream]); m.position.set(0.62, 0.3, -0.26 - (i % 2) * 0.14); m.rotation.z = -1.0 + u * Math.min(1.75, 0.45 * n); }
+  const head = new THREE.Group(); peca('pet_cabeca', cor, head); if (st >= 3) peca('pet_testa', [pal.glow], head, aceso); outline(g); outline(head); peca('pet_rosto_dorme', cor, head);
+  head.position.set(-0.46, 0.46, 0.44); head.rotation.set(0.06, -0.12, 0.1); g.add(head);
+  // o que não vai na cabeça: asas atrás da cabeça; cachecol e lenço mais largos, para aparecer em volta do rosto deitado
+  const solto = new THREE.Group(), asas = S.skins && S.skins.hat === 'morcego'; petHat(solto, head); if (asas) solto.position.set(-0.42, -0.42, -0.08); else { solto.scale.set(1.75, 1.5, 1.5); solto.position.set(-0.3, -0.8, -0.32); } g.add(solto);
+  g.scale.setScalar(st === 1 ? 0.9 : 1); return g;
+}
+// sai com a mesma câmera da toca e já com a caminha, para a borda passar na frente da raposa
+function petDeitado(st) {
+  const k = ['deita', st, S.skins && S.skins.pet, S.skins && S.skins.hat].join('|'); if (PETF.has(k)) return PETF.get(k); if (!thumbInit()) return '';
+  const lin = outlineMat().uniforms.thick, lin0 = lin.value, cena = salaCena(), g = new THREE.Group(), cama = new THREE.Group(), r = buildPetDeitado(st); lin.value = 0.0055;
+  cama.add(new THREE.Mesh(blenderGeo('sala_pe_almofada', TOCA_PAL.sala_pe_almofada), toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }))); r.position.set(1.23, 0.23, -0.04); if (st) r.scale.x *= -1; /* virada para a direita: o nome da raposa, embaixo à esquerda, não cobre o rosto */ g.add(outline(cama), r);
+  g.traverse(n => { if (n.userData.isHull) n.material = outlineMat(); }); cena.add(g); g.updateMatrixWorld(true); thumbR.setSize(1242, 390); thumbR.render(cena, salaCam());
+  const u = arteLinha(thumbR.domElement, 1242, 3, 390); lin.value = lin0; thumbR.setSize(96, 96); thumbFree(); disposeTree(g); PETF.set(k, u); return u;
+}
 /* a toca da raposa em 3D no alto da aba */
 const TOCA_PAL = {
-  sala_pe_parede: ['#b56a34', '#c67c42', '#6b3718', '#e8b84a'], sala_pe_janela: ['#e8b84a', '#ffb45e', '#fff1a8', '#8a5aa8', '#5f3f88'], sala_pe_chao: ['#8a4c26', '#a4602f', '#c8404a', '#e8b84a'], sala_pe_almofada: ['#c23648', '#ec6a6e', '#f2c04a'],
+  sala_pe_parede: ['#b56a34', '#c67c42', '#6b3718', '#e8b84a'], sala_pe_janela: ['#e8b84a', '#ffb45e', '#fff1a8', '#8a5aa8', '#5f3f88'], sala_pe_chao: ['#8a4c26', '#a4602f', '#c8404a', '#e8b84a'], sala_pe_almofada: ['#c23648', '#ec6a6e', '#f2c04a', '#ffe3c2'],
   sala_pe_tigela: ['#3a7fd8', '#a8d4ff', '#3fc0c8', '#a8f0ec', '#141024'], sala_pe_novelo: ['#4fb86a', '#a4ecae'], sala_pe_torre: ['#d9b27a', '#f0d6a4', '#7a4320', '#6a58c8'], sala_pe_lanterna: ['#e8b84a', '#fff1a8'],
 };
 let ARTE_TOCA = '';
@@ -252,5 +273,5 @@ async function artesMascote() {
   if (c.h !== h) { if (!thumbInit()) return; const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.0042; c = { h, sala: pintaSala3d(TOCA_PAL) }; lin.value = lin0; thumbR.setSize(96, 96); thumbFree(); jogoBanco(c, 'torre-toca'); }
   ARTE_TOCA = c.sala; _petSig = '';
 }
-// a raposa fica na almofada; em expedição, a almofada fica vazia
-const tocaCena = () => `<image href="${ARTE_TOCA}" width="414" height="130"/>${petAway() && !expDone() ? '' : petFoto(petStage()).replace(/^<img alt="" src=/, '<image x="170" y="27" width="84" height="84" href=').replace(/>$/, '/>')}`;
+// a raposa dorme na caminha; em expedição, a caminha fica vazia
+const tocaCena = () => `<image href="${ARTE_TOCA}" width="414" height="130"/>${petAway() && !expDone() ? '' : `<image href="${petDeitado(petStage())}" width="414" height="130"/>`}`;

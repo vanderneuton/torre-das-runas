@@ -72,13 +72,19 @@ const OURO = ['#f2b838', '#ffe08a'], ICO3D = {
   punho: ['#ffcf9a', '#d08a58', '#c2304a', OURO[0], '#7cf3ff'], veloz: ['#3fd8c8', '#b8fff2', '#1c9aa0', '#ffffff', '#cfe0ff', OURO[0]], fosso: ['#5fc8ff', '#e8f8ff', '#2f86d8', '#a8e6ff'],
   furia: ['#aab4d0', '#f4f8ff', '#7a4a22', OURO[0], '#ff6a1e', '#ffe45a'], multidao: ['#fbf4e2', '#2a1c38', '#ff5a6a', '#b9a8d8', '#8a4aa8'],
   sun: ['#ffd23f', '#ff9326', '#fff3b8'], moon: ['#cbb8ff', '#9a84e0', '#ffe08a'], crown: [OURO[0], OURO[1], '#e8405a', '#4ad8ff'],
+  // ícones das abas (modelos/abas.py): lâmpada, degraus, elmo, ânfora, borboleta, casinha, halter, placa e paleta
+  ab_fam: [OURO[0], OURO[1], '#45b4f5', '#d4f1ff', '#141024', '#ffffff'], ab_upg: ['#6d4fd0', '#8a5ff0', '#ab6cff', '#c4b0ff', '#d2b8ff', '#e4c8ff', '#ffc928', '#fff19a'],
+  ab_war: ['#b4c0da', '#f4f8ff', '#1c1a30', OURO[0], '#e8343f', '#ff8a8a'], ab_rel: ['#e0713a', '#a84a22', '#1f8f9c', '#ffd45a'],
+  ab_awk: ['#b04cf0', '#ff9af0', '#6a5cf5', '#3a2468', '#ffe45a'], ab_pet: ['#a8683a', '#dba05c', '#e2453c', '#ff8a6a', '#2a1624', '#ffe45a', OURO[0]],
+  ab_tre: ['#2fae8c', '#8af0cc', '#8d97b5', OURO[0]], ab_lib: ['#8a5530', '#ffc23c', '#a86a18', '#5cc4f0', '#1f6fa8', '#5cb84a', OURO[1]],
+  ab_cos: ['#e8b878', '#a86c34', '#ff4f6a', '#ffd23f', '#4fd86a', '#4aa8ff', '#b05cf0', '#7a3ab8', '#d4dcf0', '#ff6ab4'],
 };
 const ICO3D_IMG = {};
 async function icones3d() {
   const nomes = Object.keys(ICO3D), t = icones3d.toString() + arteLinha.toString() + JSON.stringify(ICO3D) + nomes.map(n => BLENDER['ic_' + n].join()).join();
   let h = 0; for (let i = 0; i < t.length; i++) h = h * 31 + t.charCodeAt(i) | 0;
   let c = await jogoBanco(null, 'torre-icones-3d');
-  const pronto = () => { Object.assign(ICO3D_IMG, c.f); document.querySelectorAll('.cfgsec[data-ic]').forEach(h => { const u = ICO3D_IMG[h.dataset.ic]; if (u && !h.querySelector('img')) h.insertAdjacentHTML('afterbegin', `<img alt="" src="${u}">`); }); document.querySelectorAll('.item[data-ic3]').forEach(b => ico3d(b, b.dataset.ic3)); hud3d(); icosGuerra(); FUSV.sig = ''; };
+  const pronto = () => { Object.assign(ICO3D_IMG, c.f); document.querySelectorAll('.cfgsec[data-ic]').forEach(h => { const u = ICO3D_IMG[h.dataset.ic]; if (u && !h.querySelector('img')) h.insertAdjacentHTML('afterbegin', `<img alt="" src="${u}">`); }); document.querySelectorAll('.item[data-ic3]').forEach(b => ico3d(b, b.dataset.ic3)); hud3d(); abas3d(); icosGuerra(); FUSV.sig = ''; };
   if (c && c.h === h) return pronto();
   if (!thumbInit()) return; const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.01; thumbR.setSize(256, 256);
   const cam = new THREE.OrthographicCamera(-1.2, 1.2, 1.2, -1.2, .1, 20); cam.position.set(0, 0, 6);
@@ -100,6 +106,10 @@ function hud3d() {
   for (const [q, n] of [['.chip.mana svg', 'mana'], ['.chip.shard svg', 'shard'], ['.chip.rune svg', 'rune'], ['#waitBtn svg', 'night'], ['#giftBtn svg', 'gift'], ['#sndBtn > svg', 'gear']]) {
     const s = document.querySelector(q), src = ICO3D_IMG[n]; if (s && src) { s.setAttribute('viewBox', '2 2 20 20'); s.innerHTML = `<image href="${src}" width="24" height="24"/>`; }
   }
+}
+/* ícones das abas: o desenho antigo em SVG fica só enquanto as fotos não estão prontas */
+function abas3d() {
+  document.querySelectorAll('.tabs [data-tab]').forEach(b => { const s = b.querySelector('.ti'), src = ICO3D_IMG['ab_' + b.dataset.tab]; if (s && src) { s.setAttribute('viewBox', '0 0 24 24'); s.classList.add('ti3'); s.innerHTML = `<image href="${src}" width="24" height="24"/>`; } });
 }
 async function artesMelhorias() {
   if (!THREEOK) return;

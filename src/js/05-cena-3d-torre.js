@@ -445,20 +445,6 @@ function grassMat(hex, span) {
   m.customProgramCacheKey = () => 'grasssnow2'; return m;
 }
 function _tex(cv, rx, ry, srgb) { const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; if (srgb === false) t.encoding = THREE.LinearEncoding; return t; }
-// devolve as texturas de um nível (2 a 4) e quanto tempo levou para desenhar
-function towerTexLevel(L) {
-  const cf = TEXLV.cfg[L]; if (!cf) return null; const t0 = performance.now();
-  const st = paintStones(Object.assign({ H: cf.W / 2, minW: 46, maxW: 80, base: [78, 86, 122], seed: 7 }, cf));
-  const tr = paintStones(Object.assign({}, cf, { W: cf.W / 2, H: cf.W / 8, rows: 1, fixedW: 64 * 2, base: [80, 88, 126], seed: 3, moss: cf.moss * 0.6, ivy: 0, runes: false, stains: 0, ao: 0 }));
-  const rf = cf.roof ? paintStones(Object.assign({}, cf, { W: cf.W / 4, H: cf.W / 4, rows: 2, fixedW: 300, base: [86, 72, 124], seed: 9, moss: cf.moss, ivy: 0, runes: false, stains: 0, ao: 0, hatch: 0 })) : null;
-  const out = {
-    stone: { map: _tex(st.color, 3, 1), glow: _tex(st.glow, 3, 1), normal: st.normal ? _tex(st.normal, 3, 1, false) : null },
-    trim: { map: _tex(tr.color, 8, 1), normal: tr.normal ? _tex(tr.normal, 8, 1, false) : null },
-    roof: rf ? { map: _tex(rf.color, 1, 1), normal: rf.normal ? _tex(rf.normal, 1, 1, false) : null } : null,
-  };
-  out.ms = Math.round(performance.now() - t0);
-  return out;
-}
 function archShape(w, h) { const s = new THREE.Shape(); s.moveTo(-w/2, 0); s.lineTo(-w/2, h - w/2); s.absarc(0, h - w/2, w/2, Math.PI, 0, true); s.lineTo(w/2, 0); s.lineTo(-w/2, 0); return s; }
 
 let MAT = {};
@@ -469,10 +455,10 @@ function initScene() {
   renderer.shadowMap.enabled = false;
   scene = new THREE.Scene(); scene.background = C('#0b0f22');
   camera = new THREE.PerspectiveCamera(42, 1, 0.5, 900);
-  const TT = towerTexLevel(3);
   MAT = {
-    stone: std('#ffffff', { map: TT.stone.map, normalMap: TT.stone.normal, emissiveMap: TT.stone.glow, emissive: '#ffffff', emissiveIntensity: 0.9, flatShading: false, roughness: 0.9 }),
-    trim: std('#ffffff', { map: TT.trim.map, normalMap: TT.trim.normal }), merlon: std('#ffffff', { map: TT.roof.map, normalMap: TT.roof.normal }), trimPlain: std('#4a5277'), roof: std('#4b3f6e'), door: std('#120f1c'),
+    pedra: std('#ffffff', { vertexColors: true }), // torre e muralha feitas no Blender: a cor vem nos pontos
+    runa: toonMat({ color: '#ffffff', vertexColors: true, emissive: '#35c9b8', emissiveIntensity: 0.9 }), // cristais do castelo, que pulsam
+    trimPlain: std('#4a5277'), roof: std('#4b3f6e'), door: std('#120f1c'),
     win: toonMat({ color: '#f2b45a', emissive: '#f2b45a', emissiveIntensity: 1.2, side: THREE.DoubleSide }),
   };
   Object.values(MAT).forEach(m => { m.userData.keep = true; });
@@ -567,34 +553,30 @@ function initScene() {
   buildShield();
   GENS.forEach(g => famG[g.id] = []);
 }
-// entrada da torre: portal de pedra em arco, porta de madeira, degraus, lanternas e caminho até o escudo
-function buildEntrance() {
-  const g = new THREE.Group(), wood = std('#6b4a32'), iron = std('#2a2838'), pave = std('#4a4e63'), y0 = 0.4, Z = RT * 1.02;
-  [wood, iron, pave].forEach(m => { m.userData.keep = true; });
-  const ow = 2.7, oh = 3.7, iw = 1.9, ih = 3.2;
-  const frameS = archShape(ow, oh); frameS.holes.push(archShape(iw, ih));
-  const frame = mesh(new THREE.ExtrudeGeometry(frameS, { depth: 1.3, bevelEnabled: false, curveSegments: 10 }), MAT.trimPlain, 0, y0, Z - 0.45); g.add(frame);
-  const back = mesh(new THREE.ShapeGeometry(archShape(iw, ih)), MAT.door, 0, y0, Z - 0.3); g.add(back); // fundo escuro do arco
-  const leaf = mesh(new THREE.ExtrudeGeometry(archShape(iw - 0.05, ih - 0.03), { depth: 0.12, bevelEnabled: false, curveSegments: 10 }), wood, 0, y0, Z + 0.35); g.add(leaf);
-  const bandG = new THREE.BoxGeometry(iw - 0.1, 0.12, 0.06);
-  g.add(mesh(bandG, iron, 0, y0 + 0.7, Z + 0.5), mesh(bandG, iron, 0, y0 + 2.1, Z + 0.5));
-  g.add(mesh(new THREE.BoxGeometry(0.06, ih - 0.15, 0.05), iron, 0, y0 + (ih - 0.15) / 2, Z + 0.5)); // junta das duas folhas
-  const ringG = new THREE.TorusGeometry(0.13, 0.035, 6, 12);
-  g.add(mesh(ringG, MAT.trimPlain, -0.25, y0 + 1.35, Z + 0.53), mesh(ringG, MAT.trimPlain, 0.25, y0 + 1.35, Z + 0.53));
-  const key = mesh(new THREE.OctahedronGeometry(0.22, 0), glow('#7fe3d4', 1.3), 0, y0 + oh - 0.15, Z + 0.88); key.scale.y = 1.4; g.add(key); // runa na pedra-chave
-  // telhadinho sobre o portal
-  const tri = new THREE.Shape(); tri.moveTo(-1.75, 0); tri.lineTo(0, 1.1); tri.lineTo(1.75, 0); tri.lineTo(-1.75, 0);
-  g.add(mesh(new THREE.ExtrudeGeometry(tri, { depth: 1.6, bevelEnabled: false }), MAT.roof, 0, y0 + oh, Z - 0.55));
-  // degraus
-  g.add(mesh(new THREE.BoxGeometry(3.4, 0.2, 1.7), MAT.trimPlain, 0, 0.1, Z + 1.15), mesh(new THREE.BoxGeometry(2.9, 0.2, 1.1), MAT.trimPlain, 0, 0.3, Z + 0.9));
-  // lanternas dos dois lados
-  const postG = new THREE.CylinderGeometry(0.08, 0.11, 2.3, 6), lampG = new THREE.BoxGeometry(0.36, 0.42, 0.36), capG = new THREE.ConeGeometry(0.32, 0.35, 4);
-  for (const sx of [-1, 1]) {
-    const x = sx * 2.1, z = Z + 1.6;
-    g.add(mesh(postG, iron, x, 1.15, z), mesh(lampG, MAT.win, x, 2.5, z));
-    const c = mesh(capG, MAT.roof, x, 2.88, z); c.rotation.y = Math.PI / 4; g.add(c);
+/* ---------- Torre e muralha feitas no Blender (modelos/castelo.py) ----------
+   Peças que se repetem (andar, cinta, pedaço de muro...) entram todas numa malha só por material: forma com contorno, pedras rentes sem contorno, cristais e janelas acesas. */
+//               parede     clara      escura     junta      moldura    sombra     madeira    madeira2   ferro      ouro       ouro2      telha      telha2     beiral     pano       chão
+const CASTELO_COR = ['#6a71a4', '#7e86ba', '#565d90', '#2b3058', '#959dcb', '#474d7e', '#96592f', '#66391f', '#34334c', '#d59a2c', '#f2c860', '#3a52b8', '#4a64d0', '#232f74', '#6630b0', '#737aa6'];
+const castCor = o => Object.assign(CASTELO_COR.slice(), o), COR_RUNA = ['#7fe3d4', '#b8fff2', '#4fc4b6'], COR_JANELA = ['#ffd36a'];
+const TELHA_ROXA = castCor({ 11: '#6334b4', 12: '#7848cc', 13: '#371a70' }), TELHA_RUBRA = castCor({ 11: '#b83440', 12: '#cf4a54', 13: '#701a2c' });
+// list: [nome da peça, cores, lugar]; lugar é uma Matrix4 ou uma função que move o ponto e a normal (o muro é curvado assim)
+function juntaPecas(list, mat, noOutline) {
+  const gs = list.map(([n, c, m]) => [blenderGeo(n, c), m]); let nv = 0, ni = 0; for (const [g] of gs) { nv += g.attributes.position.count; ni += g.index.count; }
+  const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), K = new Float32Array(nv * 3), I = new Uint32Array(ni), v = new THREE.Vector3(), w = new THREE.Vector3(), n3 = new THREE.Matrix3(); let o = 0, q = 0;
+  for (const [g, m] of gs) {
+    const p = g.attributes.position, n = g.attributes.normal, ix = g.index.array, f = typeof m === 'function'; if (!f) n3.getNormalMatrix(m);
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); w.fromBufferAttribute(n, i); if (f) m(v, w); else { v.applyMatrix4(m); w.applyMatrix3(n3).normalize(); } v.toArray(P, (o + i) * 3); w.toArray(N, (o + i) * 3); }
+    K.set(g.attributes.color.array, o * 3); for (let i = 0; i < ix.length; i++) I[q + i] = ix[i] + o; o += p.count; q += ix.length;
   }
-  scene.add(ENTR = mergeByMat(g));
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); geo.setAttribute('color', new THREE.BufferAttribute(K, 3)); geo.setIndex(new THREE.BufferAttribute(I, 1));
+  const r = new THREE.Mesh(geo, mat); if (noOutline) r.userData.noOutline = true; return r;
+}
+const lugar = (a, x, y, z, k = 1, ky = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), a), new THREE.Vector3(k, ky, k));
+// entrada da torre: portal de pedra, porta de duas folhas, telhadinho, degraus e lanternas
+function buildEntrance() {
+  const g = new THREE.Group(), m = lugar(0, 0, 0, RT * 1.02);
+  g.add(juntaPecas([['tor_porta', TELHA_ROXA, m]], MAT.pedra), juntaPecas([['tor_porta_pedra', CASTELO_COR, m]], MAT.pedra, true), juntaPecas([['tor_porta_luz', COR_RUNA, m]], MAT.runa), juntaPecas([['tor_porta_janela', COR_JANELA, m]], MAT.win, true));
+  scene.add(ENTR = outline(g));
 }
 // junta as peças paradas que usam o mesmo material numa malha só (menos draw calls)
 function mergeByMat(g, noOutline) {
@@ -734,7 +716,7 @@ function ringWall(out, mat, o) {
     const hw = Math.asin(Math.min(0.99, (bd.wo / 2) / lerpR((ya + yb) / 2, d) * 1.01)), s = opens.slice().sort((p, q) => p - q);
     for (let i = 0; i < s.length; i++) { const a0 = s[i] + hw, a1 = (i + 1 < s.length ? s[i + 1] : s[0] + Math.PI * 2) - hw; if (a1 - a0 > 0.005) push(seg(a0, a1 - a0, ya, yb, d)); }
   };
-  for (const bd of all) doBand(bd, 0, g => out.add(new THREE.Mesh(g, mat)));
+  if (out) for (const bd of all) doBand(bd, 0, g => out.add(new THREE.Mesh(g, mat))); // sem out: só o forro de dentro (a torre usa a parede do Blender)
   if (o.lining) for (const bd of all) doBand(bd, o.T, g => o.lining.f.geo(g, bd.ya < o.y0 + (o.wainscot || 0) - 0.01 ? (o.wainCol || WOOD2) : o.liningCol || PLASTER));
   return lerpR;
 }
@@ -765,36 +747,6 @@ function wallShape(W, H, holes = []) {
   return s;
 }
 // casa de paredes retas com vãos: sides = { f, b, l, r } (lista de vãos de cada lado, vistos de fora; null = lado aberto)
-// cria as paredes (com espessura), o reboco de dentro, o chão, batentes, peitoris, venezianas e portas abertas
-function roomWalls(g, B, mat, W, D, H, T, sides, o = {}) {
-  const M = new THREE.Matrix4(), defs = { f: [W, 0, D / 2 - T, 0], b: [W, 0, -(D / 2 - T), Math.PI], l: [D - 2 * T, -(W / 2 - T), 0, -Math.PI / 2], r: [D - 2 * T, W / 2 - T, 0, Math.PI / 2] };
-  for (const k in defs) {
-    const holes = sides[k]; if (holes === null) continue;
-    const [w, x, z, ry] = defs[k], sh = wallShape(w, H, holes || []), geo = new THREE.ExtrudeGeometry(sh, { depth: T, bevelEnabled: false, curveSegments: 8 });
-    const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (o.uvk || 0.33), uv.getY(i) * (o.uvk || 0.33));
-    const m = mesh(geo, mat, x, 0, z); m.rotation.y = ry; g.add(m);
-    M.makeRotationY(ry).setPosition(x, 0, z);
-    B.f.base.copy(M); B.f.geo(new THREE.ShapeGeometry(sh, 8), o.lining || PLASTER, 0, 0, -0.012);
-    if (o.wainscot) B.f.box(w - 0.02, o.wainscot, 0.01, 0, o.wainscot / 2, -0.02, WOOD2);
-    B.s.base.copy(M);
-    for (const h of holes || []) {
-      if (h.door) { // porta de madeira aberta para fora
-        const hw = h.w, hh = h.h - 0.05, ph = 1.45, hx = h.x - hw / 2, hz = T + 0.04;
-        B.s.box(hw, hh, 0.08, hx + Math.cos(ph) * hw / 2, hh / 2, hz + Math.sin(ph) * hw / 2, WOODL, -ph).box(0.07, hh * 0.9, 0.1, hx + Math.cos(ph) * hw * 0.85, hh * 0.47, hz + Math.sin(ph) * hw * 0.85 + 0.02, WOOD2, -ph);
-        B.s.box(hw * 0.95, 0.07, 0.1, hx + Math.cos(ph) * hw / 2, hh * 0.25, hz + Math.sin(ph) * hw / 2 + 0.03, WOOD2, -ph).box(hw * 0.95, 0.07, 0.1, hx + Math.cos(ph) * hw / 2, hh * 0.75, hz + Math.sin(ph) * hw / 2 + 0.03, WOOD2, -ph);
-        B.s.box(hw + 0.3, 0.1, 0.5, h.x, 0.05, T + 0.25, '#8a8fb0'); // degrau
-      } else {
-        B.s.box(h.w + 0.24, 0.09, T + 0.22, h.x, h.y - 0.045, T / 2 + 0.06, '#8a8fb0'); // peitoril
-        if (o.shutters !== false) for (const sx of [-1, 1]) B.s.box(h.w * 0.5, h.h * 0.8, 0.05, h.x + sx * (h.w * 0.75 + 0.06), h.y + h.h * 0.42, T + 0.15, o.shutterCol || '#3a6a8a', sx * 0.45);
-        B.f.base.copy(M); B.f.box(0.05, h.h - h.w / 2, T + 0.02, h.x, h.y + (h.h - h.w / 2) / 2, T / 2, WOOD2); // travessa da janela
-      }
-    }
-  }
-  B.reset();
-  B.f.geo(new THREE.PlaneGeometry(W - 2 * T + 0.02, D - 2 * T + 0.02), o.floor || '#8a5a3a', 0, 0.035, 0, -Math.PI / 2);
-  for (let k = 1; k < 5; k++) B.f.box(W - 2 * T, 0.004, 0.025, 0, 0.04, -D / 2 + T + k * (D - 2 * T) / 5, '#5a3a26');
-  if (o.beams !== false) B.s.box(W - 2 * T, 0.14, 0.16, 0, H - 0.1, 0, WOOD2);
-}
 const TOWER_ROOMS = ['alquimia', 'biblioteca', 'quarto', 'runas', 'mapas', 'tesouro'];
 function towerRoom(B, kind, i, aw, ri, y) {
   // 3 janelas por andar: do outro lado de cada janela fica um móvel grande encostado na parede (é o que se vê de fora); no meio, a peça principal da sala
@@ -820,19 +772,22 @@ function towerRoom(B, kind, i, aw, ri, y) {
   }
   B.reset();
 }
+const CINTA_LISA = castCor({ 9: CASTELO_COR[1] }), COROA_COR = castCor({ 0: '#5a6194', 4: '#6f77a8', 9: '#b9801f', 15: '#4a5180' }); // o alto fica mais escuro: a luz do cristal bate nele
 function buildTower(stage) {
   const fl = towerFloors(stage);
   if (towerG) { scene.remove(towerG); disposeTree(towerG); }
   towerG = new THREE.Group();
-  const B = PB3(), T = 0.42, WO = 1.8, HO = 2.35, WI = 1.32, YA = 0.8; // vão na parede WO×HO; arco por dentro WI de largura
-  const frames = new THREE.Group(), stairs = [], stepsG = new THREE.Group(), stepG = new THREE.BoxGeometry(1.15, 0.14, 0.62), stepM = MAT.stairs || (MAT.stairs = std(WOODL)); stepM.userData.keep = true;
+  const B = PB3(), T = 0.42, WO = 1.8, HO = 2.35, YA = 0.8; // vão na parede WO×HO (igual ao de modelos/castelo.py)
+  const forma = [], rente = [], stairs = [], stepsG = new THREE.Group(), stepG = new THREE.BoxGeometry(1.15, 0.14, 0.62), stepM = MAT.stairs || (MAT.stairs = std(WOODL)); stepM.userData.keep = true;
   for (let i = 0; i < fl; i++) {
     const r = R0 * (1 - i * 0.03), y0 = i * FH, aw = [];
     for (let k = 0; k < 3; k++) aw.push(k * Math.PI * 2 / 3 + (i % 2 ? 0.35 : Math.PI / 3)); // 3 janelas; no térreo nenhuma fica na frente, onde está a entrada
     const rT = r * 0.97, rAt = y => r + (rT - r) * (y - y0) / FH;
-    const ro = { y0, h: FH, rB: r, rT, T, bands: [{ ya: y0 + YA, yb: y0 + YA + HO, opens: aw, wo: WO, wi: WI }], lining: B, wainscot: YA - 0.15, uvH: FH };
-    ringWall(towerG, MAT.stone, ro); ringFrames(frames, MAT.trimPlain, ro, B);
-    towerG.add(mesh(new THREE.CylinderGeometry(r * 1.07, r * 1.07, 0.2, 24), MAT.trim, 0, y0 + FH, 0));
+    const ro = { y0, h: FH, rB: r, rT, T, bands: [{ ya: y0 + YA, yb: y0 + YA + HO, opens: aw, wo: WO * r / R0 }], lining: B, wainscot: YA - 0.15, uvH: FH };
+    ringWall(null, null, ro);
+    const kr = r / R0, ma = lugar(aw[0], 0, y0, 0, kr); forma.push(['tor_andar', CASTELO_COR, ma]); rente.push(['tor_andar_pedra', CASTELO_COR, ma]);
+    if (i < fl - 1) forma.push(['tor_cinta', i % 2 ? CASTELO_COR : CINTA_LISA, lugar(0, 0, y0 + FH, 0, kr)]);
+    if ((fl - 1 - i) % 3 === 0 && i) for (const a of aw) { const b = a + Math.PI / 3, rb = r * 0.985, me = lugar(b, Math.sin(b) * rb, y0 + FH - 0.62, Math.cos(b) * rb); forma.push(['tor_estandarte', CASTELO_COR, me]); rente.push(['tor_estandarte_pedra', CASTELO_COR, me]); }
     const ri = rAt(y0 + 1.5) - T;
     B.reset(); B.f.geo(new THREE.CircleGeometry(ri + 0.02, 28), '#74492e', 0, y0 + (i ? 0.12 : 0.42), 0, -Math.PI / 2); // assoalho
     for (let k = 0; k < 6; k++) B.f.box(ri * 2 * Math.sqrt(Math.max(0, 1 - Math.pow((k - 2.5) / 3.1, 2))), 0.005, 0.03, 0, y0 + (i ? 0.13 : 0.43), (k - 2.5) * ri / 3.1, '#5a3a26'); // tábuas
@@ -842,13 +797,10 @@ function buildTower(stage) {
     { const fy = y0 + (i ? 0.12 : 0.42), a0 = aw[0] - 0.75, span = 1.5, N = 14, rr = ri - 0.62; stairs.push({ a0, span, r: rr, y0: fy, y1: y0 + FH + 0.12 });
       for (let k = 0; k < N; k++) { const a = a0 + (k + 0.5) / N * span, st = mesh(stepG, stepM, Math.sin(a) * rr, fy + (k + 1) * (FH - 0.1) / N - 0.06, Math.cos(a) * rr); st.rotation.y = a; stepsG.add(st); } }
   }
-  towerG.add(mesh(new THREE.CylinderGeometry(R0 * 1.12, R0 * 1.18, 0.4, 24), MAT.trim, 0, 0.2, 0));
-  const rTop = R0 * (1 - fl * 0.03);
-  towerG.add(mesh(new THREE.CylinderGeometry(rTop + 0.55, rTop + 0.15, 0.4, 24), MAT.trim, 0, fl * FH + 0.2, 0)); // terraço
-  const merG = new THREE.BoxGeometry(0.75, 1.0, 0.45);
-  for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; const mm = mesh(merG, MAT.merlon, Math.sin(a) * (rTop + 0.35), fl * FH + 0.9, Math.cos(a) * (rTop + 0.35)); mm.rotation.y = a; towerG.add(mm); }
-  towerG.add(frames); towerG.add(mergeByMat(stepsG)); B.add(towerG);
-  outline(towerG); bakeModel(towerG, true); towerG.userData.stairs = stairs; towerG.userData.fl = fl;
+  const mc = lugar(0, 0, fl * FH, 0, R0 * (1 - fl * 0.03) / 3.4); // o alto foi modelado com raio 3,4
+  forma.push(['tor_base', CASTELO_COR, lugar(0, 0, 0, 0)], ['tor_coroa', COROA_COR, mc]); rente.push(['tor_coroa_pedra', COROA_COR, mc]);
+  towerG.add(juntaPecas(forma, MAT.pedra), juntaPecas(rente, MAT.pedra, true), juntaPecas([['tor_coroa_luz', COR_RUNA, mc]], MAT.runa), mergeByMat(stepsG)); B.add(towerG);
+  outline(towerG); towerG.userData.stairs = stairs; towerG.userData.fl = fl;
   towerG.scale.set(TS, TS * TOWER_GY, TS); TH = fl * FH * TS * TOWER_GY; SH = TH + 8.5; scene.add(towerG); builtFloors = stage;
   layoutFamiliars(true);
 }
@@ -1434,224 +1386,20 @@ function updateSummons(dt) {
     if (x >= 1) { h.scale.setScalar(HS); h.rotation.y = h.userData.rot; burst3(pos.clone().setY(2.5), 30, '#7fe3d4'); risers.splice(i, 1); }
   }
 }
-let HM = null;
-// texturas das casas (rodada 30): paredes de pedra (paintStones), tábuas de madeira e telhas, tudo com contorno de desenho
-function plankTexture(base) {
-  const W = 256, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), r = _rng(31);
-  const n = 6, bw = W / n;
-  for (let i = 0; i < n; i++) {
-    const v = 0.85 + r() * 0.3, col = base.map(x => Math.round(x * v)); const x = i * bw;
-    g.fillStyle = `rgb(${col})`; g.fillRect(x, 0, bw, H);
-    g.fillStyle = 'rgba(255,240,210,0.12)'; g.fillRect(x + 2, 0, bw * 0.25, H); // luz na beira da tábua
-    g.fillStyle = 'rgba(20,10,5,0.22)'; g.fillRect(x + bw * 0.75, 0, bw * 0.25, H);
-    g.strokeStyle = 'rgba(30,15,8,0.45)'; g.lineWidth = 1.2; // veios
-    for (let k = 0; k < 4; k++) { const ox = x + 6 + r() * (bw - 12), ph = r() * 6, am = 1 + r() * 2.5; g.beginPath(); for (let y = 0; y <= H; y += 8) g.lineTo(ox + Math.sin(y / 23 + ph) * am, y); g.stroke(); }
-    if (r() < 0.5) { const kx = x + bw * (0.3 + r() * 0.4), ky = 30 + r() * (H - 60); g.fillStyle = 'rgba(30,15,8,0.6)'; g.beginPath(); g.ellipse(kx, ky, 3, 6, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(30,15,8,0.45)'; g.beginPath(); g.ellipse(kx, ky, 6, 11, 0, 0, 7); g.stroke(); } // nó
-    g.fillStyle = '#1a120c'; for (const y of [14, H - 14]) { g.beginPath(); g.arc(x + bw / 2, y, 2.2, 0, 7); g.fill(); } // pregos
-    g.strokeStyle = '#120a06'; g.lineWidth = 3; g.beginPath(); g.moveTo(x + 1, 0); g.lineTo(x + 1, H); g.stroke(); // contorno entre tábuas
-  }
-  return _tex(c, 2, 1);
+// os 13 locais dos familiares são modelados no Blender (modelos/casas.py). Até três peças cada: 'corpo' com contorno,
+// 'dentro' (a sala, que acende à noite) e 'luz' (fogo, cristais e lampiões), sem contorno
+let CASA_M = null;
+function casaMats() {
+  if (CASA_M) return CASA_M;
+  CASA_M = { corpo: std('#dcdce2', { vertexColors: true }), dentro: std('#ffffff', { vertexColors: true, emissive: '#ff9a3c', emissiveIntensity: 0.12 }), luz: new THREE.MeshBasicMaterial({ vertexColors: true }) };
+  Object.values(CASA_M).forEach(m => { m.userData.keep = true; }); return CASA_M;
 }
-function tileTexture(base, seed) {
-  const W = 256, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), r = _rng(seed);
-  g.fillStyle = `rgb(${base.map(x => Math.round(x * 0.5))})`; g.fillRect(0, 0, W, H);
-  const rows = 8, th = H / rows, tw = 32;
-  for (let row = -1; row < rows; row++) { // de cima para baixo: cada fileira cobre a de cima
-    const y = row * th, off = (row & 1) * tw / 2;
-    for (let x = -tw + off; x < W + tw; x += tw) {
-      const v = 0.82 + r() * 0.3, col = base.map(q => Math.round(q * v));
-      const path = () => { g.beginPath(); g.moveTo(x + 1, y); g.lineTo(x + tw - 1, y); g.lineTo(x + tw - 1, y + th * 0.9); g.quadraticCurveTo(x + tw / 2, y + th * 1.35, x + 1, y + th * 0.9); g.closePath(); };
-      path(); g.fillStyle = `rgb(${col})`; g.fill();
-      g.save(); path(); g.clip(); g.fillStyle = 'rgba(255,255,255,0.14)'; g.fillRect(x, y, tw * 0.35, th * 1.4); g.fillStyle = 'rgba(10,5,20,0.25)'; g.fillRect(x, y + th * 0.85, tw, th * 0.6); g.restore();
-      path(); g.strokeStyle = '#120c1a'; g.lineWidth = 2.2; g.stroke();
-      if (r() < 0.06) { g.strokeStyle = '#120c1a'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(x + tw * 0.6, y + 3); g.lineTo(x + tw * 0.5, y + th * 0.5); g.lineTo(x + tw * 0.62, y + th * 0.8); g.stroke(); } // telha rachada
-    }
-  }
-  return _tex(c, 4, 1);
-}
-function houseTex() {
-  const cf = TEXLV.cfg[3], wall = (base, seed) => { const st = paintStones(Object.assign({}, cf, { W: 512, H: 512, rows: 5, minW: 70, maxW: 120, base, seed, runes: false, ivy: 0, stains: 0, ao: 0, moss: 0.1 })); return { map: _tex(st.color, 1.5, 1), normal: st.normal ? _tex(st.normal, 1.5, 1, false) : null }; };
-  return { wall: wall([110, 114, 146], 41), wall2: wall([92, 84, 114], 43), wood: plankTexture([110, 76, 52]), roof: tileTexture([150, 82, 108], 51), roof2: tileTexture([72, 128, 106], 53) };
-}
-function houseMats() {
-  if (HM) return HM;
-  const HT = houseTex();
-  HM = { wall: std('#ffffff', { map: HT.wall.map, normalMap: HT.wall.normal }), wall2: std('#ffffff', { map: HT.wall2.map, normalMap: HT.wall2.normal }), wood: std('#ffffff', { map: HT.wood }), roof: std('#ffffff', { map: HT.roof }), roof2: std('#ffffff', { map: HT.roof2 }), dome: std('#8a9ac8'), ember: glow('#ff8a3d', 1.2), rune: glow('#b59cff', 1.1) };
-  Object.values(HM).forEach(m => { m.userData.keep = true; }); return HM;
-}
+const CASA_FUMO = { vela: [-1.13, 3.75, -0.8], sala: [0.75, 5.1, -0.65] }; // de onde sai a fumaça
 function buildHouse(id) {
-  const M = houseMats(), g = new THREE.Group(), H = HOMES[id], kind = H.kind, B = PB3();
-  g.position.set(H.x, 0, H.z); g.rotation.y = H.a + Math.PI; // porta virada para a torre
-  g.userData.id = id;
-  const at = (x, z, ry = 0, y = 0) => { for (const b of [B.s, B.f, B.l]) b.base.makeRotationY(ry).setPosition(x, y, z); }; // móveis: frente para +z girada por ry
-  const win = (x, y, z, w = 0.55, h = 0.9) => { const m = new THREE.Mesh(new THREE.ShapeGeometry(archShape(w, h)), MAT.win); m.position.set(x, y, z); return m; };
-  const lantern = (x, y, z) => { B.s.box(0.26, 0.05, 0.26, x, y + 0.18, z, IRON).cyl(0.02, 0.02, 0.3, 4, x, y + 0.35, z, IRON).box(0.22, 0.04, 0.22, x, y - 0.16, z, IRON); B.l.box(0.18, 0.28, 0.18, x, y, z, '#ffd36a'); };
-  if (kind === 0) { // biblioteca: salão comprido, janelões, estantes por dentro e livros voando (é a casa do fantasma)
-    const W = 4.6, D = 3.2, Ht = 2.8, T = 0.28;
-    roomWalls(g, B, M.wall, W, D, Ht, T, { f: [{ x: 0, w: 1.0, h: 1.95, door: 1 }, { x: -1.5, y: 0.75, w: 0.72, h: 1.4 }, { x: 1.5, y: 0.75, w: 0.72, h: 1.4 }], b: [{ x: -1.25, y: 0.75, w: 0.72, h: 1.4 }, { x: 1.25, y: 0.75, w: 0.72, h: 1.4 }], l: [{ x: 0, y: 0.75, w: 0.8, h: 1.4 }], r: [{ x: 0, y: 0.75, w: 0.8, h: 1.4 }] }, { wainscot: 0.6, shutterCol: '#6a3a5a' });
-    const rf = mesh(new THREE.CylinderGeometry(0.01, 2.6, 1.8, 4, 1), M.roof, 0, 3.7, 0); rf.rotation.y = Math.PI / 4; rf.scale.set(1.25, 1, 0.9); g.add(rf);
-    at(0, -(D / 2 - T)); FURN.bookcase(B, 1.5, 2.35, 61);
-    for (const [x, z, ry] of [[-(W / 2 - T), -0.78, Math.PI / 2], [-(W / 2 - T), 0.78, Math.PI / 2], [W / 2 - T, -0.78, -Math.PI / 2], [W / 2 - T, 0.78, -Math.PI / 2]]) { at(x, z, ry); FURN.bookcase(B, 0.78, 2.2, 62 + x * 3 + z); }
-    at(-0.9, -0.45, 0.2); FURN.desk(B); at(0.9, -0.2, -0.3); FURN.globe(B, 0, 0.2);
-    B.reset(); FURN.rug(B, 1.3, 0.8, 0, 0.35, '#3a5aa8', '#e2b46a');
-    for (const [x, y, z, r] of [[0.3, 1.7, 0.1, 0.5], [-0.4, 2.0, 0.5, -0.8], [0.9, 1.5, 0.6, 1.4]]) { B.s.box(0.32, 0.06, 0.24, x, y, z, BOOKC[(x * 10 & 7 + 8) % 8], r, 0.3, 0.2); B.f.box(0.28, 0.01, 0.22, x, y + 0.035, z, PAPER, r, 0.3, 0.2); } // livros flutuando
-    B.s.geo(new THREE.TorusGeometry(0.45, 0.04, 5, 14), IRON, 0, 2.35, 0, Math.PI / 2).cyl(0.015, 0.015, 0.35, 4, 0, 2.55, 0, IRON); for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; FURN.candle(B, Math.sin(a) * 0.45, 2.37, Math.cos(a) * 0.45, 0.8); } // lustre
-  } else if (kind === 1) { // forja: oficina aberta na frente, fornalha acesa, bigorna, barril e ferramentas
-    const W = 3.6, D = 3, Ht = 2.2, T = 0.25;
-    roomWalls(g, B, M.wall2, W, D, Ht, T, { f: null, b: [], l: [{ x: 0, y: 0.8, w: 0.7, h: 0.9 }], r: [{ x: -0.5, y: 0.8, w: 0.6, h: 0.8 }] }, { floor: '#5a5f75', lining: '#8a6a5a', beams: false });
-    B.s.box(W, 0.26, 0.3, 0, Ht - 0.13, D / 2 - 0.15, WOOD2).box(0.28, Ht, 0.28, -(W / 2 - 0.14), Ht / 2, D / 2 - 0.15, WOOD2).box(0.28, Ht, 0.28, W / 2 - 0.14, Ht / 2, D / 2 - 0.15, WOOD2); // viga da frente
-    const rf = mesh(new THREE.CylinderGeometry(0.01, 2.4, 1.3, 4, 1), M.wood, 0, 2.85, 0); rf.rotation.y = Math.PI / 4; g.add(rf);
-    g.add(mesh(new THREE.BoxGeometry(0.8, 2.6, 0.8), M.wall2, 1.1, 3.2, -0.6), mesh(new THREE.BoxGeometry(0.6, 0.25, 0.6), M.ember, 1.1, 4.6, -0.6));
-    g.userData.chimney = [1.1, 4.8, -0.6];
-    at(0.9, -(D / 2 - T)); FURN.hearth(B, 1.0); B.s.geo(new THREE.ConeGeometry(0.75, 0.7, 4), '#5a5f75', 0, 1.5, 0.35, 0, Math.PI / 4, 0);
-    at(-0.2, -0.1, 0.3); FURN.anvil(B);
-    at(-1.0, -(D / 2 - T)); FURN.table(B, 1.0, 0.55, 0.8, WOOD2); B.s.box(0.08, 0.04, 0.7, 0, 0.84, 0.3, '#c8ccd8', 1.3).box(0.25, 0.05, 0.05, -0.05, 0.84, 0.3, GOLD, 1.3); // espada na bancada
-    at(-(W / 2 - T), 0.55, Math.PI / 2); B.s.box(1.0, 0.08, 0.06, 0, 1.6, 0.04, WOOD2); for (let k = 0; k < 3; k++) B.s.cyl(0.025, 0.025, 0.55, 4, -0.3 + k * 0.3, 1.3, 0.1, WOOD).box(0.16, 0.1, 0.1, -0.3 + k * 0.3, 1.05, 0.1, IRON); // ferramentas penduradas
-    at(1.25, 0.8); FURN.barrel(B, 0, 0, WOOD2); B.s.geo(new THREE.CircleGeometry(0.27, 10), '#3a7ac8', 0, 0.79, 0, -Math.PI / 2);
-    B.reset(); for (let k = 0; k < 3; k++) B.s.box(0.5, 0.18, 0.14, -0.6 + k * 0.08, 0.09 + k * 0.18, 1.0, k % 2 ? '#8a8fb0' : '#6e7290', 0.2 * k); // barras de metal
-  } else if (kind === 2) { // observatório: torre redonda com cúpula; dentro, o planetário e mapas do céu
-    const T = 0.24, o = { y0: 0, h: 3.4, rB: 1.9, rT: 1.7, T, bands: [], lining: B, liningCol: '#2a3a6a', wainscot: 0.7 };
-    o.bands = [{ ya: 0, yb: 1.75, opens: [0], wo: 1.0, wi: 0.7, door: 1 }, { ya: 1.95, yb: 2.95, opens: [Math.PI * 0.62, -Math.PI * 0.62, Math.PI, 0], wo: 0.8, wi: 0.5 }];
-    ringWall(g, M.wall, o); ringFrames(g, MAT.trimPlain, o, B, false);
-    g.add(mesh(new THREE.SphereGeometry(1.75, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), M.dome, 0, 3.4, 0));
-    const tube = mesh(new THREE.CylinderGeometry(0.22, 0.3, 2, 8), M.wood, 0.5, 4.6, 0.4); tube.rotation.x = -0.6; g.add(tube);
-    B.f.geo(new THREE.CircleGeometry(1.68, 18), '#8a5a3a', 0, 0.04, 0, -Math.PI / 2).geo(new THREE.CircleGeometry(1.6, 18), '#1a2450', 0, 3.38, 0, Math.PI / 2);
-    for (let k = 0; k < 14; k++) { const a = k * 2.3, r = 0.4 + (k * 0.37) % 1.1; B.l.geo(new THREE.OctahedronGeometry(0.05, 0), '#fff2b0', Math.sin(a) * r, 3.33, Math.cos(a) * r); } // estrelas pintadas no teto
-    B.s.cyl(0.05, 0.08, 1.0, 6, 0, 0.5, 0, GOLD); B.l.geo(new THREE.IcosahedronGeometry(0.22, 1), '#ffd36a', 0, 1.15, 0); // planetário: sol no meio
-    for (const [r, c, a] of [[0.5, '#5ac8ff', 0.4], [0.75, '#ff8a5a', 2.2], [1.0, '#7fe3d4', 4.4]]) { B.s.geo(new THREE.TorusGeometry(r, 0.012, 3, 24), GOLD, 0, 1.15, 0, Math.PI / 2 + 0.15); B.s.geo(new THREE.IcosahedronGeometry(0.08, 0), c, Math.sin(a) * r, 1.15 + Math.cos(a) * r * 0.15, Math.cos(a) * r); }
-    at(-0.95, -0.85, 0.85); FURN.mapTable(B); at(1.05, -0.75, -0.9); FURN.bookcase(B, 0.8, 1.8, 71);
-  } else if (kind === 3) { // santuário: base sextavada, pilares, altar, velas e cristal flutuante
-    g.add(mesh(new THREE.CylinderGeometry(2.2, 2.4, 0.5, 6), M.wall, 0, 0.25, 0));
-    for (let k = 0; k < 3; k++) { const b = k / 3 * Math.PI * 2; g.add(mesh(new THREE.BoxGeometry(0.4, 2.4, 0.4), M.wall2, Math.sin(b) * 1.6, 1.7, Math.cos(b) * 1.6)); B.s.box(0.6, 0.18, 0.6, Math.sin(b) * 1.6, 2.95, Math.cos(b) * 1.6, '#8a8fb0'); B.l.geo(new THREE.OctahedronGeometry(0.12, 0), '#b59cff', Math.sin(b) * 1.6, 3.2, Math.cos(b) * 1.6); }
-    const cr = mesh(new THREE.OctahedronGeometry(0.8, 0), M.rune, 0, 2.6, 0); cr.scale.y = 1.6; g.add(cr);
-    B.l.geo(new THREE.RingGeometry(1.0, 1.12, 6), '#b59cff', 0, 0.515, 0, -Math.PI / 2).geo(new THREE.RingGeometry(0.55, 0.62, 24), '#7fe3d4', 0, 0.515, 0, -Math.PI / 2);
-    B.s.box(1.0, 0.6, 0.55, 0, 0.8, -1.2, '#8a8fb0').box(1.15, 0.1, 0.65, 0, 1.12, -1.2, '#6e7290'); B.s.cyl(0.18, 0.12, 0.14, 8, 0, 1.24, -1.2, GOLD); B.l.geo(new THREE.ConeGeometry(0.1, 0.22, 6), '#7fe3d4', 0, 1.42, -1.2);
-    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + 0.5; FURN.candle(B, Math.sin(a) * 1.85, 0.5, Math.cos(a) * 1.85, 1.3); }
-    B.f.box(0.8, 0.01, 1.4, 0, 0.51, 1.3, '#8a2f4a').box(0.6, 0.012, 1.3, 0, 0.512, 1.3, '#b0344a');
-  } else if (kind === 4) { // corujal: torre quadrada alta; embaixo a escada e sacos, em cima o sótão dos ninhos com poleiros
-    const W = 1.8, D = 1.8, Ht = 5.5, T = 0.18;
-    roomWalls(g, B, M.wall2, W, D, Ht, T, { f: [{ x: 0, w: 0.72, h: 1.4, door: 1 }, { x: 0, y: 3.75, w: 0.85, h: 1.3 }], b: [{ x: 0, y: 2.0, w: 0.45, h: 0.8 }], l: [{ x: 0, y: 3.75, w: 0.75, h: 1.2 }], r: [{ x: 0, y: 3.75, w: 0.75, h: 1.2 }] }, { beams: false, shutterCol: '#5a4a2a', uvk: 0.4 });
-    g.add(mesh(new THREE.BoxGeometry(2.4, 0.3, 2.4), M.wood, 0, 5.6, 0));
-    const rf = mesh(new THREE.CylinderGeometry(0.01, 1.8, 1.6, 4, 1), M.roof, 0, 6.6, 0); rf.rotation.y = Math.PI / 4; g.add(rf);
-    const iw = W - 2 * T; B.f.geo(new THREE.PlaneGeometry(iw, iw), '#8a5a3a', 0, 3.5, 0, -Math.PI / 2); B.f.geo(new THREE.PlaneGeometry(iw, iw), '#6a4a32', 0, 5.4, 0, Math.PI / 2);
-    for (const x of [-0.22, 0.22]) B.s.box(0.06, 3.5, 0.06, x, 1.75, -(D / 2 - T) + 0.12, WOOD); for (let k = 0; k < 9; k++) B.s.box(0.44, 0.05, 0.05, 0, 0.35 + k * 0.37, -(D / 2 - T) + 0.12, WOODL); // escada
-    B.s.box(0.4, 0.45, 0.35, 0.4, 0.225, 0.35, '#c8a870').box(0.35, 0.4, 0.3, -0.42, 0.2, 0.3, '#b89860', 0.4); // sacos de grãos
-    for (const [x, z] of [[-0.42, -0.4], [0.42, -0.4]]) { B.s.box(0.5, 0.45, 0.45, x, 3.73, z, WOOD).box(0.42, 0.06, 0.4, x, 3.98, z + 0.02, '#e2c46a'); B.f.box(0.26, 0.26, 0.01, x, 3.76, z + 0.23, '#1a1222'); } // casinhas-ninho
-    B.s.cyl(0.035, 0.035, iw, 5, 0, 4.4, 0.15, WOOD, 0, Math.PI / 2).cyl(0.035, 0.035, iw, 5, 0, 4.0, 0.45, WOODL, 0, Math.PI / 2); // poleiros
-    for (const [x, z] of [[0.2, 0.15], [-0.35, 0.45]]) B.s.geo(new THREE.SphereGeometry(0.09, 6, 4), '#f4ead2', x, 4.5 - (z > 0.3 ? 0.4 : 0), z); // plumas brancas
-    lantern(0, 4.95, 0);
-  } else if (kind === 6) { // casa do aprendiz: chalé; dentro, cama, escrivaninha com vela, caldeirãozinho e estante
-    const W = 3, D = 2.6, Ht = 2, T = 0.22;
-    roomWalls(g, B, M.wall, W, D, Ht, T, { f: [{ x: -0.6, w: 0.78, h: 1.5, door: 1 }, { x: 0.75, y: 0.7, w: 0.62, h: 0.95 }], b: [{ x: 0.2, y: 0.7, w: 0.62, h: 0.95 }], l: [{ x: 0, y: 0.7, w: 0.62, h: 0.95 }], r: [{ x: 0, y: 0.7, w: 0.62, h: 0.95 }] }, { wainscot: 0.45, beams: false });
-    const rf = mesh(new THREE.CylinderGeometry(0.01, 2.3, 1.7, 4, 1), M.roof, 0, 2.85, 0); rf.rotation.y = Math.PI / 4; rf.scale.set(1.05, 1, 0.95); g.add(rf);
-    g.add(mesh(new THREE.BoxGeometry(0.5, 1.4, 0.5), M.wall2, -0.8, 3, -0.4)); g.userData.chimney = [-0.8, 3.8, -0.4];
-    at(-(W / 2 - T), -0.55, Math.PI / 2); FURN.bed(B, '#3a5aa8');
-    at(0.75, -(D / 2 - T) + 0.02, 0); FURN.table(B, 0.9, 0.5, 0.72); FURN.book(B, -0.15, 0.755, 0.25, 0.1, true, '#6a3a8a'); FURN.candle(B, 0.3, 0.755, 0.15); B.s.box(0.34, 0.4, 0.34, 0, 0.2, 0.75, WOOD);
-    at(W / 2 - T, 0.55, -Math.PI / 2); B.s.geo(new THREE.SphereGeometry(0.3, 10, 6, 0, Math.PI * 2, Math.PI * 0.35, Math.PI * 0.65), '#2a2838', 0, 0.35, 0.4); B.l.geo(new THREE.CircleGeometry(0.24, 12), '#c07aff', 0, 0.52, 0.4, -Math.PI / 2); B.l.geo(new THREE.ConeGeometry(0.08, 0.18, 5), '#ff8a3d', 0, 0.06, 0.4);
-    at(-0.05, -(D / 2 - T), 0); B.s.box(0.62, 0.05, 0.22, 0, 1.45, 0.11, WOOD2); FURN.books(B, -0.28, 0.28, 1.475, 0.1, 0.28, _rng(81)); // prateleira
-    B.reset(); FURN.rug(B, 0.7, 0.5, 0.15, 0.35, '#2f8a5a', '#e2b46a');
-  } else if (kind === 7) { // mina: entrada escorada entre as rochas; lá dentro, trilhos, carrinho com minério e veios de cristal brilhando
-    const rk = mossy(std('#5a5f75')), rk2 = mossy(std('#4e5268'));
-    for (const [x, y, z, r, sx, sy, sz, m] of [[-1.85, 1.0, 0.1, 1.35, 1, 1.15, 1.3, rk], [1.85, 1.0, 0.1, 1.35, 1, 1.15, 1.3, rk2], [0, 1.3, -2.0, 2.3, 1.4, 1.0, 0.75, rk], [0, 2.55, 0.0, 1.35, 1.3, 0.55, 1.35, rk2]]) { const s = mesh(new THREE.DodecahedronGeometry(r, 0), m, x, y, z); s.scale.set(sx, sy, sz); g.add(s); }
-    for (const x of [-0.62, 0.62]) B.s.box(0.2, 1.95, 0.2, x, 0.975, 1.65, WOOD); B.s.box(1.6, 0.22, 0.24, 0, 2.0, 1.65, WOOD2); // escora da entrada
-    for (const x of [-0.6, 0.6]) B.s.box(0.16, 1.8, 0.16, x, 0.9, 0.2, WOOD2); B.s.box(1.4, 0.16, 0.18, 0, 1.85, 0.2, WOOD2);
-    B.f.box(1.3, 0.02, 3.2, 0, 0.02, 0.2, '#2a2838').box(0.02, 2.0, 3.2, -0.66, 1.0, 0.2, '#33334a').box(0.02, 2.0, 3.2, 0.66, 1.0, 0.2, '#33334a').box(1.3, 0.02, 3.2, 0, 2.0, 0.2, '#262636').box(1.3, 2.0, 0.02, 0, 1.0, -1.3, '#2a2a40');
-    for (const x of [-0.4, 0.4]) B.s.box(0.1, 0.08, 6.2, x, 0.06, 1.7, '#6e7290'); for (let k = 0; k < 15; k++) B.s.box(1.0, 0.05, 0.14, 0, 0.03, -1.1 + k * 0.42, WOOD2); // trilhos e dormentes
-    B.s.box(0.8, 0.45, 0.6, 0, 0.42, 0.3, '#6a4a32').box(0.84, 0.06, 0.64, 0, 0.66, 0.3, IRON); for (const x of [-0.3, 0.3]) for (const z of [0.1, 0.5]) B.s.cyl(0.11, 0.11, 0.06, 8, x * 1.25, 0.14, z, IRON, 0, Math.PI / 2); // carrinho
-    for (let k = 0; k < 6; k++) B.s.geo(new THREE.DodecahedronGeometry(0.13, 0), '#6e7290', -0.25 + (k % 3) * 0.25, 0.72 + (k > 2 ? 0.08 : 0), 0.2 + (k % 2) * 0.2); B.l.geo(new THREE.OctahedronGeometry(0.1, 0), '#7fe3d4', 0.05, 0.85, 0.3);
-    for (const [x, y, c, s] of [[-0.35, 1.2, '#7fe3d4', 0.22], [0.1, 0.7, '#b59cff', 0.28], [0.42, 1.4, '#7fe3d4', 0.16], [-0.1, 1.6, '#ff8ad8', 0.13], [0.3, 0.35, '#b59cff', 0.18]]) B.l.geo(new THREE.OctahedronGeometry(s, 0), c, x, y, -1.22, 0.3, x * 3, 0.5, 1, 1.5, 0.6); // veio de cristais no fundo
-    lantern(-0.5, 1.55, 1.0); lantern(0.5, 1.55, -0.3);
-    B.s.box(0.06, 0.06, 0.9, 0.7, 0.5, 2.2, WOOD, 0.3, 0.9).box(0.5, 0.08, 0.08, 0.85, 0.9, 2.05, '#8a8fb0', 0.3, 0.9); // picareta encostada
-  } else if (kind === 5) { // ninho de brasas: pilar oco com a chama eterna lá dentro e o ninho com ovos de fogo no alto
-    const o = { y0: 0, h: 3.6, rB: 1.3, rT: 0.9, T: 0.18, bands: [{ ya: 0, yb: 1.75, opens: [0, Math.PI * 0.7, -Math.PI * 0.7], wo: 0.75, wi: 0.5, door: 1 }], lining: B, liningCol: '#5a3a3a' };
-    ringWall(g, M.wall2, o); ringFrames(g, MAT.trimPlain, o, B, false);
-    B.f.geo(new THREE.CircleGeometry(1.15, 12), '#3a2a2a', 0, 0.04, 0, -Math.PI / 2).geo(new THREE.CircleGeometry(1.0, 12), '#3a2a2a', 0, 1.9, 0, Math.PI / 2);
-    B.s.cyl(0.4, 0.3, 0.35, 8, 0, 0.18, 0, IRON).geo(new THREE.TorusGeometry(0.4, 0.05, 4, 10), IRON, 0, 0.36, 0, Math.PI / 2);
-    for (let k = 0; k < 5; k++) { const a = k * 1.25; B.l.geo(new THREE.ConeGeometry(0.15, 0.6 - (k % 2) * 0.2, 5), k % 2 ? '#ffd36a' : '#ff8a3d', Math.sin(a) * 0.15, 0.62, Math.cos(a) * 0.15); } B.l.geo(new THREE.ConeGeometry(0.12, 0.8, 5), '#fff2b0', 0, 0.75, 0); // chama eterna
-    g.add(mesh(new THREE.CylinderGeometry(1.5, 1.0, 0.6, 10), M.wood, 0, 3.9, 0));
-    const em = mesh(new THREE.SphereGeometry(1.1, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), M.ember, 0, 4.1, 0); em.scale.y = 0.35; g.add(em);
-    for (const [x, z, c] of [[0.35, 0.2, '#ffe0b0'], [-0.3, 0.3, '#ffcf8a'], [0, -0.35, '#ffe0b0']]) B.s.geo(new THREE.SphereGeometry(0.22, 8, 6), c, x, 4.45, z, 0.2, 0, 0, 1, 1.3, 1); B.l.geo(new THREE.SphereGeometry(0.24, 8, 6), '#ffb43a', -0.05, 4.5, 0, 0, 0, 0, 1, 1.3, 1); // ovos (um aceso)
-    for (let k = 0; k < 3; k++) { const b = k / 3 * Math.PI * 2 + 1.1; const r = mesh(new THREE.DodecahedronGeometry(0.55, 0), M.wall, Math.sin(b) * 1.5, 0.3, Math.cos(b) * 1.5); r.scale.y = 0.6; g.add(r); }
-  } else if (kind === 8) { // rochedo do grifo: pilha de rochas, gruta embaixo, ninho com ovos e bandeira
-    const rk = mossy(std('#6b6f86'), '#3c5e32', 0.68);
-    const a1 = mesh(new THREE.DodecahedronGeometry(1.8, 0), rk, 0, 1.2, -0.5); a1.scale.set(1.2, 0.8, 0.9); g.add(a1);
-    const a2 = mesh(new THREE.DodecahedronGeometry(1.3, 0), M.wall2, 0.2, 3.0, -0.3); a2.scale.set(1, 1.1, 0.9); g.add(a2);
-    const a3 = mesh(new THREE.DodecahedronGeometry(0.9, 0), rk, -0.1, 4.5, 0.1); g.add(a3);
-    { const ns = mesh(new THREE.TorusGeometry(0.85, 0.28, 5, 10), M.wood, -0.1, 5.3, 0.1); ns.rotation.x = Math.PI / 2; g.add(ns); } // ninho
-    B.f.geo(new THREE.CircleGeometry(0.62, 10), '#c8a870', -0.1, 5.2, 0.1, -Math.PI / 2);
-    for (const [x, z] of [[0.15, 0.25], [-0.3, 0.2], [-0.05, -0.15]]) B.s.geo(new THREE.SphereGeometry(0.2, 8, 6), '#e8e0d0', x - 0.1, 5.38, z + 0.1, 0, 0, 0, 1, 1.3, 1);
-    B.l.geo(new THREE.OctahedronGeometry(0.1, 0), GOLD, 0.35, 5.35, -0.2).geo(new THREE.CylinderGeometry(0.08, 0.08, 0.02, 8), GOLD, -0.4, 5.3, -0.25, 0.3);
-    g.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.2, 5), M.wood, 0.9, 5.4, -0.3));
-    { const fl = mesh(new THREE.BoxGeometry(0.8, 0.5, 0.04), std('#e2b46a'), 1.3, 6.2, -0.3); g.add(fl); }
-    // gruta na base: entrada escura com feno, penas e um baú
-    for (const x of [-1.1, 1.1]) { const r = mesh(new THREE.DodecahedronGeometry(0.75, 0), rk, x, 0.55, 1.05); r.scale.set(0.8, 1.0, 0.9); g.add(r); }
-    B.f.box(1.5, 0.02, 1.6, 0, 0.02, 0.6, '#3a3a4a').box(1.6, 1.3, 0.02, 0, 0.65, -0.05, '#2a2a3a');
-    B.s.box(1.3, 0.3, 1.0, 0, 0.12, 0.55, '#d8b86a', 0.1); for (let k = 0; k < 4; k++) B.s.box(0.05, 0.02, 0.35, -0.4 + k * 0.25, 0.3, 0.5 + (k % 2) * 0.2, k % 2 ? '#ffffff' : '#c8a0e0', k); // feno e penas
-    at(-0.45, 0.25, 0.4); FURN.chest(B, true);
-    B.reset();
-  } else if (kind === 9) { // bosque ancestral: árvore oca morando gente dentro: porta no tronco, janelinhas, mesa com lampião de cogumelo
-    const bark = std('#6a4a32'), leaf = std('#357a40'), leaf2 = std('#43904c');
-    const o = { y0: 0, h: 4.2, rB: 1.6, rT: 1.1, T: 0.2, bands: [{ ya: 0, yb: 1.7, opens: [0], wo: 0.85, wi: 0.6, door: 1 }, { ya: 2.0, yb: 2.85, opens: [1.5, -1.5, Math.PI], wo: 0.62, wi: 0.4 }], lining: B, liningCol: '#a0744c', wainscot: 0 };
-    ringWall(g, bark, o); ringFrames(g, std('#5a3a26'), o, B, false);
-    B.f.geo(new THREE.CircleGeometry(1.45, 14), '#8a5a3a', 0, 0.04, 0, -Math.PI / 2).geo(new THREE.CircleGeometry(1.2, 14), '#6a4a32', 0, 3.4, 0, Math.PI / 2);
-    for (let k = 0; k < 4; k++) { const b = k / 4 * Math.PI * 2 + 0.4; const r = mesh(new THREE.CylinderGeometry(0.18, 0.4, 1.6, 5), bark, Math.sin(b) * 1.5, 0.35, Math.cos(b) * 1.5); r.rotation.set(Math.cos(b) * 0.9, 0, -Math.sin(b) * 0.9); g.add(r); } // raízes
-    g.add(mesh(new THREE.IcosahedronGeometry(2.6, 0), leaf, 0, 5.6, 0));
-    g.add(mesh(new THREE.IcosahedronGeometry(1.7, 0), leaf2, 1.6, 5.0, 0.6));
-    g.add(mesh(new THREE.IcosahedronGeometry(1.6, 0), leaf2, -1.5, 5.2, -0.5));
-    g.add(mesh(new THREE.IcosahedronGeometry(1.4, 0), leaf, 0.2, 7.2, -0.2));
-    B.s.cyl(0.4, 0.4, 0.07, 10, 0.1, 0.6, -0.2, WOODL).cyl(0.07, 0.1, 0.58, 5, 0.1, 0.29, -0.2, WOOD2); B.s.cyl(0.03, 0.04, 0.2, 5, 0.25, 0.73, -0.25, '#f1e6cf'); B.l.geo(new THREE.SphereGeometry(0.14, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), '#5af0c0', 0.25, 0.82, -0.25); // mesa e lampião-cogumelo
-    B.s.box(1.0, 0.25, 0.65, -0.6, 0.15, -0.7, '#4a8a3a', 0.6).box(0.35, 0.14, 0.25, -0.85, 0.32, -0.85, '#6aa850', 0.6); // cama de folhas
-    at(0.95, -0.7, -0.95); FURN.potions(B, 0.7, 1.5, 91);
-    const cap = std('#e0523f'), stem = std('#f1e6cf');
-    for (const [x, z, sc] of [[1.9, 1.2, 1], [2.3, 0.2, 0.7], [-1.8, 1.4, 0.8]]) { g.add(mesh(new THREE.CylinderGeometry(0.12 * sc, 0.15 * sc, 0.5 * sc, 6), stem, x, 0.25 * sc, z)); const c = mesh(new THREE.SphereGeometry(0.38 * sc, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), cap, x, 0.48 * sc, z); g.add(c); }
-  } else if (kind === 10) { // círculo de menires: pedras em pé com runas acesas e um altar com oferendas
-    const rk = std('#7d8098'), rk2 = std('#666a85');
-    for (let k = 0; k < 7; k++) { const b = k / 7 * Math.PI * 2; const h = 2.4 + (k % 3) * 0.6;
-      const st = mesh(new THREE.BoxGeometry(0.8, h, 0.55), k % 2 ? rk : rk2, Math.sin(b) * 2.6, h / 2, Math.cos(b) * 2.6); st.rotation.y = b; st.rotation.z = (k % 2 ? 1 : -1) * 0.05; g.add(st);
-      const ru = mesh(new THREE.BoxGeometry(0.22, 0.5, 0.05), M.rune, Math.sin(b) * 2.32, h * 0.6, Math.cos(b) * 2.32); ru.rotation.y = b; g.add(ru); }
-    const lin = mesh(new THREE.BoxGeometry(2.4, 0.45, 0.7), rk, 0, 3.3, -2.5); g.add(lin); // dólmen ao fundo
-    g.add(mesh(new THREE.CylinderGeometry(0.9, 1.1, 0.7, 8), rk2, 0, 0.35, 0));
-    g.add(mesh(new THREE.OctahedronGeometry(0.4, 0), M.rune, 0, 1.2, 0));
-    B.l.geo(new THREE.RingGeometry(1.7, 1.82, 28), '#b59cff', 0, 0.03, 0, -Math.PI / 2); for (let k = 0; k < 7; k++) { const b = (k + 0.5) / 7 * Math.PI * 2; B.l.box(0.18, 0.01, 0.3, Math.sin(b) * 1.76, 0.035, Math.cos(b) * 1.76, '#7fe3d4', b); }
-    for (let k = 0; k < 4; k++) { const b = k / 4 * Math.PI * 2 + 0.4; FURN.candle(B, Math.sin(b) * 0.7, 0.7, Math.cos(b) * 0.7, 1.4); }
-    B.s.cyl(0.2, 0.14, 0.12, 8, 0.45, 0.76, 0.2, GOLD); for (const [x, z, c] of [[0.42, 0.18, '#e0523f'], [0.5, 0.25, '#7fb36a']]) B.s.geo(new THREE.SphereGeometry(0.07, 6, 4), c, x, 0.86, z);
-    for (const [x, z] of [[-1.2, 1.5], [1.4, -1.0], [0.4, 1.9]]) for (let k = 0; k < 3; k++) B.s.geo(new THREE.SphereGeometry(0.08, 5, 4), ['#ff8ad8', '#ffd36a', '#ffffff'][k], x + k * 0.12, 0.08, z + (k % 2) * 0.1);
-  } else if (kind === 11) { // poço do kraken: lago com borda de pedras, cais de madeira, vitórias-régias e luzes debaixo d'água
-    const water = std('#2f7fc0', { emissive: '#0c2c4a', emissiveIntensity: 0.3 }), rk = std('#6b6f86'), tent = std('#e0609a');
-    const wt = mesh(new THREE.CylinderGeometry(2.6, 2.6, 0.2, 20), water, 0, 0.12, 0); g.add(wt);
-    for (let k = 0; k < 12; k++) { const b = k / 12 * Math.PI * 2; if (k === 0) continue; const r = mesh(new THREE.DodecahedronGeometry(0.5, 0), rk, Math.sin(b) * 2.85, 0.25, Math.cos(b) * 2.85); r.scale.y = 0.6; g.add(r); }
-    for (const [x, z, h, rz] of [[-1, -0.6, 1.8, 0.35], [0.9, -0.2, 1.4, -0.4], [0.1, 0.9, 1.1, 0.2]]) { const t = mesh(new THREE.ConeGeometry(0.22, h, 7), tent, x, h / 2, z); t.rotation.z = rz; g.add(t); }
-    g.add(mesh(new THREE.OctahedronGeometry(0.35, 0), M.rune, 0, 0.6, 0));
-    for (let k = 0; k < 5; k++) B.s.box(0.9, 0.06, 0.24, 0, 0.32, 1.7 + k * 0.28, k % 2 ? WOOD : WOODL); for (const x of [-0.4, 0.4]) for (const z of [1.7, 2.8]) B.s.cyl(0.07, 0.07, 0.6, 5, x, 0.12, z, WOOD2); // cais
-    lantern(0.4, 0.75, 1.65); B.s.cyl(0.03, 0.03, 0.6, 4, 0.4, 0.45, 1.65, WOOD2);
-    for (const [x, z, s] of [[-1.6, 0.8, 0.32], [1.5, 1.1, 0.26], [-0.7, -1.7, 0.3], [1.7, -1.2, 0.22]]) { B.f.geo(new THREE.CircleGeometry(s, 10, 0.4, Math.PI * 1.8), '#4a9a4a', x, 0.225, z, -Math.PI / 2); B.s.geo(new THREE.SphereGeometry(0.06, 5, 4), '#ff8ad8', x + 0.05, 0.26, z); }
-    for (const [x, z, c] of [[-1.2, -0.4, '#7fe3d4'], [1.3, 0.3, '#5af0c0'], [-0.3, -1.3, '#b59cff'], [0.6, 1.0, '#7fe3d4']]) B.l.geo(new THREE.SphereGeometry(0.13, 6, 4), c, x, 0.17, z);
-  } else if (kind === 12) { // covil do dragão: gruta entre rochas com o tesouro brilhando lá dentro e um poleiro no alto
-    const rk = std('#6e5a5a'), rk2 = std('#5a4848');
-    for (const [x, y, z, r, sx, sy, sz, m] of [[-1.9, 1.0, 0.2, 1.4, 1, 1.15, 1.3, rk2], [1.9, 1.0, 0.2, 1.4, 1, 1.15, 1.3, rk2], [0, 1.4, -1.9, 2.4, 1.4, 1.05, 0.8, rk], [0, 2.7, 0.0, 1.4, 1.35, 0.55, 1.4, rk]]) { const s = mesh(new THREE.DodecahedronGeometry(r, 0), m, x, y, z); s.scale.set(sx, sy, sz); g.add(s); }
-    B.f.box(1.5, 0.02, 3.0, 0, 0.02, 0.4, '#2a1e26').box(0.02, 2.1, 3.0, -0.72, 1.05, 0.4, '#3a2a30').box(0.02, 2.1, 3.0, 0.72, 1.05, 0.4, '#3a2a30').box(1.5, 0.02, 3.0, 0, 2.1, 0.4, '#2a1e26').box(1.5, 2.1, 0.02, 0, 1.05, -1.1, '#2a1e26');
-    for (const [x, z, sc] of [[0, -0.6, 1.0], [-0.4, -0.2, 0.6], [0.4, -0.3, 0.7], [0.1, 0.3, 0.45]]) B.l.geo(new THREE.ConeGeometry(0.55 * sc, 0.6 * sc, 8), GOLD, x, 0.3 * sc, z); // montes de ouro
-    for (let k = 0; k < 12; k++) B.l.geo(new THREE.CylinderGeometry(0.06, 0.06, 0.02, 8), GOLD, Math.sin(k * 2.1) * 0.55, 0.03, 0.4 + Math.cos(k * 1.7) * 0.5, 0.2 * k, 0, 0.1 * k);
-    B.l.geo(new THREE.OctahedronGeometry(0.12, 0), '#ff5a5a', -0.1, 0.62, -0.55).geo(new THREE.OctahedronGeometry(0.1, 0), '#5ac8ff', 0.3, 0.45, -0.25).geo(new THREE.OctahedronGeometry(0.09, 0), '#7fe3d4', -0.35, 0.36, -0.1);
-    at(0.42, -0.9, -0.5); FURN.chest(B, true); B.reset();
-    B.s.box(0.06, 0.06, 0.8, -0.45, 0.45, 0.35, '#c8ccd8', 0.3, 0.9).box(0.3, 0.06, 0.06, -0.45, 0.72, 0.25, GOLD, 0.3, 0.9); // espada fincada
-    for (const [x, z, r] of [[0.5, 0.9, 0.3], [-0.5, 1.2, -0.6]]) B.s.cyl(0.04, 0.04, 0.5, 5, x, 0.05, z, '#ece6d6', Math.PI / 2, r).geo(new THREE.SphereGeometry(0.07, 5, 4), '#ece6d6', x + 0.2, 0.06, z); // ossos
-    lantern(-0.55, 1.5, 1.2);
-    g.add(mesh(new THREE.CylinderGeometry(0.35, 0.6, 1.2, 6), rk, 0.3, 4.3, -0.6)); // poleiro
-    g.add(mesh(new THREE.OctahedronGeometry(0.35, 0), M.rune, 0.3, 5.2, -0.6));
-  } else { // celeiro de mana: largo, telhado verde
-    g.add(mesh(new THREE.BoxGeometry(5, 2.4, 3.6), M.wood, 0, 1.2, 0));
-    const rf = mesh(new THREE.CylinderGeometry(0.01, 3.1, 1.6, 4, 1), M.roof2, 0, 3.2, 0); rf.rotation.y = Math.PI / 4; rf.scale.set(1.15, 1, 0.85); g.add(rf);
-    g.add(win(0, 0.05, 1.82, 1.6, 1.8));
-  }
-  B.reset(); B.add(g);
-  { // junta as peças de cada casa por material (menos desenhos por quadro). A posição da casa sai antes e volta depois,
-    // senão as peças juntadas levariam a posição duas vezes.
-    const pos = g.position.clone(), rot = g.rotation.y; g.position.set(0, 0, 0); g.rotation.y = 0;
-    const kids = [...g.children], mm = mergeByMat(g, true); kids.forEach(k => g.remove(k)); while (mm.children.length) g.add(mm.children[0]);
-    g.position.copy(pos); g.rotation.y = rot;
-  }
-  g.scale.setScalar(HS);
+  const H = HOMES[id], g = new THREE.Group(), M = casaMats();
+  g.position.set(H.x, 0, H.z); g.rotation.y = H.a + Math.PI; g.scale.setScalar(HS); g.userData.id = id; // porta virada para a torre
+  for (const p in M) if (BLENDER['casa_' + id + '_' + p]) { const m = mesh(blenderGeo('casa_' + id + '_' + p, CASAS_COR[id]), M[p]); m.userData.noOutline = p !== 'corpo'; g.add(m); }
+  if (CASA_FUMO[id]) g.userData.chimney = CASA_FUMO[id];
   return g;
 }
 

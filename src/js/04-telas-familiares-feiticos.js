@@ -35,6 +35,7 @@ function toast(msg, ms = 3400, ico) {
   try { if (INTRO.on) { if (!TOASTQ.some(q => q[0] === msg)) TOASTQ.push([msg, ms, ico]); return; } } catch (e) {}
   try { if (TREEV.open && !TREEV.say) { if (!TREEV.q.some(q => q[0] === msg)) TREEV.q.push([msg, ms, ico]); return; } } catch (e) {} // v271: com a árvore aberta, os avisos esperam
   if (AWAYN.hold) { if (!AWAYN.notes.some(q => q[0] === msg)) { AWAYN.notes.push([msg, ico]); try { awayNotes(); } catch (e) {} } return; }
+  try { if (H_.active) return; } catch (e) {} // pedido do Vander: durante a horda não aparece notificação (o aviso é descartado, não volta depois)
   const box = $('toast'); if (!box) return;
   for (const el of box.children) if (el._msg === msg && !el._gone) { clearTimeout(el._t); el._t = setTimeout(() => toastClose(el), ms); return; } // a mesma mensagem só renova o tempo
   const el = document.createElement('div'); el.className = 'tst'; el._msg = msg; el.setAttribute('role', 'status');
@@ -279,6 +280,7 @@ function hullTick(dt) {
   const v = HULLS.v || (HULLS.v = new THREE.Vector3()), cam = camera.position, far = cam.distanceTo(_lookA) + 6, leve = GFX.q === 'leve';
   for (const h of HULLS.list) {
     if (h.userData.forest && leve) { h.visible = false; continue; }
+    if (h.userData.sempre) { h.visible = true; continue; } // carroças do Reino Vivo: poucas e de tocar, com contorno em qualquer distância
     const g = h.geometry; let r;
     if (h.isInstancedMesh) { const bs = g.boundingSphere; if (!bs || bs.radius < 3) { h.visible = true; continue; } v.copy(bs.center); r = bs.radius; } // floresta: uma esfera por fatia, já no mundo
     else { if (!g.boundingSphere) g.computeBoundingSphere(); const bs = g.boundingSphere; v.copy(bs.center).applyMatrix4(h.matrixWorld); r = bs.radius * h.matrixWorld.getMaxScaleOnAxis(); }

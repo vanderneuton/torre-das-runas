@@ -17,7 +17,8 @@ function frame(now) {
     const sig = GENS.map(g => Math.min(S.gens[g.id], SHOW_MAX) + (has('look_' + g.id) ? 'f' : '')).join(','); if (sig !== famCount) { famCount = sig; layoutFamiliars(); }
     updateWorld(dt, t); ceuTick(dt, t); updateParts(dt); updateFx(dt); updateSummons(dt); hullTick(dt); autoQTick(rawDt);
     // desempenho (v268): com uma tela cheia aberta por cima (Árvore Rúnica, treino, presente, resumo, fontes de mana), a torre quase não aparece: desenha 12 vezes por segundo em vez de 60
-    if (!coverOpen() || (coverAcc += dt) >= 0.083) { coverAcc = 0; foeDraw(); renderer.render(scene, camera); }
+    // enquanto a abertura prepara os desenhos, a torre está coberta: só os primeiros quadros são pintados
+    if (OPEN.on && !OPEN.ready && OPEN.n > 6) {} else if (!coverOpen() || (coverAcc += dt) >= 0.083) { coverAcc = 0; foeDraw(); renderer.render(scene, camera); }
   }
   openTick(rawDt);
   uiAcc += dt; saveAcc += dt;
@@ -25,15 +26,24 @@ function frame(now) {
   if (saveAcc > 10) { saveAcc = 0; save(); }
   requestAnimationFrame(frame);
 }
-// as artes das abas: na primeira vez o aparelho tira as fotos aos poucos, com o jogo já andando; depois só lê do banco
+// as artes das abas saem todas durante a abertura (pedido do Vander). Na primeira vez o aparelho tira as fotos; depois quase tudo é lido do banco
 async function artesAbrem() {
   window.__artes = 0;
+  try { prontasNaMemoria(); } catch (e) { console.warn('arte fora', e); }
+  try { await Promise.all(['400 16px "Lilita One"', '400 16px Nunito'].map(f => document.fonts.load(f))); } catch (e) {} // as letras já entram prontas
   for (const k of ['torre-fotos', 'torre-monstros', 'torre-artes']) try { localStorage.removeItem(k); } catch (e) {} // versões antigas guardavam as fotos no mesmo espaço do progresso
-  for (const f of [foeAbre, icones3d, makeThumbnails, artesMelhorias, artesGuerra, artesColecao, artesDespertar, artesMascote, artesTreinos, artesAtividades, artesCosmeticos]) { try { await f(); } catch (e) { console.warn('arte fora', e); } }
-  renderShop(true); renderRelics(); salaPinta(); window.__artes = 1; // os testes esperam por aqui
+  if (!(window.__fotosJa && PRONTAS)) await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))); // (nos testes o relógio fica parado, e com as artes prontas não precisa esperar) o mundo (lago, poço...) se monta nos primeiros quadros
+  const abas = [foeAbre, icones3d, makeThumbnails, artesMelhorias, artesGuerra, artesHorda, artesColecao, artesDespertar, artesMascote, artesTreinos, artesAtividades, artesCosmeticos];
+  let feito = 0, total = abas.length + 60; // os desenhos avulsos só são contados depois que as peças das abas chegam
+  const passo = async f => { try { await f(); } catch (e) { console.warn('arte fora', e); } prepBarra(Math.min(1, ++feito / total)); };
+  for (const f of abas) await passo(async () => { await atRespira(); await f(); });
+  if (THREEOK) { const L = prepExtras(); total = abas.length + L.length; for (const f of L) await passo(f); }
+  renderShop(true); renderRelics(); salaPinta();
+  try { await prepAbre(); } catch (e) { console.warn('arte fora', e); }
+  prepBarra(1); OPEN.ready = true; window.__artes = 1; // os testes esperam por aqui
 }
 function start() {
-  for (const k of ['torre-monstros', 'torre-icones-3d', THUMB_KEY, ARTE_KEY, GUERRA_KEY, COLECAO_KEY, DESPERTAR_KEY, 'torre-toca', TREINO_KEY, ATIV_KEY, COS_KEY]) BANCO_JA[k] = jogoBanco(null, k);
+  for (const k of ['torre-monstros', 'torre-icones-3d', THUMB_KEY, ARTE_KEY, GUERRA_KEY, HORDA_KEY, COLECAO_KEY, DESPERTAR_KEY, 'torre-toca', TREINO_KEY, ATIV_KEY, COS_KEY]) BANCO_JA[k] = jogoBancoCru(null, k);
   const had = load();
   if (THREEOK) { try { initScene(); } catch (e) { THREEOK = false; console.error("3D falhou:", e); } }
   gfxApply(false);

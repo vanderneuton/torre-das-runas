@@ -7,6 +7,7 @@ const DUELO = win => `() => { $('toast').innerHTML = ''; duelStart(); let k = 0;
 async function tudo(tela, { abrir, foto, ok }) {
   const m = await abrir(tela), { p, sim } = m;
   ok(await sim(HORDA) > 0, `${tela}: a horda não veio`);
+  ok(await sim(`() => { toast('aviso na horda'); circBanner(3); return !$('toast').children.length && $('circBanner').hidden; }`), `${tela}: apareceu notificação durante a horda`);
   for (const id of ['fogo', 'raio', 'gelo', 'cadeia', 'vento', 'cura']) ok(await sim(FEITICO(id)), `${tela}: ${id} não fez efeito`);
   await foto(p, `${tela}-feiticos`);
   const r = await sim('() => ({ t: __txt.filter(t => /Bola de Fogo|Raio Arcano|Nevasca|Corrente|Vendaval|Selo Restaurador|Sinfonia/.test(t)), s: S.sinfonias })');

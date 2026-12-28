@@ -24,10 +24,10 @@ const ATIV_PAL = {
 };
 const AT_IMG = {}; let atPac = null, atFila = Promise.resolve();
 const atImg = (k, c = '') => AT_IMG[k] ? `<img alt="" class="${c}" src="${AT_IMG[k]}">` : '';
-// pausa entre as fotos: só depois de trabalhar um pouco (o dobro do que o aparelho levou para desenhar o jogo na última pausa), e nunca durante a abertura
+// pausa entre as fotos: só depois de trabalhar um pouco (com o jogo aberto, o dobro do que o aparelho levou para desenhar o jogo na última pausa)
 const AT_R = { fim: 0, pausa: 0 };
-const atCansou = () => !window.__fotosJa && (OPEN.on || performance.now() - AT_R.fim > Math.max(50, Math.min(1500, AT_R.pausa * 2))); // os testes ligam __fotosJa para tirar tudo de uma vez
-async function atRespira() { if (!atCansou()) return; if (OPEN.on) await new Promise(opened); const t = performance.now(); await atQuadro(); AT_R.fim = performance.now(); AT_R.pausa = AT_R.fim - t; }
+const atCansou = () => !window.__fotosJa && performance.now() - AT_R.fim > (OPEN.on ? 90 : Math.max(50, Math.min(1500, AT_R.pausa * 2))); // na abertura só respira para as runas andarem; os testes ligam __fotosJa para tirar tudo de uma vez
+async function atRespira() { if (!atCansou()) return; const t = performance.now(); await atQuadro(); AT_R.fim = performance.now(); AT_R.pausa = AT_R.fim - t; }
 const atQuadro = () => new Promise(ok => { const c = new MessageChannel(); let n = 0; c.port1.onmessage = () => ++n < 3 ? c.port2.postMessage(0) : (c.port1.close(), ok()); c.port2.postMessage(0); }); // entre um punhado de fotos e outro o jogo continua andando
 function atRefaz() { RESV.sig = CONTRV.sig = COFREV.sig = ALQV.sig = GARV.sig = REI.sig = FESTV.sig = dailyKey = ''; $('expList').dataset.sig = ''; if (curTab === 'lib') { renderDaily(); renderContr(); renderCofre(); renderExps(); renderGarden(); renderLib(); renderAlq(); renderReino(); renderFest(); } }
 function atCartoes() { for (const k of ['daily', 'contr', 'cofre', 'exp', 'gar', 'lib', 'alq', 'reino', 'fest']) { const s = document.querySelector(`[data-cv="lib:${k}"] svg`), u = AT_IMG[k === 'lib' ? 'lv_toque' : k]; if (s && u) { s.setAttribute('class', 'tr-svg'); s.innerHTML = `<image class="at-${k}" href="${u}" width="64" height="64"/>` + (k === 'lib' ? `<image href="${ICO3D_IMG.r7 || ''}" x="21.5" y="16" width="27" height="27"/>` : k === 'reino' ? `<g class="a-spin at-pas"><image href="${AT_IMG.pas}" x="8" y="-5.9" width="64" height="64"/></g>` : ''); } } } // as pás giram no eixo do moinho

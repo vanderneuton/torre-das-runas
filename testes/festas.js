@@ -23,7 +23,7 @@ async function abrir(browser, arquivo, T3, dia, tela) {
     window.requestAnimationFrame = f => { q.push(f); return q.length; }; window.__pula = ms => { T += ms; };
     window.__anda = n => { for (let i = 0; i < n; i++) { T += 100; const c = q; q = []; c.forEach(f => f(T)); } };
   }, [JSON.stringify(s), hora]);
-  await p.goto('file://' + arquivo); await p.waitForFunction(() => window.__booted && window.__sim, null, { timeout: 90000 });
+  await p.goto('file://' + arquivo, { timeout: 90000 }); await p.waitForFunction(() => window.__booted && window.__sim, null, { timeout: 90000 });
   await p.evaluate(() => { const r = __t3.renderer(); r.__r = r.render; window.__des = on => { r.render = on ? r.__r : () => {}; }; __des(false); __sim('() => { INTRO.on = false; OPEN.on = false; S.intro = 1; S.gift.last = dayStr(); }'); ['openView', 'giftView', 'awayView', 'introUi'].forEach(i => { const e = document.getElementById(i); if (e) e.hidden = true; }); __anda(12); });
   return { p, ctx, erros };
 }

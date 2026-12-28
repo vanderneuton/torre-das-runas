@@ -19,14 +19,14 @@ const ARTE_PAL = {
 const ARTE_VISTA = { mel_livro: [-0.4, 0.14], mel_seta: [-0.4, 0.14], mel_bigorna: [0.35, 0.3], mel_martelo: [0.3, 0.2], mel_muro_tras: [0, 0.42], mel_torre: [0, 0.42], mel_muro_frente: [0, 0.42], mel_sol: [0, 0.08], mel_lua: [0, 0.08] }; // giro [para o lado, de cima]
 const ARTE_ZOOM = { mel_muro_tras: 0.84, mel_torre: 0.84, mel_muro_frente: 0.84, mel_sol: 1 }; // o castelo é largo e alto: menor na foto para nada sair cortado
 /* linha preta em volta, sem recortar: as partes de uma mesma arte precisam continuar no mesmo lugar */
-function arteLinha(src) {
-  const N = 192, tela = () => { const e = document.createElement('canvas'); e.width = e.height = N; return e; };
+function arteLinha(src, N = 192) {
+  const tela = () => { const e = document.createElement('canvas'); e.width = e.height = N; return e; };
   const a = tela(), c = a.getContext('2d', { willReadFrequently: true }); c.drawImage(src, 0, 0, N, N);
   const d = c.getImageData(0, 0, N, N), P = d.data;
   for (let i = 0; i < P.length; i += 4) { const cheio = P[i + 3] > 110; P[i] = 5; P[i + 1] = 6; P[i + 2] = 12; P[i + 3] = cheio ? 255 : 0; }
   const s = tela(); s.getContext('2d').putImageData(d, 0, 0);
   const o = tela(), oc = o.getContext('2d');
-  for (let k = 0; k < 24; k++) oc.drawImage(s, Math.cos(k * Math.PI / 12) * 6, Math.sin(k * Math.PI / 12) * 6);
+  for (let k = 0; k < 24; k++) oc.drawImage(s, Math.cos(k * Math.PI / 12) * N / 32, Math.sin(k * Math.PI / 12) * N / 32);
   oc.drawImage(a, 0, 0); return o.toDataURL("image/webp", 0.92);
 }
 /* a sala do alto da aba, em 3D: paredes, chão, janela, estante e velas, com a forja acesa e a bigorna com o cajado */
@@ -67,6 +67,7 @@ const OURO = ['#f2b838', '#ffe08a'], ICO3D = {
   r4: ['#8a52e8', '#cfb2ff', '#32106e', '#f6eeff', OURO[0], OURO[1]], r5: ['#e8489c', '#ffa8d4', '#6e0f42', '#ffeef7', OURO[0], OURO[1]], r6: ['#f2761e', '#ffc07a', '#6e2804', '#fff4e4', OURO[0], OURO[1]],
   r7: ['#e8404e', '#ff9aa2', '#5e0814', '#fff1b0', OURO[0], OURO[1]], r8: ['#fff4d8', '#ffffff', '#8a62e0', '#fff1b0', OURO[0], OURO[1]],
   floco: ['#5fc8ff', '#e8f8ff'], heart: ['#e8404e', '#ff9aa2', '#ffd23f'], chain: ['#f2a828', '#ffd36a', '#fff6a0'], meat: ['#c8503a', '#ee8a6a', '#f6ecd0'], cup: [OURO[0], OURO[1], '#4fe0c8'],
+  carinho: ['#f0405e', '#ffc2cc'],
   // itens de compra da Batalha
   punho: ['#ffcf9a', '#d08a58', '#c2304a', OURO[0], '#7cf3ff'], veloz: ['#3fd8c8', '#b8fff2', '#1c9aa0', '#ffffff', '#cfe0ff', OURO[0]], fosso: ['#5fc8ff', '#e8f8ff', '#2f86d8', '#a8e6ff'],
   furia: ['#aab4d0', '#f4f8ff', '#7a4a22', OURO[0], '#ff6a1e', '#ffe45a'], multidao: ['#fbf4e2', '#2a1c38', '#ff5a6a', '#b9a8d8', '#8a4aa8'],

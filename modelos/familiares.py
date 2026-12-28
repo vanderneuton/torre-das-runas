@@ -2473,6 +2473,150 @@ def despertar():
         bola(c, (x - r * 0.2, y + r * 0.3, 0.3 + r * 0.32), (r * 0.6, r * 0.42, r * 0.36), 4, seg=10, aneis=6)
 
 
+def raposa():
+    """Mascote: a raposa e o ovo. As peças giram nos mesmos pontos de antes (cabeça, patas e caudas soltas), por isso os acessórios continuam servindo."""
+    # corpo: 0 pelo · 1 creme · 2 pelo claro
+    c = parte('pet_corpo')
+    bola(c, (0, 0.63, -0.04), (0.31, 0.3, 0.47), 0, seg=18, aneis=12)
+    bola(c, (0, 0.8, 0.27), (0.21, 0.24, 0.2), 0, (-20, 0, 0), 14, 9)
+    for s in (-1, 1):
+        bola(c, (s * 0.17, 0.55, -0.27), (0.17, 0.22, 0.23), 0, (0, 0, s * 8), 12, 8)
+        bola(c, (s * 0.17, 0.55, 0.24), (0.12, 0.17, 0.14), 0, seg=10, aneis=7)
+    bola(c, (0, 0.44, 0.0), (0.2, 0.13, 0.36), 1, seg=12, aneis=7)
+    # peito fofo, sem contorno em cada tufo: 0 creme · 1 sombra
+    c = parte('pet_peito')
+    bola(c, (0, 0.74, 0.3), (0.185, 0.2, 0.2), 0, (-16, 0, 0), 16, 10)
+    for x, y, z, r in ((-0.09, 0.6, 0.38, 0.09), (0.09, 0.6, 0.38, 0.09), (0, 0.55, 0.38, 0.09)):
+        bola(c, (x, y, z), (r, r * 1.3, r * 0.8), 0, (0, 0, x * 160), 10, 7)
+    # cabeça (gira no próprio centro): 0 pelo · 1 creme · 2 escuro · 3 olho · 4 brilho · 5 pelo claro
+    c = parte('pet_cabeca')
+    bola(c, (0, 0, 0), (0.41, 0.33, 0.34), 0, seg=22, aneis=14)
+    for s in (-1, 1):
+        cone(c, (s * 0.42, -0.1, 0.02), 0.13, 0.0, 0.24, 0, (0, 0, -s * 104), 9)
+        prisma(c, [(s * 0.07, 0.22), (s * 0.38, 0.13), (s * 0.35, 0.66)][::s], 0.14, 0, -0.03, 0.03)
+    bola(c, (0, -0.1, 0.32), (0.145, 0.1, 0.18), 1, seg=16, aneis=10)
+    for x, g in ((-0.05, 16), (0.02, -4), (0.08, -20)):
+        cone(c, (x, 0.36, 0.03), 0.05, 0.0, 0.18, 0, (12, 0, g), 7)
+    # rosto, sem contorno em cada peça: mesmas cores da cabeça
+    c = parte('pet_rosto')
+    for s in (-1, 1):
+        bola(c, (s * 0.2, -0.125, 0.155), (0.2, 0.135, 0.18), 1, (0, 0, s * 12), 16, 10)
+        prisma(c, [(s * 0.14, 0.25), (s * 0.31, 0.2), (s * 0.31, 0.5)][::s], 0.04, 1, 0.062, 0.006)
+        prisma(c, [(s * 0.262, 0.485), (s * 0.368, 0.45), (s * 0.354, 0.672)][::s], 0.156, 2, -0.03, 0.02)
+        bola(c, (s * 0.175, 0.02, 0.3), (0.088, 0.118, 0.045), 3, (0, s * 24, 0), 16, 11)
+        bola(c, (s * 0.152, 0.066, 0.348), (0.036, 0.043, 0.014), 4, seg=10, aneis=7)
+        bola(c, (s * 0.2, -0.03, 0.337), (0.017, 0.02, 0.01), 4, seg=8, aneis=5)
+        bola(c, (s * 0.165, 0.185, 0.27), (0.06, 0.024, 0.03), 5, (0, s * 24, s * 14), 9, 6)
+    bola(c, (0, -0.045, 0.49), (0.066, 0.05, 0.045), 2, seg=12, aneis=8)
+    sorriso(c, (0, -0.15, 0.465), 0.075, 2, 0.02, 0.014)
+    # pata (gira em cima): 0 pelo · 1 meia
+    c = parte('pet_pata')
+    tubo(c, [(0, 0.04, 0), (0, -0.2, 0)], [0.1, 0.075], 0, 10)
+    tubo(c, [(0, -0.16, 0), (0, -0.36, 0.005)], [0.082, 0.07], 1, 10)
+    bola(c, (0, -0.375, 0.035), (0.088, 0.065, 0.115), 1, seg=11, aneis=7)
+    # cauda (nasce na origem, para trás): 0 pelo · 1 ponta
+    c = parte('pet_cauda')
+    tubo(c, [(0, 0, 0.02), (0, 0.0, -0.22), (0, 0.05, -0.46), (0, 0.13, -0.66)], [0.06, 0.14, 0.2, 0.175], 0, 12, 10)
+    tubo(c, [(0, 0.115, -0.62), (0, 0.17, -0.74), (0, 0.27, -0.87), (0, 0.4, -0.94)], [0.18, 0.165, 0.1, 0.008], 1, 12, 8)
+    # runas acesas da Raposa Rúnica em diante: uma cor só (corpo e testa)
+    c = parte('pet_runas')
+    for s in (-1, 1):
+        cristal(c, (s * 0.29, 0.6, -0.12), 0.2, 0.06, (0, 0, 0))
+        for z, y in ((-0.3, 0.7), (0.06, 0.74)):
+            bola(c, (s * 0.27, y, z), (0.05, 0.045, 0.045), 0, seg=8, aneis=6)
+    c = parte('pet_testa')
+    cristal(c, (0, 0.12, 0.3), 0.18, 0.055, (0, 0, 0), (-18, 0, 0))
+    # ovo: 0 casca · 1 faixa clara · 2 runa acesa
+    def casca(x, y, z):
+        k = 1 - 0.17 * max(0, y) - 0.05 * y
+        return x * k, y, z * k
+    def pele(a, y, fora=0.0):
+        t = (y - 0.55) / 0.55
+        r = 0.42 * math.sqrt(max(0, 1 - t * t)) * (1 - 0.17 * max(0, t) - 0.05 * t) + fora
+        return math.sin(a) * r, y, math.cos(a) * r
+    c = parte('pet_ovo')
+    bola(c, (0, 0.55, 0), (0.42, 0.55, 0.42), 0, seg=24, aneis=16, forma=casca)
+    c = parte('pet_ovo_runas')
+    for y in (0.27, 0.8):
+        tubo(c, [pele(i / 24 * math.tau, y + (0.035 if i % 2 else -0.035), 0.004) for i in range(24)], [0.024], 1, 7, fechado=True)
+    for i in range(6):
+        a = i / 6 * math.tau + 0.1
+        for q in ([(-0.02, -0.13), (-0.02, 0.13)], [(-0.02, 0.12), (0.2, 0.05)], [(-0.02, 0.02), (0.2, -0.05)] if i % 2 else [(0.2, 0.05), (-0.02, -0.02), (0.2, -0.13)]):
+            tubo(c, [pele(a + x, 0.53 + y, 0.006) for x, y in q], [0.022], 2, 6)
+
+
+def carinho():
+    """Coração liso do botão de carinho: 0 vermelho · 1 claro."""
+    c = parte('ic_carinho')
+    pts = []
+    for i in range(36):
+        t = i / 36 * math.tau
+        pts.append((-math.sin(t) ** 3 * 0.92, (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) / 17 * 0.92 + 0.08))
+    prisma(c, pts, 0.42, 0, 0, 0.1)
+    bola(c, (-0.42, 0.42, 0.22), (0.17, 0.12, 0.05), 1, (0, 0, 32), 12, 7)
+
+
+def sala_mascote():
+    """Sala do alto do Mascote: a toca da raposa, com almofada, tigela, novelo, arranhador e lanterna."""
+    # parede: 0 tábua · 1 tábua clara · 2 viga · 3 ouro
+    c = parte('sala_pe_parede')
+    bloco(c, (0, 1.5, -1.0), (12, 4.4, 0.1), 0, borda=0)
+    for i in range(17):
+        bloco(c, (-5.9 + i * 0.74, 1.6, -0.95), (0.7, 3.4, 0.05), i % 2, borda=0.02, borda_cor=1)
+    bloco(c, (0, 0.12, -0.88), (12, 0.24, 0.12), 2, borda=0.02)
+    bloco(c, (0, 2.42, -0.86), (12, 0.2, 0.2), 2, borda=0.03)
+    for x in (-3.0, 3.75):
+        bloco(c, (x, 1.3, -0.86), (0.24, 2.6, 0.18), 2, borda=0.03)
+    # janela redonda: 0 ouro · 1 céu · 2 sol · 3 monte · 4 monte claro
+    c = parte('sala_pe_janela')
+    roda = [(math.cos(i / 24 * math.tau) * 0.62 + 1.3, math.sin(i / 24 * math.tau) * 0.62 + 1.52) for i in range(24)]
+    prisma(c, roda, 0.06, 1, -0.92, 0.0)
+    bola(c, (1.46, 1.62, -0.9), (0.2, 0.2, 0.03), 2, seg=16, aneis=6)
+    prisma(c, [(0.74, 1.28), (0.92, 1.04), (1.3, 0.9), (1.68, 1.04), (1.86, 1.28), (1.6, 1.42), (1.34, 1.26), (1.06, 1.5)], 0.03, 3, -0.86, 0.0)
+    prisma(c, [(0.84, 1.12), (1.0, 0.98), (1.3, 0.9), (1.6, 0.98), (1.78, 1.14), (1.5, 1.2), (1.18, 1.1)], 0.03, 4, -0.84, 0.0)
+    tubo(c, [(x, y, -0.84) for x, y in roda], [0.07], 0, 8, fechado=True)
+    # chão: 0 tábua · 1 tábua clara · 2 tapete · 3 franja
+    c = parte('sala_pe_chao')
+    for i in range(5):
+        for k in range(8):
+            bloco(c, (-6 + k * 1.7 + (i % 2) * 0.8, -0.06, -0.8 + i * 0.42), (1.66, 0.12, 0.4), (i + k) % 2, borda=0.02, borda_cor=1)
+    # almofada: 0 pano · 1 pano claro · 2 ouro
+    c = parte('sala_pe_almofada')
+    bola(c, (0.1, 0.13, -0.1), (0.94, 0.17, 0.52), 0, seg=24, aneis=8)
+    tubo(c, [(0.1 + math.cos(i / 26 * math.tau) * 0.84, 0.22, -0.1 + math.sin(i / 26 * math.tau) * 0.44) for i in range(26)], [0.13], 1, 10, fechado=True)
+    for i in range(9):
+        a = i / 9 * math.tau + 0.2
+        bola(c, (0.1 + math.cos(a) * 0.95, 0.2, -0.1 + math.sin(a) * 0.54), (0.055, 0.055, 0.055), 2, seg=8, aneis=6)
+    # tigela com peixe: 0 tigela · 1 faixa · 2 peixe · 3 peixe claro · 4 preto
+    c = parte('sala_pe_tigela')
+    cone(c, (1.62, 0.14, 0.12), 0.36, 0.28, 0.28, 0, lados=16, borda=0.03, borda_cor=1)
+    cone(c, (1.62, 0.29, 0.12), 0.3, 0.3, 0.05, 1, lados=16, borda=0.01)
+    bola(c, (1.58, 0.42, 0.12), (0.26, 0.13, 0.1), 2, (0, 0, 16), 14, 9)
+    prisma(c, [(1.8, 0.48), (2.0, 0.42), (1.94, 0.68)], 0.06, 3, 0.12, 0.01)
+    bola(c, (1.42, 0.4, 0.21), (0.028, 0.032, 0.02), 4, seg=8, aneis=5)
+    # novelo: 0 fio · 1 fio claro
+    c = parte('sala_pe_novelo')
+    bola(c, (-1.18, 0.24, 0.12), (0.24, 0.24, 0.24), 0, seg=16, aneis=10)
+    for g in (-0.6, 0.1, 0.8):
+        tubo(c, [(-1.18 + math.cos(t) * 0.235, 0.24 + math.sin(t) * 0.235 * math.cos(g), 0.12 + math.sin(t) * 0.235 * math.sin(g) + 0.02) for t in (i / 20 * math.tau for i in range(20))], [0.024], 1, 6, fechado=True)
+    tubo(c, [(-1.0, 0.06, 0.2), (-0.84, 0.03, 0.32), (-0.98, 0.03, 0.42), (-1.24, 0.03, 0.4)], [0.022], 1, 6, 10)
+    # arranhador: 0 corda · 1 corda clara · 2 base · 3 pano
+    c = parte('sala_pe_torre')
+    bloco(c, (2.75, 0.06, -0.35), (1.1, 0.12, 0.8), 2, borda=0.03)
+    for i in range(9):
+        cone(c, (2.6, 0.18 + i * 0.115, -0.4), 0.13, 0.13, 0.11, i % 2, lados=12, borda=0.03)
+    cone(c, (2.7, 1.26, -0.36), 0.52, 0.52, 0.12, 3, lados=18, borda=0.05)
+    for i in range(5):
+        cone(c, (3.06, 1.36 + i * 0.115, -0.44), 0.09, 0.09, 0.11, i % 2, lados=10, borda=0.02)
+    cone(c, (3.06, 1.96, -0.44), 0.34, 0.34, 0.1, 3, lados=16, borda=0.04)
+    # lanterna: 0 ouro · 1 luz
+    c = parte('sala_pe_lanterna')
+    tubo(c, [(-0.72, 2.36, -0.5), (-0.72, 2.0, -0.5)], [0.022], 0, 6)
+    cone(c, (-0.72, 1.96, -0.5), 0.17, 0.05, 0.12, 0, lados=8)
+    bola(c, (-0.72, 1.76, -0.5), (0.13, 0.16, 0.13), 1, seg=10, aneis=8)
+    cone(c, (-0.72, 1.57, -0.5), 0.12, 0.15, 0.07, 0, lados=8)
+
+
 def letras(v):
     """Número inteiro em letras: até 56 numa letra só; acima disso, letras de continuação (31 valores cada)."""
     r = ''
@@ -2906,6 +3050,9 @@ def main():
     colecao()
     sala_despertar()
     despertar()
+    raposa()
+    carinho()
+    sala_mascote()
     bau()
     peixes()
     for f in (faisca, vela, sala, fantasma, wyrm, estrela, fenix, grifo, ent, tita, kraken, dragao):

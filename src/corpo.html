@@ -272,21 +272,17 @@
       </div>
             <div class="panel" id="panel-pet" role="tabpanel" hidden>
         <div class="petbox" id="petBox">
-          <div class="petcard">
-            <div class="petpic" id="petPic" aria-hidden="true"></div>
-            <div class="petinfo">
-              <div class="hrow"><h3 id="petName">Ovo Rúnico</h3><button class="help" type="button" data-help="pet" aria-label="Como funciona o mascote">?</button></div>
-              <div class="petst" id="petStage"></div>
-              <div class="petlv">Nível <b id="petLv">0</b> <span id="petXp"></span></div>
-              <div class="meter" aria-hidden="true"><i id="petMeter"></i></div>
+          <section class="petcard">
+            <div class="plc"><span class="petpic" id="petPic" aria-hidden="true"></span><span class="lv">Nível <b id="petLv">0</b></span></div>
+            <div class="cx">
+              <div class="hrow"><div><h3 id="petName">Ovo Rúnico</h3><p class="petst" id="petStage"></p></div><button class="help" type="button" data-help="pet" aria-label="Como funciona o mascote">?</button></div>
+              <div class="awmeta"><span>Experiência</span><b id="petXp"></b><div class="runeBar" aria-hidden="true"><i id="petMeter"></i></div></div>
               <label class="petnm">Nome <input id="petNameIn" maxlength="16" autocomplete="off" placeholder="Dê um nome"></label>
             </div>
-          </div>
-          <div class="petacts">
-            <button class="btn" id="petFeed" type="button">Alimentar<small id="petFeedC"></small></button>
-            <button class="btn ghost" id="petPetBtn" type="button">Fazer carinho</button>
-          </div>
-          <div class="petmealrow"><span>Refeições</span><span class="petmeals" id="petMeals"></span><span class="petnext" id="petMealNext"></span></div>
+          </section>
+          <section class="petact" id="petAc1"><div class="plc" data-pic="meat"></div><div class="cx"><h3>Comida</h3><p id="petFeedXp"></p>
+            <div class="petmealrow"><span class="petmeals" id="petMeals"></span><span class="petnext" id="petMealNext"></span></div><button class="btn" id="petFeed" type="button">Alimentar</button></div></section>
+          <section class="petact" id="petAc2"><div class="plc" data-pic="carinho"></div><div class="cx"><h3 id="petPoT">Carinho</h3><p id="petPoX"></p><button class="btn" id="petPetBtn" type="button">Fazer carinho</button></div></section>
           <div class="sub">Bônus da raposa</div>
           <div class="petbonus" id="petBonus"></div>
           <div class="sub">Evoluções</div>

@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path'), abrir = require('./abrir-jogo.
 const RES = path.resolve(__dirname, '../TorreDasRunas/Assets/Resources');
 const GENS = 'faisca vela coruja golem sala fantasma wyrm estrela fenix grifo ent tita kraken dragao'.split(' ');
 
-const naPagina = () => {
+const naPagina = async () => {
   const partes = []; let tam = 0;
   const poe = arr => { const off = tam; const u = new Uint8Array(arr.buffer.slice(arr.byteOffset, arr.byteOffset + arr.byteLength)); partes.push(u); tam += u.length; while (tam % 4) { partes.push(new Uint8Array(1)); tam++; } return off; };
   const R = { formas: [], mats: [], texs: [], nos: [], animes: [], andares: [] }, texArq = {};
@@ -70,6 +70,19 @@ const naPagina = () => {
       for (let f = 0; f < NQ; f++) { const v = q[f].slice(); if (f < MIX) { const w = q[NQ + f], k = f / MIX; let d = 0; for (let c = 3; c < 7; c++) d += v[c] * w[c]; const s = d < 0 ? -1 : 1; for (let c = 0; c < 10; c++) v[c] = w[c] * (c >= 3 && c < 7 ? s : 1) * (1 - k) + v[c] * k; const n = Math.hypot(v[3], v[4], v[5], v[6]) || 1; for (let c = 3; c < 7; c++) v[c] /= n; } out.set(v, f * 10); }
       R.animes.push({ raiz, no: o.userData.__no, quadros: NQ, fps: FPS, off: poe(out) }); });
   });
+  // monstros das hordas: cada movimento vira uma volta gravada (anda, mira, atira). A espada do Cavaleiro é girada pelo próprio Unity
+  const trsV = o => { const t = trs(o); return [...t.p, ...t.q, ...(o.visible ? t.s : [0, 0, 0])]; };
+  const grava = (raiz, L, clipe, NQ, fps, pose) => { const Q = L.map(() => new Float32Array(NQ * 10)); for (let f = 0; f < NQ; f++) { pose(f); L.forEach((o, i) => Q[i].set(trsV(o), f * 10)); }
+    L.forEach((o, i) => { let muda = false; const q = Q[i]; for (let f = 0; f < NQ && !muda; f++) for (let c = 0; c < 10; c++) if (Math.abs(q[f * 10 + c] - q[c]) > 1e-4) { muda = true; break; } const base = R.nos[o.userData.__no], b = [...base.p, ...base.q, ...base.s]; if (!muda && !b.some((v, c) => Math.abs(v - q[c]) > 1e-4)) return; R.animes.push({ raiz, no: o.userData.__no, clipe, quadros: NQ, fps, off: poe(q) }); }); };
+  const volta = (L, pose) => { const foto = t => { pose(t); return L.map(trsV).flat(); }; const T = [20, 16, 15, 14, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map(k => 2 * Math.PI / k).concat(10 * Math.PI); // o menor tempo em que o movimento se repete
+    for (const x of T) if ([0.13, 0.71, 1.37, 2.9].every(t => { const a = foto(t), b = foto(t + x); return a.every((v, i) => Math.abs(v - b[i]) < 1e-3 || (Math.abs(v + b[i]) < 1e-3 && i % 10 > 2 && i % 10 < 7)); })) return x; return 0; };
+  for (const f of FOES) { const m = outline(FOE_MODELS[f.id]()), u = m.userData; m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.setScalar(1); const raiz = no(m, -1, 'foe_' + f.id, 'monstro', new Map(u.swing ? [[u.swing, 'espada']] : [])), L = []; m.traverse(o => { if (o !== m && o.userData.__no !== undefined && !o.userData.isHull) L.push(o); });
+    for (const [clipe, pose] of [['anda', u.walk], ['mira', u.shoot && (t => u.shoot(0, t))]]) if (pose) { const T = volta(L, pose), n = Math.max(16, Math.ceil(T * 30)); if (!T) throw new Error('movimento sem volta: ' + f.id + ' ' + clipe); grava(raiz, L, clipe, n, n / T, q => pose(q * T / n)); }
+    if (u.shoot) grava(raiz, L, 'atira', 31, 60, q => u.shoot(Math.max(0.001, q / 30), 0.3)); }
+  for (const k of ['flecha', 'orbe', 'pedra']) no(projMesh(k), -1, 'tiro_' + k, 'tiro');
+  for (const [k, o] of [['pilar', ESC.pil], ['cristal', ESC.cri]]) { const g = new THREE.Group(); g.add(new THREE.Mesh(o.geometry, o.material)); outline(g); no(g.children[0], -1, 'escudo_' + k, 'escudo'); }
+  const batTex = { runa: raioRunaTex(RAIO_COR.nenhum), estrela: duelOrbTex('#12a8ff'), clarao: flashTex() }, arte = {}; for (const k in batTex) arte[k] = batTex[k].image.toDataURL('image/png');
+  R.campo = { SR, FR: FOREST_R };
   for (let st = 0; st < 8; st++) { buildTower(st); const fl = towerG.userData.fl; towerG.scale.set(1, 1, 1); towerG.position.set(0, 0, 0); no(towerG, -1, 'torre_' + st, 'torre'); R.andares.push(fl); }
   R.casas = Object.keys(HOMES).map(id => ({ id, a: HOMES[id].a, x: HOMES[id].x, z: -HOMES[id].z, nome: HOMES[id].name }));
   R.medidas = { TS, FH, CRY_Y, lagoR: POND.r, estagio: STAGE, dia: DAY_LEN, noite: QUIET_NIGHT };
@@ -79,16 +92,22 @@ const naPagina = () => {
   const cond = u => { const s = u.req.toString().replace(/\s+/g, ''), L = []; let m;
     if (u.kind === 'look') return [{ t: 'fam', id: u.gen, n: 15 }];
     return null; };
-  const D = { familiares: GENS.map(g => ({ id: g.id, nome: g.name, desc: g.desc, base: g.base, mana: g.rate, cor: g.color })), circulos: FLOORS, crescimento: GROW };
+  const D = { familiares: GENS.map(g => ({ id: g.id, nome: g.name, desc: g.desc, base: g.base, mana: g.rate, atk: g.atk, cor: g.color })), circulos: FLOORS, crescimento: GROW,
+    inimigos: FOES.map(f => ({ id: f.id, nome: f.name, vida: f.hp, veloz: f.speed, cor: f.color, chefe: !!f.boss, voa: !!f.fly, cura: !!f.heal, chama: !!f.summon, divide: !!f.split, casca: f.armor || 1, bate: f.atk || 1, grande: f.big || 1, tiro: f.ranged ? f.ranged.kind : '', para: f.ranged ? f.ranged.stop : 0, cada: f.ranged ? f.ranged.cd : 0, dura: f.ranged ? f.ranged.dur : 0, arco: f.ranged ? f.ranged.arc : 0, mao: f.ranged ? f.ranged.hand : 0 })),
+    feiticos: SPELLS.map(f => ({ id: f.id, nome: f.name, texto: f.txt, tecla: f.key, cor: SPELL_FX[f.id], icone: 'i_' + GUERRA_ICO.spell[f.id], custo: f.base, cresce: f.grow, max: f.max, recarga: f.cd, mira: !!f.aim })),
+    arsenal: ARSENAL.map(a => ({ id: a.id, nome: a.name, texto: a.txt, mostra: ARM_NUM[a.id], icone: 'i_' + GUERRA_ICO.arm[a.id], cor: a.color, custo: a.base, cresce: a.grow, cada: a.per, suave: a.soft || 0, cada2: a.per2 || 0, max: a.max === Infinity ? 0 : a.max })),
+    golpes: Object.entries(GOLPES).map(([id, g]) => ({ id, nome: g.nome, dura: g.dur, toques: g.toques || 0, voam: g.voa || 0, dano: g.dano, cura: g.cura || 0 })) };
   // cada condição é achada testando o próprio jogo: um estado cheio que cumpre tudo, e depois cada número baixado até a condição quebrar
-  const guarda = S, cheio = () => { const s = fresh(); s.lifeMana = s.allTimeMana = 1e300; s.totalClicks = 1e9; GENS.forEach(g => s.gens[g.id] = 1e6); return s; };
+  const GUE = ['bestWave', 'serie', 'trolls', 'gosmas', 'sinfonias', 'kills', 'lichs', 'bloodWins'], guarda = S, cheio = () => { const s = fresh(); s.lifeMana = s.allTimeMana = 1e300; s.totalClicks = 1e9; GENS.forEach(g => s.gens[g.id] = 1e6); for (const k of GUE) s[k] = 1e6; SPELLS.forEach(f => s.spells[f.id] = 10); return s; };
   const busca = (ok, lo, hi) => { while (hi - lo > 1) { const m = Math.floor((lo + hi) / 2); ok(m) ? hi = m : lo = m; } return hi; };
   D.melhorias = []; D.fora = [];
-  for (const u of UPGRADES) { if (!['click', 'swarm', 'pair', 'gen', 'look', 'global', 'reso'].includes(u.kind)) { D.fora.push(u.id); continue; }
+  for (const u of UPGRADES) { if (!['click', 'swarm', 'pair', 'gen', 'look', 'global', 'reso', 'dmg', 'wallx', 'lootx', 'awayloot', 'spellup', 'chain', 'sinf', 'serie', 'bossdmg', 'armorclick', 'gosma'].includes(u.kind)) { D.fora.push(u.id); continue; }
     const testa = s => { S = s; try { return !!u.req(s); } catch (e) { return false; } }, c = [], z = fresh();
     if (u.path || !testa(cheio()) || testa(fresh())) { D.fora.push(u.id); continue; }
     { const s = cheio(); s.totalClicks = 0; if (!testa(s)) c.push({ t: 'toques', id: '', n: busca(n => { s.totalClicks = n; return testa(s); }, 0, 1e9) }); }
     for (const g of GENS) { const s = cheio(); s.gens[g.id] = 0; if (!testa(s)) c.push({ t: 'fam', id: g.id, n: busca(n => { s.gens[g.id] = n; return testa(s); }, 0, 1e6) }); }
+    for (const k of GUE) { const s = cheio(); s[k] = 0; if (!testa(s)) c.push({ t: k, id: '', n: busca(n => { s[k] = n; return testa(s); }, 0, 1e6) }); }
+    for (const f of SPELLS) { const s = cheio(); s.spells[f.id] = 0; if (!testa(s)) c.push({ t: 'feitico', id: f.id, n: busca(n => { s.spells[f.id] = n; return testa(s); }, 0, 10) }); }
     { const s = cheio(); s.lifeMana = 0; if (!testa(s)) { let lo = 0, hi = 300; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; s.lifeMana = Math.pow(10, m); testa(s) ? hi = m : lo = m; } const v = Math.pow(10, hi); let circ = -1; for (let f = 1; f < 200; f++) if (Math.abs(Math.log10(floorReq(f)) - hi) < 1e-6) circ = f; c.push(circ > 0 ? { t: 'circulo', id: '', n: circ } : { t: 'mana', id: '', n: +v.toPrecision(6) }); } }
     S = fresh(); const custo0 = u.cost; S.lifeMana = floorReq(200); const custo30 = u.cost;
     D.melhorias.push({ id: u.id, nome: u.name, desc: u.desc, req: u.reqText || '', tipo: u.kind, mult: u.mult || 0, soma: u.add || 0, gens: u.gens || (u.gen ? [u.gen] : []), custo: custo0, sobe: custo30 !== custo0, cond: c }); }
@@ -96,17 +115,21 @@ const naPagina = () => {
   // retratos dos familiares e ícones já prontos
   const ico = {}; document.querySelectorAll('#famList .item, #famList > *').forEach((el, i) => { const im = el.querySelector('img'); if (im && GENS[i]) ico['fam_' + GENS[i].id] = im.src; });
   for (const k in ICO3D_IMG) ico['i_' + k] = ICO3D_IMG[k];
+  const hint = document.getElementById('hint').style, urlDe = v => (/url\("?(data:[^")]+)/.exec(v) || [])[1]; for (const k of ['placa', 'sangue']) { const v = urlDe(hint.getPropertyValue('--h-' + k)); if (v) ico['b_' + k] = v; }
+  const esc = document.getElementById('wallBox').style; for (const k of ['cheio', 'meio', 'fraco']) { const v = urlDe(esc.getPropertyValue('--e-' + k)); if (v) ico['b_escudo_' + k] = v; }
+  document.querySelectorAll('[data-wv="spells"] image[href], [data-wv="arm"] image[href]').forEach(im => { const v = im.getAttribute('href'), k = im.closest('[data-wv]').dataset.wv; if (!ico['b_carta_' + k]) ico['b_carta_' + k] = v; });
+  for (const k in GOLPE_SVG) { const im = new Image(); im.src = 'data:image/svg+xml,' + encodeURIComponent(GOLPE_SVG[k].replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" ')); await im.decode(); const c = document.createElement('canvas'); c.width = c.height = 160; c.getContext('2d').drawImage(im, 0, 0, 160, 160); ico['b_' + k] = c.toDataURL('image/png'); }
   const bin = new Uint8Array(tam); let o = 0; for (const u of partes) { bin.set(u, o); o += u.length; }
   let b = ''; for (let i = 0; i < bin.length; i += 32768) b += String.fromCharCode(...bin.subarray(i, i + 32768));
-  return { R, D, texArq, ico, bin: btoa(b) };
+  return { R, D, texArq, arte, ico, bin: btoa(b) };
 };
 (async () => {
   const save = { v: 3, eco253: 1, bal282: 1, castle: 5, intro: 1, lifeMana: 1e15, allTimeMana: 1e15, mana: 1e15, gens: Object.fromEntries(GENS.map(k => [k, 2])), upgrades: {}, abas: { tudo: 1, a: {}, v: {} } };
   const { browser, sim } = await abrir(save); const r = await sim(naPagina); await browser.close();
-  for (const d of ['Texturas', 'Icones']) fs.mkdirSync(path.join(RES, d), { recursive: true });
+  for (const d of ['Texturas', 'Icones', 'Efeitos']) fs.mkdirSync(path.join(RES, d), { recursive: true });
   const j = Buffer.from(JSON.stringify(r.R)), n = Buffer.alloc(4), folga = Buffer.alloc((4 - (j.length % 4)) % 4, 32); n.writeInt32LE(j.length + folga.length);
   fs.writeFileSync(path.join(RES, 'cena.bytes'), Buffer.concat([n, j, folga, Buffer.from(r.bin, 'base64')])); fs.writeFileSync(path.join(RES, 'dados.json'), JSON.stringify(r.D, null, 1));
   const png = (dir, L) => { for (const k in L) { const m = /^data:image\/(\w+);base64,(.*)$/.exec(L[k]); if (m) fs.writeFileSync(path.join(RES, dir, k + '.' + m[1]), Buffer.from(m[2], 'base64')); else console.log('sem imagem:', k, String(L[k]).slice(0, 40)); } };
-  png('Texturas', r.texArq); png('Icones', r.ico);
+  png('Texturas', r.texArq); png('Icones', r.ico); png('Efeitos', r.arte);
   console.log(`formas ${r.R.formas.length}, pontos ${r.R.formas.reduce((t, f) => t + f.nv, 0)}, nós ${r.R.nos.length}, materiais ${r.R.mats.length}, texturas ${r.R.texs.length}, animações ${r.R.animes.length}; melhorias ${r.D.melhorias.length}, fora ${r.D.fora.length}`);
 })().catch(e => { console.error(e); process.exit(1); });

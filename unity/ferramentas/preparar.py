@@ -5,9 +5,9 @@ from PIL import Image
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 AQUI = Path(__file__).resolve().parent; RES = AQUI.parent / 'TorreDasRunas/Assets/Resources'
-USA = {'i_mana', 'i_r1', 'i_ab_fam', 'i_ab_upg', 'i_ab_awk', 'i_hand', 'i_star', 'i_gear', 'i_paw', 'i_chain', 'i_orb', 'i_moon', 'i_sun', 'i_crown', 'i_spark'}
+USA = {'i_mana', 'i_r1', 'i_ab_fam', 'i_ab_upg', 'i_ab_awk', 'i_hand', 'i_star', 'i_gear', 'i_paw', 'i_chain', 'i_orb', 'i_moon', 'i_sun', 'i_crown', 'i_spark', 'i_shard', 'i_flame', 'i_bolt', 'i_floco', 'i_heart', 'i_chain', 'i_swirl', 'i_arrow', 'i_veloz', 'i_punho', 'i_fosso', 'i_bag', 'i_shield', 'i_cup', 'i_ab_war', 'i_skull', 'i_sword', 'i_banner', 'i_note'}
 for p in (RES / 'Icones').glob('*.webp'):
-    if p.stem.startswith('fam_') or p.stem in USA: Image.open(p).convert('RGBA').save(p.with_suffix('.png'))
+    if p.stem.startswith(('fam_', 'b_')) or p.stem in USA: Image.open(p).convert('RGBA').save(p.with_suffix('.png'))
     p.unlink()
 (RES / 'Letras').mkdir(exist_ok=True)
 css = (AQUI.parents[1] / 'src/css/00-letras.css').read_text()

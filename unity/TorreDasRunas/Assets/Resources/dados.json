@@ -6,6 +6,7 @@
    "desc": "Uma centelha curiosa que orbita o cristal.",
    "base": 15,
    "mana": 0.1,
+   "atk": 0.3,
    "cor": "#7fe3d4"
   },
   {
@@ -14,6 +15,7 @@
    "desc": "Lê pergaminhos à luz de velas a noite toda.",
    "base": 100,
    "mana": 1,
+   "atk": 1.5,
    "cor": "#f2b45a"
   },
   {
@@ -22,6 +24,7 @@
    "desc": "Traz runas perdidas das florestas.",
    "base": 1100,
    "mana": 8,
+   "atk": 6,
    "cor": "#c9b38a"
   },
   {
@@ -30,6 +33,7 @@
    "desc": "Carrega pedras de mana das minas.",
    "base": 12000,
    "mana": 47,
+   "atk": 25,
    "cor": "#8f9ab8"
   },
   {
@@ -38,6 +42,7 @@
    "desc": "Funde metais e cristais no fogo vivo.",
    "base": 130000,
    "mana": 260,
+   "atk": 100,
    "cor": "#ff8a5b"
   },
   {
@@ -46,6 +51,7 @@
    "desc": "Copia grimórios que ninguém lembra.",
    "base": 1400000,
    "mana": 1400,
+   "atk": 400,
    "cor": "#b59cff"
   },
   {
@@ -54,6 +60,7 @@
    "desc": "Um dragão jovem que dorme sobre mana pura.",
    "base": 20000000,
    "mana": 7800,
+   "atk": 1600,
    "cor": "#5fd0ff"
   },
   {
@@ -62,6 +69,7 @@
    "desc": "Uma estrela convencida a morar no telhado.",
    "base": 330000000,
    "mana": 44000,
+   "atk": 6000,
    "cor": "#fff1a8"
   },
   {
@@ -70,6 +78,7 @@
    "desc": "Renasce das cinzas a cada amanhecer, mais brilhante.",
    "base": 5500000000,
    "mana": 250000,
+   "atk": 22000,
    "cor": "#ff6b3d"
   },
   {
@@ -78,6 +87,7 @@
    "desc": "Meio águia, meio leão; patrulha os céus e traz mana das nuvens.",
    "base": 90000000000,
    "mana": 1400000,
+   "atk": 120000,
    "cor": "#e2b46a"
   },
   {
@@ -86,6 +96,7 @@
    "desc": "Uma árvore velha como a torre; suas raízes bebem a mana do chão.",
    "base": 1450000000000,
    "mana": 7800000,
+   "atk": 650000,
    "cor": "#6fbf5a"
   },
   {
@@ -94,6 +105,7 @@
    "desc": "Um gigante de pedra acordado por runas antigas; cada passo faz a mana brotar.",
    "base": 23000000000000,
    "mana": 44000000,
+   "atk": 3600000,
    "cor": "#9fb6ff"
   },
   {
@@ -102,6 +114,7 @@
    "desc": "Um polvo arcano que nada no ar como se fosse água e puxa mana das profundezas.",
    "base": 370000000000000,
    "mana": 250000000,
+   "atk": 20000000,
    "cor": "#ff7ab0"
   },
   {
@@ -110,6 +123,7 @@
    "desc": "O mais velho dos dragões; dorme sobre um tesouro de runas e voa trazendo mana do sol.",
    "base": 5900000000000000,
    "mana": 1400000000,
+   "atk": 110000000,
    "cor": "#e0503a"
   }
  ],
@@ -128,6 +142,478 @@
   "Coroa Estelar"
  ],
  "crescimento": 1.17,
+ "inimigos": [
+  {
+   "id": "diabrete",
+   "nome": "Diabrete",
+   "vida": 1,
+   "veloz": 1,
+   "cor": "#ff7a6b",
+   "chefe": false,
+   "voa": false,
+   "cura": false,
+   "chama": false,
+   "divide": false,
+   "casca": 1,
+   "bate": 1,
+   "grande": 1,
+   "tiro": "",
+   "para": 0,
+   "cada": 0,
+   "dura": 0,
+   "arco": 0,
+   "mao": 0
+  },
+  {
+   "id": "lobo",
+   "nome": "Lobo das Sombras",
+   "vida": 1.6,
+   "veloz": 1.5,
+   "cor": "#9a8cff",
+   "chefe": false,
+   "voa": false,
+   "cura": false,
+   "chama": false,
+   "divide": false,
+   "casca": 1,
+   "bate": 1,
+   "grande": 1,
+   "tiro": "",
+   "para": 0,
+   "cada": 0,
+   "dura": 0,
+   "arco": 0,
+   "mao": 0
+  },
+  {
+   "id": "esqueleto",
+   "nome": "Esqueleto da Névoa",
+   "vida": 2.6,
+   "veloz": 0.75,
+   "cor": "#d9d2bf",
+   "chefe": false,
+   "voa": false,
+   "cura": false,
+   "chama": false,
+   "divide": false,
+   "casca": 1,
+   "bate": 1,
+   "grande": 1,
+   "tiro": "",
+   "para": 0,
+   "cada": 0,
+   "dura": 0,
+   "arco": 0,
+   "mao": 0
+  },
+  {
+   "id": "chefe",
+   "nome": "Cavaleiro Sem Rosto",
+   "vida": 14,
+   "veloz": 0.55,
+   "cor": "#ff4f6d",
+   "chefe": true,
+   "voa": false,
+   "cura": false,
+   "chama": false,
+   "divide": false,
+   "casca": 1,
+   "bate": 1,
+   "grande": 1,
+   "tiro": "",
+   "para": 0,
+   "cada": 0,
+   "dura": 0,
+   "arco": 0,
+   "mao": 0
+  },
+  {
+   "id": "morcego",
+   "nome": "Morcego Vampiro",
+   "vida": 0.8,
+   "veloz": 2,
+   "cor": "#c27aff",
+   "chefe": false,
+   "voa": true,
+   "cura": false,
+   "chama": false,
+   "divide": false,
+   "casca": 1,
+   "bate": 1,
+   "grande": 1,
+   "tiro": "",
+   "para": 0,
+   "cada": 0,
+   "dura": 0,
+   "arco": 0,
+   "mao": 0
+  },
+  {
+   "id": "xama",
+   "nome": "Xamã da Névoa",
+   "vida": 1.8,
+   "veloz": 0.8,
+   "cor": "#5fe0a0",
+   "chefe": false,
+   "voa": false,
+   "cura": true,
+   "chama": false,
+   "divide": false,
+   "casca": 1,
+   "bate": 1,
+   "grande": 1,
+   "tiro": "",
+   "para": 0,
+   "cada": 0,
+   "dura": 0,
+   "arco": 0,
+   "mao": 0
+  },
+  {
+   "id": "troll",
+   "nome": "Troll de Pedra",
+   "vida": 5,
+   "veloz": 0.45,
+   "cor": "#9fb0c8",
+   "chefe": false,
+   "voa": false,
+   "cura": false,
+   "chama": false,
+   "divide": false,
+   "casca": 0.5,
+   "bate": 1,
+   "grande": 1,
+   "tiro": "",
+   "para": 0,
+   "cada": 0,
+   "dura": 0,
+   "arco": 0,
+   "mao": 0
+  },
+  {
+   "id": "lich",
+   "nome": "Lich da Névoa Eterna",
+   "vida": 40,
+   "veloz": 0.4,
+   "cor": "#7fe3ff",
+   "chefe": true,
+   "voa": false,
+   "cura": false,
+   "chama": true,
+   "divide": false,
+   "casca": 1,
+   "bate": 1,
+   "grande": 1,
+   "tiro": "",
+   "para": 0,
+   "cada": 0,
+   "dura": 0,
+   "arco": 0,
+   "mao": 0
+  },
+  {
+   "id": "gosma",
+   "nome": "Gosma Arcana",
+   "vida": 3,
+   "veloz": 0.6,
+   "cor": "#a8e05f",
+   "chefe": false,
+   "voa": false,
+   "cura": false,
+   "chama": false,
+   "divide": true,
+   "casca": 1,
+   "bate": 1,
+   "grande": 1,
+   "tiro": "",
+   "para": 0,
+   "cada": 0,
+   "dura": 0,
+   "arco": 0,
+   "mao": 0
+  },
+  {
+   "id": "arqueiro",
+   "nome": "Goblin Arqueiro",
+   "vida": 1.2,
+   "veloz": 1.1,
+   "cor": "#c8e05a",
+   "chefe": false,
+   "voa": false,
+   "cura": false,
+   "chama": false,
+   "divide": false,
+   "casca": 1,
+   "bate": 0.9,
+   "grande": 1,
+   "tiro": "flecha",
+   "para": 0.3,
+   "cada": 2.2,
+   "dura": 1,
+   "arco": 3,
+   "mao": 2.4
+  },
+  {
+   "id": "bruxa",
+   "nome": "Bruxa do Pântano",
+   "vida": 2.2,
+   "veloz": 0.7,
+   "cor": "#d07aff",
+   "chefe": false,
+   "voa": false,
+   "cura": false,
+   "chama": false,
+   "divide": false,
+   "casca": 1,
+   "bate": 1.8,
+   "grande": 1,
+   "tiro": "orbe",
+   "para": 0.42,
+   "cada": 3.4,
+   "dura": 1.5,
+   "arco": 4,
+   "mao": 4.2
+  },
+  {
+   "id": "ogro",
+   "nome": "Ogro Arremessador",
+   "vida": 6,
+   "veloz": 0.45,
+   "cor": "#e0a060",
+   "chefe": false,
+   "voa": false,
+   "cura": false,
+   "chama": false,
+   "divide": false,
+   "casca": 1,
+   "bate": 4,
+   "grande": 1.25,
+   "tiro": "pedra",
+   "para": 0.52,
+   "cada": 4.8,
+   "dura": 2,
+   "arco": 10,
+   "mao": 7.5
+  }
+ ],
+ "feiticos": [
+  {
+   "id": "fogo",
+   "nome": "Bola de Fogo",
+   "texto": "Explode onde você tocar e queima quem está perto.",
+   "tecla": "1",
+   "cor": "#ff8a5b",
+   "icone": "i_flame",
+   "custo": 40,
+   "cresce": 1.55,
+   "max": 10,
+   "recarga": 12,
+   "mira": true
+  },
+  {
+   "id": "raio",
+   "nome": "Raio Arcano",
+   "texto": "Cai em cima do inimigo mais forte.",
+   "tecla": "2",
+   "cor": "#d9ccff",
+   "icone": "i_bolt",
+   "custo": 90,
+   "cresce": 1.6,
+   "max": 10,
+   "recarga": 18,
+   "mira": false
+  },
+  {
+   "id": "gelo",
+   "nome": "Nevasca",
+   "texto": "Congela todos os inimigos por um tempo.",
+   "tecla": "3",
+   "cor": "#bfeaff",
+   "icone": "i_floco",
+   "custo": 150,
+   "cresce": 1.65,
+   "max": 10,
+   "recarga": 28,
+   "mira": false
+  },
+  {
+   "id": "cura",
+   "nome": "Selo Restaurador",
+   "texto": "Conserta o escudo mágico na hora.",
+   "tecla": "4",
+   "cor": "#7fe3d4",
+   "icone": "i_heart",
+   "custo": 220,
+   "cresce": 1.7,
+   "max": 10,
+   "recarga": 40,
+   "mira": false
+  },
+  {
+   "id": "cadeia",
+   "nome": "Corrente Trovejante",
+   "texto": "O trovão pula de um inimigo para outro.",
+   "tecla": "5",
+   "cor": "#f2d35a",
+   "icone": "i_chain",
+   "custo": 400,
+   "cresce": 1.75,
+   "max": 10,
+   "recarga": 32,
+   "mira": false
+  },
+  {
+   "id": "vento",
+   "nome": "Vendaval Arcano",
+   "texto": "Empurra todos de volta para a floresta. Chefes resistem.",
+   "tecla": "6",
+   "cor": "#bff7e3",
+   "icone": "i_swirl",
+   "custo": 600,
+   "cresce": 1.8,
+   "max": 10,
+   "recarga": 45,
+   "mira": false
+  }
+ ],
+ "arsenal": [
+  {
+   "id": "dano",
+   "nome": "Pontas de Runa",
+   "texto": "O raio do cristal machuca mais.",
+   "mostra": "Dano",
+   "icone": "i_arrow",
+   "cor": "#ff7a9c",
+   "custo": 10,
+   "cresce": 1.45,
+   "cada": 0.25,
+   "suave": 0,
+   "cada2": 0,
+   "max": 25
+  },
+  {
+   "id": "cad",
+   "nome": "Cristal Veloz",
+   "texto": "O raio troca de inimigo mais rápido e machuca mais; feitiços também.",
+   "mostra": "Rapidez e dano",
+   "icone": "i_veloz",
+   "cor": "#7fe3d4",
+   "custo": 25,
+   "cresce": 1.6,
+   "cada": 0.1,
+   "suave": 0,
+   "cada2": 0,
+   "max": 25
+  },
+  {
+   "id": "toque",
+   "nome": "Punho Arcano",
+   "texto": "Seu toque machuca mais os inimigos.",
+   "mostra": "Dano",
+   "icone": "i_punho",
+   "cor": "#c9b38a",
+   "custo": 15,
+   "cresce": 1.45,
+   "cada": 0.3,
+   "suave": 0,
+   "cada2": 0,
+   "max": 25
+  },
+  {
+   "id": "gelo",
+   "nome": "Fosso de Geada",
+   "texto": "Os inimigos andam mais devagar.",
+   "mostra": "Lentidão",
+   "icone": "i_fosso",
+   "cor": "#5fd0ff",
+   "custo": 40,
+   "cresce": 1.7,
+   "cada": 0.02,
+   "suave": 10,
+   "cada2": 0.01,
+   "max": 25
+  },
+  {
+   "id": "saque",
+   "nome": "Bolsa Sem Fundo",
+   "texto": "Cada inimigo deixa mais Fragmentos.",
+   "mostra": "Fragmentos",
+   "icone": "i_bag",
+   "cor": "#fff1a8",
+   "custo": 30,
+   "cresce": 1.55,
+   "cada": 0.15,
+   "suave": 0,
+   "cada2": 0,
+   "max": 25
+  },
+  {
+   "id": "muralha",
+   "nome": "Runas do Escudo",
+   "texto": "O escudo mágico aguenta mais.",
+   "mostra": "Vida do escudo",
+   "icone": "i_shield",
+   "cor": "#7fe3d4",
+   "custo": 20,
+   "cresce": 1.5,
+   "cada": 0.3,
+   "suave": 0,
+   "cada2": 0,
+   "max": 25
+  },
+  {
+   "id": "altar",
+   "nome": "Altar de Fragmentos",
+   "texto": "Mais mana o tempo todo, sem limite de nível.",
+   "mostra": "Mana",
+   "icone": "i_cup",
+   "cor": "#f2b45a",
+   "custo": 50,
+   "cresce": 1.8,
+   "cada": 0.1,
+   "suave": 0,
+   "cada2": 0,
+   "max": 0
+  }
+ ],
+ "golpes": [
+  {
+   "id": "investida",
+   "nome": "Investida",
+   "dura": 3,
+   "toques": 4,
+   "voam": 0,
+   "dano": 0.1,
+   "cura": 0
+  },
+  {
+   "id": "espada",
+   "nome": "Espada Voadora",
+   "dura": 2.8,
+   "toques": 0,
+   "voam": 1,
+   "dano": 0.1,
+   "cura": 0
+  },
+  {
+   "id": "caveiras",
+   "nome": "Caveiras do Lich",
+   "dura": 3.2,
+   "toques": 0,
+   "voam": 3,
+   "dano": 0.05,
+   "cura": 0
+  },
+  {
+   "id": "ritual",
+   "nome": "Ritual Sombrio",
+   "dura": 4,
+   "toques": 6,
+   "voam": 0,
+   "dano": 0.04,
+   "cura": 0.12
+  }
+ ],
  "melhorias": [
   {
    "id": "toq1",
@@ -629,6 +1115,215 @@
      "t": "fam",
      "id": "tita",
      "n": 10
+    }
+   ]
+  },
+  {
+   "id": "fogo2",
+   "nome": "Chamas Vivas",
+   "desc": "A Bola de Fogo explode numa área 50% maior.",
+   "req": "Deixe a Bola de Fogo no nível 5",
+   "tipo": "spellup",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 300000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "feitico",
+     "id": "fogo",
+     "n": 5
+    }
+   ]
+  },
+  {
+   "id": "raio2",
+   "nome": "Raio Bifurcado",
+   "desc": "O Raio Arcano também cai no segundo inimigo mais forte.",
+   "req": "Deixe o Raio Arcano no nível 5",
+   "tipo": "spellup",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 800000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "feitico",
+     "id": "raio",
+     "n": 5
+    }
+   ]
+  },
+  {
+   "id": "gelo2",
+   "nome": "Inverno Eterno",
+   "desc": "A Nevasca congela por 10 segundos em vez de 6.",
+   "req": "Deixe a Nevasca no nível 5",
+   "tipo": "spellup",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 1500000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "feitico",
+     "id": "gelo",
+     "n": 5
+    }
+   ]
+  },
+  {
+   "id": "cura2",
+   "nome": "Selo Duplo",
+   "desc": "O Selo Restaurador recupera 50% do escudo em vez de 30%.",
+   "req": "Deixe o Selo Restaurador no nível 5",
+   "tipo": "spellup",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 2500000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "feitico",
+     "id": "cura",
+     "n": 5
+    }
+   ]
+  },
+  {
+   "id": "tempestade",
+   "nome": "Tempestade Viva",
+   "desc": "A Corrente Trovejante salta em mais 3 inimigos.",
+   "req": "Deixe a Corrente Trovejante no nível 5",
+   "tipo": "chain",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 2000000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "feitico",
+     "id": "cadeia",
+     "n": 5
+    }
+   ]
+  },
+  {
+   "id": "furacao",
+   "nome": "Furacão Arcano",
+   "desc": "O Vendaval Arcano também deixa os inimigos 65% mais lentos por 4 segundos.",
+   "req": "Deixe o Vendaval Arcano no nível 5",
+   "tipo": "spellup",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 4000000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "feitico",
+     "id": "vento",
+     "n": 5
+    }
+   ]
+  },
+  {
+   "id": "ciclone",
+   "nome": "Ciclone Eterno",
+   "desc": "O Vendaval Arcano empurra 50% mais longe e causa o triplo de dano.",
+   "req": "Deixe o Vendaval Arcano no nível 10",
+   "tipo": "spellup",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 3000000000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "feitico",
+     "id": "vento",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "acorde",
+   "nome": "Acorde Perfeito",
+   "desc": "A Sinfonia Arcana causa o triplo de dano e dá o dobro de fragmentos.",
+   "req": "Faça 20 Sinfonias Arcanas",
+   "tipo": "sinf",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 30000000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "sinfonias",
+     "id": "",
+     "n": 20
+    }
+   ]
+  },
+  {
+   "id": "regente",
+   "nome": "Regente Arcano",
+   "desc": "A Sinfonia Arcana aceita os 3 feitiços em até 10 segundos (antes 6).",
+   "req": "Faça 150 Sinfonias Arcanas",
+   "tipo": "sinf",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 200000000000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "sinfonias",
+     "id": "",
+     "n": 150
+    }
+   ]
+  },
+  {
+   "id": "estandarte",
+   "nome": "Estandarte da Torre",
+   "desc": "Cada vitória da Série de Vitórias vale +8% de produção (antes +5%, máximo +80%).",
+   "req": "Tenha uma série de 5 hordas vencidas seguidas",
+   "tipo": "serie",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 10000000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "serie",
+     "id": "",
+     "n": 5
+    }
+   ]
+  },
+  {
+   "id": "baluarte",
+   "nome": "Baluarte Inabalável",
+   "desc": "Se o escudo cair, a Série de Vitórias só perde metade (antes zerava).",
+   "req": "Tenha uma série de 15 hordas vencidas seguidas",
+   "tipo": "serie",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 50000000000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "serie",
+     "id": "",
+     "n": 15
     }
    ]
   },
@@ -1215,6 +1910,25 @@
    ]
   },
   {
+   "id": "martelo",
+   "nome": "Martelo Rúnico",
+   "desc": "Seus toques causam o triplo de dano nos Trolls de Pedra.",
+   "req": "Derrote 25 Trolls de Pedra",
+   "tipo": "armorclick",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 1000000000000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "trolls",
+     "id": "",
+     "n": 25
+    }
+   ]
+  },
+  {
    "id": "concilio2",
    "nome": "Grande Concílio",
    "desc": "Toda a produção ×2.",
@@ -1409,6 +2123,139 @@
      "t": "mana",
      "id": "",
      "n": 300000
+    }
+   ]
+  },
+  {
+   "id": "sangue",
+   "nome": "Runa de Batalha",
+   "desc": "A torre causa o dobro de dano nas hordas.",
+   "req": "Vença a horda 5",
+   "tipo": "dmg",
+   "mult": 2,
+   "soma": 0,
+   "gens": [],
+   "custo": 50000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "bestWave",
+     "id": "",
+     "n": 5
+    }
+   ]
+  },
+  {
+   "id": "sangue2",
+   "nome": "Runa de Guerra",
+   "desc": "A torre causa o triplo de dano nas hordas.",
+   "req": "Vença a horda 15",
+   "tipo": "dmg",
+   "mult": 3,
+   "soma": 0,
+   "gens": [],
+   "custo": 500000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "bestWave",
+     "id": "",
+     "n": 15
+    }
+   ]
+  },
+  {
+   "id": "sangue3",
+   "nome": "Runa do Massacre",
+   "desc": "A torre causa o triplo de dano nas hordas.",
+   "req": "Vença a horda 30",
+   "tipo": "dmg",
+   "mult": 3,
+   "soma": 0,
+   "gens": [],
+   "custo": 50000000000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "bestWave",
+     "id": "",
+     "n": 30
+    }
+   ]
+  },
+  {
+   "id": "sangue4",
+   "nome": "Runa do Fim dos Tempos",
+   "desc": "A torre causa 4 vezes mais dano nas hordas.",
+   "req": "Vença a horda 50",
+   "tipo": "dmg",
+   "mult": 4,
+   "soma": 0,
+   "gens": [],
+   "custo": 50000000000000000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "bestWave",
+     "id": "",
+     "n": 50
+    }
+   ]
+  },
+  {
+   "id": "selo",
+   "nome": "Selo Sagrado",
+   "desc": "Chefes (Cavaleiro e Lich) recebem o dobro de dano de tudo.",
+   "req": "Vença a horda 25",
+   "tipo": "bossdmg",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 2000000000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "bestWave",
+     "id": "",
+     "n": 25
+    }
+   ]
+  },
+  {
+   "id": "dissolver",
+   "nome": "Toque Dissolvente",
+   "desc": "Seu toque derrete as gosminhas na hora: qualquer toque derrota uma gosminha.",
+   "req": "Derrote 25 Gosmas Arcanas",
+   "tipo": "gosma",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 10000000000000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "gosmas",
+     "id": "",
+     "n": 25
+    }
+   ]
+  },
+  {
+   "id": "geleia",
+   "nome": "Geleia de Mana",
+   "desc": "Cada Gosma Arcana derrotada (a grande) rende 30 s de produção em mana.",
+   "req": "Derrote 100 Gosmas Arcanas",
+   "tipo": "gosma",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 1000000000000000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "gosmas",
+     "id": "",
+     "n": 100
     }
    ]
   },
@@ -5864,6 +6711,63 @@
    ]
   },
   {
+   "id": "cir7",
+   "nome": "Jardim Suspenso",
+   "desc": "Toda a produção ×1,25.",
+   "req": "Chegue ao Círculo Estelar 7",
+   "tipo": "wallx",
+   "mult": 1.25,
+   "soma": 0,
+   "gens": [],
+   "custo": 12000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 6
+    }
+   ]
+  },
+  {
+   "id": "cir11",
+   "nome": "Sala do Tempo",
+   "desc": "Enquanto você está fora, os familiares juntam +10%.",
+   "req": "Chegue ao Círculo Estelar 11",
+   "tipo": "awayloot",
+   "mult": 1,
+   "soma": 0.1,
+   "gens": [],
+   "custo": 120000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "cir13",
+   "nome": "Estrela de Prata",
+   "desc": "Escudo da torre +25%.",
+   "req": "Chegue ao Círculo Estelar 13",
+   "tipo": "wallx",
+   "mult": 1.25,
+   "soma": 0,
+   "gens": [],
+   "custo": 12000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 12
+    }
+   ]
+  },
+  {
    "id": "cir14",
    "nome": "Mão de Nebulosa",
    "desc": "Toques valem ×1,25.",
@@ -5902,6 +6806,44 @@
    ]
   },
   {
+   "id": "cir16",
+   "nome": "Runa de Cometa",
+   "desc": "A torre causa o dobro de dano nas hordas.",
+   "req": "Chegue ao Círculo Estelar 16",
+   "tipo": "dmg",
+   "mult": 2,
+   "soma": 0,
+   "gens": [],
+   "custo": 12000000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 15
+    }
+   ]
+  },
+  {
+   "id": "cir17",
+   "nome": "Estrela de Ouro",
+   "desc": "Escudo da torre +25%.",
+   "req": "Chegue ao Círculo Estelar 17",
+   "tipo": "wallx",
+   "mult": 1.25,
+   "soma": 0,
+   "gens": [],
+   "custo": 120000000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 16
+    }
+   ]
+  },
+  {
    "id": "cir18",
    "nome": "Mão de Aurora",
    "desc": "Toques valem ×1,25.",
@@ -5917,6 +6859,25 @@
      "t": "circulo",
      "id": "",
      "n": 17
+    }
+   ]
+  },
+  {
+   "id": "cir19",
+   "nome": "Runa de Trovão",
+   "desc": "A torre causa o dobro de dano nas hordas.",
+   "req": "Chegue ao Círculo Estelar 19",
+   "tipo": "dmg",
+   "mult": 2,
+   "soma": 0,
+   "gens": [],
+   "custo": 12000000000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 18
     }
    ]
   },
@@ -5940,6 +6901,25 @@
    ]
   },
   {
+   "id": "cir21",
+   "nome": "Estrela de Cristal",
+   "desc": "Escudo da torre +25%.",
+   "req": "Chegue ao Círculo Estelar 21",
+   "tipo": "wallx",
+   "mult": 1.25,
+   "soma": 0,
+   "gens": [],
+   "custo": 1.2e+21,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 20
+    }
+   ]
+  },
+  {
    "id": "cir22",
    "nome": "Mão de Eclipse",
    "desc": "Toques valem ×1,25.",
@@ -5955,6 +6935,44 @@
      "t": "circulo",
      "id": "",
      "n": 21
+    }
+   ]
+  },
+  {
+   "id": "cir23",
+   "nome": "Runa de Brasa",
+   "desc": "A torre causa o dobro de dano nas hordas.",
+   "req": "Chegue ao Círculo Estelar 23",
+   "tipo": "dmg",
+   "mult": 2,
+   "soma": 0,
+   "gens": [],
+   "custo": 1.1999999999999998e+23,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 22
+    }
+   ]
+  },
+  {
+   "id": "cir24",
+   "nome": "Vela da Madrugada",
+   "desc": "Enquanto você está fora, os familiares juntam +10%, e os inimigos dão +20% de Fragmentos.",
+   "req": "Chegue ao Círculo Estelar 24",
+   "tipo": "awayloot",
+   "mult": 1.2,
+   "soma": 0.1,
+   "gens": [],
+   "custo": 1.1999999999999999e+24,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 23
     }
    ]
   },
@@ -5997,6 +7015,63 @@
    ]
   },
   {
+   "id": "cir27",
+   "nome": "Runa de Gelo Eterno",
+   "desc": "A torre causa o dobro de dano nas hordas.",
+   "req": "Chegue ao Círculo Estelar 27",
+   "tipo": "dmg",
+   "mult": 2,
+   "soma": 0,
+   "gens": [],
+   "custo": 1.2000000000000001e+27,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 26
+    }
+   ]
+  },
+  {
+   "id": "cir28",
+   "nome": "Vela do Crepúsculo",
+   "desc": "Enquanto você está fora, os familiares juntam +10%, e os inimigos dão +20% de Fragmentos.",
+   "req": "Chegue ao Círculo Estelar 28",
+   "tipo": "awayloot",
+   "mult": 1.2,
+   "soma": 0.1,
+   "gens": [],
+   "custo": 1.2e+28,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 27
+    }
+   ]
+  },
+  {
+   "id": "cir29",
+   "nome": "Estrela Rubi",
+   "desc": "Escudo da torre +25%.",
+   "req": "Chegue ao Círculo Estelar 29",
+   "tipo": "wallx",
+   "mult": 1.25,
+   "soma": 0,
+   "gens": [],
+   "custo": 1.2e+29,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 28
+    }
+   ]
+  },
+  {
    "id": "cir30",
    "nome": "Selo do Círculo 30",
    "desc": "Toda a produção ×1,2.",
@@ -6012,6 +7087,63 @@
      "t": "circulo",
      "id": "",
      "n": 29
+    }
+   ]
+  },
+  {
+   "id": "cir31",
+   "nome": "Runa da Tempestade",
+   "desc": "A torre causa o dobro de dano nas hordas.",
+   "req": "Chegue ao Círculo Estelar 31",
+   "tipo": "dmg",
+   "mult": 2,
+   "soma": 0,
+   "gens": [],
+   "custo": 1.2e+31,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 30
+    }
+   ]
+  },
+  {
+   "id": "cir32",
+   "nome": "Vela das Marés",
+   "desc": "Enquanto você está fora, os familiares juntam +10%, e os inimigos dão +20% de Fragmentos.",
+   "req": "Chegue ao Círculo Estelar 32",
+   "tipo": "awayloot",
+   "mult": 1.2,
+   "soma": 0.1,
+   "gens": [],
+   "custo": 1.2e+32,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 31
+    }
+   ]
+  },
+  {
+   "id": "cir33",
+   "nome": "Estrela Safira",
+   "desc": "Escudo da torre +25%.",
+   "req": "Chegue ao Círculo Estelar 33",
+   "tipo": "wallx",
+   "mult": 1.25,
+   "soma": 0,
+   "gens": [],
+   "custo": 1.1999999999999998e+33,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 32
     }
    ]
   },
@@ -6054,6 +7186,44 @@
    ]
   },
   {
+   "id": "cir36",
+   "nome": "Vela do Infinito",
+   "desc": "Enquanto você está fora, os familiares juntam +10%, e os inimigos dão +20% de Fragmentos.",
+   "req": "Chegue ao Círculo Estelar 36",
+   "tipo": "awayloot",
+   "mult": 1.2,
+   "soma": 0.1,
+   "gens": [],
+   "custo": 1.1999999999999998e+36,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 35
+    }
+   ]
+  },
+  {
+   "id": "cir37",
+   "nome": "Estrela Esmeralda",
+   "desc": "Escudo da torre +25%.",
+   "req": "Chegue ao Círculo Estelar 37",
+   "tipo": "wallx",
+   "mult": 1.25,
+   "soma": 0,
+   "gens": [],
+   "custo": 1.2e+37,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 36
+    }
+   ]
+  },
+  {
    "id": "cir38",
    "nome": "Mão do Cosmos",
    "desc": "Toques valem ×1,25.",
@@ -6069,6 +7239,25 @@
      "t": "circulo",
      "id": "",
      "n": 37
+    }
+   ]
+  },
+  {
+   "id": "cir39",
+   "nome": "Runa do Fim das Eras",
+   "desc": "A torre causa o dobro de dano nas hordas.",
+   "req": "Chegue ao Círculo Estelar 39",
+   "tipo": "dmg",
+   "mult": 2,
+   "soma": 0,
+   "gens": [],
+   "custo": 1.1999999999999999e+39,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 38
     }
    ]
   },
@@ -6093,25 +7282,14 @@
   }
  ],
  "fora": [
-  "fogo2",
-  "raio2",
-  "gelo2",
-  "cura2",
-  "tempestade",
-  "furacao",
-  "ciclone",
   "vigia",
   "guardiao",
-  "acorde",
-  "regente",
   "paciente",
   "cisterna",
   "metronomo",
   "batuta",
   "ressoar",
   "cadencia",
-  "estandarte",
-  "baluarte",
   "empunhadura",
   "veio",
   "comporta",
@@ -6171,22 +7349,14 @@
   "rotina2",
   "fregues",
   "ceugen",
-  "martelo",
   "and8",
   "cometa1",
-  "sangue",
-  "sangue2",
-  "sangue3",
-  "sangue4",
-  "selo",
   "ritmo",
   "transe",
   "ressaca",
   "maremoto",
   "represa",
   "cachoeira",
-  "dissolver",
-  "geleia",
   "rg_faisca",
   "rg_vela",
   "rg_coruja",
@@ -6228,25 +7398,7 @@
   "tre4",
   "tre5",
   "tre6",
-  "cir7",
   "cir9",
-  "cir11",
-  "cir13",
-  "cir16",
-  "cir17",
-  "cir19",
-  "cir21",
-  "cir23",
-  "cir24",
-  "cir27",
-  "cir28",
-  "cir29",
-  "cir31",
-  "cir32",
-  "cir33",
-  "cir36",
-  "cir37",
-  "cir39",
   "selo1",
   "selo2",
   "selo3",

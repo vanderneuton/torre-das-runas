@@ -15,11 +15,11 @@ Para criar o jogo como programa: **Torre das Runas > Criar o jogo para Windows**
 Feche o Unity, extraia o zip por cima da pasta antiga (aceite substituir) e abra de novo. O progresso continua.
 
 ## Já dá para jogar
-Toque no cristal com combo, 14 familiares com casa e rotina, 451 melhorias, Círculos Estelares, a torre que cresce, dia e noite, Despertar com runas, ganhos com o jogo fechado, sons e progresso salvo.
+Toque no cristal com combo, 14 familiares com casa e rotina, 497 melhorias, Círculos Estelares, a torre que cresce, dia e noite, Despertar com runas, ganhos com o jogo fechado, sons e progresso salvo.
 
 Hordas à noite, a partir do Círculo Estelar 3: 12 inimigos (dois são chefes, com golpes que se defendem tocando), Lua de Sangue, escudo mágico, raio do cristal, 6 feitiços (botões ou teclas 1 a 6) e 7 melhorias da torre na aba Batalha. Para não esperar, use o botão **Esperar até a noite**.
 
-Relíquias e bestiário na aba Colecionáveis, dificuldade da horda (4 pactos), Trégua da Lua, Bênção do Dia (botão do brilho, no alto), Caminho do Arquimago (Aurora ou Eclipse, no Círculo Estelar 10) e a Árvore Rúnica inteira, na aba Despertar: 10 marcos, 163 nós, Escriba, reembolso e compra automática. Alguns nós só valem quando a parte deles chegar; o cartão do nó avisa.
+Relíquias e bestiário na aba Colecionáveis, dificuldade da horda (4 pactos), Trégua da Lua, Bênção do Dia (botão do brilho, no alto), Caminho do Arquimago (Aurora ou Eclipse, no Círculo Estelar 10) e a Árvore Rúnica inteira, na aba Despertar: 10 marcos, 163 nós, Escriba, reembolso e compra automática.
 
 Cometas que cruzam o céu (toque neles: dão mana ou a Fúria Arcana) e a Chuva de Mana, de dia, a partir do Círculo Estelar 2.
 
@@ -37,5 +37,15 @@ O **Mercador Viajante** aparece de dia em frente à torre com três ofertas: toq
 
 Duelo Arcano: de dia, a cada poucos minutos, um mago rival sai da mata e ataca de fora da muralha. Toque sem parar para empurrar o raio até ele.
 
-## Ainda não veio
-Reinos, festas, conquistas, música, animais e outros enfeites vivos do cenário.
+**Reino Vivo** (em Atividades): três vilarejos para crescer, amizade com três reinos e o cerco à Fortaleza Sombria.
+
+**Festas do ano**, nas datas delas: Carnaval, Páscoa, São João, Dia das Bruxas e Natal, com atividade, enfeites, manto e acessório próprios.
+
+**Desafios do Despertar** e, depois do Marco 10, o **Céu do Arquimago**. Em Colecionáveis, 149 conquistas e os Selos das Conquistas.
+
+O mundo em volta: chuva, tempestade, neve com boneco, arco-íris, vagalumes, meteoros, fendas, Nós de Ley, baús, Eco Rúnico e Balão da Sorte. E também pássaros, borboletas, um dragão e balões ao longe, fumaça nas chaminés e as manias do mago.
+
+Música composta na hora, diferente de dia, de noite e na horda. O volume geral, o da música e o dos efeitos ficam nas Configurações; a tecla M liga e desliga o som.
+
+## Diferenças para o jogo do navegador
+O progresso das duas versões é separado. As opções de desempenho e a cópia de segurança do progresso ainda só existem no navegador.

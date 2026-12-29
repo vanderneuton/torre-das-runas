@@ -15,7 +15,7 @@ Para criar o jogo como programa: **Torre das Runas > Criar o jogo para Windows**
 Feche o Unity, extraia o zip por cima da pasta antiga (aceite substituir) e abra de novo. O progresso continua.
 
 ## Já dá para jogar
-Toque no cristal com combo, 14 familiares com casa e rotina, 355 melhorias, Círculos Estelares, a torre que cresce, dia e noite, Despertar com runas, ganhos com o jogo fechado, sons e progresso salvo.
+Toque no cristal com combo, 14 familiares com casa e rotina, 364 melhorias, Círculos Estelares, a torre que cresce, dia e noite, Despertar com runas, ganhos com o jogo fechado, sons e progresso salvo.
 
 Hordas à noite, a partir do Círculo Estelar 3: 12 inimigos (dois são chefes, com golpes que se defendem tocando), Lua de Sangue, escudo mágico, raio do cristal, 6 feitiços (botões ou teclas 1 a 6) e 7 melhorias da torre na aba Batalha. Para não esperar, use o botão **Esperar até a noite**.
 
@@ -23,5 +23,7 @@ Relíquias e bestiário na aba Colecionáveis, dificuldade da horda (4 pactos), 
 
 Cometas que cruzam o céu (toque neles: dão mana ou a Fúria Arcana) e a Chuva de Mana, de dia, a partir do Círculo Estelar 2.
 
+A Raposa Rúnica mora no terraço, ao lado do mago: nasce de um ovo, evolui 5 vezes, come, ganha carinho, acha bolhas de mana, pega os cometas perdidos, luta nas hordas e sai em 4 expedições, que contam mesmo com o jogo fechado. Tudo fica na aba Mascote.
+
 ## Ainda não veio
-Mascote, treinos, atividades, cosméticos, mercador, reinos, festas, música, animais e outros enfeites vivos do cenário.
+Treinos, atividades, cosméticos, mercador, reinos, festas, música, animais e outros enfeites vivos do cenário.

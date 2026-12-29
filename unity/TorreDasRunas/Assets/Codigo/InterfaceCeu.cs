@@ -7,7 +7,7 @@ namespace TorreDasRunas
     /// <summary>O cometa que cruza a tela, o estouro de quando ele é pego e as placas dos bônus com tempo.</summary>
     public partial class Interface
     {
-        public Action<Vector2> AoPegarCometa; VisualElement _ceuCometa, _cometa, _caudaA, _caudaB, _cabecaC, _estouro; readonly VisualElement[] _poeira = new VisualElement[3]; Vector2 _c0, _c1, _cP; float _cT = 9, _eT = 9; public bool TemCometa { get { return _cT < 1; } }
+        public Action<Vector2> AoPegarCometa, AoPerderCometa; VisualElement _ceuCometa, _cometa, _caudaA, _caudaB, _cabecaC, _estouro; readonly VisualElement[] _poeira = new VisualElement[3]; Vector2 _c0, _c1, _cP; float _cT = 9, _eT = 9; public bool TemCometa { get { return _cT < 1; } }
         class Placa { public VisualElement R, Cheia, Ico; public Label Vale, Seg; public float T = 9; public double Ultimo; public bool Ve; } Placa _pFuria, _pChuva; VisualElement _placas;
         const float DuraCometa = 6.5f;
 
@@ -35,7 +35,7 @@ namespace TorreDasRunas
         }
         void PoeCometa(float dt)
         {
-            _cT += dt / DuraCometa; if (_cT >= 1) { Ve(_cometa, false); return; } float s = _cT * DuraCometa; bool volta = _c1.x < _c0.x; _cP = Vector2.Lerp(_c0, _c1, _cT); _cP.y -= Mathf.Sin(_cT * Mathf.PI) * 30; float ang = Mathf.Atan2(_c1.y - _c0.y, Mathf.Abs(_c1.x - _c0.x)) * Mathf.Rad2Deg;
+            _cT += dt / DuraCometa; if (_cT >= 1) { Ve(_cometa, false); AoPerderCometa?.Invoke(new Vector2(Mathf.Clamp(_c1.x, 60, LivreL - 60), Mathf.Max(60, _c1.y))); return; } float s = _cT * DuraCometa; bool volta = _c1.x < _c0.x; _cP = Vector2.Lerp(_c0, _c1, _cT); _cP.y -= Mathf.Sin(_cT * Mathf.PI) * 30; float ang = Mathf.Atan2(_c1.y - _c0.y, Mathf.Abs(_c1.x - _c0.x)) * Mathf.Rad2Deg;
             _cometa.style.left = _cP.x - (volta ? 45 : 127); _cometa.style.top = _cP.y - 47; _cometa.style.scale = new Scale(new Vector3(volta ? -1 : 1, 1, 1)); _cometa.style.rotate = new Rotate(Angle.Degrees(volta ? -ang : ang)); bool a = s % 0.36f < 0.18f; Ve(_caudaA, a); Ve(_caudaB, !a); _cabecaC.style.rotate = new Rotate(Angle.Degrees(-Mathf.Cos(s * 4.19f) * 5));
             for (int i = 0; i < 3; i++) { float k = (s / 0.9f + i / 3f) % 1, g = k < 0.35f ? 0.3f + k / 0.35f * 0.8f : 1.1f * (1 - (k - 0.35f) / 0.65f); _poeira[i].style.left = 172 * (0.34f - 0.1f * i) + 30 - 82 * k; _poeira[i].style.top = 95 * (i == 0 ? 0.3f : i == 1 ? 0.62f : 0.46f); _poeira[i].style.scale = new Scale(new Vector3(g, g, 1)); }
         }

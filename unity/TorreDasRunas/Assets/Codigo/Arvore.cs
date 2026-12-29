@@ -190,7 +190,7 @@ namespace TorreDasRunas
 
         // ---------- fora do jogo ----------
         public double HorasFora { get { return 8 + 2 * Nivel("sonho") + FxA("awayH"); } }
-        public double RendeFora { get { return (0.5 + 0.1 * Nivel("eco") + 0.1 * Nivel("eco2") + FxA("away")) * FxM("awayX") * (Tem("luz5") ? 1.25 : 1) * (1 + _fora); } }
+        public double RendeFora { get { return (0.5 + 0.1 * Nivel("eco") + 0.1 * Nivel("eco2") + FxA("away")) * FxM("awayX") * (Tem("luz5") ? 1.25 : 1) * GuardaRaposa * (1 + _fora); } }
         public double HorasDeVigilia { get { return Nivel("eternavig") > 0 ? double.PositiveInfinity : 1 + 2 * Nivel("sentinela") + 6 * Nivel("atalaia"); } }
         /// <summary>A mana do tempo fora. Com a autocompra ligada, ela entra aos poucos e vai sendo gasta.</summary>
         public double Fora(double segundos)

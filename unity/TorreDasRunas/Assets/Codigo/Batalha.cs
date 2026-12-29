@@ -163,6 +163,11 @@ namespace TorreDasRunas
         /// <summary>O jogador tocou num inimigo. Devolve o dano.</summary>
         public double Toca(Inimigo e) { double d = e.Pequeno && _e.Tem("dissolver") ? e.Vida + 1 : _e.DanoDoToque * (e.F.casca < 1 && _e.Tem("martelo") ? 3 : 1); Fere(e, d); return d; }
 
+        /// <summary>O inimigo mais perto do escudo.</summary>
+        public Inimigo MaisPerto { get { Inimigo m = null; foreach (var e in Inimigos) if (e.Vivo && (m == null || e.Dist < m.Dist)) m = e; return m; } }
+        /// <summary>O fogo-raposa chegou no inimigo.</summary>
+        public void FogoRaposa(Inimigo e) { if (Ativa && e.Vivo && Inimigos.Contains(e)) Fere(e, _e.DanoDoFogo); }
+
         // ---------- raio do cristal: um só, contínuo, que salta de um inimigo para outro ----------
         public Inimigo Alvo { get; private set; } double _via, _dano, _ang, _pisca;
         void RaioPara() { Alvo = null; _dano = 0; }

@@ -24,7 +24,7 @@ namespace TorreDasRunas
             var d = JsonUtility.FromJson<Dados>(Resources.Load<TextAsset>("dados").text); _e = new Economia(d, _foto != null ? Exemplo(d) : Le()); double fora = _foto != null || _e.E.salvoEm <= 0 ? 0 : Math.Max(0, Agora - _e.E.salvoEm), ganho; Relogio(false); _e.PassaBonus(fora); ganho = _e.Fora(fora);
             _c = new Cena(); var mundo = new GameObject("Mundo").transform; mundo.SetParent(transform, false); _m = new Mundo(_c, mundo); _ef = new Efeitos(_c, mundo); _mago = new Mago(_c, mundo); _mor = new Moradores(_c, mundo, d, _ef, _m); _som = new Som(gameObject) { Ligado = PlayerPrefs.GetInt("som", 1) == 1 }; _circulo = _e.Circulo;
             _i = new Interface(gameObject, _e) { AoTocar = Toque, AoArrastar = _m.Gira, AoZoom = _m.Zoom, ZoomAtual = () => _m.ZoomAlvo, AoComprarFamiliar = Invoca, AoComprarMelhoria = Melhora, AoDespertar = Desperta, SomLigado = () => _som.Ligado, AoSom = () => { _som.Ligado = !_som.Ligado; PlayerPrefs.SetInt("som", _som.Ligado ? 1 : 0); }, AoRecomecar = Recomeca, AoSair = () => { Salva(); Application.Quit(); } };
-            LigaBatalha(); LigaArvore(); LigaCeu(mundo); if (ganho > 0) _i.Volta(ganho, fora, _b.Fora(fora)); _i.Atualiza();
+            LigaBatalha(); LigaArvore(); LigaCeu(mundo); LigaRaposa(mundo); if (ganho > 0) _i.Volta(ganho, fora, _b.Fora(fora)); _i.Atualiza();
         }
         void Update()
         {
@@ -32,7 +32,7 @@ namespace TorreDasRunas
             if (c > _circulo && _pronto) { _som.Circulo(); _m.Pulso = 1.5f; _ef.Estoura(_m.Cristal.position, 60, new Color(1, 0.84f, 0.42f)); } _circulo = c;
             bool ab = _e.HordasAbertas; if (ab && !_abertas && _pronto) { _som.Invocacao(); _i.Faixa("As hordas despertaram!", "O escudo mágico agora protege o castelo. Os inimigos saem da mata à noite: prepare-se na aba Batalha.", new Color(0.5f, 0.89f, 0.83f)); } _abertas = ab;
             _m.Arrastando = _i.Arrastando; _m.Passo(dt, _t, c, _i.Largura, _i.Altura, !_pronto); if (!_pronto) { _pronto = true; _mor.Mostra(_e.E.familiares, false); }
-            _mago.Passo(dt, _t, _m); _mor.Passo(dt, _t); _ef.Passo(dt, _m.Cam); _b.Passo(dt); _mor.Abrigo = _b.Ativa; _g.Passo(dt); Mira(); _i.Passo(dt);
+            _mago.Passo(dt, _t, _m); _mor.Passo(dt, _t); _ef.Passo(dt, _m.Cam); _b.Passo(dt); _mor.Abrigo = _b.Ativa; _g.Passo(dt); PassoDaRaposa(dt); Mira(); _i.Passo(dt);
             _e.Ajudantes(Time.unscaledDeltaTime, (i, n) => { if (_e.E.familiares[i] - n < 2) _mor.Mostra(_e.E.familiares, true); }, null, no => { _m.Pulso = Mathf.Max(_m.Pulso, 0.6f); }); if (_e.Descarga(Time.unscaledTime, _b.Ativa) > 0) { _m.Pulso = 1.5f; _ef.Estoura(_m.Cristal.position, 40, new Color(0.62f, 0.95f, 0.9f)); }
             _tNumeros += dt; if (_tNumeros > 0.15f) { _tNumeros = 0; _i.Atualiza(); _i.Hora(_m.EhNoite, _m.Falta); } _tSalva += dt; if (_tSalva > 10) { _tSalva = 0; Salva(); }
             if (_foto != null && !Teste) { _fotoEm += dt; if (_fotoEm > 4 && _fotoEm < 90) { ScreenCapture.CaptureScreenshot(_foto); _fotoEm = 100; } if (_fotoEm > 102) Application.Quit(); }
@@ -43,7 +43,8 @@ namespace TorreDasRunas
         {
             float agora = Time.unscaledTime; if (agora - _toques[_it] < 1) return; _toques[_it] = agora; _it = (_it + 1) % _toques.Length; // até 20 toques por segundo
             if (_b.Ativa) { TocaNaBatalha(p); return; }
-            double v = _e.Tocar(agora); if (_e.Onda > 0) { _g.Onda(); _ef.Estoura(_m.Cristal.position, 30, new Color(0.5f, 0.89f, 1)); } _m.Pulso = 1; _som.Toque(); _ef.Estoura(_m.Cristal.position, 6, new Color(0.62f, 0.95f, 0.9f)); _i.Flutua("+" + Numeros.Fmt2(v), p);
+            if (TocaRaposa(p)) return;
+            double v = _e.Tocar(agora); _rap.Tocaram(); if (_e.Onda > 0) { _g.Onda(); _ef.Estoura(_m.Cristal.position, 30, new Color(0.5f, 0.89f, 1)); } _m.Pulso = 1; _som.Toque(); _ef.Estoura(_m.Cristal.position, 6, new Color(0.62f, 0.95f, 0.9f)); _i.Flutua("+" + Numeros.Fmt2(v), p);
         }
         void Invoca(int i, int n)
         {
@@ -79,6 +80,37 @@ namespace TorreDasRunas
         {
             _e.PassaBonus(Time.unscaledDeltaTime); if (!_i.TemCometa) { _proxCometa -= dt; if (_proxCometa <= 0 && !_b.Ativa) { _proxCometa = _e.ProximoCometa(UnityEngine.Random.value); _i.SoltaCometa(); } }
             _proxChuva -= dt; bool chove = _e.ChuvaFalta > 0; if (chove && (_b.Ativa || _m.EhNoite)) { _e.AcabaChuva(); chove = false; } else if (!chove && _proxChuva <= 0) { _proxChuva = 360 + UnityEngine.Random.value * 300; if (!_m.EhNoite && !_b.Ativa && _e.Circulo >= 1) { _e.ComecaChuva(); _som.Cometa(); } } _chuva.Passo(dt, chove, _m.Cam);
+        }
+        // ---------- a raposa ----------
+        RaposaNaTorre _rap; static double Hora { get { return DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() / 1000.0; } } static readonly Color Fogo = new Color(1, 0.6f, 0.23f), Amarelo = new Color(1, 0.83f, 0.42f);
+        void LigaRaposa(Transform mundo)
+        {
+            _rap = new RaposaNaTorre(_c, mundo, _m, _ef, _e); _i.Relogio = () => Hora; _i.TemBolha = () => _rap.Bolha; _i.FragmentosPorAbate = () => Batalha.FragmentosPorAbate(_b.Nivel); _i.AoAfagar = MexeNaRaposa;
+            _i.AoAlimentar = () => { if (!_e.Alimenta(Hora)) return; _som.Melhoria(); _mago.Magia(); _rap.Pula(); if (_rap.AVista) { var q = _rap.Meio; _ef.Voa(_mago.PontaDoCajado, q, Amarelo, 0.45f, () => _ef.Estoura(q, 18, Amarelo)); } _i.Atualiza(); };
+            _i.AoViajar = v => { if (!_e.Viaja(v, Hora, Batalha.FragmentosPorAbate(_b.Nivel))) return; _rap.Parte(); _som.Invocacao(); Salva(); _i.Atualiza(); };
+            _i.AoPerderCometa = p => { if (_e.Estagio < 2 || _b.Ativa) return; double v = _e.RaposaPegaCometa(); _som.Cometa(); _rap.Pula(); _i.Flutua("+" + Numeros.Fmt(v), p, Fogo, 22); };
+            _rap.AoDormir = () => { var q = Tela(_rap.Cabeca); if (q.z > 0 && !_b.Ativa) _i.Flutua("z", q, new Color(0.79f, 0.83f, 1), 20); }; _rap.AoVoltar = () => _i.Faixa(_e.NomeRaposa + " voltou da expedição!", "Toque nela para ver o que trouxe.", Amarelo); _rap.AoEvoluir = () => _som.Invocacao();
+            _rap.AoFogo = () => { var e = _b.MaisPerto; if (e == null) return; var q = Eixo.P((float)e.X, 1, (float)e.Z); _ef.Voa(_rap.Cabeca, q, Fogo, 0.55f, () => { _b.FogoRaposa(e); _ef.Estoura(q, 12, Fogo); }); };
+            _e.AoSubirRaposa = (l, evoluiu) =>
+            {
+                if (evoluiu) { int s = _e.Estagio; if (s == 1) _i.Faixa("O Ovo Rúnico chocou!", "Nasceu um filhote de raposa. Dê um nome para ela na aba Mascote.", Amarelo); else _i.Faixa(_e.NomeRaposa + " evoluiu: " + _e.D.raposas[s].nome + "!", _e.D.raposas[s].texto, Amarelo); }
+                else if (_rap.AVista) { var q = Tela(_rap.Cabeca); if (q.z > 0) _i.Flutua("Mascote nível " + l, q, Amarelo, 18); }
+            };
+        }
+        void PassoDaRaposa(float dt) { var e = _b.Ativa ? _b.Alvo ?? _b.MaisPerto : null; _rap.Passo(dt, _t, Hora, _b.Ativa, e != null, e != null ? (float)e.X : 0, e != null ? (float)e.Z : 0); }
+        void MexeNaRaposa()
+        {
+            if (_e.EmViagem)
+            {
+                var t = _e.RecebeViagem(Hora); if (t == null) return; _som.Circulo(); if (_rap.AVista) _ef.Estoura(_rap.Meio, 36, Amarelo);
+                string s = "+" + Numeros.Fmt(t[0]) + " de mana, +" + Numeros.Fmt(t[1]) + " de experiência"; if (t[2] > 0) s += ", +" + Numeros.Fmt(t[2]) + " Fragmentos"; if (t[3] > 0) s += ", +" + Numeros.Fmt(t[3]) + (t[3] == 1 ? " runa" : " runas"); _i.Faixa("Achados da expedição", s + ".", Amarelo); Salva(); _i.Atualiza(); return;
+            }
+            var q = Tela(_rap.Cabeca); if (_rap.Bolha) { double v = _e.PegaBolha(); _rap.PegouBolha(); _som.Cometa(); _i.Flutua("+" + Numeros.Fmt(v), q); _i.Atualiza(); return; }
+            bool ovo = _e.Estagio == 0; if (ovo) _rap.Treme(0.6f); if (!_e.Afaga(Hora)) { if (!ovo) _rap.Pula(); return; } if (ovo) return; _rap.Festeja(); _som.Toque(); _i.Coracoes(q); _i.Atualiza();
+        }
+        bool TocaRaposa(Vector2 p)
+        {
+            if (!_rap.AVista) return false; var q = Tela(_rap.Meio); bool sim = q.z > 0 && Vector2.Distance(q, p) <= _rap.Raio; if (!sim && _rap.TemBolha) { q = Tela(_rap.LugarBolha); sim = Vector2.Distance(q, p) <= 34; } if (sim) MexeNaRaposa(); return sim;
         }
         // ---------- árvore rúnica, caminho e trégua ----------
         bool _chamou; float _dia; readonly System.Collections.Generic.List<string> _achadas = new System.Collections.Generic.List<string>();

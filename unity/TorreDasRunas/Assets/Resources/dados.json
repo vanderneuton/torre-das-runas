@@ -3037,7 +3037,7 @@
    "pacote": false,
    "caminho": "",
    "escolha": "",
-   "espera": "as expedições da raposa",
+   "espera": "",
    "fx": []
   },
   {
@@ -3457,7 +3457,7 @@
    "pacote": false,
    "caminho": "",
    "escolha": "",
-   "espera": "as expedições da raposa",
+   "espera": "",
    "fx": [
     {
      "t": "exp",
@@ -3629,7 +3629,7 @@
    "pacote": false,
    "caminho": "",
    "escolha": "",
-   "espera": "as expedições da raposa",
+   "espera": "",
    "fx": [
     {
      "t": "petxp",
@@ -3887,7 +3887,7 @@
    "pacote": false,
    "caminho": "",
    "escolha": "",
-   "espera": "as expedições da raposa",
+   "espera": "",
    "fx": [
     {
      "t": "exp",
@@ -7481,6 +7481,86 @@
    ]
   }
  ],
+ "raposas": [
+  {
+   "nivel": 0,
+   "nome": "Ovo Rúnico",
+   "texto": "",
+   "tamanho": 0.85,
+   "caudas": 0,
+   "cor": "#efe6cf"
+  },
+  {
+   "nivel": 3,
+   "nome": "Filhote de Raposa",
+   "texto": "Faro de Mana: de tempos em tempos acha uma bolha de mana. Toque nela para pegar.",
+   "tamanho": 0.8,
+   "caudas": 1,
+   "cor": "#f08a3a"
+  },
+  {
+   "nivel": 10,
+   "nome": "Raposa Jovem",
+   "texto": "Pega os cometas que você deixar escapar (metade do prêmio).",
+   "tamanho": 0.98,
+   "caudas": 2,
+   "cor": "#ee7330"
+  },
+  {
+   "nivel": 25,
+   "nome": "Raposa Rúnica",
+   "texto": "Luta nas hordas: lança fogo-raposa no inimigo mais perto do escudo.",
+   "tamanho": 1.15,
+   "caudas": 4,
+   "cor": "#e2582a"
+  },
+  {
+   "nivel": 50,
+   "nome": "Raposa Anciã",
+   "texto": "Guarda a torre enquanto você está fora: +25% do que os familiares juntam.",
+   "tamanho": 1.32,
+   "caudas": 6,
+   "cor": "#9fb6e8"
+  },
+  {
+   "nivel": 80,
+   "nome": "Raposa Celestial",
+   "texto": "Toda a produção ×2.",
+   "tamanho": 1.48,
+   "caudas": 9,
+   "cor": "#ffdf9a"
+  }
+ ],
+ "viagens": [
+  {
+   "id": "bosque",
+   "nome": "Bosque dos Cogumelos",
+   "minutos": 15,
+   "nivel": 3,
+   "cor": "#3f8a4a"
+  },
+  {
+   "id": "ruinas",
+   "nome": "Ruínas Esquecidas",
+   "minutos": 60,
+   "nivel": 10,
+   "cor": "#8a7038"
+  },
+  {
+   "id": "picos",
+   "nome": "Picos Nevados",
+   "minutos": 240,
+   "nivel": 25,
+   "cor": "#5a6fa8"
+  },
+  {
+   "id": "lago",
+   "nome": "Lago das Estrelas",
+   "minutos": 480,
+   "nivel": 50,
+   "cor": "#3a4a94"
+  }
+ ],
  "melhorias": [
   {
    "id": "toq1",
@@ -8263,6 +8343,86 @@
      "t": "serie",
      "id": "",
      "n": 15
+    }
+   ]
+  },
+  {
+   "id": "petisco",
+   "nome": "Petiscos Rúnicos",
+   "desc": "Cada refeição da raposa dá o dobro de experiência.",
+   "req": "Alimente a raposa 10 vezes",
+   "tipo": "pet",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 500000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "refeicoes",
+     "id": "",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "ninho",
+   "nome": "Ninho Quentinho",
+   "desc": "A raposa guarda até 7 refeições (antes 5).",
+   "req": "Alimente a raposa 40 vezes",
+   "tipo": "pet",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 500000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "refeicoes",
+     "id": "",
+     "n": 40
+    }
+   ]
+  },
+  {
+   "id": "mochila",
+   "nome": "Mochila de Viagem",
+   "desc": "As expedições da raposa ficam 25% mais curtas.",
+   "req": "Termine 5 expedições",
+   "tipo": "exp",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 200000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "viagens",
+     "id": "",
+     "n": 5
+    }
+   ]
+  },
+  {
+   "id": "mapa",
+   "nome": "Mapa do Tesouro",
+   "desc": "As expedições trazem o dobro de mana.",
+   "req": "Termine 25 expedições",
+   "tipo": "exp",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 500000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "viagens",
+     "id": "",
+     "n": 25
     }
    ]
   },
@@ -15825,6 +15985,106 @@
      "n": 39
     }
    ]
+  },
+  {
+   "id": "pet_faro",
+   "nome": "Faro Aguçado",
+   "desc": "As bolhas de mana que a raposa acha valem o dobro.",
+   "req": "Leve a raposa ao nível 3",
+   "tipo": "porb",
+   "mult": 2,
+   "soma": 0,
+   "gens": [],
+   "custo": 81000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "raposa",
+     "id": "",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "id": "pet_patas",
+   "nome": "Patas Ligeiras",
+   "desc": "Os cometas que a raposa pega valem o dobro.",
+   "req": "Leve a raposa ao nível 10",
+   "tipo": "pcomet",
+   "mult": 2,
+   "soma": 0,
+   "gens": [],
+   "custo": 10000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "raposa",
+     "id": "",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "pet_fogo",
+   "nome": "Fogo-raposa Azul",
+   "desc": "O fogo-raposa causa o triplo de dano.",
+   "req": "Leve a raposa ao nível 25",
+   "tipo": "pfire",
+   "mult": 3,
+   "soma": 0,
+   "gens": [],
+   "custo": 390625000.0000004,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "raposa",
+     "id": "",
+     "n": 25
+    }
+   ]
+  },
+  {
+   "id": "pet_vigilia",
+   "nome": "Vigília da Anciã",
+   "desc": "A raposa guarda melhor a torre: fora do jogo, +25% a mais (total +50%).",
+   "req": "Leve a raposa ao nível 50",
+   "tipo": "paway",
+   "mult": 0,
+   "soma": 0.25,
+   "gens": [],
+   "custo": 6249999999.999996,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "raposa",
+     "id": "",
+     "n": 50
+    }
+   ]
+  },
+  {
+   "id": "pet_caudas",
+   "nome": "Nove Caudas",
+   "desc": "Toda a produção ×1,5.",
+   "req": "Leve a raposa ao nível 80",
+   "tipo": "global",
+   "mult": 1.5,
+   "soma": 0,
+   "gens": [],
+   "custo": 40959999999.999985,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "raposa",
+     "id": "",
+     "n": 80
+    }
+   ]
   }
  ],
  "fora": [
@@ -15844,10 +16104,6 @@
   "clareza",
   "brasa",
   "vulcao",
-  "petisco",
-  "ninho",
-  "mochila",
-  "mapa",
   "luneta",
   "regador",
   "adubo",
@@ -15945,11 +16201,6 @@
   "tr_esp4",
   "tr_esp5",
   "tr_esp6",
-  "pet_faro",
-  "pet_patas",
-  "pet_fogo",
-  "pet_vigilia",
-  "pet_caudas",
   "pf_lume0",
   "pf_lume1",
   "pf_lume2",

@@ -79,6 +79,7 @@ for (const k of ['war', 'war:spells', 'war:arm', 'war:pact']) { const antes = SA
 for (const k of ['tre', 'tre:up', 'tre:cps', 'tre:mem', 'tre:selo', 'tre:esf', 'tre:equ', 'tre:alqr', 'tre:esp']) { const antes = SALAS[k].d; Object.assign(SALAS[k], { v: () => ARTE_SALAO ? 't' : 1, d: () => ARTE_SALAO ? `<image href="${ARTE_SALAO}" width="414" height="130"/>` : antes() }); } // o mesmo salão de treino em 3D nas nove telas
 for (const k of ['lib', 'lib:daily', 'lib:contr', 'lib:cofre', 'lib:exp', 'lib:gar', 'lib:lib', 'lib:alq', 'lib:reino', 'lib:fest']) { const antes = SALAS[k].d; Object.assign(SALAS[k], { v: () => AT_IMG.sala ? 'p' : 1, d: () => AT_IMG.sala ? `<image href="${AT_IMG.sala}" width="414" height="130"/>` : antes() }); } // a mesma praça nas dez telas
 for (const k of ['cos', 'cos:mage', 'cos:pet', 'cos:hat']) { const antes = SALAS[k].d; Object.assign(SALAS[k], { v: () => ARTE_ATELIE ? ['a', ...['mage', 'pet'].map(t => { const c = cosAtual(t); cosFoto(c); return c + ((COSF.c.f[c] || [''])[0]); })].join() : 1, d: () => ARTE_ATELIE ? atelieCena(k !== 'cos') : antes() }); } // o mesmo ateliê em 3D nas quatro telas
+{ const antes = SALAS.fam.d; Object.assign(SALAS.fam, { v: () => ARTE_GALERIA ? galeriaQuem().map(id => id + (has('look_' + id) ? 'f' : '')).join() + '!' : Object.keys(THUMB).length + ':' + GENS.filter(g => S.gens[g.id] > 0).length, d: () => ARTE_GALERIA ? galeriaCena() : antes() }); } // a galeria de invocação em 3D
 for (const k of ['rel', 'rel:relic', 'rel:achs', 'rel:atlas', 'rel:fish']) { const antes = SALAS[k].d; Object.assign(SALAS[k], { v: () => ARTE_MUSEU ? 'm' : 1, d: () => ARTE_MUSEU ? `<image href="${ARTE_MUSEU}" width="414" height="130"/>` : antes() }); } // o mesmo museu em 3D nas cinco telas de Colecionáveis
 for (const k of ['upg:list', 'upg:forja', 'upg:fus', 'upg:castelo', 'upg:path']) Object.assign(SALAS[k], { v: SALAS.upg.v, d: SALAS.upg.d });
 function salaChave() { if (curTab in CV) return CV[curTab] ? curTab + ':' + CV[curTab] : curTab;
@@ -88,7 +89,7 @@ const _salaEl = {};
 function salaPinta() {
   const k = salaChave(), L = SALAS[k]; if (!L) return; const e = _salaEl[k] || (_salaEl[k] = document.querySelector(`.sala[data-sala="${k}"]`)); if (!e) return;
   if (SALA.k !== k) { SALA.k = k; renderCards(); document.querySelector('.book').style.setProperty('--s1', L.c); }
-  const v = L.v ? L.v() : k === 'fam' ? Object.keys(THUMB).length + ':' + GENS.filter(g => S.gens[g.id] > 0).length : 1; // a cena só é refeita quando algo nela muda
+  const v = L.v ? L.v() : 1; // a cena só é refeita quando algo nela muda
   if (e.dataset.v !== String(v)) { e.dataset.v = v; e.querySelector('.cena').innerHTML = `<svg viewBox="0 0 414 130" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">${L.d()}</svg>`; }
   let s = ''; try { s = L.s() || ''; } catch (x) {} const b = e.querySelector('.salast'); if (b.textContent !== s) b.textContent = s; b.hidden = !s;
 }

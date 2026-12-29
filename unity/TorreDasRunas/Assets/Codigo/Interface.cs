@@ -163,11 +163,26 @@ namespace TorreDasRunas
         {
             Fecha(); _janela = Solto(_raiz, 0, 0, 0, 0); _janela.style.backgroundColor = new Color(0.03f, 0.03f, 0.08f, 0.6f); _janela.style.alignItems = Align.Center; _janela.style.justifyContent = Justify.Center; var j = Caixa(new VisualElement(), Painel, 16); j.style.width = 380; j.style.maxWidth = Length.Percent(92); j.style.paddingLeft = j.style.paddingRight = 20; j.style.paddingTop = 18; j.style.paddingBottom = 18; _janela.Add(j); var t = Titulo(titulo, 24, Ouro); t.style.unityTextAlign = TextAnchor.MiddleCenter; j.Add(t); if (texto != "") { var l = Texto(texto, 16, Creme); l.style.unityTextAlign = TextAnchor.MiddleCenter; l.style.marginTop = 10; j.Add(l); } return j;
         }
-        void Fecha() { if (_janela != null) { _janela.RemoveFromHierarchy(); _janela = null; } }
+        /// <summary>A tecla M mudou o som com as Configurações abertas?</summary>
+        public void SomMudou() { if (_ajustes && _janela != null) Ajustes(); } bool _ajustes;
+        void Fecha() { _ajustes = false; if (_janela != null) { _janela.RemoveFromHierarchy(); _janela = null; } }
         void Escolha(VisualElement j, string s, Color c, Action a) { var b = Caixa(new VisualElement(), c, 12); b.style.marginTop = 12; b.style.height = 46; b.style.alignItems = Align.Center; b.style.justifyContent = Justify.Center; b.Add(Titulo(s, 18, c == Azul ? Creme : Tinta)); Clica(b, a); j.Add(b); }
         void Confirma() { double r = _e.RunasAoDespertar; var j = Janela("Despertar?", "Você ganha " + Numeros.Inteiro(r) + (r == 1 ? " runa" : " runas") + ". Mana, familiares, melhorias, castelo e cajado desta torre recomeçam, e também os Fragmentos, os feitiços e as melhorias da batalha. A árvore, as relíquias, o bestiário, a raposa e a mesa de fusão ficam; os treinos recomeçam." + (_e.E.desafio.proximo != "" ? "\nA nova torre começa com o desafio " + _e.DesafioDe(_e.E.desafio.proximo).nome + "." : "")); Escolha(j, "Despertar", Botao, () => { Fecha(); AoDespertar?.Invoke(); }); Escolha(j, "Ainda não", Azul, Fecha); }
         public Func<bool> SomLigado;
-        void Ajustes() { var j = Janela("Configurações", ""); Escolha(j, SomLigado != null && SomLigado() ? "Som ligado" : "Som desligado", Azul, () => { AoSom?.Invoke(); Ajustes(); }); Escolha(j, "Recomeçar do zero", Azul, () => { var k = Janela("Apagar tudo?", "Todo o progresso desta versão será apagado, até as runas."); Escolha(k, "Apagar e recomeçar", Rosa, () => { Fecha(); AoRecomecar?.Invoke(); }); Escolha(k, "Voltar", Azul, Ajustes); }); Escolha(j, "Salvar e sair", Azul, () => AoSair?.Invoke()); Escolha(j, "Continuar", Botao, Fecha); }
+        /// <summary>Volumes de 0 a 100: 0 = geral, 1 = música, 2 = efeitos. O segundo aviso diz se o dedo já soltou.</summary>
+        public Func<int, int> VolumeDe; public Action<int, int, bool> AoVolume;
+        // barra que se arrasta para mudar o volume
+        void Regula(VisualElement j, string nome, int q)
+        {
+            var linha = Fila(j); linha.style.marginTop = 14; linha.style.justifyContent = Justify.SpaceBetween; var valor = Texto("", 16, Creme); linha.Add(Texto(nome, 16, Creme)); linha.Add(valor);
+            var toque = new VisualElement(); toque.style.height = 30; toque.style.justifyContent = Justify.Center; j.Add(toque); var cheia = Trilho(toque, Ouro); var bola = Caixa(Solto(toque, 0, 3, float.NaN, float.NaN), Creme, 12); bola.style.width = bola.style.height = 24; bola.style.marginLeft = -12; bola.pickingMode = PickingMode.Ignore; int dedo = -1;
+            void Mostra() { int v = VolumeDe(q); valor.text = v + "%"; cheia.style.width = Length.Percent(v); bola.style.left = Length.Percent(v); }
+            void Poe(float x, bool fim) { float l = toque.contentRect.width; if (l <= 1) return; AoVolume?.Invoke(q, Mathf.RoundToInt(Mathf.Clamp01(x / l) * 100), fim); Mostra(); }
+            toque.RegisterCallback<PointerDownEvent>(e => { e.StopPropagation(); if (dedo >= 0 || e.button > 0) return; dedo = e.pointerId; toque.CapturePointer(dedo); Poe(e.localPosition.x, false); });
+            toque.RegisterCallback<PointerMoveEvent>(e => { if (e.pointerId == dedo) Poe(e.localPosition.x, false); });
+            toque.RegisterCallback<PointerUpEvent>(e => { if (e.pointerId != dedo) return; toque.ReleasePointer(dedo); dedo = -1; Poe(e.localPosition.x, true); }); toque.RegisterCallback<PointerCancelEvent>(e => dedo = -1); Mostra();
+        }
+        void Ajustes() { var j = Janela("Configurações", ""); _ajustes = true; Escolha(j, SomLigado != null && SomLigado() ? "Som ligado (tecla M)" : "Som desligado (tecla M)", Azul, () => { AoSom?.Invoke(); Ajustes(); }); if (VolumeDe != null) { Regula(j, "Volume geral", 0); Regula(j, "Música", 1); Regula(j, "Efeitos", 2); } Escolha(j, "Recomeçar do zero", Azul, () => { var k = Janela("Apagar tudo?", "Todo o progresso desta versão será apagado, até as runas."); Escolha(k, "Apagar e recomeçar", Rosa, () => { Fecha(); AoRecomecar?.Invoke(); }); Escolha(k, "Voltar", Azul, Ajustes); }); Escolha(j, "Salvar e sair", Azul, () => AoSair?.Invoke()); Escolha(j, "Continuar", Botao, Fecha); }
         public void Volta(double ganho, double seg, Batalha.Vigia v) { string h = v.Vencidas > 0 ? "\nA torre venceu " + v.Vencidas + (v.Vencidas == 1 ? " horda" : " hordas") + " sozinha, até a horda " + v.Ultima + ", e juntou " + Numeros.Fmt(v.Fragmentos) + " Fragmentos." : ""; if (h != "" && v.Parou == "forte") h += " A horda " + _e.E.horda + " é forte demais para ela sozinha."; var j = Janela("A torre trabalhou!", "Você ficou fora por " + Numeros.Tempo(seg) + ". Os familiares juntaram " + Numeros.Fmt(ganho) + " de mana." + h); Escolha(j, "Continuar", Botao, Fecha); }
 
         // ---------- atualização ----------

@@ -44,10 +44,13 @@ function gramaLivre(x, z, casas) { // fora do pátio, das trilhas de terra, da m
   if (gardenOpen() && (_grSeg(x, z, 0.9, PATIO_R, 23.5) + w < 1.75 || Math.hypot(x - GARDEN_X, z - GARDEN_Z) < 6)) return false;
   if (wellOpen() && (_grSeg(x, z, -0.9, PATIO_R, 27.2) + w < 1.75 || Math.hypot(x - WELL_X, z - WELL_Z) < 3)) return false;
   if (pondOpen() && (_grSeg(x, z, -2.35, PATIO_R, 25) + w < 1.75 || Math.hypot(x - POND.x, z - POND.z) < POND.r + 1.3)) return false;
+  if (gramaFesta() && Math.hypot(x - Math.sin(XMAS_POS.a) * XMAS_POS.r, z - Math.cos(XMAS_POS.a) * XMAS_POS.r) < 5.2) return false; // árvore de Natal e enfeites das festas
+  if (Math.hypot(x - Math.sin(SNOWMAN_POS.a) * SNOWMAN_POS.r, z - Math.cos(SNOWMAN_POS.a) * SNOWMAN_POS.r) < 1.7) return false; // boneco de neve
   for (const h of casas) if (Math.hypot(x - h.x, z - h.z) < 4.9) return false;
   return true;
 }
-const gramaChave = () => castleLv() + '|' + houseKey;
+const gramaFesta = () => !!GRAMA.festa || isFestive(); // GRAMA.festa: 15-festas.js avisa quando há enfeite montado
+const gramaChave = () => castleLv() + '|' + houseKey + (gramaFesta() ? '|festa' : '');
 function gramaPlanta() { // sorteio próprio (sempre igual): o gramado não muda de lugar toda vez que o jogo abre
   GRAMA.chave = gramaChave(); let s = 20261229; const rnd = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const casas = houseKey.split(',').filter(Boolean).map(id => HOMES[id]), R = CASTLE_LV[castleLv()].R, P = 1.03, listas = { gra_tufo: [], gra_moita: [], gra_flor: [] };

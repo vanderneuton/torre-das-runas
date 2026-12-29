@@ -28,6 +28,8 @@ namespace TorreDasRunas
         public bool Guerra, Lua; public float Alto { get; private set; } float _lua, _treme; const float Mata = 82;
         float Escuro { get { float k = Alto; return k * k * (3 - 2 * k); } }
         public void Treme(float k) { _treme = Mathf.Max(_treme, k); }
+        /// <summary>No duelo a câmera se afasta (vezes) e sobe (radianos) o bastante para o rival caber na tela, e volta sozinha depois.</summary>
+        public bool Duelo; public float DueloLonge = 1, DueloSobe; float _dl = 1, _ds; public float Base { get; private set; } public float Meio { get; private set; } public const float DueloTeto = 1.25f;
         public void ChamaNoite() { if (!EhNoite) Falta = Mathf.Min(Falta, 3); }
         /// <summary>A câmera chega perto do lago para pescar.</summary>
         public bool Lago; float _lago; public Vector3 LugarDoLago { get { return new Vector3(C.A.medidas.lago[0], 0, C.A.medidas.lago[1]); } }
@@ -95,8 +97,9 @@ namespace TorreDasRunas
 
             // câmera: sempre em volta do mago; larguraPainel e alturaPainel são a parte da tela coberta (0 a 1)
             float asp = Mathf.Max(0.2f, Cam.pixelWidth * (1 - larguraPainel) / Mathf.Max(1f, Cam.pixelHeight * (1 - alturaPainel))), h = TH + 7, dist = Mathf.Max(40, h * 1.8f + 18); if (asp < 1) dist /= Mathf.Max(0.55f, asp);
-            _zoom += (ZoomAlvo - _zoom) * Mathf.Min(1, dt * 6); if (jaPronta) _zoom = ZoomAlvo; ParadoHa = Arrastando ? 0 : ParadoHa + dt; if (ParadoHa > 6 && !Guerra && !Lago) Yaw += dt * 0.02f;
-            float recuo = dist * Mathf.Max(0, _zoom - 0.62f), meio = TH + 0.4f * _ts + 1.6f; dist *= _zoom; float cp = Mathf.Cos(Pitch), sp = Mathf.Sin(Pitch); var olha = new Vector3(0, meio, 0);
+            _zoom += (ZoomAlvo - _zoom) * Mathf.Min(1, dt * 6); if (jaPronta) _zoom = ZoomAlvo; ParadoHa = Arrastando ? 0 : ParadoHa + dt; if (ParadoHa > 6 && !Guerra && !Lago && !Duelo) Yaw += dt * 0.02f;
+            _dl += ((Duelo && !Guerra ? DueloLonge : 1) - _dl) * Mathf.Min(1, dt * 1.5f); _ds += ((Duelo && !Guerra ? DueloSobe : 0) - _ds) * Mathf.Min(1, dt * 1.5f); Base = dist * _zoom; float pit = _ds > 0.001f ? Mathf.Max(Pitch, Mathf.Min(DueloTeto, Pitch + _ds)) : Pitch;
+            float recuo = dist * Mathf.Max(0, _zoom * _dl - 0.62f), meio = TH + 0.4f * _ts + 1.6f; Meio = meio; dist *= _zoom * _dl; float cp = Mathf.Cos(pit), sp = Mathf.Sin(pit); var olha = new Vector3(0, meio, 0);
             var olho = olha + Eixo.P(Mathf.Sin(Yaw) * dist * cp, dist * sp, Mathf.Cos(Yaw) * dist * cp); float longe = 0;
             // batalha: a câmera sobe e olha a torre de cima, mostrando o campo todo até a mata
             if (Alto > 0) { float td = (Mata - 6) / Mathf.Tan(Cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * 1.02f / Mathf.Clamp(Mathf.Min(1 - alturaPainel, Cam.pixelWidth * (1 - larguraPainel) / Mathf.Max(1f, Cam.pixelHeight)), 0.4f, 1), k = Escuro; td *= Mathf.Clamp(_zoom / 0.62f, 0.7f, 1.15f); olho = Vector3.Lerp(olho, Eixo.P(Mathf.Sin(Yaw) * td * Mathf.Cos(1.5f), td * Mathf.Sin(1.5f), Mathf.Cos(Yaw) * td * Mathf.Cos(1.5f)), k); olha = Vector3.Lerp(olha, Vector3.zero, k); longe = td * k; recuo *= 1 - Alto; }

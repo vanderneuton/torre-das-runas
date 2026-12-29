@@ -54,7 +54,7 @@ namespace TorreDasRunas
             var cab = new VisualElement(); cab.style.flexShrink = 0; cab.style.paddingLeft = cab.style.paddingRight = 14; cab.style.paddingTop = 10; cab.style.paddingBottom = 10; _livro.Add(cab); _livro.userData = cab; cab.Add(_titulo = Titulo("", 24, Creme)); cab.Add(_resumo = Texto("", 14, Creme));
             _qtds = new VisualElement(); _qtds.style.flexDirection = FlexDirection.Row; _qtds.style.justifyContent = Justify.FlexEnd; _qtds.style.alignItems = Align.Center; _qtds.style.paddingTop = 10; _qtds.style.paddingRight = 12; _qtds.style.flexShrink = 0; _livro.Add(_qtds);
             _lista = new ScrollView(ScrollViewMode.Vertical); _lista.style.flexGrow = 1; _lista.verticalScrollerVisibility = ScrollerVisibility.Hidden; _lista.horizontalScrollerVisibility = ScrollerVisibility.Hidden; _lista.mouseWheelScrollSize = 220; _lista.contentContainer.style.paddingLeft = _lista.contentContainer.style.paddingRight = 12; _lista.contentContainer.style.paddingTop = _lista.contentContainer.style.paddingBottom = 10; _livro.Add(_lista);
-            MontaPlacaMer(); Aba(0); Tamanho();
+            MontaPlacaMer(); MontaDuelo(); Aba(0); Tamanho();
         }
 
         // ---------- peças ----------

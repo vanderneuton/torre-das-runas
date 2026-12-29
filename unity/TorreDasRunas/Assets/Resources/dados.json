@@ -10901,6 +10901,48 @@
    ]
   },
   {
+   "id": "esgrima",
+   "nome": "Esgrima Arcana",
+   "desc": "No duelo, cada toque empurra o raio 50% mais longe.",
+   "req": "Vença 5 Duelos Arcanos",
+   "tipo": "duel",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 5000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "duels",
+     "id": "",
+     "n": 5
+    }
+   ]
+  },
+  {
+   "id": "campeao",
+   "nome": "Cinturão de Campeão",
+   "desc": "Cada duelo vencido dá o dobro de mana, e o rival volta 30% mais cedo.",
+   "req": "Vença 25 Duelos Arcanos",
+   "tipo": "duel",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 50000000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "duels",
+     "id": "",
+     "n": 25
+    }
+   ]
+  },
+  {
    "id": "cinzel",
    "nome": "Cinzel Rúnico",
    "desc": "Uma Pedra Rúnica cai a cada 80 toques (antes 120).",
@@ -20138,8 +20180,6 @@
   "tempestuoso",
   "lanterna",
   "potevidro",
-  "esgrima",
-  "campeao",
   "espantalho",
   "exorcista",
   "gravidade",

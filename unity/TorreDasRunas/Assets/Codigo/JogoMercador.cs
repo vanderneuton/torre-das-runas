@@ -29,7 +29,7 @@ namespace TorreDasRunas
         {
             bool pode = _e.HordasAbertas && !_m.EhNoite && !_b.Ativa; if (_mer.Aqui) { _merFica -= dt; if (_merFim > 0 && (_merFim -= dt) <= 0 || _merFica <= 0 || !pode) VaiMercador(); }
             else { _merVolta -= dt; if (_merVolta <= 0 && pode) { _ofertas = _e.SorteiaOfertas(Dado); _vendidas.Clear(); _merFica = 80; _mer.Chega(); _som.Cometa(); } }
-            _mer.Passo(dt); _i.PassoDaLoja(dt, _mer.Aqui && !_b.Ativa && _treino == null && !_m.Lago, Tela(_mer.Placa));
+            _mer.Passo(dt); _i.PassoDaLoja(dt, _mer.Aqui && !_b.Ativa && _treino == null && !_m.Lago && !_due.NaTela, Tela(_mer.Placa));
             if (_manto != _e.E.veste[0]) { _manto = _e.E.veste[0]; _mago.Veste(_c, _e.Veste(0)); } _tRoupa += dt; if (_tRoupa > 1) { _tRoupa = 0; if (_e.AbreRoupas() != null) { _i.RoupaNova(); Salva(); } }
         }
     }

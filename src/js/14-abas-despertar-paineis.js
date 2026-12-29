@@ -72,7 +72,7 @@ document.addEventListener('pointerover', e => { const t = e.target; if (!t.close
 const ICOIDLE = { t: 0 };
 setInterval(() => { if (document.hidden || document.body.classList.contains('calm') || (typeof INTRO !== 'undefined' && INTRO.on)) return;
   const vis = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
-  const L = [...document.querySelectorAll('.book canvas.ia, .book img.th, #toast canvas.ia')].filter(vis); if (L.length) icoPlay(L[Math.random() * L.length | 0]);
+  const L = [...document.querySelectorAll('.book canvas.ia, .book img.th')].filter(vis); if (L.length) icoPlay(L[Math.random() * L.length | 0]);
   const C = [...document.querySelectorAll('.ccard, .wcard')].filter(c => !c.classList.contains('play') && c.querySelector('svg') && vis(c)); if (C.length && Math.random() < 0.6) { const c = C[Math.random() * C.length | 0]; c.classList.add('play'); clearTimeout(c._st); c._st = setTimeout(() => animSettle(c, 'play'), 1900); }
 }, 2600);
 function cardsEnter(panel) { if (!panel || document.body.classList.contains('calm')) return; panel.querySelectorAll('.ccard, .wcard').forEach((c, k) => { if (!c.offsetParent) return; c.style.setProperty('--k', k); c.classList.remove('enter'); void c.offsetWidth; c.classList.add('enter'); clearTimeout(c._et); c._et = setTimeout(() => c.classList.remove('enter'), 600 + k * 55); }); }
@@ -277,7 +277,7 @@ let dailyReady = false;
 // v159: festa de Círculo novo: faixa no topo, runas do chão acendem, ondas na clareira, mago gira o cajado e a barra do Círculo brilha
 function circBanner(f) {
   if (H_.active) return; // sem faixa durante a horda
-  const B = $('circBanner');
+  const B = $('circBanner'); if (!B.querySelector('.medal') && ICO3D_IMG.av_constel) B.prepend(medalhao('av_constel', '#7a4fd0'));
   $('circN').textContent = 'Novo círculo'; $('circName').textContent = `Círculo Estelar ${f + 1}`; B.hidden = false; B.classList.remove('go'); void B.offsetWidth; B.classList.add('go');
   clearTimeout(B._t); B._t = setTimeout(() => { B.hidden = true; }, 3600);
 }

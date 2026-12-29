@@ -34,6 +34,7 @@
 <!-- incluir css/15-compacto.css -->
 <!-- incluir css/15-horda.css -->
 <!-- incluir css/15-escudo.css -->
+<!-- incluir css/16-avisos.css -->
 </style>
 <!-- incluir corpo.html -->
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
@@ -55,6 +56,7 @@
 <!-- incluir js/08-rival-blender.js -->
 <!-- incluir js/08-carroca-blender.js -->
 <!-- incluir js/08-abas-blender.js -->
+<!-- incluir js/08-avisos-blender.js -->
 <!-- incluir js/08-horda-blender.js -->
 <!-- incluir js/08-escudo-blender.js -->
 <!-- incluir js/08-castelo-blender.js -->
@@ -87,6 +89,7 @@
 <!-- incluir js/16-ceu-do-arquimago.js -->
 <!-- incluir js/16-abas-aos-poucos.js -->
 <!-- incluir js/16-artes-melhorias.js -->
+<!-- incluir js/14-avisos-arte.js -->
 <!-- incluir js/16-guerra-artes.js -->
 <!-- incluir js/16-horda-arte.js -->
 <!-- incluir js/16-escudo-arte.js -->
@@ -114,8 +117,9 @@
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;
-    var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Versão nova do jogo! Toque para atualizar';
-    b.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);z-index:9999;padding:10px 16px;border-radius:12px;border:2px solid #05060c;background:#f2c45a;color:#1a1420;font:600 14px system-ui,sans-serif;box-shadow:0 3px 0 #05060c';
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'tst novaver'; b.style.setProperty('--p1', '#b07a1e');
+    b.innerHTML = '<span class="tt"><b>Versão nova do jogo!</b><span>Toque para atualizar</span></span>';
+    if (window.__medalhao) b.prepend(window.__medalhao('gift', '#b07a1e'));
     b.onclick = function () { try { if (typeof save === 'function') save(); } catch (e) {} location.reload(); };
     document.body.appendChild(b);
   }

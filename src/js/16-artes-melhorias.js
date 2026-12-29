@@ -78,6 +78,13 @@ const OURO = ['#f2b838', '#ffe08a'], ICO3D = {
   ab_awk: ['#b04cf0', '#ff9af0', '#6a5cf5', '#3a2468', '#ffe45a'], ab_pet: ['#a8683a', '#dba05c', '#e2453c', '#ff8a6a', '#2a1624', '#ffe45a', OURO[0]],
   ab_tre: ['#2fae8c', '#8af0cc', '#8d97b5', OURO[0]], ab_lib: ['#8a5530', '#ffc23c', '#a86a18', '#5cc4f0', '#1f6fa8', '#5cb84a', OURO[1]],
   ab_cos: ['#e8b878', '#a86c34', '#ff4f6a', '#ffd23f', '#4fd86a', '#4aa8ff', '#b05cf0', '#7a3ab8', '#d4dcf0', '#ff6ab4'],
+  // desenhos dos avisos (modelos/avisos.py): moldura, barraca, tempestade, boneco de neve, arco-íris, meteoro, fenda, rival, casa, fortaleza, baú, constelação e escudo partido
+  av_moldura: [OURO[0], OURO[1], '#b8741a', '#8a5af0', '#e4d2ff'], av_merc: ['#8a5530', '#c98a4e', '#e2434e', '#fff1d8', '#ffc928', '#45d0c0', '#8a5af0'],
+  av_chuva: ['#7f8fc4', '#dbe4ff', '#4ab8ff', '#ffc928', '#fff19a'], av_neve: ['#f6faff', '#8a5a3a', '#1a1630', '#ff8a2a', '#e2434e', '#ff9aa0', '#4a3a8a'],
+  av_arco: ['#f0485a', '#ff9a2e', '#ffe14a', '#4ed07a', '#4aa8ff', '#eef4ff', '#ffffff'], av_meteoro: ['#7a68a0', '#c4b4e8', '#7cf3ff', '#f0502a', '#ff9a2e', '#ffe45a', '#4a3a6a'],
+  av_fenda: ['#8a3ae0', '#d29aff', '#1a0a30', '#ff5a7a', '#fff1a8'], av_rival: ['#a8243c', '#e8505a', '#1c0c1e', '#ffe14a', OURO[0], '#4fe0c8', '#eafffb'],
+  av_casa: ['#f6e2b8', '#8a5530', '#e2583c', '#ff9a78', '#ffe14a', '#9aa4c0', '#4cae48'], av_forte: ['#5a4a86', '#9484c4', '#a8243c', '#ff8a8a', '#ff8a2a', '#1c1230'],
+  av_bau: ['#a8622e', '#dc9450', OURO[0], OURO[1], '#ffc928', '#45d8c4', '#5a1f3a'], av_constel: ['#ffd23f', '#fff6c0', '#8fd0ff'], av_quebrado: [OURO[0], OURO[1], '#3a63c8', '#7fa6f4'],
 };
 const ICO3D_IMG = {};
 async function icones3d() {

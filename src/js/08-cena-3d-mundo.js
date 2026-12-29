@@ -266,8 +266,26 @@ function terrY(x, z) {
   for (const s of TSITES) { const d = Math.hypot(x - s.x, z - s.z); if (d < s.rad) { const k = Math.min(1, (s.rad - d) / (s.rad * 0.4)); y += (s.h - y) * k * k * (3 - 2 * k); } }
   return y;
 }
+// castelos, fortaleza e vilarejos do fundo (modelos/reinos.py). Ordem: parede, clara, escura, pedra do pé, telha, telha escura, ouro, madeira, madeira escura, pano, verde, verde escuro, vão escuro, luz, luz 2, extra
+const REINO_COR = {
+  rubro: ['#8b90a6', '#b9bdcd', '#6b7089', '#5b5f78', '#d23f48', '#8e2338', '#f2b73a', '#8a5a34', '#4a2e22', '#e8453c', '#4f8f3e', '#35693a', '#1c1530', '#ffd977', '#ffb84a', '#e8453c'],
+  azul: ['#a3abc8', '#ccd3e6', '#8089ae', '#6a739b', '#3f78dc', '#264a9c', '#f2c04a', '#8a5a34', '#4a3246', '#2f62c8', '#4f8f3e', '#35693a', '#1a1c3c', '#ffe08a', '#8fe0ff', '#7fb8ff'],
+  elfica: ['#c3c2c8', '#ddd6bf', '#9d9fb6', '#8a8fae', '#dc9a26', '#a0641a', '#d08a22', '#8a5a34', '#5a3a2a', '#4fae7a', '#4fa04a', '#2f7a4a', '#2a2a48', '#8ff0e0', '#4fd0c8', '#ef8fc0'],
+  sombria: ['#3d3350', '#6d5c8c', '#2b2340', '#241d36', '#7a35ac', '#431b68', '#a86ae0', '#4a3a5c', '#2a2038', '#7a35ac', '#4a3f58', '#352c44', '#0e0a18', '#e6a8ff', '#b45cff', '#5a4d68'],
+  alvorada: ['#d9d3c6', '#f0e9d6', '#b8b0a4', '#a39a92', '#f2bb3e', '#bd7f22', '#f2b73a', '#a06a3a', '#6a4228', '#f2bb3e', '#5fa648', '#3f7d40', '#3a2c4a', '#9fecff', '#fff1a8', '#7cc455'],
+  moinho: ['#ecd9b0', '#fff0cc', '#c9b086', '#96909e', '#e2702f', '#a8431f', '#f0b83a', '#9a6236', '#5f3a24', '#e8453c', '#5f9f40', '#417a3a', '#2a1c26', '#ffdf80', '#ff9a3a', '#ff7aa8'],
+  forja: ['#a29db4', '#cdc8da', '#7c778f', '#6d687e', '#4a74bd', '#2c4884', '#f0b83a', '#7a4e38', '#4a4658', '#3f6fc8', '#5f9f40', '#417a3a', '#1e1a2c', '#ffe27a', '#ff7a24', '#5fd8ff'],
+  arqueiros: ['#b98048', '#e0b478', '#8a5a30', '#8d8795', '#4c9a48', '#2a6238', '#f0b83a', '#94602f', '#5c3a20', '#2f9a5a', '#5f9f40', '#417a3a', '#241a1c', '#ffdf80', '#ff9a3a', '#ff8f5a'],
+  ruina: ['#6f6b7c', '#8b8698', '#555163', '#4d495a', '#4d4860', '#34303f', '#8a8496', '#4f4148', '#352b34', '#6a6474', '#55604f', '#3d463e', '#1c1824', '#8a8496', '#6f6b7c', '#7a7488'],
+};
+// chão dos vilarejos: 0 piso, 1 beirada clara, 2 e 4 pedras, 3 borda do caminho, 10 grama, 11 barranco
+for (const [id, piso, a, b, borda] of [['moinho', '#d9b878', '#c29d5c', '#e8cd94', '#a37a45'], ['forja', '#8f8aa0', '#77728a', '#a8a3b8', '#5f5b72'], ['arqueiros', '#c4a56c', '#aa8a54', '#d8bd88', '#84653c']]) REINO_COR['chao_' + id] = [piso, '#5c9438', a, borda, b, b, '#ffd23a', '', '', '#ffffff', '#4a8237', '#37672f', '#000', '', '', '#ff6f9a'].map(c => c || '#fff');
+const _reinoGeo = new Map();
+function reinoGeo(nome, lugar) { // as formas vêm 10 vezes menores (textos curtos): aqui voltam ao tamanho do jogo
+  const k = nome + '|' + lugar; if (!_reinoGeo.has(k)) { const g = blenderGeo(nome, REINO_COR[lugar]).clone(); g.scale(10, 10, 10); g.userData.keep = true; _reinoGeo.set(k, g); } return _reinoGeo.get(k);
+}
 function buildKingdoms() {
-  const solid = [], flat = [], longe = []; const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _p = new THREE.Vector3(), _s = new THREE.Vector3();
+  const solid = [], rente = [], flat = [], longe = [], BR = new THREE.Color('#ffffff'); const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _p = new THREE.Vector3(), _s = new THREE.Vector3();
   let K = { x: 0, z: 0, a: 0 }; // reino atual (posição e giro)
   const put = (list, geo, col, x, y, z, ry = 0, sx = 1, sy = 1, sz = 1, rx = 0) => {
     const ca = Math.cos(K.a), sa = Math.sin(K.a);
@@ -277,41 +295,39 @@ function buildKingdoms() {
     list.push([g, new THREE.Color(col)]);
   };
   const S_ = (...a) => put(solid, ...a), F_ = (...a) => put(flat, ...a);
+  const B_ = (nome, lugar, x = 0, y = 0, z = 0, ry = 0, s = 1) => { for (const [f, l] of [['', solid], ['_det', rente], ['_luz', rente]]) if (BLENDER[nome + f]) put(l, reinoGeo(nome + f, lugar), BR, x, y, z, ry, s, s, s); }; // modelo do Blender: a forma com contorno, os desenhos rentes sem
   // v192: ponto de luz de janela (aceso à noite), puxado para o lado da torre para não ficar dentro da parede
   const wpt = (x, y, z) => { const ca = Math.cos(K.a), sa = Math.sin(K.a), wx = K.x + x * ca + z * sa, wz = K.z - x * sa + z * ca; return [wx, y + (K.y || 0) + terrY(wx, wz), wz]; }; // v201
   const lit = (x, y, z, off) => { const ca = Math.cos(K.a), sa = Math.sin(K.a); let wx = K.x + x * ca + z * sa, wz = K.z - x * sa + z * ca; const r = Math.hypot(wx, wz); wx -= wx / r * off; wz -= wz / r * off; WL.lit.push(wx, y + (K.y || 0) + terrY(wx, wz), wz); };
-  const plat = new THREE.CylinderGeometry(1, 1.8, 1, 26), box = new THREE.BoxGeometry(1, 1, 1), cyl = new THREE.CylinderGeometry(1, 1, 1, 10), cone = new THREE.ConeGeometry(1, 1, 10), cone4 = new THREE.ConeGeometry(1, 1, 4), ico = new THREE.IcosahedronGeometry(1, 1), plane = new THREE.PlaneGeometry(1, 1, 4, 24), disc = new THREE.CircleGeometry(1, 20);
-  const tower = (x, z, r, h, wall, roof, flag) => { S_(cyl, wall, x, h / 2, z, 0, r, h, r); lit(x, h * 0.72, z, r * 1.08); if (h > 20) lit(x, h * 0.42, z, r * 1.08); S_(cyl, wall, x, h + 0.6, z, 0, r * 1.15, 1.2, r * 1.15); S_(cone, roof, x, h + 1.2 + r * 1.4, z, 0, r * 1.3, r * 2.8, r * 1.3); if (flag) { S_(box, '#3a2a22', x, h + r * 3 + 2.4, z, 0, 0.15, 3, 0.15); WL.flags.push([...wpt(x, h + r * 3 + 3.2, z), K.a, flag]); } };
-  const wallRing = (w, h, stone, cren) => { for (const [x, z, sx, sz] of [[0, -w / 2, w, 1.6], [0, w / 2, w, 1.6], [-w / 2, 0, 1.6, w], [w / 2, 0, 1.6, w]]) { S_(box, stone, x, h / 2, z, 0, sx, h, sz); const n = Math.round(Math.max(sx, sz) / 2.2); for (let i = 0; i < n; i++) { const t = (i + 0.5) / n - 0.5; S_(box, cren, x + (sx > sz ? t * sx : 0), h + 0.5, z + (sz > sx ? t * sz : 0), 0, 1, 1, 1); } } };
-  const village = (cx, cz, n, wall, roofs, fz) => { for (let i = 0; i < n; i++) { const a = i / n * 6.28 + Math.random() * 0.5, r = 8 + Math.random() * 10, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, w = 2.4 + Math.random() * 1.6, h = 2 + Math.random() * 1.5, ry = Math.random() * 3; if (Math.hypot(x + 22, z + 6) < 8 || (fz != null && z > fz - 12 && Math.abs(x) < 16)) continue; S_(box, wall, x, h / 2 - 0.6, z, ry, w, h + 1.2, w * 0.8); if (i % 3 !== 2) lit(x, h * 0.5, z, w * 0.62); if (i % 2 === 0) WL.smk.push(wpt(x, h + 2.3, z)); S_(cone4, roofs[i % roofs.length], x, h + 1.1, z, ry + 0.785, w * 0.85, 2.2, w * 0.7); } };
-  const field = (cx, cz, n, cols) => { for (let i = 0; i < n; i++) F_(plane, cols[i % cols.length], cx + (i - n / 2) * 6.2, 0.18, cz, 0, 6, 18, 1, -Math.PI / 2); };
-  // 1) Reino Rubro: castelo de pedra com telhados vermelhos
-  K = { x: Math.sin(0.7) * 165, z: Math.cos(0.7) * 165, a: 0.7 };
-  wallRing(34, 8, '#8d93a8', '#a3a9be'); for (const [x, z] of [[-17, -17], [17, -17], [-17, 17], [17, 17]]) tower(x, z, 3.2, 14, '#9aa0b5', '#c4384a', '#e8453c');
-  S_(box, '#7d8399', 0, 9, 0, 0, 14, 18, 12); tower(0, 0, 4, 30, '#a3a9be', '#c4384a', '#ffd34a'); S_(box, '#2a1f3a', 0, 3, -17.9, 0, 5, 6, 0.6);
-  K = { x: Math.sin(0.7) * 165, z: Math.cos(0.7) * 165, a: 0.7 }; village(-34, -30, 9, '#efe2c4', ['#c4384a', '#a8592f']); field(36, -24, 6, ['#d8c25a', '#9cc05a']);
+  const plat = new THREE.CylinderGeometry(1, 1.8, 1, 26), box = new THREE.BoxGeometry(1, 1, 1), plane = new THREE.PlaneGeometry(1, 1, 2, 8), sulco = new THREE.PlaneGeometry(1, 1, 1, 8), rua = new THREE.PlaneGeometry(1, 1, 2, 24), disc = new THREE.CircleGeometry(1, 28), praia = new THREE.RingGeometry(0.98, 1.11, 28), margem = new THREE.RingGeometry(1.07, 1.17, 28);
+  const torres = (lista, flag) => { for (const [x, z, h, topo, r] of lista) { lit(x, h, z, r); if (topo) { S_(box, '#3a2a22', x, topo + 1.4, z, 0, 0.18, 3.4, 0.18); WL.flags.push([...wpt(x, topo + 2.4, z), K.a, flag]); } } };
+  const village = (cx, cz, n, lugares, fz) => { for (let i = 0; i < n; i++) { const a = i / n * 6.28 + Math.random() * 0.3, r = 9 + (i % 3) * 4.5 + Math.random() * 2, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r; if (Math.hypot(x + 22, z + 6) < 8 || (fz != null && z > fz - 12 && Math.abs(x) < 16)) continue; const s = 1 + Math.random() * 0.35; B_('rei_casinha', lugares[i % lugares.length], x, 0, z, (Math.random() - 0.5) * 1.1, s); if (i % 3 !== 2) lit(x, 1.4 * s, z, 1.9 * s); if (i % 2 === 0) WL.smk.push(wpt(x, 5.4 * s, z)); } };
+  // plantação: canteiros listrados de sulcos, cada um de uma cor, com cerca viva em volta
+  const field = (cx, cz, n, cols) => { for (let i = 0; i < n; i++) { const c = cols[i % cols.length]; F_(plane, c[0], cx + (i - n / 2) * 6.6, 0.16, cz, 0, 6, 18, 1, -Math.PI / 2); for (let k = 0; k < 4; k++) F_(sulco, c[1], cx + (i - n / 2) * 6.6 - 2.1 + k * 1.4, 0.3, cz, 0, 0.62, 17, 1, -Math.PI / 2); } };
+  const TRIGO = ['#c99a35', '#e8c14e'], VERDURA = ['#4f7f34', '#86b84a'], TERRA = ['#7a5230', '#9c6e40'], LILAS = ['#5b6a3a', '#b98ae0'];
+  // 1) Reino Rubro: castelo forte de pedra com telhados vermelhos
+  K = { x: Math.sin(0.7) * 165, z: Math.cos(0.7) * 165, a: 0.7 }; B_('rei_rubro', 'rubro');
+  torres([[-17, -17, 9.5, 24.5, 3.6], [17, -17, 9.5, 24.5, 3.6], [-17, 17, 12, 26.5, 3.6], [17, 17, 12, 26.5, 3.6], [0, 6, 30, 46.5, 4.2], [-5.4, -4, 10, 0, 1], [5.4, -4, 10, 0, 1], [0, -4, 10, 0, 1]], '#ff5a4a');
+  village(-34, -30, 9, ['rubro', 'moinho']); field(36, -24, 6, [TRIGO, VERDURA, TERRA]);
   // 2) Reino Azul: castelo grande em cima de um morro
   K = { x: Math.sin(2.55) * 190, z: Math.cos(2.55) * 190, a: 2.55 };
-  S_(plat, '#3f6a3e', 0, -1.2, 0, 0, 31, 22, 31); // v231: morro em forma de platô (topo plano a 9,8) com encosta larga que entra no chão
-  K.y = 9.8; wallRing(40, 9, '#b8bccb', '#cfd2de'); S_(box, '#b0b5c6', 0, 11, 0, 0, 14, 22, 14);
-  for (const [x, z] of [[-20, -20], [20, -20], [-20, 20], [20, 20], [0, -20]]) tower(x, z, 3.4, 16, '#c3c7d6', '#3a6fd1', '#4a90ff'); tower(-5, 4, 4.5, 34, '#cfd2de', '#3a6fd1', '#f2f2f2'); tower(6, -3, 3.2, 26, '#cfd2de', '#2d58ad');
-  K.y = 0;
-  village(36, 26, 10, '#f3ead3', ['#3a6fd1', '#6a7da8']); field(30, 60, 7, ['#9cc05a', '#d8c25a', '#7fae4a']);
-  // 3) Cidade Élfica: torres finas e brancas com cúpulas douradas
-  K = { x: Math.sin(4.15) * 178, z: Math.cos(4.15) * 178, a: 4.15 };
-  for (const [x, z, h, r] of [[0, 0, 44, 2.6], [-10, 6, 30, 2], [9, 8, 34, 2.1], [-6, -10, 26, 1.8], [12, -8, 24, 1.8], [2, 16, 20, 1.6]]) { S_(cyl, '#eef0f6', x, h / 2, z, 0, r, h, r); lit(x, h * 0.66, z, r * 1.1); S_(ico, '#f2c45a', x, h + r * 0.6, z, 0, r * 1.5, r * 1.8, r * 1.5); S_(cone, '#f2c45a', x, h + r * 2.6, z, 0, 0.4, 3, 0.4); }
-  for (let i = 0; i < 5; i++) { const a = i * 1.26; S_(box, '#dfe3ee', Math.cos(a) * 11, 6, Math.sin(a) * 11, -a, 12, 1.4, 1.6); } // pontes entre as torres
-  for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, r = 20 + Math.random() * 14, s = 2.4 + Math.random() * 2; const p = wpt(Math.cos(a) * r, 0, Math.sin(a) * r); longe.push([...p, s * 0.72, 'copa', i % 2 ? VERDES.flor[i % 3] : '#4a9444']); } // árvores floridas
+  S_(plat, '#3f7a3c', 0, -1.2, 0, 0, 31, 22, 31); // v231: morro em forma de platô (topo plano a 9,8) com encosta larga que entra no chão
+  K.y = 9.8; B_('rei_azul', 'azul');
+  torres([[-20, -18, 10.5, 27, 3.4], [20, -18, 10.5, 27, 3.4], [-19, 18, 14, 30, 3.4], [19, 18, 14, 30, 3.4], [-3.2, 9.5, 35, 57, 3.8], [4.6, 8.5, 31, 46, 2.6], [-4.3, -2, 15.6, 0, 1], [4.3, -2, 15.6, 0, 1], [0, -2, 16, 0, 1]], '#4a90ff');
+  K.y = 0; village(36, 26, 10, ['azul', 'forja']); field(30, 60, 7, [VERDURA, TRIGO, LILAS]);
+  // 3) Cidade Élfica: torres finas de marfim com cúpulas douradas e jardins suspensos
+  K = { x: Math.sin(4.15) * 178, z: Math.cos(4.15) * 178, a: 4.15 }; B_('rei_elfica', 'elfica');
+  for (const [x, z, h, r] of [[0, 1, 46, 3], [-10.5, 6, 30, 2], [10, 7.5, 35, 2.1], [-7.5, -8, 24, 1.8], [11.5, -7, 26, 1.8], [1.5, 15.5, 22, 1.7]]) lit(x, h * 0.75, z, r * 1.1); lit(0, 12.6, -17.4, 1);
+  for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, r = 24 + Math.random() * 12, s = 2.4 + Math.random() * 2; if (Math.abs(Math.sin(a) + 1) < 0.06) continue; const p = wpt(Math.cos(a) * r, 0, Math.sin(a) * r); longe.push([...p, s * 0.72, 'copa', i % 2 ? VERDES.flor[i % 3] : '#4a9444']); } // árvores floridas
   // 4) Fortaleza Sombria: agora faz parte do jogo (v288, 15-reino-guerra.js)
   // 5) morros, vilarejos soltos, lago, estradas e bosques espalhados
   K = { x: 0, z: 0, a: 0 };
   const occupied = [[0.7, 165], [2.55, 190], [4.15, 178], [5.45, 200], [3.2, 174], ...VILLAGE_A.map(a => [a, 128]), [0.7, 132], [2.55, 142], [4.15, 132], [LAKE.a, LAKE.r]].map(([a, r]) => [Math.sin(a) * r, Math.cos(a) * r]); // v197: [3.2, 174] = cachoeira e rio (sem morros por cima)
   occupied.push([Math.sin(0.7) * 141 + Math.cos(0.7) * 33, Math.cos(0.7) * 141 - Math.sin(0.7) * 33]); // a plantação do Reino Rubro
   const free = (x, z, d) => occupied.every(([ox, oz]) => Math.hypot(x - ox, z - oz) > d);
-  for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, r = 110 + Math.random() * 135, x = Math.sin(a) * r, z = Math.cos(a) * r; if (!free(x, z, 45)) continue; const s = 14 + Math.random() * 18; if (i >= 0) continue; /* v231: morros soltos tirados (viravam manchas cortadas no chão novo, que já tem relevo) */ S_(ico, ['#3f6a3e', '#4b7a44', '#36603a'][i % 3], x, -s * 0.35, z, Math.random() * 3, s, s * (0.45 + Math.random() * 0.3), s * 0.9); }
   // v287: os 3 vilarejos soltos agora fazem parte do jogo (15-reino.js)
-  { const lx = Math.sin(LAKE.a) * LAKE.r, lz = Math.cos(LAKE.a) * LAKE.r; F_(disc, '#4a8fc4', lx, 0.3, lz, LAKE.a, 17, 15, 1, -Math.PI / 2); F_(disc, '#7fb8e0', lx, 0.4, lz, LAKE.a, 11, 9.5, 1, -Math.PI / 2); } // v231: lago no fim do rio, em chão plano
-  for (const [a, r] of [[0.7, 165], [2.55, 190], [4.15, 178], [5.45, 200]]) { const L = r - 90; K = { x: Math.sin(a) * (90 + L / 2), z: Math.cos(a) * (90 + L / 2), a }; F_(plane, '#8a7456', 0, 0.16, 0, 0, 3.2, L, 1, -Math.PI / 2); }
+  { const lx = Math.sin(LAKE.a) * LAKE.r, lz = Math.cos(LAKE.a) * LAKE.r; for (const [c, y, g] of [['#2c6034', 0.12, margem], ['#cfb377', 0.2, praia]]) F_(g, c, lx, y, lz, LAKE.a, 17, 15, 1, -Math.PI / 2); for (const [c, y, r, ox, oz] of [['#d8ecf6', 0.24, 1.02, 0, 0], ['#3f8fc8', 0.3, 0.98, 0, 0], ['#58aadc', 0.38, 0.78, 0.6, 0.8], ['#7cc6ec', 0.46, 0.5, 1.4, 1.6]]) F_(disc, c, lx + ox, y, lz + oz, LAKE.a, 17 * r, 15 * r, 1, -Math.PI / 2); } // v231: lago no fim do rio, em chão plano
+  for (const [a, r] of [[0.7, 165], [2.55, 190], [4.15, 178], [5.45, 200]]) { const L = r - 90; K = { x: Math.sin(a) * (90 + L / 2), z: Math.cos(a) * (90 + L / 2), a }; F_(rua, '#6f5436', 0, 0.14, 0, 0, 4.1, L, 1, -Math.PI / 2); F_(rua, '#b08a58', 0, 0.26, 0, 0, 3.1, L, 1, -Math.PI / 2); }
   K = { x: 0, z: 0, a: 0 };
   for (let i = 0; i < 520; i++) { // bosques em grupos, de pinheiros ou de copas redondas
     const g = Math.floor(i / 20), ga = g * 2.4 + 0.3, gr = 100 + (g * 37) % 140, cx = Math.sin(ga) * gr, cz = Math.cos(ga) * gr;
@@ -320,26 +336,44 @@ function buildKingdoms() {
   }
   const mergeCol = (list) => {
     const n = list.reduce((t, [g]) => t + g.attributes.position.count, 0), P = new Float32Array(n * 3), N = new Float32Array(n * 3), Cc = new Float32Array(n * 3); let o = 0;
-    for (const [g, c] of list) { const k = g.attributes.position.count; P.set(g.attributes.position.array, o * 3); N.set(g.attributes.normal.array, o * 3); for (let i = 0; i < k; i++) { Cc[(o + i) * 3] = c.r; Cc[(o + i) * 3 + 1] = c.g; Cc[(o + i) * 3 + 2] = c.b; } o += k; g.dispose(); }
+    for (const [g, c] of list) { const k = g.attributes.position.count; P.set(g.attributes.position.array, o * 3); N.set(g.attributes.normal.array, o * 3); const V = g.attributes.color; for (let i = 0; i < k; i++) { Cc[(o + i) * 3] = V ? V.getX(i) : c.r; Cc[(o + i) * 3 + 1] = V ? V.getY(i) : c.g; Cc[(o + i) * 3 + 2] = V ? V.getZ(i) : c.b; } o += k; g.dispose(); }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); geo.setAttribute('color', new THREE.BufferAttribute(Cc, 3)); return geo;
   };
   { // encosta do vale: anel que sobe da borda da floresta até a barreira de nuvens
     const GC2 = new THREE.Color(), rg = new THREE.RingGeometry(86, WORLD_R, 200, 48); /* v268: 200×48 (era 300×72, 43 mil triângulos, o objeto mais pesado do mundo) */ rg.rotateX(-Math.PI / 2); const P = rg.attributes.position;
     for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), r = Math.hypot(x, z), r2 = 86 + (WORLD_R - 86) * Math.pow(Math.max(0, r - 86) / (WORLD_R - 86), 1.6); P.setX(i, x * r2 / r); P.setZ(i, z * r2 / r); } /* malha mais fina perto dos reinos, para o chão bater com estradas e campos */
     const Cc = new Float32Array(P.count * 3), c = new THREE.Color();
-    for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), r = Math.hypot(x, z), w = Math.sin(x * 0.05) * Math.cos(z * 0.045); P.setY(i, terrY(x, z) - 0.05); { { // campos em manchas de verde: claro no alto das ondas, fundo nos vales, dourado aqui e ali; perto das montanhas fica azulado
-      c.set('#35653a'); c.lerp(GC2.set(w > 0 ? '#477a3a' : '#29553a'), Math.min(1, Math.abs(w) * 1.7)); const q = Math.sin(x * 0.031 + 2) * Math.sin(z * 0.037 - 1) + 0.3 * Math.sin(x * 0.11) * Math.sin(z * 0.09); if (q > 0.35) c.lerp(GC2.set('#6c8238'), Math.min(0.55, (q - 0.35) * 1.4));
-      if (r > 235) c.lerp(GC2.set('#3c6a5a'), Math.min(1, (r - 235) / 50));
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), r = Math.hypot(x, z); P.setY(i, terrY(x, z) - 0.05); { { // a cor de base; as manchas nítidas (claras, fundas e douradas) são do desenho do material, logo abaixo
+      c.set('#376a35'); if (r > 235) c.lerp(GC2.set('#3c6a5a'), Math.min(1, (r - 235) / 50));
       c.lerp(GC2.set('#1d3024'), Math.max(0, Math.min(1, (FOREST_OUT - 1 - r) / 6)) * TSITES.reduce((k, s) => Math.min(k, Math.max(0, Math.min(1, (Math.hypot(x - s.x, z - s.z) - s.rad * 0.75) / 5))), 1)); } } /* chão escuro sob a mata funda */ Cc[i * 3] = c.r; Cc[i * 3 + 1] = c.g; Cc[i * 3 + 2] = c.b; }
     rg.setAttribute('color', new THREE.BufferAttribute(Cc, 3)); rg.computeVertexNormals(); { const Nn = rg.attributes.normal; for (let i = 0; i < Nn.count; i++) { const nx = Nn.getX(i) * 0.3, ny = Nn.getY(i) * 0.3 + 1, nz = Nn.getZ(i) * 0.3, l = Math.hypot(nx, ny, nz); Nn.setXYZ(i, nx / l, ny / l, nz / l); } } /* luz suave no chão: sem faixas escuras recortadas do desenho animado */
     const sm = toonMat({ color: '#ffffff', vertexColors: true });
-    sm.onBeforeCompile = sh => { sh.uniforms.snK = SNOW.k; sh.fragmentShader = 'uniform float snK;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.7, 0.82) + diffuseColor.rgb * 0.35, snK * 0.9);'); }; // a neve também cobre os campos distantes
+    /* campo em desenho animado: ruído feito na hora (procedural), cortado em tons chapados com a borda nítida; tufos de capim e flores só de perto */
+    sm.onBeforeCompile = sh => { sh.uniforms.snK = SNOW.k; sh.vertexShader = 'varying vec3 vCampo;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vCampo = position;');
+      sh.fragmentShader = `uniform float snK; varying vec3 vCampo;
+        float cH(vec2 p) { p = fract(p * vec2(.1031, .1130)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13); }
+        float cN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(cH(i), cH(i + vec2(1, 0)), f.x), mix(cH(i + vec2(0, 1)), cH(i + vec2(1, 1)), f.x), f.y); }
+        float cB(float v, float l) { float w = max(fwidth(v), .004); return smoothstep(l - w, l + w, v); }
+        vec3 campo(vec3 c) {
+          vec2 p = vCampo.xz; float px = length(fwidth(p)), n = cN(p * .035) * .62 + cN(p * .1 + 7.) * .28 + cN(p * .31) * .1, m = cN(p * .022 + 40.) * .7 + cN(p * .12 + 9.) * .3;
+          c = mix(c, c * vec3(.8, .88, .94), 1. - cB(n, .4)); c = mix(c, c * vec3(1.13, 1.12, 1.), cB(n, .56)); c = mix(c, c * vec3(1.1, 1.06, .97), cB(n, .7));
+          c = mix(c, c * vec3(1.26, 1.03, .85), cB(m, .7) * .6);
+          float perto = 1. - smoothstep(.1, .24, px);
+          if (perto > 0.) {
+            vec2 q = p * .42, g = floor(q), f = fract(q) - .5; float h = cH(g + 3.); f += (vec2(h, cH(g + 11.)) - .5) * .5;
+            float tufo = step(.55, h) * (1. - smoothstep(.0, .05, abs(f.x) * 1.1 + abs(f.y + abs(f.x) * 1.6) - .1)); c = mix(c, c * vec3(1.22, 1.2, 1.), tufo * perto);
+            q = p * .8; g = floor(q); f = fract(q) - .5; h = cH(g + 71.); float zona = cB(cN(p * .06 + 90.), .6);
+            float flor = step(.8, h) * zona * (1. - smoothstep(.12, .17, length(f))); vec3 k = h < .88 ? vec3(1., .82, .22) : h < .94 ? vec3(1., .93, .96) : vec3(.95, .42, .62); c = mix(c, k, flor * perto);
+          }
+          return c;
+        }
+` + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = campo(diffuseColor.rgb);\n  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.7, 0.82) + diffuseColor.rgb * 0.35, snK * 0.9);'); }; // a neve também cobre os campos distantes
     scene.add(new THREE.Mesh(rg, sm));
   }
   const km = toonMat({ color: '#ffffff', vertexColors: true }); km.userData.keep = true;
-  const solidM = new THREE.Mesh(mergeCol(solid), km); outline(solidM); scene.add(solidM);
+  const solidM = new THREE.Mesh(mergeCol(solid), km); outline(solidM); scene.add(solidM); scene.add(new THREE.Mesh(mergeCol(rente), km));
   const fm = toonMat({ color: '#ffffff', vertexColors: true }); layerFix(fm, 2); const flatM = new THREE.Mesh(mergeCol(flat), fm); scene.add(flatM);
-  [plat, box, cyl, cone, cone4, ico, plane, disc].forEach(g => g.dispose()); plantaLonge(longe);
+  [plat, box, plane, sulco, rua, disc, praia, margem].forEach(g => g.dispose()); plantaLonge(longe);
   // mar de nuvens no pé das montanhas (fecha o mapa sem tampar os picos): uma forma do Blender, numa InstancedMesh só
   const NB = 52, bar = new THREE.InstancedMesh(blenderGeo('nuv_mar', ['#ffffff']), std('#ffffff', { emissive: '#6a78a8', emissiveIntensity: 0.32 }), NB), d = new THREE.Object3D(), bc = new THREE.Color(); bar.frustumCulled = false;
   for (let i = 0; i < NB; i++) {

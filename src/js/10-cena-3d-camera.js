@@ -10,7 +10,8 @@ function skyDome(n, dusk, war) { // chamado depois do clima, que já acinzentou 
   u.hz.value.copy(bg).lerp(SKYD.white, 0.22 * (1 - n) * (1 - WX.cl * 0.6)).lerp(SKYD.warm, dusk * 0.35);
   u.top.value.copy(bg).lerp(SKYD.deep, 0.55 * (1 - n) * (1 - WX.cl * 0.7)).lerp(SKYD.deepN, 0.5 * n); if (war) u.top.value.lerp(SKY_WAR, 0.4);
   u.glow.value.copy(SKYD.sun).lerp(SKYD.warm, dusk); u.sk.value = (1 - n) * (1 - 0.7 * WX.cl);
-  u.sunD.value.copy(sunSpr.position).normalize(); u.moonD.value.copy(moonSpr.position).normalize(); u.mk.value = n;
+  u.sunD.value.copy(sunSpr.position).normalize(); u.moonD.value.copy(moonSpr.position).normalize(); u.mk.value = n; u.t.value = (performance.now() / 1000) % 5000;
+  { let g = Math.atan2(camera.position.x, camera.position.z) - (SKYD.g || 0); g -= Math.round(g / 6.2832) * 6.2832; SKYD.g = (SKYD.g || 0) + g; u.giro.value = SKYD.g; } // giro sem salto na volta completa
 }
 function updateWorld(dt, t) {
   const stg = stageOf(fi() + 1); if (stg !== builtFloors) { buildTower(stg); }

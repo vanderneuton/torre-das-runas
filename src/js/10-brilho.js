@@ -21,9 +21,9 @@ function brilhoMonta() {
   B.fs = new THREE.Scene(); B.fs.matrixWorldAutoUpdate = false; B.cam = new THREE.Camera(); const q = new THREE.Mesh(g, B.borra); q.frustumCulled = false; B.fs.add(q);
   // soma do tipo "tela": clareia sem estourar o que já é claro; em cima da própria peça o brilho é fraco, para o contorno preto dela continuar preto
   const mat = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneMinusDstColorFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
-    uniforms: { peca: { value: B.r0.texture }, perto: { value: B.b1.texture }, longe: { value: B.b2.texture }, f: { value: new THREE.Vector2(1, 1) } }, vertexShader: vs,
-    fragmentShader: `uniform sampler2D peca, perto, longe; uniform vec2 f; varying vec2 q;
-      void main(){ vec3 c = texture2D(perto, q).rgb * f.x + texture2D(longe, q).rgb * f.y; gl_FragColor = vec4((1. - exp(-c)) * (1. - .8 * texture2D(peca, q).a), 1.); }` });
+    uniforms: { peca: { value: B.r0.texture }, perto: { value: B.b1.texture }, longe: { value: B.b2.texture }, f: { value: new THREE.Vector2(1, 1) }, cl: { value: new THREE.Color(0, 0, 0) } }, vertexShader: vs, // cl: clarão dos golpes (10-vida.js)
+    fragmentShader: `uniform sampler2D peca, perto, longe; uniform vec2 f; uniform vec3 cl; varying vec2 q;
+      void main(){ vec3 c = texture2D(perto, q).rgb * f.x + texture2D(longe, q).rgb * f.y; gl_FragColor = vec4((1. - exp(-c)) * (1. - .8 * texture2D(peca, q).a) + cl * (.55 + .45 * length(q * 2. - 1.)), 1.); }` });
   B.soma = new THREE.Mesh(g, mat); B.soma.frustumCulled = false; B.soma.renderOrder = 1000; B.soma.raycast = () => {}; B.soma.visible = false; scene.add(B.soma);
   B.preto = new THREE.MeshBasicMaterial({ color: '#000000', opacity: 0, blending: THREE.NoBlending, side: THREE.DoubleSide, fog: false });
   // cristal da torre
@@ -72,7 +72,9 @@ if (THREEOK) {
   K.fog_vertex = '#ifdef USE_FOG\n vFogDepth = - mvPosition.z; vFogY = dot(viewMatrix[1].xyz, mvPosition.xyz) + cameraPosition.y;\n#endif';
   K.fog_pars_fragment = `#ifdef USE_FOG
     uniform vec3 fogColor; varying float vFogDepth; varying float vFogY; uniform float fogNear; uniform float fogFar;
-    vec3 bruma(vec3 c) {
+    vec3 paleta(vec3 c) { // acabamento de cor igual para a cena toda: cores mais vivas, sombra puxando para o azul e luz para o dourado; o preto do contorno continua preto
+      float l = dot(c, vec3(.3, .59, .11)); c = mix(vec3(l), c, 1.1); c *= mix(vec3(.93, .96, 1.1), vec3(1.02, 1., .965), smoothstep(.12, .75, l)); c = clamp(c, 0., 1.); return mix(c, c * c * (3. - 2. * c), .16); }
+    vec3 bruma(vec3 c) { c = paleta(c);
       float k = 1. - exp(-max(0., vFogDepth - mix(fogNear, fogFar, .07)) / (fogFar - fogNear) * 2.3);
       k *= .85 * exp(-max(0., vFogY - 34.) / 26.);
       return mix(c, fogColor + fogColor * (1. - fogColor) * .9, k); }

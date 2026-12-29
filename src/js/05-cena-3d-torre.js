@@ -450,7 +450,7 @@ function initScene() {
   sunLight.shadow.mapSize.set(1024, 1024); Object.assign(sunLight.shadow.camera, { left: -26, right: 26, top: 30, bottom: -16, near: 1, far: 140 });
   scene.add(sunLight); scene.add(sunLight.target);
   // chão
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(WORLD_R, 72), grassMat('#2b3a2c', WORLD_R * 2)); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(WORLD_R, 72), grassMat('#35522f', WORLD_R * 2)); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
   const path = new THREE.Mesh(new THREE.RingGeometry(RT * 1.18 + 0.3, RT * 1.18 + 1.8, 48), std('#6f7288', { map: _tex(cobbleCanvas(), 3.2, 3.2) })); path.rotation.x = -Math.PI / 2; path.position.y = 0.14; layerFix(path.material, 3); path.receiveShadow = true; scene.add(path);
   // árvores e pedras
   buildForest();
@@ -467,18 +467,24 @@ function initScene() {
   buildMountains();
   // v155: céu em degradê (cúpula atrás de tudo): zênite mais fundo, horizonte claro, brilho do sol e da lua, faixas suaves de desenho
   { const mat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
-      uniforms: { top: { value: new THREE.Color() }, hz: { value: new THREE.Color() }, glow: { value: new THREE.Color() }, sunD: { value: new THREE.Vector3(0, 1, 0) }, moonD: { value: new THREE.Vector3(0, 1, 0) }, sk: { value: 1 }, mk: { value: 0 } },
+      uniforms: { top: { value: new THREE.Color() }, hz: { value: new THREE.Color() }, glow: { value: new THREE.Color() }, sunD: { value: new THREE.Vector3(0, 1, 0) }, moonD: { value: new THREE.Vector3(0, 1, 0) }, sk: { value: 1 }, mk: { value: 0 }, t: { value: 0 }, giro: { value: 0 } },
       vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: `uniform vec3 top; uniform vec3 hz; uniform vec3 glow; uniform vec3 sunD; uniform vec3 moonD; uniform float sk; uniform float mk; varying vec3 vD;
+      fragmentShader: `uniform vec3 top; uniform vec3 hz; uniform vec3 glow; uniform vec3 sunD; uniform vec3 moonD; uniform float sk; uniform float mk; uniform float t; uniform float giro; varying vec3 vD;
+        float cH(vec2 p) { p = fract(p * vec2(.1031, .1130)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13); }
+        float cN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(cH(i), cH(i + vec2(1, 0)), f.x), mix(cH(i + vec2(0, 1)), cH(i + vec2(1, 1)), f.x), f.y); }
+        float serra(float a, float n, float s) { float x = a / 6.283185 * n, i = floor(x), f = fract(x); return mix(cH(vec2(mod(i, n), s)), cH(vec2(mod(i + 1., n), s)), f) - .5 * abs(f - .5); } // linha de picos
         void main(){ vec3 d = normalize(vD); float h = clamp(d.y, 0.0, 1.0);
           float b = pow(h, 0.55); float q = floor(b * 6.0) / 6.0; b = mix(b, q + smoothstep(0.0, 1.0, fract(b * 6.0)) / 6.0, 0.55);
           vec3 c = mix(hz, top, b);
           float s = max(dot(d, sunD), 0.0); c += glow * (pow(s, 6.0) * 0.55 + pow(s, 60.0) * 0.5) * sk;
-          // nuvens finas e compridas pintadas no céu: três faixas onduladas, mais claras que o fundo
-          float an = atan(d.x, d.z); float ci = 0.0;
-          for (int i = 0; i < 3; i++) { float k = float(i); float w = d.y - (0.13 + k * 0.085) - 0.012 * sin(an * (5.0 + k) + k * 2.1) - 0.006 * sin(an * 17.0 + k * 4.0);
-            float g = smoothstep(0.1, 0.75, sin(an * (4.0 + k * 2.0) + k * 1.9) * 0.6 + sin(an * (9.0 - k) + k) * 0.4) * 0.02; ci += smoothstep(g, g * 0.55, abs(w)) * step(0.002, g) * (0.5 - k * 0.1); }
-          c = mix(c, mix(vec3(1.0), glow, 0.35), ci * sk * 0.75);
+          // nuvens pintadas no céu: ruído feito na hora, em duas camadas que andam em ritmos diferentes, com borda nítida e barriga azulada
+          for (int i = 0; i < 2; i++) { float k = float(i); vec2 p = d.xz / (max(d.y, 0.) + .2 + k * .12) * (1.5 + k * 1.1) + vec2(t * (.010 + k * .012), t * .004) + k * 17. + giro * .12 * (1. - k);
+            float v = cN(p) * .55 + cN(p * 2.3 + 3.) * .3 + cN(p * 5.1) * .15, w = max(fwidth(v), .003), l = .6 - k * .02, some = smoothstep(.02, .1, d.y) * (1. - smoothstep(.55, .85, d.y));
+            vec3 nu = mix(mix(c, vec3(1.), .5), mix(vec3(1.), glow, .25), smoothstep(l + .045 - w, l + .045 + w, v)); c = mix(c, nu, smoothstep(l - w, l + w, v) * some * (.18 + .62 * sk) * (1. - k * .35)); }
+          // serras muito distantes, em duas camadas que deslizam devagar quando a câmera gira (profundidade)
+          for (int i = 0; i < 2; i++) { float k = float(i), a = atan(d.x, d.z) + 3.1416 + giro * (.05 + k * .05), n = k < .5 ? 38. : 25.;
+            float y = (k < .5 ? .175 : .125) + .13 * serra(a, n, 3. + k) + .035 * serra(a, n * 4., 9. + k), w = max(fwidth(d.y), .0008);
+            vec3 cor = mix(hz, top, k < .5 ? .3 : .48); cor = mix(cor, cor + vec3(.1), smoothstep(-w, w, d.y - y + .028 + .03 * cN(d.xz * 30. + k))); c = mix(c, cor, 1. - smoothstep(y - w, y + w, d.y)); }
           float m = max(dot(d, moonD), 0.0); c += vec3(0.35, 0.42, 0.7) * pow(m, 18.0) * 0.4 * mk;
           gl_FragColor = vec4(c, 1.0); }` });
     SKYD.mesh = new THREE.Mesh(new THREE.SphereGeometry(840, 32, 16), mat); SKYD.mesh.renderOrder = -20; SKYD.mesh.frustumCulled = false; scene.add(SKYD.mesh); }

@@ -196,8 +196,8 @@ let nextComet = 0, comet = null;
 function scheduleComet() { let f = 1; if (has('cometa1')) f *= 0.7; if (has('and8')) f *= 0.7; if (has('cir9')) f *= 0.7; f *= 1 - 0.08 * enchLvl('astros'); f /= efM('cometF'); f /= blessMul('comet'); nextComet = Date.now() + (55000 + Math.random() * 80000) * f; }
 function spawnComet() {
   const el = document.createElement('button'); el.className = 'comet'; el.type = 'button'; el.setAttribute('aria-label', 'Cometa de mana: clique para pegar');
-  el.innerHTML = '<span class="tail"></span><span class="head"></span>';
-  const fromLeft = Math.random() < 0.5; const y0 = 30 + Math.random() * H * 0.3; const y1 = y0 + 40 + Math.random() * H * 0.25;
+  el.innerHTML = '<span class="tail"></span><s></s><s></s><s></s><span class="head"></span>';
+  const fromLeft = Math.random() < 0.5; const cel = innerWidth <= 860, y0 = cel ? Math.min(140, H * 0.35) + Math.random() * 50 : 110 + Math.random() * H * 0.22, y1 = y0 + 25 + Math.random() * (cel ? 65 : H * 0.25); // passa por baixo dos contadores e do relógio, sem se esconder atrás deles
   comet = { el, x0: fromLeft ? -120 : W + 120, x1: fromLeft ? W + 120 : -120, y0, y1, t: 0, dur: 6.5 };
   el.addEventListener('pointerdown', ev => { ev.stopPropagation(); catchComet(); });
   el.addEventListener('click', catchComet);
@@ -207,13 +207,13 @@ function moveComet(dt) {
   const c = comet; c.t += dt; const k = c.t / c.dur;
   const x = lerp(c.x0, c.x1, k), y = lerp(c.y0, c.y1, k) - Math.sin(k * Math.PI) * 30;
   const ang = Math.atan2(c.y1 - c.y0, c.x1 - c.x0) * 180 / Math.PI;
-  c.el.style.transform = `translate(${x}px, ${y}px) rotate(${ang}deg)`; c.x = x; c.y = y;
+  c.el.style.transform = `translate(${x}px, ${y}px) rotate(${ang}deg) scaleY(${c.x1 < c.x0 ? -1 : 1})`; c.x = x; c.y = y;
   if (k >= 1) { c.el.remove(); comet = null; scheduleComet(); if (petStage() >= 2 && !H_.active) petCatchComet(c); }
 }
 function catchComet() {
-  if (!comet) return; const { x, y } = comet; comet.el.remove(); comet = null; S.cometsCaught++; dailyAdd('comet'); scheduleComet(); SND.play('cometa');
+  if (!comet) return; const { x, y } = comet; comet.el.remove(); comet = null; S.cometsCaught++; dailyAdd('comet'); scheduleComet(); SND.play('cometa'); cometaEstoura(x, y);
   if (Math.random() < 0.5) { const v = Math.max(mps() * 90, mpc() * 40, 25) * (1 + 0.3 * enchLvl('cauda')) * efM('comet'); gain(v); floatText('+' + fmt(v), x, y, '#f2b45a'); flyGems(x, y, 'mana', 9); /* v262: sem aviso rápido (pedido do Vander) */ }
-  else { const mu = has('cauda2') ? 10 : 7, sec = Math.round((has('cauda') ? 40 : 25) * (1 + Math.min(relicVal('fury'), 1)) * (1 + 0.2 * enchLvl('rastro'))); S.buff = { mult: mu, until: Date.now() + sec * 1000 }; }
+  else { const mu = has('cauda2') ? 10 : 7, sec = Math.round((has('cauda') ? 40 : 25) * (1 + Math.min(relicVal('fury'), 1)) * (1 + 0.2 * enchLvl('rastro'))); S.buff = { mult: mu, until: Date.now() + sec * 1000, dur: sec * 1000 }; }
 }
 
 /* ================= CHUVA DE MANA ================= */
@@ -221,7 +221,7 @@ function catchComet() {
 const RAIN = { until: 0, next: Date.now() + 300000 + Math.random() * 240000, mult: 5, pts: null };
 const rainMult = () => RAIN.until > Date.now() ? RAIN.mult + 2 * enchLvl('chuva') : 1; // Chuva Farta
 function startRain() {
-  RAIN.mult = has('ceugen') ? 8 : 5; RAIN.until = Date.now() + 20000 + 4000 * enchLvl('astros') + 3000 * enchLvl('garoa') + 1000 * efA('rainS'); S.rains = (S.rains || 0) + 1; dailyAdd('rain');
+  RAIN.mult = has('ceugen') ? 8 : 5; RAIN.until = Date.now() + 20000 + 4000 * enchLvl('astros') + 3000 * enchLvl('garoa') + 1000 * efA('rainS'); RAIN.dur = RAIN.until - Date.now(); S.rains = (S.rains || 0) + 1; dailyAdd('rain');
   if (THREEOK) {
     if (!RAIN.pts) {
       const N = 260, P = new Float32Array(N * 3);
@@ -254,7 +254,7 @@ function merOffers() {
   const m = Math.max(mps(), 1), war = S.bestWave || 0;
   return [
     { id: 'pocao', name: 'Poção Borbulhante', txt: 'Toda a produção ×3 por 3 minutos', mana: Math.max(m * 300, 500), ok: () => !(S.buff && S.buff.until > Date.now()),
-      buy: () => { S.buff = { mult: 3, until: Date.now() + 180000, name: 'Poção Borbulhante' }; toast('Poção Borbulhante! Toda a produção ×3 por 3 minutos.'); } },
+      buy: () => { S.buff = { mult: 3, until: Date.now() + 180000, dur: 180000, name: 'Poção Borbulhante' }; toast('Poção Borbulhante! Toda a produção ×3 por 3 minutos.'); } },
     { id: 'saco', name: 'Saco de Fragmentos', txt: `+${fmt(15 + 4 * war)} Fragmentos`, mana: Math.max(m * 600, 1000), ok: () => true,
       buy: () => { const v = 15 + 4 * war; S.shards += v; toast(`+${fmt(v)} Fragmentos do mercador.`); } },
     { id: 'reliq', name: 'Caixa Misteriosa', txt: 'Uma relíquia aleatória', shards: 60 + 12 * war, ok: () => true, buy: () => grantRelic(false) },

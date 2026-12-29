@@ -1117,7 +1117,7 @@ function balloonHit(x, y) {
   if (hordesOpen()) { const sh = Math.ceil(shardPer(Math.max(1, S.bestWave || 1)) * 0.5 * k); S.shards += sh; parts.push(`+${fmt(sh)} Fragmentos`); }
   petXp(15 * k); parts.push(`+${15 * k} xp para a raposa`); S.balloons = (S.balloons || 0) + 1;
   const bp = B.g.userData.box.getWorldPosition(new THREE.Vector3()); for (const c of ['#ff5a6a', '#ffd34a', '#6fd36a', '#4aa8ff', '#ff7ab0']) burst3(bp, 9, c); ringFx(bp, 2.2, '#ffd34a');
-  B.st = 'pop'; B.t = 0; SND.play('reliquia'); floatText('Balão da Sorte!', x, y - 40, '#ff9ad5'); floatText(parts[0], x, y - 12, '#ffffff'); flyGems(x, y, 'mana', 12);
+  B.st = 'pop'; B.t = 0; SND.play('reliquia'); floatText('Balão da Sorte! ' + parts[0], x, y - 40, '#ff9ad5'); flyGems(x, y, 'mana', 12);
   toast(`Balão da Sorte: ${parts.join(', ')}.`, 4500); return true;
 }
 function chestTick(dt, t, war) {
@@ -1153,7 +1153,7 @@ function chestHit(x, y) {
   if (C.taps >= chestNeed()) { const K = C.kind, P = mps() + mpc(), v = Math.max(30, P * K.sec); gain(v); const parts = [`+${fmt(v)} de mana`];
     if (K.xp) { petXp(K.xp); parts.push(`+${K.xp} xp para a raposa`); } if (K.sh && hordesOpen()) { const sh = Math.ceil(shardPer(Math.max(1, S.bestWave || 1)) * K.sh); S.shards += sh; parts.push(`+${fmt(sh)} Fragmentos`); }
     S.chests = S.chests || { n: 0, gold: 0 }; S.chests.n++; if (K.id === 'ouro') { S.chests.gold++; const vb = P * 1800; gain(vb); parts.push(`+${fmt(vb)} de mana extra (30 min de produção)`); }
-    C.st = 'open'; C.t = 0; C.g.userData.fount = 0; SND.play(K.id === 'ouro' ? 'reliquia' : 'compra'); floatText(`${K.name}!`, x, y - 40, K.glow); floatText(parts[0], x, y - 12, '#ffffff'); flyGems(x, y, 'mana', K.id === 'madeira' ? 8 : 14);
+    C.st = 'open'; C.t = 0; C.g.userData.fount = 0; SND.play(K.id === 'ouro' ? 'reliquia' : 'compra'); floatText(`${K.name}! ${parts[0]}`, x, y - 40, K.glow); flyGems(x, y, 'mana', K.id === 'madeira' ? 8 : 14);
     toast(`${K.name} aberto: ${parts.join(', ')}.`, K.id === 'madeira' ? 3000 : 5000);
   } else floatText(`${C.taps}/${chestNeed()}`, x, y - 20, C.kind.glow);
   return true;

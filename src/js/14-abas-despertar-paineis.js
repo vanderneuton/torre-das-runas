@@ -277,7 +277,7 @@ let dailyReady = false;
 // v159: festa de Círculo novo: faixa no topo, runas do chão acendem, ondas na clareira, mago gira o cajado e a barra do Círculo brilha
 function circBanner(f) {
   if (H_.active) return; // sem faixa durante a horda
-  const B = $('circBanner'); if (!B.querySelector('.medal') && ICO3D_IMG.av_constel) B.prepend(medalhao('av_constel', '#7a4fd0'));
+  const B = $('circBanner'); B.querySelector('.bico').style.backgroundImage = `url(${ICO3D_IMG.bo_circulo || ''})`;
   $('circN').textContent = 'Novo círculo'; $('circName').textContent = `Círculo Estelar ${f + 1}`; B.hidden = false; B.classList.remove('go'); void B.offsetWidth; B.classList.add('go');
   clearTimeout(B._t); B._t = setTimeout(() => { B.hidden = true; }, 3600);
 }
@@ -314,10 +314,10 @@ function renderUI() {
   const a = floorReq(f), b = floorReq(f + 1); $('floorMeter').style.width = (Math.min(1, (S.lifeMana - a) / (b - a)) * 100).toFixed(1) + '%';
   const m = mps(); const left = b - S.lifeMana;
   $('floorNext').textContent = `Próximo círculo em ${fmt(left)} de mana` + (m > 0 ? ` (cerca de ${fmtTime(left / m)})` : '');
-  $('buffline').textContent = H_.active ? '' : [buffMult() > 1 ? `${S.buff.name || 'Fúria Arcana'} ×${S.buff.mult} · ${Math.ceil((S.buff.until - Date.now())/1000)}s` : '', rainMult() > 1 ? `Chuva de Mana: toques ×${RAIN.mult} · ${Math.ceil((RAIN.until - Date.now())/1000)}s` : ''].filter(Boolean).join('  ·  ');
+  bonusUi();
   const hintTxt = H_.active ? `<span class="war${S.wave > 9999 ? ' longo' : ''}">Horda ${S.wave}</span>` : S.totalClicks < 8 ? '<b>Toque na torre</b> para canalizar mana' : '';
   if ($('hintLine').innerHTML !== hintTxt) $('hintLine').innerHTML = hintTxt;
-  $('hint').classList.toggle('off', !hintTxt && !$('buffline').textContent);
+  $('hint').classList.toggle('off', !hintTxt);
   $('clock').textContent = CYC.phase === 'day' ? (WX_NAME[WX.st] ? `${WX.storm && WX.st === 'chuva' ? 'Tempestade' : WX_NAME[WX.st]} · ${WX.st === 'arcoiris' ? '' : 'noite em '}${fmtTime(CYC.left)}` : `Dia · anoitece em ${fmtTime(CYC.left)}`) : H_.active ? (BLOOD.on ? `Lua de Sangue · horda ${S.wave}` : `Noite · horda ${S.wave}`) : 'Noite calma';
   $('clock').classList.toggle('night', CYC.phase === 'night');
   $('waitBtn').hidden = CYC.phase !== 'day' || CYC.left <= 3 || curTab === 'war'; // v265: na aba Batalha o botão já está no painel (não aparece duas vezes)

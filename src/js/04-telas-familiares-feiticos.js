@@ -8,9 +8,14 @@ const FLOAT_MAX = 22, FLOATS = []; // FLOATS: números que já sumiram, prontos 
 function floatText(txt, x, y, color, comum) {
   if (comum && $('floaters').childElementCount >= FLOAT_MAX) return;
   const el = FLOATS.pop() || document.createElement('div'); el.className = 'floater f2' + (txt.length <= 3 ? ' big' : ''); el.textContent = txt; el.style.setProperty('--dx', (Math.random() * 36 - 18).toFixed(0) + 'px'); el.style.setProperty('--rot', (Math.random() * 16 - 8).toFixed(0) + 'deg');
-  x = Math.min(W - 44, Math.max(44, x)); // v232: número não sai pela borda da tela
+  // prêmio com nome ("Eco Rúnico! +12 mi") vira duas linhas: o nome na cor dele e o valor grande, com a gema quando é mana. Avisos ruins, da horda e da autocompra continuam simples
+  const premio = !comum && txt.length > 3 && !H_.active && !/^(-|Auto:|Sequência|Sem |Enchendo|Mana insuf|\d+\/|★|[♥✦❄])/.test(txt); let meia = 44;
+  if (premio) { const m = /^(.*?)\s*(\+\S.*)$/.exec(txt), u = m && !/[%◆]|xp|ragment|flecha|runa|refei|semente/i.test(m[2]) ? ICO3D_IMG.mana : ''; el.classList.add('premio'); el.classList.remove('big');
+    if (m) { el.textContent = m[1]; const v = document.createElement('span'); v.className = 'pv'; v.textContent = u ? m[2].replace(' de mana', '') : m[2]; if (u) { const i = new Image(); i.alt = ''; i.src = u; v.prepend(i); } el.appendChild(v); }
+    meia = Math.min(W / 2, 12 + Math.max((m ? m[1] : txt).length * 5, m ? m[2].length * 7 + 15 : 0)); }
+  x = Math.min(W - meia, Math.max(meia, x)); // v232: número não sai pela borda da tela
   el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.color = color || '';
-  $('floaters').appendChild(el); setTimeout(() => { el.remove(); FLOATS.push(el); }, 1000);
+  $('floaters').appendChild(el); setTimeout(() => { el.remove(); FLOATS.push(el); }, premio ? 1700 : 1000);
 }
 // v238: notificações empilhadas (até 3), com o desenho do que você ganhou e um × para fechar; arrastar para o lado também fecha. O balão é montado em 14-avisos-arte.js
 function toastClose(el) { if (!el || el._gone) return; el._gone = true; clearTimeout(el._t); el.classList.add('out'); setTimeout(() => el.remove(), 230); }

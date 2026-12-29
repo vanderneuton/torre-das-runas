@@ -50,6 +50,7 @@ function salaFoto() {
 }
 /* ícones em 3D da lista de Poderes Arcanos (pedido do Vander): as cores de cada número de modelos/familiares.py (icones) */
 const OURO = ['#f2b838', '#ffe08a'], ICO3D = {
+  bo_furia: ['#8a3ae0', '#ff5aa8', '#ffe27a', '#ffc62e', '#fff0a0'], bo_chuva: ['#a9c8f0', '#ffffff', '#3fd0c0', '#c8fff6'], bo_circulo: [...OURO, '#9a68f0', '#e6d8ff'], // placas dos bônus (16-bonus-arte.js)
   hand: ['#f4c08a', '#d99a66', '#6a4ac0', OURO[0], '#7cf3ff'], spark: ['#ff8a2a', '#ffd23f', '#fff6c8'], wand: ['#7a4a22', '#b07a3e', OURO[0], '#ffd23f', '#fff1c8'], bolt: ['#ffc928', '#fff19a'],
   shield: [OURO[0], OURO[1], '#3a63c8', '#6f9bf0', '#ff5a8a'], note: ['#8a5ae0', '#b896ff', '#ffd23f'], hourglass: ['#7a4a22', '#b07a3e', '#cfeaff', '#ffb53d', OURO[0]], arrow: ['#a8723a', '#c9d4ea', '#e8505a', '#ff9aa0'],
   banner: ['#7a4a22', OURO[0], '#d8404e', '#ff8a8a'], wave: ['#2f86e0', '#8fd0ff', '#f4fbff'], orb: ['#8a5ae0', '#f0e4ff', OURO[0], OURO[1]], eye: ['#6a4ac0', '#f4f0ff', '#2fc8b0', '#141024', '#ffffff'],

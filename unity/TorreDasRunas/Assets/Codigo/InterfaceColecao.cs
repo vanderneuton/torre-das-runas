@@ -10,7 +10,7 @@ namespace TorreDasRunas
         public Action<string> AoCaminho; public Action AoMudarTregua;
 
         // ---------- Colecionáveis ----------
-        string AssinaDaColecao() { string s = ""; foreach (int l in _e.E.reliquias) s += "," + l; foreach (int l in _e.E.bestiario) s += "," + l; return s + AssinaDoAtlas(); }
+        string AssinaDaColecao() { string s = ""; foreach (int l in _e.E.reliquias) s += "," + l; foreach (int l in _e.E.bestiario) s += "," + l; return s + AssinaDoAtlas() + "C" + _e.Conquistas + string.Join(",", _gruposAbertos); }
         static string Pct1(double v) { v *= 100; return (Math.Abs(v - Math.Round(v)) < 0.05 ? Math.Round(v).ToString() : v.ToString("0.0").Replace('.', ',')) + "%"; }
         VisualElement Carta(VisualElement pai, string icone, Color fundo, string cima, string nome, bool tem)
         {
@@ -26,12 +26,31 @@ namespace TorreDasRunas
             {
                 var r = _e.D.reliquias[i]; int l = _e.E.reliquias[i]; var t = Carta(g, "b_rel_" + r.id, H(r.cor), l > 0 ? "Nível " + l : "Ainda não achada", r.nome, l > 0); t.Add(Titulo("+" + Pct1(l > 0 ? _e.ValorDaReliquia(i) : r.cada), 20, l > 0 ? H("#8fe39a") : Apagado)); t.Add(Texto(r.texto, 13, H("#dfeaf4")));
             }
-            MontaAtlas(); MontaDiario();
+            MontaConquistas(); MontaAtlas(); MontaDiario();
             Secao("i_skull", "Bestiário"); var tb = Texto("Cada estrela dá +1% de dano da torre e de Fragmentos. Agora: +" + Pct(_e.MultBestiario - 1) + ".", 14, Creme); tb.style.marginBottom = 8; _lista.Add(tb); g = Grade();
             for (int i = 0; i < _e.D.inimigos.Length; i++)
             {
                 var f = _e.D.inimigos[i]; int n = _e.E.bestiario[i], s = _e.Estrelas(i); var m = Economia.Metas(f); var t = Carta(g, "b_foe_" + f.id, H(f.cor), "", n > 0 ? f.nome : "Desconhecido", n > 0); var ls = Linha(t); ls.style.marginTop = 4; for (int k = 0; k < 4; k++) { var e = Icone("n_starf2c45a", 20, 0); e.style.marginRight = 2; if (k >= s) e.style.opacity = 0.2f; ls.Add(e); }
                 t.Add(Texto(n > 0 ? s < 4 ? Numeros.Inteiro(n) + " de " + Numeros.Inteiro(m[s]) + " derrotados" : Numeros.Inteiro(n) + " derrotados" : "Ainda não derrotado", 13, H("#dfeaf4")));
+            }
+        }
+
+        // ---------- conquistas em grupos que abrem com um toque ----------
+        readonly System.Collections.Generic.List<int> _gruposAbertos = new System.Collections.Generic.List<int>();
+        void MontaConquistas()
+        {
+            Secao("b_trofeu", "Conquistas"); var L = _e.D.conquistas; var tx = Texto("Cada uma dá +" + Pct1(_e.PorConquista) + " de produção para sempre. Você tem " + _e.Conquistas + " de " + L.Length + ": +" + Pct1(_e.PorConquista * _e.Conquistas) + ".", 14, Creme); tx.style.marginBottom = 8; _lista.Add(tx);
+            for (int i = 0; i < _e.D.gruposDeConquistas.Length; i++)
+            {
+                int k = i; var g = _e.D.gruposDeConquistas[i]; int n = 0, t = g.conquistas.Length; foreach (var id in g.conquistas) if (_e.Ganhou(id)) n++; bool aberto = _gruposAbertos.Contains(i); var c = Caixa(new VisualElement(), Cartao, 12); c.style.flexShrink = 0; c.style.overflow = Overflow.Hidden; c.style.marginBottom = 9; if (n == t) c.style.borderLeftColor = c.style.borderRightColor = c.style.borderTopColor = c.style.borderBottomColor = Ouro; _lista.Add(c);
+                var a = new VisualElement(); a.style.flexDirection = FlexDirection.Row; a.style.alignItems = Align.Center; a.style.paddingRight = 12; a.style.minHeight = 64; c.Add(a); var r = Meio(new VisualElement()); r.style.width = 64; r.style.height = 64; r.style.flexShrink = 0; r.style.backgroundColor = H(g.cor); r.style.borderRightWidth = 2; r.style.borderRightColor = Tinta; r.Add(Icone(g.icone, 50, 0)); a.Add(r); var m = new VisualElement(); m.style.flexGrow = 1; m.style.flexShrink = 1; m.style.flexBasis = 0; m.style.marginLeft = 10; a.Add(m); var l = Linha(m); l.style.justifyContent = Justify.SpaceBetween; l.style.marginBottom = 5; l.Add(Titulo(g.nome, 17, Creme)); l.Add(Titulo(n + " de " + t, 15, n == t ? Ouro : Claro)); Trilho(m, n == t ? Ouro : Cheia).style.width = Length.Percent(n * 100f / t);
+                var s = new VisualElement(); s.style.width = 16; s.style.height = 12; s.style.marginLeft = 10; s.style.flexShrink = 0; s.generateVisualContent += q => { var p = q.painter2D; p.strokeColor = Creme; p.lineWidth = 3; p.lineCap = LineCap.Round; p.lineJoin = LineJoin.Round; float y0 = aberto ? 9 : 3, y1 = aberto ? 3 : 9; p.BeginPath(); p.MoveTo(new Vector2(2, y0)); p.LineTo(new Vector2(8, y1)); p.LineTo(new Vector2(14, y0)); p.Stroke(); }; a.Add(s); Clica(a, () => { if (!_gruposAbertos.Remove(k)) _gruposAbertos.Add(k); Atualiza(); }); if (!aberto) continue;
+                foreach (var id in g.conquistas)
+                {
+                    var d = Array.Find(L, x => x.id == id); bool ok = _e.Ganhou(id); var e = Caixa(new VisualElement(), ok ? H("#24603f") : H("#1d2440"), 10); e.style.flexDirection = FlexDirection.Row; e.style.alignItems = Align.Center; e.style.marginLeft = e.style.marginRight = 8; e.style.marginTop = 7; Folga(e, 8, 6); c.Add(e); var ic = Icone("b_trofeu", 32, 0); if (!ok) ic.style.opacity = 0.25f; e.Add(ic); var z = new VisualElement(); z.style.flexGrow = 1; z.style.flexShrink = 1; z.style.flexBasis = 0; z.style.marginLeft = 9; e.Add(z); z.Add(Titulo(d.nome, 15, Creme)); z.Add(Texto(d.texto, 13, Claro));
+                    if (!ok && d.meta.n > 1) { var f = Texto("", 13, Ouro); z.Add(f); _vivos.Add(() => f.text = Numeros.Fmt(Math.Min(d.meta.n, Math.Floor(_e.ContaDe(d.meta)))) + " de " + Numeros.Fmt(d.meta.n)); }
+                }
+                var fim = new VisualElement(); fim.style.height = 9; c.Add(fim);
             }
         }
 

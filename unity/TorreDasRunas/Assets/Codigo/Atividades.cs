@@ -56,7 +56,7 @@ namespace TorreDasRunas
         {
             if (!Pronta(i)) return null; string p = CanteiroDe(i).planta; bool adubo = Tem("adubo"); double m = ManaDeAgora * (adubo ? 2 : 1) * FxM("garden"), frag = 0, xp = 0; double v = m * (p == "luz" ? 480 : p == "cogu" ? 1800 : p == "estrela" ? 600 : 10800);
             if (p == "cogu") frag = Math.Ceiling((HordasAbertas ? fragmentosPorAbate : 2) * 15 * (adubo ? 2 : 1)); if (p == "estrela") E.jardim.bonusAte = Math.Max(E.jardim.bonusAte, Agora) + 1200;
-            Ganhar(v); E.fragmentos += frag; if (p == "lirio") { xp = 400 + 20 * NivelRaposa; GanhaXp(xp); } CanteiroDe(i).planta = ""; E.jardim.colheitas++; return new[] { v, frag, xp };
+            Ganhar(v); E.fragmentos += frag; if (p == "lirio") { Viu.lirios++; xp = 400 + 20 * NivelRaposa; GanhaXp(xp); } CanteiroDe(i).planta = ""; E.jardim.colheitas++; return new[] { v, frag, xp };
         }
 
         // ---------- Poço dos Desejos ----------

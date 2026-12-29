@@ -9857,6 +9857,1760 @@
    "cor": "#3a4a94"
   }
  ],
+ "conquistas": [
+  {
+   "id": "toq1",
+   "nome": "Dedo Curioso",
+   "texto": "100 toques numa torre",
+   "meta": {
+    "t": "toques",
+    "id": "",
+    "n": 100
+   }
+  },
+  {
+   "id": "toq2",
+   "nome": "Mão Incansável",
+   "texto": "2.000 toques numa torre",
+   "meta": {
+    "t": "toques",
+    "id": "",
+    "n": 2000
+   }
+  },
+  {
+   "id": "toq3",
+   "nome": "Pulso de Ferro",
+   "texto": "20.000 toques numa torre",
+   "meta": {
+    "t": "toques",
+    "id": "",
+    "n": 20000
+   }
+  },
+  {
+   "id": "fam1",
+   "nome": "Primeiro Chamado",
+   "texto": "10 familiares",
+   "meta": {
+    "t": "familiares",
+    "id": "",
+    "n": 10
+   }
+  },
+  {
+   "id": "fam2",
+   "nome": "Pequeno Bando",
+   "texto": "100 familiares",
+   "meta": {
+    "t": "familiares",
+    "id": "",
+    "n": 100
+   }
+  },
+  {
+   "id": "fam3",
+   "nome": "Legião Arcana",
+   "texto": "500 familiares",
+   "meta": {
+    "t": "familiares",
+    "id": "",
+    "n": 500
+   }
+  },
+  {
+   "id": "fam4",
+   "nome": "Exército Encantado",
+   "texto": "1.500 familiares",
+   "meta": {
+    "t": "familiares",
+    "id": "",
+    "n": 1500
+   }
+  },
+  {
+   "id": "fenix",
+   "nome": "Das Cinzas",
+   "texto": "Invoque uma Fênix",
+   "meta": {
+    "t": "fam",
+    "id": "fenix",
+    "n": 1
+   }
+  },
+  {
+   "id": "ent",
+   "nome": "Raízes Antigas",
+   "texto": "Invoque um Ent Ancião",
+   "meta": {
+    "t": "fam",
+    "id": "ent",
+    "n": 1
+   }
+  },
+  {
+   "id": "tita",
+   "nome": "Pedra Viva",
+   "texto": "Invoque um Titã de Runas",
+   "meta": {
+    "t": "fam",
+    "id": "tita",
+    "n": 1
+   }
+  },
+  {
+   "id": "kraken",
+   "nome": "Do Fundo do Poço",
+   "texto": "Invoque um Kraken do Poço",
+   "meta": {
+    "t": "fam",
+    "id": "kraken",
+    "n": 1
+   }
+  },
+  {
+   "id": "dragao",
+   "nome": "Asas Antigas",
+   "texto": "Invoque um Dragão Ancestral",
+   "meta": {
+    "t": "fam",
+    "id": "dragao",
+    "n": 1
+   }
+  },
+  {
+   "id": "man1",
+   "nome": "Milionário",
+   "texto": "1 milhão de mana em todas as eras",
+   "meta": {
+    "t": "manaTotal",
+    "id": "",
+    "n": 1000000
+   }
+  },
+  {
+   "id": "man2",
+   "nome": "Trilionário",
+   "texto": "1 trilhão de mana em todas as eras",
+   "meta": {
+    "t": "manaTotal",
+    "id": "",
+    "n": 1000000000000
+   }
+  },
+  {
+   "id": "man3",
+   "nome": "Mar de Mana",
+   "texto": "1 quintilhão de mana em todas as eras",
+   "meta": {
+    "t": "manaTotal",
+    "id": "",
+    "n": 1000000000000000000
+   }
+  },
+  {
+   "id": "man4",
+   "nome": "Oceano Astral",
+   "texto": "1 septilhão de mana em todas as eras",
+   "meta": {
+    "t": "manaTotal",
+    "id": "",
+    "n": 1e+24
+   }
+  },
+  {
+   "id": "man5",
+   "nome": "Além das Estrelas",
+   "texto": "1 nonilhão de mana em todas as eras",
+   "meta": {
+    "t": "manaTotal",
+    "id": "",
+    "n": 1e+30
+   }
+  },
+  {
+   "id": "com1",
+   "nome": "Olhos no Céu",
+   "texto": "Pegue 10 cometas",
+   "meta": {
+    "t": "cometsCaught",
+    "id": "",
+    "n": 10
+   }
+  },
+  {
+   "id": "com2",
+   "nome": "Caçador de Cometas",
+   "texto": "Pegue 75 cometas",
+   "meta": {
+    "t": "cometsCaught",
+    "id": "",
+    "n": 75
+   }
+  },
+  {
+   "id": "com3",
+   "nome": "Mestre dos Astros",
+   "texto": "Pegue 300 cometas",
+   "meta": {
+    "t": "cometsCaught",
+    "id": "",
+    "n": 300
+   }
+  },
+  {
+   "id": "kil1",
+   "nome": "Guardião",
+   "texto": "Derrote 100 inimigos",
+   "meta": {
+    "t": "kills",
+    "id": "",
+    "n": 100
+   }
+  },
+  {
+   "id": "kil2",
+   "nome": "Sentinela",
+   "texto": "Derrote 2.000 inimigos",
+   "meta": {
+    "t": "kills",
+    "id": "",
+    "n": 2000
+   }
+  },
+  {
+   "id": "kil3",
+   "nome": "Muralha Viva",
+   "texto": "Derrote 20.000 inimigos",
+   "meta": {
+    "t": "kills",
+    "id": "",
+    "n": 20000
+   }
+  },
+  {
+   "id": "tro1",
+   "nome": "Quebra-Pedras",
+   "texto": "Derrote 50 Trolls de Pedra",
+   "meta": {
+    "t": "trolls",
+    "id": "",
+    "n": 50
+   }
+  },
+  {
+   "id": "gos1",
+   "nome": "Pegajoso",
+   "texto": "Derrote 50 Gosmas Arcanas",
+   "meta": {
+    "t": "gosmas",
+    "id": "",
+    "n": 50
+   }
+  },
+  {
+   "id": "tro2",
+   "nome": "Britadeira Arcana",
+   "texto": "Derrote 500 Trolls de Pedra",
+   "meta": {
+    "t": "trolls",
+    "id": "",
+    "n": 500
+   }
+  },
+  {
+   "id": "cmb1",
+   "nome": "Dedos Velozes",
+   "texto": "Chegue ao combo de toques ×2 (50 toques seguidos)",
+   "meta": {
+    "t": "bestCombo",
+    "id": "",
+    "n": 50
+   }
+  },
+  {
+   "id": "cmb2",
+   "nome": "Mãos de Relâmpago",
+   "texto": "Chegue ao combo de toques ×3 (100 toques seguidos)",
+   "meta": {
+    "t": "bestCombo",
+    "id": "",
+    "n": 100
+   }
+  },
+  {
+   "id": "lic1",
+   "nome": "Exorcista",
+   "texto": "Derrote o Lich da Névoa Eterna",
+   "meta": {
+    "t": "lichs",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "lic2",
+   "nome": "Caçador de Lichs",
+   "texto": "Derrote o Lich da Névoa Eterna 10 vezes",
+   "meta": {
+    "t": "lichs",
+    "id": "",
+    "n": 10
+   }
+  },
+  {
+   "id": "hor1",
+   "nome": "Noite Longa",
+   "texto": "Vença a horda 10",
+   "meta": {
+    "t": "bestWave",
+    "id": "",
+    "n": 10
+   }
+  },
+  {
+   "id": "hor2",
+   "nome": "Lua de Sangue",
+   "texto": "Vença a horda 25",
+   "meta": {
+    "t": "bestWave",
+    "id": "",
+    "n": 25
+   }
+  },
+  {
+   "id": "hor3",
+   "nome": "Fim das Trevas",
+   "texto": "Vença a horda 50",
+   "meta": {
+    "t": "bestWave",
+    "id": "",
+    "n": 50
+   }
+  },
+  {
+   "id": "awk1",
+   "nome": "Despertado",
+   "texto": "Desperte a torre",
+   "meta": {
+    "t": "despertares",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "awk2",
+   "nome": "Ciclo das Eras",
+   "texto": "Desperte 5 vezes",
+   "meta": {
+    "t": "despertares",
+    "id": "",
+    "n": 5
+   }
+  },
+  {
+   "id": "awk3",
+   "nome": "Eterno Retorno",
+   "texto": "Desperte 20 vezes",
+   "meta": {
+    "t": "despertares",
+    "id": "",
+    "n": 20
+   }
+  },
+  {
+   "id": "mer1",
+   "nome": "Bom Freguês",
+   "texto": "Compre 5 ofertas do mercador",
+   "meta": {
+    "t": "merBought",
+    "id": "",
+    "n": 5
+   }
+  },
+  {
+   "id": "mer2",
+   "nome": "Sócio do Mercador",
+   "texto": "Compre 30 ofertas do mercador",
+   "meta": {
+    "t": "merBought",
+    "id": "",
+    "n": 30
+   }
+  },
+  {
+   "id": "chu",
+   "nome": "Dança da Chuva",
+   "texto": "Veja 10 Chuvas de Mana",
+   "meta": {
+    "t": "rains",
+    "id": "",
+    "n": 10
+   }
+  },
+  {
+   "id": "dia1",
+   "nome": "Rotina Mágica",
+   "texto": "Complete as tarefas de um dia",
+   "meta": {
+    "t": "dailySets",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "dia2",
+   "nome": "Semana de Estudos",
+   "texto": "Complete as tarefas de 7 dias",
+   "meta": {
+    "t": "dailySets",
+    "id": "",
+    "n": 7
+   }
+  },
+  {
+   "id": "rel1",
+   "nome": "Colecionador",
+   "texto": "5 relíquias diferentes",
+   "meta": {
+    "t": "reliquias",
+    "id": "",
+    "n": 5
+   }
+  },
+  {
+   "id": "rel2",
+   "nome": "Museu Arcano",
+   "texto": "Todas as relíquias",
+   "meta": {
+    "t": "reliquias",
+    "id": "",
+    "n": 20
+   }
+  },
+  {
+   "id": "toq4",
+   "nome": "Toque Lendário",
+   "texto": "200.000 toques numa torre",
+   "meta": {
+    "t": "toques",
+    "id": "",
+    "n": 200000
+   }
+  },
+  {
+   "id": "ond1",
+   "nome": "Maré Rúnica",
+   "texto": "Solte 10 Ondas do Cajado",
+   "meta": {
+    "t": "waves",
+    "id": "",
+    "n": 10
+   }
+  },
+  {
+   "id": "ond2",
+   "nome": "Tsunami Arcano",
+   "texto": "Solte 200 Ondas do Cajado",
+   "meta": {
+    "t": "waves",
+    "id": "",
+    "n": 200
+   }
+  },
+  {
+   "id": "pth1",
+   "nome": "Escolha do Arquimago",
+   "texto": "Escolha o caminho da Aurora ou do Eclipse",
+   "meta": {
+    "t": "caminho",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "arv1",
+   "nome": "Jardineiro Rúnico",
+   "texto": "Tenha 15 nós da Árvore Rúnica",
+   "meta": {
+    "t": "nos",
+    "id": "",
+    "n": 15
+   }
+  },
+  {
+   "id": "fam5",
+   "nome": "Mil Vozes",
+   "texto": "Tenha 1.000 de um mesmo familiar",
+   "meta": {
+    "t": "maiorFamiliar",
+    "id": "",
+    "n": 1000
+   }
+  },
+  {
+   "id": "man6",
+   "nome": "Infinito Arcano",
+   "texto": "1 quatuordecilhão de mana em todas as eras",
+   "meta": {
+    "t": "manaTotal",
+    "id": "",
+    "n": 1e+45
+   }
+  },
+  {
+   "id": "hor4",
+   "nome": "Alvorada Eterna",
+   "texto": "Vença a horda 100",
+   "meta": {
+    "t": "bestWave",
+    "id": "",
+    "n": 100
+   }
+  },
+  {
+   "id": "sin1",
+   "nome": "Primeiro Acorde",
+   "texto": "Faça uma Sinfonia Arcana",
+   "meta": {
+    "t": "sinfonias",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "sin2",
+   "nome": "Maestro do Cajado",
+   "texto": "Faça 50 Sinfonias Arcanas",
+   "meta": {
+    "t": "sinfonias",
+    "id": "",
+    "n": 50
+   }
+  },
+  {
+   "id": "sin3",
+   "nome": "Orquestra Celeste",
+   "texto": "Faça 500 Sinfonias Arcanas",
+   "meta": {
+    "t": "sinfonias",
+    "id": "",
+    "n": 500
+   }
+  },
+  {
+   "id": "ven1",
+   "nome": "Senhor dos Ventos",
+   "texto": "Deixe o Vendaval Arcano no nível 10",
+   "meta": {
+    "t": "feitico",
+    "id": "vento",
+    "n": 10
+   }
+  },
+  {
+   "id": "vig1",
+   "nome": "Olhos Sempre Abertos",
+   "texto": "Deixe a Vigília do Cajado no nível máximo",
+   "meta": {
+    "t": "no",
+    "id": "vigilia",
+    "n": 3
+   }
+  },
+  {
+   "id": "car1",
+   "nome": "Mão Paciente",
+   "texto": "Solte a carga do Cajado em Repouso",
+   "meta": {
+    "t": "cargas",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "car2",
+   "nome": "Gema Cheia",
+   "texto": "Solte 100 cargas do Cajado em Repouso",
+   "meta": {
+    "t": "cargas",
+    "id": "",
+    "n": 100
+   }
+  },
+  {
+   "id": "car3",
+   "nome": "Silêncio que Rende",
+   "texto": "Solte 1.000 cargas do Cajado em Repouso",
+   "meta": {
+    "t": "cargas",
+    "id": "",
+    "n": 1000
+   }
+  },
+  {
+   "id": "rit1",
+   "nome": "Primeira Batida",
+   "texto": "Toque no cristal no compasso da gema",
+   "meta": {
+    "t": "compassos",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "rit2",
+   "nome": "Mão Ritmada",
+   "texto": "Acerte 250 toques no compasso",
+   "meta": {
+    "t": "compassos",
+    "id": "",
+    "n": 250
+   }
+  },
+  {
+   "id": "rit3",
+   "nome": "Maestro do Cajado",
+   "texto": "Acerte 2.500 toques no compasso",
+   "meta": {
+    "t": "compassos",
+    "id": "",
+    "n": 2500
+   }
+  },
+  {
+   "id": "raj1",
+   "nome": "Primeira Rajada",
+   "texto": "Solte uma Rajada Rúnica (100 toques no cristal)",
+   "meta": {
+    "t": "rajadas",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "raj2",
+   "nome": "Dedos de Trovão",
+   "texto": "Solte 50 Rajadas Rúnicas",
+   "meta": {
+    "t": "rajadas",
+    "id": "",
+    "n": 50
+   }
+  },
+  {
+   "id": "raj3",
+   "nome": "Tempestade de Toques",
+   "texto": "Solte 500 Rajadas Rúnicas",
+   "meta": {
+    "t": "rajadas",
+    "id": "",
+    "n": 500
+   }
+  },
+  {
+   "id": "ser1",
+   "nome": "Três Noites Seguras",
+   "texto": "Vença 3 hordas seguidas sem o escudo cair",
+   "meta": {
+    "t": "serie",
+    "id": "",
+    "n": 3
+   }
+  },
+  {
+   "id": "ser2",
+   "nome": "Muralha Invicta",
+   "texto": "Vença 10 hordas seguidas sem o escudo cair",
+   "meta": {
+    "t": "serie",
+    "id": "",
+    "n": 10
+   }
+  },
+  {
+   "id": "ser3",
+   "nome": "Lenda da Torre",
+   "texto": "Vença 25 hordas seguidas sem o escudo cair",
+   "meta": {
+    "t": "serie",
+    "id": "",
+    "n": 25
+   }
+  },
+  {
+   "id": "afi1",
+   "nome": "Mão Firme",
+   "texto": "Chegue ao nível 5 da Afinidade do Cajado",
+   "meta": {
+    "t": "afinidade",
+    "id": "",
+    "n": 2500
+   }
+  },
+  {
+   "id": "afi2",
+   "nome": "Cajado Companheiro",
+   "texto": "Chegue ao nível 20 da Afinidade do Cajado",
+   "meta": {
+    "t": "afinidade",
+    "id": "",
+    "n": 40000
+   }
+  },
+  {
+   "id": "afi3",
+   "nome": "Um Só com o Cajado",
+   "texto": "Chegue ao nível 50 da Afinidade do Cajado",
+   "meta": {
+    "t": "afinidade",
+    "id": "",
+    "n": 250000
+   }
+  },
+  {
+   "id": "tra1",
+   "nome": "Comporta Aberta",
+   "texto": "Libere 1 Transbordo do Cajado",
+   "meta": {
+    "t": "transbordos",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "tra2",
+   "nome": "Mãos Ligeiras",
+   "texto": "Libere 25 Transbordos do Cajado",
+   "meta": {
+    "t": "transbordos",
+    "id": "",
+    "n": 25
+   }
+  },
+  {
+   "id": "tra3",
+   "nome": "Senhor das Cheias",
+   "texto": "Libere 150 Transbordos do Cajado",
+   "meta": {
+    "t": "transbordos",
+    "id": "",
+    "n": 150
+   }
+  },
+  {
+   "id": "cen1",
+   "nome": "Faísca de Sorte",
+   "texto": "Solte 1 Centelha Rara",
+   "meta": {
+    "t": "centelhas",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "cen2",
+   "nome": "Mão Abençoada",
+   "texto": "Solte 100 Centelhas Raras",
+   "meta": {
+    "t": "centelhas",
+    "id": "",
+    "n": 100
+   }
+  },
+  {
+   "id": "cen3",
+   "nome": "Chuva de Centelhas",
+   "texto": "Solte 1.000 Centelhas Raras",
+   "meta": {
+    "t": "centelhas",
+    "id": "",
+    "n": 1000
+   }
+  },
+  {
+   "id": "foc1",
+   "nome": "Mente Quieta",
+   "texto": "Fique 5 minutos seguidos em Concentração Arcana",
+   "meta": {
+    "t": "focoMax",
+    "id": "",
+    "n": 5
+   }
+  },
+  {
+   "id": "foc2",
+   "nome": "Olhar Fixo",
+   "texto": "Fique 15 minutos seguidos em Concentração Arcana",
+   "meta": {
+    "t": "focoMax",
+    "id": "",
+    "n": 15
+   }
+  },
+  {
+   "id": "foc3",
+   "nome": "Transe do Arquimago",
+   "texto": "Chegue à Concentração Arcana máxima (30 minutos)",
+   "meta": {
+    "t": "focoMax",
+    "id": "",
+    "n": 30
+   }
+  },
+  {
+   "id": "eru1",
+   "nome": "Cajado em Brasa",
+   "texto": "Provoque 1 Erupção do Cajado",
+   "meta": {
+    "t": "erupcoes",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "eru2",
+   "nome": "Mãos de Fogo",
+   "texto": "Provoque 25 Erupções do Cajado",
+   "meta": {
+    "t": "erupcoes",
+    "id": "",
+    "n": 25
+   }
+  },
+  {
+   "id": "eru3",
+   "nome": "Coração de Vulcão",
+   "texto": "Provoque 250 Erupções do Cajado",
+   "meta": {
+    "t": "erupcoes",
+    "id": "",
+    "n": 250
+   }
+  },
+  {
+   "id": "pet1",
+   "nome": "Casca Quebrada",
+   "texto": "Choque o Ovo Rúnico",
+   "meta": {
+    "t": "raposa",
+    "id": "",
+    "n": 3
+   }
+  },
+  {
+   "id": "pet2",
+   "nome": "Fogo-Raposa",
+   "texto": "Leve sua raposa até Raposa Rúnica (nível 25)",
+   "meta": {
+    "t": "raposa",
+    "id": "",
+    "n": 25
+   }
+  },
+  {
+   "id": "pet3",
+   "nome": "Nove Caudas",
+   "texto": "Leve sua raposa até Raposa Celestial (nível 80)",
+   "meta": {
+    "t": "raposa",
+    "id": "",
+    "n": 80
+   }
+  },
+  {
+   "id": "pet4",
+   "nome": "Exploradora",
+   "texto": "Mande a raposa em 10 expedições",
+   "meta": {
+    "t": "viagens",
+    "id": "",
+    "n": 10
+   }
+  },
+  {
+   "id": "cst1",
+   "nome": "Olhos no Céu",
+   "texto": "Desenhe sua primeira constelação",
+   "meta": {
+    "t": "constTotal",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "cst2",
+   "nome": "Atlas Completo",
+   "texto": "Descubra as 9 constelações",
+   "meta": {
+    "t": "constelacoes",
+    "id": "",
+    "n": 9
+   }
+  },
+  {
+   "id": "cst3",
+   "nome": "Astrônomo da Torre",
+   "texto": "Desenhe 150 constelações",
+   "meta": {
+    "t": "constTotal",
+    "id": "",
+    "n": 150
+   }
+  },
+  {
+   "id": "wx2",
+   "nome": "Amigo Gelado",
+   "texto": "Ganhe o presente de um boneco de neve",
+   "meta": {
+    "t": "snowmen",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "wx1",
+   "nome": "Depois da Tempestade",
+   "texto": "Veja um arco-íris sobre a torre",
+   "meta": {
+    "t": "rainbows",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "gif1",
+   "nome": "Freguês da Torre",
+   "texto": "Abra presentes em 7 dias seguidos",
+   "meta": {
+    "t": "presentes",
+    "id": "",
+    "n": 7
+   }
+  },
+  {
+   "id": "bes1",
+   "nome": "Caçador da Névoa",
+   "texto": "Enfrente todas as criaturas do Bestiário",
+   "meta": {
+    "t": "bichos",
+    "id": "",
+    "n": 12
+   }
+  },
+  {
+   "id": "bes2",
+   "nome": "Mestre do Bestiário",
+   "texto": "Junte 30 estrelas no Bestiário",
+   "meta": {
+    "t": "estrelasDosBichos",
+    "id": "",
+    "n": 30
+   }
+  },
+  {
+   "id": "gar1",
+   "nome": "Mão Verde",
+   "texto": "Colha sua primeira planta do jardim",
+   "meta": {
+    "t": "colheitas",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "gar2",
+   "nome": "Jardineiro Arcano",
+   "texto": "Colha 100 plantas",
+   "meta": {
+    "t": "colheitas",
+    "id": "",
+    "n": 100
+   }
+  },
+  {
+   "id": "gar3",
+   "nome": "Flor da Meia-Noite",
+   "texto": "Colha um Lírio-lunar",
+   "meta": {
+    "t": "lirios",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "fis1",
+   "nome": "Primeira Fisgada",
+   "texto": "Pesque um peixe no lago",
+   "meta": {
+    "t": "peixes",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "fis2",
+   "nome": "Pescador de Estrelas",
+   "texto": "Pesque um Peixe-estrela",
+   "meta": {
+    "t": "peixe",
+    "id": "estrela",
+    "n": 1
+   }
+  },
+  {
+   "id": "fis3",
+   "nome": "Mestre do Lago",
+   "texto": "Pesque 150 peixes",
+   "meta": {
+    "t": "peixes",
+    "id": "",
+    "n": 150
+   }
+  },
+  {
+   "id": "wel1",
+   "nome": "Moeda da Sorte",
+   "texto": "Jogue uma moeda no Poço dos Desejos",
+   "meta": {
+    "t": "moedas",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "wel2",
+   "nome": "Freguês do Poço",
+   "texto": "Jogue 50 moedas no poço",
+   "meta": {
+    "t": "moedas",
+    "id": "",
+    "n": 50
+   }
+  },
+  {
+   "id": "wel3",
+   "nome": "Desejo Realizado",
+   "texto": "Tenha um desejo realizado no poço",
+   "meta": {
+    "t": "desejos",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "blo1",
+   "nome": "Sob a Lua Vermelha",
+   "texto": "Vença uma horda de Lua de Sangue",
+   "meta": {
+    "t": "bloodWins",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "blo2",
+   "nome": "Caçador da Lua de Sangue",
+   "texto": "Vença 10 hordas de Lua de Sangue",
+   "meta": {
+    "t": "bloodWins",
+    "id": "",
+    "n": 10
+   }
+  },
+  {
+   "id": "vag1",
+   "nome": "Luz na Palma",
+   "texto": "Pegue um vagalume à noite",
+   "meta": {
+    "t": "flies",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "vag2",
+   "nome": "Pote Cheio",
+   "texto": "Encha um pote de vagalumes numa noite",
+   "meta": {
+    "t": "jars",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "vag3",
+   "nome": "Guardião das Luzinhas",
+   "texto": "Pegue 500 vagalumes",
+   "meta": {
+    "t": "flies",
+    "id": "",
+    "n": 500
+   }
+  },
+  {
+   "id": "tem1",
+   "nome": "Para-raios Vivo",
+   "texto": "Guarde a energia de um raio no cajado",
+   "meta": {
+    "t": "bolts",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "tem2",
+   "nome": "Filho da Tempestade",
+   "texto": "Guarde 25 raios no cajado",
+   "meta": {
+    "t": "bolts",
+    "id": "",
+    "n": 25
+   }
+  },
+  {
+   "id": "tem3",
+   "nome": "Senhor dos Trovões",
+   "texto": "Guarde 150 raios no cajado",
+   "meta": {
+    "t": "bolts",
+    "id": "",
+    "n": 150
+   }
+  },
+  {
+   "id": "nat1",
+   "nome": "Espírito Natalino",
+   "texto": "Pendure uma bola na árvore de Natal",
+   "meta": {
+    "t": "xmasTotal",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "nat2",
+   "nome": "Estrela no Topo",
+   "texto": "Complete a árvore de Natal com 30 bolas",
+   "meta": {
+    "t": "bolasDeNatal",
+    "id": "",
+    "n": 30
+   }
+  },
+  {
+   "id": "bau1",
+   "nome": "Caçador de Tesouros",
+   "texto": "Abra um baú encantado",
+   "meta": {
+    "t": "baus",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "bau2",
+   "nome": "Arrombador Arcano",
+   "texto": "Abra 50 baús",
+   "meta": {
+    "t": "baus",
+    "id": "",
+    "n": 50
+   }
+  },
+  {
+   "id": "bau3",
+   "nome": "Sorte Dourada",
+   "texto": "Abra um Baú de Ouro",
+   "meta": {
+    "t": "bausDeOuro",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "con1",
+   "nome": "A Serviço do Conselho",
+   "texto": "Cumpra um Contrato do Conselho",
+   "meta": {
+    "t": "contratos",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "con2",
+   "nome": "Mago de Confiança",
+   "texto": "Cumpra 10 Contratos do Conselho",
+   "meta": {
+    "t": "contratos",
+    "id": "",
+    "n": 10
+   }
+  },
+  {
+   "id": "con3",
+   "nome": "Cadeira no Conselho",
+   "texto": "Cumpra 50 Contratos do Conselho",
+   "meta": {
+    "t": "contratos",
+    "id": "",
+    "n": 50
+   }
+  },
+  {
+   "id": "eco1",
+   "nome": "Primeiro Eco",
+   "texto": "Complete um Eco Rúnico",
+   "meta": {
+    "t": "ecos",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "eco2",
+   "nome": "Memória de Runas",
+   "texto": "Complete 25 Ecos Rúnicos",
+   "meta": {
+    "t": "ecos",
+    "id": "",
+    "n": 25
+   }
+  },
+  {
+   "id": "eco3",
+   "nome": "Eco Perfeito",
+   "texto": "Complete um Eco Rúnico de 6 runas",
+   "meta": {
+    "t": "ecoBest",
+    "id": "",
+    "n": 6
+   }
+  },
+  {
+   "id": "for1",
+   "nome": "Primeira Forja",
+   "texto": "Forje o cajado pela primeira vez",
+   "meta": {
+    "t": "forja",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "for2",
+   "nome": "Cajado de Ouro",
+   "texto": "Forje o cajado em Ouro Solar",
+   "meta": {
+    "t": "forja",
+    "id": "",
+    "n": 3
+   }
+  },
+  {
+   "id": "for3",
+   "nome": "Luz Astral",
+   "texto": "Forje o cajado até a Luz Astral",
+   "meta": {
+    "t": "forja",
+    "id": "",
+    "n": 6
+   }
+  },
+  {
+   "id": "lib1",
+   "nome": "Primeira Lição",
+   "texto": "Conclua um estudo na Biblioteca Arcana",
+   "meta": {
+    "t": "estudos",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "lib2",
+   "nome": "Leitor Assíduo",
+   "texto": "Conclua 15 estudos na Biblioteca Arcana",
+   "meta": {
+    "t": "estudos",
+    "id": "",
+    "n": 15
+   }
+  },
+  {
+   "id": "lib3",
+   "nome": "Sábio da Torre",
+   "texto": "Conclua os 60 estudos da Biblioteca Arcana",
+   "meta": {
+    "t": "estudos",
+    "id": "",
+    "n": 60
+   }
+  },
+  {
+   "id": "bal1",
+   "nome": "Carona nas Nuvens",
+   "texto": "Pegue um Balão da Sorte",
+   "meta": {
+    "t": "balloons",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "bal2",
+   "nome": "Colecionador de Balões",
+   "texto": "Pegue 10 Balões da Sorte",
+   "meta": {
+    "t": "balloons",
+    "id": "",
+    "n": 10
+   }
+  },
+  {
+   "id": "bal3",
+   "nome": "Rei dos Céus",
+   "texto": "Pegue 50 Balões da Sorte",
+   "meta": {
+    "t": "balloons",
+    "id": "",
+    "n": 50
+   }
+  },
+  {
+   "id": "alq1",
+   "nome": "Aprendiz de Alquimia",
+   "texto": "Prepare um elixir no Caldeirão",
+   "meta": {
+    "t": "elixires",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "alq2",
+   "nome": "Mestre Alquimista",
+   "texto": "Prepare 50 elixires no Caldeirão",
+   "meta": {
+    "t": "elixires",
+    "id": "",
+    "n": 50
+   }
+  },
+  {
+   "id": "alq3",
+   "nome": "Banquete de Elixires",
+   "texto": "Tenha os 4 elixires ativos ao mesmo tempo",
+   "meta": {
+    "t": "elixiresJuntos",
+    "id": "",
+    "n": 4
+   }
+  },
+  {
+   "id": "mem1",
+   "nome": "Mente Desperta",
+   "texto": "Termine um treino de Runas de Memória",
+   "meta": {
+    "t": "memorias",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "mem2",
+   "nome": "Memória Arcana",
+   "texto": "Acerte 6 sequências num treino de Runas de Memória",
+   "meta": {
+    "t": "memoriaRecorde",
+    "id": "",
+    "n": 6
+   }
+  },
+  {
+   "id": "mem3",
+   "nome": "Mente de Arquimago",
+   "texto": "Repita uma sequência de 10 runas nas Runas de Memória",
+   "meta": {
+    "t": "memoriaRecorde",
+    "id": "",
+    "n": 8
+   }
+  },
+  {
+   "id": "due1",
+   "nome": "Primeiro Duelo",
+   "texto": "Vença um Duelo Arcano",
+   "meta": {
+    "t": "duels",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "due2",
+   "nome": "Duelista",
+   "texto": "Vença 25 Duelos Arcanos",
+   "meta": {
+    "t": "duels",
+    "id": "",
+    "n": 25
+   }
+  },
+  {
+   "id": "due3",
+   "nome": "Arquimago Invicto",
+   "texto": "Vença o mago rival no nível 20",
+   "meta": {
+    "t": "rival",
+    "id": "",
+    "n": 20
+   }
+  },
+  {
+   "id": "fen1",
+   "nome": "Selador de Fendas",
+   "texto": "Sele uma Fenda das Sombras sem deixar nenhuma sombra escapar",
+   "meta": {
+    "t": "rifts",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "fen2",
+   "nome": "Caçador de Sombras",
+   "texto": "Desfaça 100 sombras",
+   "meta": {
+    "t": "wisps",
+    "id": "",
+    "n": 100
+   }
+  },
+  {
+   "id": "fen3",
+   "nome": "Guardião da Clareira",
+   "texto": "Sele 25 Fendas das Sombras",
+   "meta": {
+    "t": "rifts",
+    "id": "",
+    "n": 25
+   }
+  },
+  {
+   "id": "met1",
+   "nome": "Quebra-Estrelas",
+   "texto": "Quebre um Meteoro Rúnico no ar",
+   "meta": {
+    "t": "meteors",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "met2",
+   "nome": "Céu Limpo",
+   "texto": "Quebre 25 Meteoros Rúnicos no ar",
+   "meta": {
+    "t": "meteors",
+    "id": "",
+    "n": 25
+   }
+  },
+  {
+   "id": "met3",
+   "nome": "Guardião do Firmamento",
+   "texto": "Quebre 100 Meteoros Rúnicos no ar",
+   "meta": {
+    "t": "meteors",
+    "id": "",
+    "n": 100
+   }
+  },
+  {
+   "id": "ley1",
+   "nome": "Ancorador",
+   "texto": "Ancore um Nó de Ley ao cajado",
+   "meta": {
+    "t": "leys",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "ley2",
+   "nome": "Trama de Ley",
+   "texto": "Mantenha 3 Nós de Ley ancorados ao mesmo tempo",
+   "meta": {
+    "t": "leyMax",
+    "id": "",
+    "n": 3
+   }
+  },
+  {
+   "id": "ley3",
+   "nome": "Senhor das Linhas",
+   "texto": "Ancore 100 Nós de Ley",
+   "meta": {
+    "t": "leys",
+    "id": "",
+    "n": 100
+   }
+  },
+  {
+   "id": "fus1",
+   "nome": "Primeira Liga",
+   "texto": "Funda duas Pedras Rúnicas",
+   "meta": {
+    "t": "fusoes",
+    "id": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "fus2",
+   "nome": "Pedra Perfeita",
+   "texto": "Crie uma Pedra Rúnica nível VIII",
+   "meta": {
+    "t": "pedra",
+    "id": "",
+    "n": 8
+   }
+  },
+  {
+   "id": "fus3",
+   "nome": "Mestre Fundidor",
+   "texto": "Faça 250 fusões de Pedras Rúnicas",
+   "meta": {
+    "t": "fusoes",
+    "id": "",
+    "n": 250
+   }
+  },
+  {
+   "id": "spl1",
+   "nome": "Grimório Completo",
+   "texto": "Aprenda os 6 feitiços de batalha",
+   "meta": {
+    "t": "feiticos",
+    "id": "",
+    "n": 6
+   }
+  }
+ ],
+ "gruposDeConquistas": [
+  {
+   "nome": "Toques",
+   "icone": "i_hand",
+   "cor": "#2f8f9a",
+   "conquistas": [
+    "toq1",
+    "toq2",
+    "toq3",
+    "cmb1",
+    "cmb2",
+    "toq4",
+    "rit1",
+    "rit2",
+    "rit3",
+    "raj1",
+    "raj2",
+    "raj3"
+   ]
+  },
+  {
+   "nome": "Cajado",
+   "icone": "i_wand",
+   "cor": "#7a4ac8",
+   "conquistas": [
+    "ond1",
+    "ond2",
+    "vig1",
+    "car1",
+    "car2",
+    "car3",
+    "afi1",
+    "afi2",
+    "afi3",
+    "tra1",
+    "tra2",
+    "tra3",
+    "cen1",
+    "cen2",
+    "cen3",
+    "foc1",
+    "foc2",
+    "foc3",
+    "eru1",
+    "eru2",
+    "eru3",
+    "tem1",
+    "tem2",
+    "tem3",
+    "for1",
+    "for2",
+    "for3"
+   ]
+  },
+  {
+   "nome": "Familiares",
+   "icone": "i_paw",
+   "cor": "#c0702c",
+   "conquistas": [
+    "fam1",
+    "fam2",
+    "fam3",
+    "fam4",
+    "fenix",
+    "ent",
+    "tita",
+    "kraken",
+    "dragao",
+    "fam5"
+   ]
+  },
+  {
+   "nome": "Mana e Despertar",
+   "icone": "i_mana",
+   "cor": "#2f7fc0",
+   "conquistas": [
+    "man1",
+    "man2",
+    "man3",
+    "man4",
+    "man5",
+    "awk1",
+    "awk2",
+    "awk3",
+    "pth1",
+    "arv1",
+    "man6"
+   ]
+  },
+  {
+   "nome": "Batalha",
+   "icone": "i_sword",
+   "cor": "#b03a4a",
+   "conquistas": [
+    "kil1",
+    "kil2",
+    "kil3",
+    "tro1",
+    "gos1",
+    "tro2",
+    "lic1",
+    "lic2",
+    "hor1",
+    "hor2",
+    "hor3",
+    "hor4",
+    "sin1",
+    "sin2",
+    "sin3",
+    "ven1",
+    "ser1",
+    "ser2",
+    "ser3",
+    "bes1",
+    "bes2",
+    "blo1",
+    "blo2",
+    "due1",
+    "due2",
+    "due3",
+    "spl1"
+   ]
+  },
+  {
+   "nome": "Céu",
+   "icone": "i_comet",
+   "cor": "#3f50b8",
+   "conquistas": [
+    "com1",
+    "com2",
+    "com3",
+    "chu",
+    "cst1",
+    "cst2",
+    "cst3",
+    "wx2",
+    "wx1",
+    "bal1",
+    "bal2",
+    "bal3",
+    "met1",
+    "met2",
+    "met3"
+   ]
+  },
+  {
+   "nome": "Natureza",
+   "icone": "i_sprout",
+   "cor": "#4a8f3a",
+   "conquistas": [
+    "pet1",
+    "pet2",
+    "pet3",
+    "pet4",
+    "gar1",
+    "gar2",
+    "gar3",
+    "fis1",
+    "fis2",
+    "fis3",
+    "wel1",
+    "wel2",
+    "wel3",
+    "vag1",
+    "vag2",
+    "vag3",
+    "nat1",
+    "nat2"
+   ]
+  },
+  {
+   "nome": "Ofícios e tesouros",
+   "icone": "i_key",
+   "cor": "#b8862a",
+   "conquistas": [
+    "mer1",
+    "mer2",
+    "dia1",
+    "dia2",
+    "rel1",
+    "rel2",
+    "gif1",
+    "bau1",
+    "bau2",
+    "bau3",
+    "con1",
+    "con2",
+    "con3",
+    "eco1",
+    "eco2",
+    "eco3",
+    "lib1",
+    "lib2",
+    "lib3",
+    "alq1",
+    "alq2",
+    "alq3",
+    "mem1",
+    "mem2",
+    "mem3",
+    "fen1",
+    "fen2",
+    "fen3",
+    "ley1",
+    "ley2",
+    "ley3",
+    "fus1",
+    "fus2",
+    "fus3"
+   ]
+  }
+ ],
  "melhorias": [
   {
    "id": "toq1",
@@ -19545,6 +21299,636 @@
    ]
   },
   {
+   "id": "selo1",
+   "nome": "Selo das Conquistas I",
+   "desc": "Cada conquista vale +0,1% a mais de produção.",
+   "req": "Ganhe 5 conquistas",
+   "tipo": "achx",
+   "mult": 0,
+   "soma": 0.001,
+   "chances": [],
+   "gens": [],
+   "custo": 30000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "conquistas",
+     "id": "",
+     "n": 5
+    }
+   ]
+  },
+  {
+   "id": "selo2",
+   "nome": "Selo das Conquistas II",
+   "desc": "Toques +10%.",
+   "req": "Ganhe 10 conquistas",
+   "tipo": "click",
+   "mult": 1.1,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 90000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "conquistas",
+     "id": "",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "selo3",
+   "nome": "Selo das Conquistas III",
+   "desc": "Cada conquista vale +0,1% a mais de produção.",
+   "req": "Ganhe 15 conquistas",
+   "tipo": "achx",
+   "mult": 0,
+   "soma": 0.001,
+   "chances": [],
+   "gens": [],
+   "custo": 270000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "conquistas",
+     "id": "",
+     "n": 15
+    }
+   ]
+  },
+  {
+   "id": "selo4",
+   "nome": "Selo das Conquistas IV",
+   "desc": "Toques +10%.",
+   "req": "Ganhe 20 conquistas",
+   "tipo": "click",
+   "mult": 1.1,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 810000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "conquistas",
+     "id": "",
+     "n": 20
+    }
+   ]
+  },
+  {
+   "id": "selo5",
+   "nome": "Selo das Conquistas V",
+   "desc": "Cada conquista vale +0,1% a mais de produção.",
+   "req": "Ganhe 25 conquistas",
+   "tipo": "achx",
+   "mult": 0,
+   "soma": 0.001,
+   "chances": [],
+   "gens": [],
+   "custo": 2430000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "conquistas",
+     "id": "",
+     "n": 25
+    }
+   ]
+  },
+  {
+   "id": "selo6",
+   "nome": "Selo das Conquistas VI",
+   "desc": "Toques +10%.",
+   "req": "Ganhe 30 conquistas",
+   "tipo": "click",
+   "mult": 1.1,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 7290000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "conquistas",
+     "id": "",
+     "n": 30
+    }
+   ]
+  },
+  {
+   "id": "selo7",
+   "nome": "Selo das Conquistas VII",
+   "desc": "Cada conquista vale +0,1% a mais de produção.",
+   "req": "Ganhe 35 conquistas",
+   "tipo": "achx",
+   "mult": 0,
+   "soma": 0.001,
+   "chances": [],
+   "gens": [],
+   "custo": 21870000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "conquistas",
+     "id": "",
+     "n": 35
+    }
+   ]
+  },
+  {
+   "id": "selo8",
+   "nome": "Selo das Conquistas VIII",
+   "desc": "Toques +10%.",
+   "req": "Ganhe 40 conquistas",
+   "tipo": "click",
+   "mult": 1.1,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 65610000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "conquistas",
+     "id": "",
+     "n": 40
+    }
+   ]
+  },
+  {
+   "id": "selo9",
+   "nome": "Selo das Conquistas IX",
+   "desc": "Cada conquista vale +0,1% a mais de produção.",
+   "req": "Ganhe 45 conquistas",
+   "tipo": "achx",
+   "mult": 0,
+   "soma": 0.001,
+   "chances": [],
+   "gens": [],
+   "custo": 196830000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "conquistas",
+     "id": "",
+     "n": 45
+    }
+   ]
+  },
+  {
+   "id": "selo10",
+   "nome": "Selo das Conquistas X",
+   "desc": "Toques +10%.",
+   "req": "Ganhe 50 conquistas",
+   "tipo": "click",
+   "mult": 1.1,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 590490000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "conquistas",
+     "id": "",
+     "n": 50
+    }
+   ]
+  },
+  {
+   "id": "selo11",
+   "nome": "Selo das Conquistas XI",
+   "desc": "Cada conquista vale +0,1% a mais de produção.",
+   "req": "Ganhe 55 conquistas",
+   "tipo": "achx",
+   "mult": 0,
+   "soma": 0.001,
+   "chances": [],
+   "gens": [],
+   "custo": 1771470000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "conquistas",
+     "id": "",
+     "n": 55
+    }
+   ]
+  },
+  {
+   "id": "selo12",
+   "nome": "Selo das Conquistas XII",
+   "desc": "Toques +10%.",
+   "req": "Ganhe 60 conquistas",
+   "tipo": "click",
+   "mult": 1.1,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 5314410000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "conquistas",
+     "id": "",
+     "n": 60
+    }
+   ]
+  },
+  {
+   "id": "selo13",
+   "nome": "Selo das Conquistas XIII",
+   "desc": "Cada conquista vale +0,1% a mais de produção.",
+   "req": "Ganhe 65 conquistas",
+   "tipo": "achx",
+   "mult": 0,
+   "soma": 0.001,
+   "chances": [],
+   "gens": [],
+   "custo": 15943230000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "conquistas",
+     "id": "",
+     "n": 65
+    }
+   ]
+  },
+  {
+   "id": "selo14",
+   "nome": "Selo das Conquistas XIV",
+   "desc": "Toques +10%.",
+   "req": "Ganhe 70 conquistas",
+   "tipo": "click",
+   "mult": 1.1,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 47829690000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "conquistas",
+     "id": "",
+     "n": 70
+    }
+   ]
+  },
+  {
+   "id": "selo15",
+   "nome": "Selo das Conquistas XV",
+   "desc": "Cada conquista vale +0,1% a mais de produção.",
+   "req": "Ganhe 75 conquistas",
+   "tipo": "achx",
+   "mult": 0,
+   "soma": 0.001,
+   "chances": [],
+   "gens": [],
+   "custo": 143489070000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "conquistas",
+     "id": "",
+     "n": 75
+    }
+   ]
+  },
+  {
+   "id": "selo16",
+   "nome": "Selo das Conquistas XVI",
+   "desc": "Toques +10%.",
+   "req": "Ganhe 80 conquistas",
+   "tipo": "click",
+   "mult": 1.1,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 430467210000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "conquistas",
+     "id": "",
+     "n": 80
+    }
+   ]
+  },
+  {
+   "id": "selo17",
+   "nome": "Selo das Conquistas XVII",
+   "desc": "Cada conquista vale +0,1% a mais de produção.",
+   "req": "Ganhe 85 conquistas",
+   "tipo": "achx",
+   "mult": 0,
+   "soma": 0.001,
+   "chances": [],
+   "gens": [],
+   "custo": 1291401630000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "conquistas",
+     "id": "",
+     "n": 85
+    }
+   ]
+  },
+  {
+   "id": "selo18",
+   "nome": "Selo das Conquistas XVIII",
+   "desc": "Toques +10%.",
+   "req": "Ganhe 90 conquistas",
+   "tipo": "click",
+   "mult": 1.1,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 3874204890000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "conquistas",
+     "id": "",
+     "n": 90
+    }
+   ]
+  },
+  {
+   "id": "selo19",
+   "nome": "Selo das Conquistas XIX",
+   "desc": "Cada conquista vale +0,1% a mais de produção.",
+   "req": "Ganhe 95 conquistas",
+   "tipo": "achx",
+   "mult": 0,
+   "soma": 0.001,
+   "chances": [],
+   "gens": [],
+   "custo": 11622614670000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "conquistas",
+     "id": "",
+     "n": 95
+    }
+   ]
+  },
+  {
+   "id": "selo20",
+   "nome": "Selo das Conquistas XX",
+   "desc": "Toques +10%.",
+   "req": "Ganhe 100 conquistas",
+   "tipo": "click",
+   "mult": 1.1,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 34867844010000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "conquistas",
+     "id": "",
+     "n": 100
+    }
+   ]
+  },
+  {
+   "id": "selo21",
+   "nome": "Selo das Conquistas XXI",
+   "desc": "Cada conquista vale +0,1% a mais de produção.",
+   "req": "Ganhe 105 conquistas",
+   "tipo": "achx",
+   "mult": 0,
+   "soma": 0.001,
+   "chances": [],
+   "gens": [],
+   "custo": 104603532030000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "conquistas",
+     "id": "",
+     "n": 105
+    }
+   ]
+  },
+  {
+   "id": "selo22",
+   "nome": "Selo das Conquistas XXII",
+   "desc": "Toques +10%.",
+   "req": "Ganhe 110 conquistas",
+   "tipo": "click",
+   "mult": 1.1,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 313810596090000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "conquistas",
+     "id": "",
+     "n": 110
+    }
+   ]
+  },
+  {
+   "id": "selo23",
+   "nome": "Selo das Conquistas XXIII",
+   "desc": "Cada conquista vale +0,1% a mais de produção.",
+   "req": "Ganhe 115 conquistas",
+   "tipo": "achx",
+   "mult": 0,
+   "soma": 0.001,
+   "chances": [],
+   "gens": [],
+   "custo": 941431788270000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "conquistas",
+     "id": "",
+     "n": 115
+    }
+   ]
+  },
+  {
+   "id": "selo24",
+   "nome": "Selo das Conquistas XXIV",
+   "desc": "Toques +10%.",
+   "req": "Ganhe 120 conquistas",
+   "tipo": "click",
+   "mult": 1.1,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 2824295364810000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "conquistas",
+     "id": "",
+     "n": 120
+    }
+   ]
+  },
+  {
+   "id": "selo25",
+   "nome": "Selo das Conquistas XXV",
+   "desc": "Cada conquista vale +0,1% a mais de produção.",
+   "req": "Ganhe 125 conquistas",
+   "tipo": "achx",
+   "mult": 0,
+   "soma": 0.001,
+   "chances": [],
+   "gens": [],
+   "custo": 8472886094430000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "conquistas",
+     "id": "",
+     "n": 125
+    }
+   ]
+  },
+  {
+   "id": "selo26",
+   "nome": "Selo das Conquistas XXVI",
+   "desc": "Toques +10%.",
+   "req": "Ganhe 130 conquistas",
+   "tipo": "click",
+   "mult": 1.1,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 25418658283290000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "conquistas",
+     "id": "",
+     "n": 130
+    }
+   ]
+  },
+  {
+   "id": "selo27",
+   "nome": "Selo das Conquistas XXVII",
+   "desc": "Cada conquista vale +0,1% a mais de produção.",
+   "req": "Ganhe 135 conquistas",
+   "tipo": "achx",
+   "mult": 0,
+   "soma": 0.001,
+   "chances": [],
+   "gens": [],
+   "custo": 76255974849870000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "conquistas",
+     "id": "",
+     "n": 135
+    }
+   ]
+  },
+  {
+   "id": "selo28",
+   "nome": "Selo das Conquistas XXVIII",
+   "desc": "Toques +10%.",
+   "req": "Ganhe 140 conquistas",
+   "tipo": "click",
+   "mult": 1.1,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 228767924549610000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "conquistas",
+     "id": "",
+     "n": 140
+    }
+   ]
+  },
+  {
+   "id": "selo29",
+   "nome": "Selo das Conquistas XXIX",
+   "desc": "Cada conquista vale +0,1% a mais de produção.",
+   "req": "Ganhe 145 conquistas",
+   "tipo": "achx",
+   "mult": 0,
+   "soma": 0.001,
+   "chances": [],
+   "gens": [],
+   "custo": 686303773648830000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "conquistas",
+     "id": "",
+     "n": 145
+    }
+   ]
+  },
+  {
+   "id": "selo30",
+   "nome": "Selo das Conquistas XXX",
+   "desc": "Toques +10%.",
+   "req": "Ganhe 150 conquistas",
+   "tipo": "click",
+   "mult": 1.1,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 2058911320946490000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "conquistas",
+     "id": "",
+     "n": 150
+    }
+   ]
+  },
+  {
    "id": "tr_selo2",
    "nome": "Pena de Grafite",
    "desc": "Toques +25%.",
@@ -20634,36 +23018,6 @@
   "raizley",
   "tramaley",
   "diapasao",
-  "coro",
-  "selo1",
-  "selo2",
-  "selo3",
-  "selo4",
-  "selo5",
-  "selo6",
-  "selo7",
-  "selo8",
-  "selo9",
-  "selo10",
-  "selo11",
-  "selo12",
-  "selo13",
-  "selo14",
-  "selo15",
-  "selo16",
-  "selo17",
-  "selo18",
-  "selo19",
-  "selo20",
-  "selo21",
-  "selo22",
-  "selo23",
-  "selo24",
-  "selo25",
-  "selo26",
-  "selo27",
-  "selo28",
-  "selo29",
-  "selo30"
+  "coro"
  ]
 }

@@ -19,7 +19,7 @@ namespace TorreDasRunas
             // o ateliê, com o mago e a raposa como estão agora
             var s = new VisualElement(); s.style.height = 190; s.style.flexShrink = 0; s.style.overflow = Overflow.Hidden; s.style.borderBottomWidth = 2; s.style.borderBottomColor = Tinta; s.Add(NoAtelie("b_atelie", 605, 190, -339, 0)); s.Add(NoAtelie(Foto(_e.Veste(0)), 112, 126, -62, 44)); s.Add(NoAtelie(Foto(_e.Veste(_guarda == 2 ? 2 : 1)), 78, 78, 32, 92)); c.Add(s);
             var usa = _e.Veste(_guarda); var t = Folga(new VisualElement(), 12, 9); t.Add(Centro(Texto("Usando agora", 13, Ouro))); t.Add(Centro(Titulo(usa.nome, 21, Creme))); c.Add(t);
-            var tem = new List<DadoCosmetico>(); var falta = new List<DadoCosmetico>(); foreach (var r in _e.D.cosmeticos) if (r.tipo == _guarda) { if (_e.TemRoupa(r)) tem.Add(r); else if (Economia.MetaExiste(r.conta)) falta.Add(r); }
+            var tem = new List<DadoCosmetico>(); var falta = new List<DadoCosmetico>(); foreach (var r in _e.D.cosmeticos) if (r.tipo == _guarda) { if (_e.TemRoupa(r)) tem.Add(r); else falta.Add(r); }
             Roupas(RoupaSeus[_guarda], tem); Roupas("Para conquistar", falta); var d = Centro(Texto("As roupas só mudam o visual e ficam com você mesmo depois do Despertar.", 14, Claro)); d.style.marginTop = 4; _lista.Add(d);
         }
         VisualElement NoAtelie(string nome, float w, float h, float x, float y) { var i = Imagem(nome, w, h); i.style.position = Position.Absolute; i.style.left = Length.Percent(50); i.style.marginLeft = x; i.style.top = y; return i; }

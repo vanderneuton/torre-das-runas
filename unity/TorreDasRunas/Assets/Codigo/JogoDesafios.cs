@@ -23,6 +23,7 @@ namespace TorreDasRunas
             if (_e.PremioLigado("poucos") && (_tArmas += dt) >= 0.6f) { _tArmas = 0; if (_e.ArmaSozinha()) _i.Atualiza(); }
             if (_e.Venceu("maos")) { _i.Segurados(_seguros); _tSeguro += dt; if (_tSeguro >= 1f / 6) { _tSeguro %= 1f / 6; foreach (var p in _seguros) if (Conta()) { if (_b.Ativa) TocaNaBatalha(p); else if (_treino == null && !_m.Lago && _rei.Foco == "") Canaliza(p); } } }
             if ((_tDes += dt) < 0.5f) return; _tDes = 0; if (_e.AvisaEstrela()) { _i.Faixa("Uma estrela espera por você", "O cajado já pode acender a " + _e.ProximaEstrela.nome + ". Veja na aba Despertar.", Amarelo); Salva(); }
+            if (_e.ConfereConquistas() != null) { _som.Circulo(); Salva(); _i.Atualiza(); }
             var d = _e.ConfereDesafio(); if (d == null) return; _som.Circulo(); _m.Pulso = 1.5f; for (int k = 0; k < 5; k++) _ef.Estoura(new Vector3(0, _m.TH * (k + 1) / 5f, 0), 24, CorDe(k % 2 == 0 ? d.cor : "#ffd36a"));
             _i.Faixa("Desafio " + d.nome + " vencido!", d.premio + ": " + d.texto + "." + (_e.E.desafio.vencidos.Count == _e.D.desafios.Length ? " Você venceu os seis: o Manto das Provações e a Raposa das Provações são seus." : ""), Amarelo); Salva(); _i.Atualiza();
         }

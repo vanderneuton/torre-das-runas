@@ -9,6 +9,7 @@ import random
 from pathlib import Path
 
 import bonecos as b  # traz o Blender
+from escondidos import tira
 from bonecos import chata, disco, tor, volta
 from familiares import bola, bloco, bpy, chama, cone, cristal, parte, pedra, pena, prisma, tubo, Vector
 from castelo import face
@@ -938,7 +939,7 @@ def main():
     for nome, tris in b.f.PARTES.items():
         if not tris:
             continue
-        n, m, q = b.f.empacota(tris)
+        n, m, q = b.f.empacota(tira(tris))
         total += m
         print('%-16s %5d triângulos %5.1f KB' % (nome, m, len(q) / 1024))
         linhas.append("  %s: [%d, %d, '%s']," % (nome, n, m, q))

@@ -1,0 +1,48 @@
+// Luz, cores e névoa do jogo original (three.js), com as mesmas contas.
+#ifndef TORRE_INCLUDED
+#define TORRE_INCLUDED
+#include "UnityCG.cginc"
+float4 _SolDir, _SolCor, _CeuCor, _ChaoCor, _NevoaCor, _LuzPos, _LuzCor;
+float4 _Nevoa;  // x começo, y fim, z noite (0 a 1)
+float4 _Vento;  // x tempo, y rajada, z pulso do cristal
+
+// três faixas de luz: sombra arroxeada, meio-tom e luz morna
+float3 Faixa(float d)
+{
+    float c = d * 0.5 + 0.5;
+    return c < 0.33333 ? float3(0.2902, 0.2980, 0.4392) : (c < 0.66667 ? float3(0.6510, 0.6431, 0.7216) : float3(1.0, 0.9843, 0.9412));
+}
+float3 Luz(float3 n, float3 p)
+{
+    float3 l = lerp(_ChaoCor.rgb, _CeuCor.rgb, 0.5 * n.y + 0.5) + Faixa(dot(n, _SolDir.xyz)) * _SolCor.rgb;
+    float3 v = _LuzPos.xyz - p; float d = length(v);
+    float q = pow(saturate(1.0 - d / _LuzPos.w), 1.6);
+    return l + Faixa(dot(n, v / max(d, 0.001))) * _LuzCor.rgb * q;
+}
+float3 Paleta(float3 c)
+{
+    float l = dot(c, float3(0.3, 0.59, 0.11)); c = lerp(float3(l, l, l), c, 1.1);
+    c *= lerp(float3(0.93, 0.96, 1.1), float3(1.02, 1.0, 0.965), smoothstep(0.12, 0.75, l));
+    c = saturate(c); return lerp(c, c * c * (3.0 - 2.0 * c), 0.16);
+}
+float3 Bruma(float3 c, float fundo, float alto, float forca)
+{
+    c = Paleta(lerp(c, _NevoaCor.rgb, smoothstep(_Nevoa.x, _Nevoa.y, fundo) * forca));
+    float k = 1.0 - exp(-max(0.0, fundo - lerp(_Nevoa.x, _Nevoa.y, 0.07)) / (_Nevoa.y - _Nevoa.x) * 2.3);
+    k *= 0.85 * exp(-max(0.0, alto - 34.0) / 26.0);
+    return lerp(c, _NevoaCor.rgb + _NevoaCor.rgb * (1.0 - _NevoaCor.rgb) * 0.9, k);
+}
+// vento nas copas (peso guardado em uv2: x, z do pé da planta e quanto ela balança)
+float3 Balanco(float3 p, float3 pe)
+{
+    float h = max(p.y - 1.2, 0.0) * 0.05 * pe.z, f = dot(pe.xy, float2(0.94, -0.34)) * 0.07 - _Vento.x * 1.3;
+    float w = (0.55 * sin(f) + 0.22 * sin(f * 2.7 + pe.y * 0.3)) * (0.6 + 1.8 * _Vento.y * (0.5 + 0.5 * sin(f * 0.5 + _Vento.x)));
+    p.xz += float2(0.94, -0.34) * w * h * 3.0; return p;
+}
+float RuidoH(float2 p) { p = frac(p * float2(0.1031, 0.1130)); p += dot(p, p.yx + 33.33); return frac((p.x + p.y) * p.x * 7.13); }
+float RuidoN(float2 p)
+{
+    float2 i = floor(p), f = frac(p); f = f * f * (3.0 - 2.0 * f);
+    return lerp(lerp(RuidoH(i), RuidoH(i + float2(1, 0)), f.x), lerp(RuidoH(i + float2(0, 1)), RuidoH(i + float2(1, 1)), f.x), f.y);
+}
+#endif

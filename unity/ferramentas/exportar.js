@@ -1,0 +1,112 @@
+// Tira do jogo atual os modelos, as texturas, os números e os desenhos usados pela versão em Unity.
+// Uso: node unity/ferramentas/exportar.js      (grava em unity/TorreDasRunas/Assets/Resources)
+// cena.bytes = [tamanho do json][json][números]. O eixo z já sai invertido, porque o Unity usa a mão esquerda.
+const fs = require('fs'), path = require('path'), abrir = require('./abrir-jogo.js');
+const RES = path.resolve(__dirname, '../TorreDasRunas/Assets/Resources');
+const GENS = 'faisca vela coruja golem sala fantasma wyrm estrela fenix grifo ent tita kraken dragao'.split(' ');
+
+const naPagina = () => {
+  const partes = []; let tam = 0;
+  const poe = arr => { const off = tam; const u = new Uint8Array(arr.buffer.slice(arr.byteOffset, arr.byteOffset + arr.byteLength)); partes.push(u); tam += u.length; while (tam % 4) { partes.push(new Uint8Array(1)); tam++; } return off; };
+  const R = { formas: [], mats: [], texs: [], nos: [], animes: [], andares: [] }, texArq = {};
+  const fI = new Map(), mI = new Map(), tI = new Map(), r3 = c => [c.r, c.g, c.b].map(v => +v.toFixed(4));
+  const b8 = v => Math.max(-127, Math.min(127, Math.round(v * 127))), u8 = v => Math.max(0, Math.min(255, Math.round(v * 255)));
+  function forma(g, hull, rep) {
+    const key = g.uuid + (hull ? 'h' : '') + (rep ? rep.join() : ''); if (fI.has(key)) return fI.get(key);
+    const P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color, U = g.attributes.uv, O = hull ? hull.attributes.onormal : null, ix = g.index ? g.index.array : null, n = ix ? ix.length : P.count;
+    const map = new Map(), pos = [], nor = [], cor = [], uv = [], ono = [], idx = [];
+    for (let i = 0; i < n; i++) { const j = ix ? ix[i] : i;
+      const p = [P.getX(j), P.getY(j), -P.getZ(j)], a = N ? [b8(N.getX(j)), b8(N.getY(j)), b8(-N.getZ(j)), 0] : [0, 127, 0, 0], c = C ? [u8(C.getX(j)), u8(C.getY(j)), u8(C.getZ(j)), 255] : [255, 255, 255, 255];
+      const o = O ? [b8(O.getX(j)), b8(O.getY(j)), b8(-O.getZ(j)), 0] : null, w = U ? [U.getX(j) * (rep ? rep[0] : 1), U.getY(j) * (rep ? rep[1] : 1)] : null;
+      const k = p.map(v => Math.round(v * 5000)).join() + '|' + a.join() + '|' + c.join() + '|' + (o ? o.join() : '') + '|' + (w ? w.map(v => Math.round(v * 5000)).join() : '');
+      let q = map.get(k); if (q === undefined) { q = pos.length / 3; map.set(k, q); pos.push(...p); nor.push(...a); cor.push(...c); if (o) ono.push(...o); if (w) uv.push(...w); }
+      idx.push(q); }
+    for (let i = 0; i < idx.length; i += 3) { const t = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = t; } // eixo invertido: vira o lado de cada triângulo
+    const nv = pos.length / 3, f = { nv, ni: idx.length, pos: poe(new Float32Array(pos)), nor: poe(new Int8Array(nor)), cor: C ? poe(new Uint8Array(cor)) : -1, uv: U ? poe(new Float32Array(uv)) : -1, ono: O ? poe(new Int8Array(ono)) : -1, idx: poe(nv < 65536 ? new Uint16Array(idx) : new Uint32Array(idx)) };
+    R.formas.push(f); fI.set(key, R.formas.length - 1); return R.formas.length - 1;
+  }
+  function tex(t) { if (!t) return -1; if (tI.has(t.image)) return tI.get(t.image); const n = 't' + R.texs.length; const c = document.createElement('canvas'); c.width = t.image.width; c.height = t.image.height; c.getContext('2d').drawImage(t.image, 0, 0); texArq[n] = c.toDataURL('image/png'); R.texs.push(n); tI.set(t.image, R.texs.length - 1); return R.texs.length - 1; }
+  function mat(m, o) {
+    let ck = ''; try { ck = m.customProgramCacheKey(); } catch (e) {} const src = m.onBeforeCompile ? String(m.onBeforeCompile) : '', hull = o.children.find(c => c.userData.isHull);
+    let tipo = m.isSpriteMaterial ? 'brilho' : m.type === 'MeshBasicMaterial' ? 'chapado' : 'desenho';
+    if (/^grass/.test(ck)) tipo = 'chao'; else if (ck === 'grama3d') tipo = 'grama'; else if (/^treesway/.test(ck)) tipo = 'arvore'; else if (/campo\(/.test(src)) tipo = 'campo'; else if (/bruma\(mix/.test(src)) tipo = 'montanha';
+    if (m.type === 'ShaderMaterial') tipo = m === POND.mat ? 'lago' : m.transparent ? 'queda' : 'rio';
+    const linha = !hull ? 0 : hull.material.uniforms.teto.value < 20 ? 2 : 1, k = m.uuid + tipo + linha; if (mI.has(k)) return mI.get(k);
+    R.mats.push({ tipo, cor: m.color ? r3(m.color) : [1, 1, 1], emi: m.emissive ? r3(m.emissive.clone().multiplyScalar(m.emissiveIntensity)) : [0, 0, 0], tex: tex(m.map), opaco: m.opacity, transp: m.transparent && !m.isSpriteMaterial, soma: m.blending === 2, dois: m.side === 2, corte: m.alphaTest || 0, of: m.polygonOffset ? m.polygonOffsetFactor : 0, ou: m.polygonOffset ? m.polygonOffsetUnits : 0, linha,
+      papel: m === MAT.win ? 'janela' : m === MAT.runa ? 'runa' : IM && m === IM.flat ? 'sala' : CASA_M && m === CASA_M.dentro ? 'casa' : m === crystal.userData.core.material ? 'cristal' : '' });
+    mI.set(k, R.mats.length - 1); return R.mats.length - 1;
+  }
+  const trs = o => ({ p: [o.position.x, o.position.y, -o.position.z].map(v => +v.toFixed(5)), q: [-o.quaternion.x, -o.quaternion.y, o.quaternion.z, o.quaternion.w].map(v => +v.toFixed(6)), s: o.scale.toArray().map(v => +v.toFixed(5)) });
+  function no(o, pai, nome, grupo, nomes) {
+    if (o.userData.isHull || o.isPoints || o.isLight || o.isLine || (!o.visible && !nome)) return -1;
+    if (o.isMesh && o.material.type === 'ShaderMaterial' && (o.material.blending === 2 || (o.material !== POND.mat && !(FALL.g && FALL.g.children.includes(o))))) return -1;
+    const N = Object.assign({ nome: nome || (nomes && nomes.get(o)) || '', grupo: grupo || '', pai, forma: -1, mat: -1, inst: -1, ninst: 0, icor: -1 }, trs(o)); R.nos.push(N); const eu = R.nos.length - 1; o.userData.__no = eu;
+    if (o.isMesh || o.isSprite) { N.mat = mat(o.material, o); if (o.isMesh) { const h = o.children.find(c => c.userData.isHull), mp = o.material.map; N.forma = forma(o.geometry, h && h.geometry, mp && (mp.repeat.x !== 1 || mp.repeat.y !== 1) ? [mp.repeat.x, mp.repeat.y] : null); }
+      if (o.isInstancedMesh) { const M = new Float32Array(o.count * 12), Q = o.instanceMatrix.array; // linhas da matriz com o z invertido dos dois lados
+        for (let i = 0; i < o.count; i++) for (let l = 0; l < 3; l++) for (let c = 0; c < 4; c++) M[i * 12 + l * 4 + c] = Q[i * 16 + c * 4 + l] * ((l === 2) !== (c === 2) ? -1 : 1);
+        N.inst = poe(M); N.ninst = o.count; if (o.instanceColor) N.icor = poe(o.instanceColor.array.slice(0, o.count * 3)); } }
+    for (const c of o.children) no(c, eu, null, null, nomes); return eu;
+  }
+  // grupos que o jogo liga, desliga ou move
+  const foraIx = new Set([shieldMesh, foeLayer, boltLayer, fxLayer, runeRing, beam, SKYD.mesh, sunSpr, moonSpr, XMAS.g, FLIES.pts, POND.fish, POND.ring, birds, flutter, smoke, clouds, CSH.mesh, scene.children.find(c => c.userData.egg), scene.children.find(c => 'w' in c.userData)]);
+  const fams = new Set(); GENS.forEach(g => famG[g.id].forEach(m => fams.add(m)));
+  scene.updateMatrixWorld(true);
+  const gramas = GRAMA.tipos ? Object.values(GRAMA.tipos) : [];
+  for (const T of gramas) { const n = T.casas.reduce((t, c) => t + c.n, 0), g = T.m.geometry; if (!g.attributes.normal) { const nn = new Float32Array(g.attributes.position.count * 3); for (let i = 1; i < nn.length; i += 3) nn[i] = 1; g.setAttribute('normal', new THREE.BufferAttribute(nn, 3)); }
+    const A = T.tudo.slice(0, n * 4); for (let i = 0; i < n; i++) A[i * 4 + 1] *= -1;
+    R.nos.push(Object.assign({ nome: '', grupo: 'mundo', pai: -1, forma: forma(g, null, null), mat: mat(T.m.material, T.m), inst: poe(A), ninst: n, icor: -1 }, trs(T.m))); foraIx.add(T.m); }
+  for (const o of scene.children) if (!foraIx.has(o) && !fams.has(o) && o !== towerG && o !== houseG && o !== crystal && o !== mage) no(o, -1, null, 'mundo');
+  no(clouds, -1, 'nuvens', 'nuvens');
+  { crystal.position.set(0, 0, 0); crystal.userData.core.rotation.set(0, 0, 0); crystal.userData.core.scale.set(1, 1.7, 1); halo.scale.setScalar(6); no(crystal, -1, 'cristal', 'cristal', new Map([[crystal.userData.core, 'nucleo'], [halo, 'halo']])); }
+  { const u = mage.userData; mage.position.set(0, 0, 0); mage.rotation.set(0, 0, 0); [u.body, u.arm, u.hat, u.halo].forEach(o => { o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); }); u.eyes.scale.set(1, 1, 1); no(mage, -1, 'mago', 'mago', new Map([[u.body, 'corpo'], [u.arm, 'braco'], [u.hat, 'chapeu'], [u.gem, 'gema'], [u.halo, 'argola'], [u.eyes, 'olhos']])); }
+  Object.keys(HOMES).filter(id => S.gens[id] > 0).forEach((id, i) => no(houseG.children[i], -1, 'casa_' + id, 'casa'));
+  GENS.forEach(g => { const m = famG[g.id][0], bs = m.userData.bs || m.scale.x; m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.setScalar(bs);
+    if (m.userData.anim) m.userData.anim(0, 0); m.rotation.set(0, 0, 0); const raiz = no(m, -1, 'fam_' + g.id, 'fam');
+    const L = []; m.traverse(o => { if (o !== m && o.userData.__no !== undefined && !o.userData.isHull) L.push(o); });
+    const FPS = 12, SEG = 12, NQ = FPS * SEG, MIX = FPS, Q = L.map(() => []);
+    if (m.userData.anim) for (let f = 0; f < NQ + MIX; f++) { m.userData.anim(f / FPS, 0); L.forEach((o, i) => { const t = trs(o); Q[i].push([...t.p, ...t.q, ...t.s]); }); }
+    L.forEach((o, i) => { const q = Q[i]; if (!q.length || !q.some(v => v.some((x, k) => Math.abs(x - q[0][k]) > 1e-4))) return;
+      const out = new Float32Array(NQ * 10); // o fim emenda no começo: o primeiro segundo é misturado com o que viria depois do último quadro
+      for (let f = 0; f < NQ; f++) { const v = q[f].slice(); if (f < MIX) { const w = q[NQ + f], k = f / MIX; let d = 0; for (let c = 3; c < 7; c++) d += v[c] * w[c]; const s = d < 0 ? -1 : 1; for (let c = 0; c < 10; c++) v[c] = w[c] * (c >= 3 && c < 7 ? s : 1) * (1 - k) + v[c] * k; const n = Math.hypot(v[3], v[4], v[5], v[6]) || 1; for (let c = 3; c < 7; c++) v[c] /= n; } out.set(v, f * 10); }
+      R.animes.push({ raiz, no: o.userData.__no, quadros: NQ, fps: FPS, off: poe(out) }); });
+  });
+  for (let st = 0; st < 8; st++) { buildTower(st); const fl = towerG.userData.fl; towerG.scale.set(1, 1, 1); towerG.position.set(0, 0, 0); no(towerG, -1, 'torre_' + st, 'torre'); R.andares.push(fl); }
+  R.casas = Object.keys(HOMES).map(id => ({ id, a: HOMES[id].a, x: HOMES[id].x, z: -HOMES[id].z, nome: HOMES[id].name }));
+  R.medidas = { TS, FH, CRY_Y, lagoR: POND.r, estagio: STAGE, dia: DAY_LEN, noite: QUIET_NIGHT };
+  R.rotinas = GENS.filter(g => FAM_ROUT[g.id]).map(g => ({ id: g.id, v: FAM_MOVE[g.id].v, passo: FAM_MOVE[g.id].step || 0, bob: FAM_MOVE[g.id].bob || 0, voa: !!FAM_MOVE[g.id].fly, pulo: FAM_MOVE[g.id].hop || 0,
+    seqs: FAM_ROUT[g.id].map(s => ({ passos: s.map(p => ({ f: p[0], s: p[1], y: p[2], acao: p[3], seg: p[4], olha: p[5] || '' })) })) }));
+  // números e textos do jogo
+  const cond = u => { const s = u.req.toString().replace(/\s+/g, ''), L = []; let m;
+    if (u.kind === 'look') return [{ t: 'fam', id: u.gen, n: 15 }];
+    return null; };
+  const D = { familiares: GENS.map(g => ({ id: g.id, nome: g.name, desc: g.desc, base: g.base, mana: g.rate, cor: g.color })), circulos: FLOORS, crescimento: GROW };
+  // cada condição é achada testando o próprio jogo: um estado cheio que cumpre tudo, e depois cada número baixado até a condição quebrar
+  const guarda = S, cheio = () => { const s = fresh(); s.lifeMana = s.allTimeMana = 1e300; s.totalClicks = 1e9; GENS.forEach(g => s.gens[g.id] = 1e6); return s; };
+  const busca = (ok, lo, hi) => { while (hi - lo > 1) { const m = Math.floor((lo + hi) / 2); ok(m) ? hi = m : lo = m; } return hi; };
+  D.melhorias = []; D.fora = [];
+  for (const u of UPGRADES) { if (!['click', 'swarm', 'pair', 'gen', 'look', 'global', 'reso'].includes(u.kind)) { D.fora.push(u.id); continue; }
+    const testa = s => { S = s; try { return !!u.req(s); } catch (e) { return false; } }, c = [], z = fresh();
+    if (u.path || !testa(cheio()) || testa(fresh())) { D.fora.push(u.id); continue; }
+    { const s = cheio(); s.totalClicks = 0; if (!testa(s)) c.push({ t: 'toques', id: '', n: busca(n => { s.totalClicks = n; return testa(s); }, 0, 1e9) }); }
+    for (const g of GENS) { const s = cheio(); s.gens[g.id] = 0; if (!testa(s)) c.push({ t: 'fam', id: g.id, n: busca(n => { s.gens[g.id] = n; return testa(s); }, 0, 1e6) }); }
+    { const s = cheio(); s.lifeMana = 0; if (!testa(s)) { let lo = 0, hi = 300; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; s.lifeMana = Math.pow(10, m); testa(s) ? hi = m : lo = m; } const v = Math.pow(10, hi); let circ = -1; for (let f = 1; f < 200; f++) if (Math.abs(Math.log10(floorReq(f)) - hi) < 1e-6) circ = f; c.push(circ > 0 ? { t: 'circulo', id: '', n: circ } : { t: 'mana', id: '', n: +v.toPrecision(6) }); } }
+    S = fresh(); const custo0 = u.cost; S.lifeMana = floorReq(200); const custo30 = u.cost;
+    D.melhorias.push({ id: u.id, nome: u.name, desc: u.desc, req: u.reqText || '', tipo: u.kind, mult: u.mult || 0, soma: u.add || 0, gens: u.gens || (u.gen ? [u.gen] : []), custo: custo0, sobe: custo30 !== custo0, cond: c }); }
+  S = guarda;
+  // retratos dos familiares e ícones já prontos
+  const ico = {}; document.querySelectorAll('#famList .item, #famList > *').forEach((el, i) => { const im = el.querySelector('img'); if (im && GENS[i]) ico['fam_' + GENS[i].id] = im.src; });
+  for (const k in ICO3D_IMG) ico['i_' + k] = ICO3D_IMG[k];
+  const bin = new Uint8Array(tam); let o = 0; for (const u of partes) { bin.set(u, o); o += u.length; }
+  let b = ''; for (let i = 0; i < bin.length; i += 32768) b += String.fromCharCode(...bin.subarray(i, i + 32768));
+  return { R, D, texArq, ico, bin: btoa(b) };
+};
+(async () => {
+  const save = { v: 3, eco253: 1, bal282: 1, castle: 5, intro: 1, lifeMana: 1e15, allTimeMana: 1e15, mana: 1e15, gens: Object.fromEntries(GENS.map(k => [k, 2])), upgrades: {}, abas: { tudo: 1, a: {}, v: {} } };
+  const { browser, sim } = await abrir(save); const r = await sim(naPagina); await browser.close();
+  for (const d of ['Texturas', 'Icones']) fs.mkdirSync(path.join(RES, d), { recursive: true });
+  const j = Buffer.from(JSON.stringify(r.R)), n = Buffer.alloc(4), folga = Buffer.alloc((4 - (j.length % 4)) % 4, 32); n.writeInt32LE(j.length + folga.length);
+  fs.writeFileSync(path.join(RES, 'cena.bytes'), Buffer.concat([n, j, folga, Buffer.from(r.bin, 'base64')])); fs.writeFileSync(path.join(RES, 'dados.json'), JSON.stringify(r.D, null, 1));
+  const png = (dir, L) => { for (const k in L) { const m = /^data:image\/(\w+);base64,(.*)$/.exec(L[k]); if (m) fs.writeFileSync(path.join(RES, dir, k + '.' + m[1]), Buffer.from(m[2], 'base64')); else console.log('sem imagem:', k, String(L[k]).slice(0, 40)); } };
+  png('Texturas', r.texArq); png('Icones', r.ico);
+  console.log(`formas ${r.R.formas.length}, pontos ${r.R.formas.reduce((t, f) => t + f.nv, 0)}, nós ${r.R.nos.length}, materiais ${r.R.mats.length}, texturas ${r.R.texs.length}, animações ${r.R.animes.length}; melhorias ${r.D.melhorias.length}, fora ${r.D.fora.length}`);
+})().catch(e => { console.error(e); process.exit(1); });

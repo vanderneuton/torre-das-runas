@@ -1,0 +1,6331 @@
+{
+ "familiares": [
+  {
+   "id": "faisca",
+   "nome": "Faísca Errante",
+   "desc": "Uma centelha curiosa que orbita o cristal.",
+   "base": 15,
+   "mana": 0.1,
+   "cor": "#7fe3d4"
+  },
+  {
+   "id": "vela",
+   "nome": "Aprendiz de Vela",
+   "desc": "Lê pergaminhos à luz de velas a noite toda.",
+   "base": 100,
+   "mana": 1,
+   "cor": "#f2b45a"
+  },
+  {
+   "id": "coruja",
+   "nome": "Coruja Rúnica",
+   "desc": "Traz runas perdidas das florestas.",
+   "base": 1100,
+   "mana": 8,
+   "cor": "#c9b38a"
+  },
+  {
+   "id": "golem",
+   "nome": "Golem de Ardósia",
+   "desc": "Carrega pedras de mana das minas.",
+   "base": 12000,
+   "mana": 47,
+   "cor": "#8f9ab8"
+  },
+  {
+   "id": "sala",
+   "nome": "Salamandra da Forja",
+   "desc": "Funde metais e cristais no fogo vivo.",
+   "base": 130000,
+   "mana": 260,
+   "cor": "#ff8a5b"
+  },
+  {
+   "id": "fantasma",
+   "nome": "Bibliotecário Fantasma",
+   "desc": "Copia grimórios que ninguém lembra.",
+   "base": 1400000,
+   "mana": 1400,
+   "cor": "#b59cff"
+  },
+  {
+   "id": "wyrm",
+   "nome": "Wyrm de Cristal",
+   "desc": "Um dragão jovem que dorme sobre mana pura.",
+   "base": 20000000,
+   "mana": 7800,
+   "cor": "#5fd0ff"
+  },
+  {
+   "id": "estrela",
+   "nome": "Estrela Cativa",
+   "desc": "Uma estrela convencida a morar no telhado.",
+   "base": 330000000,
+   "mana": 44000,
+   "cor": "#fff1a8"
+  },
+  {
+   "id": "fenix",
+   "nome": "Fênix Rúnica",
+   "desc": "Renasce das cinzas a cada amanhecer, mais brilhante.",
+   "base": 5500000000,
+   "mana": 250000,
+   "cor": "#ff6b3d"
+  },
+  {
+   "id": "grifo",
+   "nome": "Grifo das Alturas",
+   "desc": "Meio águia, meio leão; patrulha os céus e traz mana das nuvens.",
+   "base": 90000000000,
+   "mana": 1400000,
+   "cor": "#e2b46a"
+  },
+  {
+   "id": "ent",
+   "nome": "Ent Ancião",
+   "desc": "Uma árvore velha como a torre; suas raízes bebem a mana do chão.",
+   "base": 1450000000000,
+   "mana": 7800000,
+   "cor": "#6fbf5a"
+  },
+  {
+   "id": "tita",
+   "nome": "Titã de Runas",
+   "desc": "Um gigante de pedra acordado por runas antigas; cada passo faz a mana brotar.",
+   "base": 23000000000000,
+   "mana": 44000000,
+   "cor": "#9fb6ff"
+  },
+  {
+   "id": "kraken",
+   "nome": "Kraken do Poço",
+   "desc": "Um polvo arcano que nada no ar como se fosse água e puxa mana das profundezas.",
+   "base": 370000000000000,
+   "mana": 250000000,
+   "cor": "#ff7ab0"
+  },
+  {
+   "id": "dragao",
+   "nome": "Dragão Ancestral",
+   "desc": "O mais velho dos dragões; dorme sobre um tesouro de runas e voa trazendo mana do sol.",
+   "base": 5900000000000000,
+   "mana": 1400000000,
+   "cor": "#e0503a"
+  }
+ ],
+ "circulos": [
+  "Fundação",
+  "Sala das Velas",
+  "Biblioteca Esquecida",
+  "Viveiro das Corujas",
+  "Forja Rúnica",
+  "Galeria dos Ecos",
+  "Jardim Suspenso",
+  "Observatório",
+  "Câmara dos Cristais",
+  "Ninho do Wyrm",
+  "Sala do Tempo",
+  "Coroa Estelar"
+ ],
+ "crescimento": 1.17,
+ "melhorias": [
+  {
+   "id": "toq1",
+   "nome": "Luvas de Seda Rúnica",
+   "desc": "Toques valem o dobro.",
+   "req": "Toque a torre 50 vezes",
+   "tipo": "click",
+   "mult": 2,
+   "soma": 0,
+   "gens": [],
+   "custo": 200,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "toques",
+     "id": "",
+     "n": 50
+    }
+   ]
+  },
+  {
+   "id": "toq2",
+   "nome": "Dedos Faiscantes",
+   "desc": "Toques valem o dobro.",
+   "req": "Toque a torre 500 vezes",
+   "tipo": "click",
+   "mult": 2,
+   "soma": 0,
+   "gens": [],
+   "custo": 8000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "toques",
+     "id": "",
+     "n": 500
+    }
+   ]
+  },
+  {
+   "id": "toq3",
+   "nome": "Toque Gélido",
+   "desc": "Toques valem o dobro.",
+   "req": "Toque a torre 2.000 vezes",
+   "tipo": "click",
+   "mult": 2,
+   "soma": 0,
+   "gens": [],
+   "custo": 400000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "toques",
+     "id": "",
+     "n": 2000
+    }
+   ]
+  },
+  {
+   "id": "toq4",
+   "nome": "Mão do Arquimago",
+   "desc": "Toques valem o triplo.",
+   "req": "Toque a torre 8.000 vezes",
+   "tipo": "click",
+   "mult": 3,
+   "soma": 0,
+   "gens": [],
+   "custo": 50000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "toques",
+     "id": "",
+     "n": 8000
+    }
+   ]
+  },
+  {
+   "id": "toq5",
+   "nome": "Palma Estelar",
+   "desc": "Toques valem o triplo.",
+   "req": "Toque a torre 25.000 vezes",
+   "tipo": "click",
+   "mult": 3,
+   "soma": 0,
+   "gens": [],
+   "custo": 20000000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "toques",
+     "id": "",
+     "n": 25000
+    }
+   ]
+  },
+  {
+   "id": "toq6",
+   "nome": "Toque do Infinito",
+   "desc": "Toques valem o triplo.",
+   "req": "Toque a torre 60.000 vezes",
+   "tipo": "click",
+   "mult": 3,
+   "soma": 0,
+   "gens": [],
+   "custo": 100000000000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "toques",
+     "id": "",
+     "n": 60000
+    }
+   ]
+  },
+  {
+   "id": "toq7",
+   "nome": "Toque Primordial",
+   "desc": "Toques valem o triplo.",
+   "req": "Toque a torre 150.000 vezes",
+   "tipo": "click",
+   "mult": 3,
+   "soma": 0,
+   "gens": [],
+   "custo": 1000000000000000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "toques",
+     "id": "",
+     "n": 150000
+    }
+   ]
+  },
+  {
+   "id": "enxame",
+   "nome": "Enxame de Faíscas",
+   "desc": "Cada Faísca Errante soma +1 mana a cada toque.",
+   "req": "Tenha 10 Faíscas Errantes",
+   "tipo": "swarm",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 1500,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "faisca",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "vigilia",
+   "nome": "Vigília Noturna",
+   "desc": "Aprendizes de Vela e Corujas Rúnicas produzem ×2.",
+   "req": "Tenha 25 Aprendizes de Vela e 10 Corujas Rúnicas",
+   "tipo": "pair",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "vela",
+    "coruja"
+   ],
+   "custo": 300000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "vela",
+     "n": 25
+    },
+    {
+     "t": "fam",
+     "id": "coruja",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "forjados",
+   "nome": "Golems Forjados",
+   "desc": "Golems e Salamandras produzem ×2.",
+   "req": "Tenha 25 Golems e 10 Salamandras",
+   "tipo": "pair",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "golem",
+    "sala"
+   ],
+   "custo": 50000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "golem",
+     "n": 25
+    },
+    {
+     "t": "fam",
+     "id": "sala",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "biblio",
+   "nome": "Biblioteca Viva",
+   "desc": "Fantasmas e Wyrms produzem ×2.",
+   "req": "Tenha 25 Fantasmas e 10 Wyrms",
+   "tipo": "pair",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "fantasma",
+    "wyrm"
+   ],
+   "custo": 20000000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "fantasma",
+     "n": 25
+    },
+    {
+     "t": "fam",
+     "id": "wyrm",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "ceu",
+   "nome": "Céu em Chamas",
+   "desc": "Estrelas Cativas e Fênix Rúnicas produzem ×2.",
+   "req": "Tenha 25 Estrelas Cativas e 10 Fênix Rúnicas",
+   "tipo": "pair",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "estrela",
+    "fenix"
+   ],
+   "custo": 50000000000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "estrela",
+     "n": 25
+    },
+    {
+     "t": "fam",
+     "id": "fenix",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "centelha",
+   "nome": "Golems Centelhados",
+   "desc": "Faíscas Errantes e Golems produzem ×2.",
+   "req": "Tenha 25 Faíscas Errantes e 25 Golems",
+   "tipo": "pair",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "faisca",
+    "golem"
+   ],
+   "custo": 30000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "faisca",
+     "n": 25
+    },
+    {
+     "t": "fam",
+     "id": "golem",
+     "n": 25
+    }
+   ]
+  },
+  {
+   "id": "astros",
+   "nome": "Mapa dos Astros",
+   "desc": "Corujas Rúnicas e Estrelas Cativas produzem ×2.",
+   "req": "Tenha 50 Corujas Rúnicas e 10 Estrelas Cativas",
+   "tipo": "pair",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "coruja",
+    "estrela"
+   ],
+   "custo": 800000000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "coruja",
+     "n": 50
+    },
+    {
+     "t": "fam",
+     "id": "estrela",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "fornalha",
+   "nome": "Fornalha Renascida",
+   "desc": "Salamandras e Fênix Rúnicas produzem ×2.",
+   "req": "Tenha 50 Salamandras e 10 Fênix Rúnicas",
+   "tipo": "pair",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "sala",
+    "fenix"
+   ],
+   "custo": 200000000000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "sala",
+     "n": 50
+    },
+    {
+     "t": "fam",
+     "id": "fenix",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "raizes",
+   "nome": "Raízes Profundas",
+   "desc": "Golens de Ardósia e Ents Anciões produzem ×2.",
+   "req": "Tenha 150 Golens de Ardósia e 10 Ents Anciões",
+   "tipo": "pair",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "golem",
+    "ent"
+   ],
+   "custo": 13000000000000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "golem",
+     "n": 150
+    },
+    {
+     "t": "fam",
+     "id": "ent",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "astral",
+   "nome": "Coroa Astral",
+   "desc": "Estrelas Cativas e Grifos produzem ×2.",
+   "req": "Tenha 100 Estrelas Cativas e 25 Grifos",
+   "tipo": "pair",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "estrela",
+    "grifo"
+   ],
+   "custo": 30000000000000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "estrela",
+     "n": 100
+    },
+    {
+     "t": "fam",
+     "id": "grifo",
+     "n": 25
+    }
+   ]
+  },
+  {
+   "id": "ninhos",
+   "nome": "Ninhos nas Nuvens",
+   "desc": "Fênix Rúnicas e Grifos produzem ×2.",
+   "req": "Tenha 75 Fênix Rúnicas e 25 Grifos",
+   "tipo": "pair",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "fenix",
+    "grifo"
+   ],
+   "custo": 2000000000000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "fenix",
+     "n": 75
+    },
+    {
+     "t": "fam",
+     "id": "grifo",
+     "n": 25
+    }
+   ]
+  },
+  {
+   "id": "runasvivas",
+   "nome": "Runas Vivas",
+   "desc": "Corujas Rúnicas e Titãs de Runas produzem ×2.",
+   "req": "Tenha 150 Corujas Rúnicas e 10 Titãs de Runas",
+   "tipo": "pair",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "coruja",
+    "tita"
+   ],
+   "custo": 200000000000000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "coruja",
+     "n": 150
+    },
+    {
+     "t": "fam",
+     "id": "tita",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "gigantes",
+   "nome": "Passos de Gigante",
+   "desc": "Ents Anciões e Titãs de Runas produzem ×2.",
+   "req": "Tenha 50 Ents Anciões e 25 Titãs de Runas",
+   "tipo": "pair",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "ent",
+    "tita"
+   ],
+   "custo": 3000000000000000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "ent",
+     "n": 50
+    },
+    {
+     "t": "fam",
+     "id": "tita",
+     "n": 25
+    }
+   ]
+  },
+  {
+   "id": "forjarunas",
+   "nome": "Forja de Runas",
+   "desc": "Salamandras e Titãs de Runas produzem ×2.",
+   "req": "Tenha 200 Salamandras e 10 Titãs de Runas",
+   "tipo": "pair",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "sala",
+    "tita"
+   ],
+   "custo": 1000000000000000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "sala",
+     "n": 200
+    },
+    {
+     "t": "fam",
+     "id": "tita",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "fogoancestral",
+   "nome": "Fogo Ancestral",
+   "desc": "Fênix Rúnicas e Dragões Ancestrais produzem ×2.",
+   "req": "Tenha 200 Fênix Rúnicas e 10 Dragões Ancestrais",
+   "tipo": "pair",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "fenix",
+    "dragao"
+   ],
+   "custo": 50000000000000000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "fenix",
+     "n": 200
+    },
+    {
+     "t": "fam",
+     "id": "dragao",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "ninhodraco",
+   "nome": "Ninho Dracônico",
+   "desc": "Wyrms de Cristal e Dragões Ancestrais produzem ×2.",
+   "req": "Tenha 300 Wyrms de Cristal e 25 Dragões Ancestrais",
+   "tipo": "pair",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "wyrm",
+    "dragao"
+   ],
+   "custo": 1e+21,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "wyrm",
+     "n": 300
+    },
+    {
+     "t": "fam",
+     "id": "dragao",
+     "n": 25
+    }
+   ]
+  },
+  {
+   "id": "mares",
+   "nome": "Marés Arcanas",
+   "desc": "Wyrms de Cristal e Krakens produzem ×2.",
+   "req": "Tenha 200 Wyrms de Cristal e 10 Krakens",
+   "tipo": "pair",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "wyrm",
+    "kraken"
+   ],
+   "custo": 3000000000000000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "wyrm",
+     "n": 200
+    },
+    {
+     "t": "fam",
+     "id": "kraken",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "ventos",
+   "nome": "Ventos Altos",
+   "desc": "Corujas Rúnicas e Grifos produzem ×2.",
+   "req": "Tenha 100 Corujas Rúnicas e 10 Grifos",
+   "tipo": "pair",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "coruja",
+    "grifo"
+   ],
+   "custo": 800000000000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "coruja",
+     "n": 100
+    },
+    {
+     "t": "fam",
+     "id": "grifo",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "estudos",
+   "nome": "Estudos Noturnos",
+   "desc": "Aprendizes de Vela e Bibliotecários Fantasma produzem ×2.",
+   "req": "Tenha 200 Aprendizes de Vela e 50 Fantasmas",
+   "tipo": "pair",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "vela",
+    "fantasma"
+   ],
+   "custo": 5000000000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "vela",
+     "n": 200
+    },
+    {
+     "t": "fam",
+     "id": "fantasma",
+     "n": 50
+    }
+   ]
+  },
+  {
+   "id": "dragoes",
+   "nome": "Pacto dos Dragões",
+   "desc": "Wyrms de Cristal e Fênix Rúnicas produzem ×2.",
+   "req": "Tenha 50 Wyrms e 25 Fênix Rúnicas",
+   "tipo": "pair",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "wyrm",
+    "fenix"
+   ],
+   "custo": 3000000000000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "wyrm",
+     "n": 50
+    },
+    {
+     "t": "fam",
+     "id": "fenix",
+     "n": 25
+    }
+   ]
+  },
+  {
+   "id": "concilio",
+   "nome": "Concílio dos Familiares",
+   "desc": "Toda a produção ×1,5.",
+   "req": "Tenha pelo menos 1 de cada familiar",
+   "tipo": "global",
+   "mult": 1.5,
+   "soma": 0,
+   "gens": [],
+   "custo": 100000000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "faisca",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "vela",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "coruja",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "golem",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "sala",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "fantasma",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "wyrm",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "estrela",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "fenix",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "grifo",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "ent",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "tita",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "kraken",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "dragao",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "concilio3",
+   "nome": "Concílio Eterno",
+   "desc": "Toda a produção ×3.",
+   "req": "Tenha pelo menos 100 de cada familiar",
+   "tipo": "global",
+   "mult": 3,
+   "soma": 0,
+   "gens": [],
+   "custo": 1e+24,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "faisca",
+     "n": 100
+    },
+    {
+     "t": "fam",
+     "id": "vela",
+     "n": 100
+    },
+    {
+     "t": "fam",
+     "id": "coruja",
+     "n": 100
+    },
+    {
+     "t": "fam",
+     "id": "golem",
+     "n": 100
+    },
+    {
+     "t": "fam",
+     "id": "sala",
+     "n": 100
+    },
+    {
+     "t": "fam",
+     "id": "fantasma",
+     "n": 100
+    },
+    {
+     "t": "fam",
+     "id": "wyrm",
+     "n": 100
+    },
+    {
+     "t": "fam",
+     "id": "estrela",
+     "n": 100
+    },
+    {
+     "t": "fam",
+     "id": "fenix",
+     "n": 100
+    },
+    {
+     "t": "fam",
+     "id": "grifo",
+     "n": 100
+    },
+    {
+     "t": "fam",
+     "id": "ent",
+     "n": 100
+    },
+    {
+     "t": "fam",
+     "id": "tita",
+     "n": 100
+    },
+    {
+     "t": "fam",
+     "id": "kraken",
+     "n": 100
+    },
+    {
+     "t": "fam",
+     "id": "dragao",
+     "n": 100
+    }
+   ]
+  },
+  {
+   "id": "concilio4",
+   "nome": "Concílio Supremo",
+   "desc": "Toda a produção ×4.",
+   "req": "Tenha pelo menos 250 de cada familiar",
+   "tipo": "global",
+   "mult": 4,
+   "soma": 0,
+   "gens": [],
+   "custo": 1e+34,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "faisca",
+     "n": 250
+    },
+    {
+     "t": "fam",
+     "id": "vela",
+     "n": 250
+    },
+    {
+     "t": "fam",
+     "id": "coruja",
+     "n": 250
+    },
+    {
+     "t": "fam",
+     "id": "golem",
+     "n": 250
+    },
+    {
+     "t": "fam",
+     "id": "sala",
+     "n": 250
+    },
+    {
+     "t": "fam",
+     "id": "fantasma",
+     "n": 250
+    },
+    {
+     "t": "fam",
+     "id": "wyrm",
+     "n": 250
+    },
+    {
+     "t": "fam",
+     "id": "estrela",
+     "n": 250
+    },
+    {
+     "t": "fam",
+     "id": "fenix",
+     "n": 250
+    },
+    {
+     "t": "fam",
+     "id": "grifo",
+     "n": 250
+    },
+    {
+     "t": "fam",
+     "id": "ent",
+     "n": 250
+    },
+    {
+     "t": "fam",
+     "id": "tita",
+     "n": 250
+    },
+    {
+     "t": "fam",
+     "id": "kraken",
+     "n": 250
+    },
+    {
+     "t": "fam",
+     "id": "dragao",
+     "n": 250
+    }
+   ]
+  },
+  {
+   "id": "concilio5",
+   "nome": "Concílio Ancestral",
+   "desc": "Toda a produção ×5.",
+   "req": "Tenha pelo menos 400 de cada familiar",
+   "tipo": "global",
+   "mult": 5,
+   "soma": 0,
+   "gens": [],
+   "custo": 1e+50,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "faisca",
+     "n": 400
+    },
+    {
+     "t": "fam",
+     "id": "vela",
+     "n": 400
+    },
+    {
+     "t": "fam",
+     "id": "coruja",
+     "n": 400
+    },
+    {
+     "t": "fam",
+     "id": "golem",
+     "n": 400
+    },
+    {
+     "t": "fam",
+     "id": "sala",
+     "n": 400
+    },
+    {
+     "t": "fam",
+     "id": "fantasma",
+     "n": 400
+    },
+    {
+     "t": "fam",
+     "id": "wyrm",
+     "n": 400
+    },
+    {
+     "t": "fam",
+     "id": "estrela",
+     "n": 400
+    },
+    {
+     "t": "fam",
+     "id": "fenix",
+     "n": 400
+    },
+    {
+     "t": "fam",
+     "id": "grifo",
+     "n": 400
+    },
+    {
+     "t": "fam",
+     "id": "ent",
+     "n": 400
+    },
+    {
+     "t": "fam",
+     "id": "tita",
+     "n": 400
+    },
+    {
+     "t": "fam",
+     "id": "kraken",
+     "n": 400
+    },
+    {
+     "t": "fam",
+     "id": "dragao",
+     "n": 400
+    }
+   ]
+  },
+  {
+   "id": "concilio6",
+   "nome": "Concílio das Eras",
+   "desc": "Toda a produção ×6.",
+   "req": "Tenha pelo menos 600 de cada familiar",
+   "tipo": "global",
+   "mult": 6,
+   "soma": 0,
+   "gens": [],
+   "custo": 1e+64,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "faisca",
+     "n": 600
+    },
+    {
+     "t": "fam",
+     "id": "vela",
+     "n": 600
+    },
+    {
+     "t": "fam",
+     "id": "coruja",
+     "n": 600
+    },
+    {
+     "t": "fam",
+     "id": "golem",
+     "n": 600
+    },
+    {
+     "t": "fam",
+     "id": "sala",
+     "n": 600
+    },
+    {
+     "t": "fam",
+     "id": "fantasma",
+     "n": 600
+    },
+    {
+     "t": "fam",
+     "id": "wyrm",
+     "n": 600
+    },
+    {
+     "t": "fam",
+     "id": "estrela",
+     "n": 600
+    },
+    {
+     "t": "fam",
+     "id": "fenix",
+     "n": 600
+    },
+    {
+     "t": "fam",
+     "id": "grifo",
+     "n": 600
+    },
+    {
+     "t": "fam",
+     "id": "ent",
+     "n": 600
+    },
+    {
+     "t": "fam",
+     "id": "tita",
+     "n": 600
+    },
+    {
+     "t": "fam",
+     "id": "kraken",
+     "n": 600
+    },
+    {
+     "t": "fam",
+     "id": "dragao",
+     "n": 600
+    }
+   ]
+  },
+  {
+   "id": "concilio2",
+   "nome": "Grande Concílio",
+   "desc": "Toda a produção ×2.",
+   "req": "Tenha pelo menos 50 de cada familiar",
+   "tipo": "global",
+   "mult": 2,
+   "soma": 0,
+   "gens": [],
+   "custo": 50000000000000000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "faisca",
+     "n": 50
+    },
+    {
+     "t": "fam",
+     "id": "vela",
+     "n": 50
+    },
+    {
+     "t": "fam",
+     "id": "coruja",
+     "n": 50
+    },
+    {
+     "t": "fam",
+     "id": "golem",
+     "n": 50
+    },
+    {
+     "t": "fam",
+     "id": "sala",
+     "n": 50
+    },
+    {
+     "t": "fam",
+     "id": "fantasma",
+     "n": 50
+    },
+    {
+     "t": "fam",
+     "id": "wyrm",
+     "n": 50
+    },
+    {
+     "t": "fam",
+     "id": "estrela",
+     "n": 50
+    },
+    {
+     "t": "fam",
+     "id": "fenix",
+     "n": 50
+    },
+    {
+     "t": "fam",
+     "id": "grifo",
+     "n": 50
+    },
+    {
+     "t": "fam",
+     "id": "ent",
+     "n": 50
+    },
+    {
+     "t": "fam",
+     "id": "tita",
+     "n": 50
+    },
+    {
+     "t": "fam",
+     "id": "kraken",
+     "n": 50
+    },
+    {
+     "t": "fam",
+     "id": "dragao",
+     "n": 50
+    }
+   ]
+  },
+  {
+   "id": "and3",
+   "nome": "Pedra Fundamental",
+   "desc": "Toda a produção ×1,25.",
+   "req": "Chegue ao Círculo Estelar 3",
+   "tipo": "global",
+   "mult": 1.25,
+   "soma": 0,
+   "gens": [],
+   "custo": 3000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "id": "and5",
+   "nome": "Bênção da Biblioteca",
+   "desc": "Toda a produção ×1,5.",
+   "req": "Chegue ao Círculo Estelar 5",
+   "tipo": "global",
+   "mult": 1.5,
+   "soma": 0,
+   "gens": [],
+   "custo": 400000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 4
+    }
+   ]
+  },
+  {
+   "id": "and6",
+   "nome": "Eco da Galeria",
+   "desc": "Cada toque também gera 3% da sua mana por segundo.",
+   "req": "Chegue ao Círculo Estelar 6",
+   "tipo": "reso",
+   "mult": 0,
+   "soma": 0.03,
+   "gens": [],
+   "custo": 4000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 5
+    }
+   ]
+  },
+  {
+   "id": "and10",
+   "nome": "Coração do Wyrm",
+   "desc": "Toda a produção ×2.",
+   "req": "Chegue ao Círculo Estelar 10",
+   "tipo": "global",
+   "mult": 2,
+   "soma": 0,
+   "gens": [],
+   "custo": 40000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 9
+    }
+   ]
+  },
+  {
+   "id": "and12",
+   "nome": "Coroa Estelar",
+   "desc": "Toda a produção ×3.",
+   "req": "Chegue ao Círculo Estelar 12",
+   "tipo": "global",
+   "mult": 3,
+   "soma": 0,
+   "gens": [],
+   "custo": 4000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 11
+    }
+   ]
+  },
+  {
+   "id": "reso1",
+   "nome": "Ressonância",
+   "desc": "Cada toque também gera 2% da sua mana por segundo.",
+   "req": "Junte 300 mil de mana nesta torre",
+   "tipo": "reso",
+   "mult": 0,
+   "soma": 0.02,
+   "gens": [],
+   "custo": 80000,
+   "sobe": true,
+   "cond": [
+    {
+     "t": "mana",
+     "id": "",
+     "n": 300000
+    }
+   ]
+  },
+  {
+   "id": "look_faisca",
+   "nome": "Coroa de Fogo-Fátuo",
+   "desc": "Faísca Errante ganha uma nova aparência e produz ×1,5.",
+   "req": "Tenha 15 Faísca Errante",
+   "tipo": "look",
+   "mult": 1.5,
+   "soma": 0,
+   "gens": [
+    "faisca"
+   ],
+   "custo": 4500,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "faisca",
+     "n": 15
+    }
+   ]
+  },
+  {
+   "id": "look_vela",
+   "nome": "Manto do Arquimago",
+   "desc": "Aprendiz de Vela ganha uma nova aparência e produz ×1,5.",
+   "req": "Tenha 15 Aprendiz de Vela",
+   "tipo": "look",
+   "mult": 1.5,
+   "soma": 0,
+   "gens": [
+    "vela"
+   ],
+   "custo": 30000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "vela",
+     "n": 15
+    }
+   ]
+  },
+  {
+   "id": "look_coruja",
+   "nome": "Elmo de Penas Rúnicas",
+   "desc": "Coruja Rúnica ganha uma nova aparência e produz ×1,5.",
+   "req": "Tenha 15 Coruja Rúnica",
+   "tipo": "look",
+   "mult": 1.5,
+   "soma": 0,
+   "gens": [
+    "coruja"
+   ],
+   "custo": 330000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "coruja",
+     "n": 15
+    }
+   ]
+  },
+  {
+   "id": "look_golem",
+   "nome": "Geodo Vivo",
+   "desc": "Golem de Ardósia ganha uma nova aparência e produz ×1,5.",
+   "req": "Tenha 15 Golem de Ardósia",
+   "tipo": "look",
+   "mult": 1.5,
+   "soma": 0,
+   "gens": [
+    "golem"
+   ],
+   "custo": 3600000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "golem",
+     "n": 15
+    }
+   ]
+  },
+  {
+   "id": "look_sala",
+   "nome": "Chama Azul",
+   "desc": "Salamandra da Forja ganha uma nova aparência e produz ×1,5.",
+   "req": "Tenha 15 Salamandra da Forja",
+   "tipo": "look",
+   "mult": 1.5,
+   "soma": 0,
+   "gens": [
+    "sala"
+   ],
+   "custo": 39000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "sala",
+     "n": 15
+    }
+   ]
+  },
+  {
+   "id": "look_fantasma",
+   "nome": "Lanterna Espectral",
+   "desc": "Bibliotecário Fantasma ganha uma nova aparência e produz ×1,5.",
+   "req": "Tenha 15 Bibliotecário Fantasma",
+   "tipo": "look",
+   "mult": 1.5,
+   "soma": 0,
+   "gens": [
+    "fantasma"
+   ],
+   "custo": 420000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "fantasma",
+     "n": 15
+    }
+   ]
+  },
+  {
+   "id": "look_wyrm",
+   "nome": "Asas de Aurora",
+   "desc": "Wyrm de Cristal ganha uma nova aparência e produz ×1,5.",
+   "req": "Tenha 15 Wyrm de Cristal",
+   "tipo": "look",
+   "mult": 1.5,
+   "soma": 0,
+   "gens": [
+    "wyrm"
+   ],
+   "custo": 6000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "wyrm",
+     "n": 15
+    }
+   ]
+  },
+  {
+   "id": "look_estrela",
+   "nome": "Coroa Solar",
+   "desc": "Estrela Cativa ganha uma nova aparência e produz ×1,5.",
+   "req": "Tenha 15 Estrela Cativa",
+   "tipo": "look",
+   "mult": 1.5,
+   "soma": 0,
+   "gens": [
+    "estrela"
+   ],
+   "custo": 99000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "estrela",
+     "n": 15
+    }
+   ]
+  },
+  {
+   "id": "look_fenix",
+   "nome": "Chama Renascida",
+   "desc": "Fênix Rúnica ganha uma nova aparência e produz ×1,5.",
+   "req": "Tenha 15 Fênix Rúnica",
+   "tipo": "look",
+   "mult": 1.5,
+   "soma": 0,
+   "gens": [
+    "fenix"
+   ],
+   "custo": 1650000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "fenix",
+     "n": 15
+    }
+   ]
+  },
+  {
+   "id": "look_grifo",
+   "nome": "Armadura Celeste",
+   "desc": "Grifo das Alturas ganha uma nova aparência e produz ×1,5.",
+   "req": "Tenha 15 Grifo das Alturas",
+   "tipo": "look",
+   "mult": 1.5,
+   "soma": 0,
+   "gens": [
+    "grifo"
+   ],
+   "custo": 27000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "grifo",
+     "n": 15
+    }
+   ]
+  },
+  {
+   "id": "look_ent",
+   "nome": "Copa de Cerejeira",
+   "desc": "Ent Ancião ganha uma nova aparência e produz ×1,5.",
+   "req": "Tenha 15 Ent Ancião",
+   "tipo": "look",
+   "mult": 1.5,
+   "soma": 0,
+   "gens": [
+    "ent"
+   ],
+   "custo": 435000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "ent",
+     "n": 15
+    }
+   ]
+  },
+  {
+   "id": "look_tita",
+   "nome": "Runas Douradas",
+   "desc": "Titã de Runas ganha uma nova aparência e produz ×1,5.",
+   "req": "Tenha 15 Titã de Runas",
+   "tipo": "look",
+   "mult": 1.5,
+   "soma": 0,
+   "gens": [
+    "tita"
+   ],
+   "custo": 6900000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "tita",
+     "n": 15
+    }
+   ]
+  },
+  {
+   "id": "look_kraken",
+   "nome": "Abismo Estelar",
+   "desc": "Kraken do Poço ganha uma nova aparência e produz ×1,5.",
+   "req": "Tenha 15 Kraken do Poço",
+   "tipo": "look",
+   "mult": 1.5,
+   "soma": 0,
+   "gens": [
+    "kraken"
+   ],
+   "custo": 111000000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "kraken",
+     "n": 15
+    }
+   ]
+  },
+  {
+   "id": "look_dragao",
+   "nome": "Escamas de Ônix",
+   "desc": "Dragão Ancestral ganha uma nova aparência e produz ×1,5.",
+   "req": "Tenha 15 Dragão Ancestral",
+   "tipo": "look",
+   "mult": 1.5,
+   "soma": 0,
+   "gens": [
+    "dragao"
+   ],
+   "custo": 1770000000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "dragao",
+     "n": 15
+    }
+   ]
+  },
+  {
+   "id": "faisca_0",
+   "nome": "Faísca Errante: Treino",
+   "desc": "Faísca Errante produz ×2.",
+   "req": "Tenha 10 Faísca Errante",
+   "tipo": "gen",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "faisca"
+   ],
+   "custo": 180,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "faisca",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "faisca_1",
+   "nome": "Faísca Errante: Maestria",
+   "desc": "Faísca Errante produz ×2.",
+   "req": "Tenha 25 Faísca Errante",
+   "tipo": "gen",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "faisca"
+   ],
+   "custo": 2250,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "faisca",
+     "n": 25
+    }
+   ]
+  },
+  {
+   "id": "faisca_2",
+   "nome": "Faísca Errante: Lenda",
+   "desc": "Faísca Errante produz ×3.",
+   "req": "Tenha 50 Faísca Errante",
+   "tipo": "gen",
+   "mult": 3,
+   "soma": 0,
+   "gens": [
+    "faisca"
+   ],
+   "custo": 90000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "faisca",
+     "n": 50
+    }
+   ]
+  },
+  {
+   "id": "faisca_3",
+   "nome": "Faísca Errante: Mito",
+   "desc": "Faísca Errante produz ×4.",
+   "req": "Tenha 100 Faísca Errante",
+   "tipo": "gen",
+   "mult": 4,
+   "soma": 0,
+   "gens": [
+    "faisca"
+   ],
+   "custo": 6000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "faisca",
+     "n": 100
+    }
+   ]
+  },
+  {
+   "id": "faisca_4",
+   "nome": "Faísca Errante: Divindade",
+   "desc": "Faísca Errante produz ×5.",
+   "req": "Tenha 150 Faísca Errante",
+   "tipo": "gen",
+   "mult": 5,
+   "soma": 0,
+   "gens": [
+    "faisca"
+   ],
+   "custo": 750000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "faisca",
+     "n": 150
+    }
+   ]
+  },
+  {
+   "id": "faisca_5",
+   "nome": "Faísca Errante: Eternidade",
+   "desc": "Faísca Errante produz ×6.",
+   "req": "Tenha 200 Faísca Errante",
+   "tipo": "gen",
+   "mult": 6,
+   "soma": 0,
+   "gens": [
+    "faisca"
+   ],
+   "custo": 120000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "faisca",
+     "n": 200
+    }
+   ]
+  },
+  {
+   "id": "faisca_6",
+   "nome": "Faísca Errante: Ascensão",
+   "desc": "Faísca Errante produz ×8.",
+   "req": "Tenha 300 Faísca Errante",
+   "tipo": "gen",
+   "mult": 8,
+   "soma": 0,
+   "gens": [
+    "faisca"
+   ],
+   "custo": 900000000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "faisca",
+     "n": 300
+    }
+   ]
+  },
+  {
+   "id": "faisca_7",
+   "nome": "Faísca Errante: Primordial",
+   "desc": "Faísca Errante produz ×10.",
+   "req": "Tenha 400 Faísca Errante",
+   "tipo": "gen",
+   "mult": 10,
+   "soma": 0,
+   "gens": [
+    "faisca"
+   ],
+   "custo": 6e+24,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "faisca",
+     "n": 400
+    }
+   ]
+  },
+  {
+   "id": "faisca_8",
+   "nome": "Faísca Errante: Infinito",
+   "desc": "Faísca Errante produz ×12.",
+   "req": "Tenha 500 Faísca Errante",
+   "tipo": "gen",
+   "mult": 12,
+   "soma": 0,
+   "gens": [
+    "faisca"
+   ],
+   "custo": 3.75e+31,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "faisca",
+     "n": 500
+    }
+   ]
+  },
+  {
+   "id": "faisca_9",
+   "nome": "Faísca Errante: Absoluto",
+   "desc": "Faísca Errante produz ×15.",
+   "req": "Tenha 600 Faísca Errante",
+   "tipo": "gen",
+   "mult": 15,
+   "soma": 0,
+   "gens": [
+    "faisca"
+   ],
+   "custo": 2.4e+38,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "faisca",
+     "n": 600
+    }
+   ]
+  },
+  {
+   "id": "faisca_10",
+   "nome": "Faísca Errante: Supremo",
+   "desc": "Faísca Errante produz ×18.",
+   "req": "Tenha 700 Faísca Errante",
+   "tipo": "gen",
+   "mult": 18,
+   "soma": 0,
+   "gens": [
+    "faisca"
+   ],
+   "custo": 1.5e+45,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "faisca",
+     "n": 700
+    }
+   ]
+  },
+  {
+   "id": "faisca_11",
+   "nome": "Faísca Errante: Transcendente",
+   "desc": "Faísca Errante produz ×22.",
+   "req": "Tenha 800 Faísca Errante",
+   "tipo": "gen",
+   "mult": 22,
+   "soma": 0,
+   "gens": [
+    "faisca"
+   ],
+   "custo": 9.75e+51,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "faisca",
+     "n": 800
+    }
+   ]
+  },
+  {
+   "id": "faisca_12",
+   "nome": "Faísca Errante: Eterno",
+   "desc": "Faísca Errante produz ×26.",
+   "req": "Tenha 900 Faísca Errante",
+   "tipo": "gen",
+   "mult": 26,
+   "soma": 0,
+   "gens": [
+    "faisca"
+   ],
+   "custo": 6e+58,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "faisca",
+     "n": 900
+    }
+   ]
+  },
+  {
+   "id": "faisca_13",
+   "nome": "Faísca Errante: Divino",
+   "desc": "Faísca Errante produz ×30.",
+   "req": "Tenha 1000 Faísca Errante",
+   "tipo": "gen",
+   "mult": 30,
+   "soma": 0,
+   "gens": [
+    "faisca"
+   ],
+   "custo": 3.75e+65,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "faisca",
+     "n": 1000
+    }
+   ]
+  },
+  {
+   "id": "vela_0",
+   "nome": "Aprendiz de Vela: Treino",
+   "desc": "Aprendiz de Vela produz ×2.",
+   "req": "Tenha 10 Aprendiz de Vela",
+   "tipo": "gen",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "vela"
+   ],
+   "custo": 1200,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "vela",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "vela_1",
+   "nome": "Aprendiz de Vela: Maestria",
+   "desc": "Aprendiz de Vela produz ×2.",
+   "req": "Tenha 25 Aprendiz de Vela",
+   "tipo": "gen",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "vela"
+   ],
+   "custo": 15000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "vela",
+     "n": 25
+    }
+   ]
+  },
+  {
+   "id": "vela_2",
+   "nome": "Aprendiz de Vela: Lenda",
+   "desc": "Aprendiz de Vela produz ×3.",
+   "req": "Tenha 50 Aprendiz de Vela",
+   "tipo": "gen",
+   "mult": 3,
+   "soma": 0,
+   "gens": [
+    "vela"
+   ],
+   "custo": 600000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "vela",
+     "n": 50
+    }
+   ]
+  },
+  {
+   "id": "vela_3",
+   "nome": "Aprendiz de Vela: Mito",
+   "desc": "Aprendiz de Vela produz ×4.",
+   "req": "Tenha 100 Aprendiz de Vela",
+   "tipo": "gen",
+   "mult": 4,
+   "soma": 0,
+   "gens": [
+    "vela"
+   ],
+   "custo": 40000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "vela",
+     "n": 100
+    }
+   ]
+  },
+  {
+   "id": "vela_4",
+   "nome": "Aprendiz de Vela: Divindade",
+   "desc": "Aprendiz de Vela produz ×5.",
+   "req": "Tenha 150 Aprendiz de Vela",
+   "tipo": "gen",
+   "mult": 5,
+   "soma": 0,
+   "gens": [
+    "vela"
+   ],
+   "custo": 5000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "vela",
+     "n": 150
+    }
+   ]
+  },
+  {
+   "id": "vela_5",
+   "nome": "Aprendiz de Vela: Eternidade",
+   "desc": "Aprendiz de Vela produz ×6.",
+   "req": "Tenha 200 Aprendiz de Vela",
+   "tipo": "gen",
+   "mult": 6,
+   "soma": 0,
+   "gens": [
+    "vela"
+   ],
+   "custo": 800000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "vela",
+     "n": 200
+    }
+   ]
+  },
+  {
+   "id": "vela_6",
+   "nome": "Aprendiz de Vela: Ascensão",
+   "desc": "Aprendiz de Vela produz ×8.",
+   "req": "Tenha 300 Aprendiz de Vela",
+   "tipo": "gen",
+   "mult": 8,
+   "soma": 0,
+   "gens": [
+    "vela"
+   ],
+   "custo": 6000000000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "vela",
+     "n": 300
+    }
+   ]
+  },
+  {
+   "id": "vela_7",
+   "nome": "Aprendiz de Vela: Primordial",
+   "desc": "Aprendiz de Vela produz ×10.",
+   "req": "Tenha 400 Aprendiz de Vela",
+   "tipo": "gen",
+   "mult": 10,
+   "soma": 0,
+   "gens": [
+    "vela"
+   ],
+   "custo": 3.9999999999999995e+25,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "vela",
+     "n": 400
+    }
+   ]
+  },
+  {
+   "id": "vela_8",
+   "nome": "Aprendiz de Vela: Infinito",
+   "desc": "Aprendiz de Vela produz ×12.",
+   "req": "Tenha 500 Aprendiz de Vela",
+   "tipo": "gen",
+   "mult": 12,
+   "soma": 0,
+   "gens": [
+    "vela"
+   ],
+   "custo": 2.5e+32,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "vela",
+     "n": 500
+    }
+   ]
+  },
+  {
+   "id": "vela_9",
+   "nome": "Aprendiz de Vela: Absoluto",
+   "desc": "Aprendiz de Vela produz ×15.",
+   "req": "Tenha 600 Aprendiz de Vela",
+   "tipo": "gen",
+   "mult": 15,
+   "soma": 0,
+   "gens": [
+    "vela"
+   ],
+   "custo": 1.6e+39,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "vela",
+     "n": 600
+    }
+   ]
+  },
+  {
+   "id": "vela_10",
+   "nome": "Aprendiz de Vela: Supremo",
+   "desc": "Aprendiz de Vela produz ×18.",
+   "req": "Tenha 700 Aprendiz de Vela",
+   "tipo": "gen",
+   "mult": 18,
+   "soma": 0,
+   "gens": [
+    "vela"
+   ],
+   "custo": 1.0000000000000001e+46,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "vela",
+     "n": 700
+    }
+   ]
+  },
+  {
+   "id": "vela_11",
+   "nome": "Aprendiz de Vela: Transcendente",
+   "desc": "Aprendiz de Vela produz ×22.",
+   "req": "Tenha 800 Aprendiz de Vela",
+   "tipo": "gen",
+   "mult": 22,
+   "soma": 0,
+   "gens": [
+    "vela"
+   ],
+   "custo": 6.5e+52,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "vela",
+     "n": 800
+    }
+   ]
+  },
+  {
+   "id": "vela_12",
+   "nome": "Aprendiz de Vela: Eterno",
+   "desc": "Aprendiz de Vela produz ×26.",
+   "req": "Tenha 900 Aprendiz de Vela",
+   "tipo": "gen",
+   "mult": 26,
+   "soma": 0,
+   "gens": [
+    "vela"
+   ],
+   "custo": 4.0000000000000003e+59,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "vela",
+     "n": 900
+    }
+   ]
+  },
+  {
+   "id": "vela_13",
+   "nome": "Aprendiz de Vela: Divino",
+   "desc": "Aprendiz de Vela produz ×30.",
+   "req": "Tenha 1000 Aprendiz de Vela",
+   "tipo": "gen",
+   "mult": 30,
+   "soma": 0,
+   "gens": [
+    "vela"
+   ],
+   "custo": 2.5e+66,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "vela",
+     "n": 1000
+    }
+   ]
+  },
+  {
+   "id": "coruja_0",
+   "nome": "Coruja Rúnica: Treino",
+   "desc": "Coruja Rúnica produz ×2.",
+   "req": "Tenha 10 Coruja Rúnica",
+   "tipo": "gen",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "coruja"
+   ],
+   "custo": 13200,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "coruja",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "coruja_1",
+   "nome": "Coruja Rúnica: Maestria",
+   "desc": "Coruja Rúnica produz ×2.",
+   "req": "Tenha 25 Coruja Rúnica",
+   "tipo": "gen",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "coruja"
+   ],
+   "custo": 165000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "coruja",
+     "n": 25
+    }
+   ]
+  },
+  {
+   "id": "coruja_2",
+   "nome": "Coruja Rúnica: Lenda",
+   "desc": "Coruja Rúnica produz ×3.",
+   "req": "Tenha 50 Coruja Rúnica",
+   "tipo": "gen",
+   "mult": 3,
+   "soma": 0,
+   "gens": [
+    "coruja"
+   ],
+   "custo": 6600000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "coruja",
+     "n": 50
+    }
+   ]
+  },
+  {
+   "id": "coruja_3",
+   "nome": "Coruja Rúnica: Mito",
+   "desc": "Coruja Rúnica produz ×4.",
+   "req": "Tenha 100 Coruja Rúnica",
+   "tipo": "gen",
+   "mult": 4,
+   "soma": 0,
+   "gens": [
+    "coruja"
+   ],
+   "custo": 440000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "coruja",
+     "n": 100
+    }
+   ]
+  },
+  {
+   "id": "coruja_4",
+   "nome": "Coruja Rúnica: Divindade",
+   "desc": "Coruja Rúnica produz ×5.",
+   "req": "Tenha 150 Coruja Rúnica",
+   "tipo": "gen",
+   "mult": 5,
+   "soma": 0,
+   "gens": [
+    "coruja"
+   ],
+   "custo": 55000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "coruja",
+     "n": 150
+    }
+   ]
+  },
+  {
+   "id": "coruja_5",
+   "nome": "Coruja Rúnica: Eternidade",
+   "desc": "Coruja Rúnica produz ×6.",
+   "req": "Tenha 200 Coruja Rúnica",
+   "tipo": "gen",
+   "mult": 6,
+   "soma": 0,
+   "gens": [
+    "coruja"
+   ],
+   "custo": 8800000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "coruja",
+     "n": 200
+    }
+   ]
+  },
+  {
+   "id": "coruja_6",
+   "nome": "Coruja Rúnica: Ascensão",
+   "desc": "Coruja Rúnica produz ×8.",
+   "req": "Tenha 300 Coruja Rúnica",
+   "tipo": "gen",
+   "mult": 8,
+   "soma": 0,
+   "gens": [
+    "coruja"
+   ],
+   "custo": 66000000000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "coruja",
+     "n": 300
+    }
+   ]
+  },
+  {
+   "id": "coruja_7",
+   "nome": "Coruja Rúnica: Primordial",
+   "desc": "Coruja Rúnica produz ×10.",
+   "req": "Tenha 400 Coruja Rúnica",
+   "tipo": "gen",
+   "mult": 10,
+   "soma": 0,
+   "gens": [
+    "coruja"
+   ],
+   "custo": 4.3999999999999995e+26,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "coruja",
+     "n": 400
+    }
+   ]
+  },
+  {
+   "id": "coruja_8",
+   "nome": "Coruja Rúnica: Infinito",
+   "desc": "Coruja Rúnica produz ×12.",
+   "req": "Tenha 500 Coruja Rúnica",
+   "tipo": "gen",
+   "mult": 12,
+   "soma": 0,
+   "gens": [
+    "coruja"
+   ],
+   "custo": 2.7499999999999997e+33,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "coruja",
+     "n": 500
+    }
+   ]
+  },
+  {
+   "id": "coruja_9",
+   "nome": "Coruja Rúnica: Absoluto",
+   "desc": "Coruja Rúnica produz ×15.",
+   "req": "Tenha 600 Coruja Rúnica",
+   "tipo": "gen",
+   "mult": 15,
+   "soma": 0,
+   "gens": [
+    "coruja"
+   ],
+   "custo": 1.76e+40,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "coruja",
+     "n": 600
+    }
+   ]
+  },
+  {
+   "id": "coruja_10",
+   "nome": "Coruja Rúnica: Supremo",
+   "desc": "Coruja Rúnica produz ×18.",
+   "req": "Tenha 700 Coruja Rúnica",
+   "tipo": "gen",
+   "mult": 18,
+   "soma": 0,
+   "gens": [
+    "coruja"
+   ],
+   "custo": 1.1000000000000002e+47,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "coruja",
+     "n": 700
+    }
+   ]
+  },
+  {
+   "id": "coruja_11",
+   "nome": "Coruja Rúnica: Transcendente",
+   "desc": "Coruja Rúnica produz ×22.",
+   "req": "Tenha 800 Coruja Rúnica",
+   "tipo": "gen",
+   "mult": 22,
+   "soma": 0,
+   "gens": [
+    "coruja"
+   ],
+   "custo": 7.15e+53,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "coruja",
+     "n": 800
+    }
+   ]
+  },
+  {
+   "id": "coruja_12",
+   "nome": "Coruja Rúnica: Eterno",
+   "desc": "Coruja Rúnica produz ×26.",
+   "req": "Tenha 900 Coruja Rúnica",
+   "tipo": "gen",
+   "mult": 26,
+   "soma": 0,
+   "gens": [
+    "coruja"
+   ],
+   "custo": 4.4e+60,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "coruja",
+     "n": 900
+    }
+   ]
+  },
+  {
+   "id": "coruja_13",
+   "nome": "Coruja Rúnica: Divino",
+   "desc": "Coruja Rúnica produz ×30.",
+   "req": "Tenha 1000 Coruja Rúnica",
+   "tipo": "gen",
+   "mult": 30,
+   "soma": 0,
+   "gens": [
+    "coruja"
+   ],
+   "custo": 2.75e+67,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "coruja",
+     "n": 1000
+    }
+   ]
+  },
+  {
+   "id": "golem_0",
+   "nome": "Golem de Ardósia: Treino",
+   "desc": "Golem de Ardósia produz ×2.",
+   "req": "Tenha 10 Golem de Ardósia",
+   "tipo": "gen",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "golem"
+   ],
+   "custo": 144000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "golem",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "golem_1",
+   "nome": "Golem de Ardósia: Maestria",
+   "desc": "Golem de Ardósia produz ×2.",
+   "req": "Tenha 25 Golem de Ardósia",
+   "tipo": "gen",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "golem"
+   ],
+   "custo": 1800000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "golem",
+     "n": 25
+    }
+   ]
+  },
+  {
+   "id": "golem_2",
+   "nome": "Golem de Ardósia: Lenda",
+   "desc": "Golem de Ardósia produz ×3.",
+   "req": "Tenha 50 Golem de Ardósia",
+   "tipo": "gen",
+   "mult": 3,
+   "soma": 0,
+   "gens": [
+    "golem"
+   ],
+   "custo": 72000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "golem",
+     "n": 50
+    }
+   ]
+  },
+  {
+   "id": "golem_3",
+   "nome": "Golem de Ardósia: Mito",
+   "desc": "Golem de Ardósia produz ×4.",
+   "req": "Tenha 100 Golem de Ardósia",
+   "tipo": "gen",
+   "mult": 4,
+   "soma": 0,
+   "gens": [
+    "golem"
+   ],
+   "custo": 4800000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "golem",
+     "n": 100
+    }
+   ]
+  },
+  {
+   "id": "golem_4",
+   "nome": "Golem de Ardósia: Divindade",
+   "desc": "Golem de Ardósia produz ×5.",
+   "req": "Tenha 150 Golem de Ardósia",
+   "tipo": "gen",
+   "mult": 5,
+   "soma": 0,
+   "gens": [
+    "golem"
+   ],
+   "custo": 600000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "golem",
+     "n": 150
+    }
+   ]
+  },
+  {
+   "id": "golem_5",
+   "nome": "Golem de Ardósia: Eternidade",
+   "desc": "Golem de Ardósia produz ×6.",
+   "req": "Tenha 200 Golem de Ardósia",
+   "tipo": "gen",
+   "mult": 6,
+   "soma": 0,
+   "gens": [
+    "golem"
+   ],
+   "custo": 96000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "golem",
+     "n": 200
+    }
+   ]
+  },
+  {
+   "id": "golem_6",
+   "nome": "Golem de Ardósia: Ascensão",
+   "desc": "Golem de Ardósia produz ×8.",
+   "req": "Tenha 300 Golem de Ardósia",
+   "tipo": "gen",
+   "mult": 8,
+   "soma": 0,
+   "gens": [
+    "golem"
+   ],
+   "custo": 720000000000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "golem",
+     "n": 300
+    }
+   ]
+  },
+  {
+   "id": "golem_7",
+   "nome": "Golem de Ardósia: Primordial",
+   "desc": "Golem de Ardósia produz ×10.",
+   "req": "Tenha 400 Golem de Ardósia",
+   "tipo": "gen",
+   "mult": 10,
+   "soma": 0,
+   "gens": [
+    "golem"
+   ],
+   "custo": 4.7999999999999994e+27,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "golem",
+     "n": 400
+    }
+   ]
+  },
+  {
+   "id": "golem_8",
+   "nome": "Golem de Ardósia: Infinito",
+   "desc": "Golem de Ardósia produz ×12.",
+   "req": "Tenha 500 Golem de Ardósia",
+   "tipo": "gen",
+   "mult": 12,
+   "soma": 0,
+   "gens": [
+    "golem"
+   ],
+   "custo": 2.9999999999999997e+34,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "golem",
+     "n": 500
+    }
+   ]
+  },
+  {
+   "id": "golem_9",
+   "nome": "Golem de Ardósia: Absoluto",
+   "desc": "Golem de Ardósia produz ×15.",
+   "req": "Tenha 600 Golem de Ardósia",
+   "tipo": "gen",
+   "mult": 15,
+   "soma": 0,
+   "gens": [
+    "golem"
+   ],
+   "custo": 1.92e+41,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "golem",
+     "n": 600
+    }
+   ]
+  },
+  {
+   "id": "golem_10",
+   "nome": "Golem de Ardósia: Supremo",
+   "desc": "Golem de Ardósia produz ×18.",
+   "req": "Tenha 700 Golem de Ardósia",
+   "tipo": "gen",
+   "mult": 18,
+   "soma": 0,
+   "gens": [
+    "golem"
+   ],
+   "custo": 1.2e+48,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "golem",
+     "n": 700
+    }
+   ]
+  },
+  {
+   "id": "golem_11",
+   "nome": "Golem de Ardósia: Transcendente",
+   "desc": "Golem de Ardósia produz ×22.",
+   "req": "Tenha 800 Golem de Ardósia",
+   "tipo": "gen",
+   "mult": 22,
+   "soma": 0,
+   "gens": [
+    "golem"
+   ],
+   "custo": 7.8e+54,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "golem",
+     "n": 800
+    }
+   ]
+  },
+  {
+   "id": "golem_12",
+   "nome": "Golem de Ardósia: Eterno",
+   "desc": "Golem de Ardósia produz ×26.",
+   "req": "Tenha 900 Golem de Ardósia",
+   "tipo": "gen",
+   "mult": 26,
+   "soma": 0,
+   "gens": [
+    "golem"
+   ],
+   "custo": 4.8000000000000003e+61,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "golem",
+     "n": 900
+    }
+   ]
+  },
+  {
+   "id": "golem_13",
+   "nome": "Golem de Ardósia: Divino",
+   "desc": "Golem de Ardósia produz ×30.",
+   "req": "Tenha 1000 Golem de Ardósia",
+   "tipo": "gen",
+   "mult": 30,
+   "soma": 0,
+   "gens": [
+    "golem"
+   ],
+   "custo": 2.9999999999999997e+68,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "golem",
+     "n": 1000
+    }
+   ]
+  },
+  {
+   "id": "sala_0",
+   "nome": "Salamandra da Forja: Treino",
+   "desc": "Salamandra da Forja produz ×2.",
+   "req": "Tenha 10 Salamandra da Forja",
+   "tipo": "gen",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "sala"
+   ],
+   "custo": 1560000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "sala",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "sala_1",
+   "nome": "Salamandra da Forja: Maestria",
+   "desc": "Salamandra da Forja produz ×2.",
+   "req": "Tenha 25 Salamandra da Forja",
+   "tipo": "gen",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "sala"
+   ],
+   "custo": 19500000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "sala",
+     "n": 25
+    }
+   ]
+  },
+  {
+   "id": "sala_2",
+   "nome": "Salamandra da Forja: Lenda",
+   "desc": "Salamandra da Forja produz ×3.",
+   "req": "Tenha 50 Salamandra da Forja",
+   "tipo": "gen",
+   "mult": 3,
+   "soma": 0,
+   "gens": [
+    "sala"
+   ],
+   "custo": 780000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "sala",
+     "n": 50
+    }
+   ]
+  },
+  {
+   "id": "sala_3",
+   "nome": "Salamandra da Forja: Mito",
+   "desc": "Salamandra da Forja produz ×4.",
+   "req": "Tenha 100 Salamandra da Forja",
+   "tipo": "gen",
+   "mult": 4,
+   "soma": 0,
+   "gens": [
+    "sala"
+   ],
+   "custo": 52000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "sala",
+     "n": 100
+    }
+   ]
+  },
+  {
+   "id": "sala_4",
+   "nome": "Salamandra da Forja: Divindade",
+   "desc": "Salamandra da Forja produz ×5.",
+   "req": "Tenha 150 Salamandra da Forja",
+   "tipo": "gen",
+   "mult": 5,
+   "soma": 0,
+   "gens": [
+    "sala"
+   ],
+   "custo": 6500000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "sala",
+     "n": 150
+    }
+   ]
+  },
+  {
+   "id": "sala_5",
+   "nome": "Salamandra da Forja: Eternidade",
+   "desc": "Salamandra da Forja produz ×6.",
+   "req": "Tenha 200 Salamandra da Forja",
+   "tipo": "gen",
+   "mult": 6,
+   "soma": 0,
+   "gens": [
+    "sala"
+   ],
+   "custo": 1040000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "sala",
+     "n": 200
+    }
+   ]
+  },
+  {
+   "id": "sala_6",
+   "nome": "Salamandra da Forja: Ascensão",
+   "desc": "Salamandra da Forja produz ×8.",
+   "req": "Tenha 300 Salamandra da Forja",
+   "tipo": "gen",
+   "mult": 8,
+   "soma": 0,
+   "gens": [
+    "sala"
+   ],
+   "custo": 7.8e+21,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "sala",
+     "n": 300
+    }
+   ]
+  },
+  {
+   "id": "sala_7",
+   "nome": "Salamandra da Forja: Primordial",
+   "desc": "Salamandra da Forja produz ×10.",
+   "req": "Tenha 400 Salamandra da Forja",
+   "tipo": "gen",
+   "mult": 10,
+   "soma": 0,
+   "gens": [
+    "sala"
+   ],
+   "custo": 5.1999999999999995e+28,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "sala",
+     "n": 400
+    }
+   ]
+  },
+  {
+   "id": "sala_8",
+   "nome": "Salamandra da Forja: Infinito",
+   "desc": "Salamandra da Forja produz ×12.",
+   "req": "Tenha 500 Salamandra da Forja",
+   "tipo": "gen",
+   "mult": 12,
+   "soma": 0,
+   "gens": [
+    "sala"
+   ],
+   "custo": 3.2499999999999998e+35,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "sala",
+     "n": 500
+    }
+   ]
+  },
+  {
+   "id": "sala_9",
+   "nome": "Salamandra da Forja: Absoluto",
+   "desc": "Salamandra da Forja produz ×15.",
+   "req": "Tenha 600 Salamandra da Forja",
+   "tipo": "gen",
+   "mult": 15,
+   "soma": 0,
+   "gens": [
+    "sala"
+   ],
+   "custo": 2.08e+42,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "sala",
+     "n": 600
+    }
+   ]
+  },
+  {
+   "id": "sala_10",
+   "nome": "Salamandra da Forja: Supremo",
+   "desc": "Salamandra da Forja produz ×18.",
+   "req": "Tenha 700 Salamandra da Forja",
+   "tipo": "gen",
+   "mult": 18,
+   "soma": 0,
+   "gens": [
+    "sala"
+   ],
+   "custo": 1.3000000000000002e+49,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "sala",
+     "n": 700
+    }
+   ]
+  },
+  {
+   "id": "sala_11",
+   "nome": "Salamandra da Forja: Transcendente",
+   "desc": "Salamandra da Forja produz ×22.",
+   "req": "Tenha 800 Salamandra da Forja",
+   "tipo": "gen",
+   "mult": 22,
+   "soma": 0,
+   "gens": [
+    "sala"
+   ],
+   "custo": 8.450000000000001e+55,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "sala",
+     "n": 800
+    }
+   ]
+  },
+  {
+   "id": "sala_12",
+   "nome": "Salamandra da Forja: Eterno",
+   "desc": "Salamandra da Forja produz ×26.",
+   "req": "Tenha 900 Salamandra da Forja",
+   "tipo": "gen",
+   "mult": 26,
+   "soma": 0,
+   "gens": [
+    "sala"
+   ],
+   "custo": 5.200000000000001e+62,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "sala",
+     "n": 900
+    }
+   ]
+  },
+  {
+   "id": "sala_13",
+   "nome": "Salamandra da Forja: Divino",
+   "desc": "Salamandra da Forja produz ×30.",
+   "req": "Tenha 1000 Salamandra da Forja",
+   "tipo": "gen",
+   "mult": 30,
+   "soma": 0,
+   "gens": [
+    "sala"
+   ],
+   "custo": 3.25e+69,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "sala",
+     "n": 1000
+    }
+   ]
+  },
+  {
+   "id": "fantasma_0",
+   "nome": "Bibliotecário Fantasma: Treino",
+   "desc": "Bibliotecário Fantasma produz ×2.",
+   "req": "Tenha 10 Bibliotecário Fantasma",
+   "tipo": "gen",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "fantasma"
+   ],
+   "custo": 16800000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "fantasma",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "fantasma_1",
+   "nome": "Bibliotecário Fantasma: Maestria",
+   "desc": "Bibliotecário Fantasma produz ×2.",
+   "req": "Tenha 25 Bibliotecário Fantasma",
+   "tipo": "gen",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "fantasma"
+   ],
+   "custo": 210000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "fantasma",
+     "n": 25
+    }
+   ]
+  },
+  {
+   "id": "fantasma_2",
+   "nome": "Bibliotecário Fantasma: Lenda",
+   "desc": "Bibliotecário Fantasma produz ×3.",
+   "req": "Tenha 50 Bibliotecário Fantasma",
+   "tipo": "gen",
+   "mult": 3,
+   "soma": 0,
+   "gens": [
+    "fantasma"
+   ],
+   "custo": 8400000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "fantasma",
+     "n": 50
+    }
+   ]
+  },
+  {
+   "id": "fantasma_3",
+   "nome": "Bibliotecário Fantasma: Mito",
+   "desc": "Bibliotecário Fantasma produz ×4.",
+   "req": "Tenha 100 Bibliotecário Fantasma",
+   "tipo": "gen",
+   "mult": 4,
+   "soma": 0,
+   "gens": [
+    "fantasma"
+   ],
+   "custo": 560000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "fantasma",
+     "n": 100
+    }
+   ]
+  },
+  {
+   "id": "fantasma_4",
+   "nome": "Bibliotecário Fantasma: Divindade",
+   "desc": "Bibliotecário Fantasma produz ×5.",
+   "req": "Tenha 150 Bibliotecário Fantasma",
+   "tipo": "gen",
+   "mult": 5,
+   "soma": 0,
+   "gens": [
+    "fantasma"
+   ],
+   "custo": 70000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "fantasma",
+     "n": 150
+    }
+   ]
+  },
+  {
+   "id": "fantasma_5",
+   "nome": "Bibliotecário Fantasma: Eternidade",
+   "desc": "Bibliotecário Fantasma produz ×6.",
+   "req": "Tenha 200 Bibliotecário Fantasma",
+   "tipo": "gen",
+   "mult": 6,
+   "soma": 0,
+   "gens": [
+    "fantasma"
+   ],
+   "custo": 11200000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "fantasma",
+     "n": 200
+    }
+   ]
+  },
+  {
+   "id": "fantasma_6",
+   "nome": "Bibliotecário Fantasma: Ascensão",
+   "desc": "Bibliotecário Fantasma produz ×8.",
+   "req": "Tenha 300 Bibliotecário Fantasma",
+   "tipo": "gen",
+   "mult": 8,
+   "soma": 0,
+   "gens": [
+    "fantasma"
+   ],
+   "custo": 8.4e+22,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "fantasma",
+     "n": 300
+    }
+   ]
+  },
+  {
+   "id": "fantasma_7",
+   "nome": "Bibliotecário Fantasma: Primordial",
+   "desc": "Bibliotecário Fantasma produz ×10.",
+   "req": "Tenha 400 Bibliotecário Fantasma",
+   "tipo": "gen",
+   "mult": 10,
+   "soma": 0,
+   "gens": [
+    "fantasma"
+   ],
+   "custo": 5.599999999999999e+29,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "fantasma",
+     "n": 400
+    }
+   ]
+  },
+  {
+   "id": "fantasma_8",
+   "nome": "Bibliotecário Fantasma: Infinito",
+   "desc": "Bibliotecário Fantasma produz ×12.",
+   "req": "Tenha 500 Bibliotecário Fantasma",
+   "tipo": "gen",
+   "mult": 12,
+   "soma": 0,
+   "gens": [
+    "fantasma"
+   ],
+   "custo": 3.5e+36,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "fantasma",
+     "n": 500
+    }
+   ]
+  },
+  {
+   "id": "fantasma_9",
+   "nome": "Bibliotecário Fantasma: Absoluto",
+   "desc": "Bibliotecário Fantasma produz ×15.",
+   "req": "Tenha 600 Bibliotecário Fantasma",
+   "tipo": "gen",
+   "mult": 15,
+   "soma": 0,
+   "gens": [
+    "fantasma"
+   ],
+   "custo": 2.24e+43,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "fantasma",
+     "n": 600
+    }
+   ]
+  },
+  {
+   "id": "fantasma_10",
+   "nome": "Bibliotecário Fantasma: Supremo",
+   "desc": "Bibliotecário Fantasma produz ×18.",
+   "req": "Tenha 700 Bibliotecário Fantasma",
+   "tipo": "gen",
+   "mult": 18,
+   "soma": 0,
+   "gens": [
+    "fantasma"
+   ],
+   "custo": 1.4000000000000001e+50,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "fantasma",
+     "n": 700
+    }
+   ]
+  },
+  {
+   "id": "fantasma_11",
+   "nome": "Bibliotecário Fantasma: Transcendente",
+   "desc": "Bibliotecário Fantasma produz ×22.",
+   "req": "Tenha 800 Bibliotecário Fantasma",
+   "tipo": "gen",
+   "mult": 22,
+   "soma": 0,
+   "gens": [
+    "fantasma"
+   ],
+   "custo": 9.1e+56,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "fantasma",
+     "n": 800
+    }
+   ]
+  },
+  {
+   "id": "fantasma_12",
+   "nome": "Bibliotecário Fantasma: Eterno",
+   "desc": "Bibliotecário Fantasma produz ×26.",
+   "req": "Tenha 900 Bibliotecário Fantasma",
+   "tipo": "gen",
+   "mult": 26,
+   "soma": 0,
+   "gens": [
+    "fantasma"
+   ],
+   "custo": 5.6000000000000005e+63,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "fantasma",
+     "n": 900
+    }
+   ]
+  },
+  {
+   "id": "fantasma_13",
+   "nome": "Bibliotecário Fantasma: Divino",
+   "desc": "Bibliotecário Fantasma produz ×30.",
+   "req": "Tenha 1000 Bibliotecário Fantasma",
+   "tipo": "gen",
+   "mult": 30,
+   "soma": 0,
+   "gens": [
+    "fantasma"
+   ],
+   "custo": 3.5e+70,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "fantasma",
+     "n": 1000
+    }
+   ]
+  },
+  {
+   "id": "wyrm_0",
+   "nome": "Wyrm de Cristal: Treino",
+   "desc": "Wyrm de Cristal produz ×2.",
+   "req": "Tenha 10 Wyrm de Cristal",
+   "tipo": "gen",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "wyrm"
+   ],
+   "custo": 240000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "wyrm",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "wyrm_1",
+   "nome": "Wyrm de Cristal: Maestria",
+   "desc": "Wyrm de Cristal produz ×2.",
+   "req": "Tenha 25 Wyrm de Cristal",
+   "tipo": "gen",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "wyrm"
+   ],
+   "custo": 3000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "wyrm",
+     "n": 25
+    }
+   ]
+  },
+  {
+   "id": "wyrm_2",
+   "nome": "Wyrm de Cristal: Lenda",
+   "desc": "Wyrm de Cristal produz ×3.",
+   "req": "Tenha 50 Wyrm de Cristal",
+   "tipo": "gen",
+   "mult": 3,
+   "soma": 0,
+   "gens": [
+    "wyrm"
+   ],
+   "custo": 120000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "wyrm",
+     "n": 50
+    }
+   ]
+  },
+  {
+   "id": "wyrm_3",
+   "nome": "Wyrm de Cristal: Mito",
+   "desc": "Wyrm de Cristal produz ×4.",
+   "req": "Tenha 100 Wyrm de Cristal",
+   "tipo": "gen",
+   "mult": 4,
+   "soma": 0,
+   "gens": [
+    "wyrm"
+   ],
+   "custo": 8000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "wyrm",
+     "n": 100
+    }
+   ]
+  },
+  {
+   "id": "wyrm_4",
+   "nome": "Wyrm de Cristal: Divindade",
+   "desc": "Wyrm de Cristal produz ×5.",
+   "req": "Tenha 150 Wyrm de Cristal",
+   "tipo": "gen",
+   "mult": 5,
+   "soma": 0,
+   "gens": [
+    "wyrm"
+   ],
+   "custo": 1000000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "wyrm",
+     "n": 150
+    }
+   ]
+  },
+  {
+   "id": "wyrm_5",
+   "nome": "Wyrm de Cristal: Eternidade",
+   "desc": "Wyrm de Cristal produz ×6.",
+   "req": "Tenha 200 Wyrm de Cristal",
+   "tipo": "gen",
+   "mult": 6,
+   "soma": 0,
+   "gens": [
+    "wyrm"
+   ],
+   "custo": 160000000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "wyrm",
+     "n": 200
+    }
+   ]
+  },
+  {
+   "id": "wyrm_6",
+   "nome": "Wyrm de Cristal: Ascensão",
+   "desc": "Wyrm de Cristal produz ×8.",
+   "req": "Tenha 300 Wyrm de Cristal",
+   "tipo": "gen",
+   "mult": 8,
+   "soma": 0,
+   "gens": [
+    "wyrm"
+   ],
+   "custo": 1.2e+24,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "wyrm",
+     "n": 300
+    }
+   ]
+  },
+  {
+   "id": "wyrm_7",
+   "nome": "Wyrm de Cristal: Primordial",
+   "desc": "Wyrm de Cristal produz ×10.",
+   "req": "Tenha 400 Wyrm de Cristal",
+   "tipo": "gen",
+   "mult": 10,
+   "soma": 0,
+   "gens": [
+    "wyrm"
+   ],
+   "custo": 7.999999999999999e+30,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "wyrm",
+     "n": 400
+    }
+   ]
+  },
+  {
+   "id": "wyrm_8",
+   "nome": "Wyrm de Cristal: Infinito",
+   "desc": "Wyrm de Cristal produz ×12.",
+   "req": "Tenha 500 Wyrm de Cristal",
+   "tipo": "gen",
+   "mult": 12,
+   "soma": 0,
+   "gens": [
+    "wyrm"
+   ],
+   "custo": 5e+37,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "wyrm",
+     "n": 500
+    }
+   ]
+  },
+  {
+   "id": "wyrm_9",
+   "nome": "Wyrm de Cristal: Absoluto",
+   "desc": "Wyrm de Cristal produz ×15.",
+   "req": "Tenha 600 Wyrm de Cristal",
+   "tipo": "gen",
+   "mult": 15,
+   "soma": 0,
+   "gens": [
+    "wyrm"
+   ],
+   "custo": 3.2e+44,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "wyrm",
+     "n": 600
+    }
+   ]
+  },
+  {
+   "id": "wyrm_10",
+   "nome": "Wyrm de Cristal: Supremo",
+   "desc": "Wyrm de Cristal produz ×18.",
+   "req": "Tenha 700 Wyrm de Cristal",
+   "tipo": "gen",
+   "mult": 18,
+   "soma": 0,
+   "gens": [
+    "wyrm"
+   ],
+   "custo": 2.0000000000000003e+51,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "wyrm",
+     "n": 700
+    }
+   ]
+  },
+  {
+   "id": "wyrm_11",
+   "nome": "Wyrm de Cristal: Transcendente",
+   "desc": "Wyrm de Cristal produz ×22.",
+   "req": "Tenha 800 Wyrm de Cristal",
+   "tipo": "gen",
+   "mult": 22,
+   "soma": 0,
+   "gens": [
+    "wyrm"
+   ],
+   "custo": 1.3e+58,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "wyrm",
+     "n": 800
+    }
+   ]
+  },
+  {
+   "id": "wyrm_12",
+   "nome": "Wyrm de Cristal: Eterno",
+   "desc": "Wyrm de Cristal produz ×26.",
+   "req": "Tenha 900 Wyrm de Cristal",
+   "tipo": "gen",
+   "mult": 26,
+   "soma": 0,
+   "gens": [
+    "wyrm"
+   ],
+   "custo": 8e+64,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "wyrm",
+     "n": 900
+    }
+   ]
+  },
+  {
+   "id": "wyrm_13",
+   "nome": "Wyrm de Cristal: Divino",
+   "desc": "Wyrm de Cristal produz ×30.",
+   "req": "Tenha 1000 Wyrm de Cristal",
+   "tipo": "gen",
+   "mult": 30,
+   "soma": 0,
+   "gens": [
+    "wyrm"
+   ],
+   "custo": 5e+71,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "wyrm",
+     "n": 1000
+    }
+   ]
+  },
+  {
+   "id": "estrela_0",
+   "nome": "Estrela Cativa: Treino",
+   "desc": "Estrela Cativa produz ×2.",
+   "req": "Tenha 10 Estrela Cativa",
+   "tipo": "gen",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "estrela"
+   ],
+   "custo": 3960000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "estrela",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "estrela_1",
+   "nome": "Estrela Cativa: Maestria",
+   "desc": "Estrela Cativa produz ×2.",
+   "req": "Tenha 25 Estrela Cativa",
+   "tipo": "gen",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "estrela"
+   ],
+   "custo": 49500000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "estrela",
+     "n": 25
+    }
+   ]
+  },
+  {
+   "id": "estrela_2",
+   "nome": "Estrela Cativa: Lenda",
+   "desc": "Estrela Cativa produz ×3.",
+   "req": "Tenha 50 Estrela Cativa",
+   "tipo": "gen",
+   "mult": 3,
+   "soma": 0,
+   "gens": [
+    "estrela"
+   ],
+   "custo": 1980000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "estrela",
+     "n": 50
+    }
+   ]
+  },
+  {
+   "id": "estrela_3",
+   "nome": "Estrela Cativa: Mito",
+   "desc": "Estrela Cativa produz ×4.",
+   "req": "Tenha 100 Estrela Cativa",
+   "tipo": "gen",
+   "mult": 4,
+   "soma": 0,
+   "gens": [
+    "estrela"
+   ],
+   "custo": 132000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "estrela",
+     "n": 100
+    }
+   ]
+  },
+  {
+   "id": "estrela_4",
+   "nome": "Estrela Cativa: Divindade",
+   "desc": "Estrela Cativa produz ×5.",
+   "req": "Tenha 150 Estrela Cativa",
+   "tipo": "gen",
+   "mult": 5,
+   "soma": 0,
+   "gens": [
+    "estrela"
+   ],
+   "custo": 16500000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "estrela",
+     "n": 150
+    }
+   ]
+  },
+  {
+   "id": "estrela_5",
+   "nome": "Estrela Cativa: Eternidade",
+   "desc": "Estrela Cativa produz ×6.",
+   "req": "Tenha 200 Estrela Cativa",
+   "tipo": "gen",
+   "mult": 6,
+   "soma": 0,
+   "gens": [
+    "estrela"
+   ],
+   "custo": 2640000000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "estrela",
+     "n": 200
+    }
+   ]
+  },
+  {
+   "id": "estrela_6",
+   "nome": "Estrela Cativa: Ascensão",
+   "desc": "Estrela Cativa produz ×8.",
+   "req": "Tenha 300 Estrela Cativa",
+   "tipo": "gen",
+   "mult": 8,
+   "soma": 0,
+   "gens": [
+    "estrela"
+   ],
+   "custo": 1.98e+25,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "estrela",
+     "n": 300
+    }
+   ]
+  },
+  {
+   "id": "estrela_7",
+   "nome": "Estrela Cativa: Primordial",
+   "desc": "Estrela Cativa produz ×10.",
+   "req": "Tenha 400 Estrela Cativa",
+   "tipo": "gen",
+   "mult": 10,
+   "soma": 0,
+   "gens": [
+    "estrela"
+   ],
+   "custo": 1.32e+32,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "estrela",
+     "n": 400
+    }
+   ]
+  },
+  {
+   "id": "estrela_8",
+   "nome": "Estrela Cativa: Infinito",
+   "desc": "Estrela Cativa produz ×12.",
+   "req": "Tenha 500 Estrela Cativa",
+   "tipo": "gen",
+   "mult": 12,
+   "soma": 0,
+   "gens": [
+    "estrela"
+   ],
+   "custo": 8.249999999999999e+38,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "estrela",
+     "n": 500
+    }
+   ]
+  },
+  {
+   "id": "estrela_9",
+   "nome": "Estrela Cativa: Absoluto",
+   "desc": "Estrela Cativa produz ×15.",
+   "req": "Tenha 600 Estrela Cativa",
+   "tipo": "gen",
+   "mult": 15,
+   "soma": 0,
+   "gens": [
+    "estrela"
+   ],
+   "custo": 5.28e+45,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "estrela",
+     "n": 600
+    }
+   ]
+  },
+  {
+   "id": "estrela_10",
+   "nome": "Estrela Cativa: Supremo",
+   "desc": "Estrela Cativa produz ×18.",
+   "req": "Tenha 700 Estrela Cativa",
+   "tipo": "gen",
+   "mult": 18,
+   "soma": 0,
+   "gens": [
+    "estrela"
+   ],
+   "custo": 3.3000000000000005e+52,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "estrela",
+     "n": 700
+    }
+   ]
+  },
+  {
+   "id": "estrela_11",
+   "nome": "Estrela Cativa: Transcendente",
+   "desc": "Estrela Cativa produz ×22.",
+   "req": "Tenha 800 Estrela Cativa",
+   "tipo": "gen",
+   "mult": 22,
+   "soma": 0,
+   "gens": [
+    "estrela"
+   ],
+   "custo": 2.145e+59,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "estrela",
+     "n": 800
+    }
+   ]
+  },
+  {
+   "id": "estrela_12",
+   "nome": "Estrela Cativa: Eterno",
+   "desc": "Estrela Cativa produz ×26.",
+   "req": "Tenha 900 Estrela Cativa",
+   "tipo": "gen",
+   "mult": 26,
+   "soma": 0,
+   "gens": [
+    "estrela"
+   ],
+   "custo": 1.32e+66,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "estrela",
+     "n": 900
+    }
+   ]
+  },
+  {
+   "id": "estrela_13",
+   "nome": "Estrela Cativa: Divino",
+   "desc": "Estrela Cativa produz ×30.",
+   "req": "Tenha 1000 Estrela Cativa",
+   "tipo": "gen",
+   "mult": 30,
+   "soma": 0,
+   "gens": [
+    "estrela"
+   ],
+   "custo": 8.249999999999999e+72,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "estrela",
+     "n": 1000
+    }
+   ]
+  },
+  {
+   "id": "fenix_0",
+   "nome": "Fênix Rúnica: Treino",
+   "desc": "Fênix Rúnica produz ×2.",
+   "req": "Tenha 10 Fênix Rúnica",
+   "tipo": "gen",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "fenix"
+   ],
+   "custo": 66000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "fenix",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "fenix_1",
+   "nome": "Fênix Rúnica: Maestria",
+   "desc": "Fênix Rúnica produz ×2.",
+   "req": "Tenha 25 Fênix Rúnica",
+   "tipo": "gen",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "fenix"
+   ],
+   "custo": 825000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "fenix",
+     "n": 25
+    }
+   ]
+  },
+  {
+   "id": "fenix_2",
+   "nome": "Fênix Rúnica: Lenda",
+   "desc": "Fênix Rúnica produz ×3.",
+   "req": "Tenha 50 Fênix Rúnica",
+   "tipo": "gen",
+   "mult": 3,
+   "soma": 0,
+   "gens": [
+    "fenix"
+   ],
+   "custo": 33000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "fenix",
+     "n": 50
+    }
+   ]
+  },
+  {
+   "id": "fenix_3",
+   "nome": "Fênix Rúnica: Mito",
+   "desc": "Fênix Rúnica produz ×4.",
+   "req": "Tenha 100 Fênix Rúnica",
+   "tipo": "gen",
+   "mult": 4,
+   "soma": 0,
+   "gens": [
+    "fenix"
+   ],
+   "custo": 2200000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "fenix",
+     "n": 100
+    }
+   ]
+  },
+  {
+   "id": "fenix_4",
+   "nome": "Fênix Rúnica: Divindade",
+   "desc": "Fênix Rúnica produz ×5.",
+   "req": "Tenha 150 Fênix Rúnica",
+   "tipo": "gen",
+   "mult": 5,
+   "soma": 0,
+   "gens": [
+    "fenix"
+   ],
+   "custo": 275000000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "fenix",
+     "n": 150
+    }
+   ]
+  },
+  {
+   "id": "fenix_5",
+   "nome": "Fênix Rúnica: Eternidade",
+   "desc": "Fênix Rúnica produz ×6.",
+   "req": "Tenha 200 Fênix Rúnica",
+   "tipo": "gen",
+   "mult": 6,
+   "soma": 0,
+   "gens": [
+    "fenix"
+   ],
+   "custo": 44000000000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "fenix",
+     "n": 200
+    }
+   ]
+  },
+  {
+   "id": "fenix_6",
+   "nome": "Fênix Rúnica: Ascensão",
+   "desc": "Fênix Rúnica produz ×8.",
+   "req": "Tenha 300 Fênix Rúnica",
+   "tipo": "gen",
+   "mult": 8,
+   "soma": 0,
+   "gens": [
+    "fenix"
+   ],
+   "custo": 3.3e+26,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "fenix",
+     "n": 300
+    }
+   ]
+  },
+  {
+   "id": "fenix_7",
+   "nome": "Fênix Rúnica: Primordial",
+   "desc": "Fênix Rúnica produz ×10.",
+   "req": "Tenha 400 Fênix Rúnica",
+   "tipo": "gen",
+   "mult": 10,
+   "soma": 0,
+   "gens": [
+    "fenix"
+   ],
+   "custo": 2.2e+33,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "fenix",
+     "n": 400
+    }
+   ]
+  },
+  {
+   "id": "fenix_8",
+   "nome": "Fênix Rúnica: Infinito",
+   "desc": "Fênix Rúnica produz ×12.",
+   "req": "Tenha 500 Fênix Rúnica",
+   "tipo": "gen",
+   "mult": 12,
+   "soma": 0,
+   "gens": [
+    "fenix"
+   ],
+   "custo": 1.375e+40,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "fenix",
+     "n": 500
+    }
+   ]
+  },
+  {
+   "id": "fenix_9",
+   "nome": "Fênix Rúnica: Absoluto",
+   "desc": "Fênix Rúnica produz ×15.",
+   "req": "Tenha 600 Fênix Rúnica",
+   "tipo": "gen",
+   "mult": 15,
+   "soma": 0,
+   "gens": [
+    "fenix"
+   ],
+   "custo": 8.8e+46,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "fenix",
+     "n": 600
+    }
+   ]
+  },
+  {
+   "id": "fenix_10",
+   "nome": "Fênix Rúnica: Supremo",
+   "desc": "Fênix Rúnica produz ×18.",
+   "req": "Tenha 700 Fênix Rúnica",
+   "tipo": "gen",
+   "mult": 18,
+   "soma": 0,
+   "gens": [
+    "fenix"
+   ],
+   "custo": 5.500000000000001e+53,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "fenix",
+     "n": 700
+    }
+   ]
+  },
+  {
+   "id": "fenix_11",
+   "nome": "Fênix Rúnica: Transcendente",
+   "desc": "Fênix Rúnica produz ×22.",
+   "req": "Tenha 800 Fênix Rúnica",
+   "tipo": "gen",
+   "mult": 22,
+   "soma": 0,
+   "gens": [
+    "fenix"
+   ],
+   "custo": 3.575e+60,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "fenix",
+     "n": 800
+    }
+   ]
+  },
+  {
+   "id": "fenix_12",
+   "nome": "Fênix Rúnica: Eterno",
+   "desc": "Fênix Rúnica produz ×26.",
+   "req": "Tenha 900 Fênix Rúnica",
+   "tipo": "gen",
+   "mult": 26,
+   "soma": 0,
+   "gens": [
+    "fenix"
+   ],
+   "custo": 2.2e+67,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "fenix",
+     "n": 900
+    }
+   ]
+  },
+  {
+   "id": "fenix_13",
+   "nome": "Fênix Rúnica: Divino",
+   "desc": "Fênix Rúnica produz ×30.",
+   "req": "Tenha 1000 Fênix Rúnica",
+   "tipo": "gen",
+   "mult": 30,
+   "soma": 0,
+   "gens": [
+    "fenix"
+   ],
+   "custo": 1.375e+74,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "fenix",
+     "n": 1000
+    }
+   ]
+  },
+  {
+   "id": "grifo_0",
+   "nome": "Grifo das Alturas: Treino",
+   "desc": "Grifo das Alturas produz ×2.",
+   "req": "Tenha 10 Grifo das Alturas",
+   "tipo": "gen",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "grifo"
+   ],
+   "custo": 1080000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "grifo",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "grifo_1",
+   "nome": "Grifo das Alturas: Maestria",
+   "desc": "Grifo das Alturas produz ×2.",
+   "req": "Tenha 25 Grifo das Alturas",
+   "tipo": "gen",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "grifo"
+   ],
+   "custo": 13500000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "grifo",
+     "n": 25
+    }
+   ]
+  },
+  {
+   "id": "grifo_2",
+   "nome": "Grifo das Alturas: Lenda",
+   "desc": "Grifo das Alturas produz ×3.",
+   "req": "Tenha 50 Grifo das Alturas",
+   "tipo": "gen",
+   "mult": 3,
+   "soma": 0,
+   "gens": [
+    "grifo"
+   ],
+   "custo": 540000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "grifo",
+     "n": 50
+    }
+   ]
+  },
+  {
+   "id": "grifo_3",
+   "nome": "Grifo das Alturas: Mito",
+   "desc": "Grifo das Alturas produz ×4.",
+   "req": "Tenha 100 Grifo das Alturas",
+   "tipo": "gen",
+   "mult": 4,
+   "soma": 0,
+   "gens": [
+    "grifo"
+   ],
+   "custo": 36000000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "grifo",
+     "n": 100
+    }
+   ]
+  },
+  {
+   "id": "grifo_4",
+   "nome": "Grifo das Alturas: Divindade",
+   "desc": "Grifo das Alturas produz ×5.",
+   "req": "Tenha 150 Grifo das Alturas",
+   "tipo": "gen",
+   "mult": 5,
+   "soma": 0,
+   "gens": [
+    "grifo"
+   ],
+   "custo": 4500000000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "grifo",
+     "n": 150
+    }
+   ]
+  },
+  {
+   "id": "grifo_5",
+   "nome": "Grifo das Alturas: Eternidade",
+   "desc": "Grifo das Alturas produz ×6.",
+   "req": "Tenha 200 Grifo das Alturas",
+   "tipo": "gen",
+   "mult": 6,
+   "soma": 0,
+   "gens": [
+    "grifo"
+   ],
+   "custo": 720000000000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "grifo",
+     "n": 200
+    }
+   ]
+  },
+  {
+   "id": "grifo_6",
+   "nome": "Grifo das Alturas: Ascensão",
+   "desc": "Grifo das Alturas produz ×8.",
+   "req": "Tenha 300 Grifo das Alturas",
+   "tipo": "gen",
+   "mult": 8,
+   "soma": 0,
+   "gens": [
+    "grifo"
+   ],
+   "custo": 5.4e+27,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "grifo",
+     "n": 300
+    }
+   ]
+  },
+  {
+   "id": "grifo_7",
+   "nome": "Grifo das Alturas: Primordial",
+   "desc": "Grifo das Alturas produz ×10.",
+   "req": "Tenha 400 Grifo das Alturas",
+   "tipo": "gen",
+   "mult": 10,
+   "soma": 0,
+   "gens": [
+    "grifo"
+   ],
+   "custo": 3.5999999999999996e+34,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "grifo",
+     "n": 400
+    }
+   ]
+  },
+  {
+   "id": "grifo_8",
+   "nome": "Grifo das Alturas: Infinito",
+   "desc": "Grifo das Alturas produz ×12.",
+   "req": "Tenha 500 Grifo das Alturas",
+   "tipo": "gen",
+   "mult": 12,
+   "soma": 0,
+   "gens": [
+    "grifo"
+   ],
+   "custo": 2.25e+41,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "grifo",
+     "n": 500
+    }
+   ]
+  },
+  {
+   "id": "grifo_9",
+   "nome": "Grifo das Alturas: Absoluto",
+   "desc": "Grifo das Alturas produz ×15.",
+   "req": "Tenha 600 Grifo das Alturas",
+   "tipo": "gen",
+   "mult": 15,
+   "soma": 0,
+   "gens": [
+    "grifo"
+   ],
+   "custo": 1.44e+48,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "grifo",
+     "n": 600
+    }
+   ]
+  },
+  {
+   "id": "grifo_10",
+   "nome": "Grifo das Alturas: Supremo",
+   "desc": "Grifo das Alturas produz ×18.",
+   "req": "Tenha 700 Grifo das Alturas",
+   "tipo": "gen",
+   "mult": 18,
+   "soma": 0,
+   "gens": [
+    "grifo"
+   ],
+   "custo": 9.000000000000001e+54,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "grifo",
+     "n": 700
+    }
+   ]
+  },
+  {
+   "id": "grifo_11",
+   "nome": "Grifo das Alturas: Transcendente",
+   "desc": "Grifo das Alturas produz ×22.",
+   "req": "Tenha 800 Grifo das Alturas",
+   "tipo": "gen",
+   "mult": 22,
+   "soma": 0,
+   "gens": [
+    "grifo"
+   ],
+   "custo": 5.850000000000001e+61,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "grifo",
+     "n": 800
+    }
+   ]
+  },
+  {
+   "id": "grifo_12",
+   "nome": "Grifo das Alturas: Eterno",
+   "desc": "Grifo das Alturas produz ×26.",
+   "req": "Tenha 900 Grifo das Alturas",
+   "tipo": "gen",
+   "mult": 26,
+   "soma": 0,
+   "gens": [
+    "grifo"
+   ],
+   "custo": 3.6000000000000004e+68,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "grifo",
+     "n": 900
+    }
+   ]
+  },
+  {
+   "id": "grifo_13",
+   "nome": "Grifo das Alturas: Divino",
+   "desc": "Grifo das Alturas produz ×30.",
+   "req": "Tenha 1000 Grifo das Alturas",
+   "tipo": "gen",
+   "mult": 30,
+   "soma": 0,
+   "gens": [
+    "grifo"
+   ],
+   "custo": 2.2499999999999998e+75,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "grifo",
+     "n": 1000
+    }
+   ]
+  },
+  {
+   "id": "ent_0",
+   "nome": "Ent Ancião: Treino",
+   "desc": "Ent Ancião produz ×2.",
+   "req": "Tenha 10 Ent Ancião",
+   "tipo": "gen",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "ent"
+   ],
+   "custo": 17400000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "ent",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "ent_1",
+   "nome": "Ent Ancião: Maestria",
+   "desc": "Ent Ancião produz ×2.",
+   "req": "Tenha 25 Ent Ancião",
+   "tipo": "gen",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "ent"
+   ],
+   "custo": 217500000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "ent",
+     "n": 25
+    }
+   ]
+  },
+  {
+   "id": "ent_2",
+   "nome": "Ent Ancião: Lenda",
+   "desc": "Ent Ancião produz ×3.",
+   "req": "Tenha 50 Ent Ancião",
+   "tipo": "gen",
+   "mult": 3,
+   "soma": 0,
+   "gens": [
+    "ent"
+   ],
+   "custo": 8700000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "ent",
+     "n": 50
+    }
+   ]
+  },
+  {
+   "id": "ent_3",
+   "nome": "Ent Ancião: Mito",
+   "desc": "Ent Ancião produz ×4.",
+   "req": "Tenha 100 Ent Ancião",
+   "tipo": "gen",
+   "mult": 4,
+   "soma": 0,
+   "gens": [
+    "ent"
+   ],
+   "custo": 580000000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "ent",
+     "n": 100
+    }
+   ]
+  },
+  {
+   "id": "ent_4",
+   "nome": "Ent Ancião: Divindade",
+   "desc": "Ent Ancião produz ×5.",
+   "req": "Tenha 150 Ent Ancião",
+   "tipo": "gen",
+   "mult": 5,
+   "soma": 0,
+   "gens": [
+    "ent"
+   ],
+   "custo": 72500000000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "ent",
+     "n": 150
+    }
+   ]
+  },
+  {
+   "id": "ent_5",
+   "nome": "Ent Ancião: Eternidade",
+   "desc": "Ent Ancião produz ×6.",
+   "req": "Tenha 200 Ent Ancião",
+   "tipo": "gen",
+   "mult": 6,
+   "soma": 0,
+   "gens": [
+    "ent"
+   ],
+   "custo": 1.16e+22,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "ent",
+     "n": 200
+    }
+   ]
+  },
+  {
+   "id": "ent_6",
+   "nome": "Ent Ancião: Ascensão",
+   "desc": "Ent Ancião produz ×8.",
+   "req": "Tenha 300 Ent Ancião",
+   "tipo": "gen",
+   "mult": 8,
+   "soma": 0,
+   "gens": [
+    "ent"
+   ],
+   "custo": 8.7e+28,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "ent",
+     "n": 300
+    }
+   ]
+  },
+  {
+   "id": "ent_7",
+   "nome": "Ent Ancião: Primordial",
+   "desc": "Ent Ancião produz ×10.",
+   "req": "Tenha 400 Ent Ancião",
+   "tipo": "gen",
+   "mult": 10,
+   "soma": 0,
+   "gens": [
+    "ent"
+   ],
+   "custo": 5.799999999999999e+35,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "ent",
+     "n": 400
+    }
+   ]
+  },
+  {
+   "id": "ent_8",
+   "nome": "Ent Ancião: Infinito",
+   "desc": "Ent Ancião produz ×12.",
+   "req": "Tenha 500 Ent Ancião",
+   "tipo": "gen",
+   "mult": 12,
+   "soma": 0,
+   "gens": [
+    "ent"
+   ],
+   "custo": 3.6249999999999996e+42,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "ent",
+     "n": 500
+    }
+   ]
+  },
+  {
+   "id": "ent_9",
+   "nome": "Ent Ancião: Absoluto",
+   "desc": "Ent Ancião produz ×15.",
+   "req": "Tenha 600 Ent Ancião",
+   "tipo": "gen",
+   "mult": 15,
+   "soma": 0,
+   "gens": [
+    "ent"
+   ],
+   "custo": 2.3200000000000002e+49,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "ent",
+     "n": 600
+    }
+   ]
+  },
+  {
+   "id": "ent_10",
+   "nome": "Ent Ancião: Supremo",
+   "desc": "Ent Ancião produz ×18.",
+   "req": "Tenha 700 Ent Ancião",
+   "tipo": "gen",
+   "mult": 18,
+   "soma": 0,
+   "gens": [
+    "ent"
+   ],
+   "custo": 1.45e+56,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "ent",
+     "n": 700
+    }
+   ]
+  },
+  {
+   "id": "ent_11",
+   "nome": "Ent Ancião: Transcendente",
+   "desc": "Ent Ancião produz ×22.",
+   "req": "Tenha 800 Ent Ancião",
+   "tipo": "gen",
+   "mult": 22,
+   "soma": 0,
+   "gens": [
+    "ent"
+   ],
+   "custo": 9.425e+62,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "ent",
+     "n": 800
+    }
+   ]
+  },
+  {
+   "id": "ent_12",
+   "nome": "Ent Ancião: Eterno",
+   "desc": "Ent Ancião produz ×26.",
+   "req": "Tenha 900 Ent Ancião",
+   "tipo": "gen",
+   "mult": 26,
+   "soma": 0,
+   "gens": [
+    "ent"
+   ],
+   "custo": 5.8000000000000004e+69,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "ent",
+     "n": 900
+    }
+   ]
+  },
+  {
+   "id": "ent_13",
+   "nome": "Ent Ancião: Divino",
+   "desc": "Ent Ancião produz ×30.",
+   "req": "Tenha 1000 Ent Ancião",
+   "tipo": "gen",
+   "mult": 30,
+   "soma": 0,
+   "gens": [
+    "ent"
+   ],
+   "custo": 3.625e+76,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "ent",
+     "n": 1000
+    }
+   ]
+  },
+  {
+   "id": "tita_0",
+   "nome": "Titã de Runas: Treino",
+   "desc": "Titã de Runas produz ×2.",
+   "req": "Tenha 10 Titã de Runas",
+   "tipo": "gen",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "tita"
+   ],
+   "custo": 276000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "tita",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "tita_1",
+   "nome": "Titã de Runas: Maestria",
+   "desc": "Titã de Runas produz ×2.",
+   "req": "Tenha 25 Titã de Runas",
+   "tipo": "gen",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "tita"
+   ],
+   "custo": 3450000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "tita",
+     "n": 25
+    }
+   ]
+  },
+  {
+   "id": "tita_2",
+   "nome": "Titã de Runas: Lenda",
+   "desc": "Titã de Runas produz ×3.",
+   "req": "Tenha 50 Titã de Runas",
+   "tipo": "gen",
+   "mult": 3,
+   "soma": 0,
+   "gens": [
+    "tita"
+   ],
+   "custo": 138000000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "tita",
+     "n": 50
+    }
+   ]
+  },
+  {
+   "id": "tita_3",
+   "nome": "Titã de Runas: Mito",
+   "desc": "Titã de Runas produz ×4.",
+   "req": "Tenha 100 Titã de Runas",
+   "tipo": "gen",
+   "mult": 4,
+   "soma": 0,
+   "gens": [
+    "tita"
+   ],
+   "custo": 9200000000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "tita",
+     "n": 100
+    }
+   ]
+  },
+  {
+   "id": "tita_4",
+   "nome": "Titã de Runas: Divindade",
+   "desc": "Titã de Runas produz ×5.",
+   "req": "Tenha 150 Titã de Runas",
+   "tipo": "gen",
+   "mult": 5,
+   "soma": 0,
+   "gens": [
+    "tita"
+   ],
+   "custo": 1.15e+21,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "tita",
+     "n": 150
+    }
+   ]
+  },
+  {
+   "id": "tita_5",
+   "nome": "Titã de Runas: Eternidade",
+   "desc": "Titã de Runas produz ×6.",
+   "req": "Tenha 200 Titã de Runas",
+   "tipo": "gen",
+   "mult": 6,
+   "soma": 0,
+   "gens": [
+    "tita"
+   ],
+   "custo": 1.84e+23,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "tita",
+     "n": 200
+    }
+   ]
+  },
+  {
+   "id": "tita_6",
+   "nome": "Titã de Runas: Ascensão",
+   "desc": "Titã de Runas produz ×8.",
+   "req": "Tenha 300 Titã de Runas",
+   "tipo": "gen",
+   "mult": 8,
+   "soma": 0,
+   "gens": [
+    "tita"
+   ],
+   "custo": 1.38e+30,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "tita",
+     "n": 300
+    }
+   ]
+  },
+  {
+   "id": "tita_7",
+   "nome": "Titã de Runas: Primordial",
+   "desc": "Titã de Runas produz ×10.",
+   "req": "Tenha 400 Titã de Runas",
+   "tipo": "gen",
+   "mult": 10,
+   "soma": 0,
+   "gens": [
+    "tita"
+   ],
+   "custo": 9.199999999999999e+36,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "tita",
+     "n": 400
+    }
+   ]
+  },
+  {
+   "id": "tita_8",
+   "nome": "Titã de Runas: Infinito",
+   "desc": "Titã de Runas produz ×12.",
+   "req": "Tenha 500 Titã de Runas",
+   "tipo": "gen",
+   "mult": 12,
+   "soma": 0,
+   "gens": [
+    "tita"
+   ],
+   "custo": 5.75e+43,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "tita",
+     "n": 500
+    }
+   ]
+  },
+  {
+   "id": "tita_9",
+   "nome": "Titã de Runas: Absoluto",
+   "desc": "Titã de Runas produz ×15.",
+   "req": "Tenha 600 Titã de Runas",
+   "tipo": "gen",
+   "mult": 15,
+   "soma": 0,
+   "gens": [
+    "tita"
+   ],
+   "custo": 3.68e+50,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "tita",
+     "n": 600
+    }
+   ]
+  },
+  {
+   "id": "tita_10",
+   "nome": "Titã de Runas: Supremo",
+   "desc": "Titã de Runas produz ×18.",
+   "req": "Tenha 700 Titã de Runas",
+   "tipo": "gen",
+   "mult": 18,
+   "soma": 0,
+   "gens": [
+    "tita"
+   ],
+   "custo": 2.3000000000000002e+57,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "tita",
+     "n": 700
+    }
+   ]
+  },
+  {
+   "id": "tita_11",
+   "nome": "Titã de Runas: Transcendente",
+   "desc": "Titã de Runas produz ×22.",
+   "req": "Tenha 800 Titã de Runas",
+   "tipo": "gen",
+   "mult": 22,
+   "soma": 0,
+   "gens": [
+    "tita"
+   ],
+   "custo": 1.495e+64,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "tita",
+     "n": 800
+    }
+   ]
+  },
+  {
+   "id": "tita_12",
+   "nome": "Titã de Runas: Eterno",
+   "desc": "Titã de Runas produz ×26.",
+   "req": "Tenha 900 Titã de Runas",
+   "tipo": "gen",
+   "mult": 26,
+   "soma": 0,
+   "gens": [
+    "tita"
+   ],
+   "custo": 9.200000000000001e+70,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "tita",
+     "n": 900
+    }
+   ]
+  },
+  {
+   "id": "tita_13",
+   "nome": "Titã de Runas: Divino",
+   "desc": "Titã de Runas produz ×30.",
+   "req": "Tenha 1000 Titã de Runas",
+   "tipo": "gen",
+   "mult": 30,
+   "soma": 0,
+   "gens": [
+    "tita"
+   ],
+   "custo": 5.749999999999999e+77,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "tita",
+     "n": 1000
+    }
+   ]
+  },
+  {
+   "id": "kraken_0",
+   "nome": "Kraken do Poço: Treino",
+   "desc": "Kraken do Poço produz ×2.",
+   "req": "Tenha 10 Kraken do Poço",
+   "tipo": "gen",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "kraken"
+   ],
+   "custo": 4440000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "kraken",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "kraken_1",
+   "nome": "Kraken do Poço: Maestria",
+   "desc": "Kraken do Poço produz ×2.",
+   "req": "Tenha 25 Kraken do Poço",
+   "tipo": "gen",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "kraken"
+   ],
+   "custo": 55500000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "kraken",
+     "n": 25
+    }
+   ]
+  },
+  {
+   "id": "kraken_2",
+   "nome": "Kraken do Poço: Lenda",
+   "desc": "Kraken do Poço produz ×3.",
+   "req": "Tenha 50 Kraken do Poço",
+   "tipo": "gen",
+   "mult": 3,
+   "soma": 0,
+   "gens": [
+    "kraken"
+   ],
+   "custo": 2220000000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "kraken",
+     "n": 50
+    }
+   ]
+  },
+  {
+   "id": "kraken_3",
+   "nome": "Kraken do Poço: Mito",
+   "desc": "Kraken do Poço produz ×4.",
+   "req": "Tenha 100 Kraken do Poço",
+   "tipo": "gen",
+   "mult": 4,
+   "soma": 0,
+   "gens": [
+    "kraken"
+   ],
+   "custo": 148000000000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "kraken",
+     "n": 100
+    }
+   ]
+  },
+  {
+   "id": "kraken_4",
+   "nome": "Kraken do Poço: Divindade",
+   "desc": "Kraken do Poço produz ×5.",
+   "req": "Tenha 150 Kraken do Poço",
+   "tipo": "gen",
+   "mult": 5,
+   "soma": 0,
+   "gens": [
+    "kraken"
+   ],
+   "custo": 1.85e+22,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "kraken",
+     "n": 150
+    }
+   ]
+  },
+  {
+   "id": "kraken_5",
+   "nome": "Kraken do Poço: Eternidade",
+   "desc": "Kraken do Poço produz ×6.",
+   "req": "Tenha 200 Kraken do Poço",
+   "tipo": "gen",
+   "mult": 6,
+   "soma": 0,
+   "gens": [
+    "kraken"
+   ],
+   "custo": 2.96e+24,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "kraken",
+     "n": 200
+    }
+   ]
+  },
+  {
+   "id": "kraken_6",
+   "nome": "Kraken do Poço: Ascensão",
+   "desc": "Kraken do Poço produz ×8.",
+   "req": "Tenha 300 Kraken do Poço",
+   "tipo": "gen",
+   "mult": 8,
+   "soma": 0,
+   "gens": [
+    "kraken"
+   ],
+   "custo": 2.22e+31,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "kraken",
+     "n": 300
+    }
+   ]
+  },
+  {
+   "id": "kraken_7",
+   "nome": "Kraken do Poço: Primordial",
+   "desc": "Kraken do Poço produz ×10.",
+   "req": "Tenha 400 Kraken do Poço",
+   "tipo": "gen",
+   "mult": 10,
+   "soma": 0,
+   "gens": [
+    "kraken"
+   ],
+   "custo": 1.4799999999999998e+38,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "kraken",
+     "n": 400
+    }
+   ]
+  },
+  {
+   "id": "kraken_8",
+   "nome": "Kraken do Poço: Infinito",
+   "desc": "Kraken do Poço produz ×12.",
+   "req": "Tenha 500 Kraken do Poço",
+   "tipo": "gen",
+   "mult": 12,
+   "soma": 0,
+   "gens": [
+    "kraken"
+   ],
+   "custo": 9.25e+44,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "kraken",
+     "n": 500
+    }
+   ]
+  },
+  {
+   "id": "kraken_9",
+   "nome": "Kraken do Poço: Absoluto",
+   "desc": "Kraken do Poço produz ×15.",
+   "req": "Tenha 600 Kraken do Poço",
+   "tipo": "gen",
+   "mult": 15,
+   "soma": 0,
+   "gens": [
+    "kraken"
+   ],
+   "custo": 5.92e+51,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "kraken",
+     "n": 600
+    }
+   ]
+  },
+  {
+   "id": "kraken_10",
+   "nome": "Kraken do Poço: Supremo",
+   "desc": "Kraken do Poço produz ×18.",
+   "req": "Tenha 700 Kraken do Poço",
+   "tipo": "gen",
+   "mult": 18,
+   "soma": 0,
+   "gens": [
+    "kraken"
+   ],
+   "custo": 3.7e+58,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "kraken",
+     "n": 700
+    }
+   ]
+  },
+  {
+   "id": "kraken_11",
+   "nome": "Kraken do Poço: Transcendente",
+   "desc": "Kraken do Poço produz ×22.",
+   "req": "Tenha 800 Kraken do Poço",
+   "tipo": "gen",
+   "mult": 22,
+   "soma": 0,
+   "gens": [
+    "kraken"
+   ],
+   "custo": 2.4050000000000003e+65,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "kraken",
+     "n": 800
+    }
+   ]
+  },
+  {
+   "id": "kraken_12",
+   "nome": "Kraken do Poço: Eterno",
+   "desc": "Kraken do Poço produz ×26.",
+   "req": "Tenha 900 Kraken do Poço",
+   "tipo": "gen",
+   "mult": 26,
+   "soma": 0,
+   "gens": [
+    "kraken"
+   ],
+   "custo": 1.48e+72,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "kraken",
+     "n": 900
+    }
+   ]
+  },
+  {
+   "id": "kraken_13",
+   "nome": "Kraken do Poço: Divino",
+   "desc": "Kraken do Poço produz ×30.",
+   "req": "Tenha 1000 Kraken do Poço",
+   "tipo": "gen",
+   "mult": 30,
+   "soma": 0,
+   "gens": [
+    "kraken"
+   ],
+   "custo": 9.25e+78,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "kraken",
+     "n": 1000
+    }
+   ]
+  },
+  {
+   "id": "dragao_0",
+   "nome": "Dragão Ancestral: Treino",
+   "desc": "Dragão Ancestral produz ×2.",
+   "req": "Tenha 10 Dragão Ancestral",
+   "tipo": "gen",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "dragao"
+   ],
+   "custo": 70800000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "dragao",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "dragao_1",
+   "nome": "Dragão Ancestral: Maestria",
+   "desc": "Dragão Ancestral produz ×2.",
+   "req": "Tenha 25 Dragão Ancestral",
+   "tipo": "gen",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "dragao"
+   ],
+   "custo": 885000000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "dragao",
+     "n": 25
+    }
+   ]
+  },
+  {
+   "id": "dragao_2",
+   "nome": "Dragão Ancestral: Lenda",
+   "desc": "Dragão Ancestral produz ×3.",
+   "req": "Tenha 50 Dragão Ancestral",
+   "tipo": "gen",
+   "mult": 3,
+   "soma": 0,
+   "gens": [
+    "dragao"
+   ],
+   "custo": 35400000000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "dragao",
+     "n": 50
+    }
+   ]
+  },
+  {
+   "id": "dragao_3",
+   "nome": "Dragão Ancestral: Mito",
+   "desc": "Dragão Ancestral produz ×4.",
+   "req": "Tenha 100 Dragão Ancestral",
+   "tipo": "gen",
+   "mult": 4,
+   "soma": 0,
+   "gens": [
+    "dragao"
+   ],
+   "custo": 2.36e+21,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "dragao",
+     "n": 100
+    }
+   ]
+  },
+  {
+   "id": "dragao_4",
+   "nome": "Dragão Ancestral: Divindade",
+   "desc": "Dragão Ancestral produz ×5.",
+   "req": "Tenha 150 Dragão Ancestral",
+   "tipo": "gen",
+   "mult": 5,
+   "soma": 0,
+   "gens": [
+    "dragao"
+   ],
+   "custo": 2.95e+23,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "dragao",
+     "n": 150
+    }
+   ]
+  },
+  {
+   "id": "dragao_5",
+   "nome": "Dragão Ancestral: Eternidade",
+   "desc": "Dragão Ancestral produz ×6.",
+   "req": "Tenha 200 Dragão Ancestral",
+   "tipo": "gen",
+   "mult": 6,
+   "soma": 0,
+   "gens": [
+    "dragao"
+   ],
+   "custo": 4.72e+25,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "dragao",
+     "n": 200
+    }
+   ]
+  },
+  {
+   "id": "dragao_6",
+   "nome": "Dragão Ancestral: Ascensão",
+   "desc": "Dragão Ancestral produz ×8.",
+   "req": "Tenha 300 Dragão Ancestral",
+   "tipo": "gen",
+   "mult": 8,
+   "soma": 0,
+   "gens": [
+    "dragao"
+   ],
+   "custo": 3.54e+32,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "dragao",
+     "n": 300
+    }
+   ]
+  },
+  {
+   "id": "dragao_7",
+   "nome": "Dragão Ancestral: Primordial",
+   "desc": "Dragão Ancestral produz ×10.",
+   "req": "Tenha 400 Dragão Ancestral",
+   "tipo": "gen",
+   "mult": 10,
+   "soma": 0,
+   "gens": [
+    "dragao"
+   ],
+   "custo": 2.36e+39,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "dragao",
+     "n": 400
+    }
+   ]
+  },
+  {
+   "id": "dragao_8",
+   "nome": "Dragão Ancestral: Infinito",
+   "desc": "Dragão Ancestral produz ×12.",
+   "req": "Tenha 500 Dragão Ancestral",
+   "tipo": "gen",
+   "mult": 12,
+   "soma": 0,
+   "gens": [
+    "dragao"
+   ],
+   "custo": 1.475e+46,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "dragao",
+     "n": 500
+    }
+   ]
+  },
+  {
+   "id": "dragao_9",
+   "nome": "Dragão Ancestral: Absoluto",
+   "desc": "Dragão Ancestral produz ×15.",
+   "req": "Tenha 600 Dragão Ancestral",
+   "tipo": "gen",
+   "mult": 15,
+   "soma": 0,
+   "gens": [
+    "dragao"
+   ],
+   "custo": 9.440000000000001e+52,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "dragao",
+     "n": 600
+    }
+   ]
+  },
+  {
+   "id": "dragao_10",
+   "nome": "Dragão Ancestral: Supremo",
+   "desc": "Dragão Ancestral produz ×18.",
+   "req": "Tenha 700 Dragão Ancestral",
+   "tipo": "gen",
+   "mult": 18,
+   "soma": 0,
+   "gens": [
+    "dragao"
+   ],
+   "custo": 5.9e+59,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "dragao",
+     "n": 700
+    }
+   ]
+  },
+  {
+   "id": "dragao_11",
+   "nome": "Dragão Ancestral: Transcendente",
+   "desc": "Dragão Ancestral produz ×22.",
+   "req": "Tenha 800 Dragão Ancestral",
+   "tipo": "gen",
+   "mult": 22,
+   "soma": 0,
+   "gens": [
+    "dragao"
+   ],
+   "custo": 3.835e+66,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "dragao",
+     "n": 800
+    }
+   ]
+  },
+  {
+   "id": "dragao_12",
+   "nome": "Dragão Ancestral: Eterno",
+   "desc": "Dragão Ancestral produz ×26.",
+   "req": "Tenha 900 Dragão Ancestral",
+   "tipo": "gen",
+   "mult": 26,
+   "soma": 0,
+   "gens": [
+    "dragao"
+   ],
+   "custo": 2.36e+73,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "dragao",
+     "n": 900
+    }
+   ]
+  },
+  {
+   "id": "dragao_13",
+   "nome": "Dragão Ancestral: Divino",
+   "desc": "Dragão Ancestral produz ×30.",
+   "req": "Tenha 1000 Dragão Ancestral",
+   "tipo": "gen",
+   "mult": 30,
+   "soma": 0,
+   "gens": [
+    "dragao"
+   ],
+   "custo": 1.475e+80,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "fam",
+     "id": "dragao",
+     "n": 1000
+    }
+   ]
+  },
+  {
+   "id": "cir2",
+   "nome": "Faísca no Cajado",
+   "desc": "Toques +25%.",
+   "req": "Chegue ao Círculo Estelar 2",
+   "tipo": "click",
+   "mult": 1.25,
+   "soma": 0,
+   "gens": [],
+   "custo": 120,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "cir4",
+   "nome": "Vela Eterna",
+   "desc": "Faíscas Errantes e Aprendizes de Vela produzem ×1,25.",
+   "req": "Chegue ao Círculo Estelar 4",
+   "tipo": "pair",
+   "mult": 1.25,
+   "soma": 0,
+   "gens": [
+    "faisca",
+    "vela"
+   ],
+   "custo": 12000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "id": "cir14",
+   "nome": "Mão de Nebulosa",
+   "desc": "Toques valem ×1,25.",
+   "req": "Chegue ao Círculo Estelar 14",
+   "tipo": "click",
+   "mult": 1.25,
+   "soma": 0,
+   "gens": [],
+   "custo": 120000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 13
+    }
+   ]
+  },
+  {
+   "id": "cir15",
+   "nome": "Selo do Círculo 15",
+   "desc": "Toda a produção ×1,2.",
+   "req": "Chegue ao Círculo Estelar 15",
+   "tipo": "global",
+   "mult": 1.2,
+   "soma": 0,
+   "gens": [],
+   "custo": 1200000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 14
+    }
+   ]
+  },
+  {
+   "id": "cir18",
+   "nome": "Mão de Aurora",
+   "desc": "Toques valem ×1,25.",
+   "req": "Chegue ao Círculo Estelar 18",
+   "tipo": "click",
+   "mult": 1.25,
+   "soma": 0,
+   "gens": [],
+   "custo": 1200000000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 17
+    }
+   ]
+  },
+  {
+   "id": "cir20",
+   "nome": "Selo do Círculo 20",
+   "desc": "Toda a produção ×1,2.",
+   "req": "Chegue ao Círculo Estelar 20",
+   "tipo": "global",
+   "mult": 1.2,
+   "soma": 0,
+   "gens": [],
+   "custo": 120000000000000000000,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 19
+    }
+   ]
+  },
+  {
+   "id": "cir22",
+   "nome": "Mão de Eclipse",
+   "desc": "Toques valem ×1,25.",
+   "req": "Chegue ao Círculo Estelar 22",
+   "tipo": "click",
+   "mult": 1.25,
+   "soma": 0,
+   "gens": [],
+   "custo": 1.2e+22,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 21
+    }
+   ]
+  },
+  {
+   "id": "cir25",
+   "nome": "Selo do Círculo 25",
+   "desc": "Toda a produção ×1,2.",
+   "req": "Chegue ao Círculo Estelar 25",
+   "tipo": "global",
+   "mult": 1.2,
+   "soma": 0,
+   "gens": [],
+   "custo": 1.2e+25,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 24
+    }
+   ]
+  },
+  {
+   "id": "cir26",
+   "nome": "Mão de Cometa",
+   "desc": "Toques valem ×1,25.",
+   "req": "Chegue ao Círculo Estelar 26",
+   "tipo": "click",
+   "mult": 1.25,
+   "soma": 0,
+   "gens": [],
+   "custo": 1.2e+26,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 25
+    }
+   ]
+  },
+  {
+   "id": "cir30",
+   "nome": "Selo do Círculo 30",
+   "desc": "Toda a produção ×1,2.",
+   "req": "Chegue ao Círculo Estelar 30",
+   "tipo": "global",
+   "mult": 1.2,
+   "soma": 0,
+   "gens": [],
+   "custo": 1.2e+30,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 29
+    }
+   ]
+  },
+  {
+   "id": "cir34",
+   "nome": "Mão de Galáxia",
+   "desc": "Toques valem ×1,25.",
+   "req": "Chegue ao Círculo Estelar 34",
+   "tipo": "click",
+   "mult": 1.25,
+   "soma": 0,
+   "gens": [],
+   "custo": 1.2e+34,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 33
+    }
+   ]
+  },
+  {
+   "id": "cir35",
+   "nome": "Selo do Círculo 35",
+   "desc": "Toda a produção ×1,2.",
+   "req": "Chegue ao Círculo Estelar 35",
+   "tipo": "global",
+   "mult": 1.2,
+   "soma": 0,
+   "gens": [],
+   "custo": 1.1999999999999999e+35,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 34
+    }
+   ]
+  },
+  {
+   "id": "cir38",
+   "nome": "Mão do Cosmos",
+   "desc": "Toques valem ×1,25.",
+   "req": "Chegue ao Círculo Estelar 38",
+   "tipo": "click",
+   "mult": 1.25,
+   "soma": 0,
+   "gens": [],
+   "custo": 1.1999999999999999e+38,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 37
+    }
+   ]
+  },
+  {
+   "id": "cir40",
+   "nome": "Selo do Círculo 40",
+   "desc": "Toda a produção ×1,2.",
+   "req": "Chegue ao Círculo Estelar 40",
+   "tipo": "global",
+   "mult": 1.2,
+   "soma": 0,
+   "gens": [],
+   "custo": 1.2e+40,
+   "sobe": false,
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 39
+    }
+   ]
+  }
+ ],
+ "fora": [
+  "fogo2",
+  "raio2",
+  "gelo2",
+  "cura2",
+  "tempestade",
+  "furacao",
+  "ciclone",
+  "vigia",
+  "guardiao",
+  "acorde",
+  "regente",
+  "paciente",
+  "cisterna",
+  "metronomo",
+  "batuta",
+  "ressoar",
+  "cadencia",
+  "estandarte",
+  "baluarte",
+  "empunhadura",
+  "veio",
+  "comporta",
+  "enxurrada",
+  "lapidada",
+  "estelar",
+  "meditacao",
+  "clareza",
+  "brasa",
+  "vulcao",
+  "petisco",
+  "ninho",
+  "mochila",
+  "mapa",
+  "luneta",
+  "regador",
+  "adubo",
+  "isca",
+  "ancora",
+  "chavemestra",
+  "faro",
+  "festao",
+  "pararaios",
+  "tempestuoso",
+  "lanterna",
+  "potevidro",
+  "vara",
+  "moedaprata",
+  "bigorna",
+  "lacre",
+  "conselheiro",
+  "alambique",
+  "destilaria",
+  "esgrima",
+  "campeao",
+  "espantalho",
+  "exorcista",
+  "gravidade",
+  "chuvaestelar",
+  "raizley",
+  "tramaley",
+  "cinzel",
+  "bancada",
+  "diapasao",
+  "mnemos",
+  "lembranca",
+  "coro",
+  "tempera",
+  "escriba",
+  "arquivista",
+  "fonte",
+  "sextante",
+  "diario",
+  "cauda",
+  "cauda2",
+  "rotina",
+  "rotina2",
+  "fregues",
+  "ceugen",
+  "martelo",
+  "and8",
+  "cometa1",
+  "sangue",
+  "sangue2",
+  "sangue3",
+  "sangue4",
+  "selo",
+  "ritmo",
+  "transe",
+  "ressaca",
+  "maremoto",
+  "represa",
+  "cachoeira",
+  "dissolver",
+  "geleia",
+  "rg_faisca",
+  "rg_vela",
+  "rg_coruja",
+  "rg_golem",
+  "rg_sala",
+  "rg_fantasma",
+  "rg_wyrm",
+  "rg_estrela",
+  "rg_fenix",
+  "rg_grifo",
+  "rg_ent",
+  "rg_tita",
+  "rg_kraken",
+  "rg_dragao",
+  "elo_faisca_dragao",
+  "elo_vela_kraken",
+  "elo_coruja_tita",
+  "elo_golem_ent",
+  "elo_sala_grifo",
+  "elo_fantasma_fenix",
+  "elo_wyrm_estrela",
+  "ra_corte",
+  "ra_punho",
+  "ra_perfura",
+  "ra_explode",
+  "ra_tita",
+  "ra_martelo",
+  "ra_tempest",
+  "ra_ruina",
+  "luz1",
+  "luz2",
+  "luz3",
+  "luz4",
+  "luz5",
+  "luz6",
+  "tre1",
+  "tre2",
+  "tre3",
+  "tre4",
+  "tre5",
+  "tre6",
+  "cir7",
+  "cir9",
+  "cir11",
+  "cir13",
+  "cir16",
+  "cir17",
+  "cir19",
+  "cir21",
+  "cir23",
+  "cir24",
+  "cir27",
+  "cir28",
+  "cir29",
+  "cir31",
+  "cir32",
+  "cir33",
+  "cir36",
+  "cir37",
+  "cir39",
+  "selo1",
+  "selo2",
+  "selo3",
+  "selo4",
+  "selo5",
+  "selo6",
+  "selo7",
+  "selo8",
+  "selo9",
+  "selo10",
+  "selo11",
+  "selo12",
+  "selo13",
+  "selo14",
+  "selo15",
+  "selo16",
+  "selo17",
+  "selo18",
+  "selo19",
+  "selo20",
+  "selo21",
+  "selo22",
+  "selo23",
+  "selo24",
+  "selo25",
+  "selo26",
+  "selo27",
+  "selo28",
+  "selo29",
+  "selo30",
+  "tr_selo2",
+  "tr_selo3",
+  "tr_selo4",
+  "tr_selo5",
+  "tr_selo6",
+  "tr_esf2",
+  "tr_esf3",
+  "tr_esf4",
+  "tr_esf5",
+  "tr_esf6",
+  "tr_equ2",
+  "tr_equ3",
+  "tr_equ4",
+  "tr_equ5",
+  "tr_equ6",
+  "tr_alqr2",
+  "tr_alqr3",
+  "tr_alqr4",
+  "tr_alqr5",
+  "tr_alqr6",
+  "tr_esp2",
+  "tr_esp3",
+  "tr_esp4",
+  "tr_esp5",
+  "tr_esp6",
+  "pet_faro",
+  "pet_patas",
+  "pet_fogo",
+  "pet_vigilia",
+  "pet_caudas",
+  "pf_lume0",
+  "pf_lume1",
+  "pf_lume2",
+  "pf_lume3",
+  "pf_azul0",
+  "pf_azul1",
+  "pf_azul2",
+  "pf_azul3",
+  "pf_runa0",
+  "pf_runa1",
+  "pf_runa2",
+  "pf_runa3",
+  "pf_ouro0",
+  "pf_ouro1",
+  "pf_ouro2",
+  "pf_ouro3",
+  "pf_estrela0",
+  "pf_estrela1",
+  "pf_estrela2",
+  "pf_estrela3"
+ ]
+}

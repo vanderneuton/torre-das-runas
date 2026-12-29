@@ -1,0 +1,19 @@
+# Depois do exportar.js: troca os ícones para PNG (o Unity não lê webp) e tira as letras do jogo em TTF.
+import base64, re, io
+from pathlib import Path
+from PIL import Image
+from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
+AQUI = Path(__file__).resolve().parent; RES = AQUI.parent / 'TorreDasRunas/Assets/Resources'
+USA = {'i_mana', 'i_r1', 'i_ab_fam', 'i_ab_upg', 'i_ab_awk', 'i_hand', 'i_star', 'i_gear', 'i_paw', 'i_chain', 'i_orb', 'i_moon', 'i_sun', 'i_crown', 'i_spark'}
+for p in (RES / 'Icones').glob('*.webp'):
+    if p.stem.startswith('fam_') or p.stem in USA: Image.open(p).convert('RGBA').save(p.with_suffix('.png'))
+    p.unlink()
+(RES / 'Letras').mkdir(exist_ok=True)
+css = (AQUI.parents[1] / 'src/css/00-letras.css').read_text()
+for m in re.finditer(r"font-family: '([^']+)'.*?base64,([A-Za-z0-9+/=]+)\)(.*?)}", css, re.S):
+    if 'U+0000-00FF' not in m[3]: continue
+    f = TTFont(io.BytesIO(base64.b64decode(m[2]))); f.flavor = None
+    if 'fvar' in f: f = instantiateVariableFont(f, {'wght': 800})
+    f.save(RES / 'Letras' / (m[1].replace(' ', '') + '.ttf'))
+print(sorted(p.name for p in (RES / 'Icones').iterdir()), [p.name for p in (RES / 'Letras').iterdir()])

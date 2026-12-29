@@ -61,7 +61,7 @@ namespace TorreDasRunas
             var es = Titulo("Escolha uma semente", 16, Creme); es.style.marginBottom = 8; _lista.Add(es); foreach (var x in _e.D.sementes)
             {
                 var d = x; if (!_e.SementeAberta(d)) { Fechado("b_at_pl_" + d.id, "Abre com " + d.precisa + "."); continue; } var c = CartaoDe("b_at_pl_" + d.id, Mato, out var corpo); _lista.Add(c); corpo.Add(Titulo(d.nome, 17, Creme)); corpo.Add(Texto("Dá " + d.texto + ".", 14, Claro)); var cr = Texto("Cresce em " + Numeros.Tempo(_e.DuraSemente(d)), 13, H("#a9e8ff")); cr.style.marginBottom = 6; corpo.Add(cr);
-                Compra(corpo, "i_mana", () => "Plantar " + Numeros.Fmt(_e.CustoSemente(d)), () => _e.E.mana >= _e.CustoSemente(d), () => { int n = _canteiro; _canteiro = -1; AoPlantar?.Invoke(n, d); Atualiza(); }).style.alignSelf = Align.FlexEnd;
+                Compra(corpo, "i_mana", () => _e.R.sementes > 0 ? "Plantar grátis (" + _e.R.sementes + ")" : "Plantar " + Numeros.Fmt(_e.CustoSemente(d)), () => _e.E.mana >= _e.CustoSemente(d), () => { int n = _canteiro; _canteiro = -1; AoPlantar?.Invoke(n, d); Atualiza(); }).style.alignSelf = Align.FlexEnd;
             }
         }
 

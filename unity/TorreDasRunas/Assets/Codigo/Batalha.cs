@@ -167,6 +167,8 @@ namespace TorreDasRunas
         /// <summary>O inimigo mais perto do escudo.</summary>
         public Inimigo MaisPerto { get { Inimigo m = null; foreach (var e in Inimigos) if (e.Vivo && (m == null || e.Dist < m.Dist)) m = e; return m; } }
         /// <summary>O fogo-raposa chegou no inimigo.</summary>
+        /// <summary>Dano que vem de fora da torre: flechas dos arqueiros e cavaleiros do Reino Rubro.</summary>
+        public void Ajuda(Inimigo e, double d) { if (Ativa && e.Vivo && Inimigos.Contains(e)) Fere(e, d); }
         public void FogoRaposa(Inimigo e) { if (Ativa && e.Vivo && Inimigos.Contains(e)) Fere(e, _e.DanoDoFogo); }
 
         // ---------- raio do cristal: um só, contínuo, que salta de um inimigo para outro ----------

@@ -15,7 +15,7 @@ namespace TorreDasRunas
         static string Chave(DadoCosmetico c) { return c.tipo + ":" + c.id; }
         public bool TemRoupa(DadoCosmetico c) { return c.conta == "" || E.roupas.Contains(Chave(c)); }
         /// <summary>Metas de conquistas, festas, reino, desafios e do Céu do Arquimago ainda não existem aqui: a tela não mostra essas roupas.</summary>
-        public static bool MetaExiste(string conta) { return Array.IndexOf(new[] { "conquistas", "carnaval", "pascoa", "saojoao", "bruxas", "natal", "fortaleza", "desafios", "estrelas" }, conta) < 0; }
+        public static bool MetaExiste(string conta) { return Array.IndexOf(new[] { "conquistas", "carnaval", "pascoa", "saojoao", "bruxas", "natal", "desafios", "estrelas" }, conta) < 0; }
         /// <summary>Quanto já foi feito da meta e de quanto ela é.</summary>
         public double FeitoDaMeta(DadoCosmetico c, out double de)
         {
@@ -23,6 +23,7 @@ namespace TorreDasRunas
             {
                 case "despertares": return E.despertares; case "afinidade": return Afinidade; case "erupcoes": return E.erupcoes; case "recorde": return E.recorde; case "abates": return E.abates; case "luz": case "trevas": return E.caminho == c.conta ? 1 : 0; case "refeicoes": return E.raposa.alimentada; case "bolhas": return E.raposa.achados; case "raposa": return NivelRaposa; case "colheitas": return E.jardim.colheitas; case "peixes": return Pescados; case "neve": return Mes == 12 ? 1 : 0;
                 case "coroa": if (E.despertares / 3.0 > E.recorde / 25.0) { de = 3; return E.despertares; } return E.recorde;
+                case "fortaleza": return R.torres;
                 default: return 0;
             }
         }

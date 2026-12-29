@@ -44,12 +44,12 @@ namespace TorreDasRunas
         public int Prontas { get { int n = 0; for (int i = 0; i < MaxCanteiros; i++) if (Pronta(i)) n++; return n; } }
         public DadoSemente Semente(string id) { return Array.Find(D.sementes, s => s.id == id); }
         public bool SementeAberta(DadoSemente s) { return s.id == "cogu" ? Circulo >= 5 : s.id == "estrela" ? Circulo >= 10 : s.id == "lirio" ? E.despertares >= 1 : true; }
-        public double CustoSemente(DadoSemente s) { return Math.Max(50, ManaDeAgora * s.custo); }
-        public double DuraSemente(DadoSemente s) { return Arredonda(s.segundos * (Tem("regador") ? 0.75 : 1)); }
+        public double CustoSemente(DadoSemente s) { return R.sementes > 0 ? 0 : Math.Max(50, ManaDeAgora * s.custo); }
+        public double DuraSemente(DadoSemente s) { return Arredonda(s.segundos * (1 - 0.04 * Coracoes("elfica")) * (Tem("regador") ? 0.75 : 1)); }
         public bool Planta(int i, DadoSemente s)
         {
             if (!JardimAberto || i < 0 || i >= Canteiros || CanteiroDe(i).planta != "" || !SementeAberta(s)) return false; double c = CustoSemente(s); if (!(E.mana >= c)) return false;
-            E.mana -= c; var p = CanteiroDe(i); p.planta = s.id; p.em = Agora; p.dura = DuraSemente(s); return true;
+            if (R.sementes > 0) R.sementes--; E.mana -= c; var p = CanteiroDe(i); p.planta = s.id; p.em = Agora; p.dura = DuraSemente(s); return true;
         }
         /// <summary>Colhe: devolve a mana, os Fragmentos e a experiência da raposa. Nulo se não está pronta.</summary>
         public double[] Colhe(int i, double fragmentosPorAbate)

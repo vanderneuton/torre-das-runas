@@ -13,7 +13,7 @@ namespace TorreDasRunas
         }
         void PassoDoDuelo(float dt)
         {
-            _due.Passo(dt, _t, _b.Ativa, _i.TemJanela || _treino != null || _m.Lago || _m.Arrastando || _m.EhNoite || _m.Falta < 36, _i.Largura, _i.Altura, _i.Escala);
+            _due.Passo(dt, _t, _b.Ativa, _i.TemJanela || _treino != null || _m.Lago || _rei.Foco != "" || _m.Arrastando || _m.EhNoite || _m.Falta < 36, _i.Largura, _i.Altura, _i.Escala);
             bool d = _due.NaTela && !_b.Ativa; if (d) { _mago.Luta = true; _mago.Mira = _due.Mira; } else if (_dueloAntes && !_b.Ativa) _mago.Luta = false; _dueloAntes = d; _i.PlacaDoDuelo(d, _due.Lutando, _due.Falta, _due.Choque, _e.E.rival + 1);
         }
     }

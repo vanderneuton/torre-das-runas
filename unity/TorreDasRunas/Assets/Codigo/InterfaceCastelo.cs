@@ -19,7 +19,7 @@ namespace TorreDasRunas
         void Salas()
         {
             if (_salas == null) { _salas = new VisualElement(); _salas.style.flexDirection = FlexDirection.Row; _salas.style.flexShrink = 0; _salas.style.paddingLeft = _salas.style.paddingRight = 9; _salas.style.paddingTop = 10; _livro.Insert(_livro.IndexOf(_qtds), _salas); }
-            _salas.Clear(); Ve(_salas, _aba == 1 || _aba == 8); if (_aba == 8) for (int i = 0; i < 3; i++) { int k = i; bool on = i == _guarda; var b = Meio(Caixa(new VisualElement(), on ? Ouro : H("#8a3a62"), 11)); b.style.flexGrow = 1; b.style.flexBasis = 0; b.style.marginLeft = b.style.marginRight = 3; b.style.height = 42; b.Add(Titulo(RoupaNome[i], 16, on ? Tinta : Creme)); Clica(b, () => GuardaRoupa(k)); _salas.Add(b); }
+            _salas.Clear(); Ve(_salas, _aba == 1 || _aba == 7 || _aba == 8); _pontoRei = null; if (_aba == 7) SalasDasAtividades(); if (_aba == 8) for (int i = 0; i < 3; i++) { int k = i; bool on = i == _guarda; var b = Meio(Caixa(new VisualElement(), on ? Ouro : H("#8a3a62"), 11)); b.style.flexGrow = 1; b.style.flexBasis = 0; b.style.marginLeft = b.style.marginRight = 3; b.style.height = 42; b.Add(Titulo(RoupaNome[i], 16, on ? Tinta : Creme)); Clica(b, () => GuardaRoupa(k)); _salas.Add(b); }
             if (_aba != 1) return;
             for (int i = 0; i < 4; i++)
             {

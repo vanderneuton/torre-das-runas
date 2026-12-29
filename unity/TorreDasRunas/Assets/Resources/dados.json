@@ -9400,6 +9400,138 @@
   "Faça bom proveito!",
   "Vendi tudo! Até a próxima!"
  ],
+ "vilas": [
+  {
+   "id": "moinho",
+   "nome": "Vila do Moinho",
+   "cor": "#a8642a",
+   "brilho": "#ffd36a",
+   "manda": "Refeições para a raposa e sementes para o jardim",
+   "traz": "refeições para a raposa e sementes para o jardim",
+   "obra": "Moinho gigante"
+  },
+  {
+   "id": "forja",
+   "nome": "Vila da Forja",
+   "cor": "#3f5a94",
+   "brilho": "#7fd4ff",
+   "manda": "Fragmentos",
+   "traz": "Fragmentos",
+   "obra": "Grande forja"
+  },
+  {
+   "id": "arqueiros",
+   "nome": "Vila dos Arqueiros",
+   "cor": "#2f7a48",
+   "brilho": "#9fe87a",
+   "manda": "Flechas: os arqueiros atiram nas hordas",
+   "traz": "flechas para os arqueiros atirarem nas hordas",
+   "obra": "Torre de vigia"
+  }
+ ],
+ "pedidos": [
+  {
+   "id": "peixe",
+   "n": 3,
+   "texto": "Pesque 3 peixes no lago"
+  },
+  {
+   "id": "planta",
+   "n": 3,
+   "texto": "Colha 3 plantas do jardim"
+  },
+  {
+   "id": "horda",
+   "n": 25,
+   "texto": "Derrote 25 inimigos nas hordas"
+  },
+  {
+   "id": "cometa",
+   "n": 2,
+   "texto": "Pegue 2 cometas"
+  },
+  {
+   "id": "raposa",
+   "n": 3,
+   "texto": "Dê 3 refeições para a raposa"
+  },
+  {
+   "id": "bau",
+   "n": 1,
+   "texto": "Abra 1 baú que aparecer no castelo"
+  }
+ ],
+ "reinos": [
+  {
+   "id": "rubro",
+   "nome": "Reino Rubro",
+   "cor": "#a83244",
+   "brilho": "#ff8a9a",
+   "pedido": "horda",
+   "n": 40,
+   "missoes": [
+    "Derrote 40 inimigos nas hordas",
+    "Derrote 80 inimigos nas hordas",
+    "Derrote 120 inimigos nas hordas",
+    "Derrote 160 inimigos nas hordas",
+    "Derrote 200 inimigos nas hordas"
+   ],
+   "ajudas": [
+    "Cavaleiros atacam uma vez por horda, quando o escudo cai abaixo de 40%.",
+    "Cavaleiros atacam uma vez por horda, quando o escudo cai abaixo de 40% (3 cavaleiros).",
+    "Cavaleiros atacam uma vez por horda, quando o escudo cai abaixo de 40% (4 cavaleiros).",
+    "Cavaleiros atacam uma vez por horda, quando o escudo cai abaixo de 40% (5 cavaleiros).",
+    "Cavaleiros atacam uma vez por horda, quando o escudo cai abaixo de 40% (6 cavaleiros).",
+    "Cavaleiros atacam uma vez por horda, quando o escudo cai abaixo de 40% (7 cavaleiros)."
+   ]
+  },
+  {
+   "id": "azul",
+   "nome": "Reino Azul",
+   "cor": "#2f5fb8",
+   "brilho": "#8fc4ff",
+   "pedido": "peixe",
+   "n": 4,
+   "missoes": [
+    "Pesque 4 peixes no lago",
+    "Pesque 8 peixes no lago",
+    "Pesque 12 peixes no lago",
+    "Pesque 16 peixes no lago",
+    "Pesque 20 peixes no lago"
+   ],
+   "ajudas": [
+    "Escudo mágico mais forte: +4% por coração.",
+    "Escudo mágico mais forte: +4%.",
+    "Escudo mágico mais forte: +8%.",
+    "Escudo mágico mais forte: +12%.",
+    "Escudo mágico mais forte: +16%.",
+    "Escudo mágico mais forte: +20%."
+   ]
+  },
+  {
+   "id": "elfica",
+   "nome": "Cidade Élfica",
+   "cor": "#3a8a62",
+   "brilho": "#a8f0c0",
+   "pedido": "planta",
+   "n": 3,
+   "missoes": [
+    "Colha 3 plantas do jardim",
+    "Colha 6 plantas do jardim",
+    "Colha 9 plantas do jardim",
+    "Colha 12 plantas do jardim",
+    "Colha 15 plantas do jardim"
+   ],
+   "ajudas": [
+    "Plantas do jardim crescem mais rápido: 4% menos tempo por coração.",
+    "Plantas do jardim crescem mais rápido: 4% menos tempo.",
+    "Plantas do jardim crescem mais rápido: 8% menos tempo.",
+    "Plantas do jardim crescem mais rápido: 12% menos tempo.",
+    "Plantas do jardim crescem mais rápido: 16% menos tempo.",
+    "Plantas do jardim crescem mais rápido: 20% menos tempo."
+   ]
+  }
+ ],
  "viagens": [
   {
    "id": "bosque",

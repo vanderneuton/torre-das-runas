@@ -33,6 +33,11 @@ namespace TorreDasRunas
         public void ChamaNoite() { if (!EhNoite) Falta = Mathf.Min(Falta, 3); }
         /// <summary>A câmera chega perto do lago para pescar.</summary>
         public bool Lago; float _lago; public Vector3 LugarDoLago { get { return new Vector3(C.A.medidas.lago[0], 0, C.A.medidas.lago[1]); } }
+        /// <summary>A câmera chega perto de um lugar do Reino Vivo; quando se afasta, volta para onde estava.</summary>
+        public float PertoDoLugar { get; private set; } public bool Preso; bool _foca, _alto; Vector3 _fp; float _fa, _fm, _fe, _fy, _yaw0, _pit0, _zoom0; Vector3 _fOlho, _fOlha;
+        public void Aproxima(Vector3 lugar, float angulo, float metade, float inclina, float altura, bool alto) { if (!_foca) { _yaw0 = Yaw; _pit0 = Pitch; _zoom0 = ZoomAlvo; } else { Yaw = _yaw0; Pitch = _pit0; ZoomAlvo = _zoom0; } _foca = true; _fp = lugar; _fa = angulo; _fm = metade; _fe = inclina; _fy = altura; _alto = alto; }
+        public void Afasta() { if (!_foca) return; _foca = Preso = false; Yaw = _yaw0; Pitch = _pit0; ZoomAlvo = _zoom0; }
+        Vector3 NoLugar(float x, float y, float z) { float s = Mathf.Sin(_fa), c = Mathf.Cos(_fa); return Eixo.P(_fp.x + x * c + z * s, _fp.y + y, _fp.z - x * s + z * c); }
         /// <summary>Onde está a muralha do castelo agora (ela desliza quando o castelo cresce); o escudo fica 6 metros para fora.</summary>
         public float Muro = 46;
         public void FimDaHorda() { Guerra = false; Falta = 8; }
@@ -97,7 +102,7 @@ namespace TorreDasRunas
 
             // câmera: sempre em volta do mago; larguraPainel e alturaPainel são a parte da tela coberta (0 a 1)
             float asp = Mathf.Max(0.2f, Cam.pixelWidth * (1 - larguraPainel) / Mathf.Max(1f, Cam.pixelHeight * (1 - alturaPainel))), h = TH + 7, dist = Mathf.Max(40, h * 1.8f + 18); if (asp < 1) dist /= Mathf.Max(0.55f, asp);
-            _zoom += (ZoomAlvo - _zoom) * Mathf.Min(1, dt * 6); if (jaPronta) _zoom = ZoomAlvo; ParadoHa = Arrastando ? 0 : ParadoHa + dt; if (ParadoHa > 6 && !Guerra && !Lago && !Duelo) Yaw += dt * 0.02f;
+            _zoom += (ZoomAlvo - _zoom) * Mathf.Min(1, dt * 6); if (jaPronta) _zoom = ZoomAlvo; ParadoHa = Arrastando ? 0 : ParadoHa + dt; if (ParadoHa > 6 && !Guerra && !Lago && !Duelo && !_foca) Yaw += dt * 0.02f;
             _dl += ((Duelo && !Guerra ? DueloLonge : 1) - _dl) * Mathf.Min(1, dt * 1.5f); _ds += ((Duelo && !Guerra ? DueloSobe : 0) - _ds) * Mathf.Min(1, dt * 1.5f); Base = dist * _zoom; float pit = _ds > 0.001f ? Mathf.Max(Pitch, Mathf.Min(DueloTeto, Pitch + _ds)) : Pitch;
             float recuo = dist * Mathf.Max(0, _zoom * _dl - 0.62f), meio = TH + 0.4f * _ts + 1.6f; Meio = meio; dist *= _zoom * _dl; float cp = Mathf.Cos(pit), sp = Mathf.Sin(pit); var olha = new Vector3(0, meio, 0);
             var olho = olha + Eixo.P(Mathf.Sin(Yaw) * dist * cp, dist * sp, Mathf.Cos(Yaw) * dist * cp); float longe = 0;
@@ -105,6 +110,12 @@ namespace TorreDasRunas
             if (Alto > 0) { float td = (Mata - 6) / Mathf.Tan(Cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * 1.02f / Mathf.Clamp(Mathf.Min(1 - alturaPainel, Cam.pixelWidth * (1 - larguraPainel) / Mathf.Max(1f, Cam.pixelHeight)), 0.4f, 1), k = Escuro; td *= Mathf.Clamp(_zoom / 0.62f, 0.7f, 1.15f); olho = Vector3.Lerp(olho, Eixo.P(Mathf.Sin(Yaw) * td * Mathf.Cos(1.5f), td * Mathf.Sin(1.5f), Mathf.Cos(Yaw) * td * Mathf.Cos(1.5f)), k); olha = Vector3.Lerp(olha, Vector3.zero, k); longe = td * k; recuo *= 1 - Alto; }
             // pesca: olha o lago de fora para dentro, com a torre ao fundo
             _lago += ((Lago ? 1 : 0) - _lago) * Mathf.Min(1, dt * 3); if (!Lago && _lago < 0.002f) _lago = 0; if (_lago > 0) { var l = LugarDoLago; float dl2 = 8.2f / (Mathf.Tan(Cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * Mathf.Min(1, asp)), k = _lago * _lago * (3 - 2 * _lago); olho = Vector3.Lerp(olho, l + l.normalized * (dl2 * Mathf.Cos(1.05f)) + Vector3.up * (dl2 * Mathf.Sin(1.05f)), k); olha = Vector3.Lerp(olha, l + Vector3.up * 0.6f, k); }
+            PertoDoLugar += ((_foca && !Guerra ? 1 : 0) - PertoDoLugar) * Mathf.Min(1, dt * 2.6f); if (!_foca && PertoDoLugar < 0.002f) PertoDoLugar = 0;
+            if (PertoDoLugar > 0)
+            {
+                if (_foca) { float dy = Preso ? 0 : Mathf.Clamp(Yaw - _yaw0, -1, 1), tg = Mathf.Tan(Cam.fieldOfView * 0.5f * Mathf.Deg2Rad), dd = Mathf.Max(Mathf.Max(47, _alto ? 36 / tg : 0), Mathf.Min(_alto ? 150 : 92, _fm / (tg * asp))) * Mathf.Clamp(_zoom / _zoom0, 0.6f, 1.25f), el = _fe + Mathf.Clamp(Pitch - _pit0, -0.25f, 0.4f); _fOlho = NoLugar(-Mathf.Sin(dy) * dd * Mathf.Cos(el), 5 + dd * Mathf.Sin(el), -Mathf.Cos(dy) * dd * Mathf.Cos(el) + 1); _fOlha = NoLugar(0, _fy, 1); }
+                float k = PertoDoLugar * PertoDoLugar * (3 - 2 * PertoDoLugar); olho = Vector3.Lerp(olho, _fOlho, k); olha = Vector3.Lerp(olha, _fOlha, k);
+            }
             _treme = Mathf.Max(0, _treme - dt * 2.2f); if (_treme > 0) olho += new Vector3((Random.value - 0.5f) * _treme * 0.35f, (Random.value - 0.5f) * _treme * 0.35f, 0);
             Cam.transform.position = olho; Cam.transform.LookAt(olha); Shader.SetGlobalVector("_Nevoa", new Vector4(150 + recuo + longe, 430 + recuo * 1.3f + longe, n, 0));
             Cam.ResetProjectionMatrix(); var p = Cam.projectionMatrix; p.m02 += larguraPainel; p.m12 -= alturaPainel; Cam.projectionMatrix = p;

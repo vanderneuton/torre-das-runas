@@ -162,15 +162,15 @@ let _festM = null;
 function festaMats() { if (!_festM) { _festM = { fosco: toonMat({ color: '#ffffff', vertexColors: true }), brilho: new THREE.MeshBasicMaterial({ color: '#ffffff', vertexColors: true }) }; for (const k in _festM) _festM[k].userData.keep = true; } return _festM; }
 function festaJunta(root, tudo) {
   root.updateMatrixWorld(true); const by = new Map(), inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), rel = new THREE.Matrix4(), out = new THREE.Group(), FM = festaMats(), c = new THREE.Color();
-  root.traverse(n => { if (!n.isMesh) return; const mt = n.material, em = !mt.map && mt.emissive && mt.emissive.getHex() !== 0, k = em ? mt.emissiveIntensity : 0;
+  root.traverse(n => { if (!n.isMesh) return; const mt = n.material, em = mt.userData.luz || !mt.map && mt.emissive && mt.emissive.getHex() !== 0, k = em ? mt.emissiveIntensity : 0;
     const mat = mt.map ? mt : em || tudo ? FM.brilho : FM.fosco, key = mat.uuid + (n.userData.noOutline ? 's' : ''); if (!by.has(key)) by.set(key, { mat, sem: !!n.userData.noOutline, list: [] });
     const q = n.geometry.index ? n.geometry.toNonIndexed() : n.geometry.clone(); q.applyMatrix4(rel.copy(inv).multiply(n.matrixWorld));
-    c.copy(mt.color); if (em) c.setRGB(Math.min(1, c.r * 0.7 + mt.emissive.r * k), Math.min(1, c.g * 0.7 + mt.emissive.g * k), Math.min(1, c.b * 0.7 + mt.emissive.b * k));
+    c.copy(mt.color); if (em && !mt.userData.luz) c.setRGB(Math.min(1, c.r * 0.7 + mt.emissive.r * k), Math.min(1, c.g * 0.7 + mt.emissive.g * k), Math.min(1, c.b * 0.7 + mt.emissive.b * k));
     by.get(key).list.push({ q, r: c.r, g: c.g, b: c.b }); n.geometry.dispose(); });
   for (const { mat, sem, list } of by.values()) {
     const N = list.reduce((t, x) => t + x.q.attributes.position.count, 0), P = new Float32Array(N * 3), Q = new Float32Array(N * 3), K = mat.map ? null : new Float32Array(N * 3), U = mat.map ? new Float32Array(N * 2) : null; let o = 0;
     for (const x of list) { const A = x.q.attributes, m = A.position.count; P.set(A.position.array, o * 3); Q.set(A.normal.array, o * 3); if (U) U.set(A.uv.array, o * 2);
-      if (K) for (let i = 0; i < m; i++) { const s = mat === FM.brilho && A.normal.getY(i) < -0.25 ? 0.8 : 1; K[(o + i) * 3] = x.r * s; K[(o + i) * 3 + 1] = x.g * s; K[(o + i) * 3 + 2] = x.b * s; } o += m; x.q.dispose(); }
+      if (K) for (let i = 0; i < m; i++) { const s = mat === FM.brilho && A.normal.getY(i) < -0.25 ? 0.8 : 1, V = A.color; K[(o + i) * 3] = x.r * s * (V ? V.getX(i) : 1); K[(o + i) * 3 + 1] = x.g * s * (V ? V.getY(i) : 1); K[(o + i) * 3 + 2] = x.b * s * (V ? V.getZ(i) : 1); } o += m; x.q.dispose(); }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(Q, 3)); if (K) geo.setAttribute('color', new THREE.BufferAttribute(K, 3)); if (U) geo.setAttribute('uv', new THREE.BufferAttribute(U, 2));
     const m = new THREE.Mesh(geo, mat); out.add(m);
     if (!sem) { const h = new THREE.Mesh(hullGeo(geo), outlineMat()); h.userData.isHull = true; h.raycast = () => {}; m.add(h); }

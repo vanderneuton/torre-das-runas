@@ -15,7 +15,7 @@ function frame(now) {
   if (TRNG.cur) trnTick(dt);
   if (THREEOK) {
     const sig = GENS.map(g => Math.min(S.gens[g.id], SHOW_MAX) + (has('look_' + g.id) ? 'f' : '')).join(','); if (sig !== famCount) { famCount = sig; layoutFamiliars(); }
-    updateWorld(dt, t); ceuTick(dt, t); updateParts(dt); updateFx(dt); updateSummons(dt); hullTick(dt); autoQTick(rawDt);
+    updateWorld(dt, t); ceuTick(dt, t); updateParts(dt); updateFx(dt); updateSummons(dt); hullTick(dt); autoQTick(rawDt); vidaTick(dt, t);
     // desempenho (v268): com uma tela cheia aberta por cima (Árvore Rúnica, treino, presente, resumo, fontes de mana), a torre quase não aparece: desenha 12 vezes por segundo em vez de 60
     // enquanto a abertura prepara os desenhos, a torre está coberta: só os primeiros quadros são pintados
     if (OPEN.on && !OPEN.ready && OPEN.n > 6) {} else if (!coverOpen() || (coverAcc += dt) >= 0.083) { coverAcc = 0; foeDraw(); cenaPinta(); }

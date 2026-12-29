@@ -80,7 +80,7 @@ function foeKit(id) {
     const n = list.reduce((t, x) => t + x.C.length, 0), P = new Float32Array(n), N = new Float32Array(n), C = new Float32Array(n); let o = 0;
     for (const x of list) { P.set(x.q.attributes.position.array, o); N.set(x.q.attributes.normal.array, o); C.set(x.C, o); o += x.C.length; }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); geo.setAttribute('color', new THREE.BufferAttribute(C, 3)); geo.userData.keep = true;
-    const im = new THREE.InstancedMesh(geo, FBAT.mats[kind], FBAT.MAX); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled = false; im.count = 0; FBAT.g.add(im);
+    const im = new THREE.InstancedMesh(geo, FBAT.mats[kind], FBAT.MAX); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled = false; im.count = 0; im.setColorAt(0, _mkC.set('#ffffff')); im.instanceColor.setUsage(THREE.DynamicDrawUsage); FBAT.g.add(im); // a cor de cada um: branco normal, clareia no golpe (10-vida.js)
     let hull = null; if (kind !== 'dupla' && kind !== 'rosto') { hull = new THREE.InstancedMesh(hullGeo(geo), outlineMat(), FBAT.MAX); hull.instanceMatrix = im.instanceMatrix; hull.frustumCulled = false; hull.count = 0; hull.userData.isHull = true; FBAT.g.add(hull); }
     return { i, im, hull, n: 0 };
   });
@@ -105,12 +105,12 @@ function foeDraw() { // uma vez por quadro, logo antes de desenhar a cena
   const M = foeMarks(); let mk = 0;
   const put = (m, f) => {
     m.updateMatrixWorld(true);
-    for (const p of FBAT.kits[m.userData.id].parts) { const nd = m.userData.nodes[p.i]; if (nd.visible && p.n < FBAT.MAX) p.im.setMatrixAt(p.n++, nd.matrixWorld); }
+    for (const p of FBAT.kits[m.userData.id].parts) { const nd = m.userData.nodes[p.i]; if (nd.visible && p.n < FBAT.MAX) { p.im.setMatrixAt(p.n, nd.matrixWorld); const v = 1 + 2.4 * (m.userData.fl || 0); p.im.setColorAt(p.n++, _mkC.setRGB(v, v, v)); } }
     if (mk < FBAT.MAX) { const r = f.boss ? 1.3 : 0.9; M.setMatrixAt(mk, _mkM.multiplyMatrices(m.matrixWorld, _mkL).multiply(_mkS.makeScale(r, r, r))); M.setColorAt(mk++, _mkC.set(f.color)); }
   };
   for (const e of H_.enemies) if (e.m) put(e.m, e.f);
   for (const D of DYING) put(D.m, D.f);
-  for (const id in FBAT.kits) for (const p of FBAT.kits[id].parts) { p.im.count = p.n; if (p.hull) p.hull.count = p.n; if (p.n) p.im.instanceMatrix.needsUpdate = true; }
+  for (const id in FBAT.kits) for (const p of FBAT.kits[id].parts) { p.im.count = p.n; if (p.hull) p.hull.count = p.n; if (p.n) p.im.instanceMatrix.needsUpdate = p.im.instanceColor.needsUpdate = true; }
   M.count = mk; M.instanceMatrix.needsUpdate = true; M.instanceColor.needsUpdate = true;
 }
 const _fp = THREEOK ? new THREE.Vector3() : null, _fpH = THREEOK ? new THREE.Vector3() : null, _camA = THREEOK ? new THREE.Vector3() : null, _camB = THREEOK ? new THREE.Vector3() : null, _lookA = THREEOK ? new THREE.Vector3() : null, _lookB = THREEOK ? new THREE.Vector3() : null;
@@ -227,6 +227,7 @@ function vigiliaFx(e, ids) { // v93: uma faísca azul volta do inimigo para o ca
   if (THREEOK && e) manaShot(staffTip(), { from: foePos(e).setY(1.2), color: '#9fd8ff', tc: '#9fd8ff', size: 0.9, dur: 0.45, arc: 2.5, trail: 0.5, hit: flash }); else flash();
 }
 function killFoe(e) {
+  if (e.f.boss) { clarao('#fff0c0', 0.34); treme(0.85); } else treme(0.1);
   const p = foePos(e).add(new THREE.Vector3(0, 1.2, 0)); const sc = toScreen(p);
   const sh = Math.ceil(shardPer(hordeLvl()) * (e.f.boss ? 8 : 1) * lootMult() * pactMul.loot() * (BLOOD.on ? 2 : 1)); SND.play('abate', !!e.f.boss);
   S.shards += sh; S.kills++; bestAdd(e.f, sc); vigilia(e); if (e.f.id === 'troll') S.trolls = (S.trolls || 0) + 1; if (e.f.id === 'lich') S.lichs = (S.lichs || 0) + 1; if (e.f.split && !e.small) { S.gosmas = (S.gosmas || 0) + 1; gosmaSplit(e); if (has('geleia')) { const v = mps() * 30; if (v > 0) { gain(v); floatText(`+${fmt(v)}`, sc.x, sc.y + 26, '#a8e05f'); } } } dailyAdd('kill'); H_.killed++;
@@ -294,7 +295,7 @@ function updateHorde(dt, t) {
     if (e.f.summon && e.hp > 0 && (e.sumN || 0) < 2 && e.hp / e.max < (e.sumN ? 0.33 : 0.66)) lichSummon(e);
     if (e.f.heal && e.hp > 0) { e.healT = (e.healT === undefined ? 2 : e.healT) - dt; if (e.healT <= 0) { e.healT = 3; xamaHeal(e); } }
     if (e.d <= 0 && !(e.tonto > 0)) { // atacando a muralha
-      e.atkT -= dt; if (e.atkT <= 0) { e.atkT = 1; const dmg = foeAtk(e.f); wall -= dmg; H_.hitSum += dmg; shieldHit = 1; SND.play('escudo'); if (THREEOK && H_.hitT <= 0) { const sc = toScreen(foePos(e).add(new THREE.Vector3(0, 1.6, 0))); floatText(`-${fmt(H_.hitSum)}`, sc.x, sc.y, '#ff8f87'); H_.hitSum = 0; H_.hitT = 0.2; shieldBate(foePos(e).setY(1.5), 0.7); } } // v279: com muitos batendo juntos, os golpes somam num número só a cada 0,2 s
+      e.atkT -= dt; if (e.atkT <= 0) { e.atkT = 1; const dmg = foeAtk(e.f); wall -= dmg; H_.hitSum += dmg; shieldHit = 1; SND.play('escudo'); if (THREEOK && H_.hitT <= 0) { const sc = toScreen(foePos(e).add(new THREE.Vector3(0, 1.6, 0))); floatText(`-${fmt(H_.hitSum)}`, sc.x, sc.y, '#ff8f87'); H_.hitSum = 0; H_.hitT = 0.2; shieldBate(foePos(e).setY(1.5), 0.7); treme(e.f.boss ? 0.3 : 0.12, 0.6); } } // v279: com muitos batendo juntos, os golpes somam num número só a cada 0,2 s
     }
     if (e.m) {
       const p = foePos(e, _fpH); e.m.position.set(p.x, e.f.fly ? 2.4 + Math.sin(e.bob * 0.5) * 0.4 : e.d <= 0 ? Math.abs(Math.sin(e.bob)) * 0.15 : Math.abs(Math.sin(e.bob)) * 0.08, p.z);
@@ -564,7 +565,7 @@ function flashFx(at, size, color, life = 0.35) { // clarão redondo que cresce e
   m.material.color.set(color); m.material.opacity = 1; m.position.copy(at); m.scale.setScalar(size * 0.4); fxLayer.add(m); fxList.push({ m, t: 0, life, flash: size });
 }
 const FXK = { shake: 0 };
-function fxShake(k) { if (reducedMo()) return; FXK.shake = Math.max(FXK.shake, k); } // tremidinha da câmera nos feitiços fortes
+function fxShake(k) { if (reducedMo()) return; FXK.shake = Math.max(FXK.shake, k); if (k >= 0.35) clarao('#dfeaff', k * 0.4); } // tremidinha da câmera nos feitiços fortes
 let _gustGeo = null;
 function gustGeo() { // 7 braços em espiral (faixas que afinam nas pontas), achatados no chão: o redemoinho do Vendaval
   if (_gustGeo) return _gustGeo;

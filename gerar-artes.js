@@ -42,7 +42,7 @@ const COLHER = `async () => {
   await makeThumbnails(); await new Promise(r => setTimeout(r, 500)); Object.assign(retratos, await jogoBancoCru(null, THUMB_KEY)); S.upgrades = tinha;
 
   const banco = { [THUMB_KEY]: retratos, 'torre-monstros': { sig: BESTV.sig, pics: { ...BESTV.pics } } };
-  for (const k of ['torre-icones-3d', ARTE_KEY, GUERRA_KEY, HORDA_KEY, COLECAO_KEY, DESPERTAR_KEY, 'torre-toca', TREINO_KEY, JOGO_KEY]) banco[k] = await jogoBancoCru(null, k);
+  for (const k of ['torre-icones-3d', ARTE_KEY, GUERRA_KEY, HORDA_KEY, ESCUDO_KEY, COLECAO_KEY, DESPERTAR_KEY, 'torre-toca', TREINO_KEY, JOGO_KEY]) banco[k] = await jogoBancoCru(null, k);
   banco[ATIV_KEY] = atPac; banco[COS_KEY] = COSF.c;
   const memoria = { cast: CASTF, caminho: CAMF, cajado: [...CAJADO_IMG], raposa: [...PETF], bau: BAU_IMG };
 

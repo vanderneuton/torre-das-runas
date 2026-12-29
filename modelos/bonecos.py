@@ -12,6 +12,7 @@ from pathlib import Path
 import familiares as f  # traz o Blender: precisa vir antes do bmesh
 from familiares import bola, bloco, bmesh, bpy, cone, curva, guardar, olho, parte, pena, prisma, sorriso, tubo, Vector
 from castelo import torno
+from escondidos import tira
 from reinos import poe
 
 SAIDA = Path(__file__).resolve().parent.parent / 'src/js/08-bonecos-blender.js'
@@ -805,7 +806,7 @@ def main():
     for nome, tris in f.PARTES.items():
         if not tris:
             continue
-        n, m, b = f.empacota(tris)
+        n, m, b = f.empacota(tira(tris))
         total += m
         print('%-22s %5d triângulos %5.1f KB' % (nome, m, len(b) / 1024))
         linhas.append("  %s: [%d, %d, '%s']," % (nome, n, m, b))

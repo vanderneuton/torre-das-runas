@@ -1310,12 +1310,14 @@ function summon(g, first) {
 // tudo que o mago faz sai do cajado: um orbe de mana voa da gema até o alvo (sprites reaproveitados)
 const SHOTS = [], SHOT_POOL = []; let _shotTex = null;
 function staffTip(v) { v = v || new THREE.Vector3(); if (mage) { mage.updateMatrixWorld(true); return mage.userData.gem.getWorldPosition(v); } return v.copy(crystal.position); }
+function tiroNovo(mat) { const sp = new THREE.Sprite(mat); sp.userData.h = { sp, from: new THREE.Vector3(), to: new THREE.Vector3() }; return sp; } // o tiro guarda a própria ficha, usada de novo a cada vez
 function manaShot(to, o = {}) {
   if (!THREEOK) { if (o.hit) o.hit(); return; }
   let sp = SHOT_POOL.pop();
-  if (!sp) sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: _shotTex || (_shotTex = spriteTex('rgba(240,255,252,1)', 'rgba(127,227,212,.35)')), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+  if (!sp) sp = tiroNovo(new THREE.SpriteMaterial({ map: _shotTex || (_shotTex = spriteTex('rgba(240,255,252,1)', 'rgba(127,227,212,.35)')), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
   sp.material.color.set(o.color || '#ffffff'); sp.scale.setScalar(o.size || 1.2); fxLayer.add(sp);
-  SHOTS.push({ sp, from: o.from ? o.from.clone() : staffTip(), to: to.clone(), t: 0, dur: o.dur || 0.35, arc: o.arc === undefined ? 1.5 : o.arc, trail: o.trail === undefined ? 0.4 : o.trail, tc: o.tc || '#bff7ef', hit: o.hit });
+  const h = sp.userData.h; h.to.copy(to); if (o.from) h.from.copy(o.from); else staffTip(h.from);
+  h.t = 0; h.dur = o.dur || 0.35; h.arc = o.arc === undefined ? 1.5 : o.arc; h.trail = o.trail === undefined ? 0.4 : o.trail; h.tc = o.tc || '#bff7ef'; h.hit = o.hit; SHOTS.push(h);
   pulse = Math.max(pulse, o.pulse || 1);
 }
 function updateShots(dt) {
@@ -1323,14 +1325,14 @@ function updateShots(dt) {
     const h = SHOTS[i]; h.t += dt; const k = Math.min(1, h.t / h.dur);
     h.sp.position.lerpVectors(h.from, h.to, k); h.sp.position.y += Math.sin(k * Math.PI) * h.arc;
     if (Math.random() < h.trail) burst3(h.sp.position, 1, h.tc);
-    if (k >= 1) { fxLayer.remove(h.sp); SHOT_POOL.push(h.sp); SHOTS.splice(i, 1); if (h.hit) h.hit(); }
+    if (k >= 1) { const hit = h.hit; h.hit = null; fxLayer.remove(h.sp); SHOT_POOL.push(h.sp); SHOTS.splice(i, 1); if (hit) hit(); }
   }
 }
 // coluna de luz mágica (casa se formando, melhoria)
 function columnFx(at, color, h = 8) {
   if (!THREEOK) return;
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.6, h, 16, 1, true), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-  m.position.set(at.x, h / 2, at.z); fxLayer.add(m); fxList.push({ m, t: 0, life: 0.9, col: true });
+  const m = fxPega('coluna', () => new THREE.CylinderGeometry(2.2, 2.6, 1, 16, 1, true), color, 0.6, true); m.scale.y = h;
+  m.position.set(at.x, h / 2, at.z); fxLayer.add(m); fxList.push({ m, t: 0, life: 0.9, col: h });
 }
 function upgFx(u) {
   if (!THREEOK) return;

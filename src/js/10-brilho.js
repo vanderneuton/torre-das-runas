@@ -7,7 +7,7 @@ const BRI = { s: null, pares: [], tampa: [], tampaT: 9, w: 0, h: 0, sig: '', on:
 function brilhoPar(o, mat, nova) { // cópia que usa a mesma forma e a mesma posição da peça de verdade
   const m = o.isSprite ? new THREE.Sprite(mat || o.material) : o.isInstancedMesh ? new THREE.InstancedMesh(o.geometry, mat, 0) : new THREE.Mesh(o.geometry, mat || o.material);
   if (o.isInstancedMesh) { m.instanceMatrix = o.instanceMatrix; m.instanceColor = nova === 'tampa' ? null : o.instanceColor; m.count = o.count; }
-  m.matrixAutoUpdate = false; m.matrixWorld = o.matrixWorld; m.frustumCulled = false; m.renderOrder = o.renderOrder; m.userData.de = o; BRI.s.add(m); return m;
+  m.matrixAutoUpdate = false; m.matrixWorld = o.matrixWorld; m.frustumCulled = o.isMesh && !o.isInstancedMesh && o.frustumCulled; m.renderOrder = o.renderOrder; m.userData.de = o; BRI.s.add(m); return m;
 }
 function brilhoMonta() {
   const B = BRI, alvo = d => { const r = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: d, stencilBuffer: false, generateMipmaps: false }); r.texture.userData.keep = true; return r; };
@@ -48,11 +48,13 @@ function brilhoTick() {
   if (RAIO.g && !B.raio) { B.raio = true; for (const m of [RAIO.m, RAIO.c1, RAIO.c2, RAIO.hit]) B.pares.push(brilhoPar(m)); }
   if (DRAIO.m && !B.duelo) { B.duelo = true; B.pares.push(brilhoPar(DRAIO.m)); }
   const sig = (towerG ? towerG.uuid : '') + (mage ? mage.uuid : '') + (CASTLE.g ? CASTLE.g.uuid : ''); if (sig !== B.sig) { B.sig = sig; brilhoTampa(); }
-  for (const m of B.pares) m.visible = naTela(m.userData.de);
+  scene.updateMatrixWorld(); camera.updateMatrixWorld(); if (camera.parent === null) corteVista(camera);
+  // com a câmera num vilarejo ou na fortaleza, nem o cristal nem o escudo aparecem: não há o que brilhar, e os borrões são pulados
+  let algo = false; for (const m of B.pares) { const o = m.userData.de; m.visible = naTela(o); if (!algo && m.visible) { const e = o.matrixWorld.elements; algo = o === shieldMesh || o === ESC.cri ? corteDentro(e[12], e[13], e[14], SR * 1.25) : o === crystal.userData.core ? corteDentro(e[12], e[13], e[14], 6) : true; } }
+  if (!algo) { B.soma.visible = false; return; }
   const alto = warCam > 0.9; for (const m of B.tampa) { const o = m.userData.de; m.visible = !alto && naTela(o); if (o.isInstancedMesh) m.count = o.count; } // na horda a câmera olha do alto: nada tampa
   const n = CYC.night, w2 = warCam; B.cor.color.set('#4fe0cf').multiplyScalar(Math.min(1.6, 0.85 + pulse * 0.6)); B.esc.value = 0.16 + 0.24 * n + 0.3 * w2; B.cri.material.color.setScalar(0.45 + 0.35 * n + 0.2 * w2);
   B.soma.material.uniforms.f.value.set(1.3 + 0.4 * n, dois ? 1.9 + 0.5 * n : 0); B.soma.visible = true;
-  scene.updateMatrixWorld(); camera.updateMatrixWorld();
   const passa = (de, para) => { B.borra.uniforms.m.value = de.texture; renderer.setRenderTarget(para); renderer.render(B.fs, B.cam); }, d = B.borra.uniforms.d.value;
   renderer.setRenderTarget(B.r0); renderer.render(B.s, camera);
   d.set(1 / B.a1.width, 0); passa(B.r0, B.a1); d.set(0, 1 / B.a1.height); passa(B.a1, B.b1);

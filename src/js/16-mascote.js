@@ -86,6 +86,7 @@ function petRebuild(st) {
   if (petG) { scene.remove(petG); disposeTree(petG); }
   petG = buildPet(st); scene.add(petG); PET.shown = st;
 }
+const _fpP = THREEOK ? new THREE.Vector3() : null;
 function updatePet(dt, t, war) {
   if (!mage) return; const P = PET, st = petStage();
   if (!petG) petRebuild(st);
@@ -102,7 +103,7 @@ function updatePet(dt, t, war) {
   const sleep = !war && night && !ud.egg && P.happy <= 0 && P.evo <= 0 && P.hop <= 0 && !P.orb;
   let walk = false, want = camYaw, y = 0, spin = 0;
   if (war) {
-    P.tgt = null; const aim = H_.aim && H_.aim.hp > 0 ? H_.aim : null; if (aim) { const f = foePos(aim); want = Math.atan2(f.x - P.pos.x, f.z - P.pos.z); }
+    P.tgt = null; const aim = H_.aim && H_.aim.hp > 0 ? H_.aim : null; if (aim) { const f = foePos(aim, _fpP); want = Math.atan2(f.x - P.pos.x, f.z - P.pos.z); }
     if (st >= 3 && !petAway()) { P.fire -= dt; if (P.fire <= 0) { P.fire = 2.6; petFire(); } }
   } else if (!sleep && !ud.egg && P.evo <= 0) {
     P.tt -= dt;

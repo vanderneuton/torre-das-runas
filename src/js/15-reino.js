@@ -169,14 +169,15 @@ function reinoAbre(id) { REI.aba = id === 'fortaleza' ? 'f' : REINOS.some(k => k
 function reinoApresenta() { const R = reinoS(); if (R.av || !booted || INTRO.on || !S.intro || OPEN.on || coverOpen() || H_.active || fi() + 1 < REINO_CIRC) return; R.av = 1; toast('Três vilarejos sumiram na névoa em volta da torre. O mago já pode restaurá-los! Veja em Atividades, no cartão Reino Vivo.', 9000); }
 
 /* ---------- arqueiros na horda: rajadas de flechas por cima da floresta, enquanto houver flecha guardada ---------- */
+const _rf = THREEOK ? new THREE.Vector3() : null;
 function reinoHorda(dt) {
   const R = reinoS(), lv = vilaS('arqueiros').lv, F = REI.fl;
   if (H_.active && lv > 0 && R.fl > 0 && H_.enemies.length && (REI.flT -= dt) <= 0) { REI.flT = FLECHA_CD; const L = H_.enemies.filter(e => e.hp > 0).sort((a, b) => a.d - b.d), q = Math.min(2 + lv, R.fl), dmg = shotDps() * 0.03 * lv * FLECHA_CD / q; R.fl -= q;
     for (let i = 0; i < q && L.length; i++) { const e = L[i % L.length], a = VILA_A.arqueiros + (i - q / 2) * 0.06, b = { e, dmg, t: -0.09 * i, dur: 1.1 }; if (THREEOK) { b.de = new THREE.Vector3(Math.sin(a) * 88, 16, Math.cos(a) * 88); b.m = projMesh('flecha'); b.m.scale.setScalar(2.1); b.m.visible = false; boltLayer.add(b.m); } F.push(b); } }
-  if (!H_.active) { if (F.length) { F.forEach(b => b.m && boltLayer.remove(b.m)); F.length = 0; } REI.flT = 2; return; }
+  if (!H_.active) { if (F.length) { F.forEach(b => b.m && projSolta(b.m)); F.length = 0; } REI.flT = 2; return; }
   for (let i = F.length - 1; i >= 0; i--) { const b = F[i]; b.t += dt; const k = Math.max(0, Math.min(1, b.t / b.dur)); if (b.e.hp <= 0 && k < 0.8) { const o = H_.enemies.find(e => e.hp > 0); if (o) b.e = o; }
-    if (b.m) { b.m.visible = b.t > 0; const p = foePos(b.e).setY(1.2); b.m.position.lerpVectors(b.de, p, k); b.m.position.y += Math.sin(k * Math.PI) * 14; const k2 = Math.min(1, k + 0.03); _rq.lerpVectors(b.de, p, k2); _rq.y += Math.sin(k2 * Math.PI) * 14; if (k < 0.97) b.m.lookAt(_rq); }
-    if (k >= 1) { if (b.m) { boltLayer.remove(b.m); burst3(foePos(b.e).setY(1.2), 6, '#d8ff9a'); } F.splice(i, 1); if (b.e.hp > 0) damage(b.e, b.dmg); } }
+    if (b.m) { b.m.visible = b.t > 0; const p = foePos(b.e, _rf).setY(1.2); b.m.position.lerpVectors(b.de, p, k); b.m.position.y += Math.sin(k * Math.PI) * 14; const k2 = Math.min(1, k + 0.03); _rq.lerpVectors(b.de, p, k2); _rq.y += Math.sin(k2 * Math.PI) * 14; if (k < 0.97) b.m.lookAt(_rq); }
+    if (k >= 1) { if (b.m) { projSolta(b.m); burst3(foePos(b.e).setY(1.2), 6, '#d8ff9a'); } F.splice(i, 1); if (b.e.hp > 0) damage(b.e, b.dmg); } }
 }
 
 /* ================= CARTÃO EM ATIVIDADES ================= */

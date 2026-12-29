@@ -2676,7 +2676,7 @@ body.calm .wall .esc { animation: none !important; }
 <!--SOM--><script>/* som: gerado de som/som.js com @audiorective/core */
 var TorreSom=(()=>{var me=Object.defineProperty;var Kt=Object.getOwnPropertyDescriptor;var Qt=Object.getOwnPropertyNames;var Yt=Object.prototype.hasOwnProperty;var jt=(e,t,n)=>t in e?me(e,t,{enumerable:!0,configurable:!0,writable:!0,value:n}):e[t]=n;var Jt=(e,t)=>{for(var n in t)me(e,n,{get:t[n],enumerable:!0})},Xt=(e,t,n,s)=>{if(t&&typeof t=="object"||typeof t=="function")for(let i of Qt(t))!Yt.call(e,i)&&i!==n&&me(e,i,{get:()=>t[i],enumerable:!(s=Kt(t,i))||s.enumerable});return e};var Zt=e=>Xt(me({},"__esModule",{value:!0}),e);var w=(e,t,n)=>jt(e,typeof t!="symbol"?t+"":t,n);var Gn={};Jt(Gn,{criar:()=>Ln});function it({update:e,notify:t,unwatched:n}){return{link:s,unlink:i,propagate:r,checkDirty:o,shallowPropagate:a};function s(c,l,p){let v=l.depsTail;if(v!==void 0&&v.dep===c)return;let m=v!==void 0?v.nextDep:l.deps;if(m!==void 0&&m.dep===c){m.version=p,l.depsTail=m;return}let g=c.subsTail;if(g!==void 0&&g.version===p&&g.sub===l)return;let S=l.depsTail=c.subsTail={version:p,dep:c,sub:l,prevDep:v,nextDep:m,prevSub:g,nextSub:void 0};m!==void 0&&(m.prevDep=S),v!==void 0?v.nextDep=S:l.deps=S,g!==void 0?g.nextSub=S:c.subs=S}function i(c,l=c.sub){let{dep:p,prevDep:v,nextDep:m,nextSub:g,prevSub:S}=c;return m!==void 0?m.prevDep=v:l.depsTail=v,v!==void 0?v.nextDep=m:l.deps=m,g!==void 0?g.prevSub=S:p.subsTail=S,S!==void 0?S.nextSub=g:(p.subs=g)===void 0&&n(p),m}function r(c,l){let p=c.nextSub,v;e:do{let m=c.sub,g=m.flags;if(g&60?g&12?g&4?!(g&48)&&u(c,m)?(m.flags=g|40,g&=1):g=0:m.flags=g&-9|32:g=0:(m.flags=g|32,l&&(m.flags|=8)),g&2&&t(m),g&1){let S=m.subs;if(S!==void 0){let P=(c=S).nextSub;P!==void 0&&(v={value:p,prev:v},p=P);continue}}if((c=p)!==void 0){p=c.nextSub;continue}for(;v!==void 0;)if(c=v.value,v=v.prev,c!==void 0){p=c.nextSub;continue e}break}while(!0)}function o(c,l){let p,v=0,m=!1;e:do{let g=c.dep,S=g.flags;if(l.flags&16)m=!0;else if((S&17)===17){let P=g.subs;e(g)&&(P.nextSub!==void 0&&a(P),m=!0)}else if((S&33)===33){p={value:c,prev:p},c=g.deps,l=g,++v;continue}if(!m){let P=c.nextDep;if(P!==void 0){c=P;continue}}for(;v--;){if(c=p.value,p=p.prev,m){let k=l.subs;if(e(l)){k.nextSub!==void 0&&a(k),l=c.sub;continue}m=!1}else l.flags&=-33;l=c.sub;let P=c.nextDep;if(P!==void 0){c=P;continue e}}return m&&!!l.flags}while(!0)}function a(c){do{let l=c.sub,p=l.flags;(p&48)===32&&(l.flags=p|16,(p&6)===2&&t(l))}while((c=c.nextSub)!==void 0)}function u(c,l){let p=l.depsTail;for(;p!==void 0;){if(p===c)return!0;p=p.prevDep}return!1}}var ge=64,ye=0,oe=0,en=0,W=0,re=0,F,L=[],{link:ze,unlink:ae,propagate:tn,checkDirty:rt,shallowPropagate:ot}=it({update(e){return"getter"in e?ct(e):"currentValue"in e?ut(e):(e.flags=1,!0)},notify(e){let t=re,n=t;do if(L[t++]=e,e.flags&=-3,e=e.subs?.sub,e===void 0||!(e.flags&2))break;while(!0);for(re=t;n<--t;){let s=L[n];L[n++]=L[t],L[t]=s}},unwatched(e){"getter"in e?e.depsTail!==void 0&&(e.flags=17,ht(e)):"currentValue"in e||("fn"in e?lt.call(e):dt.call(e))}});function ve(e){let t=F;return F=e,t}function we(e){return on.bind({currentValue:e,pendingValue:e,subs:void 0,subsTail:void 0,flags:1})}function at(e){return rn.bind({value:void 0,subs:void 0,subsTail:void 0,deps:void 0,depsTail:void 0,flags:0,getter:e})}function J(e){let t={fn:e,cleanup:void 0,subs:void 0,subsTail:void 0,deps:void 0,depsTail:void 0,flags:6},n=ve(t);n!==void 0&&(ze(t,n,0),n.flags|=ge);try{++oe,t.cleanup=t.fn()}finally{--oe,F=n,t.flags&=-5}return lt.bind(t)}function ct(e){if(e.flags&ge){let n=e.depsTail;for(;n!==void 0;){let s=n.prevDep,i=n.dep;!("getter"in i)&&!("currentValue"in i)&&ae(n,e),n=s}}e.depsTail=void 0,e.flags=5;let t=ve(e);try{++ye;let n=e.value;return n!==(e.value=e.getter(n))}finally{F=t,e.flags&=-5,pt(e)}}function ut(e){return e.flags=1,e.currentValue!==(e.currentValue=e.pendingValue)}function nn(e){let t=e.flags;if(t&16||t&32&&rt(e.deps,e)){if(t&ge){let s=e.depsTail;for(;s!==void 0;){let i=s.prevDep,r=s.dep;!("getter"in r)&&!("currentValue"in r)&&ae(s,e),s=i}}if(e.cleanup&&(ft(e),!e.flags))return;e.depsTail=void 0,e.flags=6;let n=ve(e);try{++ye,++oe,e.cleanup=e.fn()}finally{--oe,F=n,e.flags&=-5,pt(e)}}else e.deps!==void 0&&(e.flags=2|t&ge)}function sn(){try{for(;W<re;){let e=L[W];L[W++]=void 0,nn(e)}}finally{for(;W<re;){let e=L[W];L[W++]=void 0,e.flags|=10}W=0,re=0}}function rn(){let e=this.flags;if(e&16||e&32&&(rt(this.deps,this)||(this.flags=e&-33,!1))){if(ct(this)){let n=this.subs;n!==void 0&&ot(n)}}else if(!e){this.flags=5;let n=ve(this);try{this.value=this.getter()}finally{F=n,this.flags&=-5}}let t=F;return t!==void 0&&ze(this,t,ye),this.value}function on(...e){if(e.length){if(this.pendingValue!==(this.pendingValue=e[0])){this.flags=17;let t=this.subs;t!==void 0&&(tn(t,!!oe),en||sn())}}else{if(this.flags&16&&ut(this)){let n=this.subs;n!==void 0&&ot(n)}let t=F;return t!==void 0&&ze(this,t,ye),this.currentValue}}function ft(e){let t=e.cleanup;e.cleanup=void 0;let n=F;F=void 0;try{t()}finally{F=n}}function lt(){dt.call(this),this.cleanup&&ft(this)}function dt(){this.flags=0,ht(this);let e=this.subs;e!==void 0&&ae(e)}function ht(e){let t=e.depsTail;for(;t!==void 0;){let n=t.prevDep;ae(t,e),t=n}}function pt(e){let t=e.depsTail,n=t!==void 0?t.nextDep:e.deps;for(;n!==void 0;)n=ae(n,e)}var Tt=Symbol.for("immer-nothing"),_t=Symbol.for("immer-draftable"),N=Symbol.for("immer-state");function C(e,...t){throw new Error(`[Immer] minified error nr: ${e}. Full error at: https://bit.ly/3cXEKWf`)}var O=Object,K=O.getPrototypeOf,Ae="constructor",Z="prototype",Ge="configurable",Te="enumerable",Se="writable",ce="value",q=e=>!!e&&!!e[N];function V(e){return!e||typeof e!="object"&&typeof e!="function"?!1:Pt(e)||De(e)||!!e[_t]||!!e[Ae]?.[_t]||Ce(e)||le(e)}var an=O[Z][Ae].toString(),mt=new WeakMap;function Pt(e){if(!e||!Ke(e))return!1;let t=K(e);if(t===null||t===O[Z])return!0;let n=O.hasOwnProperty.call(t,Ae)&&t[Ae];if(n===Object)return!0;if(!X(n))return!1;let s=mt.get(n);return s===void 0&&(s=Function.toString.call(n),mt.set(n,s)),s===an}function Ne(e,t,n=!0){let s=te(e);if(s===0){let i=n?Reflect.ownKeys(e):O.keys(e);for(let r=0;r<i.length;r++){let o=i[r];t(o,e[o],e)}}else if(s===1)for(let i=0;i<e.length;i++)t(i,e[i],e);else e.forEach((i,r)=>t(r,i,e))}function te(e){let t=e[N];return t?t.type_:De(e)?1:Ce(e)?2:le(e)?3:0}var gt=(e,t,n=te(e))=>n===2?e.has(t):O[Z].hasOwnProperty.call(e,t),ue=(e,t,n=te(e))=>n===2?e.get(t):e[t],Pe=(e,t,n,s=te(e))=>{s===2?e.set(t,n):s===3?e.add(n):e[t]=n};function cn(e,t){return e===t?e!==0||1/e===1/t:e!==e&&t!==t}var De=Array.isArray,Ce=e=>e instanceof Map,le=e=>e instanceof Set,Ke=e=>typeof e=="object",X=e=>typeof e=="function",Ve=e=>typeof e=="boolean";function un(e){let t=+e;return Number.isInteger(t)&&String(t)===e}var z=e=>e.copy_||e.base_;var Qe=e=>e.modified_?e.copy_:e.base_,fn=Array[Z][Symbol.iterator];function Be(e,t){if(Ce(e))return new Map(e);if(le(e))return new Set(e);if(De(e))return O.isFrozen(e)&&O.getPrototypeOf(e)===Array[Z]&&e[Symbol.iterator]===fn&&(t!==!0||!e.includes(void 0))?[...e]:Array[Z].slice.call(e);let n=Pt(e);if(t===!0||t==="class_only"&&!n){let s=O.getOwnPropertyDescriptors(e);delete s[N];let i=Reflect.ownKeys(s);for(let r=0;r<i.length;r++){let o=i[r],a=s[o];a[Se]===!1&&(a[Se]=!0,a[Ge]=!0),(a.get||a.set)&&(s[o]={[Ge]:!0,[Se]:!0,[Te]:a[Te],[ce]:e[o]})}return O.create(K(e),s)}else{let s=K(e);if(s!==null&&n)return{...e};let i=O.create(s);return O.assign(i,e)}}function H(e,t=!1){return ee(e)||q(e)||!V(e)||(te(e)>1&&O.defineProperties(e,{set:be,add:be,clear:be,delete:be}),O.freeze(e),t&&Ne(e,ln,!1)),e}function ln(e,t){t!==null&&(typeof t=="object"||typeof t=="function")&&H(t,!0)}function dn(){C(2)}var be={[ce]:dn};function ee(e){return e===null||!Ke(e)?!0:O.isFrozen(e)}var Me="MapSet",Ue="Patches",yt="ArrayMethods",Mt={};function Q(e){let t=Mt[e];return t||C(0,e),t}var vt=e=>!!Mt[e];var fe,Et=()=>fe,hn=(e,t)=>({drafts_:[],parent_:e,immer_:t,canAutoFreeze_:!0,unfinalizedDrafts_:0,handledSet_:void 0,processedForPatches_:void 0,mapSetPlugin_:vt(Me)?Q(Me):void 0,arrayMethodsPlugin_:vt(yt)?Q(yt):void 0});function wt(e,t){t&&(e.patchPlugin_=Q(Ue),e.patches_=[],e.inversePatches_=[],e.patchListener_=t)}function $e(e){qe(e),e.drafts_.forEach(pn),e.drafts_=null}function qe(e){e===fe&&(fe=e.parent_)}var bt=e=>fe=hn(fe,e);function pn(e){e.type_===0||e.type_===1?e.revoke_():e.revoked_=!0}function St(e,t){t.unfinalizedDrafts_=t.drafts_.length;let n=t.drafts_[0].draft_;if(e!==void 0&&e!==n){n[N].modified_&&($e(t),C(4)),V(e)&&(e=xt(t,e));let{patchPlugin_:i}=t;i&&i.generateReplacementPatches_(n[N].base_,e,t)}else e=xt(t,n);return _n(t)&&(mn(t),H(e,!0)),$e(t),t.patches_&&t.patchListener_(t.patches_,t.inversePatches_),e!==Tt?e:void 0}function xt(e,t){if(ee(t))return t;let n=t[N];if(!n)return Ee(t,e);if(!Re(n,e))return t;if(!n.modified_)return n.base_;if(!n.finalized_){let{callbacks_:s}=n;if(s)for(;s.length>0;)s.pop()(e);Nt(n,e)}return n.copy_}var _n=e=>!e.parent_&&e.immer_.autoFreeze_&&e.canAutoFreeze_;function mn(e){let t=e.drafts_;for(let n=t.length-1;n>=0;n--){let s=t[n],{copy_:i}=s;if(!s.modified_||!i||ee(i))continue;if(!ee(s.base_)||s.type_===3){H(i,!0);continue}let{assigned_:r}=s;if(s.type_===1&&s.allIndicesReassigned_){if(gn(r)){H(i,!0);continue}}else r&&r.forEach((o,a)=>{o&&yn(s,i,a)&&H(ue(i,a,s.type_),!0)});H(i)}}function gn(e){for(let[t,n]of e)if(n&&t!=="length")return!0;return!1}function yn(e,t,n){switch(e.type_){case 2:return!0;case 1:return vn(n);default:return typeof n=="string"&&Object.prototype.propertyIsEnumerable.call(t,n)}}function vn(e){let t=+e;return t>>>0===t&&""+t==""+e}function It(e){e.finalized_=!0,e.scope_.unfinalizedDrafts_--}var Re=(e,t)=>e.scope_===t,wn=[];function Ot(e,t,n,s){let i=z(e),r=e.type_;if(s!==void 0&&ue(i,s,r)===t){Pe(i,s,n,r);return}if(!e.draftLocations_){let a=e.draftLocations_=new Map;Ne(i,(u,c)=>{if(q(c)){let l=a.get(c)||[];l.push(u),a.set(c,l)}})}let o=e.draftLocations_.get(t)??wn;for(let a of o)Pe(i,a,n,r)}function bn(e,t,n){e.callbacks_.push(function(i){let r=t;if(!r||!Re(r,i))return;i.mapSetPlugin_?.fixSetContents(r);let o=Qe(r);Ot(e,r.draft_??r,o,n),Nt(r,i)})}function Nt(e,t){if(e.modified_&&!e.finalized_&&(e.type_===3||e.type_===1&&e.allIndicesReassigned_||(e.assigned_?.size??0)>0)){let{patchPlugin_:s}=t;if(s){let i=s.getPath(e);i&&s.generatePatches_(e,i,t)}It(e)}}function Sn(e,t,n){let{scope_:s}=e;if(q(n)){let i=n[N];Re(i,s)&&i.callbacks_.push(function(){xe(e);let o=Qe(i);Ot(e,n,o,t)})}else V(n)&&e.callbacks_.push(function(){let r=z(e);e.type_===3?r.has(n)&&Ee(n,s):ue(r,t,e.type_)===n&&s.drafts_.length>1&&(e.assigned_.get(t)??!1)===!0&&e.copy_&&Ee(ue(e.copy_,t,e.type_),s)})}function Ee(e,t){if(!t.immer_.autoFreeze_&&t.unfinalizedDrafts_<1)return e;let n=t.handledSet_??(t.handledSet_=new Set);if(q(e)||n.has(e)||!V(e)||ee(e))return e;n.add(e);let s=te(e),i=s===3?new Set(e):e;return s===3&&e.clear(),Ne(i,(r,o)=>{if(o===null||typeof o!="object"&&typeof o!="function")s===3&&e.add(o);else if(q(o)){let a=o[N];if(Re(a,t)){let u=Qe(a);Pe(e,r,u,s),It(a)}else s===3&&e.add(o)}else V(o)&&Ee(o,t),s===3&&e.add(o)},t.immer_.shouldUseStrictIteration()),e}function xn(e,t){let n=De(e),s={type_:n?1:0,scope_:t?t.scope_:Et(),modified_:!1,finalized_:!1,assigned_:void 0,parent_:t,base_:e,draft_:null,copy_:null,revoke_:null,isManual_:!1,callbacks_:void 0},i=s,r=Ie;n&&(i=[s],r=Oe);let{revoke:o,proxy:a}=Proxy.revocable(i,r);return s.draft_=a,s.revoke_=o,[a,s]}var At=Object.prototype.hasOwnProperty,Ie={get(e,t){if(t===N)return e;let n=e.scope_.arrayMethodsPlugin_,s=e.type_===1&&typeof t=="string";if(s&&n?.isArrayOperationMethod(t))return n.createMethodInterceptor(e,t);let i=z(e);if(!At.call(i,t))return Tn(e,i,t);let r=i[t];if(e.finalized_||r===null||typeof r!="object"&&typeof r!="function"||!V(r)||s&&e.operationMethod&&n?.isMutatingArrayMethod(e.operationMethod)&&un(t))return r;if(r===Le(e.base_,t)||An(e,t,r)){xe(e);let o=e.type_===1?+t:t,a=He(e.scope_,r,e,o);return e.copy_[o]=a}return r},has(e,t){return t in z(e)},ownKeys(e){return Reflect.ownKeys(z(e))},set(e,t,n){let s=z(e),i=At.call(s,t)?void 0:Dt(s,t);if(i?.set)return i.set.call(e.draft_,n),!0;if(!e.modified_){let r=Le(z(e),t),o=r?.[N];if(o&&o.base_===n)return e.copy_[t]=n,e.assigned_.delete(t),!0;if(cn(n,r)&&(n!==void 0||gt(e.base_,t,e.type_)))return!0;xe(e),We(e)}return e.copy_[t]===n&&(n!==void 0||gt(e.copy_,t,e.type_))||Number.isNaN(n)&&Number.isNaN(e.copy_[t])||(e.copy_[t]=n,e.assigned_.set(t,!0),Sn(e,t,n)),!0},deleteProperty(e,t){return xe(e),Le(e.base_,t)!==void 0||t in e.base_?(e.assigned_.set(t,!1),We(e)):e.assigned_.delete(t),e.copy_&&delete e.copy_[t],!0},getOwnPropertyDescriptor(e,t){let n=z(e),s=Reflect.getOwnPropertyDescriptor(n,t);return s&&{[Se]:!0,[Ge]:e.type_!==1||t!=="length",[Te]:s[Te],[ce]:n[t]}},defineProperty(){C(11)},getPrototypeOf(e){return K(e.base_)},setPrototypeOf(){C(12)}},Oe={get(e,t,n){return Ie.get(e[0],t,n)},has(e,t){return t in z(e[0])},ownKeys(e){return Reflect.ownKeys(z(e[0]))},getOwnPropertyDescriptor(e,t){return Ie.getOwnPropertyDescriptor(e[0],t)},defineProperty(){C(11)},getPrototypeOf(e){return K(e[0].base_)},setPrototypeOf(){C(12)}};Oe.deleteProperty=function(e,t){return Oe.set.call(this,e,t,void 0)};Oe.set=function(e,t,n){return Ie.set.call(this,e[0],t,n,e[0])};function Le(e,t){let n=e[N];return(n?z(n):e)[t]}function An(e,t,n){if(e.type_!==1||!e.allIndicesReassigned_||!V(n)||n[N])return!1;let s=e;return(s.baseRefs_??(s.baseRefs_=new Set(s.base_))).has(n)}function Tn(e,t,n){let s=Dt(t,n);return s?ce in s?s[ce]:s.get?.call(e.draft_):void 0}function Dt(e,t){if(!(t in e))return;let n=K(e);for(;n;){let s=Object.getOwnPropertyDescriptor(n,t);if(s)return s;n=K(n)}}function We(e){e.modified_||(e.modified_=!0,e.parent_&&We(e.parent_))}function xe(e){e.copy_||(e.assigned_=new Map,e.copy_=Be(e.base_,e.scope_.immer_.useStrictShallowCopy_))}var Pn=class{constructor(e){this.autoFreeze_=!0,this.useStrictShallowCopy_=!1,this.useStrictIteration_=!1,this.produce=(n,s,i)=>{if(X(n)&&!X(s)){let o=s;s=n;let a=this;return function(c=o,...l){return a.produce(c,p=>s.call(this,p,...l))}}X(s)||C(6),i!==void 0&&!X(i)&&C(7);let r;if(V(n)){let o=bt(this),a=He(o,n,void 0),u=!0;try{r=s(a),u=!1}finally{u?$e(o):qe(o)}return wt(o,i),St(r,o)}else if(!n||!Ke(n)){if(r=s(n),r===void 0&&(r=n),r===Tt&&(r=void 0),this.autoFreeze_&&H(r,!0),i){let o=[],a=[];Q(Ue).generateReplacementPatches_(n,r,{patches_:o,inversePatches_:a}),i(o,a)}return r}else C(1,n)},this.produceWithPatches=(n,s)=>{if(X(n))return(a,...u)=>this.produceWithPatches(a,c=>n(c,...u));let i,r;return[this.produce(n,s,(a,u)=>{i=a,r=u}),i,r]},Ve(e?.autoFreeze)&&this.setAutoFreeze(e.autoFreeze);let t=e?.useStrictShallowCopy;(Ve(t)||t==="class_only")&&this.setUseStrictShallowCopy(t),Ve(e?.useStrictIteration)&&this.setUseStrictIteration(e.useStrictIteration)}createDraft(e){V(e)||C(8),q(e)&&(e=Mn(e));let t=bt(this),n=He(t,e,void 0);return n[N].isManual_=!0,qe(t),n}finishDraft(e,t){let n=e&&e[N];(!n||!n.isManual_)&&C(9);let{scope_:s}=n;return wt(s,t),St(void 0,s)}setAutoFreeze(e){this.autoFreeze_=e}setUseStrictShallowCopy(e){this.useStrictShallowCopy_=e}setUseStrictIteration(e){this.useStrictIteration_=e}shouldUseStrictIteration(){return this.useStrictIteration_}applyPatches(e,t){let n;for(n=t.length-1;n>=0;n--){let i=t[n];if(i.path.length===0&&i.op==="replace"){e=i.value;break}}n>-1&&(t=t.slice(n+1));let s=Q(Ue).applyPatches_;return q(e)?s(e,t):this.produce(e,i=>s(i,t))}};function He(e,t,n,s){let[i,r]=Ce(t)?Q(Me).proxyMap_(t,n):le(t)?Q(Me).proxySet_(t,n):xn(t,n);return(n?.scope_??Et()).drafts_.push(r),r.callbacks_=n?.callbacks_??[],r.key_=s,n&&s!==void 0?bn(n,r,s):r.callbacks_.push(function(u){u.mapSetPlugin_?.fixSetContents(r);let{patchPlugin_:c}=u;r.modified_&&c&&c.generatePatches_(r,[],u)}),i}function Mn(e){return q(e)||C(10,e),Ct(e)}function Ct(e){if(!V(e)||ee(e))return e;let t=e[N],n,s=!0;if(t){if(!t.modified_)return t.base_;t.finalized_=!0,n=Be(e,t.scope_.immer_.useStrictShallowCopy_),s=t.scope_.immer_.shouldUseStrictIteration()}else n=Be(e,!0);let i=n,r=le(n);r&&(n=new Set);let o=t&&!r?t.base_:void 0;return Ne(i,(a,u)=>{o!==void 0&&u===ue(o,a,t.type_)||Pe(n,a,Ct(u))},s),t&&(t.finalized_=!1),n}var En=globalThis.Iterator,Wn=typeof En?.from=="function";var In=new Pn,Rt=In.produce;var ne=class{constructor(e){w(this,"$");w(this,"label");w(this,"min");w(this,"max");w(this,"step");w(this,"display");w(this,"_stopEffect");if(this.$=we(e.default),this.label=e.label,this.min=e.min,this.max=e.max,this.step=e.step,this.display=e.display,e.bind?.set){let t=e.bind.set;this._stopEffect=J(()=>{t(this.value)})}}get value(){return this.$()}set value(e){this.$(e)}destroy(){this._stopEffect?.(),this._stopEffect=void 0}},On=100,kt=new WeakMap,Ft=class Lt{constructor(){w(this,"_params",new Map);w(this,"_rafId",null);w(this,"_loop",()=>{let t=performance.now();for(let[n,s]of this._params)t-s.lastSyncTime>=s.intervalMs&&(s.lastSyncTime=t,n.syncFromAudio());this._rafId=requestAnimationFrame(this._loop)})}static for(t){let n=kt.get(t);return n||(n=new Lt,kt.set(t,n)),n}register(t,n=On){this._params.set(t,{intervalMs:n,lastSyncTime:0}),this._params.size===1&&this._start()}unregister(t){this._params.delete(t),this._params.size===0&&this._stop()}get size(){return this._params.size}get running(){return this._rafId!==null}_start(){this._rafId===null&&this._loop()}_stop(){this._rafId!==null&&(cancelAnimationFrame(this._rafId),this._rafId=null)}},ke=class extends ne{constructor(t){super(t);w(this,"_audioParam");w(this,"_audioContext");this._audioContext=t.audioContext,this._audioParam=t.audioParam,Ft.for(this._audioContext).register(this,t.syncInterval),this.value=t.default}get value(){return super.value}get audioParam(){return this._audioParam}set value(t){super.value=t,this._audioParam.value=t}rebind(t,n){this._audioParam=t,(n?.reassert??!0)&&(this._audioParam.value=this.value)}read(){return this._audioParam.value}syncFromAudio(){super.value=this._audioParam.value}setValueAtTime(t,n){return this._audioParam.setValueAtTime(t,n),this}linearRampToValueAtTime(t,n){return this._audioParam.linearRampToValueAtTime(t,n),this}exponentialRampToValueAtTime(t,n){return this._audioParam.exponentialRampToValueAtTime(t,n),this}setTargetAtTime(t,n,s){return this._audioParam.setTargetAtTime(t,n,s),this}cancelScheduledValues(t){return this._audioParam.cancelScheduledValues(t),this}cancelAndHoldAtTime(t){return this._audioParam.cancelAndHoldAtTime(t),this}destroy(){super.destroy(),Ft.for(this._audioContext).unregister(this)}},Nn=class{constructor(e){w(this,"$");this.$=we(e)}get value(){return this.$()}set value(e){this.$(e)}update(e){this.$(Rt(this.$(),e))}};var je=class extends Error{constructor(){super("defineGraph: node not present in the last solve"),this.name="NodeNotInSolveError"}},he=new WeakMap,Je=(e,t)=>t??e.constructor.name;function Gt(e,t){if(typeof AudioWorkletNode<"u"&&e instanceof AudioWorkletNode)throw new Error(`defineGraph: ${Je(e,t)} is a bare AudioWorkletNode \u2014 it has unknowable latency; wrap it in an AudioProcessor that declares latency`)}var Dn=(e,t)=>{if(e instanceof R){let n=e.output;if(!n)throw new Error(`defineGraph: ${Je(e,t)} used as source has no output`);return n}return Gt(e,t),e},Cn=(e,t)=>{if(e instanceof R){let n=e.input;if(!n)throw new Error(`defineGraph: ${Je(e,t)} used as sink has no input`);return n}return e instanceof ke?e.audioParam:(e instanceof AudioParam||Gt(e,t),e)};function zt(e){e.to instanceof AudioParam?e.fromNode.connect(e.to,e.output):e.fromNode.connect(e.to,e.output,e.input)}function Vt(e){try{e.to instanceof AudioParam?e.fromNode.disconnect(e.to,e.output):e.fromNode.disconnect(e.to,e.output,e.input)}catch{}}function de(e,t,n){let s=e.get(t);s?s.push(n):e.set(t,[n])}function Rn(e,t,n,s){let i=new Set;for(let d of e)d.to instanceof AudioParam||(i.add(d.fromNode),i.add(d.to));for(let d of t)i.add(d.fromNode),i.add(d.to);let r=new Map,o=d=>{let f=r.get(d)??d;for(;r.get(f)&&r.get(f)!==f;)f=r.get(f);return r.set(d,f),f},a=(d,f)=>{let h=o(d),y=o(f);h!==y&&r.set(h,y)};for(let d of t)a(d.fromNode,d.to);let u=new Map,c=new Set;for(let d of e){if(d.to instanceof AudioParam)continue;let f=o(d.fromNode);c.add(f),c.add(o(d.to)),de(u,f,d)}let l=0,p=1,v=2,m=new Map,g=new Set;for(let d of c){if(m.has(d))continue;let f=[{node:d,edges:u.get(d)??[],idx:0}];for(m.set(d,p);f.length>0;){let h=f[f.length-1];if(h.idx<h.edges.length){let y=h.edges[h.idx++],b=o(y.to),_=m.get(b)??l;_===l?(m.set(b,p),f.push({node:b,edges:u.get(b)??[],idx:0})):_===p&&g.add(y)}else m.set(h.node,v),f.pop()}}let S=new Map,P=new Map;for(let d of e)d.to instanceof AudioParam||g.has(d)||(de(S,d.fromNode,d),de(P,d.to,d));for(let d of t)de(S,d.fromNode,d),de(P,d.to,d);let k=new Map;for(let d of i)k.set(d,(P.get(d)??[]).length);let G=[];for(let d of i)k.get(d)===0&&G.push(d);let Y=[];for(;G.length>0;){let d=G.shift();Y.push(d);for(let f of S.get(d)??[]){let h=f.to,y=(k.get(h)??0)-1;k.set(h,y),y===0&&G.push(h)}}let B=new Map;for(let d of Y){if(d===s){B.set(d,0);continue}let f=P.get(d)??[],h=0;for(let y of f){let b=(B.get(y.fromNode)??0)+n(y.fromNode);b>h&&(h=b)}B.set(d,h)}let U=new Map;for(let d of Y){let f=P.get(d)??[];if(f.length===0)continue;let h=B.get(d)??0;for(let y of f){let b=(B.get(y.fromNode)??0)+n(y.fromNode);U.set(y,h-b)}}let _e=new Map;for(let[d,f]of S)_e.set(d,f.map(h=>h.to));return{arrival:B,diffs:U,backEdges:g,forwardAdj:_e}}function Bt(e,t){let n=t.context,s=new Map,i=new WeakMap,r=1,o=f=>i.get(f)??(i.set(f,r),r++),a=new Map,u=new Map,c=new Map,l=new Map,p=new Map,v=[],m=new Set,g=new Map,S=new Map,P=0,k=new Set;function G(f,h,y){try{h.fromNode.disconnect(y,h.output)}catch{}try{y.disconnect()}catch{}a.delete(f),u.delete(y)}function Y(f,h){let y=a.get(f);if(!y){Vt(h);return}G(f,h,y)}function B(f,h){let y=n.sampleRate;for(let[b,_]of f){if(_.to instanceof AudioParam)continue;let M=h.get(_)??0,T=a.get(b);if(M>0){let E=M/y,j=T?u.get(T)??0:0;if(!T||E>j){T?G(b,_,T):Vt(_);let I=new DelayNode(n,{delayTime:E,maxDelayTime:E});_.fromNode.connect(I,_.output),I.connect(_.to,0,_.input),a.set(b,I),u.set(I,E)}else T.delayTime.value=E}else T&&(G(b,_,T),zt(_))}for(let[b,_]of a)if(!f.has(b)){try{_.disconnect()}catch{}a.delete(b),u.delete(_)}}let U={dispose(){d();for(let[f,h]of s)Y(f,h);s=new Map,c=new Map,l=new Map,p=new Map,v=[],m=new Set,g=new Map,S=new Map;for(let f of k)he.get(f)?.delete(U);k=new Set},arrivalOf(f){let h=f instanceof R?f.output:f;if(!h||!c.has(h))throw new je;return(c.get(h)??0)+(l.get(h)?.latency.value??0)},snapshot(){let f=new Map,h=[],y=_=>l.get(_)?.latency.value??0,b=_=>{let M=o(_);if(f.has(M))return M;let T=l.get(_)??p.get(_);return f.set(M,{id:M,kind:T?"processor":"native",label:(T??_).constructor.name,latency:y(_),arrival:c.get(_)??0}),M};for(let _ of s.values()){let M=b(_.fromNode);if(_.to instanceof AudioParam){let I=o(_.to);f.has(I)||f.set(I,{id:I,kind:"native",label:"AudioParam",latency:0,arrival:0}),h.push({from:M,to:I,label:_.label,kind:"param",compensationSamples:0});continue}let T=b(_.to),E=m.has(_)?"back":"audio",j=E==="audio"&&t.compensate!==!1?g.get(_)??0:0;h.push({from:M,to:T,label:_.label,kind:E,compensationSamples:j})}for(let _ of v){let M=b(_.fromNode),T=b(_.to);h.push({from:M,to:T,kind:"virtual",compensationSamples:0})}return{solveId:P,nodes:[...f.values()],edges:h}},idOf(f){if(f instanceof R){let h=f.output;if(!h)throw new Error(`defineGraph: ${f.constructor.name} has no output`);return o(h)}return o(f)},reaches(f,h){let y=f instanceof R?f.output:f,b=h instanceof R?h.output:h;if(!y||!b)return!1;if(y===b)return!0;let _=new Set([y]),M=[y];for(;M.length>0;){let T=M.pop();for(let E of S.get(T)??[]){if(E===b)return!0;_.has(E)||(_.add(E),M.push(E))}}return!1}},_e=f=>{let h=new Map,y=new Map,b=new Set,_=new Set,M=t.owner??t.context.destination;for(let x of f){if(!x)continue;let[A,$,se]=x,nt=Dn(A,se?.label),st=Cn($,se?.label),Ht=st instanceof AudioParam;A instanceof R&&(y.set(nt,A),b.add(A),Ht||_.add(A)),$ instanceof R&&(b.add($),_.add($));let ie={fromNode:nt,to:st,output:se?.output??0,input:se?.input??0,label:se?.label};h.set(`${o(ie.fromNode)}>${o(ie.to)}@${ie.output},${ie.input}`,ie)}for(let x of _){let A=he.get(x);A||(A=new Map,he.set(x,A)),A.set(U,{owner:t.owner,sink:M})}for(let x of k)_.has(x)||he.get(x)?.delete(U);k=_;for(let[x,A]of s)h.has(x)||Y(x,A);for(let[x,A]of h)s.has(x)||zt(A);s=h,l=y;let T=[],E=new Map;for(let x of b){let A=x.input,$=x.output;A&&E.set(A,x),A&&$&&A!==$&&T.push({fromNode:A,to:$,output:0,input:0})}let j=x=>y.get(x)?.latency.value??0,I=Rn([...s.values()],T,j,t.owner?.input);if(c=I.arrival,p=E,v=T,m=I.backEdges,g=I.diffs,S=I.forwardAdj,P++,t.compensate!==!1&&B(s,I.diffs),t.owner&&!t.owner.declaredLatency){let x=t.owner.output;if(x){let A=(c.get(x)??0)+j(x);t.owner.latency.value!==A&&(t.owner.latency.value=A)}}t.onSolve?.(U)},d=J(()=>_e(e()));return U}var R=class{constructor(e,t){w(this,"context");w(this,"params");w(this,"cells");w(this,"latency");w(this,"declaredLatency");w(this,"_silencer");w(this,"_ownsLatency");w(this,"_constantSources",new Set);w(this,"_effects",[]);w(this,"_graphs",[]);this.context=e,this._silencer=new GainNode(e),this._silencer.gain.value=0,this._silencer.connect(e.destination);let n=t({param:(i=>{let{bind:r}=i;return r instanceof AudioParam?new ke({default:i.default,audioContext:e,audioParam:r,label:i.label,min:i.min,max:i.max,step:i.step,display:i.display}):new ne(i)}),schedulableParam:i=>{let{bind:r,...o}=i;if(r)return new ke({...o,audioContext:e,audioParam:r});let a=e.createConstantSource();return a.connect(this._silencer),a.start(),this._constantSources.add(a),new ke({...o,audioContext:e,audioParam:a.offset})},cell:i=>new Nn(i)});this.params=Object.freeze("params"in n?n.params:{}),this.cells=Object.freeze("cells"in n?n.cells:{});let s="latency"in n?n.latency:void 0;this.declaredLatency=s!==void 0,this._ownsLatency=!(s instanceof ne),this.latency=s instanceof ne?s:new ne({default:s??0})}get input(){}computed(e){return at(e)}effect(e){let t=J(e);return this._effects.push(t),t}defineGraph(e,t){let n=Bt(e,{context:this.context,compensate:t?.compensate,owner:this});return this._graphs.push(n),n}destroy(){for(let e of this._graphs)e.dispose();this._graphs=[];for(let e of this._effects)e();this._effects=[];for(let e of Object.values(this.params))e.destroy();this._ownsLatency&&this.latency.destroy();for(let e of this._constantSources)e.disconnect();this._constantSources=new Set}},kn=class extends Error{constructor(e){super(e),this.name="EngineEnvironmentError"}},Ye=class extends Error{constructor(e){super(`${e}'s path latency is unknown: it hasn't appeared in a defineGraph. Place it in a defineGraph \u2014 either its own processor's or the engine's \u2014 to make its path latency known.`),this.name="LatencyUnknownError"}};function Fn(){if(!(typeof AudioContext<"u"))throw new kn(typeof window>"u"?"createEngine() is client-only: this environment has no AudioContext (a server or build-time render). audiorective does not run under SSR \u2014 render the audio subtree client-only (next/dynamic with ssr: false, Astro client:only) so its modules are never evaluated on the server. See the docs guide on server-rendered frameworks.":"createEngine() found no AudioContext constructor in this environment (a DOM without Web Audio, e.g. jsdom). Pass a context explicitly \u2014 createEngine(setup, { context }) \u2014 or run in a browser.")}var zn=["click","keydown","touchstart"];function Ut(e){let t=he.get(e);if(!t||t.size===0)throw new Ye(e.constructor.name);let n,s=!1;for(let[i,{owner:r,sink:o}]of t){if(!i.reaches(e,o))continue;let a;try{a=i.arrivalOf(o)-i.arrivalOf(e)}catch(l){if(!(l instanceof je))throw l;continue}if(a<0)continue;let u;if(r)try{u=a+Ut(r)}catch(l){if(!(l instanceof Ye))throw l;continue}else u=a;let c=r===void 0;(n===void 0||c&&!s||c===s&&u>n)&&(n=u,s=c)}if(n===void 0||n<0)throw new Ye(e.constructor.name);return n}var Vn=class{constructor(e){w(this,"_context");w(this,"_processors",[]);w(this,"_state",we("idle"));w(this,"_cachedPromise",null);w(this,"_destroyed",!1);w(this,"_graphs",[]);w(this,"_graphLatency",new Map);w(this,"latency",new ne({default:0}));e===void 0&&Fn(),this._context=e??new AudioContext,this._context.onstatechange=()=>{if(this._destroyed)return;let t=this._context.state;t==="closed"?this._state("destroyed"):t==="running"?(this._state("running"),this._cachedPromise=null):this._state()!=="idle"&&this._state("suspended")}}get context(){return this._context}get state(){return this._state}get perceivedTime(){let e=this._context,t="outputLatency"in e&&typeof e.outputLatency=="number"?e.outputLatency:0;return e.currentTime-this.latency.value/e.sampleRate-t}defineGraph(e,t){let n={},s=Bt(e,{...t,context:this._context,onSolve:r=>{try{this._graphLatency.set(n,r.arrivalOf(this._context.destination))}catch(o){if(!(o instanceof je))throw o;this._graphLatency.delete(n)}this._recomputeLatency(),t?.onSolve?.(r)}}),i={dispose:()=>{s.dispose(),this._graphLatency.delete(n),this._recomputeLatency();let r=this._graphs.indexOf(i);r!==-1&&this._graphs.splice(r,1)},arrivalOf:r=>s.arrivalOf(r),snapshot:()=>s.snapshot(),idOf:r=>s.idOf(r),reaches:(r,o)=>s.reaches(r,o)};return this._graphs.push(i),i}_recomputeLatency(){let e=0;for(let t of this._graphLatency.values())t>e&&(e=t);this.latency.value=e}getPathLatency(e){return Ut(e)}untilReady(){return this._state()==="running"?Promise.resolve():this._cachedPromise?this._cachedPromise:(this._cachedPromise=new Promise(e=>{let t=J(()=>{this._state()==="running"&&(e(),t())})}),this._cachedPromise)}async start(){if(this._state()==="destroyed")throw new Error("Cannot start a destroyed engine");this._context.state!=="running"&&await this._context.resume(),this._state("running"),this._cachedPromise=null}async suspend(){if(this._state()==="destroyed"){console.warn("AudioEngine: suspend() called on a destroyed engine");return}this._state()!=="idle"&&(this._context.state==="running"&&await this._context.suspend(),this._state("suspended"))}async resume(){if(this._state()==="destroyed"){console.warn("AudioEngine: resume() called on a destroyed engine");return}this._context.state!=="running"&&await this._context.resume(),this._state("running"),this._cachedPromise=null}register(e){return this._processors.push(e),e}autoStart(e,t){let n=t?.events??zn,s=null,i=()=>{if(s)return;let a=()=>{r(),this.start()};for(let u of n)e.addEventListener(u,a);s=()=>{for(let u of n)e.removeEventListener(u,a);s=null}},r=()=>{s?.()},o=J(()=>{let a=this._state();if(a==="destroyed"){r();return}a!=="running"?i():r()});return()=>{o(),r()}}destroy(){if(!this._destroyed){this._destroyed=!0;for(let e of[...this._graphs])e.dispose();this._graphs=[],this._graphLatency.clear();for(let e of this._processors)e.destroy();this._processors=[],this.latency.destroy(),this._context.state!=="closed"&&this._context.close(),this._state("destroyed"),this._cachedPromise=null}}};function $t(e,t){let n=new Vn(t?.context),s=e(n.context,{defineGraph:(i,r)=>n.defineGraph(i,r)});if("core"in s)throw new Error('createEngine: setup returned reserved key "core"');for(let i of Object.values(s))i instanceof R&&n.register(i);return{...s,core:n}}var D=e=>440*Math.pow(2,(e-69)/12),Wt=e=>e[Math.floor(Math.random()*e.length)],pe=(e,t)=>n=>t.gain.setTargetAtTime(n,e.currentTime,.04),Ze=class e extends R{constructor(t){let n=new GainNode(t),s=new GainNode(t,{gain:.8}),i=new DynamicsCompressorNode(t,{threshold:-14,knee:10,ratio:4,attack:.004,release:.2}),r=new GainNode(t),o=new ConvolverNode(t),a=new GainNode(t,{gain:.32});super(t,({param:u})=>({params:{volume:u({default:.8,min:0,max:1,bind:{set:pe(t,s)}})}})),o.buffer=e.impulse(t,1.7),this.input_=n,this.send=r,this.out=i,this.defineGraph(()=>[[n,s],[r,o],[o,a],[a,s],[s,i]])}static impulse(t,n){let s=Math.floor(t.sampleRate*n),i=t.createBuffer(2,s,t.sampleRate);for(let r=0;r<2;r++){let o=i.getChannelData(r);for(let a=0;a<s;a++)o[a]=(Math.random()*2-1)*Math.pow(1-a/s,3.2)}return i}get input(){return this.input_}get output(){return this.out}},Fe=class{constructor(t,n,s){this.ctx=t,this.dest=n,this.send=s,this.live=0,this.noise=null}noiseBuf(){if(!this.noise){let t=this.ctx.sampleRate,n=this.ctx.createBuffer(1,t,t),s=n.getChannelData(0);for(let i=0;i<t;i++)s[i]=Math.random()*2-1;this.noise=n}return this.noise}track(t,n){this.live++,t.onended=()=>{this.live--},t.stop(n)}env(t,n,s,i){let r=new GainNode(this.ctx,{gain:0});return r.gain.setValueAtTime(0,t),r.gain.linearRampToValueAtTime(n,t+s),r.gain.exponentialRampToValueAtTime(1e-4,t+s+i),r}route(t,n){if(t.connect(this.dest),n&&this.send){let s=new GainNode(this.ctx,{gain:n});t.connect(s),s.connect(this.send)}}bell(t,n,s=.2,i=.6,r=.5,o="sine"){let a=D(n),u=this.env(t,s,.004,i),c=new OscillatorNode(this.ctx,{type:o,frequency:a}),l=new OscillatorNode(this.ctx,{type:"sine",frequency:a*2.01}),p=new GainNode(this.ctx,{gain:.25});c.connect(u),l.connect(p),p.connect(u),this.route(u,r),c.start(t),l.start(t),this.track(c,t+i+.05),l.stop(t+i+.05)}tone(t,n,s,i,r,o,a=.2,u=0){let c=this.env(t,r,.01,o),l=new OscillatorNode(this.ctx,{type:i,frequency:n});l.frequency.setValueAtTime(n,t),l.frequency.exponentialRampToValueAtTime(s,t+o);let p=l;if(u){let v=new BiquadFilterNode(this.ctx,{type:"lowpass",frequency:u,Q:1});l.connect(v),p=v}p.connect(c),this.route(c,a),l.start(t),this.track(l,t+o+.05)}hiss(t,n,s,i,r,o,a,u,c=.3){let l=new AudioBufferSourceNode(this.ctx,{buffer:this.noiseBuf(),loop:!0}),p=new BiquadFilterNode(this.ctx,{type:n,frequency:s,Q:r});p.frequency.setValueAtTime(s,t),p.frequency.exponentialRampToValueAtTime(i,t+a+u);let v=this.env(t,o,a,u);l.connect(p),p.connect(v),this.route(v,c),l.start(t,Math.random()*.5),this.track(l,t+a+u+.05)}drum(t,n=70,s=.5,i=.35){this.tone(t,n*2.2,n*.6,"sine",s,i,.15)}},qt=[0,2,4,7,9],et=class extends R{constructor(t,n){let s=new GainNode(t,{gain:.8}),i=new GainNode(t,{gain:.8}),r=pe(t,s),o=pe(t,i);super(t,({param:a})=>({params:{volume:a({default:.8,min:0,max:1,bind:{set:u=>{r(u),o(u)}}})}})),i.connect(n),this.out=s,this.v=new Fe(t,s,i),this.last={},this.tapStep=0,this.tapAt=0}get output(){return this.out}gate(t,n,s=28){let i=performance.now();return i-(this.last[t]||0)<n||this.v.live>s?!1:(this.last[t]=i,!0)}get t(){return this.context.currentTime+.01}penta(t,n=72){let s=Math.floor(t/5);return n+12*s+qt[(t%5+5)%5]}toque(){if(!this.gate("toque",40))return;let t=performance.now();this.tapStep=t-this.tapAt<450?(this.tapStep+1)%8:0,this.tapAt=t,this.v.bell(this.t,this.penta(this.tapStep),.16,.45,.45)}compra(){if(!this.gate("compra",60))return;let t=this.t;this.v.bell(t,79,.16,.3,.3,"triangle"),this.v.bell(t+.07,84,.16,.5,.4,"triangle")}invocacao(t){if(!this.gate("invoc",120))return;let n=this.t;this.v.hiss(n,"bandpass",500,3500,3,.12,.25,.55,.5),(t?[72,76,79,84,88]:[76,79,84]).forEach((i,r)=>this.v.bell(n+.1+r*.07,i,.11,.7,.6))}melhoria(){if(!this.gate("melh",80))return;let t=this.t;[67,71,74,79].forEach((n,s)=>this.v.bell(t+s*.05,n,.1,.8,.5,"triangle"))}circulo(){if(!this.gate("circ",500))return;let t=this.t;[60,64,67,72].forEach(n=>this.v.bell(t,n,.09,1.8,.6,"triangle")),[72,76,79,84,88,91].forEach((n,s)=>this.v.bell(t+.15+s*.08,n,.1,.9,.6))}cometa(){if(!this.gate("cometa",200))return;let t=this.t;for(let n=0;n<8;n++)this.v.bell(t+n*.035,84+qt[n%5]+12*Math.floor(n/5),.07,.5,.6);this.v.hiss(t,"highpass",3e3,8e3,.7,.06,.02,.5,.5)}reliquia(){if(!this.gate("relic",200))return;let t=this.t+.15;[74,78,81,86,90].forEach((n,s)=>this.v.bell(t+s*.09,n,.12,1,.6,"triangle"))}hordaChega(){let t=this.t,n=this.v;n.tone(t,D(50),D(50),"sawtooth",.12,1.3,.4,900),n.tone(t,D(57),D(57),"sawtooth",.08,1.3,.4,900),n.tone(t+1.1,D(53),D(53),"sawtooth",.12,1.4,.4,900),n.tone(t+1.1,D(57),D(57),"sawtooth",.08,1.4,.4,900),[0,.5,1,1.25].forEach(s=>n.drum(t+s,62,.5))}golpe(){if(!this.gate("golpe",45))return;let t=this.t;this.v.tone(t,900,220,"triangle",.13,.12,.1),this.v.hiss(t,"bandpass",2500,900,1.5,.08,.002,.08,.05)}raio(){if(!this.gate("raio",260,20))return;let t=this.t;this.v.hiss(t,"bandpass",640,680,14,.07,.18,.32,.25),this.v.hiss(t,"bandpass",1900,2300,9,.025,.18,.3,.35)}abate(t){if(!this.gate("abate",50))return;let n=this.t;this.v.hiss(n,"lowpass",2400,300,.8,t?.3:.16,.002,t?.6:.22,.2),this.v.bell(n+.04,Wt([86,88,91]),.07,.35,.4),t&&this.v.drum(n,45,.6,.7)}escudo(){if(!this.gate("escudo",160))return;let t=this.t;this.v.tone(t,200,90,"sine",.18,.18,.1),this.v.hiss(t,"lowpass",800,200,.7,.07,.002,.12,.1)}feitico(t){let n=this.t,s=this.v;t==="fogo"?(s.hiss(n,"lowpass",600,3e3,.8,.28,.08,.5,.3),s.drum(n+.15,48,.55,.6),s.hiss(n+.15,"lowpass",1800,150,.6,.22,.005,.9,.4)):t==="raio"?(s.tone(n,2400,120,"sawtooth",.12,.35,.3,4e3),s.hiss(n,"highpass",2e3,6e3,.7,.18,.002,.3,.4),s.drum(n+.05,40,.5,.8)):t==="gelo"?(s.hiss(n,"bandpass",4e3,1200,2,.14,.3,1.6,.6),[88,91,95,98,100].forEach((i,r)=>s.bell(n+r*.09,i,.06,.9,.7))):t==="cura"&&([62,66,69,74].forEach((i,r)=>s.bell(n+r*.06,i,.1,1.4,.6,"triangle")),s.hiss(n,"bandpass",800,2400,2,.06,.4,.9,.6))}vitoria(){let t=this.t;[67,71,74,79].forEach((n,s)=>this.v.bell(t+s*.12,n,.13,.7,.5,"triangle")),[79,83,86].forEach(n=>this.v.bell(t+.55,n,.09,1.8,.6,"triangle"))}derrota(){let t=this.t;[69,65,62,57].forEach((n,s)=>this.v.tone(t+s*.22,D(n),D(n)*.98,"triangle",.13,.5,.5,1800))}},Xe={dia:{bpm:66,chords:[[50,57,62,65,69],[46,53,62,65,70],[41,53,60,65,69],[48,55,60,64,67]],pad:1400,harp:.45,drums:!1},noite:{bpm:60,chords:[[50,57,62,65,69],[46,53,62,65,70],[43,55,62,67,70],[45,52,61,64,69]],pad:900,harp:.3,drums:!1},horda:{bpm:92,chords:[[50,57,62,65,69],[46,53,62,65,70],[43,55,62,67,70],[45,52,61,64,69]],pad:1100,harp:.55,drums:!0}},tt=class extends R{constructor(t,n){let s=new GainNode(t,{gain:.5}),i=new GainNode(t,{gain:.5}),r=pe(t,s),o=pe(t,i);super(t,({param:a})=>({params:{volume:a({default:.5,min:0,max:1,bind:{set:u=>{r(u),o(u)}}})}})),i.connect(n),this.out=s,this.v=new Fe(t,s,i),this.mood="dia",this.next="dia",this.timer=0,this.step=0,this.at=0,this.chord=0}get output(){return this.out}setMood(t){Xe[t]&&(this.next=t)}tocar(){this.timer||(this.at=this.context.currentTime+.1,this.step=0,this.timer=setInterval(()=>this.agendar(),60),this.agendar())}parar(){clearInterval(this.timer),this.timer=0}agendar(){let t=this.context;if(t.state==="running")for(this.at<t.currentTime&&(this.at=t.currentTime+.05);this.at<t.currentTime+.3;)this.nota(this.at,this.step),this.at+=60/Xe[this.mood].bpm/2,this.step++}nota(t,n){n%16===0&&(this.mood=this.next,this.chord=n/16%4);let s=Xe[this.mood],i=s.chords[this.chord],r=60/s.bpm,o=this.v;if(n%16===0){let u=r*8;i.slice(1,4).forEach(c=>this.pad(t,c,u,s.pad)),o.tone(t,D(i[0]-12),D(i[0]-12),"sine",.16,u*.95,.1)}let a=n%16;if(Math.random()<s.harp*(a%2===0?1:.6)){let u=i.slice(2).concat(i.slice(2).map(c=>c+12));o.bell(t,Wt(u),.05+Math.random()*.03,r*2.2,.6,"triangle")}s.drums&&(a%4===0&&o.drum(t,55,a%8===0?.34:.22,.4),(a===14||a===15)&&o.drum(t,85,.16,.2),a%2===1&&o.hiss(t,"highpass",7e3,7e3,.7,.018,.002,.05,.05))}pad(t,n,s,i){let r=this.context,o=new GainNode(r,{gain:0}),a=new BiquadFilterNode(r,{type:"lowpass",frequency:i,Q:.5});o.gain.setValueAtTime(0,t),o.gain.linearRampToValueAtTime(.045,t+s*.35),o.gain.setValueAtTime(.045,t+s*.7),o.gain.linearRampToValueAtTime(0,t+s*1.05);for(let u of[-6,6]){let c=new OscillatorNode(r,{type:"sawtooth",frequency:D(n),detune:u});c.connect(a),c.start(t),this.v.track(c,t+s*1.06)}a.connect(o),this.v.route(o,.7)}};function Ln(e){return $t((t,{defineGraph:n})=>{let s=new Ze(t),i=new et(t,s.send),r=new tt(t,s.send);return n(()=>[[i,s],[r,s],[s,t.destination]]),{mesa:s,efeitos:i,musica:r}},e?{context:e}:void 0)}return Zt(Gn);})();
 </script><!--/SOM-->
-<script src="artes-prontas.js?v=0c716cedb770"></script>
+<script src="artes-prontas.js?v=5f5cef5f4aee"></script>
 <script>
 (() => {
 'use strict';
@@ -4004,13 +4004,13 @@ const $ = id => document.getElementById(id);
 const introBusy = () => INTRO.on || (!S.intro && THREEOK && !!towerG);
 function gain(x, force) { if (!Number.isFinite(x) || (!force && introBusy())) return; S.mana += x; S.lifeMana += x; S.allTimeMana += x; }
 // v284: comum = texto que se repete a cada toque; com muitos na tela ele não aparece (tocar com vários dedos não pesa no celular). Os prêmios aparecem sempre
-const FLOAT_MAX = 22;
+const FLOAT_MAX = 22, FLOATS = []; // FLOATS: números que já sumiram, prontos para o próximo
 function floatText(txt, x, y, color, comum) {
   if (comum && $('floaters').childElementCount >= FLOAT_MAX) return;
-  const el = document.createElement('div'); el.className = 'floater f2' + (txt.length <= 3 ? ' big' : ''); el.textContent = txt; el.style.setProperty('--dx', (Math.random() * 36 - 18).toFixed(0) + 'px'); el.style.setProperty('--rot', (Math.random() * 16 - 8).toFixed(0) + 'deg');
+  const el = FLOATS.pop() || document.createElement('div'); el.className = 'floater f2' + (txt.length <= 3 ? ' big' : ''); el.textContent = txt; el.style.setProperty('--dx', (Math.random() * 36 - 18).toFixed(0) + 'px'); el.style.setProperty('--rot', (Math.random() * 16 - 8).toFixed(0) + 'deg');
   x = Math.min(W - 44, Math.max(44, x)); // v232: número não sai pela borda da tela
-  el.style.left = x + 'px'; el.style.top = y + 'px'; if (color) el.style.color = color;
-  $('floaters').appendChild(el); setTimeout(() => el.remove(), 1000);
+  el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.color = color || '';
+  $('floaters').appendChild(el); setTimeout(() => { el.remove(); FLOATS.push(el); }, 1000);
 }
 // v238: notificações empilhadas (até 3), com o ícone do que você ganhou e um × para fechar; toque e arraste para o lado também fecha
 const TOAST_ICO = [
@@ -6271,12 +6271,14 @@ function summon(g, first) {
 // tudo que o mago faz sai do cajado: um orbe de mana voa da gema até o alvo (sprites reaproveitados)
 const SHOTS = [], SHOT_POOL = []; let _shotTex = null;
 function staffTip(v) { v = v || new THREE.Vector3(); if (mage) { mage.updateMatrixWorld(true); return mage.userData.gem.getWorldPosition(v); } return v.copy(crystal.position); }
+function tiroNovo(mat) { const sp = new THREE.Sprite(mat); sp.userData.h = { sp, from: new THREE.Vector3(), to: new THREE.Vector3() }; return sp; } // o tiro guarda a própria ficha, usada de novo a cada vez
 function manaShot(to, o = {}) {
   if (!THREEOK) { if (o.hit) o.hit(); return; }
   let sp = SHOT_POOL.pop();
-  if (!sp) sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: _shotTex || (_shotTex = spriteTex('rgba(240,255,252,1)', 'rgba(127,227,212,.35)')), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+  if (!sp) sp = tiroNovo(new THREE.SpriteMaterial({ map: _shotTex || (_shotTex = spriteTex('rgba(240,255,252,1)', 'rgba(127,227,212,.35)')), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
   sp.material.color.set(o.color || '#ffffff'); sp.scale.setScalar(o.size || 1.2); fxLayer.add(sp);
-  SHOTS.push({ sp, from: o.from ? o.from.clone() : staffTip(), to: to.clone(), t: 0, dur: o.dur || 0.35, arc: o.arc === undefined ? 1.5 : o.arc, trail: o.trail === undefined ? 0.4 : o.trail, tc: o.tc || '#bff7ef', hit: o.hit });
+  const h = sp.userData.h; h.to.copy(to); if (o.from) h.from.copy(o.from); else staffTip(h.from);
+  h.t = 0; h.dur = o.dur || 0.35; h.arc = o.arc === undefined ? 1.5 : o.arc; h.trail = o.trail === undefined ? 0.4 : o.trail; h.tc = o.tc || '#bff7ef'; h.hit = o.hit; SHOTS.push(h);
   pulse = Math.max(pulse, o.pulse || 1);
 }
 function updateShots(dt) {
@@ -6284,14 +6286,14 @@ function updateShots(dt) {
     const h = SHOTS[i]; h.t += dt; const k = Math.min(1, h.t / h.dur);
     h.sp.position.lerpVectors(h.from, h.to, k); h.sp.position.y += Math.sin(k * Math.PI) * h.arc;
     if (Math.random() < h.trail) burst3(h.sp.position, 1, h.tc);
-    if (k >= 1) { fxLayer.remove(h.sp); SHOT_POOL.push(h.sp); SHOTS.splice(i, 1); if (h.hit) h.hit(); }
+    if (k >= 1) { const hit = h.hit; h.hit = null; fxLayer.remove(h.sp); SHOT_POOL.push(h.sp); SHOTS.splice(i, 1); if (hit) hit(); }
   }
 }
 // coluna de luz mágica (casa se formando, melhoria)
 function columnFx(at, color, h = 8) {
   if (!THREEOK) return;
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.6, h, 16, 1, true), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-  m.position.set(at.x, h / 2, at.z); fxLayer.add(m); fxList.push({ m, t: 0, life: 0.9, col: true });
+  const m = fxPega('coluna', () => new THREE.CylinderGeometry(2.2, 2.6, 1, 16, 1, true), color, 0.6, true); m.scale.y = h;
+  m.position.set(at.x, h / 2, at.z); fxLayer.add(m); fxList.push({ m, t: 0, life: 0.9, col: h });
 }
 function upgFx(u) {
   if (!THREEOK) return;
@@ -7617,6 +7619,7 @@ function mageIdle(dt, t, war) {
   if (M.k >= 1) { M.kind = null; M.next = 7 + Math.random() * 9; }
   return yaw;
 }
+const _fpM = THREEOK ? new THREE.Vector3() : null;
 function updateMage(dt, t) {
   if (!mage) return;
   if (INTRO.on || (!S.intro && THREEOK && towerG)) { introTick(dt, t); return; }
@@ -7624,7 +7627,7 @@ function updateMage(dt, t) {
   const war = H_.active, aim = war && H_.aim && H_.aim.hp > 0 ? H_.aim : null;
   // olha para o inimigo que está atacando; fora da horda, para a câmera
   const duel = !war && (DUEL.st === 'ready' || DUEL.st === 'fight'); // v279: no duelo o mago vira para o rival e ergue o cajado
-  const want = aim ? Math.atan2(foePos(aim).x, foePos(aim).z) : duel ? Math.atan2(DUEL.g.position.x, DUEL.g.position.z) : camYaw + (MIDLE.yaw || 0);
+  const want = aim ? Math.atan2(foePos(aim, _fpM).x, _fpM.z) : duel ? Math.atan2(DUEL.g.position.x, DUEL.g.position.z) : camYaw + (MIDLE.yaw || 0);
   let d = want - mage.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); mage.rotation.y += d * Math.min(1, dt * 4);
   const raise = war || duel ? 1 : pulse, A = MANI, h = Math.min(dt, 0.05);
   A.av += ((raise - mageAim) * 160 - A.av * 13) * h; mageAim += A.av * h; // mola: o cajado sobe rápido, passa um pouco e volta
@@ -9473,6 +9476,8 @@ function skyDome(n, dusk, war) { // chamado depois do clima, que já acinzentou 
   u.glow.value.copy(SKYD.sun).lerp(SKYD.warm, dusk); u.sk.value = (1 - n) * (1 - 0.7 * WX.cl);
   u.sunD.value.copy(sunSpr.position).normalize(); u.moonD.value.copy(moonSpr.position).normalize(); u.mk.value = n;
 }
+const _corF = {}, corFixa = h => _corF[h] || (_corF[h] = C(h)); // cores que o céu consulta todo quadro: criadas uma vez só (não mudar o valor)
+const _solP = THREEOK ? new THREE.Vector3() : null;
 function updateWorld(dt, t) {
   const stg = stageOf(fi() + 1); if (stg !== builtFloors) { buildTower(stg); }
   { const gy = towerGrow(fi() + 1); TOWER_GY += (gy - TOWER_GY) * Math.min(1, dt * 1.5); if (towerG && !INTRO.on) { towerG.scale.set(TS, TS * TOWER_GY, TS); TH = towerG.userData.fl * FH * TS * TOWER_GY; } }
@@ -9489,17 +9494,17 @@ function updateWorld(dt, t) {
   updateFlies(t, n, war); updateShoot(dt, n, war); updateAurora(t, n, war); updatePond(dt, t, n, war); updateGarden(dt, t, war); updateWell(dt, t, war); updateCastle(dt, t);
   // sol e lua em arco
   const pDay = CYC.phase === 'day' ? 1 - CYC.left / DAY_LEN : 1;
-  const sa = lerp(0.25, 2.9, pDay); const sunPos = new THREE.Vector3(Math.cos(sa) * 330, Math.sin(sa) * 400 * (1 - n) + 60, -330);
+  const sa = lerp(0.25, 2.9, pDay); const sunPos = _solP.set(Math.cos(sa) * 330, Math.sin(sa) * 400 * (1 - n) + 60, -330);
   sunSpr.position.copy(sunPos); sunSpr.material.opacity = 1 - n;
   moonSpr.position.set(-260, 330 * n + 40, -330); moonSpr.material.opacity = n;
   if (n > 0.5) sunLight.position.copy(moonSpr.position).multiplyScalar(0.4); else sunLight.position.set(Math.cos(sa) * 30, 34 + Math.sin(sa) * 16, 22);
   sunLight.target.position.set(0, TH / 2, 0);
-  sunLight.color.set(n > 0.5 ? '#9fb0ff' : '#ffe9c4').lerp(C('#ffa070'), dusk * 0.6);
-  { const pw = CYC.phase === 'day' ? Math.min(1, Math.max(0, (pDay - 0.62) / 0.3)) : 0, dk = war ? 0 : Math.max(dusk, pw * pw * (3 - 2 * pw) * 0.9); if (MT_MAT) MT_MAT.color.set('#ffffff').lerp(C('#ffb0a8'), dk * 0.75); // montanhas ficam rosadas no fim da tarde
-    if (sunSpr.material.color) sunSpr.material.color.set('#ffffff').lerp(C('#ff9a5a'), dk);
+  sunLight.color.set(n > 0.5 ? '#9fb0ff' : '#ffe9c4').lerp(corFixa('#ffa070'), dusk * 0.6);
+  { const pw = CYC.phase === 'day' ? Math.min(1, Math.max(0, (pDay - 0.62) / 0.3)) : 0, dk = war ? 0 : Math.max(dusk, pw * pw * (3 - 2 * pw) * 0.9); if (MT_MAT) MT_MAT.color.set('#ffffff').lerp(corFixa('#ffb0a8'), dk * 0.75); // montanhas ficam rosadas no fim da tarde
+    if (sunSpr.material.color) sunSpr.material.color.set('#ffffff').lerp(corFixa('#ff9a5a'), dk);
     const q = Math.round(dk * 50) / 50; if (q !== DUSKV.k) { DUSKV.k = q; document.body.style.setProperty('--dusk', q); document.body.classList.toggle('dusk', q > 0); } }
   sunLight.intensity = lerp(1.2, 0.45, n); BLOOD.k += ((BLOOD.on && war ? 1 : 0) - BLOOD.k) * Math.min(1, dt * 0.8); document.body.classList.toggle('blood', BLOOD.k > 0.05); if (BLOOD.k > 0.05) document.body.style.setProperty('--bk', BLOOD.k.toFixed(2)); if (BLOOD.k > 0.01) { sunLight.color.lerp(BLOOD.light, 0.9 * BLOOD.k); hemi.color.lerp(BLOOD.light, 0.8 * BLOOD.k); hemi.groundColor.lerp(BLOOD.sky, 0.6 * BLOOD.k); sunLight.intensity += 0.45 * BLOOD.k; moonSpr.material.color.setRGB(1, 1 - 0.7 * BLOOD.k, 1 - 0.75 * BLOOD.k); moonSpr.scale.setScalar(70 * (1 + 0.6 * BLOOD.k)); }
-  hemi.color.set('#e6ecff').lerp(C('#9fb6ff'), n); hemi.groundColor.set('#4a5a3a').lerp(C('#1a2030'), n);
+  hemi.color.set('#e6ecff').lerp(corFixa('#9fb6ff'), n); hemi.groundColor.set('#4a5a3a').lerp(corFixa('#1a2030'), n);
   hemi.intensity = lerp(0.5, 0.42, n);
   MAT.win.emissiveIntensity = lerp(0.25, 1.6, n) + Math.sin(t * 2) * 0.05;
   if (IM) IM.flat.emissiveIntensity = lerp(0.1, 0.5, n); // salas de dentro acendem à noite
@@ -9551,6 +9556,156 @@ function updateWorld(dt, t) {
   animateFamiliars(t);
 }
 
+/* ================= NÃO DESENHAR O QUE ESTÁ FORA DA TELA (pedido do Vander, 2026-12-29) =================
+   O three.js já pula uma peça inteira fora da tela, mas não olha dentro dos lotes (InstancedMesh: mata, capim, casas longe, nuvens, pilares...):
+   se uma árvore aparece, ele manda todas. Aqui, logo antes de cada desenho, cada lote é conferido unidade por unidade e só as que aparecem vão
+   para a placa de vídeo. O jogo não percebe: os lotes voltam a ser como eram assim que o desenho termina.
+   Um lote que não deve ser mexido leva userData.semCorte; os que mudam inteiros a cada quadro (a horda, vista de cima) já ficam de fora.
+   Mora em scene.onBeforeRender, então vale para qualquer desenho da cena. */
+const CORTE = { on: true, q: 0, recs: new Map(), fila: [], troca: [], pl: new Float32Array(24), quem: 1 };
+const CORTE_BORDA = 1.5, CORTE_FOLGA = 6; // borda: contorno e balanço do vento passam um pouco da forma; folga: a lista só é refeita quando a câmera anda isso
+const _coF = THREEOK ? new THREE.Frustum() : null, _coM = THREEOK ? new THREE.Matrix4() : null, _coV = THREEOK ? new THREE.Vector3() : null;
+const _coEsf = new WeakMap();
+function corteEsfera(pos) { // bola que envolve a forma (a geometry.boundingSphere não serve: na mata ela é a da fatia inteira)
+  let s = _coEsf.get(pos); if (s && s.v === pos.version) return s;
+  const b = new THREE.Box3().setFromBufferAttribute(pos), c = b.getCenter(new THREE.Vector3()); let r = 0;
+  for (let i = 0; i < pos.count; i++) r = Math.max(r, _coV.fromBufferAttribute(pos, i).distanceToSquared(c));
+  s = { x: c.x, y: c.y, z: c.z, r: Math.sqrt(r), v: pos.version }; _coEsf.set(pos, s); return s;
+}
+function corteServe(o) {
+  if (o.userData.semCorte || o.instanceMatrix.usage === THREE.DynamicDrawUsage) return false;
+  const A = o.geometry.attributes; if (!A.position || A.position.isInterleavedBufferAttribute) return false;
+  for (const k in A) if (A[k].isInstancedBufferAttribute) return false; // dados próprios por unidade: não dá para reordenar daqui
+  return true;
+}
+function corteAnota(o) { // o contorno e a peça usam as mesmas posições: um registro só para os dois
+  if (o._corte === undefined) o._corte = corteServe(o); if (!o._corte || !o.count) return;
+  const src = o.instanceMatrix; let R = CORTE.recs.get(src);
+  if (!R) CORTE.recs.set(src, R = { src, pos: new Set(), s: null, n: 0, ver: -1, mw: new THREE.Matrix4(), W: new Float32Array(src.count * 4), vis: new Uint8Array(src.count), idx: new Uint32Array(src.count), k: 0, out: null, cores: new Map(), q: -1, ms: [], mist: false, novo: true });
+  if (R.q !== CORTE.q) { R.q = CORTE.q; R.ms.length = 0; R.mist = false; if (R.n !== o.count) { R.n = o.count; R.novo = true; } if (!R.mw.equals(o.matrixWorld)) { R.mw.copy(o.matrixWorld); R.novo = true; } CORTE.fila.push(R); }
+  else if (R.n !== o.count || !R.mw.equals(o.matrixWorld)) R.mist = true;
+  const p = o.geometry.attributes.position;
+  if (!R.pos.has(p)) { R.pos.add(p); const e = corteEsfera(p); R.s = R.pos.size === 1 ? e : { x: 0, y: 0, z: 0, r: Math.max(R.s.r + Math.hypot(R.s.x, R.s.y, R.s.z), e.r + Math.hypot(e.x, e.y, e.z)) }; R.novo = true; }
+  R.ms.push(o);
+}
+function corteMede(R) { // onde está cada unidade no mundo
+  const s = R.s, W = R.W, A = R.src.array;
+  for (let i = 0; i < R.n; i++) {
+    _coM.fromArray(A, i * 16).premultiply(R.mw); const e = _coM.elements, k = _coM.getMaxScaleOnAxis(), o = i * 4;
+    W[o] = e[0] * s.x + e[4] * s.y + e[8] * s.z + e[12]; W[o + 1] = e[1] * s.x + e[5] * s.y + e[9] * s.z + e[13]; W[o + 2] = e[2] * s.x + e[6] * s.y + e[10] * s.z + e[14];
+    W[o + 3] = k < 1e-4 ? -1 : s.r * k + CORTE_BORDA; // encolhida a zero = escondida pelo jogo
+  }
+}
+function corteDentro(x, y, z, r) { const P = CORTE.pl; for (let j = 0; j < 24; j += 4) if (P[j] * x + P[j + 1] * y + P[j + 2] * z + P[j + 3] < -r) return false; return true; }
+function corteCor(R, c, tudo) {
+  let C = R.cores.get(c); if (!C) { C = { ver: -1, out: new THREE.InstancedBufferAttribute(new Float32Array(c.array.length), c.itemSize, c.normalized) }; C.out.setUsage(THREE.DynamicDrawUsage); R.cores.set(c, C); }
+  if (!tudo && C.ver === c.version && C.k === R.lista) return C.out;
+  const n = c.itemSize, a = c.array, b = C.out.array; for (let i = 0; i < R.k; i++) { const de = R.idx[i] * n, pa = i * n; for (let j = 0; j < n; j++) b[pa + j] = a[de + j]; }
+  C.out.updateRange.count = R.k * n; C.out.needsUpdate = true; C.ver = c.version; C.k = R.lista; return C.out;
+}
+function corteLote(R) {
+  if (R.mist) { R.novo = true; return; } // peças que usam as mesmas posições de jeitos diferentes: fica como estava
+  const W = R.W, V = R.vis; let refaz = R.novo || R.ver !== R.src.version, n = 0;
+  if (refaz) { corteMede(R); R.novo = false; R.ver = R.src.version; }
+  for (let i = 0; i < R.n; i++) { const o = i * 4; if (W[o + 3] < 0 || !corteDentro(W[o], W[o + 1], W[o + 2], W[o + 3])) continue; n++; if (!V[i]) refaz = true; }
+  if (n && (refaz || n < R.k * 0.7 - 4)) {
+    if (!R.out) { R.out = new THREE.InstancedBufferAttribute(new Float32Array(R.src.array.length), 16); R.out.setUsage(THREE.DynamicDrawUsage); }
+    const A = R.src.array, B = R.out.array; let k = 0; V.fill(0);
+    for (let i = 0; i < R.n; i++) { const o = i * 4; if (W[o + 3] < 0 || !corteDentro(W[o], W[o + 1], W[o + 2], W[o + 3] + CORTE_FOLGA)) continue; V[i] = 1; R.idx[k] = i; for (let j = 0, a = i * 16, b = k * 16; j < 16; j++) B[b + j] = A[a + j]; k++; }
+    R.k = k; R.lista = (R.lista || 0) + 1; R.out.updateRange.count = k * 16; R.out.needsUpdate = true;
+  }
+  for (const m of R.ms) {
+    CORTE.troca.push(m, R.src, R.n, m.instanceColor, m.layers.mask);
+    if (!n) { m.layers.mask = 0; continue; } // nada deste lote aparece (as peças filhas continuam sendo conferidas)
+    if (m.instanceColor) m.instanceColor = corteCor(R, m.instanceColor); m.instanceMatrix = R.out; m.count = R.k;
+  }
+}
+function corteAnda(o, go) {
+  if (o.visible === false) return;
+  if (o.layers.mask & CORTE.quem) { if (o.isGroup) go = o.renderOrder; else if (o.isInstancedMesh) corteAnota(o); else if (o.isSprite) atlasAnota(o, go); }
+  const L = o.children; for (let i = 0, n = L.length; i < n; i++) corteAnda(L[i], go);
+}
+function corteVista(cam) { _coF.setFromProjectionMatrix(_coM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); _coF.planes.forEach((p, i) => { CORTE.pl[i * 4] = p.normal.x; CORTE.pl[i * 4 + 1] = p.normal.y; CORTE.pl[i * 4 + 2] = p.normal.z; CORTE.pl[i * 4 + 3] = p.constant; }); }
+function corteAntes(cam) {
+  corteVolta(); if (!CORTE.on) { for (const B of ATLAS.lotes.values()) B.m.visible = false; return; } // desligar serve para os testes compararem a imagem
+  CORTE.q++; CORTE.quem = cam.layers.mask; CORTE.fila.length = 0;
+  corteVista(cam); corteAnda(scene, 0); for (const R of CORTE.fila) corteLote(R); atlasJunta(cam);
+  if (CORTE.q % 600 === 0) corteLimpa();
+}
+function corteVolta() { // devolve tudo como o jogo deixou
+  const T = CORTE.troca; for (let i = 0; i < T.length; i += 5) { const m = T[i]; m.instanceMatrix = T[i + 1]; m.count = T[i + 2]; m.instanceColor = T[i + 3]; m.layers.mask = T[i + 4]; } T.length = 0; atlasVolta();
+}
+function corteLimpa() { // lotes que saíram do jogo (festa que acabou, vilarejo refeito): solta a memória de vídeo deles
+  for (const [src, R] of CORTE.recs) { if (CORTE.q - R.q < 1200 || !R.ms.length) continue; CORTE.recs.delete(src); if (!R.out) continue;
+    const m = R.ms[0], cor = m.instanceColor, C = [...R.cores.values()]; m.instanceMatrix = R.out; m.instanceColor = C.length ? C[0].out : null; m.dispose(); m.instanceMatrix = src; m.instanceColor = cor; }
+}
+function corteLiga() { scene.onBeforeRender = (r, s, cam) => corteAntes(cam); scene.onAfterRender = corteVolta; }
+/* ================= ATLAS DOS BRILHOS (pedido do Vander, 2026-12-29) =================
+   Cada brilho solto (tiros do mago, rastro das flechas, clarões, estrelas em volta do mago, luz dos familiares) tinha a sua imagem e virava um desenho
+   à parte. Aqui todas essas imagens de 128×128 moram juntas numa imagem grande, sem perder nenhum ponto, e os brilhos do quadro saem num desenho só.
+   Os sprites do jogo continuam existindo: só na hora de desenhar eles são trocados pelo lote. O resto do mundo não usa imagens (a cor vem nos
+   vértices), por isso não há o que juntar fora daqui. */
+const ATLAS = { tex: null, L: 128, NX: 8, NY: 4, cel: new Map(), n: 0, lotes: new Map(), MAX: 512, troca: [], pos: THREEOK ? new THREE.Vector2() : null };
+const _atK = [];
+function atlasCelula(t) { // lugar da imagem no atlas; -1 = não cabe ou não serve
+  let c = ATLAS.cel.get(t); if (c !== undefined) return c; const A = ATLAS, im = t.image; c = -1;
+  if (t.isCanvasTexture && im && im.width === A.L && im.height === A.L && t.generateMipmaps && t.flipY && !t.premultiplyAlpha && t.repeat.x === 1 && t.repeat.y === 1 && !t.offset.x && !t.offset.y && A.n < A.NX * A.NY) {
+    if (!A.tex) { A.tex = new THREE.DataTexture(new Uint8Array(A.NX * A.NY * A.L * A.L * 4), A.NX * A.L, A.NY * A.L, THREE.RGBAFormat); A.tex.flipY = true; A.tex.generateMipmaps = true; A.tex.minFilter = THREE.LinearMipmapLinearFilter; A.tex.magFilter = THREE.LinearFilter; A.tex.unpackAlignment = 4; A.tex.userData.keep = true; A.tex.needsUpdate = true; renderer.initTexture(A.tex); }
+    c = A.n++; renderer.copyTextureToTexture(A.pos.set(c % A.NX * A.L, Math.floor(c / A.NX) * A.L), t, A.tex);
+  }
+  A.cel.set(t, c); return c;
+}
+function atlasLote(ordem) {
+  let B = ATLAS.lotes.get(ordem); if (B) return B; const g = new THREE.InstancedBufferGeometry(); g.userData.keep = true; g.setIndex([0, 1, 2, 0, 2, 3]);
+  g.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0], 3));
+  const ib = new THREE.InstancedInterleavedBuffer(new Float32Array(ATLAS.MAX * 16), 16); ib.setUsage(THREE.DynamicDrawUsage); ['iP', 'iS', 'iC', 'iX'].forEach((n, i) => g.setAttribute(n, new THREE.InterleavedBufferAttribute(ib, 4, i * 4)));
+  if (!ATLAS.mat) { // a mesma conta do SpriteMaterial; a soma (clarão) e a mistura normal cabem no mesmo desenho: na soma o alfa que apaga o fundo é zero
+    ATLAS.mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: true, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+      uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { map: { value: null }, cel: { value: new THREE.Vector2(1 / ATLAS.NX, 1 / ATLAS.NY) } }]),
+      vertexShader: `attribute vec4 iP, iS, iC, iX; uniform vec2 cel; varying vec2 vQ; varying vec4 vC; varying vec2 vF;
+        #include <fog_pars_vertex>
+        void main(){ vec4 mvPosition = viewMatrix * vec4(iP.xyz, 1.); vec2 a = position.xy * iS.xy; float c = cos(iP.w), s = sin(iP.w); mvPosition.xy += vec2(c * a.x - s * a.y, s * a.x + c * a.y);
+          gl_Position = projectionMatrix * mvPosition; vQ = (iS.zw + position.xy + .5) * cel; vC = iC; vF = iX.xy;
+          #include <fog_vertex>
+        }`,
+      fragmentShader: `uniform sampler2D map; varying vec2 vQ; varying vec4 vC; varying vec2 vF;
+        #include <common>
+        #include <fog_pars_fragment>
+        void main(){ gl_FragColor = vC * texture2D(map, vQ);
+          #include <tonemapping_fragment>
+          #include <encodings_fragment>
+          #ifdef USE_FOG
+            vec3 semNevoa = gl_FragColor.rgb;
+          #endif
+          #include <fog_fragment>
+          #ifdef USE_FOG
+            gl_FragColor.rgb = mix(semNevoa, gl_FragColor.rgb, vF.y);
+          #endif
+          gl_FragColor = vec4(clamp(gl_FragColor.rgb, 0., 1.) * gl_FragColor.a, gl_FragColor.a * vF.x);
+        }` });
+    ATLAS.mat.uniforms.map.value = ATLAS.tex; ATLAS.mat.userData.keep = true; }
+  const m = new THREE.Mesh(g, ATLAS.mat); m.frustumCulled = false; m.renderOrder = ordem; m.matrixAutoUpdate = false; m.visible = false; m.raycast = () => {}; m.userData.semCorte = true; scene.add(m);
+  ATLAS.lotes.set(ordem, B = { m, ib, L: [] }); return B;
+}
+function atlasAnota(o, go) {
+  const m = o.material; if (go || !m.isSpriteMaterial || !m.map || !m.transparent || m.depthWrite || !m.depthTest || m.alphaTest || m.alphaMap || !m.sizeAttenuation || !(m.blending === THREE.AdditiveBlending || m.blending === THREE.NormalBlending) || o.center.x !== 0.5 || o.center.y !== 0.5) return;
+  const e = o.matrixWorld.elements, sx = Math.hypot(e[0], e[1], e[2]), sy = Math.hypot(e[4], e[5], e[6]);
+  if (!corteDentro(e[12], e[13], e[14], Math.hypot(sx, sy) * 0.5 + 0.01)) return; // fora da tela: o three.js já pula sozinho
+  if (atlasCelula(m.map) < 0) return; const B = atlasLote(o.renderOrder); if (B.L.length < ATLAS.MAX) { o._sx = sx; o._sy = sy; B.L.push(o); }
+}
+function atlasJunta(cam) {
+  const v = cam.matrixWorldInverse.elements;
+  for (const B of ATLAS.lotes.values()) {
+    const L = B.L, n = L.length; B.m.visible = n > 1; if (n < 2) { L.length = 0; continue; } const A = B.ib.array; let i = 0, x = 0, y = 0, z = 0;
+    for (const o of L) { const e = o.matrixWorld.elements; o._z = v[2] * e[12] + v[6] * e[13] + v[10] * e[14]; } L.sort((a, b) => a._z - b._z || a.id - b.id); // de trás para a frente, como o three.js faz
+    for (const o of L) { const e = o.matrixWorld.elements, m = o.material, c = ATLAS.cel.get(m.map); x += e[12]; y += e[13]; z += e[14];
+      A[i++] = e[12]; A[i++] = e[13]; A[i++] = e[14]; A[i++] = m.rotation; A[i++] = o._sx; A[i++] = o._sy; A[i++] = c % ATLAS.NX; A[i++] = Math.floor(c / ATLAS.NX);
+      A[i++] = m.color.r; A[i++] = m.color.g; A[i++] = m.color.b; A[i++] = m.opacity; A[i++] = m.blending === THREE.NormalBlending ? 1 : 0; A[i++] = m.fog ? 1 : 0; A[i++] = 0; A[i++] = 0;
+      ATLAS.troca.push(o, o.layers.mask); o.layers.mask = 0; }
+    B.m.matrixWorld.makeTranslation(x / n, y / n, z / n); B.m.geometry.instanceCount = n; B.ib.updateRange.count = n * 16; B.ib.needsUpdate = true; L.length = 0;
+  }
+}
+function atlasVolta() { const T = ATLAS.troca; for (let i = 0; i < T.length; i += 2) T[i].layers.mask = T[i + 1]; T.length = 0; }
 /* ================= BRILHO E NÉVOA SUAVE (pedido do Vander, 2026-12-29) =================
    Brilho: só o que é magia brilha (cristal da torre, raio do cristal, raios do duelo e escudo). Essas peças são desenhadas de novo numa imagem
    pequena (metade da tela), borradas em 1/4 e 1/8 da tela e somadas por cima da cena. A cena em si não passa por borrão nenhum: os contornos continuam nítidos.
@@ -9560,7 +9715,7 @@ const BRI = { s: null, pares: [], tampa: [], tampaT: 9, w: 0, h: 0, sig: '', on:
 function brilhoPar(o, mat, nova) { // cópia que usa a mesma forma e a mesma posição da peça de verdade
   const m = o.isSprite ? new THREE.Sprite(mat || o.material) : o.isInstancedMesh ? new THREE.InstancedMesh(o.geometry, mat, 0) : new THREE.Mesh(o.geometry, mat || o.material);
   if (o.isInstancedMesh) { m.instanceMatrix = o.instanceMatrix; m.instanceColor = nova === 'tampa' ? null : o.instanceColor; m.count = o.count; }
-  m.matrixAutoUpdate = false; m.matrixWorld = o.matrixWorld; m.frustumCulled = false; m.renderOrder = o.renderOrder; m.userData.de = o; BRI.s.add(m); return m;
+  m.matrixAutoUpdate = false; m.matrixWorld = o.matrixWorld; m.frustumCulled = o.isMesh && !o.isInstancedMesh && o.frustumCulled; m.renderOrder = o.renderOrder; m.userData.de = o; BRI.s.add(m); return m;
 }
 function brilhoMonta() {
   const B = BRI, alvo = d => { const r = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: d, stencilBuffer: false, generateMipmaps: false }); r.texture.userData.keep = true; return r; };
@@ -9601,11 +9756,13 @@ function brilhoTick() {
   if (RAIO.g && !B.raio) { B.raio = true; for (const m of [RAIO.m, RAIO.c1, RAIO.c2, RAIO.hit]) B.pares.push(brilhoPar(m)); }
   if (DRAIO.m && !B.duelo) { B.duelo = true; B.pares.push(brilhoPar(DRAIO.m)); }
   const sig = (towerG ? towerG.uuid : '') + (mage ? mage.uuid : '') + (CASTLE.g ? CASTLE.g.uuid : ''); if (sig !== B.sig) { B.sig = sig; brilhoTampa(); }
-  for (const m of B.pares) m.visible = naTela(m.userData.de);
+  scene.updateMatrixWorld(); camera.updateMatrixWorld(); if (camera.parent === null) corteVista(camera);
+  // com a câmera num vilarejo ou na fortaleza, nem o cristal nem o escudo aparecem: não há o que brilhar, e os borrões são pulados
+  let algo = false; for (const m of B.pares) { const o = m.userData.de; m.visible = naTela(o); if (!algo && m.visible) { const e = o.matrixWorld.elements; algo = o === shieldMesh || o === ESC.cri ? corteDentro(e[12], e[13], e[14], SR * 1.25) : o === crystal.userData.core ? corteDentro(e[12], e[13], e[14], 6) : true; } }
+  if (!algo) { B.soma.visible = false; return; }
   const alto = warCam > 0.9; for (const m of B.tampa) { const o = m.userData.de; m.visible = !alto && naTela(o); if (o.isInstancedMesh) m.count = o.count; } // na horda a câmera olha do alto: nada tampa
   const n = CYC.night, w2 = warCam; B.cor.color.set('#4fe0cf').multiplyScalar(Math.min(1.6, 0.85 + pulse * 0.6)); B.esc.value = 0.16 + 0.24 * n + 0.3 * w2; B.cri.material.color.setScalar(0.45 + 0.35 * n + 0.2 * w2);
   B.soma.material.uniforms.f.value.set(1.3 + 0.4 * n, dois ? 1.9 + 0.5 * n : 0); B.soma.visible = true;
-  scene.updateMatrixWorld(); camera.updateMatrixWorld();
   const passa = (de, para) => { B.borra.uniforms.m.value = de.texture; renderer.setRenderTarget(para); renderer.render(B.fs, B.cam); }, d = B.borra.uniforms.d.value;
   renderer.setRenderTarget(B.r0); renderer.render(B.s, camera);
   d.set(1 / B.a1.width, 0); passa(B.r0, B.a1); d.set(0, 1 / B.a1.height); passa(B.a1, B.b1);
@@ -9700,7 +9857,7 @@ function raioMonta() {
         gl_FragColor = vec4(c, al * K * smoothstep(0., 1.5, s));
       }` });
   R.m = new THREE.Mesh(g, mat); R.m.frustumCulled = false; R.m.renderOrder = 26;
-  const pl = new THREE.PlaneGeometry(1, 1); pl.userData.keep = true; const disco = o => { const m = new THREE.Mesh(pl, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false })); m.renderOrder = o; return m; };
+  const pl = new THREE.PlaneGeometry(1, 1); pl.userData.keep = true; const disco = o => { const m = new THREE.Mesh(pl, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, fog: false })); m.renderOrder = o; return m; };
   R.c1 = disco(25); R.c2 = disco(27); R.chao = disco(3); R.chao.rotation.x = -Math.PI / 2;
   R.hit = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false, depthTest: false, fog: false })); R.hit.renderOrder = 28;
   R.g = new THREE.Group(); R.g.add(R.m, R.c1, R.c2, R.chao, R.hit); R.g.visible = false; boltLayer.add(R.g);
@@ -9715,7 +9872,7 @@ function raioFx(dt) { // roda todo quadro, para o raio apagar com calma quando a
   R.k = Math.max(0, Math.min(1, R.k + dt * (R.e ? 5 : -6))); R.g.visible = R.k > 0; if (!R.g.visible) { R.tip = null; return; }
   const T = R.u.T.value = (R.u.T.value + dt) % 1000, sm = v => 1 - Math.exp(-dt * v); let alto = R.alto || 2.2;
   if (R.e) { // a ponta corre em volta do escudo até o próximo inimigo; o meio do raio vem atrás, como um chicote
-    const e = R.e, b = e.m ? e.m.scale.x / 2.3 : 1; alto = R.alto = (e.m ? e.m.position.y : 0) + 2 * b; const p = foePos(e), rr = Math.hypot(p.x, p.z);
+    const e = R.e, b = e.m ? e.m.scale.x / 2.3 : 1; alto = R.alto = (e.m ? e.m.position.y : 0) + 2 * b; const p = foePos(e, R._f || (R._f = new THREE.Vector3())), rr = Math.hypot(p.x, p.z);
     if (!R.tip) R.tip = { a: e.ang, r: rr, y: alto, m: e.ang, z: b };
     const q = sm(Math.min(34, Math.max(16, 11 * fireRate()))); R.tip.a += angDif(e.ang, R.tip.a) * q; R.tip.r += (rr - R.tip.r) * q; R.tip.y += (alto - R.tip.y) * q; R.tip.z += (b - R.tip.z) * q; R.tip.m += angDif(R.tip.a, R.tip.m) * sm(9);
   }
@@ -9768,12 +9925,14 @@ function bloodRoll() {
   } else S.bloodPity = (S.bloodPity || 0) + 1;
 }
 function bloodEnd(won) { if (BLOOD.on && won) { S.bloodWins = (S.bloodWins || 0) + 1; setTimeout(() => toast(`Você venceu a Lua de Sangue! (${S.bloodWins} no total)`, 4000), 1500); } BLOOD.on = false; }
+const FBARS = []; // barras de vida guardadas para o próximo inimigo
+function fbarSolta(e) { if (e.el) { e.el.remove(); e.el.style.transform = ''; e.el.firstChild.style.cssText = ''; FBARS.push(e.el); e.el = null; } }
 function spawnFoe(f, ang = Math.random() * Math.PI * 2, d = 1) {
   const hp = waveHp(hordeLvl()) * f.hp * pactMul.hp() * (f.boss ? 1 + 0.6 * pactLvl('coroa') : 1) * (BLOOD.on ? 1.3 : 1);
   const e = { f, hp, max: hp, d, ang, bob: Math.random() * 6, hit: 0, atkT: 0, born: 0, pend: 0 };
   if (THREEOK) {
     e.m = foeModel(f.id); { const p = foePos(e); burst3(p.setY(0.8), f.boss ? 26 : 6, '#8a7a5a'); }
-    e.el = document.createElement('div'); e.el.className = 'fbar' + (f.boss ? ' boss' : ''); e.el.innerHTML = '<i></i>'; $('foeBars').appendChild(e.el);
+    e.el = FBARS.pop(); if (!e.el) { e.el = document.createElement('div'); e.el.innerHTML = '<i></i>'; } e.el.className = 'fbar' + (f.boss ? ' boss' : ''); $('foeBars').appendChild(e.el);
   }
   H_.enemies.push(e);
 }
@@ -9858,8 +10017,8 @@ function foeDraw() { // uma vez por quadro, logo antes de desenhar a cena
   for (const id in FBAT.kits) for (const p of FBAT.kits[id].parts) { p.im.count = p.n; if (p.hull) p.hull.count = p.n; if (p.n) p.im.instanceMatrix.needsUpdate = true; }
   M.count = mk; M.instanceMatrix.needsUpdate = true; M.instanceColor.needsUpdate = true;
 }
-const _fp = THREEOK ? new THREE.Vector3() : null, _camA = THREEOK ? new THREE.Vector3() : null, _camB = THREEOK ? new THREE.Vector3() : null, _lookA = THREEOK ? new THREE.Vector3() : null, _lookB = THREEOK ? new THREE.Vector3() : null;
-function foePos(e) { const stop = SR + 0.7; const r = stop + e.d * (FOREST_R + 1 - stop); return new THREE.Vector3(Math.sin(e.ang) * r, 0, Math.cos(e.ang) * r); }
+const _fp = THREEOK ? new THREE.Vector3() : null, _fpH = THREEOK ? new THREE.Vector3() : null, _camA = THREEOK ? new THREE.Vector3() : null, _camB = THREEOK ? new THREE.Vector3() : null, _lookA = THREEOK ? new THREE.Vector3() : null, _lookB = THREEOK ? new THREE.Vector3() : null;
+function foePos(e, out) { const stop = SR + 0.7; const r = stop + e.d * (FOREST_R + 1 - stop); return (out || new THREE.Vector3()).set(Math.sin(e.ang) * r, 0, Math.cos(e.ang) * r); }
 function lichSummon(x) { // o Lich ergue 4 Esqueletos da Névoa em volta dele
   x.sumN = (x.sumN || 0) + 1; const p = foePos(x);
   for (let i = 0; i < 4; i++) { spawnFoe(FOES[2]); const e = H_.enemies[H_.enemies.length - 1]; e.ang = x.ang + (i - 1.5) * 0.06; e.d = Math.min(1, x.d + 0.04); H_.total++; }
@@ -9885,15 +10044,20 @@ function projMesh(kind) {
     if (kind === 'orbe') PROJ.orbe = { parts: [[keep(new THREE.IcosahedronGeometry(0.9, 1)), keep(glow('#c06aff', 1.6))], [keep(new THREE.IcosahedronGeometry(0.45, 0)), keep(glow('#8aff7a', 2))]], spr: ['rgba(230,170,255,1)', 'rgba(170,90,255,.45)', 5.5], trail: 'rgba(200,120,255,.9)' };
     if (kind === 'pedra') PROJ.pedra = { parts: [[keep(new THREE.DodecahedronGeometry(1.6, 0)), keep(mossy(std('#8a8478'), '#4a6a3a', 0.55))]], spr: null, outline: true, trail: 'rgba(210,200,180,.7)' };
   }
-  const P = PROJ[kind], g = new THREE.Group();
+  const P = PROJ[kind], velho = P.livres && P.livres.pop(); if (velho) { velho.visible = true; velho.rotation.set(0, 0, 0); velho.scale.setScalar(1); return velho; }
+  const g = new THREE.Group(); g.userData.proj = kind;
   P.parts.forEach(([geo, mat]) => g.add(new THREE.Mesh(geo, mat)));
   if (P.outline) outline(g); // o contorno usa a mesma casca guardada (hullGeo) em todas as pedras
   if (P.spr) { const sp = new THREE.Sprite(P.sprMat || (P.sprMat = new THREE.SpriteMaterial({ map: spriteTex(P.spr[0], P.spr[1]), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }))); sp.scale.set(P.spr[2], P.spr[2], 1); g.add(sp); }
   return g;
 }
+function projSolta(m, rastro) { // o tiro que acabou volta para a reserva, com o rastro
+  boltLayer.remove(m); const P = PROJ[m.userData.proj]; (P.livres || (P.livres = [])).push(m); if (rastro) { rastro.forEach(sp => boltLayer.remove(sp)); (P.rastros || (P.rastros = [])).push(rastro); }
+}
 // rastro: 4 brilhos atrás do projétil (posições antigas na mesma curva), para ver o tiro de cima
 function projTrail(kind) {
   const P = PROJ[kind]; if (!P.trailMat) P.trailMat = new THREE.SpriteMaterial({ map: spriteTex(P.trail, 'rgba(0,0,0,0)'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
+  const velho = P.rastros && P.rastros.pop(); if (velho) { velho.forEach(sp => boltLayer.add(sp)); return velho; }
   const out = []; for (let i = 0; i < 4; i++) { const sp = new THREE.Sprite(P.trailMat); const z = (kind === 'pedra' ? 4.2 : 3.4) * (1 - i * 0.18); sp.scale.set(z, z, 1); boltLayer.add(sp); out.push(sp); } return out;
 }
 function foeShoot(e) {
@@ -9914,7 +10078,7 @@ function updateFoeShots(dt) {
       else if (s.kind === 'pedra') s.m.rotation.set(s.t * 5 + s.spin, s.t * 3, 0);
       else { s.m.children[1].position.set(Math.sin(s.t * 14) * 0.5, Math.cos(s.t * 11) * 0.5, 0); s.m.scale.setScalar(1.6 * (1 + Math.sin(s.t * 18) * 0.12)); }
     }
-    if (k >= 1 && !s.done) { s.done = true; if (s.m) { boltLayer.remove(s.m); s.tr.forEach(sp => boltLayer.remove(sp)); } shotHit(s); }
+    if (k >= 1 && !s.done) { s.done = true; if (s.m) projSolta(s.m, s.tr); shotHit(s); }
   }
   H_.shots = H_.shots.filter(s => !s.done);
 }
@@ -9931,13 +10095,13 @@ function shotHit(s) {
 let _ripGeo = null;
 function shieldRipple(at, R, color) {
   if (!_ripGeo) { _ripGeo = new THREE.RingGeometry(0.75, 1, 32); _ripGeo.userData.keep = true; }
-  const m = new THREE.Mesh(_ripGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const m = fxPega('onda', () => _ripGeo, color, 0.95, true);
   m.position.copy(at); m.lookAt(at.x * 2, at.y, at.z * 2); fxLayer.add(m); fxList.push({ m, t: 0, life: 0.5, R, rip: true });
 }
 // v148: animações da batalha: inimigo nasce da mata (cresce com poeira), morre caindo e sumindo; vitória com fogos sobre a torre
 const DYING = [];
 function dieFoe(e) {
-  if (!e.m) return removeFoe(e); if (e.el) { e.el.remove(); e.el = null; }
+  if (!e.m) return removeFoe(e); fbarSolta(e);
   const m = e.m; e.m = null;
   DYING.push({ m, t: 0, s0: m.scale.x, y0: m.position.y, rx: (Math.random() < 0.5 ? -1 : 1), boss: !!e.f.boss, f: e.f });
   if (THREEOK) { const p = m.position.clone(); ringFx(p, e.f.boss ? 4 : 2.2, '#e9e1cc'); }
@@ -9953,7 +10117,7 @@ function victoryFx() {
     manaShot(p, { from: crystal.position.clone(), color: C[i % 5], size: 1.2, dur: 0.5, arc: 1, trail: 1, tc: C[i % 5], pulse: 0.3, hit: () => { burst3(p, 34, C[i % 5]); ringFx(p.clone().setY(TH + 0.4), 3, C[i % 5]); } }); }, i * 260);
   MIDLE.kind = 'stretch'; MIDLE.k = 0; MIDLE.dur = 2; PET.happy = 0.9;
 }
-function removeFoe(e) { if (e.m) { foeRelease(e.m); e.m = null; } if (e.el) { e.el.remove(); e.el = null; } }
+function removeFoe(e) { if (e.m) { foeRelease(e.m); e.m = null; } fbarSolta(e); }
 function damage(e, amt) { if (e.hp <= 0) return; if (e.f.boss) { if (has('selo')) amt *= 2; amt *= (1 + relicVal('boss')) * (1 + 0.5 * enchLvl('golpe')) * efM('boss'); if (e.tonto > 0) amt *= 1.5; } e.hp -= amt; e.hit = 0.12; if (e.hp <= 0) killFoe(e); }
 function vigilia(e) { // v91: cada abate adianta a recarga dos feitiços
   const lv = enchLvl('vigilia'); if (!lv) return 0;
@@ -9979,7 +10143,7 @@ function killFoe(e) {
 function endHorde(lost) {
   bloodEnd(!lost);
   H_.active = false; golpeLimpa(); setAim(null); const n = S.wave; SND.play(lost ? 'derrota' : 'vitoria'); SND.mood('noite'); if (!lost) setTimeout(victoryFx, 300);
-  H_.enemies.forEach(removeFoe); H_.enemies = []; H_.toSpawn = []; raioPara(); H_.shots.forEach(b => { if (b.m) { boltLayer.remove(b.m); b.tr.forEach(sp => boltLayer.remove(sp)); } }); H_.shots = [];
+  H_.enemies.forEach(removeFoe); H_.enemies = []; H_.toSpawn = []; raioPara(); H_.shots.forEach(b => { if (b.m) projSolta(b.m, b.tr); }); H_.shots = [];
   CYC.lost = lost;
   if (!lost) {
     const bonus = Math.ceil(shardPer(hordeLvl()) * 3 * lootMult() * pactMul.loot());
@@ -10037,7 +10201,7 @@ function updateHorde(dt, t) {
       e.atkT -= dt; if (e.atkT <= 0) { e.atkT = 1; const dmg = foeAtk(e.f); wall -= dmg; H_.hitSum += dmg; shieldHit = 1; SND.play('escudo'); if (THREEOK && H_.hitT <= 0) { const sc = toScreen(foePos(e).add(new THREE.Vector3(0, 1.6, 0))); floatText(`-${fmt(H_.hitSum)}`, sc.x, sc.y, '#ff8f87'); H_.hitSum = 0; H_.hitT = 0.2; shieldBate(foePos(e).setY(1.5), 0.7); } } // v279: com muitos batendo juntos, os golpes somam num número só a cada 0,2 s
     }
     if (e.m) {
-      const p = foePos(e); e.m.position.set(p.x, e.f.fly ? 2.4 + Math.sin(e.bob * 0.5) * 0.4 : e.d <= 0 ? Math.abs(Math.sin(e.bob)) * 0.15 : Math.abs(Math.sin(e.bob)) * 0.08, p.z);
+      const p = foePos(e, _fpH); e.m.position.set(p.x, e.f.fly ? 2.4 + Math.sin(e.bob * 0.5) * 0.4 : e.d <= 0 ? Math.abs(Math.sin(e.bob)) * 0.15 : Math.abs(Math.sin(e.bob)) * 0.08, p.z);
       e.m.rotation.y = e.ang + Math.PI; e.m.rotation.z = e.tonto > 0 ? Math.sin(t * 7) * 0.16 : 0;
       if (e.m.userData.walk && (moving || !R)) e.m.userData.walk(t);
       if (e.m.userData.shoot) e.m.userData.shoot(e.shootA > 0 ? 1 - e.shootA / SHOOT_A : 0, t);
@@ -10258,9 +10422,20 @@ function updateAwaken(dt) {
   B.rotation.y = t * 2; B.material.opacity = fade; pulse = Math.max(pulse, fade * 1.2);
   if (t > 3.2) { AWK.t = -1; AWK.shake = 0; B.visible = false; }
 }
+/* Reserva de efeitos (pedido do Vander, 2026-12-29): anéis, ondas, colunas, redemoinhos e raios que somem voltam para cá e são usados no próximo golpe,
+   em vez de criar e jogar fora um objeto a cada um. Forma guardada por tipo; só a cor, o tamanho e o lugar mudam. */
+// forceSinglePass: o three.js desenhava cada anel duas vezes (costas e frente), refazendo o material nas duas; num anel chato ou numa soma de luz a imagem é a mesma
+const FXR = {}, FXG = {};
+function fxPega(tipo, forma, color, op, soma) {
+  let m = (FXR[tipo] || (FXR[tipo] = [])).pop();
+  if (!m) { m = new THREE.Mesh(undefined, new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide, forceSinglePass: true, depthWrite: false, blending: soma ? THREE.AdditiveBlending : THREE.NormalBlending })); m.userData.fx = tipo; }
+  m.geometry = forma ? FXG[tipo] || (FXG[tipo] = fxGuarda(forma())) : m.geometry; m.material.color.set(color); m.material.opacity = op; m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.setScalar(1); return m;
+}
+function fxGuarda(g) { g.userData.keep = true; return g; }
+function fxSolta(m) { fxLayer.remove(m); FXR[m.userData.fx].push(m); }
 function ringFx(at, R, color, inner = 0.85) { // v259: inner menor = anel mais grosso (feitiços)
   if (!THREEOK) return;
-  const m = new THREE.Mesh(new THREE.RingGeometry(inner, 1, 48), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
+  const m = fxPega('anel' + inner, () => new THREE.RingGeometry(inner, 1, 48), color, 0.9);
   m.rotation.x = -Math.PI / 2; m.position.set(at.x, 0.3, at.z); fxLayer.add(m); fxList.push({ m, t: 0, life: 0.6, R });
 }
 // v259 (pedido do Vander): raio em zigue-zague, grosso, com contorno escuro e clarão no chão (antes era um cilindro fino)
@@ -10274,7 +10449,7 @@ function jagFx(a, b, color, w = 0.5, life = 0.5) { // linha quebrada de a até b
   for (let i = 1; i < n; i++) { const k = i / n, q = a.clone().addScaledVector(d, k); q.addScaledVector(side, (Math.random() - 0.5) * 2.4).y += (Math.random() - 0.5) * 1.6; pts.push(q); }
   pts.push(b.clone()); const path = new THREE.CurvePath(); for (let i = 1; i < pts.length; i++) path.add(new THREE.LineCurve3(pts[i - 1], pts[i]));
   [[w * 1.9, '#05060c', 0.9, 0], [w * 1.35, color, 1, 1], [w * 0.55, '#ffffff', 1, 2]].forEach(([r, c, op, o]) => {
-    const m = new THREE.Mesh(new THREE.TubeGeometry(path, pts.length * 2, r, 5, false), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op, depthWrite: false })); m.renderOrder = 30 + o; m.frustumCulled = false;
+    const m = fxPega('raio', null, c, op); m.geometry = new THREE.TubeGeometry(path, pts.length * 2, r, 5, false); /* cada raio tem o seu desenho: só esta forma é nova */ m.material.side = THREE.FrontSide; m.renderOrder = 30 + o; m.frustumCulled = false;
     fxLayer.add(m); fxList.push({ m, t: 0, life, jag: op });
   });
 }
@@ -10312,19 +10487,19 @@ function gustGeo() { // 7 braços em espiral (faixas que afinam nas pontas), ach
 function gustFx(R, color) {
   if (!THREEOK) return;
   [[R, color, 1.1, 1], [R * 0.6, '#ffffff', 0.8, -1]].forEach(([r, c, life, dir]) => {
-    const m = new THREE.Mesh(gustGeo(), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
-    m.rotation.x = -Math.PI / 2; m.position.y = 0.4; m.userData.keepGeo = true; fxLayer.add(m); fxList.push({ m, t: 0, life, gust: r, dir });
+    const m = fxPega('vento', gustGeo, c, 0.9, true);
+    m.rotation.x = -Math.PI / 2; m.position.y = 0.4; fxLayer.add(m); fxList.push({ m, t: 0, life, gust: r, dir });
   });
 }
 function updateFx(dt) {
   FXK.shake = Math.max(0, FXK.shake - dt * 2.2);
   for (let i = fxList.length - 1; i >= 0; i--) {
     const f = fxList[i]; f.t += dt; const k = f.t / f.life;
-    if (k >= 1) { fxLayer.remove(f.m); if (f.flash) { FLASH_POOL.push(f.m); fxList.splice(i, 1); continue; } if (!f.gust && !f.rip) f.m.geometry.dispose(); f.m.material.dispose(); fxList.splice(i, 1); continue; }
+    if (k >= 1) { fxLayer.remove(f.m); if (f.flash) { FLASH_POOL.push(f.m); fxList.splice(i, 1); continue; } if (f.jag) f.m.geometry.dispose(); fxSolta(f.m); fxList.splice(i, 1); continue; }
     if (f.flash) { const e = 1 - (1 - k) * (1 - k); f.m.scale.setScalar(f.flash * (0.4 + 0.6 * e)); f.m.material.opacity = 1 - k * k; continue; }
     if (f.jag) { f.m.material.opacity = f.jag * (k < 0.6 ? (Math.random() < 0.15 ? 0.35 : 1) : 1 - (k - 0.6) / 0.4); continue; } // pisca e some
     if (f.gust) { const e = 1 - (1 - k) * (1 - k); f.m.scale.setScalar(f.gust * (0.3 + 0.75 * e)); f.m.rotation.z += dt * 3.2 * f.dir * (1 - k * 0.6); f.m.material.opacity = 0.9 * (1 - k) * Math.min(1, k * 6); continue; }
-    if (f.R) f.m.scale.setScalar(0.2 * f.R + k * 0.8 * f.R); else if (f.col) { f.m.scale.x = f.m.scale.z = 0.6 + k * 0.5; f.m.scale.y = Math.min(1, k * 4); } else f.m.scale.x = f.m.scale.z = 1 - k * 0.6;
+    if (f.R) f.m.scale.setScalar(0.2 * f.R + k * 0.8 * f.R); else if (f.col) { f.m.scale.x = f.m.scale.z = 0.6 + k * 0.5; f.m.scale.y = f.col * Math.min(1, k * 4); } else f.m.scale.x = f.m.scale.z = 1 - k * 0.6;
     f.m.material.opacity = (f.col ? 0.6 : 1) * (1 - k);
   }
   if (aimRing && spellAim) { const g = lastPointer && groundAt(lastPointer.x, lastPointer.y); if (g) aimRing.position.set(g.x, 0.35, g.z); }
@@ -12600,14 +12775,15 @@ function reinoAbre(id) { REI.aba = id === 'fortaleza' ? 'f' : REINOS.some(k => k
 function reinoApresenta() { const R = reinoS(); if (R.av || !booted || INTRO.on || !S.intro || OPEN.on || coverOpen() || H_.active || fi() + 1 < REINO_CIRC) return; R.av = 1; toast('Três vilarejos sumiram na névoa em volta da torre. O mago já pode restaurá-los! Veja em Atividades, no cartão Reino Vivo.', 9000); }
 
 /* ---------- arqueiros na horda: rajadas de flechas por cima da floresta, enquanto houver flecha guardada ---------- */
+const _rf = THREEOK ? new THREE.Vector3() : null;
 function reinoHorda(dt) {
   const R = reinoS(), lv = vilaS('arqueiros').lv, F = REI.fl;
   if (H_.active && lv > 0 && R.fl > 0 && H_.enemies.length && (REI.flT -= dt) <= 0) { REI.flT = FLECHA_CD; const L = H_.enemies.filter(e => e.hp > 0).sort((a, b) => a.d - b.d), q = Math.min(2 + lv, R.fl), dmg = shotDps() * 0.03 * lv * FLECHA_CD / q; R.fl -= q;
     for (let i = 0; i < q && L.length; i++) { const e = L[i % L.length], a = VILA_A.arqueiros + (i - q / 2) * 0.06, b = { e, dmg, t: -0.09 * i, dur: 1.1 }; if (THREEOK) { b.de = new THREE.Vector3(Math.sin(a) * 88, 16, Math.cos(a) * 88); b.m = projMesh('flecha'); b.m.scale.setScalar(2.1); b.m.visible = false; boltLayer.add(b.m); } F.push(b); } }
-  if (!H_.active) { if (F.length) { F.forEach(b => b.m && boltLayer.remove(b.m)); F.length = 0; } REI.flT = 2; return; }
+  if (!H_.active) { if (F.length) { F.forEach(b => b.m && projSolta(b.m)); F.length = 0; } REI.flT = 2; return; }
   for (let i = F.length - 1; i >= 0; i--) { const b = F[i]; b.t += dt; const k = Math.max(0, Math.min(1, b.t / b.dur)); if (b.e.hp <= 0 && k < 0.8) { const o = H_.enemies.find(e => e.hp > 0); if (o) b.e = o; }
-    if (b.m) { b.m.visible = b.t > 0; const p = foePos(b.e).setY(1.2); b.m.position.lerpVectors(b.de, p, k); b.m.position.y += Math.sin(k * Math.PI) * 14; const k2 = Math.min(1, k + 0.03); _rq.lerpVectors(b.de, p, k2); _rq.y += Math.sin(k2 * Math.PI) * 14; if (k < 0.97) b.m.lookAt(_rq); }
-    if (k >= 1) { if (b.m) { boltLayer.remove(b.m); burst3(foePos(b.e).setY(1.2), 6, '#d8ff9a'); } F.splice(i, 1); if (b.e.hp > 0) damage(b.e, b.dmg); } }
+    if (b.m) { b.m.visible = b.t > 0; const p = foePos(b.e, _rf).setY(1.2); b.m.position.lerpVectors(b.de, p, k); b.m.position.y += Math.sin(k * Math.PI) * 14; const k2 = Math.min(1, k + 0.03); _rq.lerpVectors(b.de, p, k2); _rq.y += Math.sin(k2 * Math.PI) * 14; if (k < 0.97) b.m.lookAt(_rq); }
+    if (k >= 1) { if (b.m) { projSolta(b.m); burst3(foePos(b.e).setY(1.2), 6, '#d8ff9a'); } F.splice(i, 1); if (b.e.hp > 0) damage(b.e, b.dmg); } }
 }
 
 /* ================= CARTÃO EM ATIVIDADES ================= */
@@ -12842,6 +13018,7 @@ function petRebuild(st) {
   if (petG) { scene.remove(petG); disposeTree(petG); }
   petG = buildPet(st); scene.add(petG); PET.shown = st;
 }
+const _fpP = THREEOK ? new THREE.Vector3() : null;
 function updatePet(dt, t, war) {
   if (!mage) return; const P = PET, st = petStage();
   if (!petG) petRebuild(st);
@@ -12858,7 +13035,7 @@ function updatePet(dt, t, war) {
   const sleep = !war && night && !ud.egg && P.happy <= 0 && P.evo <= 0 && P.hop <= 0 && !P.orb;
   let walk = false, want = camYaw, y = 0, spin = 0;
   if (war) {
-    P.tgt = null; const aim = H_.aim && H_.aim.hp > 0 ? H_.aim : null; if (aim) { const f = foePos(aim); want = Math.atan2(f.x - P.pos.x, f.z - P.pos.z); }
+    P.tgt = null; const aim = H_.aim && H_.aim.hp > 0 ? H_.aim : null; if (aim) { const f = foePos(aim, _fpP); want = Math.atan2(f.x - P.pos.x, f.z - P.pos.z); }
     if (st >= 3 && !petAway()) { P.fire -= dt; if (P.fire <= 0) { P.fire = 2.6; petFire(); } }
   } else if (!sleep && !ud.egg && P.evo <= 0) {
     P.tt -= dt;
@@ -14379,7 +14556,7 @@ function openRay(p, c, dx, dy) { // distância do centro até a borda do contorn
 const PREP = { guarda: [], vistas: new Set() }; // as imagens já abertas ficam guardadas para não serem abertas de novo na hora do clique
 /* desenhos que já vêm prontos com o jogo (artes-prontas.js, feito por gerar-artes.js). Só valem se foram feitos com este mesmo
    código de arte (o selo, posto pelo build.py); senão o aparelho desenha como antes. O que o aparelho desenhou depois se soma a eles. */
-const ARTE_SELO = '0c716cedb770';
+const ARTE_SELO = '5f5cef5f4aee';
 const PRONTAS = window.PRONTAS && window.PRONTAS.selo === ARTE_SELO ? window.PRONTAS : null;
 function juntaPronta(nome, v) {
   const p = PRONTAS && PRONTAS.banco[nome]; if (!p) return v;
@@ -14469,7 +14646,7 @@ async function artesAbrem() {
 function start() {
   for (const k of ['torre-monstros', 'torre-icones-3d', THUMB_KEY, ARTE_KEY, GUERRA_KEY, HORDA_KEY, ESCUDO_KEY, COLECAO_KEY, DESPERTAR_KEY, 'torre-toca', TREINO_KEY, ATIV_KEY, COS_KEY]) BANCO_JA[k] = jogoBancoCru(null, k);
   const had = load();
-  if (THREEOK) { try { initScene(); } catch (e) { THREEOK = false; console.error("3D falhou:", e); } }
+  if (THREEOK) { try { initScene(); corteLiga(); } catch (e) { THREEOK = false; console.error("3D falhou:", e); } }
   gfxApply(false);
   if (!THREEOK) { const n = document.createElement('div'); n.className = 'no3d'; n.textContent = 'Seu navegador não conseguiu abrir o 3D. O jogo funciona, mas sem a torre animada.'; $('view').appendChild(n); }
   resize();

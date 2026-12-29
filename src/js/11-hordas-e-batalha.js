@@ -21,12 +21,14 @@ function bloodRoll() {
   } else S.bloodPity = (S.bloodPity || 0) + 1;
 }
 function bloodEnd(won) { if (BLOOD.on && won) { S.bloodWins = (S.bloodWins || 0) + 1; setTimeout(() => toast(`Você venceu a Lua de Sangue! (${S.bloodWins} no total)`, 4000), 1500); } BLOOD.on = false; }
+const FBARS = []; // barras de vida guardadas para o próximo inimigo
+function fbarSolta(e) { if (e.el) { e.el.remove(); e.el.style.transform = ''; e.el.firstChild.style.cssText = ''; FBARS.push(e.el); e.el = null; } }
 function spawnFoe(f, ang = Math.random() * Math.PI * 2, d = 1) {
   const hp = waveHp(hordeLvl()) * f.hp * pactMul.hp() * (f.boss ? 1 + 0.6 * pactLvl('coroa') : 1) * (BLOOD.on ? 1.3 : 1);
   const e = { f, hp, max: hp, d, ang, bob: Math.random() * 6, hit: 0, atkT: 0, born: 0, pend: 0 };
   if (THREEOK) {
     e.m = foeModel(f.id); { const p = foePos(e); burst3(p.setY(0.8), f.boss ? 26 : 6, '#8a7a5a'); }
-    e.el = document.createElement('div'); e.el.className = 'fbar' + (f.boss ? ' boss' : ''); e.el.innerHTML = '<i></i>'; $('foeBars').appendChild(e.el);
+    e.el = FBARS.pop(); if (!e.el) { e.el = document.createElement('div'); e.el.innerHTML = '<i></i>'; } e.el.className = 'fbar' + (f.boss ? ' boss' : ''); $('foeBars').appendChild(e.el);
   }
   H_.enemies.push(e);
 }
@@ -111,8 +113,8 @@ function foeDraw() { // uma vez por quadro, logo antes de desenhar a cena
   for (const id in FBAT.kits) for (const p of FBAT.kits[id].parts) { p.im.count = p.n; if (p.hull) p.hull.count = p.n; if (p.n) p.im.instanceMatrix.needsUpdate = true; }
   M.count = mk; M.instanceMatrix.needsUpdate = true; M.instanceColor.needsUpdate = true;
 }
-const _fp = THREEOK ? new THREE.Vector3() : null, _camA = THREEOK ? new THREE.Vector3() : null, _camB = THREEOK ? new THREE.Vector3() : null, _lookA = THREEOK ? new THREE.Vector3() : null, _lookB = THREEOK ? new THREE.Vector3() : null;
-function foePos(e) { const stop = SR + 0.7; const r = stop + e.d * (FOREST_R + 1 - stop); return new THREE.Vector3(Math.sin(e.ang) * r, 0, Math.cos(e.ang) * r); }
+const _fp = THREEOK ? new THREE.Vector3() : null, _fpH = THREEOK ? new THREE.Vector3() : null, _camA = THREEOK ? new THREE.Vector3() : null, _camB = THREEOK ? new THREE.Vector3() : null, _lookA = THREEOK ? new THREE.Vector3() : null, _lookB = THREEOK ? new THREE.Vector3() : null;
+function foePos(e, out) { const stop = SR + 0.7; const r = stop + e.d * (FOREST_R + 1 - stop); return (out || new THREE.Vector3()).set(Math.sin(e.ang) * r, 0, Math.cos(e.ang) * r); }
 function lichSummon(x) { // o Lich ergue 4 Esqueletos da Névoa em volta dele
   x.sumN = (x.sumN || 0) + 1; const p = foePos(x);
   for (let i = 0; i < 4; i++) { spawnFoe(FOES[2]); const e = H_.enemies[H_.enemies.length - 1]; e.ang = x.ang + (i - 1.5) * 0.06; e.d = Math.min(1, x.d + 0.04); H_.total++; }
@@ -138,15 +140,20 @@ function projMesh(kind) {
     if (kind === 'orbe') PROJ.orbe = { parts: [[keep(new THREE.IcosahedronGeometry(0.9, 1)), keep(glow('#c06aff', 1.6))], [keep(new THREE.IcosahedronGeometry(0.45, 0)), keep(glow('#8aff7a', 2))]], spr: ['rgba(230,170,255,1)', 'rgba(170,90,255,.45)', 5.5], trail: 'rgba(200,120,255,.9)' };
     if (kind === 'pedra') PROJ.pedra = { parts: [[keep(new THREE.DodecahedronGeometry(1.6, 0)), keep(mossy(std('#8a8478'), '#4a6a3a', 0.55))]], spr: null, outline: true, trail: 'rgba(210,200,180,.7)' };
   }
-  const P = PROJ[kind], g = new THREE.Group();
+  const P = PROJ[kind], velho = P.livres && P.livres.pop(); if (velho) { velho.visible = true; velho.rotation.set(0, 0, 0); velho.scale.setScalar(1); return velho; }
+  const g = new THREE.Group(); g.userData.proj = kind;
   P.parts.forEach(([geo, mat]) => g.add(new THREE.Mesh(geo, mat)));
   if (P.outline) outline(g); // o contorno usa a mesma casca guardada (hullGeo) em todas as pedras
   if (P.spr) { const sp = new THREE.Sprite(P.sprMat || (P.sprMat = new THREE.SpriteMaterial({ map: spriteTex(P.spr[0], P.spr[1]), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }))); sp.scale.set(P.spr[2], P.spr[2], 1); g.add(sp); }
   return g;
 }
+function projSolta(m, rastro) { // o tiro que acabou volta para a reserva, com o rastro
+  boltLayer.remove(m); const P = PROJ[m.userData.proj]; (P.livres || (P.livres = [])).push(m); if (rastro) { rastro.forEach(sp => boltLayer.remove(sp)); (P.rastros || (P.rastros = [])).push(rastro); }
+}
 // rastro: 4 brilhos atrás do projétil (posições antigas na mesma curva), para ver o tiro de cima
 function projTrail(kind) {
   const P = PROJ[kind]; if (!P.trailMat) P.trailMat = new THREE.SpriteMaterial({ map: spriteTex(P.trail, 'rgba(0,0,0,0)'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
+  const velho = P.rastros && P.rastros.pop(); if (velho) { velho.forEach(sp => boltLayer.add(sp)); return velho; }
   const out = []; for (let i = 0; i < 4; i++) { const sp = new THREE.Sprite(P.trailMat); const z = (kind === 'pedra' ? 4.2 : 3.4) * (1 - i * 0.18); sp.scale.set(z, z, 1); boltLayer.add(sp); out.push(sp); } return out;
 }
 function foeShoot(e) {
@@ -167,7 +174,7 @@ function updateFoeShots(dt) {
       else if (s.kind === 'pedra') s.m.rotation.set(s.t * 5 + s.spin, s.t * 3, 0);
       else { s.m.children[1].position.set(Math.sin(s.t * 14) * 0.5, Math.cos(s.t * 11) * 0.5, 0); s.m.scale.setScalar(1.6 * (1 + Math.sin(s.t * 18) * 0.12)); }
     }
-    if (k >= 1 && !s.done) { s.done = true; if (s.m) { boltLayer.remove(s.m); s.tr.forEach(sp => boltLayer.remove(sp)); } shotHit(s); }
+    if (k >= 1 && !s.done) { s.done = true; if (s.m) projSolta(s.m, s.tr); shotHit(s); }
   }
   H_.shots = H_.shots.filter(s => !s.done);
 }
@@ -184,13 +191,13 @@ function shotHit(s) {
 let _ripGeo = null;
 function shieldRipple(at, R, color) {
   if (!_ripGeo) { _ripGeo = new THREE.RingGeometry(0.75, 1, 32); _ripGeo.userData.keep = true; }
-  const m = new THREE.Mesh(_ripGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const m = fxPega('onda', () => _ripGeo, color, 0.95, true);
   m.position.copy(at); m.lookAt(at.x * 2, at.y, at.z * 2); fxLayer.add(m); fxList.push({ m, t: 0, life: 0.5, R, rip: true });
 }
 // v148: animações da batalha: inimigo nasce da mata (cresce com poeira), morre caindo e sumindo; vitória com fogos sobre a torre
 const DYING = [];
 function dieFoe(e) {
-  if (!e.m) return removeFoe(e); if (e.el) { e.el.remove(); e.el = null; }
+  if (!e.m) return removeFoe(e); fbarSolta(e);
   const m = e.m; e.m = null;
   DYING.push({ m, t: 0, s0: m.scale.x, y0: m.position.y, rx: (Math.random() < 0.5 ? -1 : 1), boss: !!e.f.boss, f: e.f });
   if (THREEOK) { const p = m.position.clone(); ringFx(p, e.f.boss ? 4 : 2.2, '#e9e1cc'); }
@@ -206,7 +213,7 @@ function victoryFx() {
     manaShot(p, { from: crystal.position.clone(), color: C[i % 5], size: 1.2, dur: 0.5, arc: 1, trail: 1, tc: C[i % 5], pulse: 0.3, hit: () => { burst3(p, 34, C[i % 5]); ringFx(p.clone().setY(TH + 0.4), 3, C[i % 5]); } }); }, i * 260);
   MIDLE.kind = 'stretch'; MIDLE.k = 0; MIDLE.dur = 2; PET.happy = 0.9;
 }
-function removeFoe(e) { if (e.m) { foeRelease(e.m); e.m = null; } if (e.el) { e.el.remove(); e.el = null; } }
+function removeFoe(e) { if (e.m) { foeRelease(e.m); e.m = null; } fbarSolta(e); }
 function damage(e, amt) { if (e.hp <= 0) return; if (e.f.boss) { if (has('selo')) amt *= 2; amt *= (1 + relicVal('boss')) * (1 + 0.5 * enchLvl('golpe')) * efM('boss'); if (e.tonto > 0) amt *= 1.5; } e.hp -= amt; e.hit = 0.12; if (e.hp <= 0) killFoe(e); }
 function vigilia(e) { // v91: cada abate adianta a recarga dos feitiços
   const lv = enchLvl('vigilia'); if (!lv) return 0;
@@ -232,7 +239,7 @@ function killFoe(e) {
 function endHorde(lost) {
   bloodEnd(!lost);
   H_.active = false; golpeLimpa(); setAim(null); const n = S.wave; SND.play(lost ? 'derrota' : 'vitoria'); SND.mood('noite'); if (!lost) setTimeout(victoryFx, 300);
-  H_.enemies.forEach(removeFoe); H_.enemies = []; H_.toSpawn = []; raioPara(); H_.shots.forEach(b => { if (b.m) { boltLayer.remove(b.m); b.tr.forEach(sp => boltLayer.remove(sp)); } }); H_.shots = [];
+  H_.enemies.forEach(removeFoe); H_.enemies = []; H_.toSpawn = []; raioPara(); H_.shots.forEach(b => { if (b.m) projSolta(b.m, b.tr); }); H_.shots = [];
   CYC.lost = lost;
   if (!lost) {
     const bonus = Math.ceil(shardPer(hordeLvl()) * 3 * lootMult() * pactMul.loot());
@@ -290,7 +297,7 @@ function updateHorde(dt, t) {
       e.atkT -= dt; if (e.atkT <= 0) { e.atkT = 1; const dmg = foeAtk(e.f); wall -= dmg; H_.hitSum += dmg; shieldHit = 1; SND.play('escudo'); if (THREEOK && H_.hitT <= 0) { const sc = toScreen(foePos(e).add(new THREE.Vector3(0, 1.6, 0))); floatText(`-${fmt(H_.hitSum)}`, sc.x, sc.y, '#ff8f87'); H_.hitSum = 0; H_.hitT = 0.2; shieldBate(foePos(e).setY(1.5), 0.7); } } // v279: com muitos batendo juntos, os golpes somam num número só a cada 0,2 s
     }
     if (e.m) {
-      const p = foePos(e); e.m.position.set(p.x, e.f.fly ? 2.4 + Math.sin(e.bob * 0.5) * 0.4 : e.d <= 0 ? Math.abs(Math.sin(e.bob)) * 0.15 : Math.abs(Math.sin(e.bob)) * 0.08, p.z);
+      const p = foePos(e, _fpH); e.m.position.set(p.x, e.f.fly ? 2.4 + Math.sin(e.bob * 0.5) * 0.4 : e.d <= 0 ? Math.abs(Math.sin(e.bob)) * 0.15 : Math.abs(Math.sin(e.bob)) * 0.08, p.z);
       e.m.rotation.y = e.ang + Math.PI; e.m.rotation.z = e.tonto > 0 ? Math.sin(t * 7) * 0.16 : 0;
       if (e.m.userData.walk && (moving || !R)) e.m.userData.walk(t);
       if (e.m.userData.shoot) e.m.userData.shoot(e.shootA > 0 ? 1 - e.shootA / SHOOT_A : 0, t);
@@ -511,9 +518,20 @@ function updateAwaken(dt) {
   B.rotation.y = t * 2; B.material.opacity = fade; pulse = Math.max(pulse, fade * 1.2);
   if (t > 3.2) { AWK.t = -1; AWK.shake = 0; B.visible = false; }
 }
+/* Reserva de efeitos (pedido do Vander, 2026-12-29): anéis, ondas, colunas, redemoinhos e raios que somem voltam para cá e são usados no próximo golpe,
+   em vez de criar e jogar fora um objeto a cada um. Forma guardada por tipo; só a cor, o tamanho e o lugar mudam. */
+// forceSinglePass: o three.js desenhava cada anel duas vezes (costas e frente), refazendo o material nas duas; num anel chato ou numa soma de luz a imagem é a mesma
+const FXR = {}, FXG = {};
+function fxPega(tipo, forma, color, op, soma) {
+  let m = (FXR[tipo] || (FXR[tipo] = [])).pop();
+  if (!m) { m = new THREE.Mesh(undefined, new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide, forceSinglePass: true, depthWrite: false, blending: soma ? THREE.AdditiveBlending : THREE.NormalBlending })); m.userData.fx = tipo; }
+  m.geometry = forma ? FXG[tipo] || (FXG[tipo] = fxGuarda(forma())) : m.geometry; m.material.color.set(color); m.material.opacity = op; m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.setScalar(1); return m;
+}
+function fxGuarda(g) { g.userData.keep = true; return g; }
+function fxSolta(m) { fxLayer.remove(m); FXR[m.userData.fx].push(m); }
 function ringFx(at, R, color, inner = 0.85) { // v259: inner menor = anel mais grosso (feitiços)
   if (!THREEOK) return;
-  const m = new THREE.Mesh(new THREE.RingGeometry(inner, 1, 48), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
+  const m = fxPega('anel' + inner, () => new THREE.RingGeometry(inner, 1, 48), color, 0.9);
   m.rotation.x = -Math.PI / 2; m.position.set(at.x, 0.3, at.z); fxLayer.add(m); fxList.push({ m, t: 0, life: 0.6, R });
 }
 // v259 (pedido do Vander): raio em zigue-zague, grosso, com contorno escuro e clarão no chão (antes era um cilindro fino)
@@ -527,7 +545,7 @@ function jagFx(a, b, color, w = 0.5, life = 0.5) { // linha quebrada de a até b
   for (let i = 1; i < n; i++) { const k = i / n, q = a.clone().addScaledVector(d, k); q.addScaledVector(side, (Math.random() - 0.5) * 2.4).y += (Math.random() - 0.5) * 1.6; pts.push(q); }
   pts.push(b.clone()); const path = new THREE.CurvePath(); for (let i = 1; i < pts.length; i++) path.add(new THREE.LineCurve3(pts[i - 1], pts[i]));
   [[w * 1.9, '#05060c', 0.9, 0], [w * 1.35, color, 1, 1], [w * 0.55, '#ffffff', 1, 2]].forEach(([r, c, op, o]) => {
-    const m = new THREE.Mesh(new THREE.TubeGeometry(path, pts.length * 2, r, 5, false), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op, depthWrite: false })); m.renderOrder = 30 + o; m.frustumCulled = false;
+    const m = fxPega('raio', null, c, op); m.geometry = new THREE.TubeGeometry(path, pts.length * 2, r, 5, false); /* cada raio tem o seu desenho: só esta forma é nova */ m.material.side = THREE.FrontSide; m.renderOrder = 30 + o; m.frustumCulled = false;
     fxLayer.add(m); fxList.push({ m, t: 0, life, jag: op });
   });
 }
@@ -565,19 +583,19 @@ function gustGeo() { // 7 braços em espiral (faixas que afinam nas pontas), ach
 function gustFx(R, color) {
   if (!THREEOK) return;
   [[R, color, 1.1, 1], [R * 0.6, '#ffffff', 0.8, -1]].forEach(([r, c, life, dir]) => {
-    const m = new THREE.Mesh(gustGeo(), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
-    m.rotation.x = -Math.PI / 2; m.position.y = 0.4; m.userData.keepGeo = true; fxLayer.add(m); fxList.push({ m, t: 0, life, gust: r, dir });
+    const m = fxPega('vento', gustGeo, c, 0.9, true);
+    m.rotation.x = -Math.PI / 2; m.position.y = 0.4; fxLayer.add(m); fxList.push({ m, t: 0, life, gust: r, dir });
   });
 }
 function updateFx(dt) {
   FXK.shake = Math.max(0, FXK.shake - dt * 2.2);
   for (let i = fxList.length - 1; i >= 0; i--) {
     const f = fxList[i]; f.t += dt; const k = f.t / f.life;
-    if (k >= 1) { fxLayer.remove(f.m); if (f.flash) { FLASH_POOL.push(f.m); fxList.splice(i, 1); continue; } if (!f.gust && !f.rip) f.m.geometry.dispose(); f.m.material.dispose(); fxList.splice(i, 1); continue; }
+    if (k >= 1) { fxLayer.remove(f.m); if (f.flash) { FLASH_POOL.push(f.m); fxList.splice(i, 1); continue; } if (f.jag) f.m.geometry.dispose(); fxSolta(f.m); fxList.splice(i, 1); continue; }
     if (f.flash) { const e = 1 - (1 - k) * (1 - k); f.m.scale.setScalar(f.flash * (0.4 + 0.6 * e)); f.m.material.opacity = 1 - k * k; continue; }
     if (f.jag) { f.m.material.opacity = f.jag * (k < 0.6 ? (Math.random() < 0.15 ? 0.35 : 1) : 1 - (k - 0.6) / 0.4); continue; } // pisca e some
     if (f.gust) { const e = 1 - (1 - k) * (1 - k); f.m.scale.setScalar(f.gust * (0.3 + 0.75 * e)); f.m.rotation.z += dt * 3.2 * f.dir * (1 - k * 0.6); f.m.material.opacity = 0.9 * (1 - k) * Math.min(1, k * 6); continue; }
-    if (f.R) f.m.scale.setScalar(0.2 * f.R + k * 0.8 * f.R); else if (f.col) { f.m.scale.x = f.m.scale.z = 0.6 + k * 0.5; f.m.scale.y = Math.min(1, k * 4); } else f.m.scale.x = f.m.scale.z = 1 - k * 0.6;
+    if (f.R) f.m.scale.setScalar(0.2 * f.R + k * 0.8 * f.R); else if (f.col) { f.m.scale.x = f.m.scale.z = 0.6 + k * 0.5; f.m.scale.y = f.col * Math.min(1, k * 4); } else f.m.scale.x = f.m.scale.z = 1 - k * 0.6;
     f.m.material.opacity = (f.col ? 0.6 : 1) * (1 - k);
   }
   if (aimRing && spellAim) { const g = lastPointer && groundAt(lastPointer.x, lastPointer.y); if (g) aimRing.position.set(g.x, 0.35, g.z); }

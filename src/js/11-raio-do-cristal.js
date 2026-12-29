@@ -66,7 +66,7 @@ function raioMonta() {
         gl_FragColor = vec4(c, al * K * smoothstep(0., 1.5, s));
       }` });
   R.m = new THREE.Mesh(g, mat); R.m.frustumCulled = false; R.m.renderOrder = 26;
-  const pl = new THREE.PlaneGeometry(1, 1); pl.userData.keep = true; const disco = o => { const m = new THREE.Mesh(pl, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false })); m.renderOrder = o; return m; };
+  const pl = new THREE.PlaneGeometry(1, 1); pl.userData.keep = true; const disco = o => { const m = new THREE.Mesh(pl, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, fog: false })); m.renderOrder = o; return m; };
   R.c1 = disco(25); R.c2 = disco(27); R.chao = disco(3); R.chao.rotation.x = -Math.PI / 2;
   R.hit = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false, depthTest: false, fog: false })); R.hit.renderOrder = 28;
   R.g = new THREE.Group(); R.g.add(R.m, R.c1, R.c2, R.chao, R.hit); R.g.visible = false; boltLayer.add(R.g);
@@ -81,7 +81,7 @@ function raioFx(dt) { // roda todo quadro, para o raio apagar com calma quando a
   R.k = Math.max(0, Math.min(1, R.k + dt * (R.e ? 5 : -6))); R.g.visible = R.k > 0; if (!R.g.visible) { R.tip = null; return; }
   const T = R.u.T.value = (R.u.T.value + dt) % 1000, sm = v => 1 - Math.exp(-dt * v); let alto = R.alto || 2.2;
   if (R.e) { // a ponta corre em volta do escudo até o próximo inimigo; o meio do raio vem atrás, como um chicote
-    const e = R.e, b = e.m ? e.m.scale.x / 2.3 : 1; alto = R.alto = (e.m ? e.m.position.y : 0) + 2 * b; const p = foePos(e), rr = Math.hypot(p.x, p.z);
+    const e = R.e, b = e.m ? e.m.scale.x / 2.3 : 1; alto = R.alto = (e.m ? e.m.position.y : 0) + 2 * b; const p = foePos(e, R._f || (R._f = new THREE.Vector3())), rr = Math.hypot(p.x, p.z);
     if (!R.tip) R.tip = { a: e.ang, r: rr, y: alto, m: e.ang, z: b };
     const q = sm(Math.min(34, Math.max(16, 11 * fireRate()))); R.tip.a += angDif(e.ang, R.tip.a) * q; R.tip.r += (rr - R.tip.r) * q; R.tip.y += (alto - R.tip.y) * q; R.tip.z += (b - R.tip.z) * q; R.tip.m += angDif(R.tip.a, R.tip.m) * sm(9);
   }

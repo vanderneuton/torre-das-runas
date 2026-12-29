@@ -25,6 +25,7 @@ namespace TorreDasRunas
         readonly List<Material> _matNuvem; readonly List<Color> _corNuvem = new List<Color>(); float _raj, _rajT = 6, _rajK = 9;
 
         /// <summary>A horda está lutando: a noite espera, a câmera sobe e a luz clareia o campo.</summary>
+        public float Roxo; static readonly Color RoxoCeu = H("#4a1a86"), RoxoLuz = H("#c08aff"); // noite do Dia das Bruxas
         public bool Guerra, Lua; public float Alto { get; private set; } float _lua, _treme; const float Mata = 82;
         float Escuro { get { float k = Alto; return k * k * (3 - 2 * k); } }
         public void Treme(float k) { _treme = Mathf.Max(_treme, k); }
@@ -80,7 +81,7 @@ namespace TorreDasRunas
             Alto += ((Guerra ? 1 : 0) - Alto) * Mathf.Min(1, dt * 1.6f); if (!Guerra && Alto < 0.001f) Alto = 0; _lua += ((Guerra && Lua ? 1 : 0) - _lua) * Mathf.Min(1, dt * 0.8f); float gn = Alto * n; Shader.SetGlobalFloat("_Luta", Alto);
 
             // cores do céu
-            Color ceu = Color.Lerp(Color.Lerp(Color.Lerp(Color.Lerp(CeuDia, CeuNoite, n), CeuTarde, tarde * 0.45f), GCeu, 0.5f * gn), LuaCeu, 0.45f * _lua), alto = Color.Lerp(Color.Lerp(ceu, Fundo, 0.55f * (1 - n)), FundoN, 0.5f * n), baixo = Color.Lerp(Color.Lerp(ceu, Claro, 0.22f * (1 - n)), Morno, tarde * 0.35f);
+            Color ceu = Color.Lerp(Color.Lerp(Color.Lerp(Color.Lerp(Color.Lerp(CeuDia, CeuNoite, n), CeuTarde, tarde * 0.45f), RoxoCeu, 0.45f * n * Roxo), GCeu, 0.5f * gn), LuaCeu, 0.45f * _lua), alto = Color.Lerp(Color.Lerp(ceu, Fundo, 0.55f * (1 - n)), FundoN, 0.5f * n), baixo = Color.Lerp(Color.Lerp(ceu, Claro, 0.22f * (1 - n)), Morno, tarde * 0.35f);
             float sa = Mathf.Lerp(0.25f, 2.9f, pDia); var pSol = new Vector3(Mathf.Cos(sa) * 330, Mathf.Sin(sa) * 400 * (1 - n) + 60, -330); var pLua = new Vector3(-260, 330 * n + 40, -330);
             Vector3 ds = pSol.normalized, dl = pLua.normalized; Shader.SetGlobalColor("_CeuAlto", alto); Shader.SetGlobalColor("_CeuBaixo", baixo); Shader.SetGlobalColor("_CeuBrilho", Color.Lerp(Sol, Morno, tarde));
             Shader.SetGlobalVector("_DirSol", new Vector4(ds.x, ds.y, ds.z, 1 - n)); Shader.SetGlobalVector("_DirLua", new Vector4(dl.x, dl.y, dl.z, n)); Shader.SetGlobalFloat("_Giro", Yaw);
@@ -88,7 +89,7 @@ namespace TorreDasRunas
             // luz
             var pl = n > 0.5f ? pLua * 0.4f : new Vector3(Mathf.Cos(sa) * 30, 34 + Mathf.Sin(sa) * 16, 22); var d = (pl - new Vector3(0, TH / 2, 0)).normalized;
             Shader.SetGlobalVector("_SolDir", new Vector4(d.x, d.y, -d.z, 0)); var cs = Color.Lerp(Color.Lerp(Color.Lerp(n > 0.5f ? SolNoite : SolDia, SolTarde, tarde * 0.6f), LuaLuz, 0.6f * _lua), GSol, 0.5f * gn); Shader.SetGlobalVector("_SolCor", cs * (Mathf.Lerp(1.2f, 0.45f, n) + Alto * (0.5f + 0.35f * n)));
-            float hemi = Mathf.Lerp(0.5f, 0.42f, n) + Alto * (0.45f + 0.3f * n); Shader.SetGlobalVector("_CeuCor", Color.Lerp(Color.Lerp(Color.Lerp(HemiDia, HemiNoite, n), LuaLuz, 0.5f * _lua), GHemi, 0.5f * gn) * hemi); Shader.SetGlobalVector("_ChaoCor", Color.Lerp(Color.Lerp(ChaoDia, ChaoNoite, n), GChao, 0.6f * gn) * hemi);
+            float hemi = Mathf.Lerp(0.5f, 0.42f, n) + Alto * (0.45f + 0.3f * n); Shader.SetGlobalVector("_CeuCor", Color.Lerp(Color.Lerp(Color.Lerp(Color.Lerp(HemiDia, HemiNoite, n), RoxoLuz, 0.45f * n * Roxo), LuaLuz, 0.5f * _lua), GHemi, 0.5f * gn) * hemi); Shader.SetGlobalVector("_ChaoCor", Color.Lerp(Color.Lerp(ChaoDia, ChaoNoite, n), GChao, 0.6f * gn) * hemi);
             Shader.SetGlobalColor("_NevoaCor", ceu); Cam.backgroundColor = ceu;
 
             // cristal

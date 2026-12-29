@@ -14,7 +14,8 @@ namespace TorreDasRunas
     [Serializable] public class CSeq { public CPasso[] passos; }
     [Serializable] public class CRotina { public string id; public float v, passo, bob, pulo; public bool voa; public CSeq[] seqs; }
     [Serializable] public class CMedidas { public float TS, FH, CRY_Y, lagoR, dia, noite; public int estagio; public float[] jardimP, jardimQ, canteiros, poco, lago; public float jardimS; }
-    [Serializable] public class CArquivo { public CForma[] formas; public CMat[] mats; public string[] texs; public CNo[] nos; public CAnime[] animes; public int[] andares; public CCasa[] casas; public CRotina[] rotinas; public CMedidas medidas; public CParte[] partes; public CLugar[] lugares; public float[] torres; }
+    [Serializable] public class CManto { public string id, festa, olhos, tecido; public bool liso; }
+    [Serializable] public class CArquivo { public CForma[] formas; public CMat[] mats; public string[] texs; public CNo[] nos; public CAnime[] animes; public int[] andares; public CCasa[] casas; public CRotina[] rotinas; public CMedidas medidas; public CParte[] partes; public CLugar[] lugares; public float[] torres, festaP, bolas; public CManto[] mantos; }
 
     /// <summary>Lê Resources/cena.bytes (os modelos do jogo original) e monta as peças no Unity.</summary>
     public class Cena

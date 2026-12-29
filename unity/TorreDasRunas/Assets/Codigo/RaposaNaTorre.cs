@@ -38,7 +38,7 @@ namespace TorreDasRunas
                 case "pata": for (int i = 0; i < 4; i++) { _patas[i] = i == 0 ? par.Value : _c.Monta(par.Key, _t); _patas[i].localPosition = LugarPata[i]; } break;
                 case "cauda": _caudas = new Transform[_e.D.raposas[st].caudas]; for (int i = 0; i < _caudas.Length; i++) { _caudas[i] = i == 0 ? par.Value : _c.Monta(par.Key, _t); _caudas[i].localPosition = new Vector3(0, 0.66f, 0.4f); } break;
             }
-            _c.Pelo = null; _c.PeloId = ""; string a = _e.E.veste[2]; if (st > 0 && _c.Raiz.TryGetValue("acess_" + a, out int no)) _c.Monta(no, a == "cachecol" ? _t : _cabeca); _t.localScale = Vector3.one * Tam;
+            _c.Pelo = null; _c.PeloId = ""; string a = _e.E.veste[2]; if (st > 0 && _c.Raiz.TryGetValue("acess_" + a, out int no)) _c.Monta(no, a == "cachecol" ? _t : _cabeca); if (st > 0 && _c.Raiz.TryGetValue("acess_" + a + "_corpo", out no)) _c.Monta(no, _t); _t.localScale = Vector3.one * Tam;
         }
         string _roupa = ""; string Roupa { get { return _e.E.veste[1] + _e.E.veste[2]; } }
         static Color32 Cor(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }

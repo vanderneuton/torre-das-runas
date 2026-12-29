@@ -23,7 +23,13 @@ namespace TorreDasRunas
         public Vector3 PontaDoCajado { get { return _gema.position; } }
         public void Magia() { _magia = 0; }
         /// <summary>Troca as cores do manto: casaco, forro, painel e ouro (o tecido tem desenho em cinza, por isso as três primeiras são mais claras).</summary>
-        public void Veste(Cena c, DadoCosmetico r) { for (int i = 0; i < 4; i++) { ColorUtility.TryParseHtmlString(r.cores[i], out var x); float k = i < 3 ? 1 / 0.86f : 1; foreach (var m in c.MateriaisDoPapel("manto" + i)) m.SetColor("_Cor", new Color(x.r * k, x.g * k, x.b * k, 1)); } }
+        public void Veste(Cena c, DadoCosmetico r) { for (int i = 0; i < 4; i++) { ColorUtility.TryParseHtmlString(r.cores[i], out var x); float k = i < 3 ? 1 / 0.86f : 1; foreach (var m in c.MateriaisDoPapel("manto" + i)) m.SetColor("_Cor", new Color(x.r * k, x.g * k, x.b * k, 1)); }
+            foreach (var o in _enfeites) Object.Destroy(o); _enfeites.Clear(); var a = System.Array.Find(c.A.mantos, x => x.id == r.id); bool liso = a != null && a.liso; if (_capuz == null) { _capuz = new List<GameObject>(); foreach (Transform f in _chapeu) if (f != _olhos && f.GetComponent<MeshRenderer>() != null) _capuz.Add(f.gameObject); } foreach (var g in _capuz) g.SetActive(!liso);
+            if (liso) _enfeites.Add(c.Monta(c.Raiz["manto_liso"], _chapeu).gameObject); if (a != null) { if (c.Raiz.TryGetValue("manto_" + a.festa + "_chapeu", out int n)) _enfeites.Add(c.Monta(n, _chapeu).gameObject); if (c.Raiz.TryGetValue("manto_" + a.festa + "_corpo", out n)) _enfeites.Add(c.Monta(n, _corpo).gameObject); }
+            var tec = a != null && a.tecido != "" ? Resources.Load<Texture2D>("Efeitos/" + a.tecido) : null; foreach (var m in c.MateriaisDoPapel("manto0")) { if (_tecido == null) _tecido = m.GetTexture("_MainTex"); if (tec != null) { tec.wrapMode = TextureWrapMode.Repeat; m.SetColor("_Cor", Color.white); } m.SetTexture("_MainTex", tec != null ? tec : _tecido); }
+            foreach (var q in _olhos.GetComponentsInChildren<MeshRenderer>()) { if (!_olho.TryGetValue(q, out var ms)) _olho[q] = ms = q.sharedMaterials; var l = (Material[])ms.Clone(); if (a != null && a.olhos != "" && ColorUtility.TryParseHtmlString(a.olhos, out var co)) { l[0] = new Material(ms[0]); l[0].SetColor("_Cor", co); l[0].SetColor("_Emi", co * 0.9f); } q.sharedMaterials = l; }
+        }
+        readonly List<GameObject> _enfeites = new List<GameObject>(); List<GameObject> _capuz; Texture _tecido; readonly Dictionary<MeshRenderer, Material[]> _olho = new Dictionary<MeshRenderer, Material[]>();
         public void Passo(float dt, float t, Mundo m)
         {
             float h = Mathf.Min(dt, 0.05f), pulso = m.Pulso; T.localPosition = new Vector3(0, m.TH + 0.6f, 0);

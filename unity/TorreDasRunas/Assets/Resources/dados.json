@@ -9400,6 +9400,63 @@
   "Faça bom proveito!",
   "Vendi tudo! Até a próxima!"
  ],
+ "festas": [
+  {
+   "id": "carnaval",
+   "nome": "Carnaval",
+   "um": "O Carnaval",
+   "meta": 30,
+   "metade": 15,
+   "item": "máscaras",
+   "cor": "#6a2fb8",
+   "brilho": "#ffd23a",
+   "como": "De tempos em tempos, três máscaras passam voando na frente da torre. Toque nelas antes que o bloco vá embora."
+  },
+  {
+   "id": "pascoa",
+   "nome": "Páscoa",
+   "um": "A Páscoa",
+   "meta": 30,
+   "metade": 15,
+   "item": "ovos",
+   "cor": "#3f8f78",
+   "brilho": "#ff9ccf",
+   "como": "Três ovos ficam escondidos pelo castelo, cada um de um lado. Gire a câmera, procure o brilho e toque neles."
+  },
+  {
+   "id": "saojoao",
+   "nome": "São João",
+   "um": "O São João",
+   "meta": 15,
+   "metade": 8,
+   "item": "balões",
+   "cor": "#9a4a1c",
+   "brilho": "#ffb02a",
+   "como": "Toque várias vezes na fogueira para acendê-la com a magia do cajado. Quando o fogo sobe, um balão vai para o céu."
+  },
+  {
+   "id": "bruxas",
+   "nome": "Dia das Bruxas",
+   "um": "O Dia das Bruxas",
+   "meta": 30,
+   "metade": 15,
+   "item": "doces",
+   "cor": "#5a2f8a",
+   "brilho": "#ff9a2a",
+   "como": "A abóbora gigante cospe três doces de tempos em tempos e depois de cada horda. Pegue antes que sumam. Alguns monstros vêm fantasiados!"
+  },
+  {
+   "id": "natal",
+   "nome": "Natal",
+   "um": "O Natal",
+   "meta": 30,
+   "metade": 15,
+   "item": "bolas",
+   "cor": "#1f7a4a",
+   "brilho": "#ff5a6a",
+   "como": "Uma bola aparece perto do pinheiro a cada 2 ou 3 minutos. Toque nela para pendurar na árvore."
+  }
+ ],
  "vilas": [
   {
    "id": "moinho",
@@ -10882,6 +10939,27 @@
      "t": "peixes",
      "id": "",
      "n": 10
+    }
+   ]
+  },
+  {
+   "id": "festao",
+   "nome": "Festão Dourado",
+   "desc": "As bolas de Natal aparecem mais vezes e cada uma rende o dobro.",
+   "req": "Pendure 5 bolas na árvore de Natal",
+   "tipo": "xmas",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 1000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "xmasTotal",
+     "id": "",
+     "n": 5
     }
    ]
   },
@@ -20307,7 +20385,6 @@
   "ancora",
   "chavemestra",
   "faro",
-  "festao",
   "pararaios",
   "tempestuoso",
   "lanterna",

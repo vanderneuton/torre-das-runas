@@ -7,7 +7,7 @@ namespace TorreDasRunas
     // Atividades, Reino Vivo: vilarejos, reinos e a Fortaleza Sombria
     public partial class Interface
     {
-        public Action<string> AoVerLugar; public Action<int> AoCrescerVila, AoReceberCarga, AoEntregarPedido, AoTrocarPedido; public Action<int, bool> AoPresentear; public Action AoAtacar; static readonly string[] AtivNome = { "Do dia", "Reino Vivo" }, ReinoNome = { "Vilarejos", "Reinos", "Fortaleza" }; int _ativ, _reino; VisualElement _pontoRei, _sairReino, _cerco, _cercoCheio, _cercoVidas; Label _cercoT;
+        public Action<string> AoVerLugar; public Action<int> AoCrescerVila, AoReceberCarga, AoEntregarPedido, AoTrocarPedido; public Action<int, bool> AoPresentear; public Action AoAtacar; static readonly string[] AtivNome = { "Do dia", "Reino Vivo", "Festas" }, ReinoNome = { "Vilarejos", "Reinos", "Fortaleza" }; int _ativ, _reino; VisualElement _pontoRei, _sairReino, _cerco, _cercoCheio, _cercoVidas; Label _cercoT;
         /// <summary>Onde a câmera está agora ("" = na torre).</summary>
         public string LugarVisto { get; private set; } = ""; public bool VendoReino { get { return _aba == 7 && _ativ == 1; } } public float LivreParaTexto { get { return LivreL / 2; } }
         public void NoReino(string id) { LugarVisto = id; Ve(_sairReino, id != "" && !_emCerco); _assina = ""; }

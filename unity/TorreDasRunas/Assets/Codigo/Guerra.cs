@@ -7,7 +7,7 @@ namespace TorreDasRunas
     /// <summary>O que se vê da batalha: monstros, tiros, escudo, raio do cristal e feitiços. As regras ficam em Batalha.</summary>
     public class Guerra : Palco
     {
-        class Corpo { public string Id; public int Raiz; public Transform T, Espada; public Quaternion EspadaBase; public Dictionary<int, Transform> Mapa; public List<int> Mexe; public List<Cena.Anime> Anda, Mira, Solta; public int Clipe; public Renderer[] R; public float Pisca, UltPisca, UltBateu; }
+        class Corpo { public string Id; public GameObject Veste; public int Raiz; public Transform T, Espada; public Quaternion EspadaBase; public Dictionary<int, Transform> Mapa; public List<int> Mexe; public List<Cena.Anime> Anda, Mira, Solta; public int Clipe; public Renderer[] R; public float Pisca, UltPisca, UltBateu; }
         class Bala { public Transform T; public Transform[] Rastro; public string Tipo; public float Gira; }
         class Caido { public Corpo C; public float T, S0, Y0, Vira, Yaw; public bool Chefe; public Vector3 P; }
         class Fx { public string Tipo; public Transform T; public Material M; public Mesh Malha; public Color Cor; public float Tempo, Vida, R, Gira; }
@@ -31,7 +31,13 @@ namespace TorreDasRunas
         }
 
         // ---------- monstros: cada um volta para a reserva quando some ----------
+        /// <summary>No Dia das Bruxas alguns monstros vêm fantasiados.</summary>
+        public bool Fantasia;
         Corpo Pega(DadoInimigo f)
+        {
+            var c = PegaCorpo(f); if (c.Veste == null && Fantasia && _c.Raiz.TryGetValue("fant_" + f.id, out int q)) c.Veste = _c.Monta(q, c.T).gameObject; if (c.Veste != null && c.Veste.activeSelf != Fantasia) c.Veste.SetActive(Fantasia); return c;
+        }
+        Corpo PegaCorpo(DadoInimigo f)
         {
             if (_livres.TryGetValue(f.id, out var l) && l.Count > 0) { var v = l.Pop(); v.T.gameObject.SetActive(true); v.Pisca = v.UltBateu = 0; return v; }
             var o = new Corpo { Id = f.id, Raiz = _c.Raiz["foe_" + f.id], Mapa = new Dictionary<int, Transform>() }; o.T = _c.Monta(o.Raiz, _raiz, o.Mapa); o.Mexe = _c.Mexe(o.Raiz); o.Anda = _c.Animes(o.Raiz, o.Mapa, "anda"); o.Mira = _c.Animes(o.Raiz, o.Mapa, "mira"); o.Solta = _c.Animes(o.Raiz, o.Mapa, "atira");

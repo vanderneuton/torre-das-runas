@@ -37,7 +37,7 @@ function golpeFim(defendeu) {
 }
 function golpeAcerta(parte) { // o golpe chegou ao escudo
   const d = wallMax() * parte; wall -= d; shieldHit = 1; SND.play('escudo'); const c = $('cercoFx'); c.classList.remove('on'); void c.offsetWidth; c.classList.add('on');
-  const s = golpeTela(_gv.set(0, SR * 0.7, 0)); floatText(`-${fmt(d)} de escudo`, s.x, s.y, '#ff8f87'); if (THREEOK) { fxShake(0.6); ringFx(new THREE.Vector3(), SR + 1, '#ff4f6d', 0.6); }
+  const s = golpeTela(_gv.set(0, SR * 0.7, 0)); floatText(`-${fmt(d)} de escudo`, s.x, s.y, '#ff8f87'); if (THREEOK) { clarao('#ff5a6a', 0.26); fxShake(0.6); ringFx(new THREE.Vector3(), SR + 1, '#ff4f6d', 0.6); if (H_.enemies.length) shieldBate(foePos(H_.enemies.find(e => e.f.boss) || H_.enemies[0]).setY(3), 1); }
 }
 function golpeTick(dt) {
   if (!H_.active) { if (GP.id) golpeLimpa(); return; }

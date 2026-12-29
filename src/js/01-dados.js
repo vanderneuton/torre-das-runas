@@ -304,7 +304,7 @@ const FOES = [
   { id:'chefe',    name:'Cavaleiro Sem Rosto', hp:14,  speed:0.55, color:'#ff4f6d', size:18, boss:true },
   { id:'morcego',  name:'Morcego Vampiro',     hp:0.8, speed:2.0,  color:'#c27aff', size:9, fly:true }, // da horda 9 em diante; voa, rápido e frágil
   { id:'xama',     name:'Xamã da Névoa',       hp:1.8, speed:0.8,  color:'#5fe0a0', size:11, heal:true }, // da horda 14 em diante; cura os vizinhos
-  { id:'troll',    name:'Troll de Pedra',      hp:5,   speed:0.45, color:'#9fb0c8', size:13, armor:0.5 }, // da horda 19 em diante; casca de pedra: disparos automáticos fazem metade do dano
+  { id:'troll',    name:'Troll de Pedra',      hp:5,   speed:0.45, color:'#9fb0c8', size:13, armor:0.5 }, // da horda 19 em diante; casca de pedra: o raio do cristal faz metade do dano
   { id:'lich',     name:'Lich da Névoa Eterna', hp:40, speed:0.4, color:'#7fe3ff', size:20, boss:true, summon:true }, // a cada 25 hordas no lugar do Cavaleiro; chama esqueletos com 66% e 33% da vida
   { id:'gosma',    name:'Gosma Arcana',        hp:3,   speed:0.6,  color:'#a8e05f', size:12, split:true }, // v80: da horda 30 em diante; ao morrer se divide em 2 gosminhas
   // v98: monstros de longe. Param antes do escudo (ranged.stop) e lançam projéteis nele a cada ranged.cd segundos
@@ -323,7 +323,7 @@ const RELICS = [
   { id:'pena',     name:'Pena de Fênix',        per:0.05,  stat:'click',txt:v=>`+${pct(v)} de mana por toque`,   shape:'flame', color:'#ff8a5b' },
   { id:'arco',     name:'Arco de Osso Antigo',  per:0.06,  stat:'dmg',  txt:v=>`+${pct(v)} de dano da torre`,    shape:'spark', color:'#d9d2bf' },
   { id:'manopla',  name:'Manopla do Caçador',   per:0.08,  stat:'cdmg', txt:v=>`+${pct(v)} de dano do seu toque nos inimigos`, shape:'golem', color:'#c9b38a' },
-  { id:'ampulheta',name:'Ampulheta Rachada',    per:0.03,  stat:'rate', txt:v=>`+${pct(v)} de cadência de disparo`, shape:'candle', color:'#f2b45a' },
+  { id:'ampulheta',name:'Ampulheta Rachada',    per:0.03,  stat:'rate', txt:v=>`+${pct(v)} de cadência do raio`, shape:'candle', color:'#f2b45a' },
   { id:'moeda',    name:'Moeda do Barqueiro',   per:0.05,  stat:'loot', txt:v=>`+${pct(v)} de Fragmentos`,      shape:'star',  color:'#fff1a8' },
   { id:'olho',     name:'Olho de Corvo',        per:0.004, stat:'drop', txt:v=>`+${pct(Math.min(v,.12))} de chance de relíquia (máximo 12%)`, shape:'owl', color:'#b59cff' },
   { id:'presa',    name:'Presa do Vampiro',     per:0.004, stat:'leech',txt:v=>`+${pct(Math.min(v,.05))} do escudo a cada inimigo derrotado`, shape:'ghost', color:'#c27aff' },
@@ -351,8 +351,8 @@ const SPELLS = [
 const RARITY = [ { name:'comum', pts:1, color:'#c9c3b0' }, { name:'rara', pts:2, color:'#5fd0ff' }, { name:'épica', pts:4, color:'#b59cff' }, { name:'lendária', pts:8, color:'#f2b45a' } ];
 // v280 (pedido do Vander): todas vão até o nível 25 e o Altar não tem limite. soft/per2: depois do nível soft, cada nível vale per2
 const ARSENAL = [
-  { id:'dano',  name:'Pontas de Runa',      txt:'Os tiros da torre machucam mais.',            base:10, grow:1.45, per:0.25, max:25, shape:'spark', color:'#ff7a9c' },
-  { id:'cad',   name:'Cristal Veloz',       txt:'A torre atira mais rápido e os feitiços ficam mais fortes.', base:25, grow:1.6,  per:0.10, max:25, shape:'gem', color:'#7fe3d4' },
+  { id:'dano',  name:'Pontas de Runa',      txt:'O raio do cristal machuca mais.',            base:10, grow:1.45, per:0.25, max:25, shape:'spark', color:'#ff7a9c' },
+  { id:'cad',   name:'Cristal Veloz',       txt:'O raio troca de inimigo mais rápido e machuca mais; feitiços também.', base:25, grow:1.6,  per:0.10, max:25, shape:'gem', color:'#7fe3d4' },
   { id:'toque', name:'Punho Arcano',        txt:'Seu toque machuca mais os inimigos.', base:15, grow:1.45, per:0.30, max:25, shape:'golem', color:'#c9b38a' },
   { id:'gelo',  name:'Fosso de Geada',      txt:'Os inimigos andam mais devagar.', base:40, grow:1.7, per:0.02, soft:10, per2:0.01, max:25, shape:'ghost', color:'#5fd0ff' },
   { id:'saque', name:'Bolsa Sem Fundo',     txt:'Cada inimigo deixa mais Fragmentos.',   base:30, grow:1.55, per:0.15, max:25, shape:'star', color:'#fff1a8' },

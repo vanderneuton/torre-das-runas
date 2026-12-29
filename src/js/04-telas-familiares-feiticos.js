@@ -4,30 +4,20 @@ const $ = id => document.getElementById(id);
 const introBusy = () => INTRO.on || (!S.intro && THREEOK && !!towerG);
 function gain(x, force) { if (!Number.isFinite(x) || (!force && introBusy())) return; S.mana += x; S.lifeMana += x; S.allTimeMana += x; }
 // v284: comum = texto que se repete a cada toque; com muitos na tela ele não aparece (tocar com vários dedos não pesa no celular). Os prêmios aparecem sempre
-const FLOAT_MAX = 22;
+const FLOAT_MAX = 22, FLOATS = []; // FLOATS: números que já sumiram, prontos para o próximo
 function floatText(txt, x, y, color, comum) {
   if (comum && $('floaters').childElementCount >= FLOAT_MAX) return;
-  const el = document.createElement('div'); el.className = 'floater f2' + (txt.length <= 3 ? ' big' : ''); el.textContent = txt; el.style.setProperty('--dx', (Math.random() * 36 - 18).toFixed(0) + 'px'); el.style.setProperty('--rot', (Math.random() * 16 - 8).toFixed(0) + 'deg');
-  x = Math.min(W - 44, Math.max(44, x)); // v232: número não sai pela borda da tela
-  el.style.left = x + 'px'; el.style.top = y + 'px'; if (color) el.style.color = color;
-  $('floaters').appendChild(el); setTimeout(() => el.remove(), 1000);
+  const el = FLOATS.pop() || document.createElement('div'); el.className = 'floater f2' + (txt.length <= 3 ? ' big' : ''); el.textContent = txt; el.style.setProperty('--dx', (Math.random() * 36 - 18).toFixed(0) + 'px'); el.style.setProperty('--rot', (Math.random() * 16 - 8).toFixed(0) + 'deg');
+  // prêmio com nome ("Eco Rúnico! +12 mi") vira duas linhas: o nome na cor dele e o valor grande, com a gema quando é mana. Avisos ruins, da horda e da autocompra continuam simples
+  const premio = !comum && txt.length > 3 && !H_.active && !/^(-|Auto:|Sequência|Sem |Enchendo|Mana insuf|\d+\/|★|[♥✦❄])/.test(txt); let meia = 44;
+  if (premio) { const m = /^(.*?)\s*(\+\S.*)$/.exec(txt), u = m && !/[%◆]|xp|ragment|flecha|runa|refei|semente/i.test(m[2]) ? ICO3D_IMG.mana : ''; el.classList.add('premio'); el.classList.remove('big');
+    if (m) { el.textContent = m[1]; const v = document.createElement('span'); v.className = 'pv'; v.textContent = u ? m[2].replace(' de mana', '') : m[2]; if (u) { const i = new Image(); i.alt = ''; i.src = u; v.prepend(i); } el.appendChild(v); }
+    meia = Math.min(W / 2, 12 + Math.max((m ? m[1] : txt).length * 5, m ? m[2].length * 7 + 15 : 0)); }
+  x = Math.min(W - meia, Math.max(meia, x)); // v232: número não sai pela borda da tela
+  el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.color = color || '';
+  $('floaters').appendChild(el); setTimeout(() => { el.remove(); FLOATS.push(el); }, premio ? 1700 : 1000);
 }
-// v238: notificações empilhadas (até 3), com o ícone do que você ganhou e um × para fechar; toque e arraste para o lado também fecha
-const TOAST_ICO = [
-  [/Relíquia/, () => null],
-  [/[Cc]onquista/, ['crown', '#ffd36a']], [/Runa|runa|Despert/, ['gem', '#b59cff']], [/Fragmento/, ['gem', '#ff8ad0']],
-  [/[Hh]orda|[Ii]nimig|[Cc]hefe|[Ee]scudo/, ['shield', '#7fe3d4']], [/[Ee]xpedição|[Rr]aposa/, ['paw', '#ff9a3a']],
-  [/[Tt]reino/, ['target', '#ffd36a']], [/[Pp]oção|[Ee]lixir/, ['potion', '#c48cff']], [/[Cc]ometa|[Mm]eteoro/, ['comet', '#ffd36a']],
-  [/[Mm]ercador|[Mm]oeda/, ['coin', '#f2c445']], [/[Ff]orja|[Cc]ajado/, ['wand', '#e6d2ff']], [/[Cc]onstela/, ['star', '#fff1a8']],
-  [/[Pp]eix|[Pp]esca/, ['fish', '#9ad8ff']], [/[Jj]ardim|[Ss]emente|[Ff]lor/, ['sprout', '#8ad86a']], [/[Bb]aú|[Pp]resente|[Cc]ofre/, ['chest', '#c9a24a']],
-  [/[Cc]írculo|[Tt]orre/, ['crown', '#7fe3d4']], [/[Ff]amiliar|[Ii]nvoc/, ['star', '#b59cff']], [/subiu|[Nn]ível|[Mm]elhoria/, ['arrow', '#8ad86a']],
-  [/mana/, ['drop', '#7fe3d4']],
-];
-function toastIco(msg) {
-  const m = /Relíquia [^:]*: ([^(]+?) \(/.exec(msg); if (m) { const r = RELICS.find(r => r.name === m[1].trim()); if (r) return [icoOf('RELICS', r), r.color]; }
-  for (const [re, ic] of TOAST_ICO) if (re.test(msg) && Array.isArray(ic)) return ic;
-  return ['spark', '#ffd36a'];
-}
+// v238: notificações empilhadas (até 3), com o desenho do que você ganhou e um × para fechar; arrastar para o lado também fecha. O balão é montado em 14-avisos-arte.js
 function toastClose(el) { if (!el || el._gone) return; el._gone = true; clearTimeout(el._t); el.classList.add('out'); setTimeout(() => el.remove(), 230); }
 var AWAYN = { hold: false, notes: [] }; // v245: avisos que chegam junto com a volta vão para o resumo, não viram uma chuva de notificações
 var TOASTQ = []; // v239: avisos que chegam durante a abertura esperam ela acabar
@@ -38,10 +28,7 @@ function toast(msg, ms = 3400, ico) {
   try { if (H_.active) return; } catch (e) {} // pedido do Vander: durante a horda não aparece notificação (o aviso é descartado, não volta depois)
   const box = $('toast'); if (!box) return;
   for (const el of box.children) if (el._msg === msg && !el._gone) { clearTimeout(el._t); el._t = setTimeout(() => toastClose(el), ms); return; } // a mesma mensagem só renova o tempo
-  const el = document.createElement('div'); el.className = 'tst'; el._msg = msg; el.setAttribute('role', 'status');
-  el.innerHTML = '<span class="ti"><canvas></canvas></span><span class="tt"></span><button class="tx" type="button" aria-label="Fechar aviso">×</button>';
-  el.querySelector('.tt').textContent = msg; const ic = ico || toastIco(msg);
-  try { drawIcon(el.querySelector('canvas'), ic[0], ic[1]); setTimeout(() => icoPlay(el.querySelector('canvas')), 120); } catch (e) { el.querySelector('.ti').remove(); }
+  const el = avisoBalao(msg, ico); el._msg = msg;
   el.querySelector('.tx').addEventListener('click', ev => { ev.stopPropagation(); toastClose(el); });
   let x0 = null; el.addEventListener('pointerdown', e => { x0 = e.clientX; }); el.addEventListener('pointerup', e => { if (x0 !== null && Math.abs(e.clientX - x0) > 50) toastClose(el); x0 = null; });
   box.appendChild(el); const live = [...box.children].filter(c => !c._gone); if (live.length > 3) toastClose(live[0]);
@@ -282,7 +269,7 @@ function hullTick(dt) {
     if (h.userData.forest && leve) { h.visible = false; continue; }
     if (h.userData.sempre) { h.visible = true; continue; } // carroças do Reino Vivo: poucas e de tocar, com contorno em qualquer distância
     const g = h.geometry; let r;
-    if (h.isInstancedMesh) { const bs = g.boundingSphere; if (!bs || bs.radius < 3) { h.visible = true; continue; } v.copy(bs.center); r = bs.radius; } // floresta: uma esfera por fatia, já no mundo
+    if (h.isInstancedMesh) { const bs = g.boundingSphere; if (!bs || bs.radius < 3) { h.visible = true; continue; } v.copy(bs.center).applyMatrix4(h.matrixWorld); r = bs.radius; } // floresta: uma esfera por fatia, girada com ela
     else { if (!g.boundingSphere) g.computeBoundingSphere(); const bs = g.boundingSphere; v.copy(bs.center).applyMatrix4(h.matrixWorld); r = bs.radius * h.matrixWorld.getMaxScaleOnAxis(); }
     h.visible = Math.hypot(v.x, v.z) < HULLS.keepR || v.distanceTo(cam) - r * 0.5 < far;
   }
@@ -313,7 +300,7 @@ function gfxApply(save) {
   if (typeof renderer !== 'undefined' && renderer) { renderer.setPixelRatio(gfxPR()); resize(); }
   if (save) try { localStorage.setItem('torre-gfx', JSON.stringify(GFX)); } catch (e) {}
   document.querySelectorAll('[data-gq]').forEach(b => b.setAttribute('aria-pressed', b.dataset.gq === GFX.q)); if ($('cfgCalm')) { $('cfgCalm').checked = !!GFX.calm; $('cfgFps').checked = !!GFX.fps30; if ($('cfgAuto')) $('cfgAuto').checked = !!GFX.auto; }
-  if ($('gfxNote')) $('gfxNote').textContent = GFX.q === 'alta' ? 'Tudo ligado, imagem mais nítida.' : GFX.q === 'media' ? 'Imagem um pouco menos nítida e sem balões, dragão, moinhos e fumaça ao longe.' : 'O mais leve: imagem simples, sem enfeites ao longe, sem cachoeira e com árvores sem contorno. Ao abrir o jogo de novo ele também desliga a suavização das bordas.';
+  if ($('gfxNote')) $('gfxNote').textContent = GFX.q === 'alta' ? 'Tudo ligado, imagem mais nítida.' : GFX.q === 'media' ? 'Imagem um pouco menos nítida e sem balões, dragão, moinhos e fumaça ao longe.' : 'O mais leve: imagem simples, sem o brilho da magia, sem enfeites ao longe, sem cachoeira e com árvores sem contorno. Ao abrir o jogo de novo ele também desliga a suavização das bordas.';
 }
 const reducedMo = () => GFX.calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
 function juice(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); clearTimeout(el._jt); el._jt = setTimeout(() => el.classList.remove(cls), 800); }
@@ -524,7 +511,7 @@ function armNums(el, linhas) {
   const h = linhas.map(([nome, a, b, tipo]) => `<p class="${tipo || ''}"><span>${nome}</span><b>${a && b && a !== b ? `${curto(a, b)}${SETA_NUM}<em>${b}</em>` : a || `<em>${b}</em>`}</b></p>`).join('');
   if (el._nums !== h) { el._nums = h; el.querySelector('.nums').innerHTML = h; }
 }
-const ARM_NUM = { dano: 'Dano', cad: 'Tiros e dano', toque: 'Dano', gelo: 'Lentidão', saque: 'Fragmentos', muralha: 'Vida do escudo', altar: 'Mana' };
+const ARM_NUM = { dano: 'Dano', cad: 'Rapidez e dano', toque: 'Dano', gelo: 'Lentidão', saque: 'Fragmentos', muralha: 'Vida do escudo', altar: 'Mana' };
 // cada nível de dificuldade tem um lado ruim e um prêmio
 const PACT_NUM = {
   carne: [['Vida deles', l => `+${fmtPct(0.4 * l)}`], ['Fragmentos', l => `+${fmtPct(0.35 * l)}`]],

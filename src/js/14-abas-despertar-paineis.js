@@ -72,7 +72,7 @@ document.addEventListener('pointerover', e => { const t = e.target; if (!t.close
 const ICOIDLE = { t: 0 };
 setInterval(() => { if (document.hidden || document.body.classList.contains('calm') || (typeof INTRO !== 'undefined' && INTRO.on)) return;
   const vis = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
-  const L = [...document.querySelectorAll('.book canvas.ia, .book img.th, #toast canvas.ia')].filter(vis); if (L.length) icoPlay(L[Math.random() * L.length | 0]);
+  const L = [...document.querySelectorAll('.book canvas.ia, .book img.th')].filter(vis); if (L.length) icoPlay(L[Math.random() * L.length | 0]);
   const C = [...document.querySelectorAll('.ccard, .wcard')].filter(c => !c.classList.contains('play') && c.querySelector('svg') && vis(c)); if (C.length && Math.random() < 0.6) { const c = C[Math.random() * C.length | 0]; c.classList.add('play'); clearTimeout(c._st); c._st = setTimeout(() => animSettle(c, 'play'), 1900); }
 }, 2600);
 function cardsEnter(panel) { if (!panel || document.body.classList.contains('calm')) return; panel.querySelectorAll('.ccard, .wcard').forEach((c, k) => { if (!c.offsetParent) return; c.style.setProperty('--k', k); c.classList.remove('enter'); void c.offsetWidth; c.classList.add('enter'); clearTimeout(c._et); c._et = setTimeout(() => c.classList.remove('enter'), 600 + k * 55); }); }
@@ -277,7 +277,7 @@ let dailyReady = false;
 // v159: festa de Círculo novo: faixa no topo, runas do chão acendem, ondas na clareira, mago gira o cajado e a barra do Círculo brilha
 function circBanner(f) {
   if (H_.active) return; // sem faixa durante a horda
-  const B = $('circBanner');
+  const B = $('circBanner'); B.querySelector('.bico').style.backgroundImage = `url(${ICO3D_IMG.bo_circulo || ''})`;
   $('circN').textContent = 'Novo círculo'; $('circName').textContent = `Círculo Estelar ${f + 1}`; B.hidden = false; B.classList.remove('go'); void B.offsetWidth; B.classList.add('go');
   clearTimeout(B._t); B._t = setTimeout(() => { B.hidden = true; }, 3600);
 }
@@ -314,14 +314,14 @@ function renderUI() {
   const a = floorReq(f), b = floorReq(f + 1); $('floorMeter').style.width = (Math.min(1, (S.lifeMana - a) / (b - a)) * 100).toFixed(1) + '%';
   const m = mps(); const left = b - S.lifeMana;
   $('floorNext').textContent = `Próximo círculo em ${fmt(left)} de mana` + (m > 0 ? ` (cerca de ${fmtTime(left / m)})` : '');
-  $('buffline').textContent = H_.active ? '' : [buffMult() > 1 ? `${S.buff.name || 'Fúria Arcana'} ×${S.buff.mult} · ${Math.ceil((S.buff.until - Date.now())/1000)}s` : '', rainMult() > 1 ? `Chuva de Mana: toques ×${RAIN.mult} · ${Math.ceil((RAIN.until - Date.now())/1000)}s` : ''].filter(Boolean).join('  ·  ');
+  bonusUi();
   const hintTxt = H_.active ? `<span class="war${S.wave > 9999 ? ' longo' : ''}">Horda ${S.wave}</span>` : S.totalClicks < 8 ? '<b>Toque na torre</b> para canalizar mana' : '';
   if ($('hintLine').innerHTML !== hintTxt) $('hintLine').innerHTML = hintTxt;
-  $('hint').classList.toggle('off', !hintTxt && !$('buffline').textContent);
+  $('hint').classList.toggle('off', !hintTxt);
   $('clock').textContent = CYC.phase === 'day' ? (WX_NAME[WX.st] ? `${WX.storm && WX.st === 'chuva' ? 'Tempestade' : WX_NAME[WX.st]} · ${WX.st === 'arcoiris' ? '' : 'noite em '}${fmtTime(CYC.left)}` : `Dia · anoitece em ${fmtTime(CYC.left)}`) : H_.active ? (BLOOD.on ? `Lua de Sangue · horda ${S.wave}` : `Noite · horda ${S.wave}`) : 'Noite calma';
   $('clock').classList.toggle('night', CYC.phase === 'night');
   $('waitBtn').hidden = CYC.phase !== 'day' || CYC.left <= 3 || curTab === 'war'; // v265: na aba Batalha o botão já está no painel (não aparece duas vezes)
-  $('wallBox').hidden = !H_.active; $('wallTxt').textContent = `Escudo mágico ${fmt(Math.max(0, wall))} / ${fmt(wallMax())}`; $('wallFill').style.width = (Math.max(0, wall) / wallMax() * 100).toFixed(1) + '%';
+  barraEscudo();
   $('relDot').hidden = !unseenRelic;
   // desempenho (v268): as listas de Familiares, Melhorias e Batalha só são refeitas 10x/s com a aba aberta; fechadas, 1x/s (só para o ponto de aviso da aba)
   if (curTab === 'fam' || curTab === 'upg' || curTab === 'war' || (_shopAcc = (_shopAcc + 1) % 10) === 0) renderShop(); if (H_.active || document.body.classList.contains('inwar')) { document.body.classList.toggle('inwar', H_.active); renderSpellBar(); } resTick(); renderLib(); alqTick(); renderAlq(); renderMem(); renderForge(); renderCastle(); contrTick(); renderContr(); renderFus(); if (curTab === 'awk' || !$('sndPanel').hidden) renderStats(); else if (TREEV.open) renderEnch(); if (uiTick % 10 === 0) { checkAchs(); const d = blessForce ?? new Date().getDay(); if (d !== blessDay || !$('blessChip').textContent) { blessDay = d; _mc.v = -1; renderBless(); } } if (curTab === 'war' || uiTick % 5 === 0) renderWar(); uiTick++;

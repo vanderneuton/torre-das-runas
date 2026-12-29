@@ -320,7 +320,7 @@ function awaySim(earned) {
 }
 function awayNotes() {
   const L = AWAYN.notes, ul = $('awayNotes'); if (!ul) return; $('awayNoteSec').hidden = !L.length; $('awayNoteN').textContent = L.length > 1 ? `(${L.length})` : '';
-  for (let i = ul.children.length; i < L.length; i++) { const [msg, ico] = L[i], li = document.createElement('li'); li.innerHTML = '<canvas></canvas><span></span>'; li.lastChild.textContent = msg; try { const ic = ico || toastIco(msg); drawIcon(li.firstChild, ic[0], ic[1]); } catch (e) { li.firstChild.remove(); } ul.appendChild(li); }
+  for (let i = ul.children.length; i < L.length; i++) { const [msg, ico] = L[i], li = document.createElement('li'), tx = document.createElement('span'); tx.textContent = msg; li.append(medalhao(...avisoArte(msg, ico)), tx); ul.appendChild(li); }
 }
 // v253 (pedido do Vander): painel "De onde vem sua mana": todos os bônus de produção ativos, do maior para o menor
 function manaSources() {
@@ -454,20 +454,10 @@ function renderGarden() { // em cima os seis canteiros; embaixo, o que dá para 
 $('garPlots').addEventListener('click', e => { const b = e.target.closest('.avc'); if (!b || b.disabled) return; const i = +b.dataset.i, p = gardenPlot(i); GARV.sel = i; if (p && plotGrowth(p) >= 1) gardenHarvest(i); renderGarden(); });
 $('garSel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.dataset.seed) { const i = GARV.sel; GARV.sel = -1; gardenPlant(i, b.dataset.seed); } else gardenHarvest(GARV.sel); renderGarden(); });
 // ---- 3D: canteiros de terra com borda de madeira e plantas que crescem ----
-function soilCanvas() { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#6a4a32'; g.fillRect(0, 0, 128, 128);
-  for (let i = 0; i < 5; i++) { const y = 12 + i * 26; g.fillStyle = '#7d5a3c'; g.fillRect(0, y, 128, 12); g.fillStyle = '#54381f'; g.fillRect(0, y + 12, 128, 3); }
-  for (let i = 0; i < 90; i++) { g.fillStyle = Math.random() < 0.5 ? '#8a6848' : '#4a3020'; g.fillRect(Math.random() * 128, Math.random() * 128, 2 + Math.random() * 3, 2); } return c; }
 function buildGarden() {
   const G = new THREE.Group(), x0 = Math.sin(GARDEN_POS.a) * GARDEN_POS.r, z0 = Math.cos(GARDEN_POS.a) * GARDEN_POS.r; G.position.set(x0, Math.max(0, landH(GARDEN_POS.r)), z0); G.rotation.y = Math.atan2(-x0, -z0); G.scale.setScalar(1.3);
-  const parts = new THREE.Group(), soil = std('#ffffff', { map: _tex(soilCanvas(), 1, 1) }), wood = std('#9a6a3a', { map: _tex(barkCanvas(), 1, 1) });
-  GARV.local = [];
-  for (let i = 0; i < 6; i++) { const cx = (i % 3 - 1) * 2.3, cz = (Math.floor(i / 3) - 0.5) * 2.3; GARV.local.push([cx, cz]);
-    parts.add(mesh(new THREE.BoxGeometry(1.8, 0.28, 1.8), soil, cx, 0.14, cz));
-    [[0, 0.96, 2.04, 0.14], [0, -0.96, 2.04, 0.14], [0.96, 0, 0.14, 1.78], [-0.96, 0, 0.14, 1.78]].forEach(([dx, dz, w, d]) => parts.add(mesh(new THREE.BoxGeometry(w, 0.36, d), wood, cx + dx, 0.18, cz + dz))); }
-  // cerquinha baixa nos cantos e uma placa
-  [[-3.7, -2.6], [3.7, -2.6], [-3.7, 2.6], [3.7, 2.6]].forEach(([x, z]) => parts.add(mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.9, 6), wood, x, 0.45, z)));
-  const sign = mesh(new THREE.BoxGeometry(1.2, 0.6, 0.1), wood, 0, 0.95, 2.95); parts.add(sign); parts.add(mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.9, 5), wood, 0, 0.45, 2.95));
-  G.add(mergeByMat(parts)); scene.add(G); G.updateMatrixWorld(true);
+  GARV.local = []; for (let i = 0; i < 6; i++) GARV.local.push([(i % 3 - 1) * 2.3, (Math.floor(i / 3) - 0.5) * 2.3]); // centro de cada canteiro (igual a canteiros() em modelos/bonecos.py)
+  G.add(outline(boneco('cant'))); scene.add(G); G.updateMatrixWorld(true);
   GARV.plots = GARV.local.map(([cx, cz]) => new THREE.Vector3(cx, 0, cz).applyMatrix4(G.matrixWorld));
   GARV.g = G; GARV.built = []; GARV.sparkM = new THREE.SpriteMaterial({ map: spriteTex('rgba(255,255,230,1)', 'rgba(255,220,120,.5)'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
 }
@@ -484,15 +474,7 @@ const wellMult = () => S.well && S.well.wishUntil > Date.now() ? 2 : 1;
 const wellReady = () => Date.now() >= ((S.well && S.well.next) || 0);
 function buildWell() {
   const G = new THREE.Group(), x0 = Math.sin(WELL.a) * WELL.r, z0 = Math.cos(WELL.a) * WELL.r; G.position.set(x0, Math.max(0, landH(WELL.r)), z0); G.rotation.y = Math.atan2(-x0, -z0) + 0.6; G.scale.setScalar(1.25);
-  const parts = new THREE.Group(), stone = std('#9aa0b5', { map: _tex(cobbleCanvas(), 2, 0.6) }), wood = std('#8a5a32', { map: _tex(barkCanvas(), 1, 1) }), roof = std('#c4384a');
-  parts.add(mesh(new THREE.CylinderGeometry(1.5, 1.6, 1.2, 16, 1, true), stone, 0, 0.6, 0)); parts.add(mesh(new THREE.TorusGeometry(1.52, 0.18, 6, 18), stone, 0, 1.2, 0)); parts.children[1].rotation.x = Math.PI / 2;
-  parts.add(mesh(new THREE.CylinderGeometry(1.4, 1.4, 0.2, 16), stone, 0, 0.1, 0));
-  [-1, 1].forEach(s => parts.add(mesh(new THREE.BoxGeometry(0.2, 2.6, 0.2), wood, s * 1.45, 1.6, 0)));
-  const ax = mesh(new THREE.CylinderGeometry(0.1, 0.1, 3.2, 8), wood, 0, 2.55, 0); ax.rotation.z = Math.PI / 2; parts.add(ax);
-  parts.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.3, 4), wood, 0, 1.9, 0)); parts.add(mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.4, 10), wood, 0, 1.2 + 0.05, 0));
-  const cr = mesh(new THREE.BoxGeometry(0.08, 0.5, 0.08), wood, 1.7, 2.35, 0); parts.add(cr);
-  [-1, 1].forEach(s => { const r = mesh(new THREE.BoxGeometry(3.5, 0.12, 1.5), roof, 0, 3.25, s * 0.62); r.rotation.x = s * 0.62; parts.add(r); });
-  G.add(mergeByMat(parts));
+  G.add(outline(boneco('poco')));
   WELL.water = new THREE.Mesh(new THREE.CircleGeometry(1.38, 20), new THREE.MeshBasicMaterial({ color: '#3fa0d8' })); WELL.water.rotation.x = -Math.PI / 2; WELL.water.position.y = 0.95; G.add(WELL.water);
   WELL.spark = new THREE.Sprite(new THREE.SpriteMaterial({ map: spriteTex('rgba(255,255,230,1)', 'rgba(127,227,212,.55)'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); WELL.spark.position.y = 1.4; G.add(WELL.spark);
   WELL.coin = mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.06, 14), glow('#ffd36a', 0.6)); WELL.coin.visible = false; scene.add(WELL.coin);

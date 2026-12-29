@@ -1,0 +1,69 @@
+/* ---------- cometa e placas dos bônus (pedido do Vander): fotos dos modelos do Blender com as letras do jogo por cima (16-bonus-arte.js) ---------- */
+.comet { width: 172px; height: 95px; margin: -47px 0 0 -127px; }
+.comet .tail, .comet .tail::after, .comet .head { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 0; filter: none; background: center / 100% 100% no-repeat; }
+.comet .tail { background-image: var(--b-caudaA); animation: cauda .36s steps(1) infinite; }
+.comet .tail::after { content: ''; background-image: var(--b-caudaB); opacity: 0; animation: cauda2 .36s steps(1) infinite; }
+.comet .head { background-image: var(--b-cabeca); transform-origin: 73.75% 50%; animation: cometag 1.5s linear infinite; }
+@keyframes cauda { 50% { background-image: none; } }
+@keyframes cauda2 { 50% { opacity: 1; } }
+@keyframes cometag { 0%, 100% { transform: rotate(-7deg) scale(1); } 50% { transform: rotate(7deg) scale(1.05); } }
+.comet s { position: absolute; width: 15px; height: 15px; left: 34%; top: 30%; background: #05060c; clip-path: var(--estr); animation: poeira .9s linear infinite; }
+.comet s::after { content: ''; position: absolute; inset: 3.4px; background: #ffe27a; clip-path: inherit; }
+.comet s:nth-of-type(2) { top: 62%; left: 26%; animation-delay: -.3s; } .comet s:nth-of-type(3) { top: 46%; left: 14%; animation-delay: -.6s; }
+@keyframes poeira { 0% { transform: translateX(30px) scale(.3); } 35% { transform: translateX(0) scale(1.1); } 100% { transform: translateX(-52px) scale(0) rotate(90deg); } }
+:root { --estr: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); --raio: polygon(50% 0, 57% 27%, 75% 7%, 70% 33%, 97% 27%, 76% 46%, 100% 58%, 74% 62%, 87% 88%, 62% 73%, 54% 100%, 45% 74%, 24% 93%, 29% 67%, 2% 71%, 24% 53%, 0 38%, 27% 36%, 14% 11%, 40% 27%); }
+
+/* o estouro de quando o cometa é pego */
+.estouro { position: absolute; width: 0; height: 0; } .estouro i, .estouro s { position: absolute; }
+.estouro i { width: 170px; height: 170px; margin: -85px; clip-path: var(--raio); animation: estoura .5s cubic-bezier(.2,.9,.3,1) both; }
+.estouro .e1 { background: #05060c; } .estouro .e2 { background: #ff6ab8; --k: .9; } .estouro .e3 { background: #fff0a0; --k: .6; }
+@keyframes estoura { 0% { transform: scale(.1) rotate(-20deg); } 45% { transform: scale(var(--k, 1)); opacity: 1; } 75% { opacity: 1; } 100% { transform: scale(calc(var(--k, 1) * .7)) rotate(16deg); opacity: 0; } }
+.estouro s { width: 22px; height: 22px; margin: -11px; background: #05060c; clip-path: var(--estr); animation: estilha .75s cubic-bezier(.1,.7,.4,1) both; } .estouro s::after { content: ''; position: absolute; inset: 4.6px; background: #ffe27a; clip-path: inherit; } .estouro s:nth-of-type(odd)::after { background: #8fe8ff; }
+@keyframes estilha { 0% { transform: scale(.3); } 40% { transform: translate(calc(var(--x) * .8), calc(var(--y) * .8)) scale(1.2); } 100% { transform: translate(var(--x), var(--y)) scale(0) rotate(120deg); } }
+
+/* a placa */
+html.lago .bonusbox { visibility: hidden; }
+.bonusbox { position: fixed; z-index: 5; left: 0; right: calc(var(--panel) + var(--gap)); bottom: 118px; display: flex; justify-content: center; gap: 10px; pointer-events: none; transition: transform .25s; }
+.bplaca, .circban { --w: 250px; position: relative; flex: none; box-sizing: border-box; width: var(--w); height: calc(var(--w) * .38333); font: 400 calc(var(--w) * .078)/1 var(--f-fantasy); color: #fff; white-space: nowrap; background: center / 100% 100% no-repeat; }
+.bfundo { inset: 0; background: center / 100% 100% no-repeat; } .furia .bfundo { background-image: var(--b-furia); } .pocao .bfundo { background-image: var(--b-pocao); } .chuva .bfundo { background-image: var(--b-chuva); }
+.bplaca > * { position: absolute; }
+.bplaca b, .bplaca span, .circban b, .circban span { font-weight: 400; -webkit-text-stroke: calc(var(--w) * .018) #05060c; paint-order: stroke fill; text-shadow: 0 calc(var(--w) * .006) 0 #05060c; letter-spacing: .01em; }
+.bico { left: 18.2%; top: 50%; width: 32%; aspect-ratio: 1; margin: -16% 0 0 -16%; background: center / contain no-repeat; animation: bonusico 1.6s ease-in-out infinite; }
+@keyframes bonusico { 0%, 100% { transform: rotate(-4deg) scale(1); } 50% { transform: rotate(4deg) scale(1.09); } }
+.bnome { left: 35.2%; top: 26.5%; } .bplaca.pocao .bnome { font-size: .86em; top: 27.5%; }
+.bfaz small { font-size: 1em; } .bfaz { left: 35.2%; top: 49%; font-size: .8em; color: #f3e8ff; } .bfaz em { font-style: normal; font-size: 1.28em; color: #ffe27a; }
+.bplaca .bseg { right: 12.6%; top: 51.5%; font-size: .8em; color: #fff; }
+.btempo { left: 35.2%; right: 12.6%; top: 70%; height: 6.5%; border-radius: 9px; background: #05060c; border: solid #05060c; border-width: calc(var(--w) * .008); overflow: hidden; }
+.btempo u { position: absolute; inset: 0; border-radius: 9px; background: linear-gradient(#fff3b0 45%, #ffc62e 45%); transform-origin: 0 50%; }
+.bplaca.chuva .btempo u { background: linear-gradient(#d8fffa 45%, #5fe0d0 45%); } .bplaca.pocao .btempo u { background: linear-gradient(#ffd0e0 45%, #ff6a9c 45%); }
+.bplaca.fim .bseg { color: #ff8f9c; animation: bonusfim .5s ease-in-out infinite alternate; } @keyframes bonusfim { to { transform: scale(1.22); } }
+.bplaca.mais { animation: bonusmais .45s ease-out; } @keyframes bonusmais { 40% { transform: scale(1.18) rotate(-2deg); } }
+.bplaca.sai { animation: bonussai .3s ease-in forwards; } @keyframes bonussai { 30% { transform: scale(1.1); } 100% { transform: scale(.2); opacity: 0; } }
+.bplaca.entra { z-index: 2; }
+/* o clarão de desenho atrás da placa, só enquanto ela está grande no meio */
+.braio { display: none; left: 50%; top: 50%; } .entra .braio { display: block; } .braio::before, .braio::after { content: ''; position: absolute; width: calc(var(--w) * 1.3); height: calc(var(--w) * .84); margin: calc(var(--w) * -.42) 0 0 calc(var(--w) * -.65); clip-path: var(--raio); background: #05060c; animation: bonusraio 1.35s ease-out both; }
+.braio::after { --k: .93; background: #ffd84a; } .chuva .braio::after { background: #8ff0ff; } .pocao .braio::after { background: #b8ff9a; }
+@keyframes bonusraio { 0% { transform: scale(.1) rotate(-12deg); } 22% { transform: scale(var(--k, 1)); } 72% { transform: scale(calc(var(--k, 1) * 1.04)) rotate(3deg); opacity: 1; } 100% { transform: scale(calc(var(--k, 1) * .35)) rotate(8deg); opacity: 0; } }
+
+/* Novo círculo: a mesma placa, no alto */
+.circban { position: fixed; display: block; padding: 0; border: 0; border-radius: 0; box-shadow: none; background-color: transparent; background-image: var(--b-circulo); left: calc((100% - var(--panel) - var(--gap)) / 2); }
+.circban[hidden] { display: none; }
+.circban div { position: absolute; left: 35.2%; right: 9%; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 5%; }
+.circban b { font-size: calc(var(--w) * .092); line-height: 1; } .circban span { font: 400 calc(var(--w) * .064)/1 var(--f-fantasy); color: #e6ecff; }
+.circban .bico { position: absolute; animation: none; } .circban.go .bico { animation: circgira 3.6s ease-out; } @keyframes circgira { 0% { transform: rotate(-200deg) scale(.4); } 30% { transform: rotate(0) scale(1.12); } 40%, 100% { transform: none; } }
+
+.floaters { z-index: 4; } /* por cima da barra do compasso */
+/* prêmios que sobem na tela: nome colorido em cima, valor grande embaixo */
+.floater.f2 { text-shadow: none; -webkit-text-stroke: 4px #05060c; paint-order: stroke fill; }
+.floater.f2.premio { display: flex; flex-direction: column; align-items: center; gap: 1px; font: 400 17px/1.05 var(--f-fantasy) !important; letter-spacing: .01em; animation: premio 1.7s cubic-bezier(.2,.7,.3,1) forwards; -webkit-text-stroke-width: 5px; }
+.floater.premio .pv { display: flex; align-items: center; gap: 5px; font-size: 24px; color: #fff; } .floater.premio .pv img { width: 25px; height: 25px; }
+@keyframes premio { 0% { transform: translate(-50%, 8px) scale(.3) rotate(var(--rot)); opacity: 0; } 12% { transform: translate(-50%, -8px) scale(1.22); opacity: 1; } 20% { transform: translate(-50%, -8px) scale(1); } 75% { transform: translate(-50%, -34px); opacity: 1; } 100% { transform: translate(-50%, -62px) scale(.8); opacity: 0; } }
+
+@media (max-width: 860px) {
+  .bonusbox { left: 10px; right: 62px; top: 108px; bottom: auto; gap: 4px; } .bplaca { --w: 206px; } .bonusbox.dois .bplaca { --w: 157px; } .bonusbox.dois .bplaca { font-size: 13px; } .bonusbox.dois .bfaz small { display: none; } .bonusbox.dois .bplaca :is(.bfaz, .bseg) { font-size: 12px; } .bonusbox.dois .bplaca.pocao .bnome { font-size: 12px; }
+  .circban { --w: 230px; left: 50%; top: 104px; }
+  .wrap:has(#circBanner:not([hidden])) .bonusbox { transform: translateY(88px); }
+}
+@media (max-width: 860px) and (max-height: 520px) { .bonusbox { justify-content: flex-start; } .bplaca, .bonusbox.dois .bplaca { --w: 157px; font-size: 13px; } .bplaca.pocao .bnome { font-size: 12px; } .bfaz small { display: none; } .bplaca .bfaz, .bplaca .bseg { font-size: 12px; } }
+body.calm :is(.bico, .comet .head, .comet s), body.calm .comet .tail, body.calm .comet .tail::after, body.calm .bplaca { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .bico, .comet .head, .comet s, .comet .tail, .comet .tail::after, .bplaca, .floater.f2.premio { animation: none !important; } }

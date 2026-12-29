@@ -196,8 +196,8 @@ let nextComet = 0, comet = null;
 function scheduleComet() { let f = 1; if (has('cometa1')) f *= 0.7; if (has('and8')) f *= 0.7; if (has('cir9')) f *= 0.7; f *= 1 - 0.08 * enchLvl('astros'); f /= efM('cometF'); f /= blessMul('comet'); nextComet = Date.now() + (55000 + Math.random() * 80000) * f; }
 function spawnComet() {
   const el = document.createElement('button'); el.className = 'comet'; el.type = 'button'; el.setAttribute('aria-label', 'Cometa de mana: clique para pegar');
-  el.innerHTML = '<span class="tail"></span><span class="head"></span>';
-  const fromLeft = Math.random() < 0.5; const y0 = 30 + Math.random() * H * 0.3; const y1 = y0 + 40 + Math.random() * H * 0.25;
+  el.innerHTML = '<span class="tail"></span><s></s><s></s><s></s><span class="head"></span>';
+  const fromLeft = Math.random() < 0.5; const cel = innerWidth <= 860, y0 = cel ? Math.min(140, H * 0.35) + Math.random() * 50 : 110 + Math.random() * H * 0.22, y1 = y0 + 25 + Math.random() * (cel ? 65 : H * 0.25); // passa por baixo dos contadores e do relógio, sem se esconder atrás deles
   comet = { el, x0: fromLeft ? -120 : W + 120, x1: fromLeft ? W + 120 : -120, y0, y1, t: 0, dur: 6.5 };
   el.addEventListener('pointerdown', ev => { ev.stopPropagation(); catchComet(); });
   el.addEventListener('click', catchComet);
@@ -207,13 +207,13 @@ function moveComet(dt) {
   const c = comet; c.t += dt; const k = c.t / c.dur;
   const x = lerp(c.x0, c.x1, k), y = lerp(c.y0, c.y1, k) - Math.sin(k * Math.PI) * 30;
   const ang = Math.atan2(c.y1 - c.y0, c.x1 - c.x0) * 180 / Math.PI;
-  c.el.style.transform = `translate(${x}px, ${y}px) rotate(${ang}deg)`; c.x = x; c.y = y;
+  c.el.style.transform = `translate(${x}px, ${y}px) rotate(${ang}deg) scaleY(${c.x1 < c.x0 ? -1 : 1})`; c.x = x; c.y = y;
   if (k >= 1) { c.el.remove(); comet = null; scheduleComet(); if (petStage() >= 2 && !H_.active) petCatchComet(c); }
 }
 function catchComet() {
-  if (!comet) return; const { x, y } = comet; comet.el.remove(); comet = null; S.cometsCaught++; dailyAdd('comet'); scheduleComet(); SND.play('cometa');
+  if (!comet) return; const { x, y } = comet; comet.el.remove(); comet = null; S.cometsCaught++; dailyAdd('comet'); scheduleComet(); SND.play('cometa'); cometaEstoura(x, y);
   if (Math.random() < 0.5) { const v = Math.max(mps() * 90, mpc() * 40, 25) * (1 + 0.3 * enchLvl('cauda')) * efM('comet'); gain(v); floatText('+' + fmt(v), x, y, '#f2b45a'); flyGems(x, y, 'mana', 9); /* v262: sem aviso rápido (pedido do Vander) */ }
-  else { const mu = has('cauda2') ? 10 : 7, sec = Math.round((has('cauda') ? 40 : 25) * (1 + Math.min(relicVal('fury'), 1)) * (1 + 0.2 * enchLvl('rastro'))); S.buff = { mult: mu, until: Date.now() + sec * 1000 }; }
+  else { const mu = has('cauda2') ? 10 : 7, sec = Math.round((has('cauda') ? 40 : 25) * (1 + Math.min(relicVal('fury'), 1)) * (1 + 0.2 * enchLvl('rastro'))); S.buff = { mult: mu, until: Date.now() + sec * 1000, dur: sec * 1000 }; }
 }
 
 /* ================= CHUVA DE MANA ================= */
@@ -221,7 +221,7 @@ function catchComet() {
 const RAIN = { until: 0, next: Date.now() + 300000 + Math.random() * 240000, mult: 5, pts: null };
 const rainMult = () => RAIN.until > Date.now() ? RAIN.mult + 2 * enchLvl('chuva') : 1; // Chuva Farta
 function startRain() {
-  RAIN.mult = has('ceugen') ? 8 : 5; RAIN.until = Date.now() + 20000 + 4000 * enchLvl('astros') + 3000 * enchLvl('garoa') + 1000 * efA('rainS'); S.rains = (S.rains || 0) + 1; dailyAdd('rain');
+  RAIN.mult = has('ceugen') ? 8 : 5; RAIN.until = Date.now() + 20000 + 4000 * enchLvl('astros') + 3000 * enchLvl('garoa') + 1000 * efA('rainS'); RAIN.dur = RAIN.until - Date.now(); S.rains = (S.rains || 0) + 1; dailyAdd('rain');
   if (THREEOK) {
     if (!RAIN.pts) {
       const N = 260, P = new Float32Array(N * 3);
@@ -248,12 +248,13 @@ function updateRain(dt) {
 /* ================= MERCADOR VIAJANTE ================= */
 // de dia, depois que as hordas despertam, um mercador visita a entrada da torre por pouco tempo
 const MER = { model: null, tag: null, shop: null, until: 0, next: Date.now() + 120000 + Math.random() * 120000, sold: {}, force: false };
+const MER_ENTRADA = [7.9, 0, 5]; // na rua, na frente da porta da torre (fora do degrau de pedra)
 const merCanCome = () => MER.force || (hordesOpen() && CYC.phase === 'day' && !H_.active);
 function merOffers() {
   const m = Math.max(mps(), 1), war = S.bestWave || 0;
   return [
     { id: 'pocao', name: 'Poção Borbulhante', txt: 'Toda a produção ×3 por 3 minutos', mana: Math.max(m * 300, 500), ok: () => !(S.buff && S.buff.until > Date.now()),
-      buy: () => { S.buff = { mult: 3, until: Date.now() + 180000, name: 'Poção Borbulhante' }; toast('Poção Borbulhante! Toda a produção ×3 por 3 minutos.'); } },
+      buy: () => { S.buff = { mult: 3, until: Date.now() + 180000, dur: 180000, name: 'Poção Borbulhante' }; toast('Poção Borbulhante! Toda a produção ×3 por 3 minutos.'); } },
     { id: 'saco', name: 'Saco de Fragmentos', txt: `+${fmt(15 + 4 * war)} Fragmentos`, mana: Math.max(m * 600, 1000), ok: () => true,
       buy: () => { const v = 15 + 4 * war; S.shards += v; toast(`+${fmt(v)} Fragmentos do mercador.`); } },
     { id: 'reliq', name: 'Caixa Misteriosa', txt: 'Uma relíquia aleatória', shards: 60 + 12 * war, ok: () => true, buy: () => grantRelic(false) },
@@ -275,30 +276,10 @@ function merPick() { // 3 ofertas comuns sorteadas e, às vezes, uma rara
 }
 function merList() { const pick = MER.pick || MER_NORMAL.slice(0, 3); return merOffers().filter(o => pick.includes(o.id));
 }
-function merModel() {
-  const g = new THREE.Group(), st = new THREE.Group();
-  const cloak = std('#3f6a5a'), cloak2 = std('#2f5246'), skin = std('#f1c9a5'), bag = std('#8a5a3a'), strap = std('#5a3f2e'), gold = std('#f2c45a');
-  st.add(mesh(new THREE.ConeGeometry(0.75, 1.8, 10), cloak, 0, 0.9, 0));
-  st.add(mesh(new THREE.SphereGeometry(0.36, 10, 8), cloak2, 0, 1.6, -0.05));
-  st.add(mesh(new THREE.SphereGeometry(0.29, 10, 8), skin, 0, 2.0, 0.14));
-  { const h = mesh(new THREE.ConeGeometry(0.4, 0.7, 10), cloak2, 0, 2.42, -0.06); h.rotation.x = -0.45; st.add(h); } // capuz
-  st.add(mesh(new THREE.SphereGeometry(0.09, 6, 5), std('#c98a6a'), 0, 1.97, 0.44)); // nariz
-  for (const sx of [-1, 1]) st.add(mesh(new THREE.SphereGeometry(0.045, 6, 4), std('#1a1630'), sx * 0.11, 2.07, 0.39)); // olhos
-  { const bd = mesh(new THREE.ConeGeometry(0.2, 0.45, 8), std('#b9a88a'), 0, 1.72, 0.3); bd.rotation.x = Math.PI + 0.3; st.add(bd); } // barba
-  st.add(mesh(new THREE.BoxGeometry(0.95, 1.15, 0.6), bag, 0, 1.55, -0.6)); // mochila enorme
-  st.add(mesh(new THREE.BoxGeometry(1.05, 0.2, 0.7), strap, 0, 2.15, -0.6));
-  { const r = mesh(new THREE.CylinderGeometry(0.22, 0.22, 1.1, 8), std('#b9a88a'), 0, 2.4, -0.6); r.rotation.z = Math.PI / 2; st.add(r); } // tapete enrolado
-  st.add(mesh(new THREE.CylinderGeometry(0.05, 0.06, 2.4, 6), strap, 0.6, 1.2, 0.25)); // cajado
-  st.add(mesh(new THREE.TorusGeometry(0.12, 0.03, 5, 10), gold, 0.6, 2.38, 0.25));
-  st.add(mesh(new THREE.SphereGeometry(0.11, 8, 6), glow('#ffd76b', 1.6), 0.6, 2.2, 0.25)); // lanterna
-  const mm = mergeByMat(st, true); while (mm.children.length) g.add(mm.children[0]);
-  const sp = glowSprite('rgba(255,230,150,.8)', 'rgba(255,190,90,.2)', 1.4); sp.position.set(0.6, 2.2, 0.25); g.add(sp);
-  outline(g); g.scale.setScalar(1.1); return g;
-}
 function spawnMerchant() {
   MER.force = false; MER.sold = {}; MER.pick = merPick(); MER.until = Date.now() + 80000; MER.t = 0;
-  if (THREEOK) { MER.model = merModel(); MER.model.position.set(5.4, 0, 3.4); MER.model.rotation.y = 0.5; scene.add(MER.model); burst3(new THREE.Vector3(5.4, 1, 3.4), 24, '#f2b45a'); }
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'mtag'; b.innerHTML = '<i></i>Mercador'; b.setAttribute('aria-label', 'Mercador Viajante: ver ofertas');
+  if (THREEOK) { MER.model = merModel(); MER.model.position.set(...MER_ENTRADA); MER.model.rotation.y = 0.5; scene.add(MER.model); burst3(new THREE.Vector3(MER_ENTRADA[0], 1, MER_ENTRADA[2]), 24, '#f2b45a'); }
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'mtag'; b.innerHTML = (MER_IMG.reliq ? `<img alt="" src="${MER_IMG.reliq}">` : '') + 'Mercador'; b.setAttribute('aria-label', 'Mercador Viajante: ver ofertas');
   b.addEventListener('pointerdown', e => e.stopPropagation()); b.addEventListener('click', e => { e.stopPropagation(); openMerShop(); });
   $('view').appendChild(b); MER.tag = b;
   toast('Um Mercador Viajante chegou à entrada da torre! Toque nele para ver as ofertas.', 4500); SND.play('cometa');
@@ -325,7 +306,7 @@ function openMerShop() {
   if (MER.shop) { closeMerShop(); return; }
   const d = document.createElement('div'); d.className = 'mshop'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Mercador Viajante');
   d.addEventListener('pointerdown', e => { e.stopPropagation(); if (e.target === d) closeMerShop(); }); d.addEventListener('click', e => e.stopPropagation());
-  d.innerHTML = '<div class="mbox"><div class="mhead"><div><h3>Mercador Viajante</h3><p>"Coisas raras, preços justos! Cada oferta só uma vez."</p></div><button class="cfgclose close" type="button" aria-label="Fechar">✕</button></div><div class="mwallet"></div><div class="mlist"></div><div class="mtime"></div></div>';
+  d.innerHTML = `<div class="mbox"><div class="mcena">${merCena()}<h3>Mercador Viajante</h3><p class="mfala" aria-live="polite">${MER_FALA.oi}</p><div class="mtime"></div><button class="cfgclose close" type="button" aria-label="Fechar">✕</button></div><div class="mcaixa"><div class="mwallet"></div><div class="mlist"></div></div></div>`;
   d.querySelector('.close').addEventListener('click', closeMerShop);
   document.body.appendChild(d); MER.shop = d; renderMerShop(); d.querySelector('.close').focus();
 }
@@ -333,24 +314,26 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && MER.shop) 
 function renderMerShop() { // cria os botões uma vez e depois só atualiza (não recriar: o toque se perderia)
   if (!MER.shop) return; const list = MER.shop.querySelector('.mlist');
   MER.shop.querySelector('.mwallet').innerHTML = `<span class="mw mana">${curIco('mana')}${fmt(S.mana)}</span><span class="mw shard">${curIco('shard')}${fmt(S.shards)}</span>`;
-  MER.shop.querySelector('.mtime').textContent = `O mercador vai embora em ${fmtTime((MER.until - Date.now()) / 1000)}`;
+  MER.shop.querySelector('.mtime').textContent = `Vai embora em ${atTempo((MER.until - Date.now()) / 1000)}`;
   merList().forEach(o => {
     let b = list.querySelector(`[data-o="${o.id}"]`);
     if (!b) {
       b = document.createElement('button'); b.type = 'button'; b.className = 'moffer'; b.dataset.o = o.id;
-      b.innerHTML = `<svg class="oico" viewBox="0 0 64 64" aria-hidden="true">${celInner(MER_ICO[o.id] || '', '0 0 64 64')}</svg><b></b><small></small><span class="price"></span>`; b.querySelector('b').textContent = o.name; if (o.rare) { b.classList.add('rare'); b.querySelector('b').insertAdjacentHTML('beforeend', ' <em>raro</em>'); }
+      const arte = MER_IMG[o.id] ? `<img class="oico" alt="" src="${MER_IMG[o.id]}">` : `<svg class="oico" viewBox="0 0 64 64" aria-hidden="true">${celInner(MER_ICO[o.id] || '', '0 0 64 64')}</svg>`;
+      b.innerHTML = `<span class="plc">${arte}${o.rare ? '<em>Raro</em>' : ''}</span><span class="cx"><b></b><small></small><span class="price"></span></span>`; b.querySelector('b').textContent = o.name; b.classList.toggle('rare', !!o.rare);
       b.addEventListener('click', () => {
         const of = merOffers().find(x => x.id === o.id);
         if (MER.sold[of.id] || !of.ok()) return;
         if (of.mana) { if (S.mana < of.mana) return; S.mana -= of.mana; } else { if (S.shards < of.shards) return; S.shards -= of.shards; }
         MER.sold[of.id] = true; S.merBought = (S.merBought || 0) + 1; dailyAdd('mer'); of.buy(); SND.play('melhoria'); renderMerShop();
-        if (Object.keys(MER.sold).length >= merList().length) setTimeout(() => leaveMerchant(), 1200);
+        const fim = Object.keys(MER.sold).length >= merList().length; merFala(fim ? MER_FALA.fim : MER_FALA.vendeu[(S.merBought - 1) % 3]);
+        if (fim) setTimeout(() => leaveMerchant(), 1600);
       });
       list.appendChild(b);
     }
     const sold = MER.sold[o.id], na = !o.ok(), afford = o.mana ? S.mana >= o.mana : S.shards >= o.shards, key = sold ? 'sold' : na ? 'na' : (o.mana ? 'm' : 's') + fmt(o.mana || o.shards) + afford;
     b.querySelector('small').textContent = o.txt;
-    const pr = b.querySelector('.price'); if (pr.dataset.k !== key) { pr.dataset.k = key; pr.innerHTML = sold ? 'Vendido' : na ? 'Indisponível' : `${curIco(o.mana ? 'mana' : 'shard')}<span>${fmt(o.mana || o.shards)}</span>`; pr.className = 'price ' + (o.mana ? 'mana' : 'shard') + (afford ? '' : ' cant'); }
+    const pr = b.querySelector('.price'); if (pr.dataset.k !== key) { pr.dataset.k = key; pr.innerHTML = sold ? 'Vendido' : na ? 'Indisponível' : `Comprar <span class="val">${curIco(o.mana ? 'mana' : 'shard')}${fmt(o.mana || o.shards)}</span>`; pr.className = 'price ' + (sold || na ? 'fora' : (o.mana ? 'mana' : 'shard') + (afford ? '' : ' cant')); }
     b.classList.toggle('sold', !!sold); b.disabled = !!sold || !afford || !o.ok();
   });
 }
@@ -359,10 +342,12 @@ function updateMerchant(dt, t) {
   const here = !!MER.tag;
   if (!here) { if (Date.now() > MER.next && merCanCome()) spawnMerchant(); return; }
   if (Date.now() > MER.until || H_.active || CYC.phase !== 'day') { leaveMerchant(); return; }
-  if (MER.model) { MER.t += dt; MER.model.position.y = Math.abs(Math.sin(MER.t * 3)) * 0.06; }
-  const p = MER.model ? toScreen(_mtv.set(5.4, 3.4, 3.4)) : { x: W / 2, y: H - 120 };
-  const off = !MER.model || p.x < 0 || p.x > W || p.y < 30 || p.y > H; // fora da tela: etiqueta presa embaixo
-  MER.tag.style.transform = `translate(${off ? W / 2 : p.x}px, ${off ? H - 90 : p.y}px) translate(-50%, -100%)`;
+  if (MER.model) { MER.t += dt; MER.model.position.y = MER_ENTRADA[1] + Math.abs(Math.sin(MER.t * 3)) * 0.06; const a = MER.t % 5; MER.model.userData.braco.rotation.z = a < 1.6 ? Math.sin(a / 1.6 * Math.PI * 4) * 0.22 : 0; } // de vez em quando acena com a moeda
+  const p = MER.model ? toScreen(_mtv.set(MER_ENTRADA[0], 3.6, MER_ENTRADA[2])) : { x: W / 2, y: H - 120 };
+  // celular: o painel e o Círculo Estelar tapam a parte de baixo; a etiqueta sobe para cima deles, no canto direito
+  if ((MER.lim = MER.lim || { t: 0 }).t <= Date.now()) { const f = document.querySelector('.floorbar').getBoundingClientRect(); MER.lim = { t: Date.now() + 400, y: innerWidth <= 860 && f.height ? f.top - 62 : 0 }; }
+  const cel = MER.lim.y, off = !MER.model || p.x < 0 || p.x > W || p.y < 30 || p.y > (cel || H); // fora da tela: etiqueta presa embaixo
+  MER.tag.style.transform = off && cel ? `translate(${W - 10}px, ${cel}px) translate(-100%, -100%)` : `translate(${off ? W / 2 : p.x}px, ${off ? H - 90 : p.y}px) translate(-50%, -100%)`;
   if (MER.shop && (merUi += dt) > 0.5) { merUi = 0; renderMerShop(); }
 }
 const _mtv = THREEOK ? new THREE.Vector3() : null;

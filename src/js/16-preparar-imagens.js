@@ -14,7 +14,7 @@ function juntaPronta(nome, v) {
 // os que só ficam na memória enquanto o jogo está aberto
 function prontasNaMemoria() {
   const m = PRONTAS && PRONTAS.memoria; if (!m) return;
-  Object.assign(CASTF, m.cast); Object.assign(CAMF, m.caminho); m.cajado.forEach(([k, u]) => CAJADO_IMG.set(k, u)); m.raposa.forEach(([k, u]) => PETF.set(k, u)); BAU_IMG = m.bau;
+  Object.assign(CASTF, m.cast); Object.assign(CAMF, m.caminho); m.cajado.forEach(([k, u]) => CAJADO_IMG.set(k, u)); m.raposa.forEach(([k, u]) => PETF.set(k, u)); m.galeria.forEach(([k, u]) => GALF.set(k, u)); BAU_IMG = m.bau;
 }
 // desenhos que antes só eram feitos quando a tela pedia: um por vez, com um respiro entre eles
 function prepExtras() {
@@ -35,12 +35,13 @@ function prepExtras() {
   um(() => cajadoFoto(skinLv('mat'), 0)); um(() => cajadoFoto());
   PET_ST.forEach((_, i) => um(() => petFoto(i)));
   um(() => petDeitado(petStage()));
+  galeriaQuem().forEach(id => um(() => galeriaFoto(id)));
   FOES.forEach(f => um(() => foeThumb(f)));
   return L;
 }
 // abre (decodifica) cada desenho antes da primeira vez que ele aparece
 async function prepAbre() {
-  const todas = [THUMB, ICO3D_IMG, COL_IMG, AW_IMG, TR_IMG, AT_IMG, BESTV.pics, CASTF, CAMF, Object.fromEntries(CAJADO_IMG), [BAU_IMG, ARTE_MUSEU, ARTE_DESPERTAR, ARTE_SALAO, ARTE_ATELIE, ARTE_TOCA], Object.values(COSF.c ? COSF.c.f : {}).map(f => f[1])]
+  const todas = [THUMB, BONUSF, ICO3D_IMG, COL_IMG, AW_IMG, TR_IMG, AT_IMG, MER_IMG, BESTV.pics, CASTF, CAMF, Object.fromEntries(CAJADO_IMG), [BAU_IMG, ARTE_MUSEU, ARTE_DESPERTAR, ARTE_SALAO, ARTE_ATELIE, ARTE_TOCA, ARTE_GALERIA], [...GALF.values()].map(f => f[0]), Object.values(COSF.c ? COSF.c.f : {}).map(f => f[1])]
     .flatMap(o => Object.values(o)).filter(u => typeof u === 'string' && u.startsWith('data:image') && !PREP.vistas.has(u));
   await Promise.all(todas.map(u => { PREP.vistas.add(u); const i = new Image(); i.src = u; PREP.guarda.push(i); return i.decode ? i.decode().catch(() => {}) : null; }));
 }

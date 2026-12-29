@@ -15,10 +15,10 @@ function frame(now) {
   if (TRNG.cur) trnTick(dt);
   if (THREEOK) {
     const sig = GENS.map(g => Math.min(S.gens[g.id], SHOW_MAX) + (has('look_' + g.id) ? 'f' : '')).join(','); if (sig !== famCount) { famCount = sig; layoutFamiliars(); }
-    updateWorld(dt, t); ceuTick(dt, t); updateParts(dt); updateFx(dt); updateSummons(dt); hullTick(dt); autoQTick(rawDt);
+    updateWorld(dt, t); ceuTick(dt, t); updateParts(dt); updateFx(dt); updateSummons(dt); hullTick(dt); autoQTick(rawDt); vidaTick(dt, t);
     // desempenho (v268): com uma tela cheia aberta por cima (Árvore Rúnica, treino, presente, resumo, fontes de mana), a torre quase não aparece: desenha 12 vezes por segundo em vez de 60
     // enquanto a abertura prepara os desenhos, a torre está coberta: só os primeiros quadros são pintados
-    if (OPEN.on && !OPEN.ready && OPEN.n > 6) {} else if (!coverOpen() || (coverAcc += dt) >= 0.083) { coverAcc = 0; foeDraw(); renderer.render(scene, camera); }
+    if (OPEN.on && !OPEN.ready && OPEN.n > 6) {} else if (!coverOpen() || (coverAcc += dt) >= 0.083) { coverAcc = 0; foeDraw(); cenaPinta(); }
   }
   openTick(rawDt);
   uiAcc += dt; saveAcc += dt;
@@ -33,7 +33,7 @@ async function artesAbrem() {
   try { await Promise.all(['400 16px "Lilita One"', '400 16px Nunito'].map(f => document.fonts.load(f))); } catch (e) {} // as letras já entram prontas
   for (const k of ['torre-fotos', 'torre-monstros', 'torre-artes']) try { localStorage.removeItem(k); } catch (e) {} // versões antigas guardavam as fotos no mesmo espaço do progresso
   if (!(window.__fotosJa && PRONTAS)) await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))); // (nos testes o relógio fica parado, e com as artes prontas não precisa esperar) o mundo (lago, poço...) se monta nos primeiros quadros
-  const abas = [foeAbre, icones3d, makeThumbnails, artesMelhorias, artesGuerra, artesHorda, artesColecao, artesDespertar, artesMascote, artesTreinos, artesAtividades, artesCosmeticos];
+  const abas = [foeAbre, icones3d, makeThumbnails, artesMelhorias, artesGuerra, artesHorda, artesEscudo, artesMercador, artesBonus, artesColecao, artesDespertar, artesMascote, artesTreinos, artesAtividades, artesCosmeticos, artesFamiliares];
   let feito = 0, total = abas.length + 60; // os desenhos avulsos só são contados depois que as peças das abas chegam
   const passo = async f => { try { await f(); } catch (e) { console.warn('arte fora', e); } prepBarra(Math.min(1, ++feito / total)); };
   for (const f of abas) await passo(async () => { await atRespira(); await f(); });
@@ -43,9 +43,9 @@ async function artesAbrem() {
   prepBarra(1); OPEN.ready = true; window.__artes = 1; // os testes esperam por aqui
 }
 function start() {
-  for (const k of ['torre-monstros', 'torre-icones-3d', THUMB_KEY, ARTE_KEY, GUERRA_KEY, HORDA_KEY, COLECAO_KEY, DESPERTAR_KEY, 'torre-toca', TREINO_KEY, ATIV_KEY, COS_KEY]) BANCO_JA[k] = jogoBancoCru(null, k);
+  for (const k of ['torre-monstros', 'torre-icones-3d', THUMB_KEY, ARTE_KEY, GUERRA_KEY, HORDA_KEY, ESCUDO_KEY, MER_KEY, BONUS_KEY, COLECAO_KEY, DESPERTAR_KEY, 'torre-toca', TREINO_KEY, ATIV_KEY, COS_KEY, GALERIA_KEY]) BANCO_JA[k] = jogoBancoCru(null, k);
   const had = load();
-  if (THREEOK) { try { initScene(); } catch (e) { THREEOK = false; console.error("3D falhou:", e); } }
+  if (THREEOK) { try { initScene(); corteLiga(); } catch (e) { THREEOK = false; console.error("3D falhou:", e); } }
   gfxApply(false);
   if (!THREEOK) { const n = document.createElement('div'); n.className = 'no3d'; n.textContent = 'Seu navegador não conseguiu abrir o 3D. O jogo funciona, mas sem a torre animada.'; $('view').appendChild(n); }
   resize();
@@ -67,4 +67,4 @@ window.addEventListener('beforeunload', save);
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 window.claude?.hot?.snapshot?.(() => (save(), {}));
 start();
-document.querySelectorAll('.wcard svg, .treeopen .to-ico svg, .chip svg.ic, .giftbtn svg, .circban svg, .pcard .pemb svg, .awake svg, .gseed svg').forEach(celify);
+document.querySelectorAll('.wcard svg, .treeopen .to-ico svg, .chip svg.ic, .giftbtn svg, .pcard .pemb svg, .awake svg, .gseed svg').forEach(celify);

@@ -63,11 +63,11 @@
           <button class="btn small danger" id="wipeBtn" type="button">Apagar progresso</button>
           <div class="cfgver">Torre das Runas</div>
         </div><span class="zoom"><button type="button" id="zoomIn" aria-label="Aproximar câmera">+</button><button type="button" id="zoomOut" aria-label="Afastar câmera">−</button></span></span></div>
-        <div class="wall" id="wallBox" hidden><span id="wallTxt">Escudo</span><div class="meter"><i id="wallFill"></i></div></div>
+        <div class="wall" id="wallBox" hidden><b class="esc" aria-hidden="true"></b><span class="wnome">Escudo mágico</span><div class="meter"><u id="wallLag"></u><i id="wallFill"></i><span id="wallTxt"></span></div></div>
         <button class="btn small" type="button" id="reinoVoltar" hidden>Voltar para a torre</button>
         <button class="btn small" type="button" id="lagoVoltar" hidden>Voltar para a torre</button>
         <div class="cercohud" id="cercoHud" hidden></div><div class="cercofx" id="cercoFx"></div>
-        <div class="hint" id="hint"><span id="hintLine"><b>Toque na torre</b> para canalizar mana</span><span id="buffline"></span></div>
+        <div class="hint" id="hint"><span id="hintLine"><b>Toque na torre</b> para canalizar mana</span></div>
       </div>
       <div class="floorbar">
         <div class="row"><span class="name" id="floorName">Círculo Estelar 1 · Fundação</span><span class="bonus" id="floorBonus">+0% produção</span></div>
@@ -77,7 +77,8 @@
     </section>
 
     <div class="flylayer" id="flyLayer" aria-hidden="true"></div>
-    <div class="circban" id="circBanner" hidden aria-live="polite"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="#ffd36a" stroke-width="3"/><path d="M20 6v8M20 26v8M6 20h8M26 20h8" stroke="#ffd36a" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="20" r="5" fill="#fff1c8"/></svg><div><b id="circN"></b><span id="circName"></span></div></div>
+    <div class="bonusbox" id="bonusBox" role="status"></div>
+    <div class="circban" id="circBanner" hidden aria-live="polite"><i class="bico"></i><div><b id="circN"></b><span id="circName"></span></div></div>
     <div class="awkfx" id="awkFx" hidden aria-live="polite">
       <svg class="awkring" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="none" stroke="#d8c8ff" stroke-width="3"/><circle cx="100" cy="100" r="78" fill="none" stroke="#b59cff" stroke-width="2" stroke-dasharray="6 8"/>
         <g fill="none" stroke="#ffe08a" stroke-width="3" stroke-linecap="round"><path d="M100 14v18M100 168v18M14 100h18M168 100h18M39 39l13 13M148 148l13 13M39 161l13-13M148 52l13-13"/></g>

@@ -1,4 +1,4 @@
-/* ---------- Gramado: tufos de grama e flores (2 draw calls, sem contorno para não poluir) ---------- */
+/* ---------- Gramado: grama 3D (09-grama.js) e vaga-lumes ---------- */
 const FLIES = { pts: null, seed: [] };
 function buildMeadow() {
   const free = (x, z) => { // fora da torre, do caminho da entrada, das casas e da muralha
@@ -10,21 +10,7 @@ function buildMeadow() {
     return true;
   };
   const pick = (n, inner) => { const out = []; let guard = 0; while (out.length < n && guard++ < n * 20) { const a = Math.random() * 6.28, r = inner ? PATIO_R + 0.6 + Math.random() * (WALL_R - PATIO_R - 2.8) : SR + 1.5 + Math.random() * (FOREST_R - SR - 3.5); const x = Math.sin(a) * r, z = Math.cos(a) * r; if (free(x, z)) out.push([x, z]); } return out; };
-  const d = new THREE.Object3D(), col = new THREE.Color();
-  // tufos: 3 folhinhas por tufo
-  const spots = pick(230, true).concat(pick(110, false)), NB = spots.length * 3;
-  const blade = new THREE.ConeGeometry(0.13, 0.75, 4).translate(0, 0.375, 0), grass = new THREE.InstancedMesh(blade, swaying(std('#4f8a4a'), 0.9, 0), NB);
-  spots.forEach(([x, z], i) => { for (let k = 0; k < 3; k++) {
-    const a = k / 3 * 6.28 + Math.random(); d.position.set(x + Math.cos(a) * 0.14, 0.1, z + Math.sin(a) * 0.14); d.rotation.set(Math.sin(a) * 0.35, Math.random() * 6, Math.cos(a) * 0.35); d.scale.setScalar(0.7 + Math.random() * 0.6); d.updateMatrix(); grass.setMatrixAt(i * 3 + k, d.matrix);
-    grass.setColorAt(i * 3 + k, col.set(['#447f45', '#4f8c4b', '#386c3d'][(i + k) % 3])); } });
-  grass.instanceMatrix.needsUpdate = true; grass.instanceColor.needsUpdate = true; scene.add(grass);
-  // flores em grupinhos, cores de desenho animado
-  const FL = ['#fff4d6', '#ffd447', '#ff4f97', '#8f5cff', '#ff6a3d'], fspots = pick(60, true).concat(pick(30, false)), per = 4;
-  const fg = new THREE.IcosahedronGeometry(0.17, 0), fm = swaying(std('#ffffff', { emissive: '#3a3020', emissiveIntensity: 0.4 }), 0.4, 0.3), flowers = new THREE.InstancedMesh(fg, fm, fspots.length * per);
-  fspots.forEach(([x, z], i) => { const c = FL[i % FL.length]; for (let k = 0; k < per; k++) {
-    d.position.set(x + (Math.random() - 0.5) * 1.1, 0.28 + Math.random() * 0.12, z + (Math.random() - 0.5) * 1.1); d.rotation.set(0, Math.random() * 6, 0); d.scale.set(1, 0.6, 1).multiplyScalar(0.8 + Math.random() * 0.5); d.updateMatrix();
-    flowers.setMatrixAt(i * per + k, d.matrix); flowers.setColorAt(i * per + k, col.set(c)); } });
-  flowers.instanceMatrix.needsUpdate = true; flowers.instanceColor.needsUpdate = true; scene.add(flowers);
+  buildGrama(); // tufos, moitas e flores: 09-grama.js
   // vaga-lumes da noite: um único Points, só aparece no escuro
   const fl = pick(70, true).concat(pick(90, false)), fp = new Float32Array(fl.length * 3);
   FLIES.seed = fl.map(([x, z]) => ({ x, z, y: 0.6 + Math.random() * 2.2, ph: Math.random() * 6.28, sp: 0.5 + Math.random() * 0.8 }));
@@ -226,7 +212,7 @@ function buildForest() {
     });
   });
   // chão escuro sob a mata (a clareira é o próprio chão: uma arte só, sem anel)
-  const under = new THREE.Mesh(new THREE.RingGeometry(FOREST_R - 1, 93, 64), grassMat('#18281f', 182)); under.rotation.x = -Math.PI / 2; under.position.y = 0.05; layerFix(under.material, 1); scene.add(under);
+  const under = new THREE.Mesh(new THREE.RingGeometry(FOREST_R - 1, 93, 64), grassMat('#18281f')); under.rotation.x = -Math.PI / 2; under.position.y = 0.05; layerFix(under.material, 1); scene.add(under);
 }
 // bosques do mundo distante: árvores leves com tronco, uma InstancedMesh por forma. lista: [x, y, z, tamanho, 'pinheiro' ou 'copa', cor]
 function plantaLonge(lista) {

@@ -324,37 +324,6 @@ function paintStones(o) {
   }
   return { color: c, glow: e, normal: nrm };
 }
-// grama desenhada (rodada 31): manchas claras/escuras, tufos com traço escuro e pedrinhas; repete sem costura
-const GRASS_AVG = [74, 98, 72];
-let _grassCv = null;
-function grassCanvas() {
-  if (_grassCv) return _grassCv;
-  const W = 512, c = document.createElement('canvas'); c.width = c.height = W; const g = c.getContext('2d'), r = _rng(61), nz = _noise(62, 2, 2), nz2 = _noise(63, 12, 12);
-  const img = g.createImageData(W, W), d = img.data;
-  for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
-    const n = nz(x / W, y / W, 3), m = nz2(x / W, y / W, 2), k = (y * W + x) * 4;
-    const v = 0.86 + (n - 0.5) * 0.04 + (m - 0.5) * 0.05; // quase liso: manchas grandes viravam faixas repetidas
-    d[k] = GRASS_AVG[0] * v; d[k + 1] = GRASS_AVG[1] * v; d[k + 2] = GRASS_AVG[2] * v; d[k + 3] = 255;
-  }
-  g.putImageData(img, 0, 0);
-  const wrap = (x, y, fn) => { for (const ox of [-W, 0, W]) for (const oy of [-W, 0, W]) { const X = x + ox, Y = y + oy; if (X > -30 && X < W + 30 && Y > -30 && Y < W + 30) fn(X, Y); } };
-  for (let i = 0; i < 70; i++) { // pedrinhas e terra
-    const x = r() * W, y = r() * W, rw = 2 + r() * 4;
-    wrap(x, y, (X, Y) => { g.fillStyle = r() < 0.5 ? 'rgba(120,118,130,0.9)' : 'rgba(96,78,58,0.8)'; g.beginPath(); g.ellipse(X, Y, rw, rw * 0.65, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(14,18,14,0.8)'; g.lineWidth = 1.2; g.stroke(); });
-  }
-  for (let i = 0; i < 300; i++) { // tufos de 3 a 5 folhas
-    const x = r() * W, y = r() * W, n = 3 + Math.floor(r() * 3), hgt = 7 + r() * 9, light = r() < 0.7, sh = 0.85 + r() * 0.35;
-    const col = light ? `rgb(${Math.round(104 * sh)},${Math.round(150 * sh)},${Math.round(86 * sh)})` : `rgb(${Math.round(48 * sh)},${Math.round(70 * sh)},${Math.round(52 * sh)})`;
-    const blades = []; for (let b = 0; b < n; b++) blades.push([(b - (n - 1) / 2) * 2.4 + (r() - 0.5) * 1.5, (b - (n - 1) / 2) * 0.35 + (r() - 0.5) * 0.3, hgt * (0.7 + r() * 0.4)]);
-    wrap(x, y, (X, Y) => { for (const [ox, ang, h] of blades) {
-      const tx = X + ox + Math.sin(ang) * h, ty = Y - Math.cos(ang) * h;
-      g.beginPath(); g.moveTo(X + ox - 1.6, Y); g.quadraticCurveTo(X + ox, Y - h * 0.5, tx, ty); g.quadraticCurveTo(X + ox + 0.4, Y - h * 0.45, X + ox + 1.6, Y); g.closePath();
-      g.fillStyle = col; g.fill(); g.strokeStyle = 'rgba(12,20,12,0.75)'; g.lineWidth = 1; g.stroke();
-    } });
-  }
-  return (_grassCv = c);
-}
-// material de chão com a grama: cor final ≈ cor pedida (a textura é multiplicada por cor/média)
 // v143: texturas pintadas à mão (canvas) para a mata e o calçamento em volta da torre
 // v157: tecido do manto em tons de cinza (a cor vem do material e das roupas do guarda-roupa): dobras, estrelinhas bordadas e barra com runas
 const ROBE_K = 1 / 0.86;
@@ -401,31 +370,27 @@ float gSeg(vec2 p, vec2 a, vec2 b) { vec2 pa = p - a, ba = b - a; float h = clam
 float gN(vec2 p) { return sin(p.x * 0.11 + sin(p.y * 0.07) * 2.0) * sin(p.y * 0.13 + sin(p.x * 0.05) * 2.4); }
 void groundPaint(inout vec3 c, vec2 p) {
   float r = length(p), n2 = gN(p * 2.7 + 13.0);
-  c *= 0.93; // cor por igual (sem faixas)
+  c *= 1.0 + 0.045 * smoothstep(0.08, 0.12, n2); // cor por igual, com manchas bem de leve: a grama agora é 3D
   float w = sin(p.x * 0.8 + p.y * 0.3) * 0.22 + sin(p.y * 1.1 - p.x * 0.4) * 0.18;
   float d = min(gSeg(p, ${_gpos(-2.35, PATIO_R)}, ${_gpos(-2.35, 25)}) + (1.0 - gTr.z) * 99.0, gSeg(p, ${_gpos(-0.9, PATIO_R)}, ${_gpos(-0.9, 27.2)}) + (1.0 - gTr.y) * 99.0);
   d = min(d, gSeg(p, ${_gpos(0.9, PATIO_R)}, ${_gpos(0.9, 23.5)}) + (1.0 - gTr.x) * 99.0); // gTr: jardim, poço e lago liberados pela Expansão do Castelo // v259: trilhas do pátio até o lago, o poço e o jardim
   d = min(d, gSeg(p, ${_gpos(0, PATIO_R)}, ${_gpos(0, 79)})); // caminho da porta até a mata, do mesmo jeito das trilhas
-  d += w; float m = smoothstep(1.35, 0.85, d), e = smoothstep(1.9, 1.35, d) - m;
-  float lum = dot(c, vec3(0.333));
-  vec3 dirt = vec3(0.62, 0.47, 0.31) * (0.75 + 0.5 * lum) * (0.92 + 0.1 * n2);
-  float peb = step(0.93, fract(sin(dot(floor(p * 3.0), vec2(12.9898, 78.233))) * 43758.5453));
-  dirt = mix(dirt, vec3(0.78, 0.74, 0.68), peb * 0.6);
-  c = mix(c, c * 0.78, e * 0.7);
+  d += w; float q = max(fwidth(d), 0.01), m = 1.0 - smoothstep(1.1 - q, 1.1 + q, d), e = 1.0 - smoothstep(1.4 - q, 1.4 + q, d) - m; // borda nítida
+  vec3 dirt = vec3(0.46, 0.33, 0.2) * (0.96 + 0.08 * step(0.1, n2));
+  c = mix(c, c * 0.62, e);
   c = mix(c, dirt, m * 0.92 * smoothstep(5.5, 7.5, r));
 }`;
 const GTR = { value: THREEOK ? new THREE.Vector3(1, 1, 1) : null }; // v259: quais trilhas de terra aparecem
-function grassMat(hex, span) {
-  const t = _tex(grassCanvas(), span / 12, span / 12); t.anisotropy = 8; const col = new THREE.Color(hex);
-  col.setRGB(Math.min(1, col.r * 255 / GRASS_AVG[0] / 0.86), Math.min(1, col.g * 255 / GRASS_AVG[1] / 0.86), Math.min(1, col.b * 255 / GRASS_AVG[2] / 0.86));
-  const m = std(col, { map: t, flatShading: false });
-  m.onBeforeCompile = sh => { sh.uniforms.snK = SNOW.k; sh.uniforms.gTr = GTR;
+const GTRW = { value: 0 }; // 0 a 1: câmera da batalha. Ali a luz é bem mais forte, então o chão escurece para os inimigos aparecerem
+function grassMat(hex) {
+  const m = std(hex, { flatShading: false });
+  m.onBeforeCompile = sh => { sh.uniforms.snK = SNOW.k; sh.uniforms.gTr = GTR; sh.uniforms.gW = GTRW;
     // v169: chão com manchas grandes (quebra a repetição), trevos mais claros e trilhas de terra batida da torre até o lago, o jardim e o poço
     sh.vertexShader = 'varying vec2 vGw;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vGw = (modelMatrix * vec4(transformed, 1.0)).xz;');
-    sh.fragmentShader = 'uniform float snK; uniform vec3 gTr; varying vec2 vGw;\n' + GROUND_GLSL + '\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-    groundPaint(diffuseColor.rgb, vGw);
+    sh.fragmentShader = 'uniform float snK, gW; uniform vec3 gTr; varying vec2 vGw;\n' + GROUND_GLSL + '\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    groundPaint(diffuseColor.rgb, vGw); diffuseColor.rgb *= 1.0 - 0.3 * gW;
     if (snK > 0.001) { float snL = dot(diffuseColor.rgb, vec3(0.333)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8, 0.86, 0.96) * (0.82 + 0.9 * snL), snK * 0.85); }`); };
-  m.customProgramCacheKey = () => 'grasssnow2'; return m;
+  m.customProgramCacheKey = () => 'grasssnow3'; return m;
 }
 function _tex(cv, rx, ry, srgb) { const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; if (srgb === false) t.encoding = THREE.LinearEncoding; return t; }
 function archShape(w, h) { const s = new THREE.Shape(); s.moveTo(-w/2, 0); s.lineTo(-w/2, h - w/2); s.absarc(0, h - w/2, w/2, Math.PI, 0, true); s.lineTo(w/2, 0); s.lineTo(-w/2, 0); return s; }
@@ -450,7 +415,7 @@ function initScene() {
   sunLight.shadow.mapSize.set(1024, 1024); Object.assign(sunLight.shadow.camera, { left: -26, right: 26, top: 30, bottom: -16, near: 1, far: 140 });
   scene.add(sunLight); scene.add(sunLight.target);
   // chão
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(WORLD_R, 72), grassMat('#35522f', WORLD_R * 2)); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(WORLD_R, 72), grassMat('#2f6a31')); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
   const path = new THREE.Mesh(new THREE.RingGeometry(RT * 1.18 + 0.3, RT * 1.18 + 1.8, 48), std('#6f7288', { map: _tex(cobbleCanvas(), 3.2, 3.2) })); path.rotation.x = -Math.PI / 2; path.position.y = 0.14; layerFix(path.material, 3); path.receiveShadow = true; scene.add(path);
   // árvores e pedras
   buildForest();

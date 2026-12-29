@@ -69,6 +69,8 @@ namespace TorreDasRunas
             }
             _s.PlayOneShot(clip);
         }
+        /// <summary>Trovão: longe (0,5) ou em cima da torre (1).</summary>
+        public void Trovao(float k) { string nome = k > 0.8f ? "trovao" : "trovao longe"; if (!_c.TryGetValue(nome, out var clip)) { var b = new float[(int)(2.4f * Taxa)]; Chiado(b, 0, k > 0.8f ? 5000 : 900, 90, 0.35f * k, 1.6f); Tom(b, 0.05f, 85, 32, 0.32f * k, 1.4f, 0); Chiado(b, 0.5f, 500, 60, 0.3f * k, 1.8f); for (int i = 0; i < Taxa / 50; i++) b[b.Length - 1 - i] *= i / (Taxa / 50f); clip = AudioClip.Create(nome, b.Length, 1, Taxa, false); clip.SetData(b, 0); _c[nome] = clip; } _s.PlayOneShot(clip); }
         public void Despertar() { Toca("despertar", 0.14f, 2.4f, 0.16f, 48, 55, 60, 64, 67, 72, 79, 84); }
     }
 }

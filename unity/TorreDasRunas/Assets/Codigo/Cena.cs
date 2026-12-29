@@ -15,7 +15,8 @@ namespace TorreDasRunas
     [Serializable] public class CRotina { public string id; public float v, passo, bob, pulo; public bool voa; public CSeq[] seqs; }
     [Serializable] public class CMedidas { public float TS, FH, CRY_Y, lagoR, dia, noite; public int estagio; public float[] jardimP, jardimQ, canteiros, poco, lago; public float jardimS; }
     [Serializable] public class CManto { public string id, festa, olhos, tecido; public bool liso; }
-    [Serializable] public class CArquivo { public CForma[] formas; public CMat[] mats; public string[] texs; public CNo[] nos; public CAnime[] animes; public int[] andares; public CCasa[] casas; public CRotina[] rotinas; public CMedidas medidas; public CParte[] partes; public CLugar[] lugares; public float[] torres, festaP, bolas; public CManto[] mantos; }
+    [Serializable] public class CArquivo { public CForma[] formas; public CMat[] mats; public string[] texs; public CNo[] nos; public CAnime[] animes; public int[] andares; public CCasa[] casas; public CRotina[] rotinas; public CMedidas medidas; public CParte[] partes; public CLugar[] lugares; public float[] torres, festaP, bolas; public CManto[] mantos; public float[] luzes, fumos, espuma, dragao; public CChamine[] chamines; }
+    [Serializable] public class CChamine { public string id; public float x, y, z; }
 
     /// <summary>Lê Resources/cena.bytes (os modelos do jogo original) e monta as peças no Unity.</summary>
     public class Cena
@@ -71,7 +72,7 @@ namespace TorreDasRunas
             var m = new Material(Sh(sh)) { name = c.tipo + " " + i };
             if (sh != "Grama" && sh != "Agua") m.SetColor("_Cor", Cor(c.cor, c.opaco));
             if (c.tex >= 0 && sh != "Chao") { m.SetTexture("_MainTex", _texs[c.tex]); _texs[c.tex].wrapMode = sh == "Brilho" ? TextureWrapMode.Clamp : TextureWrapMode.Repeat; _texs[c.tex].anisoLevel = 8; }
-            if (sh == "Desenho") { m.SetColor("_Emi", Cor(c.emi)); m.SetFloat("_Corte", c.corte > 0 ? c.corte : -1); m.SetFloat("_Lados", c.dois ? 0 : 2); m.SetFloat("_Balanca", c.tipo == "arvore" ? 1 : 0); m.SetFloat("_Montanha", c.tipo == "montanha" ? 1 : 0); }
+            if (sh == "Desenho") { m.SetColor("_Emi", Cor(c.emi)); m.SetFloat("_Corte", c.corte > 0 ? c.corte : -1); m.SetFloat("_Lados", c.dois ? 0 : 2); m.SetFloat("_Balanca", c.tipo == "arvore" ? 1 : c.tipo == "bandeira" ? 2 : 0); m.SetFloat("_Montanha", c.tipo == "montanha" ? 1 : 0); }
             if (sh == "Desenho" || sh == "Chao" || sh == "Agua" || sh == "Chapado") { m.SetFloat("_OF", c.of); m.SetFloat("_OU", c.ou); }
             if (sh == "Chao") m.SetFloat("_Campo", c.tipo == "campo" ? 1 : 0);
             if (sh == "Agua") { m.SetFloat("_Tipo", c.tipo == "lago" ? 0 : c.tipo == "queda" ? 1 : 2); m.SetFloat("_R", A.medidas.lagoR); }
@@ -179,6 +180,9 @@ namespace TorreDasRunas
         /// <summary>Um clarão da cor pedida (a luz do arquivo é branca, para a cor sair certa).</summary>
         public Material BrilhoNovo(Color c) { if (_luz == null) _luz = Resources.Load<Texture2D>("Texturas/luz"); var x = new Material(Sh("Brilho")); if (_luz != null) x.SetTexture("_MainTex", _luz); x.SetColor("_Cor", c); return x; }
         Texture2D _luz;
+        /// <summary>Dá cores só dela a uma peça montada (sem mudar as outras que usam a mesma tinta).</summary>
+        public static List<Material> TintaPropria(Transform t) { var l = new List<Material>(); foreach (var r in t.GetComponentsInChildren<MeshRenderer>()) { var ms = (Material[])r.sharedMaterials.Clone(); ms[0] = new Material(ms[0]); l.Add(ms[0]); r.sharedMaterials = ms; } return l; }
+        public Texture2D Luz { get { if (_luz == null) _luz = Resources.Load<Texture2D>("Texturas/luz"); return _luz; } }
         public Material Simples(string shader) { return new Material(Sh(shader)); }
     }
 }

@@ -21,8 +21,11 @@ namespace TorreDasRunas
         public float TH { get; private set; } // altura do terraço da torre
         public float Yaw = 0.35f, Pitch = 0.26f, ZoomAlvo = 0.62f, Noite; public float Pulso; public bool Arrastando; public float ParadoHa = 99;
         public bool EhNoite { get; private set; } public float Falta { get; private set; }
-        public Transform Cristal; Transform _nucleo, _halo, _torre, _nuvens; int _estagio = -1; float _cresce = 1, _zoom = 0.62f; readonly float _ts, _fh;
-        readonly List<Material> _matNuvem; readonly List<Color> _corNuvem = new List<Color>(); float _raj, _rajT = 6, _rajK = 9;
+        public Transform Cristal; Transform _nucleo, _halo, _torre; int _estagio = -1; float _cresce = 1, _zoom = 0.62f; readonly float _ts, _fh;
+        float _raj, _rajT = 12, _rajK = 9;
+        /// <summary>O tempo (quem manda é o TempoNoMundo): céu nublado, tempestade e o clarão de um raio, de 0 a 1.</summary>
+        public float Cinza, Temporal, Clarao; public float Rajada { get { return _raj; } } /// <summary>Quanto da rajada de vento já passou (0 a 1); fora dela, -1.</summary>
+        public float NaRajada { get { return _rajK < 7 && !Guerra ? _rajK / 7 : -1; } }
 
         /// <summary>A horda está lutando: a noite espera, a câmera sobe e a luz clareia o campo.</summary>
         public float Roxo; static readonly Color RoxoCeu = H("#4a1a86"), RoxoLuz = H("#c08aff"); // noite do Dia das Bruxas
@@ -46,13 +49,13 @@ namespace TorreDasRunas
         static Color H(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
         static readonly Color CeuDia = H("#7fb3dd"), CeuNoite = H("#0b0f22"), CeuTarde = H("#d98a6a"), Fundo = H("#2f6fc6"), FundoN = H("#03050f"), Claro = H("#e8f4ff"), Morno = H("#ffb070"), Sol = H("#fff0c8"),
             SolDia = H("#ffe9c4"), SolNoite = H("#9fb0ff"), SolTarde = H("#ffa070"), HemiDia = H("#e6ecff"), HemiNoite = H("#9fb6ff"), ChaoDia = H("#4a5a3a"), ChaoNoite = H("#1a2030"), LuzCristal = H("#7fe3d4"),
-            GHemi = H("#d6dcff"), GChao = H("#4a5266"), GSol = H("#e4e8ff"), GCeu = H("#1e0f24"), LuaCeu = H("#5a0e1c"), LuaLuz = H("#ff5a4a"), GCristal = H("#ff9fb8");
+            GHemi = H("#d6dcff"), GChao = H("#4a5266"), GSol = H("#e4e8ff"), GCeu = H("#1e0f24"), LuaCeu = H("#5a0e1c"), Nublado = H("#8a96a8"), CeuRaio = H("#c8d6f0"), LuaLuz = H("#ff5a4a"), GCristal = H("#ff9fb8");
         static readonly Color ERuna = new Color(0.208f, 0.788f, 0.722f), EJanela = new Color(0.949f, 0.706f, 0.353f), ESala = new Color(1f, 0.69f, 0.439f), ECasa = new Color(1f, 0.604f, 0.235f), ECristal = new Color(0.247f, 0.749f, 0.682f);
 
         public Mundo(Cena c, Transform raiz)
         {
             C = c; Raiz = raiz; _ts = c.A.medidas.TS; _fh = c.A.medidas.FH; Falta = 60;
-            C.MontaGrupo("mundo", raiz); _nuvens = C.Monta(C.Raiz["nuvens"], raiz); _matNuvem = C.MateriaisDoGrupo("nuvens"); foreach (var m in _matNuvem) _corNuvem.Add(m.HasProperty("_Cor") ? m.GetColor("_Cor") : Color.white);
+            C.MontaGrupo("mundo", raiz);
             var mapa = new Dictionary<int, Transform>(); Cristal = C.Monta(C.Raiz["cristal"], raiz, mapa); foreach (var t in mapa.Values) { if (t.name == "nucleo") _nucleo = t; if (t.name == "halo") _halo = t; }
             var g = new GameObject("Câmera"); g.transform.SetParent(raiz, false); g.tag = "MainCamera"; Cam = g.AddComponent<Camera>(); g.AddComponent<AudioListener>();
             Cam.fieldOfView = 42; Cam.nearClipPlane = 0.5f; Cam.farClipPlane = 900; Cam.clearFlags = CameraClearFlags.SolidColor; Cam.backgroundColor = CeuDia; Cam.allowHDR = false; Cam.allowMSAA = true; Cam.renderingPath = RenderingPath.Forward;
@@ -81,15 +84,16 @@ namespace TorreDasRunas
             Alto += ((Guerra ? 1 : 0) - Alto) * Mathf.Min(1, dt * 1.6f); if (!Guerra && Alto < 0.001f) Alto = 0; _lua += ((Guerra && Lua ? 1 : 0) - _lua) * Mathf.Min(1, dt * 0.8f); float gn = Alto * n; Shader.SetGlobalFloat("_Luta", Alto);
 
             // cores do céu
-            Color ceu = Color.Lerp(Color.Lerp(Color.Lerp(Color.Lerp(Color.Lerp(CeuDia, CeuNoite, n), CeuTarde, tarde * 0.45f), RoxoCeu, 0.45f * n * Roxo), GCeu, 0.5f * gn), LuaCeu, 0.45f * _lua), alto = Color.Lerp(Color.Lerp(ceu, Fundo, 0.55f * (1 - n)), FundoN, 0.5f * n), baixo = Color.Lerp(Color.Lerp(ceu, Claro, 0.22f * (1 - n)), Morno, tarde * 0.35f);
+            Color ceu = Color.Lerp(Color.Lerp(Color.Lerp(Color.Lerp(Color.Lerp(CeuDia, CeuNoite, n), CeuTarde, tarde * 0.45f), RoxoCeu, 0.45f * n * Roxo), GCeu, 0.5f * gn), LuaCeu, 0.45f * _lua); { ceu = Color.Lerp(ceu, Nublado, Cinza * (1 - n) * 0.45f); float es = 1 - 0.35f * Temporal; ceu = Color.Lerp(new Color(ceu.r * es, ceu.g * es, ceu.b * es), CeuRaio, 0.3f * Clarao); }
+            Color alto = Color.Lerp(Color.Lerp(ceu, Fundo, 0.55f * (1 - n) * (1 - 0.7f * Cinza)), FundoN, 0.5f * n), baixo = Color.Lerp(Color.Lerp(ceu, Claro, 0.22f * (1 - n) * (1 - 0.6f * Cinza)), Morno, tarde * 0.35f);
             float sa = Mathf.Lerp(0.25f, 2.9f, pDia); var pSol = new Vector3(Mathf.Cos(sa) * 330, Mathf.Sin(sa) * 400 * (1 - n) + 60, -330); var pLua = new Vector3(-260, 330 * n + 40, -330);
             Vector3 ds = pSol.normalized, dl = pLua.normalized; Shader.SetGlobalColor("_CeuAlto", alto); Shader.SetGlobalColor("_CeuBaixo", baixo); Shader.SetGlobalColor("_CeuBrilho", Color.Lerp(Sol, Morno, tarde));
-            Shader.SetGlobalVector("_DirSol", new Vector4(ds.x, ds.y, ds.z, 1 - n)); Shader.SetGlobalVector("_DirLua", new Vector4(dl.x, dl.y, dl.z, n)); Shader.SetGlobalFloat("_Giro", Yaw);
+            Shader.SetGlobalVector("_DirSol", new Vector4(ds.x, ds.y, ds.z, (1 - n) * (1 - 0.7f * Cinza))); Shader.SetGlobalVector("_DirLua", new Vector4(dl.x, dl.y, dl.z, n)); Shader.SetGlobalFloat("_Giro", Yaw);
 
             // luz
             var pl = n > 0.5f ? pLua * 0.4f : new Vector3(Mathf.Cos(sa) * 30, 34 + Mathf.Sin(sa) * 16, 22); var d = (pl - new Vector3(0, TH / 2, 0)).normalized;
-            Shader.SetGlobalVector("_SolDir", new Vector4(d.x, d.y, -d.z, 0)); var cs = Color.Lerp(Color.Lerp(Color.Lerp(n > 0.5f ? SolNoite : SolDia, SolTarde, tarde * 0.6f), LuaLuz, 0.6f * _lua), GSol, 0.5f * gn); Shader.SetGlobalVector("_SolCor", cs * (Mathf.Lerp(1.2f, 0.45f, n) + Alto * (0.5f + 0.35f * n)));
-            float hemi = Mathf.Lerp(0.5f, 0.42f, n) + Alto * (0.45f + 0.3f * n); Shader.SetGlobalVector("_CeuCor", Color.Lerp(Color.Lerp(Color.Lerp(Color.Lerp(HemiDia, HemiNoite, n), RoxoLuz, 0.45f * n * Roxo), LuaLuz, 0.5f * _lua), GHemi, 0.5f * gn) * hemi); Shader.SetGlobalVector("_ChaoCor", Color.Lerp(Color.Lerp(ChaoDia, ChaoNoite, n), GChao, 0.6f * gn) * hemi);
+            Shader.SetGlobalVector("_SolDir", new Vector4(d.x, d.y, -d.z, 0)); var cs = Color.Lerp(Color.Lerp(Color.Lerp(n > 0.5f ? SolNoite : SolDia, SolTarde, tarde * 0.6f), LuaLuz, 0.6f * _lua), GSol, 0.5f * gn); Shader.SetGlobalVector("_SolCor", cs * ((Mathf.Lerp(1.2f, 0.45f, n) + Alto * (0.5f + 0.35f * n)) * (1 - 0.35f * Cinza) * (1 - 0.3f * Temporal) + 0.4f * Clarao));
+            float hemi = Mathf.Lerp(0.5f, 0.42f, n) + Alto * (0.45f + 0.3f * n) + 0.7f * Clarao; Shader.SetGlobalVector("_CeuCor", Color.Lerp(Color.Lerp(Color.Lerp(Color.Lerp(HemiDia, HemiNoite, n), RoxoLuz, 0.45f * n * Roxo), LuaLuz, 0.5f * _lua), GHemi, 0.5f * gn) * hemi); Shader.SetGlobalVector("_ChaoCor", Color.Lerp(Color.Lerp(ChaoDia, ChaoNoite, n), GChao, 0.6f * gn) * hemi);
             Shader.SetGlobalColor("_NevoaCor", ceu); Cam.backgroundColor = ceu;
 
             // cristal
@@ -97,9 +101,8 @@ namespace TorreDasRunas
             _halo.localScale = Vector3.one * (6 + Pulso * 3 + Mathf.Sin(t * 2) * 0.4f); var pc = Cristal.position; Shader.SetGlobalVector("_LuzPos", new Vector4(pc.x, pc.y, pc.z, 30)); Shader.SetGlobalVector("_LuzCor", Color.Lerp(LuzCristal, GCristal, Alto) * (1.6f + n * 1.6f + Pulso * 3));
             Emi("cristal", ECristal, 0.95f + Mathf.Sin(t * 2.3f) * 0.25f + Pulso * 0.35f); Emi("runa", ERuna, 0.55f + 0.35f * Mathf.Sin(t * 1.4f) + n * 0.4f); Emi("janela", EJanela, Mathf.Lerp(0.25f, 1.6f, n) + Mathf.Sin(t * 2) * 0.05f); Emi("sala", ESala, Mathf.Lerp(0.1f, 0.5f, n)); Emi("casa", ECasa, Mathf.Lerp(0.12f, 0.6f, n));
 
-            // vento e nuvens
-            _rajT -= dt; if (_rajT <= 0) { _rajT = 9 + Random.value * 12; _rajK = 0; } _rajK += dt; _raj = _rajK < 3 ? Mathf.Sin(_rajK / 3 * Mathf.PI) : 0; Shader.SetGlobalVector("_Vento", new Vector4(t % 5000, _raj, Mathf.Min(1.5f, Pulso), 0));
-            if (_nuvens.gameObject.activeSelf == Alto > 0.4f) _nuvens.gameObject.SetActive(Alto <= 0.4f); /* vista de cima, tampariam os inimigos */ _nuvens.localRotation = Quaternion.Euler(0, t * 0.12f % 360, 0); for (int i = 0; i < _matNuvem.Count; i++) { var k = _corNuvem[i]; _matNuvem[i].SetColor("_Cor", new Color(k.r * (1 - n * 0.6f), k.g * (1 - n * 0.58f), k.b * (1 - n * 0.45f), k.a)); }
+            // vento: uma rajada de 7 segundos a cada 25 a 60
+            _rajT -= dt; if (_rajT <= 0 && !Guerra) { _rajT = 25 + Random.value * 35; _rajK = 0; } _rajK += dt; float sopra = _rajK < 7 ? Mathf.Min(1, Mathf.Sin(_rajK / 7 * Mathf.PI) * 1.6f) : 0; _raj += (sopra - _raj) * Mathf.Min(1, dt * 2); Shader.SetGlobalVector("_Vento", new Vector4(t % 5000, _raj, Mathf.Min(1.5f, Pulso), 0));
 
             // câmera: sempre em volta do mago; larguraPainel e alturaPainel são a parte da tela coberta (0 a 1)
             float asp = Mathf.Max(0.2f, Cam.pixelWidth * (1 - larguraPainel) / Mathf.Max(1f, Cam.pixelHeight * (1 - alturaPainel))), h = TH + 7, dist = Mathf.Max(40, h * 1.8f + 18); if (asp < 1) dist /= Mathf.Max(0.55f, asp);

@@ -5,6 +5,7 @@
 float4 _SolDir, _SolCor, _CeuCor, _ChaoCor, _NevoaCor, _LuzPos, _LuzCor;
 float4 _Nevoa;  // x começo, y fim, z noite (0 a 1)
 float4 _Vento;  // x tempo, y rajada, z pulso do cristal
+float _Neve;    // quanto a neve já cobriu o chão (0 a 1)
 float _Luta;    // 0 a 1: câmera da batalha. Ali a luz é bem mais forte, então o chão escurece para os inimigos aparecerem
 
 // três faixas de luz: sombra arroxeada, meio-tom e luz morna

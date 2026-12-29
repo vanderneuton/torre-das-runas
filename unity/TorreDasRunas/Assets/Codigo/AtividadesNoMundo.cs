@@ -38,7 +38,8 @@ namespace TorreDasRunas
             }
         }
         /// <summary>Faz o próximo peixe pular logo (ao chegar perto do lago).</summary>
-        public void Apressa() { _prox = Math.Min(_prox, 1.2); }
+        /// <summary>O lago congelou: os peixes esperam o gelo derreter.</summary>
+        public bool Gelado; public void Apressa() { _prox = Math.Min(_prox, 1.2); }
         /// <summary>O peixe foi pescado: some e deixa o anel na água.</summary>
         public void Pescado() { Anel(_peixe.localPosition.x, _peixe.localPosition.z); _ar = 0; Liga(_peixe.gameObject, false); _ef.Estoura(_peixe.position, _e.D.peixes[Especie].minutos >= 15 ? 30 : 14, Cor(_e.D.peixes[Especie].cor)); }
         static Color Cor(string h) { return ColorUtility.TryParseHtmlString(h, out var c) ? c : Color.white; }
@@ -46,7 +47,7 @@ namespace TorreDasRunas
         void Lago(float dt, float t, bool luta)
         {
             float lx = _c.A.medidas.lago[0], lz = _c.A.medidas.lago[1], R = _c.A.medidas.lagoR; for (int i = 0; i < 4; i++) { float s = i % 2 == 1 ? -1 : 1, w = t * (0.22f + i * 0.05f) * s + i * 1.7f, r = R * (0.28f + 0.13f * i + 0.05f * Mathf.Sin(t * 0.7f + i)); _sombras[i].localPosition = new Vector3(lx + Mathf.Cos(w) * r, 0.25f, lz - Mathf.Sin(w) * r); _sombras[i].localRotation = Eixo.XYZ(0, -w - s * Mathf.PI / 2 + Mathf.Sin(t * 6 + i) * 0.14f, 0); _sombras[i].localScale = Vector3.one * (0.85f + i * 0.12f); }
-            _prox -= dt; if (_prox <= 0 && _ar <= 0 && !luta && _e.LagoAberto)
+            _prox -= dt; if (_prox <= 0 && _ar <= 0 && !luta && !Gelado && _e.LagoAberto)
             {
                 _ar = 1; float a = UnityEngine.Random.value * 6.28f, r = UnityEngine.Random.value * R * 0.5f; _onde = new Vector2(lx + Mathf.Cos(a) * r, lz + Mathf.Sin(a) * r); _rumo = UnityEngine.Random.value * 6.28f; _prox = _e.EsperaDoPeixe(UnityEngine.Random.value); Especie = _e.SorteiaPeixe(UnityEngine.Random.value); for (int i = 0; i < _especie.Length; i++) _especie[i].SetActive(i == Especie); Anel(_onde.x - Mathf.Cos(_rumo) * 1.2f, _onde.y + Mathf.Sin(_rumo) * 1.2f);
             }

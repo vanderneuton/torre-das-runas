@@ -12935,6 +12935,69 @@
    ]
   },
   {
+   "id": "ancora",
+   "nome": "Âncora Rúnica",
+   "desc": "Os Balões da Sorte passam devagar (o dobro do tempo) e rendem o dobro.",
+   "req": "Pegue 5 Balões da Sorte",
+   "tipo": "bal",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 5000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "balloons",
+     "id": "",
+     "n": 5
+    }
+   ]
+  },
+  {
+   "id": "chavemestra",
+   "nome": "Chave-mestra Rúnica",
+   "desc": "Os baús abrem com 5 toques em vez de 10.",
+   "req": "Abra 5 baús",
+   "tipo": "chest",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 200000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "baus",
+     "id": "",
+     "n": 5
+    }
+   ]
+  },
+  {
+   "id": "faro",
+   "nome": "Faro de Tesouro",
+   "desc": "Os baús caem do céu com mais frequência.",
+   "req": "Abra 25 baús",
+   "tipo": "chest",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 500000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "baus",
+     "id": "",
+     "n": 25
+    }
+   ]
+  },
+  {
    "id": "festao",
    "nome": "Festão Dourado",
    "desc": "As bolas de Natal aparecem mais vezes e cada uma rende o dobro.",
@@ -12950,6 +13013,90 @@
    "cond": [
     {
      "t": "xmasTotal",
+     "id": "",
+     "n": 5
+    }
+   ]
+  },
+  {
+   "id": "pararaios",
+   "nome": "Ponta de Cobre Rúnico",
+   "desc": "Na tempestade, metade dos raios cai no cajado (em vez de 1 em 4).",
+   "req": "Guarde 10 raios no cajado",
+   "tipo": "storm",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 6000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "bolts",
+     "id": "",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "tempestuoso",
+   "nome": "Chamado da Tempestade",
+   "desc": "Chuvas viram tempestade com mais frequência (60% em vez de 35%).",
+   "req": "Guarde 40 raios no cajado",
+   "tipo": "storm",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 4000000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "bolts",
+     "id": "",
+     "n": 40
+    }
+   ]
+  },
+  {
+   "id": "lanterna",
+   "nome": "Lanterna de Vagalumes",
+   "desc": "Cada vagalume rende 16 s de produção e o pote cheio rende o dobro.",
+   "req": "Pegue 30 vagalumes",
+   "tipo": "fly",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 4000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "flies",
+     "id": "",
+     "n": 30
+    }
+   ]
+  },
+  {
+   "id": "potevidro",
+   "nome": "Pote de Vidro Rúnico",
+   "desc": "O pote enche com 7 vagalumes em vez de 10.",
+   "req": "Encha 5 potes de vagalumes",
+   "tipo": "fly",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 3000000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "jars",
      "id": "",
      "n": 5
     }
@@ -13145,6 +13292,132 @@
    ]
   },
   {
+   "id": "espantalho",
+   "nome": "Lanterna Exorcista",
+   "desc": "As sombras da fenda andam 35% mais devagar até a torre.",
+   "req": "Sele 3 Fendas das Sombras",
+   "tipo": "rift",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 5000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "rifts",
+     "id": "",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "id": "exorcista",
+   "nome": "Selo do Exorcista",
+   "desc": "Cada sombra desfeita e cada fenda selada dão o dobro de mana.",
+   "req": "Desfaça 100 sombras",
+   "tipo": "rift",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 50000000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "wisps",
+     "id": "",
+     "n": 100
+    }
+   ]
+  },
+  {
+   "id": "gravidade",
+   "nome": "Âncora Gravitacional",
+   "desc": "Os Meteoros Rúnicos caem 40% mais devagar: mais tempo para quebrá-los.",
+   "req": "Quebre 5 Meteoros Rúnicos",
+   "tipo": "meteo",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 5000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "meteors",
+     "id": "",
+     "n": 5
+    }
+   ]
+  },
+  {
+   "id": "chuvaestelar",
+   "nome": "Chuva de Estrelas",
+   "desc": "Meteoros quebrados dão o dobro de mana e voltam 30% mais cedo.",
+   "req": "Quebre 25 Meteoros Rúnicos",
+   "tipo": "meteo",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 50000000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "meteors",
+     "id": "",
+     "n": 25
+    }
+   ]
+  },
+  {
+   "id": "raizley",
+   "nome": "Raízes de Ley",
+   "desc": "Cada Nó de Ley dura 5 minutos (antes 3) e espera 75 s pelo seu toque.",
+   "req": "Ancore 10 Nós de Ley",
+   "tipo": "ley",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 5000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "leys",
+     "id": "",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "tramaley",
+   "nome": "Grande Trama",
+   "desc": "Até 4 Nós de Ley ao mesmo tempo, e cada um dá +15% de produção (antes +10%).",
+   "req": "Ancore 50 Nós de Ley",
+   "tipo": "ley",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 50000000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "leys",
+     "id": "",
+     "n": 50
+    }
+   ]
+  },
+  {
    "id": "cinzel",
    "nome": "Cinzel Rúnico",
    "desc": "Uma Pedra Rúnica cai a cada 80 toques (antes 120).",
@@ -13187,6 +13460,27 @@
    ]
   },
   {
+   "id": "diapasao",
+   "nome": "Diapasão Rúnico",
+   "desc": "O Eco Rúnico dá 20 s para repetir (antes 12) e volta 30% mais cedo.",
+   "req": "Complete 5 Ecos Rúnicos",
+   "tipo": "eco",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 5000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "ecos",
+     "id": "",
+     "n": 5
+    }
+   ]
+  },
+  {
    "id": "mnemos",
    "nome": "Pedra Mnemônica",
    "desc": "Uma pedra que guarda lembranças: o bônus das Runas de Memória dura 50% mais.",
@@ -13225,6 +13519,27 @@
      "t": "memoriaRecorde",
      "id": "",
      "n": 5
+    }
+   ]
+  },
+  {
+   "id": "coro",
+   "nome": "Coro das Runas",
+   "desc": "As runas cantam juntas: o prêmio do Eco Rúnico dobra.",
+   "req": "Complete 25 Ecos Rúnicos",
+   "tipo": "eco",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 50000000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "ecos",
+     "id": "",
+     "n": 25
     }
    ]
   },
@@ -23003,21 +23318,5 @@
    ]
   }
  ],
- "fora": [
-  "ancora",
-  "chavemestra",
-  "faro",
-  "pararaios",
-  "tempestuoso",
-  "lanterna",
-  "potevidro",
-  "espantalho",
-  "exorcista",
-  "gravidade",
-  "chuvaestelar",
-  "raizley",
-  "tramaley",
-  "diapasao",
-  "coro"
- ]
+ "fora": []
 }

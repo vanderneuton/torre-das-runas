@@ -95,7 +95,7 @@ namespace TorreDasRunas
         public int Circulo { get { int n = 0; while (n < 300 && E.manaTorre >= ManaDoCirculo(n + 1)) n++; return n; } }
         public string NomeDoCirculo { get { int c = Circulo; return c < D.circulos.Length ? D.circulos[c] : "Além das Estrelas"; } }
         public double MultRunas { get { return 1 + PorRuna / 100 * E.runas; } }
-        public double MultGeral { get { return DoCeu("prod") * MultConquistas * MultFusao * MultCajado * MultFoco * MultBiblioteca * (ComElixir("fartura") ? 1.5 : 1) * MultRaposa * MultFestas * MultAtividades * MultTreinos * MultMemoria * MultCaminho * MultArvore * MultLua * (1 + 0.1 * Circulo) * MultRunas * Bencaos("prod") * MultFuria * _global * MultSerie * (1 + Reliquia("mana")) * (1 + Arsenal("altar")); } }
+        public double MultGeral { get { return MultClima * MultLey * DoCeu("prod") * MultConquistas * MultFusao * MultCajado * MultFoco * MultBiblioteca * (ComElixir("fartura") ? 1.5 : 1) * MultRaposa * MultFestas * MultAtividades * MultTreinos * MultMemoria * MultCaminho * MultArvore * MultLua * (1 + 0.1 * Circulo) * MultRunas * Bencaos("prod") * MultFuria * _global * MultSerie * (1 + Reliquia("mana")) * (1 + Arsenal("altar")); } }
 
         public double ManaDe(int i) { return D.familiares[i].mana * _multFam[i] * MultGeral; }
         public double ManaPorSegundo { get { double t = 0, g = MultGeral; for (int i = 0; i < _multFam.Length; i++) t += E.familiares[i] * D.familiares[i].mana * _multFam[i] * g; return t; } }

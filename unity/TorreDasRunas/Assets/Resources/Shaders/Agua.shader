@@ -30,6 +30,8 @@ Shader "Torre/Agua"
                 float liga = step(0.62, frac(sin(dot(floor(q), float2(12.9898, 78.233))) * 43758.5453)), arco = liga * (1.0 - step(0.06, abs(f.y - 0.88 * f.x * f.x + 0.08))) * (1.0 - step(0.3, abs(f.x)));
                 c = lerp(c, float3(0.75, 0.95, 1.0), arco * 0.85); c = lerp(c, float3(0.93, 0.99, 1.0), smoothstep(0.915, 0.93, d + 0.018 * sin(a * 11.0 + t * 2.0)));
                 c = lerp(c, float3(0.8, 0.96, 1.0), (1.0 - step(0.012, abs(d - 0.83 - 0.02 * sin(t * 1.3)))) * step(0.1, sin(a * 9.0 + t * 0.6)));
+                float raxa = step(0.96, abs(sin(p.x * 2.1 + sin(p.y * 1.3) * 2.0))) + step(0.97, abs(sin(p.y * 1.7 - p.x * 0.6)));
+                c = lerp(c, float3(0.74, 0.88, 0.96) + 0.1 * smoothstep(0.5, 1.0, d) - raxa * 0.18, _Neve * 0.92);
                 c = lerp(c, float3(0.05, 0.17, 0.32), smoothstep(0.978, 0.988, d)); c *= lerp(float3(1.0, 1.0, 1.0), float3(0.28, 0.34, 0.6), _Nevoa.z);
                 return float4(Bruma(c, i.f.x, i.f.y, 1.0), 1.0);
             }

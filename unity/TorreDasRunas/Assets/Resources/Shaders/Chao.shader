@@ -31,7 +31,7 @@ Shader "Torre/Chao"
                 d = min(d, min(Trilha(p, float2(9.79, 7.77), float2(18.41, 14.61)) + 99.0 * (1.0 - _Trilhas.x), Trilha(p, float2(0.0, 12.5), float2(0.0, 79.0)))) + w;
                 float q = max(fwidth(d), 0.01), m = 1.0 - smoothstep(1.1 - q, 1.1 + q, d), e = 1.0 - smoothstep(1.4 - q, 1.4 + q, d) - m;
                 float3 terra = float3(0.46, 0.33, 0.2) * (0.96 + 0.08 * step(0.1, n));
-                c = lerp(c, c * 0.62, e); return lerp(c, terra, m * 0.92 * smoothstep(5.5, 7.5, r));
+                c = lerp(c, c * 0.62, e); c = lerp(c, terra, m * 0.92 * smoothstep(5.5, 7.5, r)); return lerp(c, float3(0.8, 0.86, 0.96) * (0.82 + 0.3 * (c.r + c.g + c.b)), _Neve * 0.85);
             }
             float Borda(float v, float l) { float w = max(fwidth(v), 0.004); return smoothstep(l - w, l + w, v); }
             float3 Campo(float3 c, float2 p)
@@ -49,7 +49,7 @@ Shader "Torre/Chao"
             float4 frag(passa i) : SV_Target
             {
                 float2 p = float2(i.w.x, -i.w.z); // o desenho do chão usa o eixo do jogo original
-                float3 a = Gramado(i.cor.rgb, p) * (1.0 - 0.3 * _Luta), b = Campo(i.cor.rgb, p), c = _Campo > 0.5 ? b : a;
+                float3 a = Gramado(i.cor.rgb, p) * (1.0 - 0.3 * _Luta), b = Campo(i.cor.rgb, p), c = _Campo > 0.5 ? lerp(b, float3(0.62, 0.7, 0.82) + b * 0.35, _Neve * 0.9) : a;
                 return float4(Bruma(c * Luz(normalize(i.n), i.w), i.fundo, i.w.y, 1.0), 1.0);
             }
             ENDCG

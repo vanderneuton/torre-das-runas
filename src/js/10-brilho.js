@@ -51,7 +51,7 @@ function brilhoTick() {
   scene.updateMatrixWorld(); camera.updateMatrixWorld(); if (camera.parent === null) corteVista(camera);
   // com a câmera num vilarejo ou na fortaleza, nem o cristal nem o escudo aparecem: não há o que brilhar, e os borrões são pulados
   let algo = false; for (const m of B.pares) { const o = m.userData.de; m.visible = naTela(o); if (!algo && m.visible) { const e = o.matrixWorld.elements; algo = o === shieldMesh || o === ESC.cri ? corteDentro(e[12], e[13], e[14], SR * 1.25) : o === crystal.userData.core ? corteDentro(e[12], e[13], e[14], 6) : true; } }
-  if (!algo) { B.soma.visible = false; return; }
+  if (!algo) { const u = B.soma.material.uniforms, c = u.cl.value; u.f.value.set(0, 0); B.soma.visible = c.r + c.g + c.b > 0; return; } // só o clarão dos golpes, se houver
   const alto = warCam > 0.9; for (const m of B.tampa) { const o = m.userData.de; m.visible = !alto && naTela(o); if (o.isInstancedMesh) m.count = o.count; } // na horda a câmera olha do alto: nada tampa
   const n = CYC.night, w2 = warCam; B.cor.color.set('#4fe0cf').multiplyScalar(Math.min(1.6, 0.85 + pulse * 0.6)); B.esc.value = 0.16 + 0.24 * n + 0.3 * w2; B.cri.material.color.setScalar(0.45 + 0.35 * n + 0.2 * w2);
   B.soma.material.uniforms.f.value.set(1.3 + 0.4 * n, dois ? 1.9 + 0.5 * n : 0); B.soma.visible = true;

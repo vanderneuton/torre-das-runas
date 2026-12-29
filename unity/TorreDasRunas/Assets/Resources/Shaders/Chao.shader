@@ -49,7 +49,7 @@ Shader "Torre/Chao"
             float4 frag(passa i) : SV_Target
             {
                 float2 p = float2(i.w.x, -i.w.z); // o desenho do chão usa o eixo do jogo original
-                float3 a = Gramado(i.cor.rgb, p), b = Campo(i.cor.rgb, p), c = _Campo > 0.5 ? b : a;
+                float3 a = Gramado(i.cor.rgb, p) * (1.0 - 0.3 * _Luta), b = Campo(i.cor.rgb, p), c = _Campo > 0.5 ? b : a;
                 return float4(Bruma(c * Luz(normalize(i.n), i.w), i.fundo, i.w.y, 1.0), 1.0);
             }
             ENDCG

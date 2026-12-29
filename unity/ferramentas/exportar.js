@@ -118,6 +118,7 @@ const naPagina = async () => {
   const hint = document.getElementById('hint').style, urlDe = v => (/url\("?(data:[^")]+)/.exec(v) || [])[1]; for (const k of ['placa', 'sangue']) { const v = urlDe(hint.getPropertyValue('--h-' + k)); if (v) ico['b_' + k] = v; }
   const esc = document.getElementById('wallBox').style; for (const k of ['cheio', 'meio', 'fraco']) { const v = urlDe(esc.getPropertyValue('--e-' + k)); if (v) ico['b_escudo_' + k] = v; }
   document.querySelectorAll('[data-wv="spells"] image[href], [data-wv="arm"] image[href]').forEach(im => { const v = im.getAttribute('href'), k = im.closest('[data-wv]').dataset.wv; if (!ico['b_carta_' + k]) ico['b_carta_' + k] = v; });
+  ico.b_chefe = foeThumb(FOES[3]); ico.b_lich = foeThumb(FOES[7]);
   for (const k in GOLPE_SVG) { const im = new Image(); im.src = 'data:image/svg+xml,' + encodeURIComponent(GOLPE_SVG[k].replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" ')); await im.decode(); const c = document.createElement('canvas'); c.width = c.height = 160; c.getContext('2d').drawImage(im, 0, 0, 160, 160); ico['b_' + k] = c.toDataURL('image/png'); }
   const bin = new Uint8Array(tam); let o = 0; for (const u of partes) { bin.set(u, o); o += u.length; }
   let b = ''; for (let i = 0; i < bin.length; i += 32768) b += String.fromCharCode(...bin.subarray(i, i + 32768));

@@ -11,8 +11,13 @@ Versão separada, feita a partir do jogo atual. O jogo do navegador não muda.
 
 Para criar o jogo como programa: **Torre das Runas > Criar o jogo para Windows**. Ele sai na pasta `Pronto`.
 
+## Atualizar para uma versão nova
+Feche o Unity, extraia o zip por cima da pasta antiga (aceite substituir) e abra de novo. O progresso continua.
+
 ## Já dá para jogar
-Toque no cristal com combo, 14 familiares com casa e rotina, 263 melhorias, Círculos Estelares, a torre que cresce, dia e noite, Despertar com runas, ganhos com o jogo fechado, sons e progresso salvo.
+Toque no cristal com combo, 14 familiares com casa e rotina, 300 melhorias, Círculos Estelares, a torre que cresce, dia e noite, Despertar com runas, ganhos com o jogo fechado, sons e progresso salvo.
+
+Hordas à noite, a partir do Círculo Estelar 3: 12 inimigos (dois são chefes, com golpes que se defendem tocando), Lua de Sangue, escudo mágico, raio do cristal, 6 feitiços (botões ou teclas 1 a 6) e 7 melhorias da torre na aba Batalha. Para não esperar, use o botão **Esperar até a noite**.
 
 ## Ainda não veio
-Hordas e feitiços, árvore rúnica, mascote, treinos, atividades, cosméticos, mercador, reinos, festas, música, animais e outros enfeites vivos do cenário.
+Dificuldade da horda, relíquias, bestiário, árvore rúnica, mascote, treinos, atividades, cosméticos, mercador, reinos, festas, música, animais e outros enfeites vivos do cenário.

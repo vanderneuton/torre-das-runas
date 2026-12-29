@@ -15,14 +15,16 @@ namespace TorreDasRunas
             // raio de mana do cajado até o cristal
             var g = GameObject.CreatePrimitive(PrimitiveType.Cylinder); g.name = "raio de mana"; Object.Destroy(g.GetComponent<Collider>()); _raio = g.transform; _raio.SetParent(raiz, false); _mraio = c.Simples("Chapado"); _mraio.SetColor("_Cor", new Color(0.62f, 0.95f, 0.9f, 0)); _mraio.SetFloat("_ZW", 0); _mraio.SetFloat("_De", (float)UnityEngine.Rendering.BlendMode.SrcAlpha); _mraio.SetFloat("_Para", (float)UnityEngine.Rendering.BlendMode.One); _mraio.renderQueue = 3000; g.GetComponent<MeshRenderer>().sharedMaterial = _mraio;
         }
+        /// <summary>Na horda: para onde o cajado aponta (ângulo do original).</summary>
+        public bool Luta; public float Mira;
         public Vector3 PontaDoCajado { get { return _gema.position; } }
         public void Magia() { _magia = 0; }
         public void Passo(float dt, float t, Mundo m)
         {
             float h = Mathf.Min(dt, 0.05f), pulso = m.Pulso; T.localPosition = new Vector3(0, m.TH + 0.6f, 0);
             _olhaT -= dt; if (_olhaT <= 0) { _olhaT = 3 + Random.value * 6; _olhaPara = Random.value < 0.5f ? 0 : (Random.value - 0.5f) * 1.4f; }
-            _yaw += Eixo.Volta(m.Yaw + _olhaPara - _yaw) * Mathf.Min(1, dt * 4); T.localRotation = Eixo.YXZ(0, _yaw, 0);
-            _vErgue += ((pulso - _ergue) * 160 - _vErgue * 13) * h; _ergue += _vErgue * h; if (pulso > _ultPulso + 0.25f) { _vAgacha -= 2.2f; _vhx += 7; } _ultPulso = pulso;
+            _yaw += Eixo.Volta((Luta ? Mira : m.Yaw + _olhaPara) - _yaw) * Mathf.Min(1, dt * 4); T.localRotation = Eixo.YXZ(0, _yaw, 0);
+            _vErgue += (((Luta ? 1 : pulso) - _ergue) * 160 - _vErgue * 13) * h; _ergue += _vErgue * h; if (pulso > _ultPulso + 0.25f) { _vAgacha -= 2.2f; _vhx += 7; } _ultPulso = pulso;
             float ax = -0.15f - _ergue * 0.35f, az = Mathf.Sin(t * 1.2f) * 0.04f - _ergue * 0.25f, cx = 0, sy = 1;
             _vAgacha += (-_agacha * 220 - _vAgacha * 14) * h; _agacha += _vAgacha * h; float q = Mathf.Clamp(_agacha, -0.25f, 0.25f), s = 1 + Mathf.Sin(t * 1.6f) * 0.02f;
             _magia += dt; if (_magia < 0.75f) { float k = _magia / 0.75f, e = Mathf.Sin(Mathf.PI * Mathf.Min(1, k * 1.3f)); ax -= 1.1f * e; cx += 0.14f * e; sy += 0.05f * e; }
@@ -47,6 +49,8 @@ namespace TorreDasRunas
             _c = c; _raiz = raiz; _ef = ef; _m = m;
             foreach (var f in d.familiares) _t.Add(new Tipo { D = f, R = System.Array.Find(c.A.rotinas, r => r.id == f.id), Casa = System.Array.Find(c.A.casas, r => r.id == f.id) });
         }
+        /// <summary>Durante a horda os familiares se escondem.</summary>
+        public bool Abrigo; float _abriga;
         public static Color Cor(DadoFamiliar f) { return ColorUtility.TryParseHtmlString(f.cor, out var c) ? c : new Color(0.5f, 0.89f, 0.83f); }
         /// <summary>Onde o orbe da invocação deve chegar.</summary>
         public Vector3 Lugar(int i) { var t = _t[i]; return t.Casa == null ? _m.Cristal.position : new Vector3(t.Casa.x, 2.5f, t.Casa.z); }
@@ -71,15 +75,15 @@ namespace TorreDasRunas
         }
         public void Passo(float dt, float t)
         {
-            dt = Mathf.Min(0.1f, dt);
+            dt = Mathf.Min(0.1f, dt); _abriga += ((Abrigo ? 1 : 0) - _abriga) * Mathf.Min(1, dt * (Abrigo ? 3 : 1.5f)); if (!Abrigo && _abriga < 0.004f) _abriga = 0; bool some = _abriga > 0.97f;
             for (int i = 0; i < _t.Count; i++)
             {
                 var g = _t[i]; if (g.Surge >= 0) { g.Surge += dt / 0.9f; float x = Mathf.Min(1, g.Surge); g.C.localScale = Vector3.one * Mathf.Max(0.001f, Mola(x)); if (x >= 1) { g.C.localScale = Vector3.one; g.Surge = -1; } }
                 foreach (var u in g.L)
                 {
-                    float sc = 1; if (g.Casa == null) Faisca(u, t, dt); else sc = Rotina(g, u, t, dt);
+                    if (u.T.gameObject.activeSelf == some) u.T.gameObject.SetActive(!some); if (some) continue; float sc = 1; if (g.Casa == null) Faisca(u, t, dt); else sc = Rotina(g, u, t, dt);
                     if (u.Nasce >= 0) { u.Nasce += dt / 0.7f; if (u.Nasce >= 1) u.Nasce = -1; else { sc = Mathf.Max(0.001f, Mola(u.Nasce)); u.T.localRotation *= Quaternion.Euler(0, -(1 - u.Nasce) * 200, 0); } }
-                    u.T.localScale = Vector3.one * u.Escala * sc; Cena.Anima(u.A, t + u.J * 1.7f + i);
+                    u.T.localScale = Vector3.one * u.Escala * sc * (1 - _abriga); Cena.Anima(u.A, t + u.J * 1.7f + i);
                 }
             }
         }

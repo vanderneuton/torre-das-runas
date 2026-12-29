@@ -31,7 +31,7 @@ Shader "Torre/Grama"
             }
             float4 frag(passa i) : SV_Target
             {
-                float3 c = i.cor.rgb; if (i.f.y < 0.5) c *= i.cor.a < 0.16 ? 0.88 : 1.0;
+                float3 c = i.cor.rgb; if (i.f.y < 0.5) c *= (i.cor.a < 0.16 ? 0.88 : 1.0) * (1.0 - 0.3 * _Luta);
                 return float4(Bruma(c * Luz(float3(0.0, 1.0, 0.0), i.w), i.f.x, i.w.y, 1.0), 1.0);
             }
             ENDCG

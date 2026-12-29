@@ -8,7 +8,7 @@ namespace TorreDasRunas
     [Serializable] public class CForma { public int nv, ni, pos, nor, cor, uv, ono, idx; }
     [Serializable] public class CMat { public string tipo, papel; public float[] cor, emi; public int tex, linha; public float opaco, corte, of, ou; public bool transp, soma, dois; }
     [Serializable] public class CNo { public string nome, grupo; public int pai, forma, mat, inst, ninst, icor; public float[] p, q, s; }
-    [Serializable] public class CAnime { public int raiz, no, quadros, off; public float fps; }
+    [Serializable] public class CAnime { public int raiz, no, quadros, off; public float fps; public string clipe; }
     [Serializable] public class CCasa { public string id, nome; public float a, x, z; }
     [Serializable] public class CPasso { public float f, s, y, seg; public string acao, olha; }
     [Serializable] public class CSeq { public CPasso[] passos; }
@@ -152,9 +152,9 @@ namespace TorreDasRunas
 
         /// <summary>Movimento próprio de um familiar (asas, cauda, chama), gravado quadro a quadro do original.</summary>
         public class Anime { public Transform T; public float[] Q; public int Quadros; public float Fps; }
-        public List<Anime> Animes(int raiz, Dictionary<int, Transform> mapa)
+        public List<Anime> Animes(int raiz, Dictionary<int, Transform> mapa, string clipe = "")
         {
-            var l = new List<Anime>(); foreach (var a in A.animes) if (a.raiz == raiz && mapa.ContainsKey(a.no)) l.Add(new Anime { T = mapa[a.no], Q = Fl(a.off, a.quadros * 10), Quadros = a.quadros, Fps = a.fps }); return l;
+            var l = new List<Anime>(); foreach (var a in A.animes) if (a.raiz == raiz && (a.clipe ?? "") == clipe && mapa.ContainsKey(a.no)) l.Add(new Anime { T = mapa[a.no], Q = Fl(a.off, a.quadros * 10), Quadros = a.quadros, Fps = a.fps }); return l;
         }
         public static void Anima(List<Anime> l, float t)
         {
@@ -166,6 +166,9 @@ namespace TorreDasRunas
                 a.T.localScale = Vector3.Lerp(new Vector3(q[i + 7], q[i + 8], q[i + 9]), new Vector3(q[j + 7], q[j + 8], q[j + 9]), k);
             }
         }
+        /// <summary>Volta as peças de um movimento à posição em que o modelo foi feito.</summary>
+        public void Descansa(List<int> nos, Dictionary<int, Transform> mapa) { foreach (int i in nos) { var n = A.nos[i]; var t = mapa[i]; t.localPosition = new Vector3(n.p[0], n.p[1], n.p[2]); t.localRotation = new Quaternion(n.q[0], n.q[1], n.q[2], n.q[3]); t.localScale = new Vector3(n.s[0], n.s[1], n.s[2]); } }
+        public List<int> Mexe(int raiz) { var l = new List<int>(); foreach (var a in A.animes) if (a.raiz == raiz && !l.Contains(a.no)) l.Add(a.no); return l; }
         public List<Material> MateriaisDoGrupo(string grupo) { var l = new List<Material>(); foreach (var n in A.nos) if (n.grupo == grupo && n.mat >= 0 && !l.Contains(Mat(n.mat))) l.Add(Mat(n.mat)); return l; }
         public Material BrilhoNovo(Color c) { foreach (var m in A.mats) if (m.tipo == "brilho" && m.tex >= 0) { var x = new Material(Sh("Brilho")); x.SetTexture("_MainTex", _texs[m.tex]); x.SetColor("_Cor", c); return x; } return new Material(Sh("Brilho")); }
         public Material Simples(string shader) { return new Material(Sh(shader)); }

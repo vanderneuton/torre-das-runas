@@ -6,17 +6,17 @@ using UnityEngine.UIElements;
 namespace TorreDasRunas
 {
     /// <summary>A tela: moedas, Círculo Estelar, painel com as abas e o toque na torre.</summary>
-    public class Interface
+    public partial class Interface
     {
         static Color H(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
         static readonly Color Tinta = H("#0b0d18"), Painel = H("#14283f"), Cartao = H("#1f4c72"), Creme = H("#f6ecd2"), Verde = H("#7fe3d4"), Ouro = H("#f7c23e"), Azul = H("#2f6d96"), Rosa = H("#ff8fa8"), Botao = H("#5fd6c3"), Apagado = H("#51707f"), Barra = H("#12152a");
-        static readonly string[] AbaNome = { "Familiares", "Melhorias", "Despertar" }, AbaIcone = { "i_ab_fam", "i_ab_upg", "i_ab_awk" }; static readonly Color[] AbaCor = { H("#2f6c98"), H("#8a5a24"), H("#5b3a94") };
+        static readonly string[] AbaNome = { "Familiares", "Melhorias", "Batalha", "Despertar" }, AbaIcone = { "i_ab_fam", "i_ab_upg", "i_ab_war", "i_ab_awk" }; static readonly Color[] AbaCor = { H("#2f6c98"), H("#8a5a24"), H("#9a3442"), H("#5b3a94") };
 
         public Action<Vector2> AoTocar; public Action<float, float> AoArrastar; public Action<float> AoZoom; public Action<int, int> AoComprarFamiliar; public Action<DadoMelhoria> AoComprarMelhoria; public Action AoDespertar, AoSom, AoRecomecar, AoSair;
         public float Largura { get; private set; } public float Altura { get; private set; } // parte da tela coberta pelo painel
         public bool Arrastando { get { return _dedos.Count > 0 && _mexeu; } }
 
-        readonly Economia _e; readonly PanelSettings _ps; readonly VisualElement _raiz, _palco, _livro, _topo, _abas, _cartaoCirculo, _barraCheia, _flutua; readonly ScrollView _lista; readonly Label _mana, _porSeg, _runas, _hora, _circulo, _bonus, _prox, _titulo, _resumo; readonly VisualElement _horaIcone, _qtds;
+        readonly Economia _e; readonly PanelSettings _ps; readonly VisualElement _raiz, _palco, _livro, _topo, _abas, _cartaoCirculo, _barraCheia, _flutua; readonly ScrollView _lista; readonly Label _mana, _porSeg, _runas, _frag, _hora, _circulo, _bonus, _prox, _titulo, _resumo; readonly VisualElement _horaIcone, _qtds;
         readonly Font _fTitulo, _fTexto; readonly Dictionary<string, Texture2D> _icones = new Dictionary<string, Texture2D>(); int _aba, _qtd = 1; string _assina = ""; readonly List<Action> _vivos = new List<Action>(); VisualElement _janela; bool _empe;
         class Dedo { public Vector2 P, Ini; public bool Mexeu; } readonly Dictionary<int, Dedo> _dedos = new Dictionary<int, Dedo>(); bool _mexeu; float _pinca, _pincaZoom; public Func<float> ZoomAtual;
         class Flut { public Label L; public float T = 9; public Vector2 P; } readonly Flut[] _fl = new Flut[24]; int _fi;
@@ -31,8 +31,8 @@ namespace TorreDasRunas
             _flutua = Solto(_raiz, 0, 0, 0, 0); _flutua.pickingMode = PickingMode.Ignore; for (int i = 0; i < _fl.Length; i++) { var l = Titulo("", 22, Verde); l.style.position = Position.Absolute; l.pickingMode = PickingMode.Ignore; l.style.display = DisplayStyle.None; _flutua.Add(l); _fl[i] = new Flut { L = l }; }
 
             // moedas: barra fixa, os números não empurram nada
-            var moedas = Caixa(new VisualElement(), Barra, 12); moedas.style.position = Position.Absolute; moedas.style.left = 16; moedas.style.top = 16; moedas.style.height = 58; moedas.style.width = 372; moedas.style.flexDirection = FlexDirection.Row; moedas.style.alignItems = Align.Center; moedas.pickingMode = PickingMode.Ignore; _raiz.Add(moedas);
-            moedas.Add(Icone("i_mana", 40, 8)); var cm = new VisualElement(); cm.style.width = 164; moedas.Add(cm); cm.Add(_mana = Titulo("0", 23, Verde)); cm.Add(_porSeg = Texto("", 13, Creme)); var risco = new VisualElement(); risco.style.width = 2; risco.style.height = 40; risco.style.backgroundColor = H("#2b3150"); moedas.Add(risco); moedas.Add(Icone("i_r1", 36, 8)); moedas.Add(_runas = Titulo("0", 23, Rosa));
+            var moedas = Caixa(new VisualElement(), Barra, 12); moedas.style.position = Position.Absolute; moedas.style.left = 16; moedas.style.top = 16; moedas.style.height = 58; moedas.style.width = 398; moedas.style.flexDirection = FlexDirection.Row; moedas.style.alignItems = Align.Center; moedas.pickingMode = PickingMode.Ignore; _raiz.Add(moedas);
+            moedas.Add(Icone("i_mana", 40, 7)); var cm = new VisualElement(); cm.style.width = 138; moedas.Add(cm); cm.Add(_mana = Titulo("0", 21, Verde)); cm.Add(_porSeg = Texto("", 13, Creme)); _runas = Moeda(moedas, "i_r1", Rosa); _frag = Moeda(moedas, "i_shard", H("#c79bff"));
 
             // hora do dia e ajustes
             _topo = new VisualElement(); _topo.style.position = Position.Absolute; _topo.style.flexDirection = FlexDirection.Row; _topo.pickingMode = PickingMode.Ignore; _raiz.Add(_topo); var hora = Caixa(new VisualElement(), Barra, 12); hora.style.flexDirection = FlexDirection.Row; hora.style.alignItems = Align.Center; hora.style.height = 44; hora.style.paddingLeft = hora.style.paddingRight = 10; hora.style.marginRight = 8; hora.Add(_horaIcone = Icone("i_sun", 26, 6)); hora.Add(_hora = Texto("", 14, Ouro)); _topo.Add(hora);
@@ -42,6 +42,8 @@ namespace TorreDasRunas
             _cartaoCirculo = Caixa(new VisualElement(), Barra, 14); var cc = _cartaoCirculo; cc.style.position = Position.Absolute; cc.style.left = 16; cc.style.paddingLeft = cc.style.paddingRight = 14; cc.style.paddingTop = 10; cc.style.paddingBottom = 10; cc.pickingMode = PickingMode.Ignore; _raiz.Add(cc);
             var l1 = Linha(cc); l1.style.justifyContent = Justify.SpaceBetween; l1.Add(_circulo = Titulo("", 16, Creme)); var sel = Caixa(new VisualElement(), Ouro, 8); sel.style.paddingLeft = sel.style.paddingRight = 8; sel.style.flexShrink = 0; sel.Add(_bonus = Texto("", 14, Tinta)); l1.Add(sel);
             var trilho = Caixa(new VisualElement(), Tinta, 6); trilho.style.height = 13; trilho.style.marginTop = trilho.style.marginBottom = 8; _barraCheia = new VisualElement(); _barraCheia.style.height = Length.Percent(100); _barraCheia.style.backgroundColor = Verde; Raio(_barraCheia, 4); trilho.Add(_barraCheia); cc.Add(trilho); cc.Add(_prox = Texto("", 13, H("#c6cfe4")));
+
+            MontaGuerra();
 
             // painel com as abas
             _livro = Caixa(new VisualElement(), Painel, 16); _livro.style.position = Position.Absolute; _livro.style.overflow = Overflow.Hidden; _raiz.Add(_livro);
@@ -53,10 +55,11 @@ namespace TorreDasRunas
         }
 
         // ---------- peças ----------
+        Label Moeda(VisualElement pai, string icone, Color cor) { var r = new VisualElement(); r.style.width = 2; r.style.height = 40; r.style.backgroundColor = H("#2b3150"); pai.Add(r); pai.Add(Icone(icone, 28, 4)); var l = Titulo("0", 16, cor); l.style.width = 64; pai.Add(l); return l; }
         static void Letra(VisualElement e, Font f) { if (f != null) e.style.unityFontDefinition = FontDefinition.FromFont(f); }
         static void Raio(VisualElement e, float r) { e.style.borderTopLeftRadius = e.style.borderTopRightRadius = e.style.borderBottomLeftRadius = e.style.borderBottomRightRadius = r; }
         static T Caixa<T>(T e, Color cor, float raio) where T : VisualElement { e.style.backgroundColor = cor; Raio(e, raio); e.style.borderLeftWidth = e.style.borderRightWidth = e.style.borderTopWidth = 2; e.style.borderBottomWidth = 4; e.style.borderLeftColor = e.style.borderRightColor = e.style.borderTopColor = e.style.borderBottomColor = Tinta; return e; }
-        static VisualElement Solto(VisualElement pai, float l, float t, float r, float b) { var e = new VisualElement(); e.style.position = Position.Absolute; e.style.left = l; e.style.top = t; e.style.right = r; e.style.bottom = b; pai.Add(e); return e; }
+        static VisualElement Solto(VisualElement pai, float l, float t, float r, float b) { var e = new VisualElement(); e.style.position = Position.Absolute; if (!float.IsNaN(l)) e.style.left = l; if (!float.IsNaN(t)) e.style.top = t; if (!float.IsNaN(r)) e.style.right = r; if (!float.IsNaN(b)) e.style.bottom = b; pai.Add(e); return e; }
         static VisualElement Linha(VisualElement pai) { var e = new VisualElement(); e.style.flexDirection = FlexDirection.Row; e.style.alignItems = Align.Center; pai.Add(e); return e; }
         static Label Zera(Label l, float t, Color c) { l.style.fontSize = t; l.style.color = c; l.style.whiteSpace = WhiteSpace.Normal; l.style.marginLeft = l.style.marginRight = l.style.marginTop = l.style.marginBottom = 0; l.style.paddingLeft = l.style.paddingRight = l.style.paddingTop = l.style.paddingBottom = 0; return l; }
         Label Texto(string s, float t, Color c) { return Zera(new Label(s), t, c); }
@@ -76,17 +79,19 @@ namespace TorreDasRunas
         void Tamanho()
         {
             if (Screen.width == _w && Screen.height == _h) return; _w = Screen.width; _h = Screen.height; _empe = _w < _h * 0.85f; float s = _empe ? _w / 430f : Mathf.Max(0.75f, Mathf.Min(_h / 720f, _w / 1100f)); _ps.scale = s; float w = _w / s, h = _h / s;
+            _wl = w; _hl = h; _escala = s;
             if (_empe) { float alto = h * 0.46f; _livro.style.left = 6; _livro.style.right = 6; _livro.style.width = StyleKeyword.Auto; _livro.style.top = StyleKeyword.Auto; _livro.style.bottom = 6; _livro.style.height = alto; Largura = 0; Altura = (alto + 6) / h; _topo.style.right = 16; _topo.style.top = 82; _topo.style.left = StyleKeyword.Auto; _cartaoCirculo.style.bottom = alto + 14; _cartaoCirculo.style.width = w - 32; }
             else { float larg = Mathf.Min(400, w * 0.36f); _livro.style.left = StyleKeyword.Auto; _livro.style.right = 16; _livro.style.width = larg; _livro.style.top = 16; _livro.style.bottom = 16; _livro.style.height = StyleKeyword.Auto; Largura = (larg + 16) / w; Altura = 0; _topo.style.left = StyleKeyword.Auto; _topo.style.right = larg + 32; _topo.style.top = 16; _cartaoCirculo.style.bottom = 16; _cartaoCirculo.style.width = Mathf.Min(460, w - larg - 48); }
+            LugarDaGuerra();
         }
 
         // ---------- toque, arrasto e zoom ----------
         void Toques()
         {
-            _palco.RegisterCallback<PointerDownEvent>(e => { if (e.button > 0) return; _dedos[e.pointerId] = new Dedo { P = e.position, Ini = e.position }; _palco.CapturePointer(e.pointerId); if (_dedos.Count == 2) { _pinca = Distancia(); _pincaZoom = ZoomAtual != null ? ZoomAtual() : 0.62f; } });
+            _palco.RegisterCallback<PointerDownEvent>(e => { Ponteiro = e.position; if (e.button > 0) return; _dedos[e.pointerId] = new Dedo { P = e.position, Ini = e.position }; _palco.CapturePointer(e.pointerId); if (_dedos.Count == 2) { _pinca = Distancia(); _pincaZoom = ZoomAtual != null ? ZoomAtual() : 0.62f; } });
             _palco.RegisterCallback<PointerMoveEvent>(e =>
             {
-                if (!_dedos.TryGetValue(e.pointerId, out var d)) return; Vector2 p = e.position, dif = p - d.P; d.P = p; if (!d.Mexeu && (p - d.Ini).magnitude > (e.pointerType == UnityEngine.UIElements.PointerType.touch ? 12 : 6)) d.Mexeu = true;
+                Ponteiro = e.position;                 if (!_dedos.TryGetValue(e.pointerId, out var d)) return; Vector2 p = e.position, dif = p - d.P; d.P = p; if (!d.Mexeu && (p - d.Ini).magnitude > (e.pointerType == UnityEngine.UIElements.PointerType.touch ? 12 : 6)) d.Mexeu = true;
                 if (_dedos.Count == 2) { float x = Distancia(); if (Mathf.Abs(x - _pinca) > 24) { foreach (var o in _dedos.Values) o.Mexeu = true; AoZoom?.Invoke(_pincaZoom * _pinca / Mathf.Max(1, x)); } return; }
                 if (d.Mexeu && _dedos.Count == 1) { _mexeu = true; AoArrastar?.Invoke(dif.x, dif.y); }
             });
@@ -96,18 +101,19 @@ namespace TorreDasRunas
         }
         void Solta(int id) { _dedos.Remove(id); if (_palco.HasPointerCapture(id)) _palco.ReleasePointer(id); if (_dedos.Count == 0) _mexeu = false; }
         float Distancia() { Vector2 a = Vector2.zero, b = Vector2.zero; int i = 0; foreach (var d in _dedos.Values) { if (i == 0) a = d.P; else if (i == 1) b = d.P; i++; } return Mathf.Max(1, Vector2.Distance(a, b)); }
-        public void Flutua(string s, Vector2 p) { var f = _fl[_fi++ % _fl.Length]; f.T = 0; f.P = p + new Vector2(UnityEngine.Random.Range(-14f, 14f), -14); f.L.text = s; f.L.style.display = DisplayStyle.Flex; }
+        public void Flutua(string s, Vector2 p) { Flutua(s, p, Verde, 22); }
+        public void Flutua(string s, Vector2 p, Color cor, float t) { var f = _fl[_fi++ % _fl.Length]; f.T = 0; f.P = p + new Vector2(UnityEngine.Random.Range(-14f, 14f), -14); f.L.text = s; f.L.style.color = cor; f.L.style.fontSize = t; f.L.style.display = DisplayStyle.Flex; }
 
         // ---------- abas ----------
         void Aba(int n)
         {
-            _aba = n; _abas.Clear(); for (int i = 0; i < AbaNome.Length; i++) { int k = i; bool on = i == n; var a = new VisualElement(); a.style.flexDirection = FlexDirection.Row; a.style.alignItems = Align.Center; a.style.justifyContent = Justify.Center; a.style.paddingLeft = a.style.paddingRight = 10; a.style.flexGrow = on ? 2 : 1; a.style.backgroundColor = on ? AbaCor[i] : Barra; a.style.borderTopLeftRadius = a.style.borderTopRightRadius = 12; a.Add(Icone(AbaIcone[i], 32, 4)); if (on) a.Add(Titulo(AbaNome[i], 17, Creme)); Clica(a, () => Aba(k)); _abas.Add(a); }
+            _aba = n; _abas.Clear(); for (int i = 0; i < AbaNome.Length; i++) { int k = i; bool on = i == n; var a = new VisualElement(); a.style.flexDirection = FlexDirection.Row; a.style.alignItems = Align.Center; a.style.justifyContent = Justify.Center; a.style.paddingLeft = a.style.paddingRight = 6; a.style.flexGrow = on ? 2 : 1; a.style.backgroundColor = on ? AbaCor[i] : Barra; a.style.borderTopLeftRadius = a.style.borderTopRightRadius = 12; a.Add(Icone(AbaIcone[i], 32, 4)); if (on) a.Add(Titulo(AbaNome[i], 17, Creme)); Clica(a, () => Aba(k)); _abas.Add(a); }
             ((VisualElement)_livro.userData).style.backgroundColor = AbaCor[n]; _titulo.text = AbaNome[n]; _qtds.style.display = n == 0 ? DisplayStyle.Flex : DisplayStyle.None; _assina = ""; _lista.scrollOffset = Vector2.zero; Quantias(); Atualiza();
         }
         void Quantias() { _qtds.Clear(); var l = Texto("Comprar", 14, Creme); l.style.marginRight = 8; _qtds.Add(l); foreach (var q in new[] { 1, 10, 0 }) { int k = q; var b = Caixa(new VisualElement(), q == _qtd ? Ouro : Azul, 10); b.style.minWidth = 48; b.style.height = 36; b.style.alignItems = Align.Center; b.style.justifyContent = Justify.Center; b.style.paddingLeft = b.style.paddingRight = 8; b.style.marginLeft = 6; b.Add(Texto(q == 0 ? "Máx" : "×" + q, 15, q == _qtd ? Tinta : Creme)); Clica(b, () => { _qtd = k; Quantias(); Atualiza(); }); _qtds.Add(b); } }
         int Quantos(int i) { return _qtd == 0 ? Math.Max(1, _e.Maximo(i)) : _qtd; }
 
-        string IconeDe(DadoMelhoria m) { return m.gens != null && m.gens.Length > 0 ? "fam_" + m.gens[0] : m.tipo == "click" ? "i_hand" : m.tipo == "reso" ? "i_orb" : m.tipo == "swarm" ? "fam_faisca" : "i_spark"; }
+        string IconeDe(DadoMelhoria m) { return m.gens != null && m.gens.Length > 0 ? "fam_" + m.gens[0] : m.tipo == "click" ? "i_hand" : m.tipo == "reso" ? "i_orb" : m.tipo == "swarm" ? "fam_faisca" : IconeDeBatalha(m.tipo); }
         List<DadoMelhoria> Abertas() { var l = new List<DadoMelhoria>(); foreach (var m in _e.D.melhorias) if (!_e.Tem(m.id) && _e.Liberada(m)) l.Add(m); l.Sort((a, b) => _e.Custo(a).CompareTo(_e.Custo(b))); return l; }
         VisualElement CartaoDe(string icone, Color cor, out VisualElement corpo)
         {
@@ -153,15 +159,15 @@ namespace TorreDasRunas
         public void Volta(double ganho, double seg) { var j = Janela("A torre trabalhou!", "Você ficou fora por " + Numeros.Tempo(seg) + ". Os familiares juntaram " + Numeros.Fmt(ganho) + " de mana."); Escolha(j, "Continuar", Botao, Fecha); }
 
         // ---------- atualização ----------
-        public void Hora(bool noite, float falta) { Troca(_horaIcone, noite ? "i_moon" : "i_sun"); _hora.text = noite ? "Amanhece em " + Mathf.CeilToInt(falta) + "s" : "Anoitece em " + Mathf.CeilToInt(falta) + "s"; }
-        public void Passo(float dt) { Tamanho(); foreach (var f in _fl) if (f.T < 1) { f.T += dt / 0.9f; if (f.T >= 1) { f.L.style.display = DisplayStyle.None; continue; } f.L.style.left = f.P.x - 20; f.L.style.top = f.P.y - 60 * f.T; f.L.style.opacity = Mathf.Min(1, (1 - f.T) * 2.5f); } }
+        public void Hora(bool noite, float falta) { if (B != null && B.Ativa) { Troca(_horaIcone, "i_skull"); _hora.text = B.Faltam == 1 ? "Falta 1 inimigo" : "Faltam " + B.Faltam + " inimigos"; return; } Troca(_horaIcone, noite ? "i_moon" : "i_sun"); _hora.text = noite ? "Amanhece em " + Mathf.CeilToInt(falta) + "s" : "Anoitece em " + Mathf.CeilToInt(falta) + "s"; }
+        public void Passo(float dt) { Tamanho(); PassoDaGuerra(dt); foreach (var f in _fl) if (f.T < 1) { f.T += dt / 0.9f; if (f.T >= 1) { f.L.style.display = DisplayStyle.None; continue; } f.L.style.left = f.P.x - 20; f.L.style.top = f.P.y - 60 * f.T; f.L.style.opacity = Mathf.Min(1, (1 - f.T) * 2.5f); } }
         public void Atualiza()
         {
             // só refaz os cartões quando muda o que está à venda; os números mudam no lugar
-            string s = _aba.ToString(); if (_aba == 0) { for (int i = 0; i < _e.D.familiares.Length; i++) s += _e.Aberto(i) ? "1" : "0"; } else if (_aba == 1) { foreach (var m in Abertas()) s += m.id + ","; s += "|" + _e.E.melhorias.Count; }
-            if (s != _assina) { _assina = s; var o = _lista.scrollOffset; _lista.Clear(); _vivos.Clear(); if (_aba == 0) MontaFamiliares(); else if (_aba == 1) MontaMelhorias(); else MontaDespertar(); _lista.scrollOffset = o; }
-            foreach (var v in _vivos) v(); double mps = _e.ManaPorSegundo; _mana.text = Numeros.Fmt(_e.E.mana); _porSeg.text = "+" + Numeros.Fmt2(mps) + "/s"; _runas.text = Numeros.Fmt(_e.E.runas); int total = 0; foreach (int q in _e.E.familiares) total += q;
-            _resumo.text = _aba == 0 ? total + (total == 1 ? " familiar" : " familiares") + " · " + Numeros.Fmt2(mps) + " mana/s" : _aba == 1 ? _e.E.melhorias.Count + (_e.E.melhorias.Count == 1 ? " melhoria feita" : " melhorias feitas") + " · toque " + Numeros.Fmt2(_e.ManaPorToque) : "Troque esta torre por runas eternas";
+            string s = _aba.ToString(); if (_aba == 0) { for (int i = 0; i < _e.D.familiares.Length; i++) s += _e.Aberto(i) ? "1" : "0"; } else if (_aba == 1) { foreach (var m in Abertas()) s += m.id + ","; s += "|" + _e.E.melhorias.Count; } else if (_aba == 2) s += AssinaDaBatalha();
+            if (s != _assina) { _assina = s; var o = _lista.scrollOffset; _lista.Clear(); _vivos.Clear(); if (_aba == 0) MontaFamiliares(); else if (_aba == 1) MontaMelhorias(); else if (_aba == 2) MontaBatalha(); else MontaDespertar(); _lista.scrollOffset = o; }
+            foreach (var v in _vivos) v(); double mps = _e.ManaPorSegundo; _mana.text = Numeros.Fmt(_e.E.mana); _porSeg.text = "+" + Numeros.Fmt2(mps) + "/s"; _runas.text = Numeros.Fmt(_e.E.runas); _frag.text = Numeros.Fmt(_e.E.fragmentos); int total = 0; foreach (int q in _e.E.familiares) total += q;
+            _resumo.text = _aba == 0 ? total + (total == 1 ? " familiar" : " familiares") + " · " + Numeros.Fmt2(mps) + " mana/s" : _aba == 1 ? _e.E.melhorias.Count + (_e.E.melhorias.Count == 1 ? " melhoria feita" : " melhorias feitas") + " · toque " + Numeros.Fmt2(_e.ManaPorToque) : _aba == 2 ? (_e.HordasAbertas ? "Horda " + _e.E.horda + " · nível " + (B != null ? B.Nivel : 1) : "As hordas ainda não chegaram") : "Troque esta torre por runas eternas";
             int c = _e.Circulo; double a = Economia.ManaDoCirculo(c), b = Economia.ManaDoCirculo(c + 1); _circulo.text = "Círculo " + (c + 1) + " · " + _e.NomeDoCirculo; _bonus.text = "+" + c * 10 + "%"; _barraCheia.style.width = Length.Percent(Mathf.Clamp01((float)((_e.E.manaTorre - a) / (b - a))) * 100); double falta = b - _e.E.manaTorre; _prox.text = "Próximo círculo com " + Numeros.Fmt(b) + " de mana" + (mps > 0 ? " (cerca de " + Numeros.Tempo(falta / mps) + ")" : "");
         }
     }

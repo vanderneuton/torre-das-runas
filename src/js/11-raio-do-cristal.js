@@ -105,3 +105,9 @@ function raioFx(dt) { // roda todo quadro, para o raio apagar com calma quando a
   R.hit.position.copy(b); R.hit.scale.setScalar((6 + 1.1 * Math.sin(T * 23)) * Math.min(1.7, t.z) * Math.max(0.8, w) * ab); R.hit.material.rotation = T * 5; R.hit.material.opacity = op;
   if (R.e && (R.burstT -= dt) <= 0) { R.burstT = 0.09; burst3(b, 3, R.e.f.armor ? '#b8c2d4' : raioCor().faisca); }
 }
+function duelOrbTex(cor) { // bola de energia de desenho: miolo branco, cor chapada, pontas e contorno preto
+  const k = document.createElement('canvas'); k.width = k.height = 128; const g = k.getContext('2d');
+  const star = (R, r, c) => { g.beginPath(); for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2, q = i % 2 ? r : R; g[i ? 'lineTo' : 'moveTo'](64 + Math.cos(a) * q, 64 + Math.sin(a) * q); } g.closePath(); g.fillStyle = c; g.fill(); };
+  star(62, 47, '#0a0912'); star(54, 40, cor); g.beginPath(); g.arc(64, 64, 26, 0, 7); g.fillStyle = '#ffffff'; g.fill();
+  const tx = new THREE.CanvasTexture(k); tx.userData.keep = true; return tx;
+}

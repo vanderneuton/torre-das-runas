@@ -2,29 +2,29 @@
 // Raios de desenho animado: relâmpago em zigue-zague com pontas, que corre do cajado até o choque, com contorno preto e três tons chapados,
 // bola de energia em cada cajado e uma explosão de quadrinhos no meio, metade da cor de cada mago.
 // Tudo é desenhado em pontos da tela (o traço fica igual de grosso no celular e no computador) e sai num desenho só.
-const RAIO_COR = { // [tom escuro, cor, tom claro]; o do mago segue o Caminho, como os raios da torre
+const DRAIO_COR = { // [tom escuro, cor, tom claro]; o do mago segue o Caminho, como os raios da torre
   nenhum: ['#0b5be0', '#22b4ff', '#dcf8ff'], luz: ['#e87a00', '#ffc61f', '#fffbd6'], trevas: ['#5b16cc', '#a64dff', '#f3e2ff'], rival: ['#b0061f', '#ff3a2c', '#ffe6cf'],
   tinta: '#0a0912', branco: '#ffffff', creme: '#fff0a8' };
-const RAIO = { m: null, pos: null, cor: null, n: 0, MAX: 9000, rgb: {}, ea: [], eb: [], tx: new Float32Array(64), ty: new Float32Array(64), tw: new Float32Array(64), nx: new Float32Array(64), ny: new Float32Array(64) };
-const raioMago = () => RAIO_COR[S.path] || RAIO_COR.nenhum;
+const DRAIO = { m: null, pos: null, cor: null, n: 0, MAX: 9000, rgb: {}, ea: [], eb: [], tx: new Float32Array(64), ty: new Float32Array(64), tw: new Float32Array(64), nx: new Float32Array(64), ny: new Float32Array(64) };
+const raioMago = () => DRAIO_COR[S.path] || DRAIO_COR.nenhum;
 const raioHash = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); }; // sorteio fixo: o mesmo pedaço do raio guarda a mesma forma enquanto corre
-function raioRgb(c) { return RAIO.rgb[c] || (RAIO.rgb[c] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255)); }
+function raioRgb(c) { return DRAIO.rgb[c] || (DRAIO.rgb[c] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255)); }
 function raioNovo() {
-  const g = new THREE.BufferGeometry(); RAIO.pos = new Float32Array(RAIO.MAX * 3); RAIO.cor = new Float32Array(RAIO.MAX * 3);
-  g.setAttribute('position', new THREE.BufferAttribute(RAIO.pos, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('cor', new THREE.BufferAttribute(RAIO.cor, 3).setUsage(THREE.DynamicDrawUsage));
+  const g = new THREE.BufferGeometry(); DRAIO.pos = new Float32Array(DRAIO.MAX * 3); DRAIO.cor = new Float32Array(DRAIO.MAX * 3);
+  g.setAttribute('position', new THREE.BufferAttribute(DRAIO.pos, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('cor', new THREE.BufferAttribute(DRAIO.cor, 3).setUsage(THREE.DynamicDrawUsage));
   const mat = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, transparent: true, side: THREE.DoubleSide, forceSinglePass: true /* senão o three desenha em duas vezes e troca a ordem das camadas */, uniforms: { tela: { value: new THREE.Vector2(1, 1) } },
     vertexShader: 'attribute vec3 cor; varying vec3 vC; uniform vec2 tela; void main() { vC = cor; gl_Position = vec4(position.x / tela.x * 2. - 1., 1. - position.y / tela.y * 2., 0., 1.); }',
     fragmentShader: 'varying vec3 vC; void main() { gl_FragColor = vec4(vC, 1.); }' });
-  RAIO.m = new THREE.Mesh(g, mat); RAIO.m.frustumCulled = false; RAIO.m.renderOrder = 20; RAIO.m.visible = false; scene.add(RAIO.m);
+  DRAIO.m = new THREE.Mesh(g, mat); DRAIO.m.frustumCulled = false; DRAIO.m.renderOrder = 20; DRAIO.m.visible = false; scene.add(DRAIO.m);
 }
 function raioTri(ax, ay, bx, by, cx, cy, c) {
-  let n = RAIO.n; if (n + 3 > RAIO.MAX) return; const P = RAIO.pos, C = RAIO.cor; RAIO.n = n + 3; n *= 3;
+  let n = DRAIO.n; if (n + 3 > DRAIO.MAX) return; const P = DRAIO.pos, C = DRAIO.cor; DRAIO.n = n + 3; n *= 3;
   P[n] = ax; P[n + 1] = ay; P[n + 3] = bx; P[n + 4] = by; P[n + 6] = cx; P[n + 7] = cy;
   for (let i = 0; i < 9; i += 3) { C[n + i] = c[0]; C[n + i + 1] = c[1]; C[n + i + 2] = c[2]; }
 }
 // fita pelos n pontos de tx/ty com meia grossura tw * k + mais; as dobras ficam em ponta, como no desenho
 function raioFita(n, k, mais, cor) {
-  const { tx, ty, tw, nx, ny } = RAIO, c = raioRgb(cor);
+  const { tx, ty, tw, nx, ny } = DRAIO, c = raioRgb(cor);
   for (let i = 0; i < n; i++) {
     const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1); let ux = tx[i] - tx[a], uy = ty[i] - ty[a], vx = tx[b] - tx[i], vy = ty[b] - ty[i];
     const lu = Math.hypot(ux, uy), lv = Math.hypot(vx, vy); if (lu > 0) { ux /= lu; uy /= lu; } if (lv > 0) { vx /= lv; vy /= lv; } if (!lu) { ux = vx; uy = vy; } if (!lv) { vx = ux; vy = uy; }
@@ -46,7 +46,7 @@ function raioLasca(x, y, ux, uy, l, w, cor) { const c = raioRgb(cor); raioTri(x 
 // um raio de (ax, ay) até (bx, by): camada 0 = contorno, 1 = tom escuro, 2 = cor, 3 = miolo claro
 function raioFeixe(ax, ay, bx, by, hw, t, lado, camada, C, forca, ponta) {
   const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy); if (L < 4) return; const ux = dx / L, uy = dy / L, px = -uy, py = ux, passo = Math.max(L / 26, hw * 2.6), anda = t * (reducedMo() ? 1.2 : 4.5), f = anda % 1, id0 = Math.floor(anda), tick = Math.floor(t * 11);
-  const K = [[1, 2.4, RAIO_COR.tinta], [1, 0, C[0]], [0.7, 0, C[1]], [0.28, 0, C[2]]][camada], { tx, ty, tw } = RAIO; let n = 0;
+  const K = [[1, 2.4, DRAIO_COR.tinta], [1, 0, C[0]], [0.7, 0, C[1]], [0.28, 0, C[2]]][camada], { tx, ty, tw } = DRAIO; let n = 0;
   // cada dobra tem um número que anda junto com ela: a forma corre pelo raio em vez de só tremer
   const dobra = (s, id) => { const borda = Math.min(1, s / (passo * 0.9), (L - s) / (passo * 0.9)); return ((id % 2 ? 1 : -1) * (0.55 + 0.75 * raioHash(id, lado)) + (raioHash(id, tick + lado * 9) - 0.5) * 0.5) * hw * 1.15 * Math.max(0, borda); };
   const larg = s => hw * (0.72 + 0.38 * s / L) * (1 + 0.42 * Math.max(0, 1 - Math.abs(((s / L - t * 1.7) % 1 + 1) % 1 - 0.5) * 7)) * forca * (ponta ? Math.min(1, (L - s) / (hw * 5) + 0.02) : 1); // engrossa perto do choque, com um pulso de força que viaja
@@ -60,10 +60,10 @@ function raioFeixe(ax, ay, bx, by, hw, t, lado, camada, C, forca, ponta) {
 }
 function raioBola(x, y, R, t, lado, C) { // energia no cajado: estrela que gira, miolo claro
   if (R < 1) return; const tick = Math.floor(t * 9) + lado * 50, g = t * (lado ? -2.2 : 2.2);
-  raioEstrela(x, y, R + 3.4, R * 0.62 + 2.6, 9, g, tick, RAIO_COR.tinta); raioEstrela(x, y, R, R * 0.62, 9, g, tick, C[0]); raioEstrela(x, y, R * 0.8, R * 0.54, 9, g, tick, C[1]); raioDisco(x, y, R * 0.46, C[2]); raioDisco(x, y, R * 0.27, RAIO_COR.branco);
+  raioEstrela(x, y, R + 3.4, R * 0.62 + 2.6, 9, g, tick, DRAIO_COR.tinta); raioEstrela(x, y, R, R * 0.62, 9, g, tick, C[0]); raioEstrela(x, y, R * 0.8, R * 0.54, 9, g, tick, C[1]); raioDisco(x, y, R * 0.46, C[2]); raioDisco(x, y, R * 0.27, DRAIO_COR.branco);
 }
 function raioChoque(x, y, R, t, ux, uy, A, B, toque) { // (ux, uy) aponta para o rival: metade da explosão é de cada cor
-  if (R < 2) return; const T = RAIO_COR, tick = Math.floor(t * 12), calmo = reducedMo(), g = Math.atan2(uy, ux) + (calmo ? 0 : (raioHash(tick, 3) - 0.5) * 0.35);
+  if (R < 2) return; const T = DRAIO_COR, tick = Math.floor(t * 12), calmo = reducedMo(), g = Math.atan2(uy, ux) + (calmo ? 0 : (raioHash(tick, 3) - 0.5) * 0.35);
   const o = (t * 1.5) % 1, r = R * (0.9 + 1.15 * o), e = (1 - o) * R * 0.13; raioAnel(x, y, r, e + 2.2 * (1 - o), T.tinta); raioAnel(x, y, r, e, T.creme); // onda de choque
   for (let i = 0; i < 12; i++) { // lascas de luz voando para os lados
     const v = t * (1.4 + 0.8 * raioHash(i, 1)) + raioHash(i, 2), k = Math.floor(v), p = v - k, a = Math.atan2(uy, ux) + (i % 2 ? 1 : -1) * (0.5 + 2.1 * raioHash(i, k)), q = R * (0.75 + 1.35 * p + 0.4 * toque), l = R * 0.34 * (1 - p), cx = Math.cos(a), cy = Math.sin(a), c = cx * ux + cy * uy > 0 ? B : A;
@@ -72,23 +72,23 @@ function raioChoque(x, y, R, t, ux, uy, A, B, toque) { // (ux, uy) aponta para o
   raioEstrela(x, y, R * 0.76, R * 0.46, 12, g + 0.13, tick + 7, T.creme); raioEstrela(x, y, R * 0.52, R * 0.32, 10, g, tick + 3, T.branco);
 }
 // ponto na tela; se ficar atrás da câmera (o jogador pode girar), corta o raio antes dela
-function raioTela(p, q, S_) { const v = RAIO.v || (RAIO.v = new THREE.Vector3()), M = camera.matrixWorldInverse; v.copy(p).applyMatrix4(M);
-  if (v.z > -2) { const z = v.z, w = RAIO.w || (RAIO.w = new THREE.Vector3()); w.copy(q).applyMatrix4(M); if (w.z > -2) return false; v.lerp(w, (z + 2) / (z - w.z)); }
+function raioTela(p, q, S_) { const v = DRAIO.v || (DRAIO.v = new THREE.Vector3()), M = camera.matrixWorldInverse; v.copy(p).applyMatrix4(M);
+  if (v.z > -2) { const z = v.z, w = DRAIO.w || (DRAIO.w = new THREE.Vector3()); w.copy(q).applyMatrix4(M); if (w.z > -2) return false; v.lerp(w, (z + 2) / (z - w.z)); }
   v.applyMatrix4(camera.projectionMatrix); S_[0] = (v.x + 1) / 2 * W; S_[1] = (1 - v.y) / 2 * H; return true; }
-function raioSome() { if (RAIO.m) RAIO.m.visible = false; }
+function raioSome() { if (DRAIO.m) DRAIO.m.visible = false; }
 // a = cajado do mago, b = cajado do rival, c = choque; carga = tamanho das bolas nos cajados; k = força dos raios (0 a 1): no começo eles saem dos cajados até o choque; no fim o do vencedor continua inteiro e afina até sumir
 function raioDuelo(a, b, c, carga, k, toque, t, fim) {
-  if (!RAIO.m) raioNovo(); const A = RAIO.ea, B = RAIO.eb, X = RAIO.ec || (RAIO.ec = []); camera.updateMatrixWorld();
+  if (!DRAIO.m) raioNovo(); const A = DRAIO.ea, B = DRAIO.eb, X = DRAIO.ec || (DRAIO.ec = []); camera.updateMatrixWorld();
   if (!raioTela(a, b, A) || !raioTela(b, a, B)) { raioSome(); return; } if (!raioTela(c, a, X)) { X[0] = B[0]; X[1] = B[1]; }
-  const L = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, ux = (B[0] - A[0]) / L, uy = (B[1] - A[1]) / L, hw = Math.max(5, Math.min(13, 3 + L * 0.024)), M = raioMago(), R = RAIO_COR.rival; RAIO.n = 0;
+  const L = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, ux = (B[0] - A[0]) / L, uy = (B[1] - A[1]) / L, hw = Math.max(5, Math.min(13, 3 + L * 0.024)), M = raioMago(), R = DRAIO_COR.rival; DRAIO.n = 0;
   const curto = Math.max(0.72, Math.min(1, L / 230)); // no celular o raio é curto: bolas e explosão menores, para não cobrir as cores
   if (k > 0.01) { const q = fim ? 1 : k, g = fim ? k : 0.35 + 0.65 * k, f = g * (1 + 0.3 * toque), ex = A[0] + (X[0] - A[0]) * q, ey = A[1] + (X[1] - A[1]) * q, fx = B[0] + (X[0] - B[0]) * q, fy = B[1] + (X[1] - B[1]) * q, sai = q < 1;
     for (let n = 0; n < 4; n++) { raioFeixe(B[0], B[1], fx, fy, hw, t + 3.7, 1, n, R, g, sai); raioFeixe(A[0], A[1], ex, ey, hw, t, 0, n, M, f, sai); } }
   raioBola(B[0], B[1], hw * 1.75 * curto * carga, t, 1, R); raioBola(A[0], A[1], hw * 1.75 * curto * carga * (1 + 0.25 * toque), t, 0, M);
   const e = fim ? k : Math.max(0, (k - 0.75) * 4); // a explosão só nasce quando os raios se encontram
   if (e > 0) raioChoque(X[0], X[1], hw * 2.5 * curto * (fim ? 1.35 : 1) * e * (1 + 0.3 * toque), t, ux, uy, M, R, toque);
-  const g = RAIO.m.geometry; g.setDrawRange(0, RAIO.n); for (const q of [g.attributes.position, g.attributes.cor]) { q.updateRange.count = RAIO.n * 3; q.needsUpdate = true; }
-  RAIO.m.material.uniforms.tela.value.set(W, H); RAIO.m.visible = true;
+  const g = DRAIO.m.geometry; g.setDrawRange(0, DRAIO.n); for (const q of [g.attributes.position, g.attributes.cor]) { q.updateRange.count = DRAIO.n * 3; q.needsUpdate = true; }
+  DRAIO.m.material.uniforms.tela.value.set(W, H); DRAIO.m.visible = true;
 }
 // nuvem que ficaria na frente do rival ou dos raios encolhe enquanto o duelo dura (dk volta a 1 depois)
 function dueloNuvem(c, x, y, z, dt) {

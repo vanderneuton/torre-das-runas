@@ -444,7 +444,7 @@ function duelUI(on) {
   if (!DUEL.bar) { const d = document.createElement('div'); d.id = 'duelBar'; d.style.cssText = 'position:absolute;left:50%;top:84px;transform:translateX(-50%);margin-top:40px;width:min(360px,70%);z-index:6;pointer-events:none;font-family:var(--f-fantasy);color:#fff;text-align:center;text-shadow:0 2px 0 #000';
     d.innerHTML = '<div id="duelTxt" style="font-size:18px;margin-bottom:4px">Duelo Arcano!</div><div style="height:14px;border:2px solid #0d0b1a;border-radius:8px;background:#e0404a;overflow:hidden;box-shadow:0 2px 0 #0d0b1a"><i id="duelFill" style="display:block;height:100%;width:50%;background:linear-gradient(90deg,#4ad8ff,#9ff3e6)"></i></div>';
     $('view').appendChild(d); DUEL.bar = d; }
-  DUEL.bar.hidden = !on; if (on) { const [, cor, clara] = raioMago(); $('duelFill').style.background = `linear-gradient(90deg,${cor},${clara})`; DUEL.bar.children[1].style.background = RAIO_COR.rival[1]; } // a barra tem as cores dos dois raios
+  DUEL.bar.hidden = !on; if (on) { const [, cor, clara] = raioMago(); $('duelFill').style.background = `linear-gradient(90deg,${cor},${clara})`; DUEL.bar.children[1].style.background = DRAIO_COR.rival[1]; } // a barra tem as cores dos dois raios
 }
 const duelNext = () => (70 + Math.random() * 60) * (has('campeao') ? 0.7 : 1); // v279 (pedido do Vander): segundos de dia entre um duelo e outro (era de 8 a 12 minutos)
 const duelBusy = () => coverOpen() || !!REI.foc || !!TRNG.cur || !!MEM.st || dragState || CYC.phase !== 'day' || CYC.left < 36; // não aparece no meio de um treino, com uma tela por cima, nem quando a noite vai chegar antes do fim
@@ -517,7 +517,7 @@ function duelTick(dt, t, war) {
   const ch = DUEL.st === 'ready' ? 1 - Math.max(0, DUEL.t) / 1.2 : DUEL.k; if (ch <= 0.01) { raioSome(); return; }
   const a = staffTip(DUEL._a); G.updateMatrixWorld(true); const b = G.userData.gema.getWorldPosition(DUEL._b), c = DUEL._c.copy(a).lerp(b, DUEL.pos);
   raioDuelo(a, b, c, ch, DUEL.k, DUEL.kick, t, DUEL.st === 'end');
-  if (fight && Math.random() < dt * 10) burst3(c, 3, Math.random() < 0.5 ? raioMago()[1] : RAIO_COR.rival[1]);
+  if (fight && Math.random() < dt * 10) burst3(c, 3, Math.random() < 0.5 ? raioMago()[1] : DRAIO_COR.rival[1]);
 }
 // fita fina de luz virada para a câmera (usada por outros raios do mundo, como o da Fenda)
 function duelRibbon(m, a, b, W, jit) {

@@ -180,46 +180,79 @@ function updateFlies(t, n, war) {
 }
 
 /* ---------- Floresta e escudo ---------- */
+// Árvores, montanhas e nuvens feitas no Blender (modelos/paisagem.py). A folha vem em cinza e a cor de cada árvore é dada aqui.
+//                    folha      escura     clara      tronco     tronco2
+const ARVORE_COR = ['#c4cfca', '#98a8a4', '#ffffff', '#7a4a30', '#5c3524'];
+const VERDES = {
+  pinheiro: ['#1f6e58', '#26805a', '#1c6250', '#338a58'], copa: ['#377c38', '#478a36', '#2c7042', '#5c9238'], alta: ['#5a9038', '#42803a', '#76963a'],
+  outono: ['#c08428', '#b86428', '#c89a34'], flor: ['#c474a4', '#b46098', '#d08cb4'],
+};
+let ARVM = null; const arvoreMat = () => { if (!ARVM) { ARVM = treeSway(toonMat({ color: '#ffffff', vertexColors: true })); ARVM.userData.keep = true; } return ARVM; };
+// que árvore nasce em cada lugar: manchas de pinheiros e manchas de copas redondas, com algumas douradas e poucas floridas
+function arvoreDe(x, z, longe) {
+  const v = Math.sin(x * 0.052 + 1.3) * Math.cos(z * 0.061 - 0.4) + Math.sin((x + z) * 0.027) * 0.5 + (Math.random() - 0.5) * 0.5, w = Math.sin(x * 0.083 - 2) * Math.sin(z * 0.071 + 1), sorte = Math.random();
+  const forma = v < 0.12 ? 'pinheiro' : sorte < 0.16 && !longe ? 'alta' : 'copa';
+  const tom = forma === 'pinheiro' ? 'pinheiro' : w > 0.7 && sorte > 0.4 ? 'outono' : w < -0.72 && sorte > 0.45 ? 'flor' : sorte > 0.98 ? 'outono' : forma;
+  const L = VERDES[tom]; return [forma, L[Math.floor(Math.random() * L.length)]];
+}
 function buildForest() {
-  const trunkG = new THREE.CylinderGeometry(0.18, 0.26, 1.4, 6), coneG = new THREE.ConeGeometry(1.35, 3.4, 7);
-  const pineT = _tex(pineCanvas(), 1, 1), barkT = _tex(barkCanvas(), 2, 1); pineT.wrapT = THREE.ClampToEdgeWrapping;
-  const trunkM = std('#5a4234', { map: barkT }), leafA = treeSway(std('#2a6a50', { map: pineT })), leafB = treeSway(std('#33805a', { map: pineT })), leafC = treeSway(std('#215443', { map: pineT }));
-  const pts = [];
-  const step = 2.3; // grade com variação: anel totalmente fechado
-  for (let x = -FOREST_OUT; x <= FOREST_OUT; x += step) for (let z = -FOREST_OUT; z <= FOREST_OUT; z += step) {
-    const jx = x + (Math.random() - 0.5) * step * 0.8, jz = z + (Math.random() - 0.5) * step * 0.8; const r = Math.hypot(jx, jz);
-    if (r < FOREST_R + Math.random() * 1.5 || r > FOREST_OUT - Math.random() * 4) continue; if (r > 88 && TSITES.some(s => Math.hypot(jx - s.x, jz - s.z) < s.rad * 0.8)) continue; if (r > 89 && Math.random() < 0.6) continue; /* mata funda mais rala (árvores maiores lá): menos triângulos */ pts.push([jx, jz]); // v231: mata mais funda (até 108), sem invadir vilarejos
-  }
-  const tcol = new THREE.Color();
-  // desempenho (v70): a mata é dividida em 8 fatias (pedaços de pizza); a fatia que está fora da tela não é desenhada
-  const SECT = 8, secOf = pts.map(([x, z]) => Math.min(SECT - 1, Math.floor((Math.atan2(z, x) + Math.PI) / (Math.PI * 2) * SECT))), slot = [], cnt = new Array(SECT).fill(0);
-  pts.forEach((_, i) => { slot[i] = cnt[secOf[i]]++; });
-  const cl = g => { const c = g.clone(); c.userData = {}; return c; }; // clone() do three divide o userData: cada fatia precisa do seu contorno
-  const SEC = cnt.map(n => { const copa = cl(coneG); return [new THREE.InstancedMesh(cl(trunkG), trunkM, n), new THREE.InstancedMesh(copa, leafA, n), new THREE.InstancedMesh(copa, leafB, n), new THREE.InstancedMesh(copa, leafC, n)]; }); // v292: as 3 copas da fatia usam a mesma forma (menos 32 geometrias)
-  const d = new THREE.Object3D();
-  pts.forEach(([x, z], pi) => {
-    const [trunks, c1, c2, c3] = SEC[secOf[pi]], i = slot[pi];
-    const r = Math.hypot(x, z); const s = (0.85 + Math.random() * 0.7 + Math.min(0.6, (r - FOREST_R) / 60)) * (r > 89 ? 1.3 : 1);
-    d.rotation.set(0, Math.random() * 6.28, 0);
-    const b = r > 90 ? terrY(x, z) - 0.2 : 0; // no morro a árvore pisa no chão de verdade
-    d.position.set(x, b + 0.7 * s, z); d.scale.setScalar(s); d.updateMatrix(); trunks.setMatrixAt(i, d.matrix);
-    d.position.set(x, b + 2.8 * s, z); d.updateMatrix(); c1.setMatrixAt(i, d.matrix);
-    d.position.set(x, b + 4.0 * s, z); d.scale.setScalar(s * 0.75); d.updateMatrix(); c2.setMatrixAt(i, d.matrix);
-    d.position.set(x, b + 5.0 * s, z); d.scale.setScalar(s * 0.5); d.updateMatrix(); c3.setMatrixAt(i, d.matrix);
-    const k = 0.84 + Math.random() * 0.3, t = (Math.random() - 0.5) * 0.24; tcol.setRGB(k * (1 + t), k, k * (1 - t)); // cada árvore com seu tom
-    c1.setColorAt(i, tcol); c2.setColorAt(i, tcol); c3.setColorAt(i, tcol); tcol.multiplyScalar(0.95 + Math.random() * 0.1); trunks.setColorAt(i, tcol);
-  });
-  SEC.forEach((list, si) => {
-    // esfera que envolve todas as árvores da fatia (com folga para a copa e o contorno)
-    const c = new THREE.Vector3(); let n = 0; pts.forEach(([x, z], i) => { if (secOf[i] === si) { c.x += x; c.z += z; n++; } }); if (!n) return; c.divideScalar(n); c.y = 4;
-    let R = 0; pts.forEach(([x, z], i) => { if (secOf[i] === si) R = Math.max(R, Math.hypot(x - c.x, z - c.z)); }); const sph = new THREE.Sphere(c, Math.hypot(R + 4, 8));
-    for (const m of list) {
-      m.instanceColor.needsUpdate = true; m.instanceMatrix.needsUpdate = true; m.geometry.boundingSphere = sph.clone(); outline(m);
-      m.children.forEach(h => { FOREST_OUTL.push(h); h.frustumCulled = true; h.geometry.boundingSphere = sph.clone(); if (m.material !== trunkM) h.material = outlineTreeMat(); }); scene.add(m);
+  // a mata é dividida em 8 fatias (pedaços de pizza) e a que está fora da tela não é desenhada (v70). As fatias são iguais e giradas: usam as mesmas formas.
+  // Na beira (até FRENTE) vão as árvores detalhadas; atrás delas só aparece a copa, então são as leves (arv_longe_*), maiores e mais espaçadas.
+  const SECT = 8, FRENTE = 91, TIPOS = ['arv_pinheiro', 'arv_copa', 'arv_alta', 'arv_longe_pinheiro', 'arv_longe_copa'], fatias = Array.from({ length: SECT }, () => TIPOS.map(() => []));
+  const planta = (x, z, y, s, sy, tipo, cor) => { const si = Math.floor(((Math.atan2(x, z) / (Math.PI * 2) + 1) % 1) * SECT) % SECT; fatias[si][TIPOS.indexOf(tipo)].push([x, y, z, s, sy, cor]); };
+  const grade = (passo, r0, r1, frente) => {
+    for (let x = -FOREST_OUT; x <= FOREST_OUT; x += passo) for (let z = -FOREST_OUT; z <= FOREST_OUT; z += passo) {
+      const jx = x + (Math.random() - 0.5) * passo * 0.75, jz = z + (Math.random() - 0.5) * passo * 0.75, r = Math.hypot(jx, jz);
+      if (r < r0 + Math.random() * 1.5 || r > r1 - (frente ? 0 : Math.random() * 6)) continue;
+      if (r > 88 && TSITES.some(s => Math.hypot(jx - s.x, jz - s.z) < s.rad * 0.8)) continue; // sem invadir os vilarejos
+      const [forma, cor] = arvoreDe(jx, jz, !frente), s = (0.72 + Math.random() * 0.42) * (frente ? 0.85 + (r - r0) * 0.03 : 1.2);
+      planta(jx, jz, r > 90 ? terrY(jx, jz) - 0.2 : 0, s, s * (0.92 + Math.random() * 0.2), (frente ? 'arv_' : 'arv_longe_') + forma, cor);
     }
+  };
+  grade(2.9, FOREST_R + 0.6, FRENTE, true); grade(4.1, FRENTE, FOREST_OUT, false);
+  // moitas na beira da mata: a copa leve, pequena e meio enterrada (longe do caminho da porta)
+  for (let i = 0; i < 150; i++) { const a = i / 150 * Math.PI * 2 + (Math.random() - 0.5) * 0.05, r = FOREST_R - 0.6 + Math.random() * 1.6, s = 0.3 + Math.random() * 0.28; if (Math.abs(Math.sin(a) * r) < 4 && Math.cos(a) > 0) continue; const L = VERDES.copa; planta(Math.sin(a) * r, Math.cos(a) * r, -s * 2, s, s, 'arv_longe_copa', L[i % L.length]); }
+  const d = new THREE.Object3D(), c = new THREE.Color(), mat = arvoreMat(), sph = new THREE.Sphere(new THREE.Vector3(0, 6, 94), 54); // esfera que envolve qualquer fatia, com folga para a copa e o contorno
+  const geos = TIPOS.map(n => { const g = blenderGeo(n, ARVORE_COR); g.boundingSphere = sph; hullGeo(g).boundingSphere = sph; return g; });
+  fatias.forEach((lista, si) => {
+    const a = (si + 0.5) / SECT * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+    lista.forEach((arvs, k) => {
+      if (!arvs.length) return; const m = new THREE.InstancedMesh(geos[k], mat, arvs.length); m.rotation.y = a;
+      arvs.forEach(([x, y, z, s, sy, cor], i) => {
+        d.position.set(x * ca - z * sa, y, x * sa + z * ca); d.rotation.set(0, Math.random() * 6.28, 0); d.scale.set(s, sy, s); d.updateMatrix(); m.setMatrixAt(i, d.matrix);
+        const b = 0.88 + Math.random() * 0.24; m.setColorAt(i, c.set(cor).multiplyScalar(b));
+      });
+      outline(m); m.children.forEach(h => { FOREST_OUTL.push(h); h.frustumCulled = true; h.material = outlineTreeMat(); }); scene.add(m);
+    });
   });
   // chão escuro sob a mata (a clareira é o próprio chão: uma arte só, sem anel)
   const under = new THREE.Mesh(new THREE.RingGeometry(FOREST_R - 1, 93, 64), grassMat('#18281f', 182)); under.rotation.x = -Math.PI / 2; under.position.y = 0.05; layerFix(under.material, 1); scene.add(under);
+}
+// bosques do mundo distante: árvores leves com tronco, uma InstancedMesh por forma. lista: [x, y, z, tamanho, 'pinheiro' ou 'copa', cor]
+function plantaLonge(lista) {
+  const d = new THREE.Object3D(), c = new THREE.Color();
+  for (const forma of ['pinheiro', 'copa']) {
+    const L = lista.filter(a => a[4] === forma); if (!L.length) continue; const g = blenderGeo(forma === 'copa' ? 'arv_bosque_copa' : 'arv_longe_pinheiro', ARVORE_COR).clone(); g.userData = { keep: true }; g.boundingSphere = null;
+    const m = new THREE.InstancedMesh(g, arvoreMat(), L.length); m.frustumCulled = false;
+    L.forEach(([x, y, z, s, , cor], i) => { d.position.set(x, y, z); d.rotation.set(0, Math.random() * 6.28, 0); d.scale.setScalar(s); d.updateMatrix(); m.setMatrixAt(i, d.matrix); m.setColorAt(i, c.set(cor).multiplyScalar(0.88 + Math.random() * 0.24)); });
+    outline(m); m.children.forEach(h => { FOREST_OUTL.push(h); h.material = outlineTreeMat(); }); scene.add(m);
+  }
+}
+// montanhas do horizonte: três formas do Blender, em duas fileiras. As de trás são maiores e mais azuladas
+//                 rocha      sombra     neve       sombra     mato       sombra
+const MONT_COR = ['#7f87a8', '#565d84', '#ffffff', '#a9bfe6', '#4f8a56', '#38694a'];
+function buildMountains() {
+  const mtMat = toonMat({ color: '#ffffff', vertexColors: true }); mtMat.userData.keep = true; MT_MAT = mtMat;
+  mtMat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>', 'gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, smoothstep(fogNear, fogFar, vFogDepth) * 0.5);'); }; // a névoa azula a serra, mas não apaga a neve e as quinas
+  const N = [17, 21], total = N[0] + N[1], nomes = ['mon_a', 'mon_b', 'mon_c'], ms = nomes.map(n => { const m = new THREE.InstancedMesh(blenderGeo(n, MONT_COR), mtMat, total); m.frustumCulled = false; m.count = 0; return m; });
+  const d = new THREE.Object3D(), c = new THREE.Color();
+  N.forEach((n, ring) => { for (let i = 0; i < n; i++) {
+    const a = (i + ring * 0.37 + (Math.random() - 0.5) * 0.35) / n * Math.PI * 2, r = (ring ? 352 : 300) + Math.random() * 12, m = ms[ring ? [0, 1, 0, 1, 2][i % 5] : [2, 0, 2, 1][i % 4]];
+    const h = (ring ? 74 : 40) + Math.random() * (ring ? 34 : 22), w = (ring ? 74 : 56) + Math.random() * 16;
+    d.position.set(Math.sin(a) * r, landH(r) - 5, Math.cos(a) * r); d.rotation.set(0, a + Math.PI, 0); d.scale.set(w, h, w * 0.8); d.updateMatrix();
+    m.setMatrixAt(m.count, d.matrix); m.setColorAt(m.count++, ring ? c.setRGB(0.86, 0.93, 1.1) : c.setRGB(1, 1, 1));
+  } });
+  ms.forEach(m => { outline(m); m.children.forEach(h => { h.count = m.count; }); scene.add(m); });
 }
 /* ---------- Mapa aberto (v62): reinos, castelos e vilas além da floresta, fechados por uma barreira de nuvens ---------- */
 // tudo que é sólido vira UMA peça com cor por vértice (1 desenho + contorno); chão de campos/estradas/lago é outra peça sem contorno
@@ -234,7 +267,7 @@ function terrY(x, z) {
   return y;
 }
 function buildKingdoms() {
-  const solid = [], flat = []; const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _p = new THREE.Vector3(), _s = new THREE.Vector3();
+  const solid = [], flat = [], longe = []; const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _p = new THREE.Vector3(), _s = new THREE.Vector3();
   let K = { x: 0, z: 0, a: 0 }; // reino atual (posição e giro)
   const put = (list, geo, col, x, y, z, ry = 0, sx = 1, sy = 1, sz = 1, rx = 0) => {
     const ca = Math.cos(K.a), sa = Math.sin(K.a);
@@ -247,7 +280,7 @@ function buildKingdoms() {
   // v192: ponto de luz de janela (aceso à noite), puxado para o lado da torre para não ficar dentro da parede
   const wpt = (x, y, z) => { const ca = Math.cos(K.a), sa = Math.sin(K.a), wx = K.x + x * ca + z * sa, wz = K.z - x * sa + z * ca; return [wx, y + (K.y || 0) + terrY(wx, wz), wz]; }; // v201
   const lit = (x, y, z, off) => { const ca = Math.cos(K.a), sa = Math.sin(K.a); let wx = K.x + x * ca + z * sa, wz = K.z - x * sa + z * ca; const r = Math.hypot(wx, wz); wx -= wx / r * off; wz -= wz / r * off; WL.lit.push(wx, y + (K.y || 0) + terrY(wx, wz), wz); };
-  const plat = new THREE.CylinderGeometry(1, 1.8, 1, 26), box = new THREE.BoxGeometry(1, 1, 1), cyl = new THREE.CylinderGeometry(1, 1, 1, 10), cone = new THREE.ConeGeometry(1, 1, 10), cone4 = new THREE.ConeGeometry(1, 1, 4), ico = new THREE.IcosahedronGeometry(1, 1), plane = new THREE.PlaneGeometry(1, 1, 4, 24), disc = new THREE.CircleGeometry(1, 20), pine = new THREE.ConeGeometry(1, 1, 6);
+  const plat = new THREE.CylinderGeometry(1, 1.8, 1, 26), box = new THREE.BoxGeometry(1, 1, 1), cyl = new THREE.CylinderGeometry(1, 1, 1, 10), cone = new THREE.ConeGeometry(1, 1, 10), cone4 = new THREE.ConeGeometry(1, 1, 4), ico = new THREE.IcosahedronGeometry(1, 1), plane = new THREE.PlaneGeometry(1, 1, 4, 24), disc = new THREE.CircleGeometry(1, 20);
   const tower = (x, z, r, h, wall, roof, flag) => { S_(cyl, wall, x, h / 2, z, 0, r, h, r); lit(x, h * 0.72, z, r * 1.08); if (h > 20) lit(x, h * 0.42, z, r * 1.08); S_(cyl, wall, x, h + 0.6, z, 0, r * 1.15, 1.2, r * 1.15); S_(cone, roof, x, h + 1.2 + r * 1.4, z, 0, r * 1.3, r * 2.8, r * 1.3); if (flag) { S_(box, '#3a2a22', x, h + r * 3 + 2.4, z, 0, 0.15, 3, 0.15); WL.flags.push([...wpt(x, h + r * 3 + 3.2, z), K.a, flag]); } };
   const wallRing = (w, h, stone, cren) => { for (const [x, z, sx, sz] of [[0, -w / 2, w, 1.6], [0, w / 2, w, 1.6], [-w / 2, 0, 1.6, w], [w / 2, 0, 1.6, w]]) { S_(box, stone, x, h / 2, z, 0, sx, h, sz); const n = Math.round(Math.max(sx, sz) / 2.2); for (let i = 0; i < n; i++) { const t = (i + 0.5) / n - 0.5; S_(box, cren, x + (sx > sz ? t * sx : 0), h + 0.5, z + (sz > sx ? t * sz : 0), 0, 1, 1, 1); } } };
   const village = (cx, cz, n, wall, roofs, fz) => { for (let i = 0; i < n; i++) { const a = i / n * 6.28 + Math.random() * 0.5, r = 8 + Math.random() * 10, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, w = 2.4 + Math.random() * 1.6, h = 2 + Math.random() * 1.5, ry = Math.random() * 3; if (Math.hypot(x + 22, z + 6) < 8 || (fz != null && z > fz - 12 && Math.abs(x) < 16)) continue; S_(box, wall, x, h / 2 - 0.6, z, ry, w, h + 1.2, w * 0.8); if (i % 3 !== 2) lit(x, h * 0.5, z, w * 0.62); if (i % 2 === 0) WL.smk.push(wpt(x, h + 2.3, z)); S_(cone4, roofs[i % roofs.length], x, h + 1.1, z, ry + 0.785, w * 0.85, 2.2, w * 0.7); } };
@@ -256,7 +289,7 @@ function buildKingdoms() {
   K = { x: Math.sin(0.7) * 165, z: Math.cos(0.7) * 165, a: 0.7 };
   wallRing(34, 8, '#8d93a8', '#a3a9be'); for (const [x, z] of [[-17, -17], [17, -17], [-17, 17], [17, 17]]) tower(x, z, 3.2, 14, '#9aa0b5', '#c4384a', '#e8453c');
   S_(box, '#7d8399', 0, 9, 0, 0, 14, 18, 12); tower(0, 0, 4, 30, '#a3a9be', '#c4384a', '#ffd34a'); S_(box, '#2a1f3a', 0, 3, -17.9, 0, 5, 6, 0.6);
-  K = { x: Math.sin(0.7) * 165, z: Math.cos(0.7) * 165, a: 0.7 }; village(-34, -30, 9, '#efe2c4', ['#c4384a', '#a8592f']); field(-22, -58, 6, ['#d8c25a', '#9cc05a']);
+  K = { x: Math.sin(0.7) * 165, z: Math.cos(0.7) * 165, a: 0.7 }; village(-34, -30, 9, '#efe2c4', ['#c4384a', '#a8592f']); field(36, -24, 6, ['#d8c25a', '#9cc05a']);
   // 2) Reino Azul: castelo grande em cima de um morro
   K = { x: Math.sin(2.55) * 190, z: Math.cos(2.55) * 190, a: 2.55 };
   S_(plat, '#3f6a3e', 0, -1.2, 0, 0, 31, 22, 31); // v231: morro em forma de platô (topo plano a 9,8) com encosta larga que entra no chão
@@ -268,21 +301,22 @@ function buildKingdoms() {
   K = { x: Math.sin(4.15) * 178, z: Math.cos(4.15) * 178, a: 4.15 };
   for (const [x, z, h, r] of [[0, 0, 44, 2.6], [-10, 6, 30, 2], [9, 8, 34, 2.1], [-6, -10, 26, 1.8], [12, -8, 24, 1.8], [2, 16, 20, 1.6]]) { S_(cyl, '#eef0f6', x, h / 2, z, 0, r, h, r); lit(x, h * 0.66, z, r * 1.1); S_(ico, '#f2c45a', x, h + r * 0.6, z, 0, r * 1.5, r * 1.8, r * 1.5); S_(cone, '#f2c45a', x, h + r * 2.6, z, 0, 0.4, 3, 0.4); }
   for (let i = 0; i < 5; i++) { const a = i * 1.26; S_(box, '#dfe3ee', Math.cos(a) * 11, 6, Math.sin(a) * 11, -a, 12, 1.4, 1.6); } // pontes entre as torres
-  for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, r = 20 + Math.random() * 14, s = 2.4 + Math.random() * 2; S_(cyl, '#5a3f2e', Math.cos(a) * r, s, Math.sin(a) * r, 0, 0.5, s * 2, 0.5); S_(ico, i % 2 ? '#e3a6d8' : '#8fd07a', Math.cos(a) * r, s * 2.4, Math.sin(a) * r, 0, s * 1.4, s * 1.2, s * 1.4); } // árvores floridas
+  for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, r = 20 + Math.random() * 14, s = 2.4 + Math.random() * 2; const p = wpt(Math.cos(a) * r, 0, Math.sin(a) * r); longe.push([...p, s * 0.72, 'copa', i % 2 ? VERDES.flor[i % 3] : '#4a9444']); } // árvores floridas
   // 4) Fortaleza Sombria: agora faz parte do jogo (v288, 15-reino-guerra.js)
   // 5) morros, vilarejos soltos, lago, estradas e bosques espalhados
   K = { x: 0, z: 0, a: 0 };
   const occupied = [[0.7, 165], [2.55, 190], [4.15, 178], [5.45, 200], [3.2, 174], ...VILLAGE_A.map(a => [a, 128]), [0.7, 132], [2.55, 142], [4.15, 132], [LAKE.a, LAKE.r]].map(([a, r]) => [Math.sin(a) * r, Math.cos(a) * r]); // v197: [3.2, 174] = cachoeira e rio (sem morros por cima)
+  occupied.push([Math.sin(0.7) * 141 + Math.cos(0.7) * 33, Math.cos(0.7) * 141 - Math.sin(0.7) * 33]); // a plantação do Reino Rubro
   const free = (x, z, d) => occupied.every(([ox, oz]) => Math.hypot(x - ox, z - oz) > d);
   for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, r = 110 + Math.random() * 135, x = Math.sin(a) * r, z = Math.cos(a) * r; if (!free(x, z, 45)) continue; const s = 14 + Math.random() * 18; if (i >= 0) continue; /* v231: morros soltos tirados (viravam manchas cortadas no chão novo, que já tem relevo) */ S_(ico, ['#3f6a3e', '#4b7a44', '#36603a'][i % 3], x, -s * 0.35, z, Math.random() * 3, s, s * (0.45 + Math.random() * 0.3), s * 0.9); }
   // v287: os 3 vilarejos soltos agora fazem parte do jogo (15-reino.js)
   { const lx = Math.sin(LAKE.a) * LAKE.r, lz = Math.cos(LAKE.a) * LAKE.r; F_(disc, '#4a8fc4', lx, 0.3, lz, LAKE.a, 17, 15, 1, -Math.PI / 2); F_(disc, '#7fb8e0', lx, 0.4, lz, LAKE.a, 11, 9.5, 1, -Math.PI / 2); } // v231: lago no fim do rio, em chão plano
   for (const [a, r] of [[0.7, 165], [2.55, 190], [4.15, 178], [5.45, 200]]) { const L = r - 90; K = { x: Math.sin(a) * (90 + L / 2), z: Math.cos(a) * (90 + L / 2), a }; F_(plane, '#8a7456', 0, 0.16, 0, 0, 3.2, L, 1, -Math.PI / 2); }
   K = { x: 0, z: 0, a: 0 };
-  for (let i = 0; i < 520; i++) { // bosques: pinheiros em grupos
+  for (let i = 0; i < 520; i++) { // bosques em grupos, de pinheiros ou de copas redondas
     const g = Math.floor(i / 20), ga = g * 2.4 + 0.3, gr = 100 + (g * 37) % 140, cx = Math.sin(ga) * gr, cz = Math.cos(ga) * gr;
     const x = cx + (Math.random() - 0.5) * 30, z = cz + (Math.random() - 0.5) * 30; if (Math.hypot(x, z) < 92 || Math.hypot(x, z) > 250 || !free(x, z, 30)) continue;
-    const s = 2.2 + Math.random() * 1.6; S_(pine, ['#1d4636', '#245a40', '#2a5e3a'][i % 3], x, s * 1.6, z, 0, s, s * 3.6, s);
+    const forma = g % 3 === 1 ? 'copa' : 'pinheiro', L = g % 9 === 4 ? VERDES.outono : VERDES[forma]; longe.push([x, terrY(x, z) - 0.4, z, 1.0 + Math.random() * 0.7, forma, L[i % L.length]]);
   }
   const mergeCol = (list) => {
     const n = list.reduce((t, [g]) => t + g.attributes.position.count, 0), P = new Float32Array(n * 3), N = new Float32Array(n * 3), Cc = new Float32Array(n * 3); let o = 0;
@@ -293,20 +327,25 @@ function buildKingdoms() {
     const GC2 = new THREE.Color(), rg = new THREE.RingGeometry(86, WORLD_R, 200, 48); /* v268: 200×48 (era 300×72, 43 mil triângulos, o objeto mais pesado do mundo) */ rg.rotateX(-Math.PI / 2); const P = rg.attributes.position;
     for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), r = Math.hypot(x, z), r2 = 86 + (WORLD_R - 86) * Math.pow(Math.max(0, r - 86) / (WORLD_R - 86), 1.6); P.setX(i, x * r2 / r); P.setZ(i, z * r2 / r); } /* malha mais fina perto dos reinos, para o chão bater com estradas e campos */
     const Cc = new Float32Array(P.count * 3), c = new THREE.Color();
-    for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), r = Math.hypot(x, z), w = Math.sin(x * 0.05) * Math.cos(z * 0.045); P.setY(i, terrY(x, z) - 0.05); if (r < FOREST_OUT + 3) c.set('#1d3024'); else { c.set('#376239'); c.lerp(GC2.set(w > 0 ? '#3f6e40' : '#2f5636'), Math.min(1, Math.abs(w) * 1.6)); } /* chão escuro sob a mata funda */ Cc[i * 3] = c.r; Cc[i * 3 + 1] = c.g; Cc[i * 3 + 2] = c.b; }
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), r = Math.hypot(x, z), w = Math.sin(x * 0.05) * Math.cos(z * 0.045); P.setY(i, terrY(x, z) - 0.05); { { // campos em manchas de verde: claro no alto das ondas, fundo nos vales, dourado aqui e ali; perto das montanhas fica azulado
+      c.set('#35653a'); c.lerp(GC2.set(w > 0 ? '#477a3a' : '#29553a'), Math.min(1, Math.abs(w) * 1.7)); const q = Math.sin(x * 0.031 + 2) * Math.sin(z * 0.037 - 1) + 0.3 * Math.sin(x * 0.11) * Math.sin(z * 0.09); if (q > 0.35) c.lerp(GC2.set('#6c8238'), Math.min(0.55, (q - 0.35) * 1.4));
+      if (r > 235) c.lerp(GC2.set('#3c6a5a'), Math.min(1, (r - 235) / 50));
+      c.lerp(GC2.set('#1d3024'), Math.max(0, Math.min(1, (FOREST_OUT - 1 - r) / 6)) * TSITES.reduce((k, s) => Math.min(k, Math.max(0, Math.min(1, (Math.hypot(x - s.x, z - s.z) - s.rad * 0.75) / 5))), 1)); } } /* chão escuro sob a mata funda */ Cc[i * 3] = c.r; Cc[i * 3 + 1] = c.g; Cc[i * 3 + 2] = c.b; }
     rg.setAttribute('color', new THREE.BufferAttribute(Cc, 3)); rg.computeVertexNormals(); { const Nn = rg.attributes.normal; for (let i = 0; i < Nn.count; i++) { const nx = Nn.getX(i) * 0.3, ny = Nn.getY(i) * 0.3 + 1, nz = Nn.getZ(i) * 0.3, l = Math.hypot(nx, ny, nz); Nn.setXYZ(i, nx / l, ny / l, nz / l); } } /* luz suave no chão: sem faixas escuras recortadas do desenho animado */
-    const sm = toonMat({ color: '#ffffff', vertexColors: true }); scene.add(new THREE.Mesh(rg, sm));
+    const sm = toonMat({ color: '#ffffff', vertexColors: true });
+    sm.onBeforeCompile = sh => { sh.uniforms.snK = SNOW.k; sh.fragmentShader = 'uniform float snK;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.7, 0.82) + diffuseColor.rgb * 0.35, snK * 0.9);'); }; // a neve também cobre os campos distantes
+    scene.add(new THREE.Mesh(rg, sm));
   }
   const km = toonMat({ color: '#ffffff', vertexColors: true }); km.userData.keep = true;
   const solidM = new THREE.Mesh(mergeCol(solid), km); outline(solidM); scene.add(solidM);
   const fm = toonMat({ color: '#ffffff', vertexColors: true }); layerFix(fm, 2); const flatM = new THREE.Mesh(mergeCol(flat), fm); scene.add(flatM);
-  [plat, box, cyl, cone, cone4, ico, plane, disc, pine].forEach(g => g.dispose());
-  // barreira de nuvens: um anel de bolas fofas (uma InstancedMesh só) que esconde o fim do mapa
-  const NB = 150, bar = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), std('#ffffff', { emissive: '#8890b0', emissiveIntensity: 0.35 }), NB), d = new THREE.Object3D(), bc = new THREE.Color();
+  [plat, box, cyl, cone, cone4, ico, plane, disc].forEach(g => g.dispose()); plantaLonge(longe);
+  // mar de nuvens no pé das montanhas (fecha o mapa sem tampar os picos): uma forma do Blender, numa InstancedMesh só
+  const NB = 52, bar = new THREE.InstancedMesh(blenderGeo('nuv_mar', ['#ffffff']), std('#ffffff', { emissive: '#6a78a8', emissiveIntensity: 0.32 }), NB), d = new THREE.Object3D(), bc = new THREE.Color(); bar.frustumCulled = false;
   for (let i = 0; i < NB; i++) {
-    const layer = i % 3, a = i / NB * Math.PI * 2 + Math.random() * 0.05, r = BARRIER_R + layer * 12 + Math.random() * 8, s = 16 + Math.random() * 12 + layer * 6;
-    d.position.set(Math.sin(a) * r, landH(r) + layer * 14 + Math.random() * 6 - 4, Math.cos(a) * r); d.scale.set(s * 1.4, s * (0.8 + layer * 0.15), s); d.rotation.set(0, Math.random() * 6, 0); d.updateMatrix(); bar.setMatrixAt(i, d.matrix);
-    const k = 0.9 + Math.random() * 0.1; bar.setColorAt(i, bc.setRGB(k, k, k * 1.03));
+    const layer = i % 2, a = (i + Math.random() * 0.6) / NB * Math.PI * 2, r = BARRIER_R + 6 + layer * 22 + Math.random() * 8, s = 13 + Math.random() * 6 + layer * 5;
+    d.position.set(Math.sin(a) * r, landH(r) + layer * 5 + Math.random() * 3 - 1, Math.cos(a) * r); d.scale.set(s * 1.25, s * (0.85 + Math.random() * 0.3), s); d.rotation.set(0, a + (i % 4 < 2 ? 0 : Math.PI) + (Math.random() - 0.5) * 0.3, 0); d.updateMatrix(); bar.setMatrixAt(i, d.matrix);
+    const k = 0.94 + Math.random() * 0.06; bar.setColorAt(i, bc.setRGB(k, k, 1));
   }
   bar.instanceMatrix.needsUpdate = true; bar.instanceColor.needsUpdate = true; bar.material.userData.keep = true; outline(bar); scene.add(bar); cloudWall = bar;
 }
@@ -449,30 +488,6 @@ function worldLifeTick(dt, t, n, war) {
   const D = WL.dr; D.a += dt * 0.12; const R = 38; const x = D.cx + Math.cos(D.a) * R, z = D.cz + Math.sin(D.a) * R, y = D.y + Math.sin(t * 0.6) * 4;
   D.g.position.set(x, y, z); D.g.rotation.set(Math.sin(t * 0.6 + 1) * 0.12, Math.atan2(-Math.sin(D.a), Math.cos(D.a)), -0.35);
   const f = Math.sin(t * 3.2); D.wings[0].rotation.z = -f * 0.7; D.wings[1].rotation.z = f * 0.7;
-}
-function mountainGeo(w, h, seed, far) {
-  // ruído pela posição: vértices repetidos (costuras) se movem juntos, sem rachaduras
-  const nz = (x, y, z) => { const v = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719 + seed * 4.13) * 43758.5453; return v - Math.floor(v); };
-  const base = new THREE.ConeGeometry(w, h, 11, 7, true).translate(0, h / 2, 0);
-  const pos = base.attributes.position;
-  for (let k = 0; k < pos.count; k++) {
-    const x = pos.getX(k), y = pos.getY(k), z = pos.getZ(k); if (y > h - 0.01) continue;
-    const kx = Math.round(x * 10) / 10, ky = Math.round(y * 10) / 10, kz = Math.round(z * 10) / 10;
-    const f = 0.8 + nz(kx, ky, kz) * 0.42, t = y / h;
-    pos.setXYZ(k, x * f, y + (nz(kz, kx, ky) - 0.5) * h * 0.07 * (1 - t) * (t > 0.02 ? 1 : 0), z * f);
-  }
-  const g = base.toNonIndexed(); base.dispose(); g.computeVertexNormals();
-  const P = g.attributes.position, col = new Float32Array(P.count * 3);
-  const rockA = C(far ? '#3d4357' : '#454b63'), rockB = C(far ? '#343a4d' : '#3b4156'), snow = C('#eef2fa'), tc = new THREE.Color();
-  for (let f = 0; f < P.count; f += 3) {
-    const cy = (P.getY(f) + P.getY(f + 1) + P.getY(f + 2)) / 3 / h;
-    const cx = (P.getX(f) + P.getX(f + 1) + P.getX(f + 2)) / 3, cz = (P.getZ(f) + P.getZ(f + 1) + P.getZ(f + 2)) / 3;
-    const line = 0.66 + (nz(Math.round(cx), 0, Math.round(cz)) - 0.5) * 0.22;
-    if (cy > line) tc.copy(snow); else tc.copy(nz(cx, cy, cz) > 0.5 ? rockA : rockB);
-    for (let v = 0; v < 3; v++) { col[(f + v) * 3] = tc.r; col[(f + v) * 3 + 1] = tc.g; col[(f + v) * 3 + 2] = tc.b; }
-  }
-  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  return g;
 }
 function layerFix(m, k) { m.polygonOffset = true; m.polygonOffsetFactor = -k; m.polygonOffsetUnits = -k * 4; }
 /* Escudo mágico (pedido do Vander): favos de magia em desenho animado, numa parede baixa que se curva para dentro, com um círculo de runas no

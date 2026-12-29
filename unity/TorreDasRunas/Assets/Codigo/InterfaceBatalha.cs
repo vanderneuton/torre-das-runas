@@ -18,7 +18,7 @@ namespace TorreDasRunas
         VisualElement _golpe, _anelGolpe; Label _golpeNome, _golpeNum; float _golpeK = 1, _golpeBate; DadoGolpe _golpeDe; readonly VisualElement[] _voa = new VisualElement[3]; readonly Vector2[] _voaP = new Vector2[3]; Vector2 _golpeP;
 
         static readonly Color Cheia = H("#8fe39a"), Media = H("#f2d35a"), Pouca = H("#ff7a6b"), DoChefe = H("#ff4f6d"), Lilas = H("#c79bff");
-        static VisualElement Ignora(VisualElement e) { e.pickingMode = PickingMode.Ignore; return e; }
+        static T Ignora<T>(T e) where T : VisualElement { e.pickingMode = PickingMode.Ignore; return e; }
         static void Ve(VisualElement e, bool sim) { e.style.display = sim ? DisplayStyle.Flex : DisplayStyle.None; }
         static string IconeDeBatalha(string t) { switch (t) { case "dmg": return "i_sword"; case "wallx": return "i_shield"; case "lootx": case "awayloot": return "i_shard"; case "spellup": return "i_flame"; case "chain": return "i_chain"; case "sinf": return "i_note"; case "serie": return "i_banner"; case "bossdmg": return "i_skull"; case "armorclick": return "i_punho"; default: return "i_spark"; } }
         float LivreL { get { return _wl * (1 - Largura); } } float LivreA { get { return _hl * (1 - Altura); } }
@@ -120,7 +120,7 @@ namespace TorreDasRunas
         }
 
         // ---------- aba Batalha ----------
-        string AssinaDaBatalha() { string s = _e.HordasAbertas ? "a" + _e.E.horda : "f"; foreach (int l in _e.E.feiticos) s += "," + l; foreach (int l in _e.E.arsenal) s += "," + l; return s; }
+        string AssinaDaBatalha() { string s = _e.HordasAbertas ? "a" + _e.E.horda : "f"; foreach (int l in _e.E.feiticos) s += "," + l; foreach (int l in _e.E.arsenal) s += "," + l; foreach (int l in _e.E.pactos) s += "," + l; return s + _e.Nivel("tregua") + _e.Tregua; }
         static string Pct(double v) { return Numeros.Inteiro(Math.Round(v * 100)) + "%"; }
         string Efeito(int i, int l)
         {
@@ -139,11 +139,12 @@ namespace TorreDasRunas
         {
             if (!_e.HordasAbertas) { var q = Quadro(_lista.contentContainer, "Hordas da Névoa", H("#5a2430")); var ic = Icone("i_ab_war", 96, 0); ic.style.alignSelf = Align.Center; q.Insert(0, ic); var tx = Texto("Abrem no Círculo Estelar 3. Os inimigos derrotados deixam Fragmentos, que compram feitiços e melhorias da torre.", 14, Creme); tx.style.marginTop = 6; q.Add(tx); return; }
             var def = Quadro(_lista.contentContainer, "Sua defesa", H("#24506e")); Dado(def, "i_orb", "Torre por segundo", () => Numeros.Fmt(_e.DanoDoRaio)); Dado(def, "i_hand", "Cada toque seu", () => Numeros.Fmt(_e.DanoDoToque)); Dado(def, "i_shield", "Escudo", () => Numeros.Fmt(_e.EscudoMax));
-            var ini = Quadro(_lista.contentContainer, "Inimigos", H("#6a2632")); Dado(ini, "i_skull", "Quantos vêm", () => (Batalha.Quantos(_e.E.horda) + (_e.E.horda % 5 == 0 ? 1 : 0)).ToString()); Dado(ini, "i_heart", "Vida de cada", () => Numeros.Fmt(Batalha.VidaBase(B.Nivel))); Dado(ini, "i_sword", "Dano por segundo", () => Numeros.Fmt(B.DanoDo(_e.D.inimigos[0])));
+            var ini = Quadro(_lista.contentContainer, "Inimigos", H("#6a2632")); Dado(ini, "i_skull", "Quantos vêm", () => (B.QuantosVem(_e.E.horda) + (_e.E.horda % 5 == 0 ? 1 : 0)).ToString()); Dado(ini, "i_heart", "Vida de cada", () => Numeros.Fmt(Batalha.VidaBase(B.Nivel) * _e.PactoVida)); Dado(ini, "i_sword", "Dano por segundo", () => Numeros.Fmt(B.DanoDo(_e.D.inimigos[0])));
             int nb = (_e.E.horda + 4) / 5 * 5; var ch = Quadro(_lista.contentContainer, "", H("#3a1a3c")); ch.style.flexDirection = FlexDirection.Row; ch.style.alignItems = Align.Center; ch.Add(Icone(nb % 25 == 0 ? "b_lich" : "b_chefe", 72, 0)); var ct = new VisualElement(); ct.style.marginLeft = 10; ct.style.flexShrink = 1; ch.Add(ct); ct.Add(Texto(nb == _e.E.horda ? "Chefe nesta horda" : "Chefe na horda " + nb, 14, Creme)); ct.Add(Titulo(B.ChefeDa(nb).nome, 17, Ouro)); ct.Add(Texto("Recorde: horda " + _e.E.recorde + (_e.E.serie > 0 ? "\nSérie de " + _e.E.serie + (_e.E.serie == 1 ? " vitória: +" : " vitórias: +") + Pct(_e.MultSerie - 1) + " de mana" : ""), 14, Creme));
-            var es = Caixa(new VisualElement(), Azul, 12); es.style.height = 44; es.style.alignItems = Align.Center; es.style.justifyContent = Justify.Center; es.style.marginBottom = 10; es.style.flexShrink = 0; es.Add(Titulo("Esperar até a noite", 17, Creme)); Clica(es, () => AoEsperarNoite?.Invoke()); _lista.Add(es); _vivos.Add(() => es.style.opacity = DaParaEsperar != null && DaParaEsperar() ? 1 : 0.45f);
-            Secao("b_carta_spells", "Feitiços"); for (int i = 0; i < _e.D.feiticos.Length; i++) { int k = i, l = _e.E.feiticos[i]; var f = _e.D.feiticos[i]; bool cheio = _e.FeiticoCheio(i); Item(f.icone, f.cor, f.nome, l > 0 ? "nível " + l + " de " + f.max : "", f.texto, () => l < 1 ? Efeito(k, 1) + " · recarga " + Math.Round(_e.Recarga(k, 1)) + "s" : Efeito(k, l) + (cheio ? "" : ", depois " + Efeito(k, l + 1).Replace("Dano ", "").Replace("Conserta ", "")), cheio, l > 0 ? "Melhorar" : "Aprender", () => _e.CustoFeitico(k), () => AoComprarFeitico?.Invoke(k)); }
+            var es = Caixa(new VisualElement(), Azul, 12); es.style.height = 44; es.style.alignItems = Align.Center; es.style.justifyContent = Justify.Center; es.style.marginBottom = 10; es.style.flexShrink = 0; es.Add(Titulo(_e.Tregua ? "Chamar a horda" : "Esperar até a noite", 17, Creme)); Clica(es, () => AoEsperarNoite?.Invoke()); _lista.Add(es); _vivos.Add(() => es.style.opacity = DaParaEsperar != null && DaParaEsperar() ? 1 : 0.45f);
+            MontaTregua(); Secao("b_carta_spells", "Feitiços"); for (int i = 0; i < _e.D.feiticos.Length; i++) { int k = i, l = _e.E.feiticos[i]; var f = _e.D.feiticos[i]; bool cheio = _e.FeiticoCheio(i); Item(f.icone, f.cor, f.nome, l > 0 ? "nível " + l + " de " + f.max : "", f.texto, () => l < 1 ? Efeito(k, 1) + " · recarga " + Math.Round(_e.Recarga(k, 1)) + "s" : Efeito(k, l) + (cheio ? "" : ", depois " + Efeito(k, l + 1).Replace("Dano ", "").Replace("Conserta ", "")), cheio, l > 0 ? "Melhorar" : "Aprender", () => _e.CustoFeitico(k), () => AoComprarFeitico?.Invoke(k)); }
             Secao("b_carta_arm", "Melhorias da Torre"); for (int i = 0; i < _e.D.arsenal.Length; i++) { int k = i, l = _e.E.arsenal[i]; var a = _e.D.arsenal[i]; bool cheio = _e.ArsenalCheio(i); Item(a.icone, a.cor, a.nome, l > 0 ? "nível " + l + (a.max > 0 ? " de " + a.max : "") : "", a.texto, () => a.mostra + " +" + Pct(_e.Arsenal(k, l)) + (cheio ? "" : ", depois +" + Pct(_e.Arsenal(k, l + 1))), cheio, "Melhorar", () => _e.CustoArsenal(k), () => AoComprarArsenal?.Invoke(k)); }
+            MontaDificuldade();
         }
     }
 }

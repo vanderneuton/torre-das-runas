@@ -97,20 +97,34 @@ const naPagina = async () => {
     feiticos: SPELLS.map(f => ({ id: f.id, nome: f.name, texto: f.txt, tecla: f.key, cor: SPELL_FX[f.id], icone: 'i_' + GUERRA_ICO.spell[f.id], custo: f.base, cresce: f.grow, max: f.max, recarga: f.cd, mira: !!f.aim })),
     arsenal: ARSENAL.map(a => ({ id: a.id, nome: a.name, texto: a.txt, mostra: ARM_NUM[a.id], icone: 'i_' + GUERRA_ICO.arm[a.id], cor: a.color, custo: a.base, cresce: a.grow, cada: a.per, suave: a.soft || 0, cada2: a.per2 || 0, max: a.max === Infinity ? 0 : a.max })),
     golpes: Object.entries(GOLPES).map(([id, g]) => ({ id, nome: g.nome, dura: g.dur, toques: g.toques || 0, voam: g.voa || 0, dano: g.dano, cura: g.cura || 0 })) };
+  // dificuldade da horda, relíquias, bênçãos do dia, caminhos e a Árvore Rúnica (posições já prontas para cada caminho)
+  D.pactos = PACTS.map(a => ({ id: a.id, nome: a.name, texto: a.txt, icone: 'i_' + GUERRA_ICO.pact[a.id], cor: a.color, custo: a.base, cresce: a.grow, max: a.max }));
+  D.reliquias = RELICS.map(r => { const m = /^(.*?)([+]?[\d.,]+%)\s*(.*)$/.exec(r.txt(1e4)), v = parseFloat(m[2].replace('+', '').replace(/\./g, '').replace(',', '.')) / 100; return { id: r.id, nome: r.name, cor: r.color, tipo: r.stat, cada: r.per, teto: v < 1e4 ? +v.toFixed(6) : 0, texto: (m[1].trim() + ' ' + m[3]).trim() }; });
+  D.raridades = RARITY.map(r => ({ nome: r.name, cor: r.color, niveis: r.pts }));
+  D.bencaos = BLESS.map(b => ({ nome: b.name, texto: b.txt, tipo: b.kind, vale: b.v }));
+  D.caminhos = Object.keys(PATHS).map(k => ({ id: k, nome: PATHS[k].name, texto: PATHS[k].txt, cor: PATHS[k].gem, botao: PATHS[k].btn, ganha: PATH_GANHA[k].map(([i, t]) => ({ icone: 'i_' + i, texto: t })) }));
+  D.marcos = MARCO_NEED.map((n, i) => ({ runas: n, tipo: MARCO_PRIZE[i] ? MARCO_PRIZE[i].k : '', vale: MARCO_PRIZE[i] ? MARCO_PRIZE[i].v : 1, texto: MARCO_PRIZE[i] ? MARCO_PRIZE[i].t : '' }));
+  D.ramos = TREE_BR.map(b => { const x = BR_BONUS.find(q => q.id === b.id); return { id: b.id, nome: b.name, raiz: b.root, cor: b.bg, premio: x.t, fx: x.fx.map(([t, v]) => ({ t, v, m: '' })) }; });
+  { const ES = {}, poe = (t, ids) => ids.split(' ').forEach(i => ES[i] = t); // nós de coisas que ainda não existem na versão em Unity
+    poe('os cometas e a Chuva de Mana', 'astros chuva garoa rastro cauda farol rajada caudainf centelha ch_ceu'); poe('o jardim', 'colheita jardineiro'); poe('o Poço dos Desejos', 'balde poco2'); poe('as expedições da raposa', 'raposaluz mapa raposa7 herdeiro'); poe('a pesca', 'anzol'); poe('as Tarefas do dia', 'diario2 diario3 diario4'); poe('as constelações', 'nebulosa'); poe('os treinos', 'mestretrn disciplina treinoast'); poe('o jardim, o poço e a pesca', 'ch_vila');
+    const raiz = id => enchBr(id) || ''; D.nos = ENCH.map(e => ({ id: e.id, nome: e.name, texto: e.txt, max: e.max, cor: e.color, icone: 'n_' + icoOf('ENCH', e) + e.color.slice(1), req: [].concat(e.req || []), custo: e.base, cresce: enchGrow(e), anel: enchRing(e.id), ramo: raiz(e.id), grande: !!e.big || e.id === 'raiz' || e.id === 'coroa', pacote: !!e.pack, caminho: e.path || '', escolha: e.choice || '', espera: ES[e.id] || '', fx: (e.fx || []).map(([t, v, m]) => ({ t, v, m: m || '' })) })); }
+  D.desenhos = ['', 'luz', 'trevas'].map(c => { const g = S.path; S.path = c || null; const L = treeLayout(); S.path = g; return { caminho: c, lugares: L.list.map(e => { const p = L.xy(L.pos[e.id]); return { id: e.id, x: +(p[0] - TREE_SZ / 2).toFixed(1), y: +(p[1] - TREE_SZ / 2).toFixed(1) }; }), setores: L.sect.map(q => ({ ramo: q.b.id, a0: +q.a0.toFixed(5), a1: +q.a1.toFixed(5) })) }; });
   // cada condição é achada testando o próprio jogo: um estado cheio que cumpre tudo, e depois cada número baixado até a condição quebrar
-  const GUE = ['bestWave', 'serie', 'trolls', 'gosmas', 'sinfonias', 'kills', 'lichs', 'bloodWins'], guarda = S, cheio = () => { const s = fresh(); s.lifeMana = s.allTimeMana = 1e300; s.totalClicks = 1e9; GENS.forEach(g => s.gens[g.id] = 1e6); for (const k of GUE) s[k] = 1e6; SPELLS.forEach(f => s.spells[f.id] = 10); return s; };
+  const GUE = ['bestWave', 'serie', 'trolls', 'gosmas', 'sinfonias', 'kills', 'lichs', 'bloodWins', 'bestCombo', 'waves', 'discharges'], guarda = S, cheio0 = () => { const s = fresh(); s.lifeMana = s.allTimeMana = 1e300; s.totalClicks = 1e9; GENS.forEach(g => s.gens[g.id] = 1e6); for (const k of GUE) s[k] = 1e6; SPELLS.forEach(f => s.spells[f.id] = 10); s.marco = 10; s.ench = Object.fromEntries(ENCH.map(e => [e.id, e.max])); return s; };
   const busca = (ok, lo, hi) => { while (hi - lo > 1) { const m = Math.floor((lo + hi) / 2); ok(m) ? hi = m : lo = m; } return hi; };
   D.melhorias = []; D.fora = [];
-  for (const u of UPGRADES) { if (!['click', 'swarm', 'pair', 'gen', 'look', 'global', 'reso', 'dmg', 'wallx', 'lootx', 'awayloot', 'spellup', 'chain', 'sinf', 'serie', 'bossdmg', 'armorclick', 'gosma'].includes(u.kind)) { D.fora.push(u.id); continue; }
-    const testa = s => { S = s; try { return !!u.req(s); } catch (e) { return false; } }, c = [], z = fresh();
-    if (u.path || !testa(cheio()) || testa(fresh())) { D.fora.push(u.id); continue; }
+  for (const u of UPGRADES) { if (!['click', 'swarm', 'pair', 'gen', 'look', 'global', 'reso', 'dmg', 'wallx', 'lootx', 'awayloot', 'spellup', 'chain', 'sinf', 'serie', 'bossdmg', 'armorclick', 'gosma', 'combo', 'wave', 'disc', 'vigil', 'pday', 'pchoir', 'paegis', 'pnight', 'psouls'].includes(u.kind)) { D.fora.push(u.id); continue; }
+    const cheio = () => { const s = cheio0(); s.path = u.path || null; return s; }, testa = s => { S = s; try { return !!u.req(s); } catch (e) { return false; } }, c = [], z = fresh();
+    if (!testa(cheio()) || testa(fresh())) { D.fora.push(u.id); continue; }
     { const s = cheio(); s.totalClicks = 0; if (!testa(s)) c.push({ t: 'toques', id: '', n: busca(n => { s.totalClicks = n; return testa(s); }, 0, 1e9) }); }
+    if (u.path) c.push({ t: 'caminho', id: u.path, n: 1 });
+    if (u.pack) c.push({ t: 'no', id: u.pack, n: 1 });
     for (const g of GENS) { const s = cheio(); s.gens[g.id] = 0; if (!testa(s)) c.push({ t: 'fam', id: g.id, n: busca(n => { s.gens[g.id] = n; return testa(s); }, 0, 1e6) }); }
     for (const k of GUE) { const s = cheio(); s[k] = 0; if (!testa(s)) c.push({ t: k, id: '', n: busca(n => { s[k] = n; return testa(s); }, 0, 1e6) }); }
     for (const f of SPELLS) { const s = cheio(); s.spells[f.id] = 0; if (!testa(s)) c.push({ t: 'feitico', id: f.id, n: busca(n => { s.spells[f.id] = n; return testa(s); }, 0, 10) }); }
     { const s = cheio(); s.lifeMana = 0; if (!testa(s)) { let lo = 0, hi = 300; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; s.lifeMana = Math.pow(10, m); testa(s) ? hi = m : lo = m; } const v = Math.pow(10, hi); let circ = -1; for (let f = 1; f < 200; f++) if (Math.abs(Math.log10(floorReq(f)) - hi) < 1e-6) circ = f; c.push(circ > 0 ? { t: 'circulo', id: '', n: circ } : { t: 'mana', id: '', n: +v.toPrecision(6) }); } }
     S = fresh(); const custo0 = u.cost; S.lifeMana = floorReq(200); const custo30 = u.cost;
-    D.melhorias.push({ id: u.id, nome: u.name, desc: u.desc, req: u.reqText || '', tipo: u.kind, mult: u.mult || 0, soma: u.add || 0, gens: u.gens || (u.gen ? [u.gen] : []), custo: custo0, sobe: custo30 !== custo0, cond: c }); }
+    D.melhorias.push({ id: u.id, nome: u.name, desc: u.desc, req: u.reqText || '', tipo: u.kind, mult: u.mult || 0, soma: u.add || 0, gens: u.gens || (u.gen ? [u.gen] : []), custo: custo0, sobe: custo30 !== custo0, caminho: u.path || '', cond: c }); }
   S = guarda;
   // retratos dos familiares e ícones já prontos
   const ico = {}; document.querySelectorAll('#famList .item, #famList > *').forEach((el, i) => { const im = el.querySelector('img'); if (im && GENS[i]) ico['fam_' + GENS[i].id] = im.src; });
@@ -118,7 +132,8 @@ const naPagina = async () => {
   const hint = document.getElementById('hint').style, urlDe = v => (/url\("?(data:[^")]+)/.exec(v) || [])[1]; for (const k of ['placa', 'sangue']) { const v = urlDe(hint.getPropertyValue('--h-' + k)); if (v) ico['b_' + k] = v; }
   const esc = document.getElementById('wallBox').style; for (const k of ['cheio', 'meio', 'fraco']) { const v = urlDe(esc.getPropertyValue('--e-' + k)); if (v) ico['b_escudo_' + k] = v; }
   document.querySelectorAll('[data-wv="spells"] image[href], [data-wv="arm"] image[href]').forEach(im => { const v = im.getAttribute('href'), k = im.closest('[data-wv]').dataset.wv; if (!ico['b_carta_' + k]) ico['b_carta_' + k] = v; });
-  ico.b_chefe = foeThumb(FOES[3]); ico.b_lich = foeThumb(FOES[7]);
+  ico.b_chefe = foeThumb(FOES[3]); ico.b_lich = foeThumb(FOES[7]); FOES.forEach(f => ico['b_foe_' + f.id] = foeThumb(f)); RELICS.forEach(r => ico['b_rel_' + r.id] = COL_IMG['r:' + r.id]); for (const k of ['luz', 'trevas']) ico['b_caminho_' + k] = caminhoFoto(k);
+  for (const e of ENCH) { const k = 'n_' + icoOf('ENCH', e) + e.color.slice(1); if (ico[k]) continue; const c = document.createElement('canvas'); c.width = c.height = 64; drawIcon(c, icoOf('ENCH', e), e.color); ico[k] = c.toDataURL('image/png'); }
   for (const k in GOLPE_SVG) { const im = new Image(); im.src = 'data:image/svg+xml,' + encodeURIComponent(GOLPE_SVG[k].replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" ')); await im.decode(); const c = document.createElement('canvas'); c.width = c.height = 160; c.getContext('2d').drawImage(im, 0, 0, 160, 160); ico['b_' + k] = c.toDataURL('image/png'); }
   const bin = new Uint8Array(tam); let o = 0; for (const u of partes) { bin.set(u, o); o += u.length; }
   let b = ''; for (let i = 0; i < bin.length; i += 32768) b += String.fromCharCode(...bin.subarray(i, i + 32768));
@@ -128,9 +143,10 @@ const naPagina = async () => {
   const save = { v: 3, eco253: 1, bal282: 1, castle: 5, intro: 1, lifeMana: 1e15, allTimeMana: 1e15, mana: 1e15, gens: Object.fromEntries(GENS.map(k => [k, 2])), upgrades: {}, abas: { tudo: 1, a: {}, v: {} } };
   const { browser, sim } = await abrir(save); const r = await sim(naPagina); await browser.close();
   for (const d of ['Texturas', 'Icones', 'Efeitos']) fs.mkdirSync(path.join(RES, d), { recursive: true });
+  const soDados = process.argv[2] === 'dados'; // só números, textos e ícones
   const j = Buffer.from(JSON.stringify(r.R)), n = Buffer.alloc(4), folga = Buffer.alloc((4 - (j.length % 4)) % 4, 32); n.writeInt32LE(j.length + folga.length);
-  fs.writeFileSync(path.join(RES, 'cena.bytes'), Buffer.concat([n, j, folga, Buffer.from(r.bin, 'base64')])); fs.writeFileSync(path.join(RES, 'dados.json'), JSON.stringify(r.D, null, 1));
+  if (!soDados) fs.writeFileSync(path.join(RES, 'cena.bytes'), Buffer.concat([n, j, folga, Buffer.from(r.bin, 'base64')])); fs.writeFileSync(path.join(RES, 'dados.json'), JSON.stringify(r.D, null, 1));
   const png = (dir, L) => { for (const k in L) { const m = /^data:image\/(\w+);base64,(.*)$/.exec(L[k]); if (m) fs.writeFileSync(path.join(RES, dir, k + '.' + m[1]), Buffer.from(m[2], 'base64')); else console.log('sem imagem:', k, String(L[k]).slice(0, 40)); } };
-  png('Texturas', r.texArq); png('Icones', r.ico); png('Efeitos', r.arte);
+  if (!soDados) { png('Texturas', r.texArq); png('Efeitos', r.arte); } png('Icones', r.ico);
   console.log(`formas ${r.R.formas.length}, pontos ${r.R.formas.reduce((t, f) => t + f.nv, 0)}, nós ${r.R.nos.length}, materiais ${r.R.mats.length}, texturas ${r.R.texs.length}, animações ${r.R.animes.length}; melhorias ${r.D.melhorias.length}, fora ${r.D.fora.length}`);
 })().catch(e => { console.error(e); process.exit(1); });

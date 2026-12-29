@@ -614,6 +614,6873 @@
    "cura": 0.12
   }
  ],
+ "pactos": [
+  {
+   "id": "carne",
+   "nome": "Pacto da Carne",
+   "texto": "Os inimigos aguentam mais.",
+   "icone": "i_meat",
+   "cor": "#b59cff",
+   "custo": 15,
+   "cresce": 1.6,
+   "max": 20
+  },
+  {
+   "id": "furia",
+   "nome": "Pacto da Fúria",
+   "texto": "Os inimigos batem mais forte.",
+   "icone": "i_furia",
+   "cor": "#ff7a9c",
+   "custo": 15,
+   "cresce": 1.6,
+   "max": 20
+  },
+  {
+   "id": "multidao",
+   "nome": "Pacto da Multidão",
+   "texto": "Vêm mais inimigos em cada horda.",
+   "icone": "i_multidao",
+   "cor": "#c9b38a",
+   "custo": 25,
+   "cresce": 1.7,
+   "max": 10
+  },
+  {
+   "id": "coroa",
+   "nome": "Pacto da Coroa",
+   "texto": "Os chefes aguentam mais.",
+   "icone": "i_crown",
+   "cor": "#f2b45a",
+   "custo": 60,
+   "cresce": 1.9,
+   "max": 5
+  }
+ ],
+ "reliquias": [
+  {
+   "id": "amuleto",
+   "nome": "Amuleto do Luar",
+   "cor": "#7fe3d4",
+   "tipo": "mana",
+   "cada": 0.03,
+   "teto": 0,
+   "texto": "de mana por segundo"
+  },
+  {
+   "id": "pena",
+   "nome": "Pena de Fênix",
+   "cor": "#ff8a5b",
+   "tipo": "click",
+   "cada": 0.05,
+   "teto": 0,
+   "texto": "de mana por toque"
+  },
+  {
+   "id": "arco",
+   "nome": "Arco de Osso Antigo",
+   "cor": "#d9d2bf",
+   "tipo": "dmg",
+   "cada": 0.06,
+   "teto": 0,
+   "texto": "de dano da torre"
+  },
+  {
+   "id": "manopla",
+   "nome": "Manopla do Caçador",
+   "cor": "#c9b38a",
+   "tipo": "cdmg",
+   "cada": 0.08,
+   "teto": 0,
+   "texto": "de dano do seu toque nos inimigos"
+  },
+  {
+   "id": "ampulheta",
+   "nome": "Ampulheta Rachada",
+   "cor": "#f2b45a",
+   "tipo": "rate",
+   "cada": 0.03,
+   "teto": 0,
+   "texto": "de cadência do raio"
+  },
+  {
+   "id": "moeda",
+   "nome": "Moeda do Barqueiro",
+   "cor": "#fff1a8",
+   "tipo": "loot",
+   "cada": 0.05,
+   "teto": 0,
+   "texto": "de Fragmentos"
+  },
+  {
+   "id": "olho",
+   "nome": "Olho de Corvo",
+   "cor": "#b59cff",
+   "tipo": "drop",
+   "cada": 0.004,
+   "teto": 0.12,
+   "texto": "de chance de relíquia (máximo 12%)"
+  },
+  {
+   "id": "presa",
+   "nome": "Presa do Vampiro",
+   "cor": "#c27aff",
+   "tipo": "leech",
+   "cada": 0.004,
+   "teto": 0.05,
+   "texto": "do escudo a cada inimigo derrotado"
+  },
+  {
+   "id": "sino",
+   "nome": "Sino de Gelo",
+   "cor": "#5fd0ff",
+   "tipo": "slow",
+   "cada": 0.02,
+   "teto": 0.15,
+   "texto": "de lentidão nos inimigos (máximo 15%)"
+  },
+  {
+   "id": "grimorio",
+   "nome": "Grimório Chamuscado",
+   "cor": "#ff8a5b",
+   "tipo": "spell",
+   "cada": 0.02,
+   "teto": 0.2,
+   "texto": "de rapidez na recarga dos feitiços (máximo 20%)"
+  },
+  {
+   "id": "escama",
+   "nome": "Escama de Wyrm",
+   "cor": "#5fd0ff",
+   "tipo": "wall",
+   "cada": 0.05,
+   "teto": 0,
+   "texto": "de escudo mágico"
+  },
+  {
+   "id": "lasca",
+   "nome": "Lasca de Cometa",
+   "cor": "#f2d35a",
+   "tipo": "fury",
+   "cada": 0.06,
+   "teto": 1,
+   "texto": "de duração da Fúria Arcana dos cometas"
+  },
+  {
+   "id": "perola",
+   "nome": "Pérola da Lua Cheia",
+   "cor": "#c9d4ff",
+   "tipo": "night",
+   "cada": 0.04,
+   "teto": 0,
+   "texto": "de produção à noite"
+  },
+  {
+   "id": "lagrima",
+   "nome": "Lágrima de Cristal",
+   "cor": "#ffd36a",
+   "tipo": "combo",
+   "cada": 0.03,
+   "teto": 1,
+   "texto": "no valor de cada toque do combo"
+  },
+  {
+   "id": "concha",
+   "nome": "Concha do Abismo",
+   "cor": "#7fe3d4",
+   "tipo": "wave",
+   "cada": 0.1,
+   "teto": 0,
+   "texto": "no valor da Onda do Cajado"
+  },
+  {
+   "id": "chifre",
+   "nome": "Chifre do Cavaleiro",
+   "cor": "#ff4f6d",
+   "tipo": "boss",
+   "cada": 0.06,
+   "teto": 0,
+   "texto": "de dano em chefes"
+  },
+  {
+   "id": "calice",
+   "nome": "Cálice Transbordante",
+   "cor": "#b9a3ff",
+   "tipo": "disc",
+   "cada": 0.1,
+   "teto": 0,
+   "texto": "no valor da Descarga do Cajado"
+  },
+  {
+   "id": "relogio",
+   "nome": "Relógio de Areia Lunar",
+   "cor": "#c9b3ff",
+   "tipo": "folego",
+   "cada": 0.1,
+   "teto": 1,
+   "texto": "de duração do Fôlego Arcano"
+  },
+  {
+   "id": "plumav",
+   "nome": "Pluma do Vendaval",
+   "cor": "#8ff0cf",
+   "tipo": "gust",
+   "cada": 0.08,
+   "teto": 0,
+   "texto": "de empurrão do Vendaval Arcano"
+  },
+  {
+   "id": "sentinela",
+   "nome": "Olho da Sentinela",
+   "cor": "#9fd8ff",
+   "tipo": "vigil",
+   "cada": 0.1,
+   "teto": 1,
+   "texto": "no avanço da Vigília do Cajado"
+  }
+ ],
+ "raridades": [
+  {
+   "nome": "comum",
+   "cor": "#c9c3b0",
+   "niveis": 1
+  },
+  {
+   "nome": "rara",
+   "cor": "#5fd0ff",
+   "niveis": 2
+  },
+  {
+   "nome": "épica",
+   "cor": "#b59cff",
+   "niveis": 4
+  },
+  {
+   "nome": "lendária",
+   "cor": "#f2b45a",
+   "niveis": 8
+  }
+ ],
+ "bencaos": [
+  {
+   "nome": "Festival das Runas",
+   "texto": "toda a produção ×2",
+   "tipo": "prod",
+   "vale": 2
+  },
+  {
+   "nome": "Lua das Faíscas",
+   "texto": "toques ×3",
+   "tipo": "click",
+   "vale": 3
+  },
+  {
+   "nome": "Dia da Forja",
+   "texto": "dano da torre ×2 nas hordas",
+   "tipo": "dmg",
+   "vale": 2
+  },
+  {
+   "nome": "Céu Aberto",
+   "texto": "cometas 50% mais frequentes",
+   "tipo": "comet",
+   "vale": 1.5
+  },
+  {
+   "nome": "Saque Farto",
+   "texto": "+50% de Fragmentos dos inimigos",
+   "tipo": "loot",
+   "vale": 1.5
+  },
+  {
+   "nome": "Coro dos Familiares",
+   "texto": "familiares produzem ×1,5",
+   "tipo": "prod",
+   "vale": 1.5
+  },
+  {
+   "nome": "Festival das Runas",
+   "texto": "toda a produção ×2",
+   "tipo": "prod",
+   "vale": 2
+  }
+ ],
+ "caminhos": [
+  {
+   "id": "luz",
+   "nome": "Aurora",
+   "texto": "Magia da luz: produção constante, dia mais forte, escudo que se cura e bênçãos maiores.",
+   "cor": "#ffe08a",
+   "botao": "Seguir a Aurora",
+   "ganha": [
+    {
+     "icone": "i_mana",
+     "texto": "Produção constante"
+    },
+    {
+     "icone": "i_sun",
+     "texto": "Dia mais forte"
+    },
+    {
+     "icone": "i_shield",
+     "texto": "Escudo se cura"
+    },
+    {
+     "icone": "i_spark",
+     "texto": "Bênçãos maiores"
+    }
+   ]
+  },
+  {
+   "id": "trevas",
+   "nome": "Eclipse",
+   "texto": "Magia sombria: toques fortes, noite mais forte, inimigos que rendem mana e combo dobrado.",
+   "cor": "#d48cff",
+   "botao": "Seguir o Eclipse",
+   "ganha": [
+    {
+     "icone": "i_hand",
+     "texto": "Toques fortes"
+    },
+    {
+     "icone": "i_moon",
+     "texto": "Noite mais forte"
+    },
+    {
+     "icone": "i_skull",
+     "texto": "Inimigos dão mana"
+    },
+    {
+     "icone": "i_bolt",
+     "texto": "Combo dobrado"
+    }
+   ]
+  }
+ ],
+ "marcos": [
+  {
+   "runas": 0,
+   "tipo": "",
+   "vale": 1,
+   "texto": ""
+  },
+  {
+   "runas": 0,
+   "tipo": "",
+   "vale": 1,
+   "texto": ""
+  },
+  {
+   "runas": 30,
+   "tipo": "click",
+   "vale": 1.25,
+   "texto": "Toques +25%"
+  },
+  {
+   "runas": 3000,
+   "tipo": "prod",
+   "vale": 1.25,
+   "texto": "Toda a produção +25%"
+  },
+  {
+   "runas": 40000,
+   "tipo": "rune",
+   "vale": 1.1,
+   "texto": "Runas do Despertar +10%"
+  },
+  {
+   "runas": 300000,
+   "tipo": "loot",
+   "vale": 1.25,
+   "texto": "Fragmentos dos inimigos +25%"
+  },
+  {
+   "runas": 1500000,
+   "tipo": "prod",
+   "vale": 1.5,
+   "texto": "Toda a produção +50%"
+  },
+  {
+   "runas": 5000000,
+   "tipo": "dmg",
+   "vale": 2,
+   "texto": "Dano da torre nas hordas ×2"
+  },
+  {
+   "runas": 15000000,
+   "tipo": "rune",
+   "vale": 1.25,
+   "texto": "Runas do Despertar +25%"
+  },
+  {
+   "runas": 40000000,
+   "tipo": "prod",
+   "vale": 2,
+   "texto": "Toda a produção ×2"
+  },
+  {
+   "runas": 100000000,
+   "tipo": "prod",
+   "vale": 3,
+   "texto": "Toda a produção ×3 e a árvore fica dourada"
+  }
+ ],
+ "ramos": [
+  {
+   "id": "prod",
+   "nome": "Produção",
+   "raiz": "lacos",
+   "cor": "#ffd36a",
+   "premio": "toda a produção +1%",
+   "fx": [
+    {
+     "t": "prod",
+     "v": 0.01,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "caj",
+   "nome": "Cajado",
+   "raiz": "toque",
+   "cor": "#9ff3e6",
+   "premio": "toques +2%",
+   "fx": [
+    {
+     "t": "click",
+     "v": 0.02,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "bat",
+   "nome": "Batalha",
+   "raiz": "furia",
+   "cor": "#ff9ab4",
+   "premio": "dano da torre +10%",
+   "fx": [
+    {
+     "t": "dmg",
+     "v": 0.1,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "trevas",
+   "nome": "Eclipse",
+   "raiz": "d_sombra",
+   "cor": "#d9b8ff",
+   "premio": "chefes recebem +10% de dano",
+   "fx": [
+    {
+     "t": "boss",
+     "v": 0.1,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "luz",
+   "nome": "Aurora",
+   "raiz": "l_halo",
+   "cor": "#fff1b8",
+   "premio": "escudo +10%",
+   "fx": [
+    {
+     "t": "wall",
+     "v": 0.1,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "run",
+   "nome": "Runas e Vigílias",
+   "raiz": "runico",
+   "cor": "#cdb8ff",
+   "premio": "Fragmentos dos inimigos +10%",
+   "fx": [
+    {
+     "t": "loot",
+     "v": 0.1,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "auto",
+   "nome": "Automação",
+   "raiz": "autofam",
+   "cor": "#9fd8ff",
+   "premio": "jardim e poço +10%",
+   "fx": [
+    {
+     "t": "garden",
+     "v": 0.1,
+     "m": ""
+    },
+    {
+     "t": "well",
+     "v": 0.1,
+     "m": ""
+    }
+   ]
+  }
+ ],
+ "nos": [
+  {
+   "id": "raiz",
+   "nome": "Coração Rúnico",
+   "texto": "Toques e produção +10% por nível",
+   "max": 5,
+   "cor": "#b59cff",
+   "icone": "n_heartb59cff",
+   "req": [],
+   "custo": 1,
+   "cresce": 1.55,
+   "anel": 0,
+   "ramo": "",
+   "grande": true,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "runico",
+   "nome": "Runas Vivas",
+   "texto": "Cada Runa Ancestral dá +1% a mais de produção",
+   "max": 5,
+   "cor": "#f2c45a",
+   "icone": "n_starf2c45a",
+   "req": [
+    "raiz"
+   ],
+   "custo": 3,
+   "cresce": 1.8250000000000002,
+   "anel": 1,
+   "ramo": "run",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "memoria",
+   "nome": "Memória dos Familiares",
+   "texto": "Cada Despertar já começa com +5 Faíscas Errantes e +3 Aprendizes de Vela",
+   "max": 5,
+   "cor": "#c9b38a",
+   "icone": "n_owlc9b38a",
+   "req": [
+    "lacos"
+   ],
+   "custo": 10,
+   "cresce": 2.1,
+   "anel": 2,
+   "ramo": "prod",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "toque",
+   "nome": "Cajado Rúnico",
+   "texto": "Toques no cristal +50% por nível",
+   "max": 5,
+   "cor": "#7fe3d4",
+   "icone": "n_wand7fe3d4",
+   "req": [
+    "raiz"
+   ],
+   "custo": 3,
+   "cresce": 1.8250000000000002,
+   "anel": 1,
+   "ramo": "caj",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "furia",
+   "nome": "Fúria Arcana",
+   "texto": "+20% de dano da torre nas hordas",
+   "max": 5,
+   "cor": "#ff7a9c",
+   "icone": "n_flameff7a9c",
+   "req": [
+    "raiz"
+   ],
+   "custo": 3,
+   "cresce": 1.8250000000000002,
+   "anel": 1,
+   "ramo": "bat",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "semente",
+   "nome": "Semente de Mana",
+   "texto": "Cada Despertar já começa com mana guardada",
+   "max": 5,
+   "cor": "#7fe3d4",
+   "icone": "n_sprout7fe3d4",
+   "req": [
+    "runico"
+   ],
+   "custo": 10,
+   "cresce": 2.1,
+   "anel": 2,
+   "ramo": "run",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "lacos",
+   "nome": "Laços Antigos",
+   "texto": "Familiares produzem +15% por nível",
+   "max": 5,
+   "cor": "#f2b45a",
+   "icone": "n_chainf2b45a",
+   "req": [
+    "raiz"
+   ],
+   "custo": 3,
+   "cresce": 1.8250000000000002,
+   "anel": 1,
+   "ramo": "prod",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "astros",
+   "nome": "Céu Generoso",
+   "texto": "Cometas 8% mais frequentes e Chuva de Mana +4 s",
+   "max": 5,
+   "cor": "#5fd0ff",
+   "icone": "n_cloud5fd0ff",
+   "req": [
+    "toque"
+   ],
+   "custo": 10,
+   "cresce": 2.1,
+   "anel": 2,
+   "ramo": "caj",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "os cometas e a Chuva de Mana",
+   "fx": []
+  },
+  {
+   "id": "escudo",
+   "nome": "Muralha Rúnica",
+   "texto": "Escudo da torre +25% por nível",
+   "max": 5,
+   "cor": "#9aa3c8",
+   "icone": "n_shield9aa3c8",
+   "req": [
+    "furia"
+   ],
+   "custo": 10,
+   "cresce": 2.1,
+   "anel": 2,
+   "ramo": "bat",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "eco",
+   "nome": "Eco da Torre",
+   "texto": "+10% da produção enquanto você está fora",
+   "max": 5,
+   "cor": "#b9a3ff",
+   "icone": "n_bellb9a3ff",
+   "req": [
+    "semente"
+   ],
+   "custo": 30,
+   "cresce": 2.1,
+   "anel": 3,
+   "ramo": "run",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "saque",
+   "nome": "Saque Rúnico",
+   "texto": "+15% de Fragmentos dos inimigos por nível",
+   "max": 5,
+   "cor": "#ff7a9c",
+   "icone": "n_bagff7a9c",
+   "req": [
+    "furia"
+   ],
+   "custo": 30,
+   "cresce": 2.1,
+   "anel": 2,
+   "ramo": "bat",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "lua",
+   "nome": "Lua Cheia",
+   "texto": "À noite toda a produção +20% por nível",
+   "max": 5,
+   "cor": "#c9d4ff",
+   "icone": "n_moonc9d4ff",
+   "req": [
+    "lacos"
+   ],
+   "custo": 30,
+   "cresce": 2.1,
+   "anel": 2,
+   "ramo": "prod",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "pulso",
+   "nome": "Pulso do Cajado",
+   "texto": "O combo de toques espera +0,15 s a mais por nível antes de zerar",
+   "max": 3,
+   "cor": "#ffd36a",
+   "icone": "n_wandffd36a",
+   "req": [
+    "toque"
+   ],
+   "custo": 30,
+   "cresce": 2.1,
+   "anel": 2,
+   "ramo": "caj",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "coroa",
+   "nome": "Coroa do Arquimago",
+   "texto": "Toda a produção ×2",
+   "max": 1,
+   "cor": "#ffe08a",
+   "icone": "n_crownffe08a",
+   "req": [
+    "lua",
+    "sangueant"
+   ],
+   "custo": 500,
+   "cresce": 1,
+   "anel": 3,
+   "ramo": "prod",
+   "grande": true,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "bolsa",
+   "nome": "Bolsa Rúnica",
+   "texto": "+10% de runas a cada Despertar por nível",
+   "max": 5,
+   "cor": "#b59cff",
+   "icone": "n_bagb59cff",
+   "req": [
+    "eco"
+   ],
+   "custo": 80,
+   "cresce": 2.1,
+   "anel": 4,
+   "ramo": "run",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "sangueant",
+   "nome": "Sangue Antigo",
+   "texto": "Familiares custam 2% menos por nível",
+   "max": 5,
+   "cor": "#ff9f6b",
+   "icone": "n_dropff9f6b",
+   "req": [
+    "lacos"
+   ],
+   "custo": 80,
+   "cresce": 2.1,
+   "anel": 2,
+   "ramo": "prod",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "chuva",
+   "nome": "Chuva Farta",
+   "texto": "Na Chuva de Mana, toques valem +2× por nível",
+   "max": 3,
+   "cor": "#5fd0ff",
+   "icone": "n_cloud5fd0ff",
+   "req": [
+    "astros"
+   ],
+   "custo": 80,
+   "cresce": 2.1,
+   "anel": 3,
+   "ramo": "caj",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "os cometas e a Chuva de Mana",
+   "fx": []
+  },
+  {
+   "id": "grimorio",
+   "nome": "Grimório Rúnico",
+   "texto": "Feitiços recarregam 3% mais rápido por nível",
+   "max": 5,
+   "cor": "#ff8a5b",
+   "icone": "n_bookff8a5b",
+   "req": [
+    "furia"
+   ],
+   "custo": 80,
+   "cresce": 2.1,
+   "anel": 2,
+   "ramo": "bat",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "sonho",
+   "nome": "Sono do Arquimago",
+   "texto": "Fora do jogo, os familiares trabalham até 2 horas a mais por nível",
+   "max": 4,
+   "cor": "#c9d4ff",
+   "icone": "n_moonc9d4ff",
+   "req": [
+    "eco"
+   ],
+   "custo": 200,
+   "cresce": 2.1,
+   "anel": 4,
+   "ramo": "run",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "diario2",
+   "nome": "Diário Rúnico",
+   "texto": "Tarefas do dia rendem +50% de mana por nível",
+   "max": 4,
+   "cor": "#f2c45a",
+   "icone": "n_scrollf2c45a",
+   "req": [
+    "memoria"
+   ],
+   "custo": 200,
+   "cresce": 2.1,
+   "anel": 3,
+   "ramo": "prod",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "as Tarefas do dia",
+   "fx": []
+  },
+  {
+   "id": "onda",
+   "nome": "Onda do Cajado",
+   "texto": "A cada 25 toques seguidos, o cajado solta uma onda de mana: 5 s de produção por nível",
+   "max": 5,
+   "cor": "#7fe3d4",
+   "icone": "n_wave7fe3d4",
+   "req": [
+    "pulso"
+   ],
+   "custo": 80,
+   "cresce": 2.1,
+   "anel": 3,
+   "ramo": "caj",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "mare",
+   "nome": "Maré Arcana",
+   "texto": "Cada Onda do Cajado também rende 1 Fragmento por nível",
+   "max": 3,
+   "cor": "#ff7a9c",
+   "icone": "n_waveff7a9c",
+   "req": [
+    "onda"
+   ],
+   "custo": 200,
+   "cresce": 2.1,
+   "anel": 4,
+   "ramo": "caj",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "folego",
+   "nome": "Fôlego Arcano",
+   "texto": "Depois de cada Descarga do Cajado, por 8 s seus toques valem +50% por nível",
+   "max": 4,
+   "cor": "#c9b3ff",
+   "icone": "n_swirlc9b3ff",
+   "req": [
+    "descarga"
+   ],
+   "custo": 200,
+   "cresce": 2.1,
+   "anel": 4,
+   "ramo": "caj",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "reservatorio",
+   "nome": "Reservatório Noturno",
+   "texto": "Ao vencer a horda, você recebe 20% por nível da mana que deixou de entrar durante a luta",
+   "max": 5,
+   "cor": "#7fb8ff",
+   "icone": "n_potion7fb8ff",
+   "req": [
+    "saque"
+   ],
+   "custo": 400,
+   "cresce": 2.1,
+   "anel": 3,
+   "ramo": "bat",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "vigilia",
+   "nome": "Vigília do Cajado",
+   "texto": "Cada inimigo derrotado adianta 0,1 s por nível a recarga dos feitiços (chefes: 5 vezes mais; mínimo de 4 s por feitiço)",
+   "max": 3,
+   "cor": "#9fd8ff",
+   "icone": "n_eye9fd8ff",
+   "req": [
+    "grimorio"
+   ],
+   "custo": 600,
+   "cresce": 2.1,
+   "anel": 3,
+   "ramo": "bat",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "descarga",
+   "nome": "Descarga do Cajado",
+   "texto": "Quando um combo de 10+ toques termina, o cajado solta 0,2 s de produção por toque do combo, por nível",
+   "max": 5,
+   "cor": "#b9a3ff",
+   "icone": "n_boltb9a3ff",
+   "req": [
+    "pulso"
+   ],
+   "custo": 80,
+   "cresce": 2.1,
+   "anel": 3,
+   "ramo": "caj",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "eterna",
+   "nome": "Coroa Eterna",
+   "texto": "Toda a produção ×2",
+   "max": 1,
+   "cor": "#ffe08a",
+   "icone": "n_crownffe08a",
+   "req": [
+    "coroa"
+   ],
+   "custo": 3000,
+   "cresce": 1,
+   "anel": 4,
+   "ramo": "prod",
+   "grande": true,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "rastro",
+   "nome": "Rastro de Cometa",
+   "texto": "A Fúria Arcana dos cometas dura +20% por nível",
+   "max": 5,
+   "cor": "#ffd36a",
+   "icone": "n_cometffd36a",
+   "req": [
+    "chuva"
+   ],
+   "custo": 200,
+   "cresce": 2.1,
+   "anel": 4,
+   "ramo": "caj",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "os cometas e a Chuva de Mana",
+   "fx": []
+  },
+  {
+   "id": "tregua",
+   "nome": "Trégua da Lua",
+   "texto": "Libera a Trégua: na aba Batalha você desliga as hordas da noite (também com o jogo fechado) e chama a horda quando quiser",
+   "max": 1,
+   "cor": "#c9d4ff",
+   "icone": "n_moonc9d4ff",
+   "req": [
+    "escudo"
+   ],
+   "custo": 40,
+   "cresce": 1,
+   "anel": 3,
+   "ramo": "bat",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "pedra",
+   "nome": "Pedra Viva",
+   "texto": "Na horda, o escudo se recupera 0,5% por segundo por nível",
+   "max": 4,
+   "cor": "#9aa3c8",
+   "icone": "n_golem9aa3c8",
+   "req": [
+    "escudo"
+   ],
+   "custo": 200,
+   "cresce": 2.1,
+   "anel": 3,
+   "ramo": "bat",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "sentinela",
+   "nome": "Sentinela Incansável",
+   "texto": "Com o jogo fechado, a torre continua enfrentando hordas por +2 horas por nível",
+   "max": 5,
+   "cor": "#9fd8ff",
+   "icone": "n_hourglass9fd8ff",
+   "req": [
+    "runico"
+   ],
+   "custo": 300,
+   "cresce": 1.8250000000000002,
+   "anel": 2,
+   "ramo": "run",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "atalaia",
+   "nome": "Atalaia Arcana",
+   "texto": "Com o jogo fechado, a torre continua enfrentando hordas por +6 horas por nível",
+   "max": 3,
+   "cor": "#b9a3ff",
+   "icone": "n_eyeb9a3ff",
+   "req": [
+    "sentinela"
+   ],
+   "custo": 1500,
+   "cresce": 2.1,
+   "anel": 3,
+   "ramo": "run",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "eternavig",
+   "nome": "Vigília Eterna",
+   "texto": "Com o jogo fechado, a torre luta sem limite de tempo, até a primeira horda que não vencer",
+   "max": 1,
+   "cor": "#ffe08a",
+   "icone": "n_hourglassffe08a",
+   "req": [
+    "atalaia"
+   ],
+   "custo": 8000,
+   "cresce": 1,
+   "anel": 4,
+   "ramo": "run",
+   "grande": true,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "autofam",
+   "nome": "Mãos Invisíveis",
+   "texto": "Libera a autocompra de familiares: o botão Auto na aba Familiares compra sozinho o que rende mais",
+   "max": 1,
+   "cor": "#9fd8ff",
+   "icone": "n_hand9fd8ff",
+   "req": [
+    "raiz"
+   ],
+   "custo": 2,
+   "cresce": 1,
+   "anel": 1,
+   "ramo": "auto",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "autoupg",
+   "nome": "Pena Encantada",
+   "texto": "Libera a autocompra de melhorias: o botão Auto na aba Melhorias compra sozinho as mais baratas",
+   "max": 1,
+   "cor": "#c9d4ff",
+   "icone": "n_featherc9d4ff",
+   "req": [
+    "autofam"
+   ],
+   "custo": 8,
+   "cresce": 1,
+   "anel": 2,
+   "ramo": "auto",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "pressa",
+   "nome": "Pressa Arcana",
+   "texto": "A autocompra fica 2 vezes mais rápida",
+   "max": 1,
+   "cor": "#9ff3e6",
+   "icone": "n_hourglass9ff3e6",
+   "req": [
+    "autoupg"
+   ],
+   "custo": 60,
+   "cresce": 1,
+   "anel": 3,
+   "ramo": "auto",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "pedramarco",
+   "nome": "Pedra dos Marcos",
+   "texto": "Toda a produção +10% por marco aberto",
+   "max": 1,
+   "cor": "#ffd36a",
+   "icone": "n_crownffd36a",
+   "req": [
+    "pressa"
+   ],
+   "custo": 500,
+   "cresce": 1,
+   "anel": 4,
+   "ramo": "auto",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "raizes",
+   "nome": "Raízes Profundas",
+   "texto": "Toda a produção +25% e as plantas do jardim +10%, por nível",
+   "max": 5,
+   "cor": "#8ad86a",
+   "icone": "n_tree8ad86a",
+   "req": [
+    "eterna"
+   ],
+   "custo": 2500,
+   "cresce": 1.8250000000000002,
+   "anel": 5,
+   "ramo": "prod",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "garden",
+     "v": 0.1,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "primordial",
+   "nome": "Coroa Primordial",
+   "texto": "Toda a produção ×2",
+   "max": 1,
+   "cor": "#ffe08a",
+   "icone": "n_crownffe08a",
+   "req": [
+    "raizes"
+   ],
+   "custo": 20000,
+   "cresce": 1,
+   "anel": 6,
+   "ramo": "prod",
+   "grande": true,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "maocristal",
+   "nome": "Mão de Cristal",
+   "texto": "Toques +100% e o combo espera +0,05 s, por nível",
+   "max": 5,
+   "cor": "#7fe3d4",
+   "icone": "n_hand7fe3d4",
+   "req": [
+    "folego"
+   ],
+   "custo": 1200,
+   "cresce": 1.8250000000000002,
+   "anel": 5,
+   "ramo": "caj",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "combo",
+     "v": 50,
+     "m": "a"
+    }
+   ]
+  },
+  {
+   "id": "furiaant",
+   "nome": "Fúria Antiga",
+   "texto": "Dano da torre nas hordas +30% por nível",
+   "max": 5,
+   "cor": "#ff7a9c",
+   "icone": "n_swordff7a9c",
+   "req": [
+    "pedra"
+   ],
+   "custo": 600,
+   "cresce": 1.8250000000000002,
+   "anel": 4,
+   "ramo": "bat",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "muralha2",
+   "nome": "Muralha Antiga",
+   "texto": "Escudo da torre +40% por nível",
+   "max": 5,
+   "cor": "#9aa3c8",
+   "icone": "n_shield9aa3c8",
+   "req": [
+    "furiaant"
+   ],
+   "custo": 3000,
+   "cresce": 1.8250000000000002,
+   "anel": 5,
+   "ramo": "bat",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "fortuna",
+   "nome": "Fortuna Rúnica",
+   "texto": "+10% de runas a cada Despertar e +100 Fragmentos no começo, por nível",
+   "max": 5,
+   "cor": "#b59cff",
+   "icone": "n_gemb59cff",
+   "req": [
+    "bolsa"
+   ],
+   "custo": 2500,
+   "cresce": 1.8250000000000002,
+   "anel": 5,
+   "ramo": "run",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "shards0",
+     "v": 100,
+     "m": "a"
+    }
+   ]
+  },
+  {
+   "id": "fragini",
+   "nome": "Cofre de Fragmentos",
+   "texto": "Cada Despertar começa com 50 Fragmentos por nível",
+   "max": 5,
+   "cor": "#ff8ad0",
+   "icone": "n_chestff8ad0",
+   "req": [
+    "sonho"
+   ],
+   "custo": 2000,
+   "cresce": 1.8250000000000002,
+   "anel": 5,
+   "ramo": "run",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "mestretrn",
+   "nome": "Mestre dos Treinos",
+   "texto": "Os treinos dão +25% de experiência por nível",
+   "max": 4,
+   "cor": "#ffd36a",
+   "icone": "n_targetffd36a",
+   "req": [
+    "fortuna"
+   ],
+   "custo": 12000,
+   "cresce": 1.8250000000000002,
+   "anel": 6,
+   "ramo": "run",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "os treinos",
+   "fx": []
+  },
+  {
+   "id": "astral",
+   "nome": "Coroa Astral",
+   "texto": "Toda a produção +20% e o bônus das Constelações +15%, por nível",
+   "max": 5,
+   "cor": "#9fd8ff",
+   "icone": "n_star9fd8ff",
+   "req": [
+    "primordial"
+   ],
+   "custo": 60000,
+   "cresce": 1.8250000000000002,
+   "anel": 7,
+   "ramo": "prod",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "const",
+     "v": 0.15,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "cosmos",
+   "nome": "Coroa Cósmica",
+   "texto": "Toda a produção ×2",
+   "max": 1,
+   "cor": "#c9b3ff",
+   "icone": "n_crownc9b3ff",
+   "req": [
+    "astral"
+   ],
+   "custo": 400000,
+   "cresce": 1,
+   "anel": 8,
+   "ramo": "prod",
+   "grande": true,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "estelar",
+   "nome": "Raízes Estelares",
+   "texto": "Toda a produção +20% e cometas 4% mais frequentes, por nível",
+   "max": 5,
+   "cor": "#9ff3e6",
+   "icone": "n_tree9ff3e6",
+   "req": [
+    "cosmos"
+   ],
+   "custo": 1200000,
+   "cresce": 1.8250000000000002,
+   "anel": 9,
+   "ramo": "prod",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "cometF",
+     "v": 0.04,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "infinito",
+   "nome": "Coroa do Infinito",
+   "texto": "Toda a produção ×3. O último nó da árvore.",
+   "max": 1,
+   "cor": "#fff1a8",
+   "icone": "n_crownfff1a8",
+   "req": [
+    "estelar"
+   ],
+   "custo": 10000000,
+   "cresce": 1,
+   "anel": 10,
+   "ramo": "prod",
+   "grande": true,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "tempest",
+   "nome": "Tempestade no Cajado",
+   "texto": "Toques +100% por nível",
+   "max": 5,
+   "cor": "#9ff3e6",
+   "icone": "n_bolt9ff3e6",
+   "req": [
+    "maocristal"
+   ],
+   "custo": 8000,
+   "cresce": 1.8250000000000002,
+   "anel": 6,
+   "ramo": "caj",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "cajastral",
+   "nome": "Cajado Astral",
+   "texto": "Toques ×2",
+   "max": 1,
+   "cor": "#c9d4ff",
+   "icone": "n_wandc9d4ff",
+   "req": [
+    "tempest"
+   ],
+   "custo": 80000,
+   "cresce": 1,
+   "anel": 7,
+   "ramo": "caj",
+   "grande": true,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "cometoque",
+   "nome": "Toque Cometa",
+   "texto": "Toques +100% por nível",
+   "max": 5,
+   "cor": "#ffd36a",
+   "icone": "n_cometffd36a",
+   "req": [
+    "cajastral"
+   ],
+   "custo": 400000,
+   "cresce": 1.8250000000000002,
+   "anel": 8,
+   "ramo": "caj",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "colosso",
+   "nome": "Colosso Rúnico",
+   "texto": "Dano da torre nas hordas ×2",
+   "max": 1,
+   "cor": "#ff9ab4",
+   "icone": "n_swordff9ab4",
+   "req": [
+    "muralha2"
+   ],
+   "custo": 15000,
+   "cresce": 1,
+   "anel": 6,
+   "ramo": "bat",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "avatar",
+   "nome": "Avatar da Guerra",
+   "texto": "Dano da torre nas hordas +100% e chefes +20%, por nível",
+   "max": 5,
+   "cor": "#ff7a9c",
+   "icone": "n_flameff7a9c",
+   "req": [
+    "colosso"
+   ],
+   "custo": 60000,
+   "cresce": 1.8250000000000002,
+   "anel": 7,
+   "ramo": "bat",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "boss",
+     "v": 0.2,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "bastiao",
+   "nome": "Bastião Eterno",
+   "texto": "Escudo da torre ×3",
+   "max": 1,
+   "cor": "#c9d4ff",
+   "icone": "n_shieldc9d4ff",
+   "req": [
+    "avatar"
+   ],
+   "custo": 600000,
+   "cresce": 1,
+   "anel": 8,
+   "ramo": "bat",
+   "grande": true,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "heranca",
+   "nome": "Herança Rúnica",
+   "texto": "+20% de runas a cada Despertar por nível",
+   "max": 5,
+   "cor": "#cdb8ff",
+   "icone": "n_gemcdb8ff",
+   "req": [
+    "mestretrn"
+   ],
+   "custo": 50000,
+   "cresce": 1.8250000000000002,
+   "anel": 7,
+   "ramo": "run",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "runamestra",
+   "nome": "Runas Mestras",
+   "texto": "Cada Runa Ancestral dá +1% a mais de produção por nível",
+   "max": 5,
+   "cor": "#f2c45a",
+   "icone": "n_starf2c45a",
+   "req": [
+    "heranca"
+   ],
+   "custo": 400000,
+   "cresce": 1.8250000000000002,
+   "anel": 8,
+   "ramo": "run",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "ciclo",
+   "nome": "Ciclo Eterno",
+   "texto": "Runas ganhas no Despertar ×2",
+   "max": 1,
+   "cor": "#ffe08a",
+   "icone": "n_hourglassffe08a",
+   "req": [
+    "runamestra"
+   ],
+   "custo": 3000000,
+   "cresce": 1,
+   "anel": 9,
+   "ramo": "run",
+   "grande": true,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "coracmarco",
+   "nome": "Coração dos Marcos",
+   "texto": "Toda a produção +25% por marco aberto",
+   "max": 1,
+   "cor": "#ffd36a",
+   "icone": "n_heartffd36a",
+   "req": [
+    "pedramarco"
+   ],
+   "custo": 6000,
+   "cresce": 1,
+   "anel": 5,
+   "ramo": "auto",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "l_sol",
+   "nome": "Sol Eterno",
+   "texto": "Toda a produção +20% por nível",
+   "max": 5,
+   "cor": "#ffe08a",
+   "icone": "n_sunffe08a",
+   "req": [
+    "l_santo"
+   ],
+   "custo": 4000,
+   "cresce": 1.8250000000000002,
+   "anel": 4,
+   "ramo": "luz",
+   "grande": false,
+   "pacote": false,
+   "caminho": "luz",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "l_aurora",
+   "nome": "Coroa da Aurora",
+   "texto": "Toda a produção ×2",
+   "max": 1,
+   "cor": "#fff6c8",
+   "icone": "n_crownfff6c8",
+   "req": [
+    "l_sol"
+   ],
+   "custo": 40000,
+   "cresce": 1,
+   "anel": 5,
+   "ramo": "luz",
+   "grande": true,
+   "pacote": false,
+   "caminho": "luz",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "d_lua",
+   "nome": "Lua de Sangue",
+   "texto": "Toques +100% por nível",
+   "max": 5,
+   "cor": "#ff4f6d",
+   "icone": "n_moonff4f6d",
+   "req": [
+    "d_trono"
+   ],
+   "custo": 4000,
+   "cresce": 1.8250000000000002,
+   "anel": 4,
+   "ramo": "trevas",
+   "grande": false,
+   "pacote": false,
+   "caminho": "trevas",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "d_coroa",
+   "nome": "Coroa do Eclipse",
+   "texto": "Toda a produção ×2",
+   "max": 1,
+   "cor": "#e0a0ff",
+   "icone": "n_crowne0a0ff",
+   "req": [
+    "d_lua"
+   ],
+   "custo": 40000,
+   "cresce": 1,
+   "anel": 5,
+   "ramo": "trevas",
+   "grande": true,
+   "pacote": false,
+   "caminho": "trevas",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "pk_fam1",
+   "nome": "Pacto dos Familiares",
+   "texto": "Pacote: libera 7 Runas Gravadas na aba Melhorias. Faísca, Vela, Coruja, Golem, Salamandra, Bibliotecário e Wyrm produzem ×3 cada (com 30 de cada).",
+   "max": 1,
+   "cor": "#f2b45a",
+   "icone": "n_bookf2b45a",
+   "req": [
+    "lacos"
+   ],
+   "custo": 40,
+   "cresce": 1,
+   "anel": 2,
+   "ramo": "prod",
+   "grande": false,
+   "pacote": true,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "pk_fam2",
+   "nome": "Pacto dos Antigos",
+   "texto": "Pacote: libera 7 Runas Gravadas para os familiares grandes (Estrela até Dragão): ×3 cada, com 30 de cada.",
+   "max": 1,
+   "cor": "#ffd36a",
+   "icone": "n_scrollffd36a",
+   "req": [
+    "pk_fam1"
+   ],
+   "custo": 400,
+   "cresce": 1,
+   "anel": 3,
+   "ramo": "prod",
+   "grande": false,
+   "pacote": true,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "pk_fam3",
+   "nome": "Elo Rúnico",
+   "texto": "Pacote: libera 7 Elos Rúnicos que ligam familiares em dupla: os dois produzem ×2 (com 60 de cada).",
+   "max": 1,
+   "cor": "#9ff3e6",
+   "icone": "n_chain9ff3e6",
+   "req": [
+    "pk_fam2"
+   ],
+   "custo": 3000,
+   "cresce": 1,
+   "anel": 4,
+   "ramo": "prod",
+   "grande": false,
+   "pacote": true,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "pk_bat1",
+   "nome": "Arsenal Rúnico",
+   "texto": "Pacote: libera 4 poderes de batalha na aba Melhorias: dano da torre ×2, ×2 e ×3 e toques ×2 (ao vencer as hordas 8, 12, 15 e 25).",
+   "max": 1,
+   "cor": "#ff9ab4",
+   "icone": "n_swordff9ab4",
+   "req": [
+    "furia"
+   ],
+   "custo": 40,
+   "cresce": 1,
+   "anel": 2,
+   "ramo": "bat",
+   "grande": false,
+   "pacote": true,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "pk_bat2",
+   "nome": "Arsenal dos Titãs",
+   "texto": "Pacote: libera 4 poderes de batalha: dano da torre ×3, ×4 e ×5 e toques ×3 (ao vencer as hordas 35, 40, 50 e 70).",
+   "max": 1,
+   "cor": "#ff7a9c",
+   "icone": "n_anvilff7a9c",
+   "req": [
+    "pk_bat1"
+   ],
+   "custo": 400,
+   "cresce": 1,
+   "anel": 3,
+   "ramo": "bat",
+   "grande": false,
+   "pacote": true,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "escriba",
+   "nome": "Escriba Rúnico",
+   "texto": "Libera o Escriba: um botão no alto da árvore liga a autocompra da Árvore Rúnica. Ele sobe sozinho o nó aberto mais barato, completando um por vez (com a Pressa Arcana, 2 vezes mais rápido).",
+   "max": 1,
+   "cor": "#ffe9a8",
+   "icone": "n_featherffe9a8",
+   "req": [
+    "pedramarco"
+   ],
+   "custo": 3000,
+   "cresce": 1,
+   "anel": 5,
+   "ramo": "auto",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "pechincha",
+   "nome": "Barganha Arcana",
+   "texto": "Familiares custam 2% menos por nível",
+   "max": 5,
+   "cor": "#ff9f6b",
+   "icone": "n_coinff9f6b",
+   "req": [
+    "sangueant"
+   ],
+   "custo": 300,
+   "cresce": 1.8250000000000002,
+   "anel": 3,
+   "ramo": "prod",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "memoria2",
+   "nome": "Memória Ancestral",
+   "texto": "Cada Despertar já começa com +2 Corujas Rúnicas por nível",
+   "max": 5,
+   "cor": "#c9b38a",
+   "icone": "n_owlc9b38a",
+   "req": [
+    "memoria"
+   ],
+   "custo": 300,
+   "cresce": 1.8250000000000002,
+   "anel": 3,
+   "ramo": "prod",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "diario3",
+   "nome": "Crônica Rúnica",
+   "texto": "Tarefas do dia rendem +100% de mana por nível",
+   "max": 3,
+   "cor": "#f2c45a",
+   "icone": "n_scrollf2c45a",
+   "req": [
+    "diario2"
+   ],
+   "custo": 1500,
+   "cresce": 1.8250000000000002,
+   "anel": 4,
+   "ramo": "prod",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "as Tarefas do dia",
+   "fx": []
+  },
+  {
+   "id": "coro",
+   "nome": "Coro dos Familiares",
+   "texto": "Toda a produção +1% por nível para cada 200 familiares que você tem (até +6% por nível)",
+   "max": 5,
+   "cor": "#ffd36a",
+   "icone": "n_noteffd36a",
+   "req": [
+    "pk_fam3"
+   ],
+   "custo": 40000,
+   "cresce": 1.8250000000000002,
+   "anel": 5,
+   "ramo": "prod",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "galaxia",
+   "nome": "Via Láctea",
+   "texto": "Toda a produção +10% e a Chuva de Mana dura +2 s, por nível",
+   "max": 5,
+   "cor": "#c9d4ff",
+   "icone": "n_swirlc9d4ff",
+   "req": [
+    "cosmos"
+   ],
+   "custo": 1500000,
+   "cresce": 1.8250000000000002,
+   "anel": 9,
+   "ramo": "prod",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "rainS",
+     "v": 2,
+     "m": "a"
+    }
+   ]
+  },
+  {
+   "id": "garoa",
+   "nome": "Chuva Longa",
+   "texto": "A Chuva de Mana dura +3 s por nível",
+   "max": 5,
+   "cor": "#5fd0ff",
+   "icone": "n_cloud5fd0ff",
+   "req": [
+    "chuva"
+   ],
+   "custo": 250,
+   "cresce": 1.8250000000000002,
+   "anel": 4,
+   "ramo": "caj",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "os cometas e a Chuva de Mana",
+   "fx": []
+  },
+  {
+   "id": "cauda",
+   "nome": "Cauda de Estrelas",
+   "texto": "Cometas que dão mana rendem +30% por nível",
+   "max": 5,
+   "cor": "#ffe08a",
+   "icone": "n_cometffe08a",
+   "req": [
+    "rastro"
+   ],
+   "custo": 3000,
+   "cresce": 1.8250000000000002,
+   "anel": 5,
+   "ramo": "caj",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "os cometas e a Chuva de Mana",
+   "fx": []
+  },
+  {
+   "id": "maremoto",
+   "nome": "Maremoto",
+   "texto": "A Onda do Cajado rende +50% de mana por nível",
+   "max": 4,
+   "cor": "#7fe3d4",
+   "icone": "n_wave7fe3d4",
+   "req": [
+    "mare"
+   ],
+   "custo": 3000,
+   "cresce": 1.8250000000000002,
+   "anel": 5,
+   "ramo": "caj",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "sopro",
+   "nome": "Sopro Rúnico",
+   "texto": "O Fôlego Arcano dura +4 s por nível",
+   "max": 4,
+   "cor": "#c9b3ff",
+   "icone": "n_swirlc9b3ff",
+   "req": [
+    "folego"
+   ],
+   "custo": 2500,
+   "cresce": 1.8250000000000002,
+   "anel": 5,
+   "ramo": "caj",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "supernova",
+   "nome": "Supernova",
+   "texto": "Toques +40% por nível",
+   "max": 5,
+   "cor": "#fff1a8",
+   "icone": "n_starfff1a8",
+   "req": [
+    "cometoque"
+   ],
+   "custo": 1500000,
+   "cresce": 1.8250000000000002,
+   "anel": 9,
+   "ramo": "caj",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "cajinf",
+   "nome": "Cajado do Infinito",
+   "texto": "Toques ×2",
+   "max": 1,
+   "cor": "#9ff3e6",
+   "icone": "n_wand9ff3e6",
+   "req": [
+    "supernova"
+   ],
+   "custo": 15000000,
+   "cresce": 1,
+   "anel": 10,
+   "ramo": "caj",
+   "grande": true,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "pilhagem",
+   "nome": "Pilhagem Rúnica",
+   "texto": "Fragmentos dos inimigos +20% por nível",
+   "max": 5,
+   "cor": "#ff8ad0",
+   "icone": "n_bagff8ad0",
+   "req": [
+    "reservatorio"
+   ],
+   "custo": 1200,
+   "cresce": 1.8250000000000002,
+   "anel": 4,
+   "ramo": "bat",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "mestrefeit",
+   "nome": "Mestre dos Feitiços",
+   "texto": "Feitiços recarregam 3% mais rápido por nível",
+   "max": 4,
+   "cor": "#ff8a5b",
+   "icone": "n_bookff8a5b",
+   "req": [
+    "vigilia"
+   ],
+   "custo": 2000,
+   "cresce": 1.8250000000000002,
+   "anel": 4,
+   "ramo": "bat",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "ardente",
+   "nome": "Feitiços Ardentes",
+   "texto": "Dano dos feitiços +25% por nível",
+   "max": 5,
+   "cor": "#ff7a5b",
+   "icone": "n_flameff7a5b",
+   "req": [
+    "mestrefeit"
+   ],
+   "custo": 6000,
+   "cresce": 1.8250000000000002,
+   "anel": 5,
+   "ramo": "bat",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "canhao",
+   "nome": "Torre Canhão",
+   "texto": "Dano da torre nas hordas +25% por nível",
+   "max": 5,
+   "cor": "#ff9ab4",
+   "icone": "n_targetff9ab4",
+   "req": [
+    "pk_bat2"
+   ],
+   "custo": 1500,
+   "cresce": 1.8250000000000002,
+   "anel": 4,
+   "ramo": "bat",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "golpe",
+   "nome": "Golpe Final",
+   "texto": "Chefes das hordas recebem +50% de dano por nível",
+   "max": 3,
+   "cor": "#ff7a9c",
+   "icone": "n_swordff7a9c",
+   "req": [
+    "canhao"
+   ],
+   "custo": 6000,
+   "cresce": 1.8250000000000002,
+   "anel": 5,
+   "ramo": "bat",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "egide",
+   "nome": "Égide Celestial",
+   "texto": "Na horda, o escudo se recupera mais 1% por segundo por nível",
+   "max": 3,
+   "cor": "#bfe6ff",
+   "icone": "n_shieldbfe6ff",
+   "req": [
+    "bastiao"
+   ],
+   "custo": 1000000,
+   "cresce": 1.8250000000000002,
+   "anel": 9,
+   "ramo": "bat",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "titas",
+   "nome": "Fúria dos Titãs",
+   "texto": "Dano da torre nas hordas ×3",
+   "max": 1,
+   "cor": "#ff7a9c",
+   "icone": "n_anvilff7a9c",
+   "req": [
+    "egide"
+   ],
+   "custo": 15000000,
+   "cresce": 1,
+   "anel": 10,
+   "ramo": "bat",
+   "grande": true,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "fragini2",
+   "nome": "Baú Ancestral",
+   "texto": "Cada Despertar começa com +200 Fragmentos por nível",
+   "max": 5,
+   "cor": "#ff8ad0",
+   "icone": "n_chestff8ad0",
+   "req": [
+    "fragini"
+   ],
+   "custo": 20000,
+   "cresce": 1.8250000000000002,
+   "anel": 6,
+   "ramo": "run",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "raposaluz",
+   "nome": "Laço da Raposa",
+   "texto": "A raposa ganha +25% de experiência por nível",
+   "max": 4,
+   "cor": "#f08a3a",
+   "icone": "n_pawf08a3a",
+   "req": [
+    "sonho"
+   ],
+   "custo": 3000,
+   "cresce": 1.8250000000000002,
+   "anel": 5,
+   "ramo": "run",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "as expedições da raposa",
+   "fx": []
+  },
+  {
+   "id": "eco2",
+   "nome": "Eco Profundo",
+   "texto": "Fora do jogo, a torre junta +10% a mais da produção por nível",
+   "max": 5,
+   "cor": "#b9a3ff",
+   "icone": "n_bellb9a3ff",
+   "req": [
+    "eternavig"
+   ],
+   "custo": 15000,
+   "cresce": 1.8250000000000002,
+   "anel": 5,
+   "ramo": "run",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "disciplina",
+   "nome": "Disciplina Rúnica",
+   "texto": "Os treinos dão +25% de experiência por nível",
+   "max": 4,
+   "cor": "#ffd36a",
+   "icone": "n_targetffd36a",
+   "req": [
+    "mestretrn"
+   ],
+   "custo": 80000,
+   "cresce": 1.8250000000000002,
+   "anel": 7,
+   "ramo": "run",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "os treinos",
+   "fx": []
+  },
+  {
+   "id": "runaprimeva",
+   "nome": "Runa Primeva",
+   "texto": "Cada Runa Ancestral dá +2% a mais de produção",
+   "max": 1,
+   "cor": "#fff1a8",
+   "icone": "n_gemfff1a8",
+   "req": [
+    "ciclo"
+   ],
+   "custo": 20000000,
+   "cresce": 1,
+   "anel": 10,
+   "ramo": "run",
+   "grande": true,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "jardineiro",
+   "nome": "Jardineiro Rúnico",
+   "texto": "O jardim colhe sozinho as plantas que ficarem prontas",
+   "max": 1,
+   "cor": "#8ad86a",
+   "icone": "n_sprout8ad86a",
+   "req": [
+    "pressa"
+   ],
+   "custo": 400,
+   "cresce": 1,
+   "anel": 4,
+   "ramo": "auto",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "o jardim",
+   "fx": []
+  },
+  {
+   "id": "balde",
+   "nome": "Balde Encantado",
+   "texto": "Quando o poço enche, o cajado joga a moeda sozinho (se houver mana)",
+   "max": 1,
+   "cor": "#9fd8ff",
+   "icone": "n_coin9fd8ff",
+   "req": [
+    "jardineiro"
+   ],
+   "custo": 3000,
+   "cresce": 1,
+   "anel": 5,
+   "ramo": "auto",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "o Poço dos Desejos",
+   "fx": []
+  },
+  {
+   "id": "escriba2",
+   "nome": "Escriba Veloz",
+   "texto": "O Escriba Rúnico compra 2 vezes mais rápido",
+   "max": 1,
+   "cor": "#ffe9a8",
+   "icone": "n_featherffe9a8",
+   "req": [
+    "escriba"
+   ],
+   "custo": 15000,
+   "cresce": 1,
+   "anel": 6,
+   "ramo": "auto",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "selomarco",
+   "nome": "Selo dos Marcos",
+   "texto": "Toques +10% por marco aberto",
+   "max": 1,
+   "cor": "#ffd36a",
+   "icone": "n_keyffd36a",
+   "req": [
+    "coracmarco"
+   ],
+   "custo": 40000,
+   "cresce": 1,
+   "anel": 6,
+   "ramo": "auto",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "tesouro",
+   "nome": "Tesouro dos Marcos",
+   "texto": "Fragmentos dos inimigos +10% por marco aberto",
+   "max": 1,
+   "cor": "#ffe08a",
+   "icone": "n_chestffe08a",
+   "req": [
+    "selomarco"
+   ],
+   "custo": 150000,
+   "cresce": 1,
+   "anel": 7,
+   "ramo": "auto",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "l_luz",
+   "nome": "Luz Matinal",
+   "texto": "De dia, toques +20% por nível",
+   "max": 4,
+   "cor": "#ffe08a",
+   "icone": "n_sunffe08a",
+   "req": [
+    "l_ben"
+   ],
+   "custo": 300,
+   "cresce": 1.8250000000000002,
+   "anel": 3,
+   "ramo": "luz",
+   "grande": false,
+   "pacote": false,
+   "caminho": "luz",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "d_ceifa",
+   "nome": "Ceifador Noturno",
+   "texto": "À noite, toques +20% por nível",
+   "max": 4,
+   "cor": "#c48cff",
+   "icone": "n_moonc48cff",
+   "req": [
+    "d_alma"
+   ],
+   "custo": 300,
+   "cresce": 1.8250000000000002,
+   "anel": 3,
+   "ramo": "trevas",
+   "grande": false,
+   "pacote": false,
+   "caminho": "trevas",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "cantiga",
+   "nome": "Cantiga da Lua",
+   "texto": "À noite toda a produção +2% por nível",
+   "max": 5,
+   "cor": "#c9d4ff",
+   "icone": "n_moonc9d4ff",
+   "req": [
+    "lua"
+   ],
+   "custo": 500,
+   "cresce": 1.8250000000000002,
+   "anel": 3,
+   "ramo": "prod",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "night",
+     "v": 0.02,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "colheita",
+   "nome": "Colheita Rúnica",
+   "texto": "As plantas do jardim rendem +25% por nível",
+   "max": 4,
+   "cor": "#8ad86a",
+   "icone": "n_sprout8ad86a",
+   "req": [
+    "diario2"
+   ],
+   "custo": 2500,
+   "cresce": 1.8250000000000002,
+   "anel": 4,
+   "ramo": "prod",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "o jardim",
+   "fx": [
+    {
+     "t": "garden",
+     "v": 0.25,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "guarda",
+   "nome": "Muralha Viva",
+   "texto": "Na horda, o escudo se recupera mais 0,3% por segundo por nível",
+   "max": 5,
+   "cor": "#9aa3c8",
+   "icone": "n_shield9aa3c8",
+   "req": [
+    "pedra"
+   ],
+   "custo": 2500,
+   "cresce": 1.8250000000000002,
+   "anel": 4,
+   "ramo": "bat",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "regen",
+     "v": 0.003,
+     "m": "a"
+    }
+   ]
+  },
+  {
+   "id": "fio",
+   "nome": "Fio do Combo",
+   "texto": "O combo de toques espera +0,1 s a mais por nível antes de zerar",
+   "max": 3,
+   "cor": "#ffd36a",
+   "icone": "n_swirlffd36a",
+   "req": [
+    "onda"
+   ],
+   "custo": 2000,
+   "cresce": 1.8250000000000002,
+   "anel": 4,
+   "ramo": "caj",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "combo",
+     "v": 100,
+     "m": "a"
+    }
+   ]
+  },
+  {
+   "id": "luzdia",
+   "nome": "Sol do Meio-Dia",
+   "texto": "De dia toda a produção +2% por nível",
+   "max": 5,
+   "cor": "#ffe08a",
+   "icone": "n_sunffe08a",
+   "req": [
+    "eterna"
+   ],
+   "custo": 5000,
+   "cresce": 1.8250000000000002,
+   "anel": 5,
+   "ramo": "prod",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "day",
+     "v": 0.02,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "farol",
+   "nome": "Farol Arcano",
+   "texto": "Cometas aparecem 6% mais vezes por nível",
+   "max": 5,
+   "cor": "#ffd36a",
+   "icone": "n_cometffd36a",
+   "req": [
+    "rastro"
+   ],
+   "custo": 5000,
+   "cresce": 1.8250000000000002,
+   "anel": 5,
+   "ramo": "caj",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "os cometas e a Chuva de Mana",
+   "fx": [
+    {
+     "t": "cometF",
+     "v": 0.06,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "poco2",
+   "nome": "Fundo do Poço",
+   "texto": "Os prêmios de mana do poço rendem +30% por nível",
+   "max": 4,
+   "cor": "#9fd8ff",
+   "icone": "n_coin9fd8ff",
+   "req": [
+    "jardineiro"
+   ],
+   "custo": 5000,
+   "cresce": 1.8250000000000002,
+   "anel": 5,
+   "ramo": "auto",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "o Poço dos Desejos",
+   "fx": [
+    {
+     "t": "well",
+     "v": 0.3,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "mapa",
+   "nome": "Mapa da Raposa",
+   "texto": "As expedições da raposa trazem +25% de mana por nível",
+   "max": 4,
+   "cor": "#f08a3a",
+   "icone": "n_pawf08a3a",
+   "req": [
+    "sonho"
+   ],
+   "custo": 5000,
+   "cresce": 1.8250000000000002,
+   "anel": 5,
+   "ramo": "run",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "as expedições da raposa",
+   "fx": [
+    {
+     "t": "exp",
+     "v": 0.25,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "anzol",
+   "nome": "Anzol Rúnico",
+   "texto": "O bônus da Pesca fica 20% maior por nível",
+   "max": 5,
+   "cor": "#7fb8ff",
+   "icone": "n_drop7fb8ff",
+   "req": [
+    "coro"
+   ],
+   "custo": 25000,
+   "cresce": 1.8250000000000002,
+   "anel": 6,
+   "ramo": "prod",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "a pesca",
+   "fx": [
+    {
+     "t": "fish",
+     "v": 0.2,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "rajada",
+   "nome": "Rajada Estelar",
+   "texto": "Cometas de mana rendem +30% por nível",
+   "max": 5,
+   "cor": "#c9b3ff",
+   "icone": "n_sparkc9b3ff",
+   "req": [
+    "sopro"
+   ],
+   "custo": 25000,
+   "cresce": 1.8250000000000002,
+   "anel": 6,
+   "ramo": "caj",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "os cometas e a Chuva de Mana",
+   "fx": [
+    {
+     "t": "comet",
+     "v": 0.3,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "cacador",
+   "nome": "Caçador de Chefes",
+   "texto": "Chefes das hordas recebem +40% de dano por nível",
+   "max": 4,
+   "cor": "#ff7a9c",
+   "icone": "n_skullff7a9c",
+   "req": [
+    "golpe"
+   ],
+   "custo": 25000,
+   "cresce": 1.8250000000000002,
+   "anel": 6,
+   "ramo": "bat",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "boss",
+     "v": 0.4,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "sorte",
+   "nome": "Runa da Sorte",
+   "texto": "Cada Despertar começa com +200 Fragmentos e os inimigos dão +10% de Fragmentos, por nível",
+   "max": 5,
+   "cor": "#cdb8ff",
+   "icone": "n_gemcdb8ff",
+   "req": [
+    "fortuna"
+   ],
+   "custo": 25000,
+   "cresce": 1.8250000000000002,
+   "anel": 6,
+   "ramo": "run",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "shards0",
+     "v": 200,
+     "m": "a"
+    },
+    {
+     "t": "loot",
+     "v": 0.1,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "vigia",
+   "nome": "Vigia Noturno",
+   "texto": "Fora do jogo, a torre junta +5% da produção e trabalha +1 hora por nível",
+   "max": 5,
+   "cor": "#b9a3ff",
+   "icone": "n_eyeb9a3ff",
+   "req": [
+    "eco2"
+   ],
+   "custo": 25000,
+   "cresce": 1.8250000000000002,
+   "anel": 6,
+   "ramo": "run",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "away",
+     "v": 0.05,
+     "m": "a"
+    },
+    {
+     "t": "awayH",
+     "v": 1,
+     "m": "a"
+    }
+   ]
+  },
+  {
+   "id": "raposa7",
+   "nome": "Raposa Estelar",
+   "texto": "A raposa ganha +15% de experiência por nível",
+   "max": 4,
+   "cor": "#ffdf9a",
+   "icone": "n_pawffdf9a",
+   "req": [
+    "mestretrn"
+   ],
+   "custo": 100000,
+   "cresce": 1.8250000000000002,
+   "anel": 7,
+   "ramo": "run",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "as expedições da raposa",
+   "fx": [
+    {
+     "t": "petxp",
+     "v": 0.15,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "canhoes",
+   "nome": "Canhões Rúnicos",
+   "texto": "Dano da torre nas hordas +30% por nível",
+   "max": 5,
+   "cor": "#ff9ab4",
+   "icone": "n_targetff9ab4",
+   "req": [
+    "colosso"
+   ],
+   "custo": 100000,
+   "cresce": 1.8250000000000002,
+   "anel": 7,
+   "ramo": "bat",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "dmg",
+     "v": 0.3,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "diario4",
+   "nome": "Diário Estelar",
+   "texto": "Tarefas do dia rendem +100% de mana por nível",
+   "max": 3,
+   "cor": "#f2c45a",
+   "icone": "n_scrollf2c45a",
+   "req": [
+    "primordial"
+   ],
+   "custo": 100000,
+   "cresce": 1.8250000000000002,
+   "anel": 7,
+   "ramo": "prod",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "as Tarefas do dia",
+   "fx": [
+    {
+     "t": "daily",
+     "v": 1,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "centelha",
+   "nome": "Centelha do Céu",
+   "texto": "A Chuva de Mana dura +3 s e os cometas aparecem 5% mais vezes por nível",
+   "max": 5,
+   "cor": "#5fd0ff",
+   "icone": "n_cloud5fd0ff",
+   "req": [
+    "tempest"
+   ],
+   "custo": 100000,
+   "cresce": 1.8250000000000002,
+   "anel": 7,
+   "ramo": "caj",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "os cometas e a Chuva de Mana",
+   "fx": [
+    {
+     "t": "rainS",
+     "v": 3,
+     "m": "a"
+    },
+    {
+     "t": "cometF",
+     "v": 0.05,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "arca",
+   "nome": "Arca do Escriba",
+   "texto": "Cada Despertar começa com +300 Fragmentos por nível",
+   "max": 4,
+   "cor": "#ff8ad0",
+   "icone": "n_chestff8ad0",
+   "req": [
+    "escriba2"
+   ],
+   "custo": 100000,
+   "cresce": 1.8250000000000002,
+   "anel": 7,
+   "ramo": "auto",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "shards0",
+     "v": 300,
+     "m": "a"
+    }
+   ]
+  },
+  {
+   "id": "nebulosa",
+   "nome": "Nebulosa",
+   "texto": "O bônus das Constelações fica 30% maior por nível",
+   "max": 5,
+   "cor": "#c9d4ff",
+   "icone": "n_swirlc9d4ff",
+   "req": [
+    "astral"
+   ],
+   "custo": 200000,
+   "cresce": 1.8250000000000002,
+   "anel": 8,
+   "ramo": "prod",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "as constelações",
+   "fx": [
+    {
+     "t": "const",
+     "v": 0.3,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "relampago",
+   "nome": "Cajado Relâmpago",
+   "texto": "Toques +10% por nível",
+   "max": 5,
+   "cor": "#9ff3e6",
+   "icone": "n_bolt9ff3e6",
+   "req": [
+    "cajastral"
+   ],
+   "custo": 200000,
+   "cresce": 1.8250000000000002,
+   "anel": 8,
+   "ramo": "caj",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "click",
+     "v": 0.1,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "espelho",
+   "nome": "Escudo Espelhado",
+   "texto": "Escudo da torre +50% e, na horda, recupera mais 0,3% por segundo por nível",
+   "max": 4,
+   "cor": "#bfe6ff",
+   "icone": "n_shieldbfe6ff",
+   "req": [
+    "avatar"
+   ],
+   "custo": 200000,
+   "cresce": 1.8250000000000002,
+   "anel": 8,
+   "ramo": "bat",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "wall",
+     "v": 0.5,
+     "m": ""
+    },
+    {
+     "t": "regen",
+     "v": 0.003,
+     "m": "a"
+    }
+   ]
+  },
+  {
+   "id": "livro",
+   "nome": "Livro Antigo",
+   "texto": "Feitiços recarregam 3% mais rápido e dão +20% de dano por nível",
+   "max": 4,
+   "cor": "#ff8a5b",
+   "icone": "n_bookff8a5b",
+   "req": [
+    "avatar"
+   ],
+   "custo": 200000,
+   "cresce": 1.8250000000000002,
+   "anel": 8,
+   "ramo": "bat",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "cd",
+     "v": 0.03,
+     "m": ""
+    },
+    {
+     "t": "spow",
+     "v": 0.2,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "herdeiro",
+   "nome": "Herdeiro Rúnico",
+   "texto": "As expedições da raposa e os prêmios do poço rendem +25% por nível",
+   "max": 5,
+   "cor": "#b59cff",
+   "icone": "n_gemb59cff",
+   "req": [
+    "heranca"
+   ],
+   "custo": 200000,
+   "cresce": 1.8250000000000002,
+   "anel": 8,
+   "ramo": "run",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "as expedições da raposa",
+   "fx": [
+    {
+     "t": "exp",
+     "v": 0.25,
+     "m": ""
+    },
+    {
+     "t": "well",
+     "v": 0.25,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "arcamarco",
+   "nome": "Arca dos Marcos",
+   "texto": "Fragmentos dos inimigos +30% por nível",
+   "max": 4,
+   "cor": "#ffe08a",
+   "icone": "n_chestffe08a",
+   "req": [
+    "tesouro"
+   ],
+   "custo": 200000,
+   "cresce": 1.8250000000000002,
+   "anel": 8,
+   "ramo": "auto",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "loot",
+     "v": 0.3,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "treinoast",
+   "nome": "Treino Estelar",
+   "texto": "Os treinos dão +15% de experiência por nível",
+   "max": 4,
+   "cor": "#ffd36a",
+   "icone": "n_targetffd36a",
+   "req": [
+    "disciplina"
+   ],
+   "custo": 200000,
+   "cresce": 1.8250000000000002,
+   "anel": 8,
+   "ramo": "run",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "os treinos",
+   "fx": [
+    {
+     "t": "trnxp",
+     "v": 0.15,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "boreal",
+   "nome": "Aurora Boreal",
+   "texto": "Toda a produção +2% de dia e +4% à noite, por nível",
+   "max": 5,
+   "cor": "#9ff3e6",
+   "icone": "n_sun9ff3e6",
+   "req": [
+    "cosmos"
+   ],
+   "custo": 600000,
+   "cresce": 1.8250000000000002,
+   "anel": 9,
+   "ramo": "prod",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "day",
+     "v": 0.02,
+     "m": ""
+    },
+    {
+     "t": "night",
+     "v": 0.04,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "ruina",
+   "nome": "Ruína dos Chefes",
+   "texto": "Chefes das hordas recebem +60% de dano por nível",
+   "max": 4,
+   "cor": "#ff4f6d",
+   "icone": "n_skullff4f6d",
+   "req": [
+    "bastiao"
+   ],
+   "custo": 600000,
+   "cresce": 1.8250000000000002,
+   "anel": 9,
+   "ramo": "bat",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "boss",
+     "v": 0.6,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "caudainf",
+   "nome": "Cauda Infinita",
+   "texto": "Cometas de mana rendem +50% e aparecem 5% mais vezes, por nível",
+   "max": 5,
+   "cor": "#fff1a8",
+   "icone": "n_cometfff1a8",
+   "req": [
+    "cometoque"
+   ],
+   "custo": 600000,
+   "cresce": 1.8250000000000002,
+   "anel": 9,
+   "ramo": "caj",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "os cometas e a Chuva de Mana",
+   "fx": [
+    {
+     "t": "comet",
+     "v": 0.5,
+     "m": ""
+    },
+    {
+     "t": "cometF",
+     "v": 0.05,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "sonhofundo",
+   "nome": "Sonho Profundo",
+   "texto": "Fora do jogo, a torre junta +10% da produção e trabalha +2 horas por nível",
+   "max": 4,
+   "cor": "#c9d4ff",
+   "icone": "n_owlc9d4ff",
+   "req": [
+    "runamestra"
+   ],
+   "custo": 600000,
+   "cresce": 1.8250000000000002,
+   "anel": 9,
+   "ramo": "run",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "away",
+     "v": 0.1,
+     "m": "a"
+    },
+    {
+     "t": "awayH",
+     "v": 2,
+     "m": "a"
+    }
+   ]
+  },
+  {
+   "id": "heranmarco",
+   "nome": "Herança dos Marcos",
+   "texto": "Cada Despertar começa com +1.000 Fragmentos e os inimigos dão +20% de Fragmentos, por nível",
+   "max": 4,
+   "cor": "#ffd36a",
+   "icone": "n_chestffd36a",
+   "req": [
+    "arcamarco"
+   ],
+   "custo": 600000,
+   "cresce": 1.8250000000000002,
+   "anel": 9,
+   "ramo": "auto",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "shards0",
+     "v": 1000,
+     "m": "a"
+    },
+    {
+     "t": "loot",
+     "v": 0.2,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "galcor",
+   "nome": "Coração da Galáxia",
+   "texto": "Toda a produção ×2",
+   "max": 1,
+   "cor": "#c9b3ff",
+   "icone": "n_heartc9b3ff",
+   "req": [
+    "galaxia"
+   ],
+   "custo": 30000000,
+   "cresce": 1,
+   "anel": 10,
+   "ramo": "prod",
+   "grande": true,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "prod",
+     "v": 2,
+     "m": "x"
+    }
+   ]
+  },
+  {
+   "id": "mundo",
+   "nome": "Árvore do Mundo",
+   "texto": "Toda a produção +5% e as plantas do jardim +50%, por nível",
+   "max": 5,
+   "cor": "#8ad86a",
+   "icone": "n_tree8ad86a",
+   "req": [
+    "estelar"
+   ],
+   "custo": 3000000,
+   "cresce": 1.8250000000000002,
+   "anel": 10,
+   "ramo": "prod",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "prod",
+     "v": 0.05,
+     "m": ""
+    },
+    {
+     "t": "garden",
+     "v": 0.5,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "novaet",
+   "nome": "Nova Eterna",
+   "texto": "Toques +50% por nível",
+   "max": 5,
+   "cor": "#fff1a8",
+   "icone": "n_starfff1a8",
+   "req": [
+    "supernova"
+   ],
+   "custo": 3000000,
+   "cresce": 1.8250000000000002,
+   "anel": 10,
+   "ramo": "caj",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "click",
+     "v": 0.5,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "egidet",
+   "nome": "Égide Eterna",
+   "texto": "Escudo da torre ×2 e, na horda, recupera mais 1% por segundo",
+   "max": 1,
+   "cor": "#e8f4ff",
+   "icone": "n_shielde8f4ff",
+   "req": [
+    "egide"
+   ],
+   "custo": 30000000,
+   "cresce": 1,
+   "anel": 10,
+   "ramo": "bat",
+   "grande": true,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "wall",
+     "v": 2,
+     "m": "x"
+    },
+    {
+     "t": "regen",
+     "v": 0.01,
+     "m": "a"
+    }
+   ]
+  },
+  {
+   "id": "eras",
+   "nome": "Roda das Eras",
+   "texto": "+15% de runas a cada Despertar por nível",
+   "max": 5,
+   "cor": "#ffe08a",
+   "icone": "n_hourglassffe08a",
+   "req": [
+    "ciclo"
+   ],
+   "custo": 3000000,
+   "cresce": 1.8250000000000002,
+   "anel": 10,
+   "ramo": "run",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "rune",
+     "v": 0.15,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "cofreet",
+   "nome": "Cofre Eterno",
+   "texto": "Fragmentos dos inimigos ×2 e cada Despertar começa com +5.000 Fragmentos",
+   "max": 1,
+   "cor": "#ffe08a",
+   "icone": "n_chestffe08a",
+   "req": [
+    "heranmarco"
+   ],
+   "custo": 30000000,
+   "cresce": 1,
+   "anel": 10,
+   "ramo": "auto",
+   "grande": true,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "loot",
+     "v": 2,
+     "m": "x"
+    },
+    {
+     "t": "shards0",
+     "v": 5000,
+     "m": "a"
+    }
+   ]
+  },
+  {
+   "id": "l_farol",
+   "nome": "Farol da Aurora",
+   "texto": "De dia toda a produção +3% por nível",
+   "max": 5,
+   "cor": "#ffe08a",
+   "icone": "n_sunffe08a",
+   "req": [
+    "l_aurora"
+   ],
+   "custo": 25000,
+   "cresce": 1.8250000000000002,
+   "anel": 6,
+   "ramo": "luz",
+   "grande": false,
+   "pacote": false,
+   "caminho": "luz",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "day",
+     "v": 0.03,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "l_coro",
+   "nome": "Coro da Aurora",
+   "texto": "Escudo da torre +20% e, na horda, recupera mais 0,4% por segundo, por nível",
+   "max": 4,
+   "cor": "#fff1a8",
+   "icone": "n_heartfff1a8",
+   "req": [
+    "l_farol"
+   ],
+   "custo": 100000,
+   "cresce": 1.8250000000000002,
+   "anel": 7,
+   "ramo": "luz",
+   "grande": false,
+   "pacote": false,
+   "caminho": "luz",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "wall",
+     "v": 0.2,
+     "m": ""
+    },
+    {
+     "t": "regen",
+     "v": 0.004,
+     "m": "a"
+    }
+   ]
+  },
+  {
+   "id": "l_estrela",
+   "nome": "Estrela d'Alva",
+   "texto": "Toda a produção +5% por nível",
+   "max": 5,
+   "cor": "#fff6c8",
+   "icone": "n_starfff6c8",
+   "req": [
+    "l_coro"
+   ],
+   "custo": 200000,
+   "cresce": 1.8250000000000002,
+   "anel": 8,
+   "ramo": "luz",
+   "grande": false,
+   "pacote": false,
+   "caminho": "luz",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "prod",
+     "v": 0.05,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "d_noite",
+   "nome": "Noite Eterna",
+   "texto": "À noite toda a produção +3% por nível",
+   "max": 5,
+   "cor": "#c48cff",
+   "icone": "n_moonc48cff",
+   "req": [
+    "d_coroa"
+   ],
+   "custo": 25000,
+   "cresce": 1.8250000000000002,
+   "anel": 6,
+   "ramo": "trevas",
+   "grande": false,
+   "pacote": false,
+   "caminho": "trevas",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "night",
+     "v": 0.03,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "d_fome",
+   "nome": "Fome das Sombras",
+   "texto": "Fragmentos dos inimigos +20% e chefes recebem +20% de dano, por nível",
+   "max": 4,
+   "cor": "#9f7bff",
+   "icone": "n_ghost9f7bff",
+   "req": [
+    "d_noite"
+   ],
+   "custo": 100000,
+   "cresce": 1.8250000000000002,
+   "anel": 7,
+   "ramo": "trevas",
+   "grande": false,
+   "pacote": false,
+   "caminho": "trevas",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "loot",
+     "v": 0.2,
+     "m": ""
+    },
+    {
+     "t": "boss",
+     "v": 0.2,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "d_vazio",
+   "nome": "Coroa do Vazio",
+   "texto": "Toques +15% por nível",
+   "max": 5,
+   "cor": "#e0a0ff",
+   "icone": "n_crowne0a0ff",
+   "req": [
+    "d_fome"
+   ],
+   "custo": 200000,
+   "cresce": 1.8250000000000002,
+   "anel": 8,
+   "ramo": "trevas",
+   "grande": false,
+   "pacote": false,
+   "caminho": "trevas",
+   "escolha": "",
+   "espera": "",
+   "fx": [
+    {
+     "t": "click",
+     "v": 0.15,
+     "m": ""
+    }
+   ]
+  },
+  {
+   "id": "ch_sol",
+   "nome": "Pacto do Sol",
+   "texto": "Escolha: de dia toda a produção ×3",
+   "max": 1,
+   "cor": "#ffe08a",
+   "icone": "n_sunffe08a",
+   "req": [
+    "estelar"
+   ],
+   "custo": 20000000,
+   "cresce": 1,
+   "anel": 10,
+   "ramo": "prod",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "prod",
+   "espera": "",
+   "fx": [
+    {
+     "t": "day",
+     "v": 3,
+     "m": "x"
+    }
+   ]
+  },
+  {
+   "id": "ch_lua",
+   "nome": "Pacto da Lua",
+   "texto": "Escolha: à noite toda a produção ×3",
+   "max": 1,
+   "cor": "#c9d4ff",
+   "icone": "n_moonc9d4ff",
+   "req": [
+    "estelar"
+   ],
+   "custo": 20000000,
+   "cresce": 1,
+   "anel": 10,
+   "ramo": "prod",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "prod",
+   "espera": "",
+   "fx": [
+    {
+     "t": "night",
+     "v": 3,
+     "m": "x"
+    }
+   ]
+  },
+  {
+   "id": "ch_forca",
+   "nome": "Toque Colossal",
+   "texto": "Escolha: toques ×3",
+   "max": 1,
+   "cor": "#9ff3e6",
+   "icone": "n_hand9ff3e6",
+   "req": [
+    "supernova"
+   ],
+   "custo": 20000000,
+   "cresce": 1,
+   "anel": 10,
+   "ramo": "caj",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "caj",
+   "espera": "",
+   "fx": [
+    {
+     "t": "click",
+     "v": 3,
+     "m": "x"
+    }
+   ]
+  },
+  {
+   "id": "ch_ceu",
+   "nome": "Céu em Festa",
+   "texto": "Escolha: cometas de mana rendem ×3 e aparecem 30% mais vezes",
+   "max": 1,
+   "cor": "#ffd36a",
+   "icone": "n_cometffd36a",
+   "req": [
+    "supernova"
+   ],
+   "custo": 20000000,
+   "cresce": 1,
+   "anel": 10,
+   "ramo": "caj",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "caj",
+   "espera": "os cometas e a Chuva de Mana",
+   "fx": [
+    {
+     "t": "comet",
+     "v": 3,
+     "m": "x"
+    },
+    {
+     "t": "cometF",
+     "v": 1.3,
+     "m": "x"
+    }
+   ]
+  },
+  {
+   "id": "ch_atq",
+   "nome": "Ataque Total",
+   "texto": "Escolha: dano da torre nas hordas ×3",
+   "max": 1,
+   "cor": "#ff7a9c",
+   "icone": "n_swordff7a9c",
+   "req": [
+    "egide"
+   ],
+   "custo": 20000000,
+   "cresce": 1,
+   "anel": 10,
+   "ramo": "bat",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "bat",
+   "espera": "",
+   "fx": [
+    {
+     "t": "dmg",
+     "v": 3,
+     "m": "x"
+    }
+   ]
+  },
+  {
+   "id": "ch_def",
+   "nome": "Defesa Total",
+   "texto": "Escolha: escudo da torre ×3 e, na horda, recupera mais 2% por segundo",
+   "max": 1,
+   "cor": "#bfe6ff",
+   "icone": "n_shieldbfe6ff",
+   "req": [
+    "egide"
+   ],
+   "custo": 20000000,
+   "cresce": 1,
+   "anel": 10,
+   "ramo": "bat",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "bat",
+   "espera": "",
+   "fx": [
+    {
+     "t": "wall",
+     "v": 3,
+     "m": "x"
+    },
+    {
+     "t": "regen",
+     "v": 0.02,
+     "m": "a"
+    }
+   ]
+  },
+  {
+   "id": "ch_ouro",
+   "nome": "Herança Dourada",
+   "texto": "Escolha: runas ganhas no Despertar ×1,5",
+   "max": 1,
+   "cor": "#ffe08a",
+   "icone": "n_gemffe08a",
+   "req": [
+    "ciclo"
+   ],
+   "custo": 20000000,
+   "cresce": 1,
+   "anel": 10,
+   "ramo": "run",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "run",
+   "espera": "",
+   "fx": [
+    {
+     "t": "rune",
+     "v": 1.5,
+     "m": "x"
+    }
+   ]
+  },
+  {
+   "id": "ch_sonho",
+   "nome": "Mundo dos Sonhos",
+   "texto": "Escolha: fora do jogo a torre junta o dobro e trabalha +8 horas",
+   "max": 1,
+   "cor": "#c9b3ff",
+   "icone": "n_owlc9b3ff",
+   "req": [
+    "ciclo"
+   ],
+   "custo": 20000000,
+   "cresce": 1,
+   "anel": 10,
+   "ramo": "run",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "run",
+   "espera": "",
+   "fx": [
+    {
+     "t": "awayX",
+     "v": 2,
+     "m": "x"
+    },
+    {
+     "t": "awayH",
+     "v": 8,
+     "m": "a"
+    }
+   ]
+  },
+  {
+   "id": "ch_saque",
+   "nome": "Saque Real",
+   "texto": "Escolha: Fragmentos dos inimigos ×3",
+   "max": 1,
+   "cor": "#ff8ad0",
+   "icone": "n_bagff8ad0",
+   "req": [
+    "heranmarco"
+   ],
+   "custo": 20000000,
+   "cresce": 1,
+   "anel": 10,
+   "ramo": "auto",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "auto",
+   "espera": "",
+   "fx": [
+    {
+     "t": "loot",
+     "v": 3,
+     "m": "x"
+    }
+   ]
+  },
+  {
+   "id": "ch_vila",
+   "nome": "Mestre da Vila",
+   "texto": "Escolha: jardim, poço, pesca e expedições da raposa rendem ×2",
+   "max": 1,
+   "cor": "#8ad86a",
+   "icone": "n_sprout8ad86a",
+   "req": [
+    "heranmarco"
+   ],
+   "custo": 20000000,
+   "cresce": 1,
+   "anel": 10,
+   "ramo": "auto",
+   "grande": false,
+   "pacote": false,
+   "caminho": "",
+   "escolha": "auto",
+   "espera": "o jardim, o poço e a pesca",
+   "fx": [
+    {
+     "t": "garden",
+     "v": 2,
+     "m": "x"
+    },
+    {
+     "t": "well",
+     "v": 2,
+     "m": "x"
+    },
+    {
+     "t": "fish",
+     "v": 2,
+     "m": "x"
+    },
+    {
+     "t": "exp",
+     "v": 2,
+     "m": "x"
+    }
+   ]
+  },
+  {
+   "id": "l_ch_cura",
+   "nome": "Luz que Cura",
+   "texto": "Escolha: na horda, o escudo recupera mais 2% por segundo",
+   "max": 1,
+   "cor": "#fff1a8",
+   "icone": "n_heartfff1a8",
+   "req": [
+    "l_estrela"
+   ],
+   "custo": 3000000,
+   "cresce": 1,
+   "anel": 9,
+   "ramo": "luz",
+   "grande": false,
+   "pacote": false,
+   "caminho": "luz",
+   "escolha": "luz",
+   "espera": "",
+   "fx": [
+    {
+     "t": "regen",
+     "v": 0.02,
+     "m": "a"
+    }
+   ]
+  },
+  {
+   "id": "l_ch_lanca",
+   "nome": "Lança de Luz",
+   "texto": "Escolha: chefes das hordas recebem dano ×2",
+   "max": 1,
+   "cor": "#ffe08a",
+   "icone": "n_sunffe08a",
+   "req": [
+    "l_estrela"
+   ],
+   "custo": 3000000,
+   "cresce": 1,
+   "anel": 9,
+   "ramo": "luz",
+   "grande": false,
+   "pacote": false,
+   "caminho": "luz",
+   "escolha": "luz",
+   "espera": "",
+   "fx": [
+    {
+     "t": "boss",
+     "v": 2,
+     "m": "x"
+    }
+   ]
+  },
+  {
+   "id": "d_ch_fome",
+   "nome": "Sombra Voraz",
+   "texto": "Escolha: Fragmentos dos inimigos ×2",
+   "max": 1,
+   "cor": "#9f7bff",
+   "icone": "n_ghost9f7bff",
+   "req": [
+    "d_vazio"
+   ],
+   "custo": 3000000,
+   "cresce": 1,
+   "anel": 9,
+   "ramo": "trevas",
+   "grande": false,
+   "pacote": false,
+   "caminho": "trevas",
+   "escolha": "trevas",
+   "espera": "",
+   "fx": [
+    {
+     "t": "loot",
+     "v": 2,
+     "m": "x"
+    }
+   ]
+  },
+  {
+   "id": "d_ch_vel",
+   "nome": "Sombra Veloz",
+   "texto": "Escolha: feitiços recarregam 15% mais rápido",
+   "max": 1,
+   "cor": "#c48cff",
+   "icone": "n_swirlc48cff",
+   "req": [
+    "d_vazio"
+   ],
+   "custo": 3000000,
+   "cresce": 1,
+   "anel": 9,
+   "ramo": "trevas",
+   "grande": false,
+   "pacote": false,
+   "caminho": "trevas",
+   "escolha": "trevas",
+   "espera": "",
+   "fx": [
+    {
+     "t": "cd",
+     "v": 1.18,
+     "m": "x"
+    }
+   ]
+  },
+  {
+   "id": "l_halo",
+   "nome": "Halo Dourado",
+   "texto": "Toda a produção +25% por nível",
+   "max": 5,
+   "cor": "#ffd36a",
+   "icone": "n_sunffd36a",
+   "req": [
+    "raiz"
+   ],
+   "custo": 20,
+   "cresce": 1.8250000000000002,
+   "anel": 1,
+   "ramo": "luz",
+   "grande": false,
+   "pacote": false,
+   "caminho": "luz",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "l_cura",
+   "nome": "Mãos Curadoras",
+   "texto": "Escudo +30% por nível e, na horda, recupera 0,5% por segundo por nível",
+   "max": 4,
+   "cor": "#fff1a8",
+   "icone": "n_heartfff1a8",
+   "req": [
+    "l_halo"
+   ],
+   "custo": 60,
+   "cresce": 2.1,
+   "anel": 2,
+   "ramo": "luz",
+   "grande": false,
+   "pacote": false,
+   "caminho": "luz",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "l_ben",
+   "nome": "Bênção Radiante",
+   "texto": "A Bênção do Dia fica 25% mais forte por nível",
+   "max": 4,
+   "cor": "#ffe08a",
+   "icone": "n_sparkffe08a",
+   "req": [
+    "l_halo"
+   ],
+   "custo": 60,
+   "cresce": 2.1,
+   "anel": 2,
+   "ramo": "luz",
+   "grande": false,
+   "pacote": false,
+   "caminho": "luz",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "l_santo",
+   "nome": "Santuário da Aurora",
+   "texto": "Toda a produção ×2",
+   "max": 1,
+   "cor": "#fff6c8",
+   "icone": "n_sunfff6c8",
+   "req": [
+    "l_cura",
+    "l_ben"
+   ],
+   "custo": 800,
+   "cresce": 1,
+   "anel": 3,
+   "ramo": "luz",
+   "grande": true,
+   "pacote": false,
+   "caminho": "luz",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "d_sombra",
+   "nome": "Sombra Faminta",
+   "texto": "Toques +40% por nível",
+   "max": 5,
+   "cor": "#c48cff",
+   "icone": "n_ghostc48cff",
+   "req": [
+    "raiz"
+   ],
+   "custo": 20,
+   "cresce": 1.8250000000000002,
+   "anel": 1,
+   "ramo": "trevas",
+   "grande": false,
+   "pacote": false,
+   "caminho": "trevas",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "d_sangue",
+   "nome": "Pacto de Sangue",
+   "texto": "Dano da torre e dos toques nas hordas +30% por nível",
+   "max": 4,
+   "cor": "#ff4f6d",
+   "icone": "n_dropff4f6d",
+   "req": [
+    "d_sombra"
+   ],
+   "custo": 60,
+   "cresce": 2.1,
+   "anel": 2,
+   "ramo": "trevas",
+   "grande": false,
+   "pacote": false,
+   "caminho": "trevas",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "d_alma",
+   "nome": "Almas Presas",
+   "texto": "+20% de Fragmentos e cada inimigo derrotado rende 5 s de produção por nível",
+   "max": 4,
+   "cor": "#9f7bff",
+   "icone": "n_skull9f7bff",
+   "req": [
+    "d_sombra"
+   ],
+   "custo": 60,
+   "cresce": 2.1,
+   "anel": 2,
+   "ramo": "trevas",
+   "grande": false,
+   "pacote": false,
+   "caminho": "trevas",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  },
+  {
+   "id": "d_trono",
+   "nome": "Trono do Eclipse",
+   "texto": "Toda a produção ×2",
+   "max": 1,
+   "cor": "#e0a0ff",
+   "icone": "n_crowne0a0ff",
+   "req": [
+    "d_sangue",
+    "d_alma"
+   ],
+   "custo": 800,
+   "cresce": 1,
+   "anel": 3,
+   "ramo": "trevas",
+   "grande": true,
+   "pacote": false,
+   "caminho": "trevas",
+   "escolha": "",
+   "espera": "",
+   "fx": []
+  }
+ ],
+ "desenhos": [
+  {
+   "caminho": "",
+   "lugares": [
+    {
+     "id": "raiz",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "runico",
+     "x": -199.8,
+     "y": -9.9
+    },
+    {
+     "id": "memoria",
+     "x": -140.3,
+     "y": -248.1
+    },
+    {
+     "id": "toque",
+     "x": 182.5,
+     "y": -81.8
+    },
+    {
+     "id": "furia",
+     "x": 64.4,
+     "y": 189.3
+    },
+    {
+     "id": "semente",
+     "x": -283.2,
+     "y": 31.7
+    },
+    {
+     "id": "lacos",
+     "x": 49.7,
+     "y": -193.7
+    },
+    {
+     "id": "astros",
+     "x": 247.6,
+     "y": -141.2
+    },
+    {
+     "id": "escudo",
+     "x": 247.5,
+     "y": 141.3
+    },
+    {
+     "id": "eco",
+     "x": -367.7,
+     "y": 41.1
+    },
+    {
+     "id": "saque",
+     "x": 194.3,
+     "y": 208.5
+    },
+    {
+     "id": "lua",
+     "x": 41.9,
+     "y": -281.9
+    },
+    {
+     "id": "pulso",
+     "x": 281.6,
+     "y": -43.6
+    },
+    {
+     "id": "coroa",
+     "x": 21.8,
+     "y": -369.4
+    },
+    {
+     "id": "bolsa",
+     "x": -440.4,
+     "y": 114.3
+    },
+    {
+     "id": "sangueant",
+     "x": 123.8,
+     "y": -256.7
+    },
+    {
+     "id": "chuva",
+     "x": 309,
+     "y": -203.5
+    },
+    {
+     "id": "grimorio",
+     "x": 123.6,
+     "y": 256.8
+    },
+    {
+     "id": "sonho",
+     "x": -454.8,
+     "y": -12
+    },
+    {
+     "id": "diario2",
+     "x": -218.2,
+     "y": -298.8
+    },
+    {
+     "id": "onda",
+     "x": 347.6,
+     "y": -126.9
+    },
+    {
+     "id": "mare",
+     "x": 405.5,
+     "y": -206.3
+    },
+    {
+     "id": "folego",
+     "x": 447.6,
+     "y": 81.8
+    },
+    {
+     "id": "reservatorio",
+     "x": 188,
+     "y": 318.7
+    },
+    {
+     "id": "vigilia",
+     "x": 109.5,
+     "y": 353.4
+    },
+    {
+     "id": "descarga",
+     "x": 364,
+     "y": 66.5
+    },
+    {
+     "id": "eterna",
+     "x": 118.3,
+     "y": -439.4
+    },
+    {
+     "id": "rastro",
+     "x": 300.8,
+     "y": -341.4
+    },
+    {
+     "id": "tregua",
+     "x": 338.4,
+     "y": 149.6
+    },
+    {
+     "id": "pedra",
+     "x": 256.3,
+     "y": 266.9
+    },
+    {
+     "id": "sentinela",
+     "x": -278.7,
+     "y": -59.5
+    },
+    {
+     "id": "atalaia",
+     "x": -361.8,
+     "y": -77.3
+    },
+    {
+     "id": "eternavig",
+     "x": -444.5,
+     "y": -97.2
+    },
+    {
+     "id": "autofam",
+     "x": -159.9,
+     "y": -120.1
+    },
+    {
+     "id": "autoupg",
+     "x": -227.8,
+     "y": -171.2
+    },
+    {
+     "id": "pressa",
+     "x": -295.8,
+     "y": -222.3
+    },
+    {
+     "id": "pedramarco",
+     "x": -392,
+     "y": -231
+    },
+    {
+     "id": "raizes",
+     "x": 90.2,
+     "y": -532.4
+    },
+    {
+     "id": "primordial",
+     "x": 104.4,
+     "y": -616.2
+    },
+    {
+     "id": "maocristal",
+     "x": 537.9,
+     "y": 47.7
+    },
+    {
+     "id": "furiaant",
+     "x": 290,
+     "y": 350.6
+    },
+    {
+     "id": "muralha2",
+     "x": 280.7,
+     "y": 461.3
+    },
+    {
+     "id": "fortuna",
+     "x": -508.2,
+     "y": 182.5
+    },
+    {
+     "id": "fragini",
+     "x": -530.7,
+     "y": 99.6
+    },
+    {
+     "id": "mestretrn",
+     "x": -584.9,
+     "y": 220.3
+    },
+    {
+     "id": "astral",
+     "x": 47.6,
+     "y": -708.4
+    },
+    {
+     "id": "cosmos",
+     "x": -35.6,
+     "y": -794.2
+    },
+    {
+     "id": "estelar",
+     "x": -195.3,
+     "y": -858.1
+    },
+    {
+     "id": "infinito",
+     "x": -338.2,
+     "y": -903.8
+    },
+    {
+     "id": "tempest",
+     "x": 622.6,
+     "y": 55.2
+    },
+    {
+     "id": "cajastral",
+     "x": 710,
+     "y": -4.8
+    },
+    {
+     "id": "cometoque",
+     "x": 790.4,
+     "y": -85.2
+    },
+    {
+     "id": "colosso",
+     "x": 324.9,
+     "y": 533.9
+    },
+    {
+     "id": "avatar",
+     "x": 432.4,
+     "y": 563.1
+    },
+    {
+     "id": "bastiao",
+     "x": 580.7,
+     "y": 543
+    },
+    {
+     "id": "heranca",
+     "x": -617.2,
+     "y": 350.9
+    },
+    {
+     "id": "runamestra",
+     "x": -648.2,
+     "y": 460.4
+    },
+    {
+     "id": "ciclo",
+     "x": -656.1,
+     "y": 586.5
+    },
+    {
+     "id": "coracmarco",
+     "x": -486,
+     "y": -235.4
+    },
+    {
+     "id": "l_sol",
+     "x": -194.9,
+     "y": 411.1
+    },
+    {
+     "id": "l_aurora",
+     "x": -224.9,
+     "y": 490.9
+    },
+    {
+     "id": "d_lua",
+     "x": -114.2,
+     "y": 440.4
+    },
+    {
+     "id": "d_coroa",
+     "x": -60.1,
+     "y": 536.6
+    },
+    {
+     "id": "pk_fam1",
+     "x": 194.5,
+     "y": -208.3
+    },
+    {
+     "id": "pk_fam2",
+     "x": 253.8,
+     "y": -269.2
+    },
+    {
+     "id": "pk_fam3",
+     "x": 231.3,
+     "y": -391.8
+    },
+    {
+     "id": "pk_bat1",
+     "x": 41.7,
+     "y": 281.9
+    },
+    {
+     "id": "pk_bat2",
+     "x": 25.2,
+     "y": 369.1
+    },
+    {
+     "id": "escriba",
+     "x": -442.5,
+     "y": -309.5
+    },
+    {
+     "id": "pechincha",
+     "x": 185,
+     "y": -320.4
+    },
+    {
+     "id": "memoria2",
+     "x": -143.6,
+     "y": -341
+    },
+    {
+     "id": "diario3",
+     "x": -278.7,
+     "y": -359.6
+    },
+    {
+     "id": "coro",
+     "x": 298,
+     "y": -450.3
+    },
+    {
+     "id": "galaxia",
+     "x": -3.6,
+     "y": -880
+    },
+    {
+     "id": "garoa",
+     "x": 359.6,
+     "y": -278.8
+    },
+    {
+     "id": "cauda",
+     "x": 365.6,
+     "y": -397.4
+    },
+    {
+     "id": "maremoto",
+     "x": 471.7,
+     "y": -262.9
+    },
+    {
+     "id": "sopro",
+     "x": 520,
+     "y": 145.6
+    },
+    {
+     "id": "supernova",
+     "x": 858.9,
+     "y": -191.4
+    },
+    {
+     "id": "cajinf",
+     "x": 905.3,
+     "y": -334.1
+    },
+    {
+     "id": "pilhagem",
+     "x": 140.1,
+     "y": 432.9
+    },
+    {
+     "id": "mestrefeit",
+     "x": 56.3,
+     "y": 451.5
+    },
+    {
+     "id": "ardente",
+     "x": 111,
+     "y": 528.5
+    },
+    {
+     "id": "canhao",
+     "x": -29.5,
+     "y": 454
+    },
+    {
+     "id": "golpe",
+     "x": 25.8,
+     "y": 539.4
+    },
+    {
+     "id": "egide",
+     "x": 705.9,
+     "y": 525.5
+    },
+    {
+     "id": "titas",
+     "x": 844.2,
+     "y": 467.5
+    },
+    {
+     "id": "fragini2",
+     "x": -624.6,
+     "y": 21.3
+    },
+    {
+     "id": "raposaluz",
+     "x": -539.8,
+     "y": 14.2
+    },
+    {
+     "id": "eco2",
+     "x": -517.1,
+     "y": -155.4
+    },
+    {
+     "id": "disciplina",
+     "x": -668.8,
+     "y": 238.4
+    },
+    {
+     "id": "runaprimeva",
+     "x": -626.9,
+     "y": 733.7
+    },
+    {
+     "id": "jardineiro",
+     "x": -341.3,
+     "y": -300.9
+    },
+    {
+     "id": "balde",
+     "x": -387.8,
+     "y": -375.8
+    },
+    {
+     "id": "escriba2",
+     "x": -507.9,
+     "y": -364.2
+    },
+    {
+     "id": "selomarco",
+     "x": -564.7,
+     "y": -267.9
+    },
+    {
+     "id": "tesouro",
+     "x": -641.4,
+     "y": -304.4
+    },
+    {
+     "id": "l_luz",
+     "x": -280.7,
+     "y": 241
+    },
+    {
+     "id": "d_ceifa",
+     "x": -142.9,
+     "y": 341.3
+    },
+    {
+     "id": "cantiga",
+     "x": 106.2,
+     "y": -354.4
+    },
+    {
+     "id": "colheita",
+     "x": -206.2,
+     "y": -405.6
+    },
+    {
+     "id": "guarda",
+     "x": 218.9,
+     "y": 398.9
+    },
+    {
+     "id": "fio",
+     "x": 437.1,
+     "y": -126.5
+    },
+    {
+     "id": "luzdia",
+     "x": 189.2,
+     "y": -505.8
+    },
+    {
+     "id": "farol",
+     "x": 424,
+     "y": -334.4
+    },
+    {
+     "id": "poco2",
+     "x": -323.4,
+     "y": -432.5
+    },
+    {
+     "id": "mapa",
+     "x": -535.2,
+     "y": -71.5
+    },
+    {
+     "id": "anzol",
+     "x": 366.5,
+     "y": -506.3
+    },
+    {
+     "id": "rajada",
+     "x": 601.9,
+     "y": 168.5
+    },
+    {
+     "id": "cacador",
+     "x": 50.3,
+     "y": 623
+    },
+    {
+     "id": "sorte",
+     "x": -615.8,
+     "y": 106.8
+    },
+    {
+     "id": "vigia",
+     "x": -611.2,
+     "y": -130.5
+    },
+    {
+     "id": "raposa7",
+     "x": -692.7,
+     "y": 155.9
+    },
+    {
+     "id": "canhoes",
+     "x": 301.5,
+     "y": 642.8
+    },
+    {
+     "id": "diario4",
+     "x": 188.4,
+     "y": -684.6
+    },
+    {
+     "id": "centelha",
+     "x": 698.1,
+     "y": 129.5
+    },
+    {
+     "id": "arca",
+     "x": -577,
+     "y": -413.7
+    },
+    {
+     "id": "nebulosa",
+     "x": 141.6,
+     "y": -782.3
+    },
+    {
+     "id": "relampago",
+     "x": 791.5,
+     "y": 74.6
+    },
+    {
+     "id": "espelho",
+     "x": 466.4,
+     "y": 643.8
+    },
+    {
+     "id": "livro",
+     "x": 394.1,
+     "y": 690.4
+    },
+    {
+     "id": "herdeiro",
+     "x": -724.1,
+     "y": 328.2
+    },
+    {
+     "id": "arcamarco",
+     "x": -718.2,
+     "y": -340.8
+    },
+    {
+     "id": "treinoast",
+     "x": -755.3,
+     "y": 248.1
+    },
+    {
+     "id": "boreal",
+     "x": 82.3,
+     "y": -876.1
+    },
+    {
+     "id": "ruina",
+     "x": 571.7,
+     "y": 669
+    },
+    {
+     "id": "caudainf",
+     "x": 880,
+     "y": 3.9
+    },
+    {
+     "id": "sonhofundo",
+     "x": -769.9,
+     "y": 426.3
+    },
+    {
+     "id": "heranmarco",
+     "x": -795,
+     "y": -377.2
+    },
+    {
+     "id": "galcor",
+     "x": 0,
+     "y": -965
+    },
+    {
+     "id": "mundo",
+     "x": -256,
+     "y": -930.4
+    },
+    {
+     "id": "novaet",
+     "x": 931.6,
+     "y": -251.8
+    },
+    {
+     "id": "egidet",
+     "x": 799.1,
+     "y": 541.1
+    },
+    {
+     "id": "eras",
+     "x": -689.9,
+     "y": 674.7
+    },
+    {
+     "id": "cofreet",
+     "x": -905.3,
+     "y": -334.1
+    },
+    {
+     "id": "l_farol",
+     "x": -260.3,
+     "y": 568.2
+    },
+    {
+     "id": "l_coro",
+     "x": -295.7,
+     "y": 645.5
+    },
+    {
+     "id": "l_estrela",
+     "x": -331.1,
+     "y": 722.8
+    },
+    {
+     "id": "d_noite",
+     "x": -67,
+     "y": 621.4
+    },
+    {
+     "id": "d_fome",
+     "x": -76.1,
+     "y": 705.9
+    },
+    {
+     "id": "d_vazio",
+     "x": -85.2,
+     "y": 790.4
+    },
+    {
+     "id": "ch_sol",
+     "x": -171.8,
+     "y": -949.6
+    },
+    {
+     "id": "ch_lua",
+     "x": -86.3,
+     "y": -961.1
+    },
+    {
+     "id": "ch_forca",
+     "x": 950.3,
+     "y": -167.6
+    },
+    {
+     "id": "ch_ceu",
+     "x": 961.5,
+     "y": -82
+    },
+    {
+     "id": "ch_atq",
+     "x": 747.5,
+     "y": 610.3
+    },
+    {
+     "id": "ch_def",
+     "x": 689.9,
+     "y": 674.7
+    },
+    {
+     "id": "ch_ouro",
+     "x": -747.5,
+     "y": 610.3
+    },
+    {
+     "id": "ch_sonho",
+     "x": -799.1,
+     "y": 541.1
+    },
+    {
+     "id": "ch_saque",
+     "x": -871.8,
+     "y": -413.7
+    },
+    {
+     "id": "ch_vila",
+     "x": -831.4,
+     "y": -490
+    },
+    {
+     "id": "l_ch_cura",
+     "x": -327,
+     "y": 817
+    },
+    {
+     "id": "l_ch_lanca",
+     "x": -405.2,
+     "y": 781.2
+    },
+    {
+     "id": "d_ch_fome",
+     "x": -51.5,
+     "y": 878.5
+    },
+    {
+     "id": "d_ch_vel",
+     "x": -137,
+     "y": 869.3
+    },
+    {
+     "id": "l_halo",
+     "x": -104.6,
+     "y": 170.4
+    },
+    {
+     "id": "l_cura",
+     "x": -196,
+     "y": 206.9
+    },
+    {
+     "id": "l_ben",
+     "x": -248.6,
+     "y": 139.4
+    },
+    {
+     "id": "l_santo",
+     "x": -217.7,
+     "y": 299.2
+    },
+    {
+     "id": "d_sombra",
+     "x": -24.1,
+     "y": 198.5
+    },
+    {
+     "id": "d_sangue",
+     "x": -43.9,
+     "y": 281.6
+    },
+    {
+     "id": "d_alma",
+     "x": -125.6,
+     "y": 255.8
+    },
+    {
+     "id": "d_trono",
+     "x": -60.5,
+     "y": 365
+    }
+   ],
+   "setores": [
+    {
+     "ramo": "prod",
+     "a0": -2.22147,
+     "a1": -0.83172
+    },
+    {
+     "ramo": "caj",
+     "a0": -0.83172,
+     "a1": 0.34459
+    },
+    {
+     "ramo": "bat",
+     "a0": 0.34459,
+     "a1": 1.63245
+    },
+    {
+     "ramo": "trevas",
+     "a0": 1.63245,
+     "a1": 1.98939
+    },
+    {
+     "ramo": "luz",
+     "a0": 1.98939,
+     "a1": 2.45423
+    },
+    {
+     "ramo": "run",
+     "a0": 2.45423,
+     "a1": 3.46435
+    },
+    {
+     "ramo": "auto",
+     "a0": 3.46435,
+     "a1": 4.06172
+    }
+   ]
+  },
+  {
+   "caminho": "luz",
+   "lugares": [
+    {
+     "id": "raiz",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "runico",
+     "x": -199.9,
+     "y": 6.5
+    },
+    {
+     "id": "memoria",
+     "x": -147.1,
+     "y": -244.1
+    },
+    {
+     "id": "toque",
+     "x": 187.2,
+     "y": -70.3
+    },
+    {
+     "id": "furia",
+     "x": 35,
+     "y": 196.9
+    },
+    {
+     "id": "semente",
+     "x": -279.2,
+     "y": 57.2
+    },
+    {
+     "id": "lacos",
+     "x": 52.3,
+     "y": -193
+    },
+    {
+     "id": "astros",
+     "x": 252,
+     "y": -133
+    },
+    {
+     "id": "escudo",
+     "x": 195,
+     "y": 207.9
+    },
+    {
+     "id": "eco",
+     "x": -362.5,
+     "y": 74.3
+    },
+    {
+     "id": "saque",
+     "x": 124.4,
+     "y": 256.4
+    },
+    {
+     "id": "lua",
+     "x": 51,
+     "y": -280.4
+    },
+    {
+     "id": "pulso",
+     "x": 284.2,
+     "y": -21.9
+    },
+    {
+     "id": "coroa",
+     "x": 34.5,
+     "y": -368.4
+    },
+    {
+     "id": "bolsa",
+     "x": -427,
+     "y": 157.1
+    },
+    {
+     "id": "sangueant",
+     "x": 132,
+     "y": -252.6
+    },
+    {
+     "id": "chuva",
+     "x": 315.8,
+     "y": -192.7
+    },
+    {
+     "id": "grimorio",
+     "x": 42.6,
+     "y": 281.8
+    },
+    {
+     "id": "sonho",
+     "x": -454.4,
+     "y": 23.7
+    },
+    {
+     "id": "diario2",
+     "x": -226.5,
+     "y": -292.6
+    },
+    {
+     "id": "onda",
+     "x": 351.7,
+     "y": -114.8
+    },
+    {
+     "id": "mare",
+     "x": 415.2,
+     "y": -186.1
+    },
+    {
+     "id": "folego",
+     "x": 437.9,
+     "y": 123.7
+    },
+    {
+     "id": "reservatorio",
+     "x": 104.3,
+     "y": 355
+    },
+    {
+     "id": "vigilia",
+     "x": 19.7,
+     "y": 369.5
+    },
+    {
+     "id": "descarga",
+     "x": 356.1,
+     "y": 100.6
+    },
+    {
+     "id": "eterna",
+     "x": 124.5,
+     "y": -437.6
+    },
+    {
+     "id": "rastro",
+     "x": 317.2,
+     "y": -326.2
+    },
+    {
+     "id": "tregua",
+     "x": 320.4,
+     "y": 185
+    },
+    {
+     "id": "pedra",
+     "x": 183.2,
+     "y": 321.4
+    },
+    {
+     "id": "sentinela",
+     "x": -282.3,
+     "y": -38.9
+    },
+    {
+     "id": "atalaia",
+     "x": -366.5,
+     "y": -50.5
+    },
+    {
+     "id": "eternavig",
+     "x": -450.7,
+     "y": -62.1
+    },
+    {
+     "id": "autofam",
+     "x": -165.7,
+     "y": -112
+    },
+    {
+     "id": "autoupg",
+     "x": -236.1,
+     "y": -159.6
+    },
+    {
+     "id": "pressa",
+     "x": -306.5,
+     "y": -207.2
+    },
+    {
+     "id": "pedramarco",
+     "x": -404.3,
+     "y": -208.7
+    },
+    {
+     "id": "raizes",
+     "x": 95,
+     "y": -531.6
+    },
+    {
+     "id": "primordial",
+     "x": 110,
+     "y": -615.2
+    },
+    {
+     "id": "maocristal",
+     "x": 531.5,
+     "y": 95.7
+    },
+    {
+     "id": "furiaant",
+     "x": 230.3,
+     "y": 392.4
+    },
+    {
+     "id": "muralha2",
+     "x": 213.5,
+     "y": 496
+    },
+    {
+     "id": "fortuna",
+     "x": -494.4,
+     "y": 217.2
+    },
+    {
+     "id": "fragini",
+     "x": -522.6,
+     "y": 136.1
+    },
+    {
+     "id": "mestretrn",
+     "x": -558.7,
+     "y": 280.1
+    },
+    {
+     "id": "astral",
+     "x": 50.2,
+     "y": -708.2
+    },
+    {
+     "id": "cosmos",
+     "x": -37.5,
+     "y": -794.1
+    },
+    {
+     "id": "estelar",
+     "x": -205.6,
+     "y": -855.6
+    },
+    {
+     "id": "infinito",
+     "x": -355.6,
+     "y": -897.1
+    },
+    {
+     "id": "tempest",
+     "x": 615.1,
+     "y": 110.7
+    },
+    {
+     "id": "cajastral",
+     "x": 707.9,
+     "y": 55.2
+    },
+    {
+     "id": "cometoque",
+     "x": 794.7,
+     "y": -22.5
+    },
+    {
+     "id": "colosso",
+     "x": 247.1,
+     "y": 574.1
+    },
+    {
+     "id": "avatar",
+     "x": 353.1,
+     "y": 616
+    },
+    {
+     "id": "bastiao",
+     "x": 508.1,
+     "y": 611.4
+    },
+    {
+     "id": "heranca",
+     "x": -573.8,
+     "y": 418.1
+    },
+    {
+     "id": "runamestra",
+     "x": -589.3,
+     "y": 533.6
+    },
+    {
+     "id": "ciclo",
+     "x": -578.3,
+     "y": 663.3
+    },
+    {
+     "id": "coracmarco",
+     "x": -501.1,
+     "y": -201.3
+    },
+    {
+     "id": "l_sol",
+     "x": -183.1,
+     "y": 416.6
+    },
+    {
+     "id": "l_aurora",
+     "x": -150.8,
+     "y": 518.5
+    },
+    {
+     "id": "pk_fam1",
+     "x": 201.1,
+     "y": -201.9
+    },
+    {
+     "id": "pk_fam2",
+     "x": 263,
+     "y": -260.3
+    },
+    {
+     "id": "pk_fam3",
+     "x": 250.3,
+     "y": -380
+    },
+    {
+     "id": "pk_bat1",
+     "x": -43,
+     "y": 281.7
+    },
+    {
+     "id": "pk_bat2",
+     "x": -65.9,
+     "y": 364.1
+    },
+    {
+     "id": "escriba",
+     "x": -462.8,
+     "y": -278.2
+    },
+    {
+     "id": "pechincha",
+     "x": 196,
+     "y": -313.9
+    },
+    {
+     "id": "memoria2",
+     "x": -153,
+     "y": -336.9
+    },
+    {
+     "id": "diario3",
+     "x": -291.4,
+     "y": -349.5
+    },
+    {
+     "id": "coro",
+     "x": 317.8,
+     "y": -436.6
+    },
+    {
+     "id": "galaxia",
+     "x": -1.5,
+     "y": -880
+    },
+    {
+     "id": "garoa",
+     "x": 372.8,
+     "y": -260.8
+    },
+    {
+     "id": "cauda",
+     "x": 383,
+     "y": -380.7
+    },
+    {
+     "id": "maremoto",
+     "x": 482.9,
+     "y": -241.7
+    },
+    {
+     "id": "sopro",
+     "x": 502.9,
+     "y": 196.6
+    },
+    {
+     "id": "supernova",
+     "x": 870.6,
+     "y": -128.2
+    },
+    {
+     "id": "cajinf",
+     "x": 925.3,
+     "y": -273.9
+    },
+    {
+     "id": "pilhagem",
+     "x": 69.3,
+     "y": 449.7
+    },
+    {
+     "id": "mestrefeit",
+     "x": -16.5,
+     "y": 454.7
+    },
+    {
+     "id": "ardente",
+     "x": 22.6,
+     "y": 539.5
+    },
+    {
+     "id": "canhao",
+     "x": -101.6,
+     "y": 443.5
+    },
+    {
+     "id": "golpe",
+     "x": -63.2,
+     "y": 536.3
+    },
+    {
+     "id": "egide",
+     "x": 638.2,
+     "y": 605.9
+    },
+    {
+     "id": "titas",
+     "x": 786.5,
+     "y": 559.1
+    },
+    {
+     "id": "fragini2",
+     "x": -620.2,
+     "y": 77.7
+    },
+    {
+     "id": "raposaluz",
+     "x": -537.5,
+     "y": 51.5
+    },
+    {
+     "id": "eco2",
+     "x": -526.6,
+     "y": -119.4
+    },
+    {
+     "id": "disciplina",
+     "x": -641.6,
+     "y": 304.1
+    },
+    {
+     "id": "runaprimeva",
+     "x": -525.2,
+     "y": 809.6
+    },
+    {
+     "id": "jardineiro",
+     "x": -351.8,
+     "y": -288.5
+    },
+    {
+     "id": "balde",
+     "x": -412.9,
+     "y": -348.1
+    },
+    {
+     "id": "escriba2",
+     "x": -525.9,
+     "y": -337.7
+    },
+    {
+     "id": "selomarco",
+     "x": -579.9,
+     "y": -233
+    },
+    {
+     "id": "tesouro",
+     "x": -658.8,
+     "y": -264.7
+    },
+    {
+     "id": "l_luz",
+     "x": -222.1,
+     "y": 295.9
+    },
+    {
+     "id": "cantiga",
+     "x": 118.4,
+     "y": -350.5
+    },
+    {
+     "id": "colheita",
+     "x": -220.5,
+     "y": -398
+    },
+    {
+     "id": "guarda",
+     "x": 152.5,
+     "y": 428.7
+    },
+    {
+     "id": "fio",
+     "x": 442.8,
+     "y": -104.8
+    },
+    {
+     "id": "luzdia",
+     "x": 199,
+     "y": -502
+    },
+    {
+     "id": "farol",
+     "x": 438.5,
+     "y": -315.2
+    },
+    {
+     "id": "poco2",
+     "x": -352.5,
+     "y": -409.1
+    },
+    {
+     "id": "mapa",
+     "x": -538.9,
+     "y": -34.4
+    },
+    {
+     "id": "anzol",
+     "x": 383.4,
+     "y": -493.6
+    },
+    {
+     "id": "rajada",
+     "x": 582.1,
+     "y": 227.6
+    },
+    {
+     "id": "cacador",
+     "x": -53,
+     "y": 622.7
+    },
+    {
+     "id": "sorte",
+     "x": -603.6,
+     "y": 162
+    },
+    {
+     "id": "vigia",
+     "x": -619.2,
+     "y": -85.2
+    },
+    {
+     "id": "raposa7",
+     "x": -673.6,
+     "y": 224.4
+    },
+    {
+     "id": "canhoes",
+     "x": 204.7,
+     "y": 679.9
+    },
+    {
+     "id": "diario4",
+     "x": 198.3,
+     "y": -681.8
+    },
+    {
+     "id": "centelha",
+     "x": 682.7,
+     "y": 195.1
+    },
+    {
+     "id": "arca",
+     "x": -597.5,
+     "y": -383.6
+    },
+    {
+     "id": "nebulosa",
+     "x": 149.1,
+     "y": -780.9
+    },
+    {
+     "id": "relampago",
+     "x": 781.6,
+     "y": 145.4
+    },
+    {
+     "id": "espelho",
+     "x": 372.8,
+     "y": 702.2
+    },
+    {
+     "id": "livro",
+     "x": 294.8,
+     "y": 738.3
+    },
+    {
+     "id": "herdeiro",
+     "x": -685.7,
+     "y": 402.3
+    },
+    {
+     "id": "arcamarco",
+     "x": -737.7,
+     "y": -296.4
+    },
+    {
+     "id": "treinoast",
+     "x": -725.1,
+     "y": 325.9
+    },
+    {
+     "id": "boreal",
+     "x": 84.4,
+     "y": -875.9
+    },
+    {
+     "id": "ruina",
+     "x": 478.9,
+     "y": 738.3
+    },
+    {
+     "id": "caudainf",
+     "x": 876.5,
+     "y": 78.8
+    },
+    {
+     "id": "sonhofundo",
+     "x": -717.3,
+     "y": 509.8
+    },
+    {
+     "id": "heranmarco",
+     "x": -816.5,
+     "y": -328.1
+    },
+    {
+     "id": "galcor",
+     "x": 0,
+     "y": -965
+    },
+    {
+     "id": "mundo",
+     "x": -269.5,
+     "y": -926.6
+    },
+    {
+     "id": "novaet",
+     "x": 947,
+     "y": -185.5
+    },
+    {
+     "id": "egidet",
+     "x": 730.4,
+     "y": 630.7
+    },
+    {
+     "id": "eras",
+     "x": -599.1,
+     "y": 756.5
+    },
+    {
+     "id": "cofreet",
+     "x": -925.3,
+     "y": -273.9
+    },
+    {
+     "id": "l_farol",
+     "x": -174.5,
+     "y": 600.1
+    },
+    {
+     "id": "l_coro",
+     "x": -198.3,
+     "y": 681.8
+    },
+    {
+     "id": "l_estrela",
+     "x": -222,
+     "y": 763.4
+    },
+    {
+     "id": "ch_sol",
+     "x": -181,
+     "y": -947.9
+    },
+    {
+     "id": "ch_lua",
+     "x": -90.9,
+     "y": -960.7
+    },
+    {
+     "id": "ch_forca",
+     "x": 960.3,
+     "y": -95.4
+    },
+    {
+     "id": "ch_ceu",
+     "x": 965,
+     "y": -4.6
+    },
+    {
+     "id": "ch_atq",
+     "x": 667.7,
+     "y": 696.7
+    },
+    {
+     "id": "ch_def",
+     "x": 599.1,
+     "y": 756.5
+    },
+    {
+     "id": "ch_ouro",
+     "x": -667.7,
+     "y": 696.7
+    },
+    {
+     "id": "ch_sonho",
+     "x": -730.4,
+     "y": 630.7
+    },
+    {
+     "id": "ch_saque",
+     "x": -895.4,
+     "y": -359.8
+    },
+    {
+     "id": "ch_vila",
+     "x": -857.5,
+     "y": -442.6
+    },
+    {
+     "id": "l_ch_cura",
+     "x": -204.2,
+     "y": 856
+    },
+    {
+     "id": "l_ch_lanca",
+     "x": -286.7,
+     "y": 832
+    },
+    {
+     "id": "l_halo",
+     "x": -69.3,
+     "y": 187.6
+    },
+    {
+     "id": "l_cura",
+     "x": -124.8,
+     "y": 256.2
+    },
+    {
+     "id": "l_ben",
+     "x": -195.3,
+     "y": 207.6
+    },
+    {
+     "id": "l_santo",
+     "x": -148,
+     "y": 339.1
+    }
+   ],
+   "setores": [
+    {
+     "ramo": "prod",
+     "a0": -2.27388,
+     "a1": -0.7898
+    },
+    {
+     "ramo": "caj",
+     "a0": -0.7898,
+     "a1": 0.44813
+    },
+    {
+     "ramo": "bat",
+     "a0": 0.44813,
+     "a1": 1.80044
+    },
+    {
+     "ramo": "luz",
+     "a0": 1.80044,
+     "a1": 2.23601
+    },
+    {
+     "ramo": "run",
+     "a0": 2.23601,
+     "a1": 3.39693
+    },
+    {
+     "ramo": "auto",
+     "a0": 3.39693,
+     "a1": 4.00931
+    }
+   ]
+  },
+  {
+   "caminho": "trevas",
+   "lugares": [
+    {
+     "id": "raiz",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "runico",
+     "x": -199.9,
+     "y": 6.5
+    },
+    {
+     "id": "memoria",
+     "x": -147.1,
+     "y": -244.1
+    },
+    {
+     "id": "toque",
+     "x": 187.2,
+     "y": -70.3
+    },
+    {
+     "id": "furia",
+     "x": 35,
+     "y": 196.9
+    },
+    {
+     "id": "semente",
+     "x": -279.2,
+     "y": 57.2
+    },
+    {
+     "id": "lacos",
+     "x": 52.3,
+     "y": -193
+    },
+    {
+     "id": "astros",
+     "x": 252,
+     "y": -133
+    },
+    {
+     "id": "escudo",
+     "x": 195,
+     "y": 207.9
+    },
+    {
+     "id": "eco",
+     "x": -362.5,
+     "y": 74.3
+    },
+    {
+     "id": "saque",
+     "x": 124.4,
+     "y": 256.4
+    },
+    {
+     "id": "lua",
+     "x": 51,
+     "y": -280.4
+    },
+    {
+     "id": "pulso",
+     "x": 284.2,
+     "y": -21.9
+    },
+    {
+     "id": "coroa",
+     "x": 34.5,
+     "y": -368.4
+    },
+    {
+     "id": "bolsa",
+     "x": -427,
+     "y": 157.1
+    },
+    {
+     "id": "sangueant",
+     "x": 132,
+     "y": -252.6
+    },
+    {
+     "id": "chuva",
+     "x": 315.8,
+     "y": -192.7
+    },
+    {
+     "id": "grimorio",
+     "x": 42.6,
+     "y": 281.8
+    },
+    {
+     "id": "sonho",
+     "x": -454.4,
+     "y": 23.7
+    },
+    {
+     "id": "diario2",
+     "x": -226.5,
+     "y": -292.6
+    },
+    {
+     "id": "onda",
+     "x": 351.7,
+     "y": -114.8
+    },
+    {
+     "id": "mare",
+     "x": 415.2,
+     "y": -186.1
+    },
+    {
+     "id": "folego",
+     "x": 437.9,
+     "y": 123.7
+    },
+    {
+     "id": "reservatorio",
+     "x": 104.3,
+     "y": 355
+    },
+    {
+     "id": "vigilia",
+     "x": 19.7,
+     "y": 369.5
+    },
+    {
+     "id": "descarga",
+     "x": 356.1,
+     "y": 100.6
+    },
+    {
+     "id": "eterna",
+     "x": 124.5,
+     "y": -437.6
+    },
+    {
+     "id": "rastro",
+     "x": 317.2,
+     "y": -326.2
+    },
+    {
+     "id": "tregua",
+     "x": 320.4,
+     "y": 185
+    },
+    {
+     "id": "pedra",
+     "x": 183.2,
+     "y": 321.4
+    },
+    {
+     "id": "sentinela",
+     "x": -282.3,
+     "y": -38.9
+    },
+    {
+     "id": "atalaia",
+     "x": -366.5,
+     "y": -50.5
+    },
+    {
+     "id": "eternavig",
+     "x": -450.7,
+     "y": -62.1
+    },
+    {
+     "id": "autofam",
+     "x": -165.7,
+     "y": -112
+    },
+    {
+     "id": "autoupg",
+     "x": -236.1,
+     "y": -159.6
+    },
+    {
+     "id": "pressa",
+     "x": -306.5,
+     "y": -207.2
+    },
+    {
+     "id": "pedramarco",
+     "x": -404.3,
+     "y": -208.7
+    },
+    {
+     "id": "raizes",
+     "x": 95,
+     "y": -531.6
+    },
+    {
+     "id": "primordial",
+     "x": 110,
+     "y": -615.2
+    },
+    {
+     "id": "maocristal",
+     "x": 531.5,
+     "y": 95.7
+    },
+    {
+     "id": "furiaant",
+     "x": 230.3,
+     "y": 392.4
+    },
+    {
+     "id": "muralha2",
+     "x": 213.5,
+     "y": 496
+    },
+    {
+     "id": "fortuna",
+     "x": -494.4,
+     "y": 217.2
+    },
+    {
+     "id": "fragini",
+     "x": -522.6,
+     "y": 136.1
+    },
+    {
+     "id": "mestretrn",
+     "x": -558.7,
+     "y": 280.1
+    },
+    {
+     "id": "astral",
+     "x": 50.2,
+     "y": -708.2
+    },
+    {
+     "id": "cosmos",
+     "x": -37.5,
+     "y": -794.1
+    },
+    {
+     "id": "estelar",
+     "x": -205.6,
+     "y": -855.6
+    },
+    {
+     "id": "infinito",
+     "x": -355.6,
+     "y": -897.1
+    },
+    {
+     "id": "tempest",
+     "x": 615.1,
+     "y": 110.7
+    },
+    {
+     "id": "cajastral",
+     "x": 707.9,
+     "y": 55.2
+    },
+    {
+     "id": "cometoque",
+     "x": 794.7,
+     "y": -22.5
+    },
+    {
+     "id": "colosso",
+     "x": 247.1,
+     "y": 574.1
+    },
+    {
+     "id": "avatar",
+     "x": 353.1,
+     "y": 616
+    },
+    {
+     "id": "bastiao",
+     "x": 508.1,
+     "y": 611.4
+    },
+    {
+     "id": "heranca",
+     "x": -573.8,
+     "y": 418.1
+    },
+    {
+     "id": "runamestra",
+     "x": -589.3,
+     "y": 533.6
+    },
+    {
+     "id": "ciclo",
+     "x": -578.3,
+     "y": 663.3
+    },
+    {
+     "id": "coracmarco",
+     "x": -501.1,
+     "y": -201.3
+    },
+    {
+     "id": "d_lua",
+     "x": -183.1,
+     "y": 416.6
+    },
+    {
+     "id": "d_coroa",
+     "x": -150.8,
+     "y": 518.5
+    },
+    {
+     "id": "pk_fam1",
+     "x": 201.1,
+     "y": -201.9
+    },
+    {
+     "id": "pk_fam2",
+     "x": 263,
+     "y": -260.3
+    },
+    {
+     "id": "pk_fam3",
+     "x": 250.3,
+     "y": -380
+    },
+    {
+     "id": "pk_bat1",
+     "x": -43,
+     "y": 281.7
+    },
+    {
+     "id": "pk_bat2",
+     "x": -65.9,
+     "y": 364.1
+    },
+    {
+     "id": "escriba",
+     "x": -462.8,
+     "y": -278.2
+    },
+    {
+     "id": "pechincha",
+     "x": 196,
+     "y": -313.9
+    },
+    {
+     "id": "memoria2",
+     "x": -153,
+     "y": -336.9
+    },
+    {
+     "id": "diario3",
+     "x": -291.4,
+     "y": -349.5
+    },
+    {
+     "id": "coro",
+     "x": 317.8,
+     "y": -436.6
+    },
+    {
+     "id": "galaxia",
+     "x": -1.5,
+     "y": -880
+    },
+    {
+     "id": "garoa",
+     "x": 372.8,
+     "y": -260.8
+    },
+    {
+     "id": "cauda",
+     "x": 383,
+     "y": -380.7
+    },
+    {
+     "id": "maremoto",
+     "x": 482.9,
+     "y": -241.7
+    },
+    {
+     "id": "sopro",
+     "x": 502.9,
+     "y": 196.6
+    },
+    {
+     "id": "supernova",
+     "x": 870.6,
+     "y": -128.2
+    },
+    {
+     "id": "cajinf",
+     "x": 925.3,
+     "y": -273.9
+    },
+    {
+     "id": "pilhagem",
+     "x": 69.3,
+     "y": 449.7
+    },
+    {
+     "id": "mestrefeit",
+     "x": -16.5,
+     "y": 454.7
+    },
+    {
+     "id": "ardente",
+     "x": 22.6,
+     "y": 539.5
+    },
+    {
+     "id": "canhao",
+     "x": -101.6,
+     "y": 443.5
+    },
+    {
+     "id": "golpe",
+     "x": -63.2,
+     "y": 536.3
+    },
+    {
+     "id": "egide",
+     "x": 638.2,
+     "y": 605.9
+    },
+    {
+     "id": "titas",
+     "x": 786.5,
+     "y": 559.1
+    },
+    {
+     "id": "fragini2",
+     "x": -620.2,
+     "y": 77.7
+    },
+    {
+     "id": "raposaluz",
+     "x": -537.5,
+     "y": 51.5
+    },
+    {
+     "id": "eco2",
+     "x": -526.6,
+     "y": -119.4
+    },
+    {
+     "id": "disciplina",
+     "x": -641.6,
+     "y": 304.1
+    },
+    {
+     "id": "runaprimeva",
+     "x": -525.2,
+     "y": 809.6
+    },
+    {
+     "id": "jardineiro",
+     "x": -351.8,
+     "y": -288.5
+    },
+    {
+     "id": "balde",
+     "x": -412.9,
+     "y": -348.1
+    },
+    {
+     "id": "escriba2",
+     "x": -525.9,
+     "y": -337.7
+    },
+    {
+     "id": "selomarco",
+     "x": -579.9,
+     "y": -233
+    },
+    {
+     "id": "tesouro",
+     "x": -658.8,
+     "y": -264.7
+    },
+    {
+     "id": "d_ceifa",
+     "x": -222.1,
+     "y": 295.9
+    },
+    {
+     "id": "cantiga",
+     "x": 118.4,
+     "y": -350.5
+    },
+    {
+     "id": "colheita",
+     "x": -220.5,
+     "y": -398
+    },
+    {
+     "id": "guarda",
+     "x": 152.5,
+     "y": 428.7
+    },
+    {
+     "id": "fio",
+     "x": 442.8,
+     "y": -104.8
+    },
+    {
+     "id": "luzdia",
+     "x": 199,
+     "y": -502
+    },
+    {
+     "id": "farol",
+     "x": 438.5,
+     "y": -315.2
+    },
+    {
+     "id": "poco2",
+     "x": -352.5,
+     "y": -409.1
+    },
+    {
+     "id": "mapa",
+     "x": -538.9,
+     "y": -34.4
+    },
+    {
+     "id": "anzol",
+     "x": 383.4,
+     "y": -493.6
+    },
+    {
+     "id": "rajada",
+     "x": 582.1,
+     "y": 227.6
+    },
+    {
+     "id": "cacador",
+     "x": -53,
+     "y": 622.7
+    },
+    {
+     "id": "sorte",
+     "x": -603.6,
+     "y": 162
+    },
+    {
+     "id": "vigia",
+     "x": -619.2,
+     "y": -85.2
+    },
+    {
+     "id": "raposa7",
+     "x": -673.6,
+     "y": 224.4
+    },
+    {
+     "id": "canhoes",
+     "x": 204.7,
+     "y": 679.9
+    },
+    {
+     "id": "diario4",
+     "x": 198.3,
+     "y": -681.8
+    },
+    {
+     "id": "centelha",
+     "x": 682.7,
+     "y": 195.1
+    },
+    {
+     "id": "arca",
+     "x": -597.5,
+     "y": -383.6
+    },
+    {
+     "id": "nebulosa",
+     "x": 149.1,
+     "y": -780.9
+    },
+    {
+     "id": "relampago",
+     "x": 781.6,
+     "y": 145.4
+    },
+    {
+     "id": "espelho",
+     "x": 372.8,
+     "y": 702.2
+    },
+    {
+     "id": "livro",
+     "x": 294.8,
+     "y": 738.3
+    },
+    {
+     "id": "herdeiro",
+     "x": -685.7,
+     "y": 402.3
+    },
+    {
+     "id": "arcamarco",
+     "x": -737.7,
+     "y": -296.4
+    },
+    {
+     "id": "treinoast",
+     "x": -725.1,
+     "y": 325.9
+    },
+    {
+     "id": "boreal",
+     "x": 84.4,
+     "y": -875.9
+    },
+    {
+     "id": "ruina",
+     "x": 478.9,
+     "y": 738.3
+    },
+    {
+     "id": "caudainf",
+     "x": 876.5,
+     "y": 78.8
+    },
+    {
+     "id": "sonhofundo",
+     "x": -717.3,
+     "y": 509.8
+    },
+    {
+     "id": "heranmarco",
+     "x": -816.5,
+     "y": -328.1
+    },
+    {
+     "id": "galcor",
+     "x": 0,
+     "y": -965
+    },
+    {
+     "id": "mundo",
+     "x": -269.5,
+     "y": -926.6
+    },
+    {
+     "id": "novaet",
+     "x": 947,
+     "y": -185.5
+    },
+    {
+     "id": "egidet",
+     "x": 730.4,
+     "y": 630.7
+    },
+    {
+     "id": "eras",
+     "x": -599.1,
+     "y": 756.5
+    },
+    {
+     "id": "cofreet",
+     "x": -925.3,
+     "y": -273.9
+    },
+    {
+     "id": "d_noite",
+     "x": -174.5,
+     "y": 600.1
+    },
+    {
+     "id": "d_fome",
+     "x": -198.3,
+     "y": 681.8
+    },
+    {
+     "id": "d_vazio",
+     "x": -222,
+     "y": 763.4
+    },
+    {
+     "id": "ch_sol",
+     "x": -181,
+     "y": -947.9
+    },
+    {
+     "id": "ch_lua",
+     "x": -90.9,
+     "y": -960.7
+    },
+    {
+     "id": "ch_forca",
+     "x": 960.3,
+     "y": -95.4
+    },
+    {
+     "id": "ch_ceu",
+     "x": 965,
+     "y": -4.6
+    },
+    {
+     "id": "ch_atq",
+     "x": 667.7,
+     "y": 696.7
+    },
+    {
+     "id": "ch_def",
+     "x": 599.1,
+     "y": 756.5
+    },
+    {
+     "id": "ch_ouro",
+     "x": -667.7,
+     "y": 696.7
+    },
+    {
+     "id": "ch_sonho",
+     "x": -730.4,
+     "y": 630.7
+    },
+    {
+     "id": "ch_saque",
+     "x": -895.4,
+     "y": -359.8
+    },
+    {
+     "id": "ch_vila",
+     "x": -857.5,
+     "y": -442.6
+    },
+    {
+     "id": "d_ch_fome",
+     "x": -204.2,
+     "y": 856
+    },
+    {
+     "id": "d_ch_vel",
+     "x": -286.7,
+     "y": 832
+    },
+    {
+     "id": "d_sombra",
+     "x": -69.3,
+     "y": 187.6
+    },
+    {
+     "id": "d_sangue",
+     "x": -124.8,
+     "y": 256.2
+    },
+    {
+     "id": "d_alma",
+     "x": -195.3,
+     "y": 207.6
+    },
+    {
+     "id": "d_trono",
+     "x": -148,
+     "y": 339.1
+    }
+   ],
+   "setores": [
+    {
+     "ramo": "prod",
+     "a0": -2.27388,
+     "a1": -0.7898
+    },
+    {
+     "ramo": "caj",
+     "a0": -0.7898,
+     "a1": 0.44813
+    },
+    {
+     "ramo": "bat",
+     "a0": 0.44813,
+     "a1": 1.80044
+    },
+    {
+     "ramo": "trevas",
+     "a0": 1.80044,
+     "a1": 2.23601
+    },
+    {
+     "ramo": "run",
+     "a0": 2.23601,
+     "a1": 3.39693
+    },
+    {
+     "ramo": "auto",
+     "a0": 3.39693,
+     "a1": 4.00931
+    }
+   ]
+  }
+ ],
  "melhorias": [
   {
    "id": "toq1",
@@ -626,6 +7493,7 @@
    "gens": [],
    "custo": 200,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "toques",
@@ -645,6 +7513,7 @@
    "gens": [],
    "custo": 8000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "toques",
@@ -664,6 +7533,7 @@
    "gens": [],
    "custo": 400000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "toques",
@@ -683,6 +7553,7 @@
    "gens": [],
    "custo": 50000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "toques",
@@ -702,6 +7573,7 @@
    "gens": [],
    "custo": 20000000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "toques",
@@ -721,6 +7593,7 @@
    "gens": [],
    "custo": 100000000000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "toques",
@@ -740,6 +7613,7 @@
    "gens": [],
    "custo": 1000000000000000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "toques",
@@ -759,6 +7633,7 @@
    "gens": [],
    "custo": 1500,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -781,6 +7656,7 @@
    ],
    "custo": 300000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -808,6 +7684,7 @@
    ],
    "custo": 50000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -835,6 +7712,7 @@
    ],
    "custo": 20000000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -862,6 +7740,7 @@
    ],
    "custo": 50000000000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -889,6 +7768,7 @@
    ],
    "custo": 30000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -916,6 +7796,7 @@
    ],
    "custo": 800000000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -943,6 +7824,7 @@
    ],
    "custo": 200000000000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -970,6 +7852,7 @@
    ],
    "custo": 13000000000000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -997,6 +7880,7 @@
    ],
    "custo": 30000000000000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -1024,6 +7908,7 @@
    ],
    "custo": 2000000000000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -1051,6 +7936,7 @@
    ],
    "custo": 200000000000000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -1078,6 +7964,7 @@
    ],
    "custo": 3000000000000000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -1105,6 +7992,7 @@
    ],
    "custo": 1000000000000000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -1129,6 +8017,7 @@
    "gens": [],
    "custo": 300000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "feitico",
@@ -1148,6 +8037,7 @@
    "gens": [],
    "custo": 800000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "feitico",
@@ -1167,6 +8057,7 @@
    "gens": [],
    "custo": 1500000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "feitico",
@@ -1186,6 +8077,7 @@
    "gens": [],
    "custo": 2500000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "feitico",
@@ -1205,6 +8097,7 @@
    "gens": [],
    "custo": 2000000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "feitico",
@@ -1224,6 +8117,7 @@
    "gens": [],
    "custo": 4000000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "feitico",
@@ -1243,11 +8137,52 @@
    "gens": [],
    "custo": 3000000000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "feitico",
      "id": "vento",
      "n": 10
+    }
+   ]
+  },
+  {
+   "id": "vigia",
+   "nome": "Vigia Noturno",
+   "desc": "A Vigília do Cajado adianta o dobro da recarga dos feitiços.",
+   "req": "Derrote 3.000 inimigos",
+   "tipo": "vigil",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 80000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "kills",
+     "id": "",
+     "n": 3000
+    }
+   ]
+  },
+  {
+   "id": "guardiao",
+   "nome": "Guardião das Eras",
+   "desc": "Com a Vigília do Cajado, cada inimigo derrotado recupera 1% do escudo (chefes: 5%).",
+   "req": "Derrote 25.000 inimigos",
+   "tipo": "vigil",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 500000000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "kills",
+     "id": "",
+     "n": 25000
     }
    ]
   },
@@ -1262,6 +8197,7 @@
    "gens": [],
    "custo": 30000000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "sinfonias",
@@ -1281,6 +8217,7 @@
    "gens": [],
    "custo": 200000000000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "sinfonias",
@@ -1300,6 +8237,7 @@
    "gens": [],
    "custo": 10000000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "serie",
@@ -1319,6 +8257,7 @@
    "gens": [],
    "custo": 50000000000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "serie",
@@ -1341,6 +8280,7 @@
    ],
    "custo": 50000000000000000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -1368,6 +8308,7 @@
    ],
    "custo": 1e+21,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -1395,6 +8336,7 @@
    ],
    "custo": 3000000000000000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -1422,6 +8364,7 @@
    ],
    "custo": 800000000000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -1449,6 +8392,7 @@
    ],
    "custo": 5000000000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -1476,6 +8420,7 @@
    ],
    "custo": 3000000000000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -1500,6 +8445,7 @@
    "gens": [],
    "custo": 100000000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -1584,6 +8530,7 @@
    "gens": [],
    "custo": 1e+24,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -1668,6 +8615,7 @@
    "gens": [],
    "custo": 1e+34,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -1752,6 +8700,7 @@
    "gens": [],
    "custo": 1e+50,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -1836,6 +8785,7 @@
    "gens": [],
    "custo": 1e+64,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -1920,6 +8870,7 @@
    "gens": [],
    "custo": 1000000000000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "trolls",
@@ -1939,6 +8890,7 @@
    "gens": [],
    "custo": 50000000000000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2023,6 +8975,7 @@
    "gens": [],
    "custo": 3000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -2042,6 +8995,7 @@
    "gens": [],
    "custo": 400000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -2061,6 +9015,7 @@
    "gens": [],
    "custo": 4000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -2080,6 +9035,7 @@
    "gens": [],
    "custo": 40000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -2099,6 +9055,7 @@
    "gens": [],
    "custo": 4000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -2118,6 +9075,7 @@
    "gens": [],
    "custo": 80000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "mana",
@@ -2137,6 +9095,7 @@
    "gens": [],
    "custo": 50000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "bestWave",
@@ -2156,6 +9115,7 @@
    "gens": [],
    "custo": 500000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "bestWave",
@@ -2175,6 +9135,7 @@
    "gens": [],
    "custo": 50000000000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "bestWave",
@@ -2194,6 +9155,7 @@
    "gens": [],
    "custo": 50000000000000000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "bestWave",
@@ -2213,11 +9175,132 @@
    "gens": [],
    "custo": 2000000000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "bestWave",
      "id": "",
      "n": 25
+    }
+   ]
+  },
+  {
+   "id": "ritmo",
+   "nome": "Ritmo Arcano",
+   "desc": "O combo de toques vai até 75 toques seguidos (até ×2,5 por toque).",
+   "req": "Chegue ao combo ×2 (50 toques seguidos)",
+   "tipo": "combo",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 5000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "bestCombo",
+     "id": "",
+     "n": 50
+    }
+   ]
+  },
+  {
+   "id": "transe",
+   "nome": "Transe Rúnico",
+   "desc": "O combo vai até 100 toques (até ×3) e espera um pouco mais entre um toque e outro.",
+   "req": "Chegue ao combo de 75 toques",
+   "tipo": "combo",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 5000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "bestCombo",
+     "id": "",
+     "n": 75
+    }
+   ]
+  },
+  {
+   "id": "ressaca",
+   "nome": "Ressaca Arcana",
+   "desc": "Cada Onda do Cajado rende o triplo de mana.",
+   "req": "Solte 25 Ondas do Cajado",
+   "tipo": "wave",
+   "mult": 3,
+   "soma": 0,
+   "gens": [],
+   "custo": 50000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "waves",
+     "id": "",
+     "n": 25
+    }
+   ]
+  },
+  {
+   "id": "maremoto",
+   "nome": "Maremoto Rúnico",
+   "desc": "A Onda do Cajado sai a cada 20 toques (antes 25) e rende o dobro.",
+   "req": "Solte 150 Ondas do Cajado",
+   "tipo": "wave",
+   "mult": 2,
+   "soma": 0,
+   "gens": [],
+   "custo": 5000000000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "waves",
+     "id": "",
+     "n": 150
+    }
+   ]
+  },
+  {
+   "id": "represa",
+   "nome": "Represa Arcana",
+   "desc": "A Descarga do Cajado rende o triplo de mana.",
+   "req": "Solte 20 Descargas do Cajado",
+   "tipo": "disc",
+   "mult": 3,
+   "soma": 0,
+   "gens": [],
+   "custo": 20000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "discharges",
+     "id": "",
+     "n": 20
+    }
+   ]
+  },
+  {
+   "id": "cachoeira",
+   "nome": "Cachoeira de Mana",
+   "desc": "A Descarga do Cajado já sai com combos de 6 toques (antes 10) e rende o dobro.",
+   "req": "Solte 150 Descargas do Cajado",
+   "tipo": "disc",
+   "mult": 2,
+   "soma": 0,
+   "gens": [],
+   "custo": 200000000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "discharges",
+     "id": "",
+     "n": 150
     }
    ]
   },
@@ -2232,6 +9315,7 @@
    "gens": [],
    "custo": 10000000000000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "gosmas",
@@ -2251,11 +9335,1111 @@
    "gens": [],
    "custo": 1000000000000000000,
    "sobe": true,
+   "caminho": "",
    "cond": [
     {
      "t": "gosmas",
      "id": "",
      "n": 100
+    }
+   ]
+  },
+  {
+   "id": "rg_faisca",
+   "nome": "Runa Gravada: Faísca Errante",
+   "desc": "Faísca Errante produz ×3.",
+   "req": "Tenha 30 Faísca Errante",
+   "tipo": "gen",
+   "mult": 3,
+   "soma": 0,
+   "gens": [
+    "faisca"
+   ],
+   "custo": 45000,
+   "sobe": false,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "no",
+     "id": "pk_fam1",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "faisca",
+     "n": 30
+    }
+   ]
+  },
+  {
+   "id": "rg_vela",
+   "nome": "Runa Gravada: Aprendiz de Vela",
+   "desc": "Aprendiz de Vela produz ×3.",
+   "req": "Tenha 30 Aprendiz de Vela",
+   "tipo": "gen",
+   "mult": 3,
+   "soma": 0,
+   "gens": [
+    "vela"
+   ],
+   "custo": 300000,
+   "sobe": false,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "no",
+     "id": "pk_fam1",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "vela",
+     "n": 30
+    }
+   ]
+  },
+  {
+   "id": "rg_coruja",
+   "nome": "Runa Gravada: Coruja Rúnica",
+   "desc": "Coruja Rúnica produz ×3.",
+   "req": "Tenha 30 Coruja Rúnica",
+   "tipo": "gen",
+   "mult": 3,
+   "soma": 0,
+   "gens": [
+    "coruja"
+   ],
+   "custo": 3300000,
+   "sobe": false,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "no",
+     "id": "pk_fam1",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "coruja",
+     "n": 30
+    }
+   ]
+  },
+  {
+   "id": "rg_golem",
+   "nome": "Runa Gravada: Golem de Ardósia",
+   "desc": "Golem de Ardósia produz ×3.",
+   "req": "Tenha 30 Golem de Ardósia",
+   "tipo": "gen",
+   "mult": 3,
+   "soma": 0,
+   "gens": [
+    "golem"
+   ],
+   "custo": 36000000,
+   "sobe": false,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "no",
+     "id": "pk_fam1",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "golem",
+     "n": 30
+    }
+   ]
+  },
+  {
+   "id": "rg_sala",
+   "nome": "Runa Gravada: Salamandra da Forja",
+   "desc": "Salamandra da Forja produz ×3.",
+   "req": "Tenha 30 Salamandra da Forja",
+   "tipo": "gen",
+   "mult": 3,
+   "soma": 0,
+   "gens": [
+    "sala"
+   ],
+   "custo": 390000000,
+   "sobe": false,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "no",
+     "id": "pk_fam1",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "sala",
+     "n": 30
+    }
+   ]
+  },
+  {
+   "id": "rg_fantasma",
+   "nome": "Runa Gravada: Bibliotecário Fantasma",
+   "desc": "Bibliotecário Fantasma produz ×3.",
+   "req": "Tenha 30 Bibliotecário Fantasma",
+   "tipo": "gen",
+   "mult": 3,
+   "soma": 0,
+   "gens": [
+    "fantasma"
+   ],
+   "custo": 4200000000,
+   "sobe": false,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "no",
+     "id": "pk_fam1",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "fantasma",
+     "n": 30
+    }
+   ]
+  },
+  {
+   "id": "rg_wyrm",
+   "nome": "Runa Gravada: Wyrm de Cristal",
+   "desc": "Wyrm de Cristal produz ×3.",
+   "req": "Tenha 30 Wyrm de Cristal",
+   "tipo": "gen",
+   "mult": 3,
+   "soma": 0,
+   "gens": [
+    "wyrm"
+   ],
+   "custo": 60000000000,
+   "sobe": false,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "no",
+     "id": "pk_fam1",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "wyrm",
+     "n": 30
+    }
+   ]
+  },
+  {
+   "id": "rg_estrela",
+   "nome": "Runa Gravada: Estrela Cativa",
+   "desc": "Estrela Cativa produz ×3.",
+   "req": "Tenha 30 Estrela Cativa",
+   "tipo": "gen",
+   "mult": 3,
+   "soma": 0,
+   "gens": [
+    "estrela"
+   ],
+   "custo": 990000000000,
+   "sobe": false,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "no",
+     "id": "pk_fam2",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "estrela",
+     "n": 30
+    }
+   ]
+  },
+  {
+   "id": "rg_fenix",
+   "nome": "Runa Gravada: Fênix Rúnica",
+   "desc": "Fênix Rúnica produz ×3.",
+   "req": "Tenha 30 Fênix Rúnica",
+   "tipo": "gen",
+   "mult": 3,
+   "soma": 0,
+   "gens": [
+    "fenix"
+   ],
+   "custo": 16500000000000,
+   "sobe": false,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "no",
+     "id": "pk_fam2",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "fenix",
+     "n": 30
+    }
+   ]
+  },
+  {
+   "id": "rg_grifo",
+   "nome": "Runa Gravada: Grifo das Alturas",
+   "desc": "Grifo das Alturas produz ×3.",
+   "req": "Tenha 30 Grifo das Alturas",
+   "tipo": "gen",
+   "mult": 3,
+   "soma": 0,
+   "gens": [
+    "grifo"
+   ],
+   "custo": 270000000000000,
+   "sobe": false,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "no",
+     "id": "pk_fam2",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "grifo",
+     "n": 30
+    }
+   ]
+  },
+  {
+   "id": "rg_ent",
+   "nome": "Runa Gravada: Ent Ancião",
+   "desc": "Ent Ancião produz ×3.",
+   "req": "Tenha 30 Ent Ancião",
+   "tipo": "gen",
+   "mult": 3,
+   "soma": 0,
+   "gens": [
+    "ent"
+   ],
+   "custo": 4350000000000000,
+   "sobe": false,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "no",
+     "id": "pk_fam2",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "ent",
+     "n": 30
+    }
+   ]
+  },
+  {
+   "id": "rg_tita",
+   "nome": "Runa Gravada: Titã de Runas",
+   "desc": "Titã de Runas produz ×3.",
+   "req": "Tenha 30 Titã de Runas",
+   "tipo": "gen",
+   "mult": 3,
+   "soma": 0,
+   "gens": [
+    "tita"
+   ],
+   "custo": 69000000000000000,
+   "sobe": false,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "no",
+     "id": "pk_fam2",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "tita",
+     "n": 30
+    }
+   ]
+  },
+  {
+   "id": "rg_kraken",
+   "nome": "Runa Gravada: Kraken do Poço",
+   "desc": "Kraken do Poço produz ×3.",
+   "req": "Tenha 30 Kraken do Poço",
+   "tipo": "gen",
+   "mult": 3,
+   "soma": 0,
+   "gens": [
+    "kraken"
+   ],
+   "custo": 1110000000000000000,
+   "sobe": false,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "no",
+     "id": "pk_fam2",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "kraken",
+     "n": 30
+    }
+   ]
+  },
+  {
+   "id": "rg_dragao",
+   "nome": "Runa Gravada: Dragão Ancestral",
+   "desc": "Dragão Ancestral produz ×3.",
+   "req": "Tenha 30 Dragão Ancestral",
+   "tipo": "gen",
+   "mult": 3,
+   "soma": 0,
+   "gens": [
+    "dragao"
+   ],
+   "custo": 17700000000000000000,
+   "sobe": false,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "no",
+     "id": "pk_fam2",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "dragao",
+     "n": 30
+    }
+   ]
+  },
+  {
+   "id": "elo_faisca_dragao",
+   "nome": "Elo Rúnico: Faísca Errante e Dragão Ancestral",
+   "desc": "Faísca Errante e Dragão Ancestral produzem ×2.",
+   "req": "Tenha 60 de cada um",
+   "tipo": "pair",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "faisca",
+    "dragao"
+   ],
+   "custo": 1.18e+21,
+   "sobe": false,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "no",
+     "id": "pk_fam3",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "faisca",
+     "n": 60
+    },
+    {
+     "t": "fam",
+     "id": "dragao",
+     "n": 60
+    }
+   ]
+  },
+  {
+   "id": "elo_vela_kraken",
+   "nome": "Elo Rúnico: Aprendiz de Vela e Kraken do Poço",
+   "desc": "Aprendiz de Vela e Kraken do Poço produzem ×2.",
+   "req": "Tenha 60 de cada um",
+   "tipo": "pair",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "vela",
+    "kraken"
+   ],
+   "custo": 74000000000000000000,
+   "sobe": false,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "no",
+     "id": "pk_fam3",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "vela",
+     "n": 60
+    },
+    {
+     "t": "fam",
+     "id": "kraken",
+     "n": 60
+    }
+   ]
+  },
+  {
+   "id": "elo_coruja_tita",
+   "nome": "Elo Rúnico: Coruja Rúnica e Titã de Runas",
+   "desc": "Coruja Rúnica e Titã de Runas produzem ×2.",
+   "req": "Tenha 60 de cada um",
+   "tipo": "pair",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "coruja",
+    "tita"
+   ],
+   "custo": 4600000000000000000,
+   "sobe": false,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "no",
+     "id": "pk_fam3",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "coruja",
+     "n": 60
+    },
+    {
+     "t": "fam",
+     "id": "tita",
+     "n": 60
+    }
+   ]
+  },
+  {
+   "id": "elo_golem_ent",
+   "nome": "Elo Rúnico: Golem de Ardósia e Ent Ancião",
+   "desc": "Golem de Ardósia e Ent Ancião produzem ×2.",
+   "req": "Tenha 60 de cada um",
+   "tipo": "pair",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "golem",
+    "ent"
+   ],
+   "custo": 290000000000000000,
+   "sobe": false,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "no",
+     "id": "pk_fam3",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "golem",
+     "n": 60
+    },
+    {
+     "t": "fam",
+     "id": "ent",
+     "n": 60
+    }
+   ]
+  },
+  {
+   "id": "elo_sala_grifo",
+   "nome": "Elo Rúnico: Salamandra da Forja e Grifo das Alturas",
+   "desc": "Salamandra da Forja e Grifo das Alturas produzem ×2.",
+   "req": "Tenha 60 de cada um",
+   "tipo": "pair",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "sala",
+    "grifo"
+   ],
+   "custo": 18000000000000000,
+   "sobe": false,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "no",
+     "id": "pk_fam3",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "sala",
+     "n": 60
+    },
+    {
+     "t": "fam",
+     "id": "grifo",
+     "n": 60
+    }
+   ]
+  },
+  {
+   "id": "elo_fantasma_fenix",
+   "nome": "Elo Rúnico: Bibliotecário Fantasma e Fênix Rúnica",
+   "desc": "Bibliotecário Fantasma e Fênix Rúnica produzem ×2.",
+   "req": "Tenha 60 de cada um",
+   "tipo": "pair",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "fantasma",
+    "fenix"
+   ],
+   "custo": 1100000000000000,
+   "sobe": false,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "no",
+     "id": "pk_fam3",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "fantasma",
+     "n": 60
+    },
+    {
+     "t": "fam",
+     "id": "fenix",
+     "n": 60
+    }
+   ]
+  },
+  {
+   "id": "elo_wyrm_estrela",
+   "nome": "Elo Rúnico: Wyrm de Cristal e Estrela Cativa",
+   "desc": "Wyrm de Cristal e Estrela Cativa produzem ×2.",
+   "req": "Tenha 60 de cada um",
+   "tipo": "pair",
+   "mult": 2,
+   "soma": 0,
+   "gens": [
+    "wyrm",
+    "estrela"
+   ],
+   "custo": 66000000000000,
+   "sobe": false,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "no",
+     "id": "pk_fam3",
+     "n": 1
+    },
+    {
+     "t": "fam",
+     "id": "wyrm",
+     "n": 60
+    },
+    {
+     "t": "fam",
+     "id": "estrela",
+     "n": 60
+    }
+   ]
+  },
+  {
+   "id": "ra_corte",
+   "nome": "Runa Cortante",
+   "desc": "A torre causa o dobro de dano nas hordas.",
+   "req": "Vença a horda 8",
+   "tipo": "dmg",
+   "mult": 2,
+   "soma": 0,
+   "gens": [],
+   "custo": 100000000,
+   "sobe": false,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "no",
+     "id": "pk_bat1",
+     "n": 1
+    },
+    {
+     "t": "bestWave",
+     "id": "",
+     "n": 8
+    }
+   ]
+  },
+  {
+   "id": "ra_punho",
+   "nome": "Punho Rúnico",
+   "desc": "Toques valem o dobro.",
+   "req": "Vença a horda 12",
+   "tipo": "click",
+   "mult": 2,
+   "soma": 0,
+   "gens": [],
+   "custo": 5000000000,
+   "sobe": false,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "no",
+     "id": "pk_bat1",
+     "n": 1
+    },
+    {
+     "t": "bestWave",
+     "id": "",
+     "n": 12
+    }
+   ]
+  },
+  {
+   "id": "ra_perfura",
+   "nome": "Runa Perfurante",
+   "desc": "A torre causa o dobro de dano nas hordas.",
+   "req": "Vença a horda 15",
+   "tipo": "dmg",
+   "mult": 2,
+   "soma": 0,
+   "gens": [],
+   "custo": 10000000000,
+   "sobe": false,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "no",
+     "id": "pk_bat1",
+     "n": 1
+    },
+    {
+     "t": "bestWave",
+     "id": "",
+     "n": 15
+    }
+   ]
+  },
+  {
+   "id": "ra_explode",
+   "nome": "Runa Explosiva",
+   "desc": "A torre causa o triplo de dano nas hordas.",
+   "req": "Vença a horda 25",
+   "tipo": "dmg",
+   "mult": 3,
+   "soma": 0,
+   "gens": [],
+   "custo": 10000000000000,
+   "sobe": false,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "no",
+     "id": "pk_bat1",
+     "n": 1
+    },
+    {
+     "t": "bestWave",
+     "id": "",
+     "n": 25
+    }
+   ]
+  },
+  {
+   "id": "ra_tita",
+   "nome": "Runa do Titã",
+   "desc": "A torre causa o triplo de dano nas hordas.",
+   "req": "Vença a horda 35",
+   "tipo": "dmg",
+   "mult": 3,
+   "soma": 0,
+   "gens": [],
+   "custo": 10000000000000000,
+   "sobe": false,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "no",
+     "id": "pk_bat2",
+     "n": 1
+    },
+    {
+     "t": "bestWave",
+     "id": "",
+     "n": 35
+    }
+   ]
+  },
+  {
+   "id": "ra_martelo",
+   "nome": "Martelo Rúnico",
+   "desc": "Toques valem o triplo.",
+   "req": "Vença a horda 40",
+   "tipo": "click",
+   "mult": 3,
+   "soma": 0,
+   "gens": [],
+   "custo": 1000000000000000000,
+   "sobe": false,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "no",
+     "id": "pk_bat2",
+     "n": 1
+    },
+    {
+     "t": "bestWave",
+     "id": "",
+     "n": 40
+    }
+   ]
+  },
+  {
+   "id": "ra_tempest",
+   "nome": "Runa da Tempestade",
+   "desc": "A torre causa 4 vezes mais dano nas hordas.",
+   "req": "Vença a horda 50",
+   "tipo": "dmg",
+   "mult": 4,
+   "soma": 0,
+   "gens": [],
+   "custo": 100000000000000000000,
+   "sobe": false,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "no",
+     "id": "pk_bat2",
+     "n": 1
+    },
+    {
+     "t": "bestWave",
+     "id": "",
+     "n": 50
+    }
+   ]
+  },
+  {
+   "id": "ra_ruina",
+   "nome": "Runa da Ruína",
+   "desc": "A torre causa 5 vezes mais dano nas hordas.",
+   "req": "Vença a horda 70",
+   "tipo": "dmg",
+   "mult": 5,
+   "soma": 0,
+   "gens": [],
+   "custo": 1e+24,
+   "sobe": false,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "no",
+     "id": "pk_bat2",
+     "n": 1
+    },
+    {
+     "t": "bestWave",
+     "id": "",
+     "n": 70
+    }
+   ]
+  },
+  {
+   "id": "luz1",
+   "nome": "Juramento da Aurora",
+   "desc": "Toda a produção ×1,5.",
+   "req": "Escolha este caminho",
+   "tipo": "global",
+   "mult": 1.5,
+   "soma": 0,
+   "gens": [],
+   "custo": 1000000,
+   "sobe": false,
+   "caminho": "luz",
+   "cond": [
+    {
+     "t": "caminho",
+     "id": "luz",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "luz2",
+   "nome": "Sol do Meio-Dia",
+   "desc": "De dia, toda a produção ×2.",
+   "req": "Chegue ao Círculo Estelar 7",
+   "tipo": "pday",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 20000000,
+   "sobe": false,
+   "caminho": "luz",
+   "cond": [
+    {
+     "t": "caminho",
+     "id": "luz",
+     "n": 1
+    },
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 6
+    }
+   ]
+  },
+  {
+   "id": "luz3",
+   "nome": "Coro Celeste",
+   "desc": "Toda a produção +1% para cada 10 familiares que você tem (até ×4).",
+   "req": "Chegue ao Círculo Estelar 9",
+   "tipo": "pchoir",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 2000000000,
+   "sobe": false,
+   "caminho": "luz",
+   "cond": [
+    {
+     "t": "caminho",
+     "id": "luz",
+     "n": 1
+    },
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 8
+    }
+   ]
+  },
+  {
+   "id": "luz4",
+   "nome": "Égide Radiante",
+   "desc": "O escudo da torre fica 2× mais forte e, na horda, recupera 2% por segundo.",
+   "req": "Chegue ao Círculo Estelar 10",
+   "tipo": "paegis",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 20000000000,
+   "sobe": false,
+   "caminho": "luz",
+   "cond": [
+    {
+     "t": "caminho",
+     "id": "luz",
+     "n": 1
+    },
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 9
+    }
+   ]
+  },
+  {
+   "id": "luz5",
+   "nome": "Graça Contínua",
+   "desc": "Toda a produção ×2 e o que os familiares juntam enquanto você está fora +25%.",
+   "req": "Chegue ao Círculo Estelar 12",
+   "tipo": "global",
+   "mult": 2,
+   "soma": 0,
+   "gens": [],
+   "custo": 2000000000000,
+   "sobe": false,
+   "caminho": "luz",
+   "cond": [
+    {
+     "t": "caminho",
+     "id": "luz",
+     "n": 1
+    },
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 11
+    }
+   ]
+  },
+  {
+   "id": "luz6",
+   "nome": "Alvorada Eterna",
+   "desc": "Toda a produção ×4.",
+   "req": "Chegue ao Círculo Estelar 15",
+   "tipo": "global",
+   "mult": 4,
+   "soma": 0,
+   "gens": [],
+   "custo": 2000000000000000,
+   "sobe": false,
+   "caminho": "luz",
+   "cond": [
+    {
+     "t": "caminho",
+     "id": "luz",
+     "n": 1
+    },
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 14
+    }
+   ]
+  },
+  {
+   "id": "tre1",
+   "nome": "Juramento do Eclipse",
+   "desc": "Toques valem ×4.",
+   "req": "Escolha este caminho",
+   "tipo": "click",
+   "mult": 4,
+   "soma": 0,
+   "gens": [],
+   "custo": 1000000,
+   "sobe": false,
+   "caminho": "trevas",
+   "cond": [
+    {
+     "t": "caminho",
+     "id": "trevas",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "tre2",
+   "nome": "Lua de Sangue",
+   "desc": "À noite, toda a produção ×3.",
+   "req": "Chegue ao Círculo Estelar 7",
+   "tipo": "pnight",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 20000000,
+   "sobe": false,
+   "caminho": "trevas",
+   "cond": [
+    {
+     "t": "caminho",
+     "id": "trevas",
+     "n": 1
+    },
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 6
+    }
+   ]
+  },
+  {
+   "id": "tre3",
+   "nome": "Colheita de Almas",
+   "desc": "Cada inimigo derrotado rende 20 segundos da sua produção (chefes, 200).",
+   "req": "Chegue ao Círculo Estelar 9",
+   "tipo": "psouls",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 2000000000,
+   "sobe": false,
+   "caminho": "trevas",
+   "cond": [
+    {
+     "t": "caminho",
+     "id": "trevas",
+     "n": 1
+    },
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 8
+    }
+   ]
+  },
+  {
+   "id": "tre4",
+   "nome": "Fúria do Abismo",
+   "desc": "A torre causa o triplo de dano nas hordas e seus toques, o dobro.",
+   "req": "Chegue ao Círculo Estelar 10",
+   "tipo": "dmg",
+   "mult": 3,
+   "soma": 0,
+   "gens": [],
+   "custo": 20000000000,
+   "sobe": false,
+   "caminho": "trevas",
+   "cond": [
+    {
+     "t": "caminho",
+     "id": "trevas",
+     "n": 1
+    },
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 9
+    }
+   ]
+  },
+  {
+   "id": "tre5",
+   "nome": "Fome Sombria",
+   "desc": "Toda a produção ×1,5 e o combo de toques rende o dobro.",
+   "req": "Chegue ao Círculo Estelar 12",
+   "tipo": "global",
+   "mult": 1.5,
+   "soma": 0,
+   "gens": [],
+   "custo": 2000000000000,
+   "sobe": false,
+   "caminho": "trevas",
+   "cond": [
+    {
+     "t": "caminho",
+     "id": "trevas",
+     "n": 1
+    },
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 11
+    }
+   ]
+  },
+  {
+   "id": "tre6",
+   "nome": "Eclipse Total",
+   "desc": "Toda a produção ×4.",
+   "req": "Chegue ao Círculo Estelar 15",
+   "tipo": "global",
+   "mult": 4,
+   "soma": 0,
+   "gens": [],
+   "custo": 2000000000000000,
+   "sobe": false,
+   "caminho": "trevas",
+   "cond": [
+    {
+     "t": "caminho",
+     "id": "trevas",
+     "n": 1
+    },
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 14
     }
    ]
   },
@@ -2272,6 +10456,7 @@
    ],
    "custo": 4500,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2293,6 +10478,7 @@
    ],
    "custo": 30000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2314,6 +10500,7 @@
    ],
    "custo": 330000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2335,6 +10522,7 @@
    ],
    "custo": 3600000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2356,6 +10544,7 @@
    ],
    "custo": 39000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2377,6 +10566,7 @@
    ],
    "custo": 420000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2398,6 +10588,7 @@
    ],
    "custo": 6000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2419,6 +10610,7 @@
    ],
    "custo": 99000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2440,6 +10632,7 @@
    ],
    "custo": 1650000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2461,6 +10654,7 @@
    ],
    "custo": 27000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2482,6 +10676,7 @@
    ],
    "custo": 435000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2503,6 +10698,7 @@
    ],
    "custo": 6900000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2524,6 +10720,7 @@
    ],
    "custo": 111000000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2545,6 +10742,7 @@
    ],
    "custo": 1770000000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2566,6 +10764,7 @@
    ],
    "custo": 180,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2587,6 +10786,7 @@
    ],
    "custo": 2250,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2608,6 +10808,7 @@
    ],
    "custo": 90000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2629,6 +10830,7 @@
    ],
    "custo": 6000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2650,6 +10852,7 @@
    ],
    "custo": 750000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2671,6 +10874,7 @@
    ],
    "custo": 120000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2692,6 +10896,7 @@
    ],
    "custo": 900000000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2713,6 +10918,7 @@
    ],
    "custo": 6e+24,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2734,6 +10940,7 @@
    ],
    "custo": 3.75e+31,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2755,6 +10962,7 @@
    ],
    "custo": 2.4e+38,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2776,6 +10984,7 @@
    ],
    "custo": 1.5e+45,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2797,6 +11006,7 @@
    ],
    "custo": 9.75e+51,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2818,6 +11028,7 @@
    ],
    "custo": 6e+58,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2839,6 +11050,7 @@
    ],
    "custo": 3.75e+65,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2860,6 +11072,7 @@
    ],
    "custo": 1200,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2881,6 +11094,7 @@
    ],
    "custo": 15000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2902,6 +11116,7 @@
    ],
    "custo": 600000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2923,6 +11138,7 @@
    ],
    "custo": 40000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2944,6 +11160,7 @@
    ],
    "custo": 5000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2965,6 +11182,7 @@
    ],
    "custo": 800000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -2986,6 +11204,7 @@
    ],
    "custo": 6000000000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3007,6 +11226,7 @@
    ],
    "custo": 3.9999999999999995e+25,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3028,6 +11248,7 @@
    ],
    "custo": 2.5e+32,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3049,6 +11270,7 @@
    ],
    "custo": 1.6e+39,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3070,6 +11292,7 @@
    ],
    "custo": 1.0000000000000001e+46,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3091,6 +11314,7 @@
    ],
    "custo": 6.5e+52,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3112,6 +11336,7 @@
    ],
    "custo": 4.0000000000000003e+59,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3133,6 +11358,7 @@
    ],
    "custo": 2.5e+66,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3154,6 +11380,7 @@
    ],
    "custo": 13200,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3175,6 +11402,7 @@
    ],
    "custo": 165000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3196,6 +11424,7 @@
    ],
    "custo": 6600000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3217,6 +11446,7 @@
    ],
    "custo": 440000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3238,6 +11468,7 @@
    ],
    "custo": 55000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3259,6 +11490,7 @@
    ],
    "custo": 8800000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3280,6 +11512,7 @@
    ],
    "custo": 66000000000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3301,6 +11534,7 @@
    ],
    "custo": 4.3999999999999995e+26,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3322,6 +11556,7 @@
    ],
    "custo": 2.7499999999999997e+33,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3343,6 +11578,7 @@
    ],
    "custo": 1.76e+40,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3364,6 +11600,7 @@
    ],
    "custo": 1.1000000000000002e+47,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3385,6 +11622,7 @@
    ],
    "custo": 7.15e+53,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3406,6 +11644,7 @@
    ],
    "custo": 4.4e+60,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3427,6 +11666,7 @@
    ],
    "custo": 2.75e+67,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3448,6 +11688,7 @@
    ],
    "custo": 144000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3469,6 +11710,7 @@
    ],
    "custo": 1800000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3490,6 +11732,7 @@
    ],
    "custo": 72000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3511,6 +11754,7 @@
    ],
    "custo": 4800000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3532,6 +11776,7 @@
    ],
    "custo": 600000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3553,6 +11798,7 @@
    ],
    "custo": 96000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3574,6 +11820,7 @@
    ],
    "custo": 720000000000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3595,6 +11842,7 @@
    ],
    "custo": 4.7999999999999994e+27,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3616,6 +11864,7 @@
    ],
    "custo": 2.9999999999999997e+34,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3637,6 +11886,7 @@
    ],
    "custo": 1.92e+41,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3658,6 +11908,7 @@
    ],
    "custo": 1.2e+48,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3679,6 +11930,7 @@
    ],
    "custo": 7.8e+54,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3700,6 +11952,7 @@
    ],
    "custo": 4.8000000000000003e+61,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3721,6 +11974,7 @@
    ],
    "custo": 2.9999999999999997e+68,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3742,6 +11996,7 @@
    ],
    "custo": 1560000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3763,6 +12018,7 @@
    ],
    "custo": 19500000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3784,6 +12040,7 @@
    ],
    "custo": 780000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3805,6 +12062,7 @@
    ],
    "custo": 52000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3826,6 +12084,7 @@
    ],
    "custo": 6500000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3847,6 +12106,7 @@
    ],
    "custo": 1040000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3868,6 +12128,7 @@
    ],
    "custo": 7.8e+21,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3889,6 +12150,7 @@
    ],
    "custo": 5.1999999999999995e+28,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3910,6 +12172,7 @@
    ],
    "custo": 3.2499999999999998e+35,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3931,6 +12194,7 @@
    ],
    "custo": 2.08e+42,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3952,6 +12216,7 @@
    ],
    "custo": 1.3000000000000002e+49,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3973,6 +12238,7 @@
    ],
    "custo": 8.450000000000001e+55,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -3994,6 +12260,7 @@
    ],
    "custo": 5.200000000000001e+62,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4015,6 +12282,7 @@
    ],
    "custo": 3.25e+69,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4036,6 +12304,7 @@
    ],
    "custo": 16800000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4057,6 +12326,7 @@
    ],
    "custo": 210000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4078,6 +12348,7 @@
    ],
    "custo": 8400000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4099,6 +12370,7 @@
    ],
    "custo": 560000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4120,6 +12392,7 @@
    ],
    "custo": 70000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4141,6 +12414,7 @@
    ],
    "custo": 11200000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4162,6 +12436,7 @@
    ],
    "custo": 8.4e+22,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4183,6 +12458,7 @@
    ],
    "custo": 5.599999999999999e+29,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4204,6 +12480,7 @@
    ],
    "custo": 3.5e+36,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4225,6 +12502,7 @@
    ],
    "custo": 2.24e+43,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4246,6 +12524,7 @@
    ],
    "custo": 1.4000000000000001e+50,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4267,6 +12546,7 @@
    ],
    "custo": 9.1e+56,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4288,6 +12568,7 @@
    ],
    "custo": 5.6000000000000005e+63,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4309,6 +12590,7 @@
    ],
    "custo": 3.5e+70,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4330,6 +12612,7 @@
    ],
    "custo": 240000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4351,6 +12634,7 @@
    ],
    "custo": 3000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4372,6 +12656,7 @@
    ],
    "custo": 120000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4393,6 +12678,7 @@
    ],
    "custo": 8000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4414,6 +12700,7 @@
    ],
    "custo": 1000000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4435,6 +12722,7 @@
    ],
    "custo": 160000000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4456,6 +12744,7 @@
    ],
    "custo": 1.2e+24,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4477,6 +12766,7 @@
    ],
    "custo": 7.999999999999999e+30,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4498,6 +12788,7 @@
    ],
    "custo": 5e+37,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4519,6 +12810,7 @@
    ],
    "custo": 3.2e+44,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4540,6 +12832,7 @@
    ],
    "custo": 2.0000000000000003e+51,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4561,6 +12854,7 @@
    ],
    "custo": 1.3e+58,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4582,6 +12876,7 @@
    ],
    "custo": 8e+64,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4603,6 +12898,7 @@
    ],
    "custo": 5e+71,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4624,6 +12920,7 @@
    ],
    "custo": 3960000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4645,6 +12942,7 @@
    ],
    "custo": 49500000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4666,6 +12964,7 @@
    ],
    "custo": 1980000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4687,6 +12986,7 @@
    ],
    "custo": 132000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4708,6 +13008,7 @@
    ],
    "custo": 16500000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4729,6 +13030,7 @@
    ],
    "custo": 2640000000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4750,6 +13052,7 @@
    ],
    "custo": 1.98e+25,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4771,6 +13074,7 @@
    ],
    "custo": 1.32e+32,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4792,6 +13096,7 @@
    ],
    "custo": 8.249999999999999e+38,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4813,6 +13118,7 @@
    ],
    "custo": 5.28e+45,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4834,6 +13140,7 @@
    ],
    "custo": 3.3000000000000005e+52,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4855,6 +13162,7 @@
    ],
    "custo": 2.145e+59,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4876,6 +13184,7 @@
    ],
    "custo": 1.32e+66,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4897,6 +13206,7 @@
    ],
    "custo": 8.249999999999999e+72,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4918,6 +13228,7 @@
    ],
    "custo": 66000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4939,6 +13250,7 @@
    ],
    "custo": 825000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4960,6 +13272,7 @@
    ],
    "custo": 33000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -4981,6 +13294,7 @@
    ],
    "custo": 2200000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5002,6 +13316,7 @@
    ],
    "custo": 275000000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5023,6 +13338,7 @@
    ],
    "custo": 44000000000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5044,6 +13360,7 @@
    ],
    "custo": 3.3e+26,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5065,6 +13382,7 @@
    ],
    "custo": 2.2e+33,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5086,6 +13404,7 @@
    ],
    "custo": 1.375e+40,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5107,6 +13426,7 @@
    ],
    "custo": 8.8e+46,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5128,6 +13448,7 @@
    ],
    "custo": 5.500000000000001e+53,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5149,6 +13470,7 @@
    ],
    "custo": 3.575e+60,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5170,6 +13492,7 @@
    ],
    "custo": 2.2e+67,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5191,6 +13514,7 @@
    ],
    "custo": 1.375e+74,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5212,6 +13536,7 @@
    ],
    "custo": 1080000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5233,6 +13558,7 @@
    ],
    "custo": 13500000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5254,6 +13580,7 @@
    ],
    "custo": 540000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5275,6 +13602,7 @@
    ],
    "custo": 36000000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5296,6 +13624,7 @@
    ],
    "custo": 4500000000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5317,6 +13646,7 @@
    ],
    "custo": 720000000000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5338,6 +13668,7 @@
    ],
    "custo": 5.4e+27,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5359,6 +13690,7 @@
    ],
    "custo": 3.5999999999999996e+34,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5380,6 +13712,7 @@
    ],
    "custo": 2.25e+41,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5401,6 +13734,7 @@
    ],
    "custo": 1.44e+48,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5422,6 +13756,7 @@
    ],
    "custo": 9.000000000000001e+54,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5443,6 +13778,7 @@
    ],
    "custo": 5.850000000000001e+61,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5464,6 +13800,7 @@
    ],
    "custo": 3.6000000000000004e+68,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5485,6 +13822,7 @@
    ],
    "custo": 2.2499999999999998e+75,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5506,6 +13844,7 @@
    ],
    "custo": 17400000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5527,6 +13866,7 @@
    ],
    "custo": 217500000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5548,6 +13888,7 @@
    ],
    "custo": 8700000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5569,6 +13910,7 @@
    ],
    "custo": 580000000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5590,6 +13932,7 @@
    ],
    "custo": 72500000000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5611,6 +13954,7 @@
    ],
    "custo": 1.16e+22,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5632,6 +13976,7 @@
    ],
    "custo": 8.7e+28,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5653,6 +13998,7 @@
    ],
    "custo": 5.799999999999999e+35,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5674,6 +14020,7 @@
    ],
    "custo": 3.6249999999999996e+42,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5695,6 +14042,7 @@
    ],
    "custo": 2.3200000000000002e+49,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5716,6 +14064,7 @@
    ],
    "custo": 1.45e+56,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5737,6 +14086,7 @@
    ],
    "custo": 9.425e+62,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5758,6 +14108,7 @@
    ],
    "custo": 5.8000000000000004e+69,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5779,6 +14130,7 @@
    ],
    "custo": 3.625e+76,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5800,6 +14152,7 @@
    ],
    "custo": 276000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5821,6 +14174,7 @@
    ],
    "custo": 3450000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5842,6 +14196,7 @@
    ],
    "custo": 138000000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5863,6 +14218,7 @@
    ],
    "custo": 9200000000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5884,6 +14240,7 @@
    ],
    "custo": 1.15e+21,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5905,6 +14262,7 @@
    ],
    "custo": 1.84e+23,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5926,6 +14284,7 @@
    ],
    "custo": 1.38e+30,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5947,6 +14306,7 @@
    ],
    "custo": 9.199999999999999e+36,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5968,6 +14328,7 @@
    ],
    "custo": 5.75e+43,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -5989,6 +14350,7 @@
    ],
    "custo": 3.68e+50,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -6010,6 +14372,7 @@
    ],
    "custo": 2.3000000000000002e+57,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -6031,6 +14394,7 @@
    ],
    "custo": 1.495e+64,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -6052,6 +14416,7 @@
    ],
    "custo": 9.200000000000001e+70,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -6073,6 +14438,7 @@
    ],
    "custo": 5.749999999999999e+77,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -6094,6 +14460,7 @@
    ],
    "custo": 4440000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -6115,6 +14482,7 @@
    ],
    "custo": 55500000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -6136,6 +14504,7 @@
    ],
    "custo": 2220000000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -6157,6 +14526,7 @@
    ],
    "custo": 148000000000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -6178,6 +14548,7 @@
    ],
    "custo": 1.85e+22,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -6199,6 +14570,7 @@
    ],
    "custo": 2.96e+24,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -6220,6 +14592,7 @@
    ],
    "custo": 2.22e+31,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -6241,6 +14614,7 @@
    ],
    "custo": 1.4799999999999998e+38,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -6262,6 +14636,7 @@
    ],
    "custo": 9.25e+44,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -6283,6 +14658,7 @@
    ],
    "custo": 5.92e+51,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -6304,6 +14680,7 @@
    ],
    "custo": 3.7e+58,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -6325,6 +14702,7 @@
    ],
    "custo": 2.4050000000000003e+65,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -6346,6 +14724,7 @@
    ],
    "custo": 1.48e+72,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -6367,6 +14746,7 @@
    ],
    "custo": 9.25e+78,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -6388,6 +14768,7 @@
    ],
    "custo": 70800000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -6409,6 +14790,7 @@
    ],
    "custo": 885000000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -6430,6 +14812,7 @@
    ],
    "custo": 35400000000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -6451,6 +14834,7 @@
    ],
    "custo": 2.36e+21,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -6472,6 +14856,7 @@
    ],
    "custo": 2.95e+23,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -6493,6 +14878,7 @@
    ],
    "custo": 4.72e+25,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -6514,6 +14900,7 @@
    ],
    "custo": 3.54e+32,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -6535,6 +14922,7 @@
    ],
    "custo": 2.36e+39,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -6556,6 +14944,7 @@
    ],
    "custo": 1.475e+46,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -6577,6 +14966,7 @@
    ],
    "custo": 9.440000000000001e+52,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -6598,6 +14988,7 @@
    ],
    "custo": 5.9e+59,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -6619,6 +15010,7 @@
    ],
    "custo": 3.835e+66,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -6640,6 +15032,7 @@
    ],
    "custo": 2.36e+73,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -6661,6 +15054,7 @@
    ],
    "custo": 1.475e+80,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "fam",
@@ -6680,6 +15074,7 @@
    "gens": [],
    "custo": 120,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -6702,6 +15097,7 @@
    ],
    "custo": 12000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -6721,6 +15117,7 @@
    "gens": [],
    "custo": 12000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -6740,6 +15137,7 @@
    "gens": [],
    "custo": 120000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -6759,6 +15157,7 @@
    "gens": [],
    "custo": 12000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -6778,6 +15177,7 @@
    "gens": [],
    "custo": 120000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -6797,6 +15197,7 @@
    "gens": [],
    "custo": 1200000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -6816,6 +15217,7 @@
    "gens": [],
    "custo": 12000000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -6835,6 +15237,7 @@
    "gens": [],
    "custo": 120000000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -6854,6 +15257,7 @@
    "gens": [],
    "custo": 1200000000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -6873,6 +15277,7 @@
    "gens": [],
    "custo": 12000000000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -6892,6 +15297,7 @@
    "gens": [],
    "custo": 120000000000000000000,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -6911,6 +15317,7 @@
    "gens": [],
    "custo": 1.2e+21,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -6930,6 +15337,7 @@
    "gens": [],
    "custo": 1.2e+22,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -6949,6 +15357,7 @@
    "gens": [],
    "custo": 1.1999999999999998e+23,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -6968,6 +15377,7 @@
    "gens": [],
    "custo": 1.1999999999999999e+24,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -6987,6 +15397,7 @@
    "gens": [],
    "custo": 1.2e+25,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -7006,6 +15417,7 @@
    "gens": [],
    "custo": 1.2e+26,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -7025,6 +15437,7 @@
    "gens": [],
    "custo": 1.2000000000000001e+27,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -7044,6 +15457,7 @@
    "gens": [],
    "custo": 1.2e+28,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -7063,6 +15477,7 @@
    "gens": [],
    "custo": 1.2e+29,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -7082,6 +15497,7 @@
    "gens": [],
    "custo": 1.2e+30,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -7101,6 +15517,7 @@
    "gens": [],
    "custo": 1.2e+31,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -7120,6 +15537,7 @@
    "gens": [],
    "custo": 1.2e+32,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -7139,6 +15557,7 @@
    "gens": [],
    "custo": 1.1999999999999998e+33,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -7158,6 +15577,7 @@
    "gens": [],
    "custo": 1.2e+34,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -7177,6 +15597,7 @@
    "gens": [],
    "custo": 1.1999999999999999e+35,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -7196,6 +15617,7 @@
    "gens": [],
    "custo": 1.1999999999999998e+36,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -7215,6 +15637,7 @@
    "gens": [],
    "custo": 1.2e+37,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -7234,6 +15657,7 @@
    "gens": [],
    "custo": 1.1999999999999999e+38,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -7253,6 +15677,7 @@
    "gens": [],
    "custo": 1.1999999999999999e+39,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -7272,6 +15697,7 @@
    "gens": [],
    "custo": 1.2e+40,
    "sobe": false,
+   "caminho": "",
    "cond": [
     {
      "t": "circulo",
@@ -7282,8 +15708,6 @@
   }
  ],
  "fora": [
-  "vigia",
-  "guardiao",
   "paciente",
   "cisterna",
   "metronomo",
@@ -7351,53 +15775,6 @@
   "ceugen",
   "and8",
   "cometa1",
-  "ritmo",
-  "transe",
-  "ressaca",
-  "maremoto",
-  "represa",
-  "cachoeira",
-  "rg_faisca",
-  "rg_vela",
-  "rg_coruja",
-  "rg_golem",
-  "rg_sala",
-  "rg_fantasma",
-  "rg_wyrm",
-  "rg_estrela",
-  "rg_fenix",
-  "rg_grifo",
-  "rg_ent",
-  "rg_tita",
-  "rg_kraken",
-  "rg_dragao",
-  "elo_faisca_dragao",
-  "elo_vela_kraken",
-  "elo_coruja_tita",
-  "elo_golem_ent",
-  "elo_sala_grifo",
-  "elo_fantasma_fenix",
-  "elo_wyrm_estrela",
-  "ra_corte",
-  "ra_punho",
-  "ra_perfura",
-  "ra_explode",
-  "ra_tita",
-  "ra_martelo",
-  "ra_tempest",
-  "ra_ruina",
-  "luz1",
-  "luz2",
-  "luz3",
-  "luz4",
-  "luz5",
-  "luz6",
-  "tre1",
-  "tre2",
-  "tre3",
-  "tre4",
-  "tre5",
-  "tre6",
   "cir9",
   "selo1",
   "selo2",

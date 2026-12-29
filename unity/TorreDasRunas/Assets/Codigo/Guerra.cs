@@ -68,6 +68,10 @@ namespace TorreDasRunas
                 if (k >= 1) { _ef.Estoura(new Vector3(d.P.x, 1.2f, d.P.z), d.Chefe ? 30 : 10, Osso); Larga(d.C); _caidos.RemoveAt(i); }
             }
         }
+        public void Onda() { Anel(Vector3.zero, SR, H("#7fe3d4")); }
+        public Action<int, DadoRaridade> AoAcharReliquia;
+        public override void Reliquia(Inimigo e, int qual, DadoRaridade rar) { var c = H(rar.cor); _ef.Estoura(Em(e, 1.5f), 26, c); Anel(Em(e), 4, c); Fala?.Invoke("Relíquia " + rar.nome + "!", Em(e, 4), c); AoAcharReliquia?.Invoke(qual, rar); }
+        public override void Bestiario(Inimigo e, bool nova, int estrelas) { Fala?.Invoke(nova ? "Nova criatura no Bestiário" : "Estrela no Bestiário", Em(e, 5), H("#ffd36a")); }
         public override void Invoca(Inimigo e) { Anel(Em(e), 6, H("#7fe3ff")); _ef.Estoura(Em(e, 1.5f), 24, H("#bff4ff")); Fala?.Invoke("O Lich ergue os mortos!", Em(e, 5), H("#7fe3ff")); }
         public override void CuraVizinhos(Inimigo e) { Anel(Em(e), 7, H("#5fe0a0")); _ef.Estoura(Em(e, 1.5f), 8, H("#7fffc0")); }
         public override void Divide(Inimigo e) { _ef.Estoura(Em(e, 1), 16, H("#a8e05f")); }

@@ -21,7 +21,7 @@ namespace TorreDasRunas
         public virtual void Atira(Tiro s) { } public virtual void TiroBate(Tiro s) { } public virtual void TiroSome(Tiro s) { } public virtual void Bate(Inimigo e, double dano) { }
         public virtual void Invoca(Inimigo e) { } public virtual void CuraVizinhos(Inimigo e) { } public virtual void Divide(Inimigo e) { }
         public virtual void Lanca(int feitico, double x, double y, double z, bool cristal) { } public virtual void FeiticoBate(int feitico, double x, double z, List<Inimigo> quem) { } public virtual void Sinfonia(string[] trio) { }
-        public virtual void GolpeComeca(Inimigo e, DadoGolpe g) { } public virtual void GolpeAcerta(double dano) { } public virtual void GolpeAcaba(Inimigo e, bool defendeu, bool curou) { } public virtual void GolpeSome() { }
+        public virtual void GolpeComeca(Inimigo e, DadoGolpe g) { } public virtual void GolpeAcerta(double dano) { } public virtual void GolpeAcaba(Inimigo e, bool defendeu, bool curou) { } public virtual void GolpeSome() { } public virtual void Reliquia(Inimigo e, int qual, DadoRaridade rar) { } public virtual void Bestiario(Inimigo e, bool nova, int estrelas) { }
         public virtual void Comeca(bool lua) { } public virtual void Vence(int horda, double bonus, int proxima, bool lua) { } public virtual void Perde(double mana) { }
     }
 
@@ -33,17 +33,18 @@ namespace TorreDasRunas
         readonly Economia _e; public Palco P = new Palco(); public Func<double> Sorte;
         public bool Ativa { get; private set; } public bool Lua { get; private set; } public bool Perdeu; public double Escudo; public int Total { get; private set; }
         public readonly List<Inimigo> Inimigos = new List<Inimigo>(); readonly Queue<DadoInimigo> _fila = new Queue<DadoInimigo>(); public readonly List<Tiro> Tiros = new List<Tiro>();
-        double _a0, _soma, _somaT, _segura, _t; public int Faltam { get { return Inimigos.Count + _fila.Count; } }
+        double _dura, _a0, _soma, _somaT, _segura, _t; public int Faltam { get { return Inimigos.Count + _fila.Count; } }
 
-        public Batalha(Economia e) { _e = e; var r = new Random(); Sorte = r.NextDouble; Escudo = e.EscudoMax; Pronto = new double[e.D.feiticos.Length]; }
+        public Batalha(Economia e) { _e = e; var r = new Random(); Sorte = r.NextDouble; Escudo = e.EscudoMax; Pronto = new double[e.D.feiticos.Length]; Desde = new double[Pronto.Length]; }
 
         // ---------- números da horda ----------
         public static double VidaBase(int nivel) { return 15 * Math.Pow(1.28, nivel - 1); }
         public static int Quantos(int n) { return Math.Min(6 + (int)Math.Floor(n * 0.8), 30); }
+        public int QuantosVem(int n) { return Quantos(n) + 2 * _e.Pacto("multidao"); }
         public static double FragmentosPorAbate(int nivel) { return Math.Ceiling(1 + nivel * 0.5); }
         public int NivelDe(int horda) { return horda + 2 * Math.Min(_e.Circulo, 6); } // o Círculo só pesa nas hordas até o 6
         public int Nivel { get { return NivelDe(_e.E.horda); } }
-        public double DanoDo(DadoInimigo f) { return 2 * Math.Pow(1.22, Nivel - 1) * f.bate; }
+        public double DanoDo(DadoInimigo f) { return 2 * Math.Pow(1.22, Nivel - 1) * f.bate * _e.PactoDano; }
         static List<int> Tipos(int n)
         {
             var p = n < 3 ? new List<int> { 0 } : n < 6 ? new List<int> { 0, 1 } : n < 9 ? new List<int> { 0, 1, 2 } : n < 14 ? new List<int> { 0, 1, 2, 4, 4 } : n < 19 ? new List<int> { 0, 1, 2, 4, 4, 5 } : n < 30 ? new List<int> { 0, 1, 2, 4, 4, 5, 6 } : new List<int> { 0, 1, 2, 4, 4, 5, 6, 8 };
@@ -53,7 +54,7 @@ namespace TorreDasRunas
         // segundos de tiros que a horda inteira aguenta: as fracas demais são puladas depois de uma vitória
         double Peso(int n)
         {
-            var tipos = Tipos(n); int q = Quantos(n); double hp = VidaBase(NivelDe(n)), t = 0; Func<DadoInimigo, double> vida = f => f.vida * (f.divide ? 1.6 : 1) * (f.chama ? 1.5 : 1) / (f.casca < 1 ? 1 - f.casca : 1);
+            var tipos = Tipos(n); int q = QuantosVem(n); double hp = VidaBase(NivelDe(n)) * _e.PactoVida, t = 0; Func<DadoInimigo, double> vida = f => f.vida * (f.chefe ? _e.PactoChefe : 1) * (f.divide ? 1.6 : 1) * (f.chama ? 1.5 : 1) / (f.casca < 1 ? 1 - f.casca : 1);
             for (int i = 0; i < q; i++) t += vida(_e.D.inimigos[tipos[(i * 7 + n) % tipos.Count]]); if (n % 5 == 0) t += vida(ChefeDa(n)); return t * hp / _e.DanoDoRaio;
         }
         public int Proxima(int n) { int p = n + 1, rec = Math.Max(_e.E.recorde, n), teto = (rec / 5 + 1) * 5; while (p < teto && Peso(p) <= Facil) p++; return p; }
@@ -61,7 +62,7 @@ namespace TorreDasRunas
         // ---------- começo e fim ----------
         public bool Comeca()
         {
-            if (Ativa || !_e.HordasAbertas) return false; int n = _e.E.horda, q = Quantos(n); var tipos = Tipos(n); _fila.Clear(); Inimigos.Clear(); Tiros.Clear();
+            if (Ativa || !_e.HordasAbertas) return false; int n = _e.E.horda, q = QuantosVem(n); _dura = 0; var tipos = Tipos(n); _fila.Clear(); Inimigos.Clear(); Tiros.Clear();
             for (int i = 0; i < q; i++) _fila.Enqueue(_e.D.inimigos[tipos[(int)Math.Floor(Sorte() * tipos.Count)]]); if (n % 5 == 0) _fila.Enqueue(ChefeDa(n));
             Ativa = true; Total = _fila.Count; _a0 = Sorte() * 6.28; _soma = _somaT = 0; _segura = Carga; RaioPara(); GolpeLimpa(); Escudo = _e.EscudoMax;
             // Lua de Sangue: inimigos com 30% mais vida e o dobro de Fragmentos
@@ -73,21 +74,49 @@ namespace TorreDasRunas
         void Acaba(bool perdeu)
         {
             var s = _e.E; bool lua = Lua; if (lua && !perdeu) s.luasVencidas++; Lua = false; int n = s.horda; Limpa(); Perdeu = perdeu;
-            if (!perdeu) { double bonus = Math.Ceiling(FragmentosPorAbate(Nivel) * 3 * _e.Saque); s.fragmentos += bonus; int p = Proxima(n); s.recorde = Math.Max(s.recorde, n); s.horda = p; s.serie++; P.Vence(n, bonus, p, lua); }
+            if (!perdeu) { double bonus = Math.Ceiling(FragmentosPorAbate(Nivel) * 3 * _e.Saque * _e.PactoSaque); s.fragmentos += bonus; int p = Proxima(n); s.recorde = Math.Max(s.recorde, n); s.horda = p; s.serie++; { int l = _e.Nivel("reservatorio"); if (l > 0) _e.Ganhar(_e.ManaPorSegundo * _dura * 0.2 * l); } P.Vence(n, bonus, p, lua); }
             else { double leva = s.mana * 0.1; s.mana -= leva; s.horda = Math.Max(1, n - 1); s.serie = _e.Tem("baluarte") ? s.serie / 2 : 0; P.Perde(leva); }
         }
-        /// <summary>Ao amanhecer: 30 segundos de produção, se a noite não foi perdida. O escudo volta inteiro.</summary>
-        public double Amanhece() { double v = Perdeu ? 0 : _e.ManaPorSegundo * 30; Perdeu = false; if (v > 0) _e.Ganhar(v); Escudo = _e.EscudoMax; return v; }
+        /// <summary>Ao amanhecer: 30 segundos de produção mais os bônus da noite contados sobre o dia que passou, se a noite não foi perdida. O escudo volta inteiro.</summary>
+        public double Amanhece(double dia) { double m = _e.MultNoite, v = Perdeu ? 0 : _e.ManaPorSegundo / m * (30 + (m - 1) * Math.Min(90, dia)); Perdeu = false; if (v > 0) _e.Ganhar(v); Escudo = _e.EscudoMax; return v; }
+
+        // ---------- hordas com o jogo fechado: a torre luta sozinha, uma horda por noite, até a primeira que não vence ----------
+        public class Vigia { public int Vencidas, Ultima; public double Fragmentos; public string Parou = ""; }
+        /// <summary>Segundos que a torre leva para vencer a horda n sozinha, ou 0 se perde.</summary>
+        public double Simula(int n)
+        {
+            int nivel = NivelDe(n), q = QuantosVem(n); var tipos = Tipos(n); var L = new List<DadoInimigo>(); for (int i = 0; i < q; i++) L.Add(_e.D.inimigos[tipos[(i * 7 + n) % tipos.Count]]); if (n % 5 == 0) L.Add(ChefeDa(n));
+            double hp0 = VidaBase(nivel) * _e.PactoVida, atk = 2 * Math.Pow(1.22, nivel - 1) * _e.PactoDano, dps = _e.DanoDoRaio, lento = _e.Lentidao, tot = 0; Func<DadoInimigo, double> vida = f => hp0 * f.vida * (f.chefe ? _e.PactoChefe : 1) * (f.divide ? 1.6 : 1) * (f.chama ? 1.5 : 1), casca = f => f.casca < 1 ? 1 - f.casca : 1;
+            foreach (var f in L) tot += vida(f) / casca(f); if (tot <= dps * 12) return 12 + L.Count * 0.25; if (tot > dps * 900) return 0; double w0 = _e.EscudoMax, w = w0, g = _e.Regenera * w0, t = 0, dt = 0.25; int m = L.Count; var hp = new double[m]; var d = new double[m]; var k = new double[m]; for (int i = 0; i < m; i++) { hp[i] = vida(L[i]); d[i] = 1; }
+            while (t < 900)
+            {
+                t += dt; int a = -1; for (int i = 0; i < m; i++) if (hp[i] > 0 && (a < 0 || d[i] < d[a])) a = i; if (a >= 0) hp[a] -= dps * dt * casca(L[a]); int vivos = 0;
+                for (int i = 0; i < m; i++) { if (hp[i] <= 0) continue; vivos++; var f = L[i]; double para = f.para; if (d[i] > para) d[i] = Math.Max(para, d[i] - dt / 30 * f.veloz * lento); else { k[i] -= dt; if (k[i] <= 0) { k[i] = f.tiro != "" ? f.cada : 1; w -= atk * f.bate; } } }
+                w = Math.Min(w0, w + g * dt); if (w <= 0) return 0; if (vivos == 0) return t;
+            }
+            return 0;
+        }
+        public Vigia Fora(double segundos)
+        {
+            var o = new Vigia(); if (!_e.HordasAbertas || !(segundos > 60) || _e.Tregua) return o; double resta = Math.Min(segundos, _e.HorasDeVigilia * 3600); var s = _e.E;
+            for (int v = 0; v < 5000; v++)
+            {
+                int n = s.horda; double pede = 90 + 25 * 0.3; if (resta < pede) { o.Parou = "tempo"; break; } double t = Simula(n); if (t <= 0) { o.Parou = "forte"; break; } resta -= pede + t + 8;
+                double por = FragmentosPorAbate(NivelDe(n)), l = _e.Saque * _e.PactoSaque; int q = QuantosVem(n) + (n % 5 == 0 ? 1 : 0); double fr = Math.Ceiling(por * l) * q + (n % 5 == 0 ? Math.Ceiling(por * 7 * l) : 0) + Math.Ceiling(por * 3 * l);
+                int p = Proxima(n); s.fragmentos += fr; o.Fragmentos += fr; s.abates += q; s.recorde = Math.Max(s.recorde, n); s.horda = p; s.serie++; o.Vencidas++; o.Ultima = n;
+            }
+            return o;
+        }
 
         void Nasce(DadoInimigo f, double ang, double dist)
         {
-            double hp = VidaBase(Nivel) * f.vida * (Lua ? 1.3 : 1); var e = new Inimigo { F = f, Vida = hp, Max = hp, Dist = dist, Ang = ang, Passo = Sorte() * 6 }; Inimigos.Add(e); P.Nasce(e);
+            double hp = VidaBase(Nivel) * f.vida * _e.PactoVida * (f.chefe ? _e.PactoChefe : 1) * (Lua ? 1.3 : 1); var e = new Inimigo { F = f, Vida = hp, Max = hp, Dist = dist, Ang = ang, Passo = Sorte() * 6 }; Inimigos.Add(e); P.Nasce(e);
         }
 
         // ---------- um passo ----------
         public void Passo(double dt)
         {
-            _t += dt; for (int i = 0; i < Pronto.Length; i++) Pronto[i] = Math.Max(0, Pronto[i] - dt); Orbes(dt); if (!Ativa) return;
+            _t += dt; for (int i = 0; i < Pronto.Length; i++) { Pronto[i] = Math.Max(0, Pronto[i] - dt); Desde[i] += dt; } Orbes(dt); if (!Ativa) return; _dura += dt; { double g = _e.Regenera; if (g > 0 && Escudo > 0) Escudo = Math.Min(_e.EscudoMax, Escudo + _e.EscudoMax * g * dt); }
             for (int k = 0; k < PorQuadro && _fila.Count > 0; k++) { int i = Total - _fila.Count; double passo = Math.PI * 2 / Total; var f = _fila.Dequeue(); double a = _a0 + (i + (Sorte() - 0.5) * 0.7) * passo; Nasce(f, a, 1 + Sorte() * 0.08); }
             double lento = _e.Lentidao; _somaT -= dt;
             for (int i = 0; i < Inimigos.Count; i++)
@@ -115,12 +144,21 @@ namespace TorreDasRunas
         void VoamTiros(double dt) { for (int i = 0; i < Tiros.Count; i++) { var s = Tiros[i]; s.T += dt; if (s.K >= 1) { Escudo -= s.Dano; P.TiroBate(s); Tiros.RemoveAt(i--); } } }
 
         // ---------- dano ----------
-        void Fere(Inimigo e, double d) { if (!e.Vivo) return; if (e.F.chefe) { if (_e.Tem("selo")) d *= 2; if (e.Tonto > 0) d *= 1.5; } e.Vida -= d; e.Bateu = 0.12; if (!e.Vivo) Morre(e); }
+        void Fere(Inimigo e, double d) { if (!e.Vivo) return; if (e.F.chefe) { if (_e.Tem("selo")) d *= 2; d *= (1 + _e.Reliquia("boss")) * (1 + 0.5 * _e.Nivel("golpe")) * _e.FxM("boss"); if (e.Tonto > 0) d *= 1.5; } e.Vida -= d; e.Bateu = 0.12; if (!e.Vivo) Morre(e); }
         void Morre(Inimigo e)
         {
-            var s = _e.E; double fr = Math.Ceiling(FragmentosPorAbate(Nivel) * (e.F.chefe ? 8 : 1) * _e.Saque * (Lua ? 2 : 1)); s.fragmentos += fr; s.abates++; if (e.F.id == "troll") s.trolls++; if (e.F.id == "lich") s.liches++;
+            var s = _e.E; double fr = Math.Ceiling(FragmentosPorAbate(Nivel) * (e.F.chefe ? 8 : 1) * _e.Saque * _e.PactoSaque * (Lua ? 2 : 1)); s.fragmentos += fr; s.abates++; int nota = _e.Anota(e.F); if (nota > 0) P.Bestiario(e, nota == 1, _e.Estrelas(Array.IndexOf(_e.D.inimigos, e.F))); Vigilia(e); if (e.F.id == "troll") s.trolls++; if (e.F.id == "lich") s.liches++;
             if (e.F.divide && !e.Pequeno) { s.gosmas++; for (int i = 0; i < 2; i++) { Nasce(e.F, e.Ang + (i > 0 ? 0.05 : -0.05), Math.Min(1, e.Dist + 0.02)); var g = Inimigos[Inimigos.Count - 1]; g.Pequeno = true; g.Vida = g.Max = e.Max * 0.35; Total++; } P.Divide(e); if (_e.Tem("geleia")) _e.Ganhar(_e.ManaPorSegundo * 30); }
+            double suga = Math.Min(_e.Reliquia("leech"), 0.05); if (suga > 0) Escudo = Math.Min(_e.EscudoMax, Escudo + _e.EscudoMax * suga);
+            double seg = (_e.Tem("tre3") ? 20 : 0) * (e.F.chefe ? 10 : 1) + 5 * _e.Vale("d_alma"); if (seg > 0) _e.Ganhar(_e.ManaPorSegundo * seg);
+            if (e.F.chefe || Sorte() < _e.ChanceDeReliquia) { int q = _e.AchaReliquia(e.F.chefe, Sorte, out var rar); s.reliquiaNova = true; P.Reliquia(e, q, rar); }
             P.Morre(e, fr);
+        }
+        // Vigília do Cajado: cada abate adianta a recarga dos feitiços (nunca abaixo de 4 s por feitiço)
+        void Vigilia(Inimigo e)
+        {
+            int l = _e.Nivel("vigilia"); if (l < 1) return; if (_e.Tem("guardiao")) Escudo = Math.Min(_e.EscudoMax, Escudo + _e.EscudoMax * (e.F.chefe ? 0.05 : 0.01));
+            double corta = 0.1 * l * (e.F.chefe ? 5 : 1) * (1 + Math.Min(_e.Reliquia("vigil"), 1)) * (_e.Tem("vigia") ? 2 : 1); for (int i = 0; i < Pronto.Length; i++) if (Pronto[i] > 0) Pronto[i] = Math.Max(Math.Max(0, 4 - Desde[i]), Pronto[i] - corta);
         }
         /// <summary>O jogador tocou num inimigo. Devolve o dano.</summary>
         public double Toca(Inimigo e) { double d = e.Pequeno && _e.Tem("dissolver") ? e.Vida + 1 : _e.DanoDoToque * (e.F.casca < 1 && _e.Tem("martelo") ? 3 : 1); Fere(e, d); return d; }
@@ -144,13 +182,13 @@ namespace TorreDasRunas
         }
 
         // ---------- feitiços ----------
-        public readonly double[] Pronto; public int Mirando = -1; class Orbe { public int I; public double T, X, Z; } readonly List<Orbe> _orbes = new List<Orbe>(); readonly List<KeyValuePair<string, double>> _trio = new List<KeyValuePair<string, double>>();
+        public readonly double[] Pronto, Desde; public int Mirando = -1; class Orbe { public int I; public double T, X, Z; } readonly List<Orbe> _orbes = new List<Orbe>(); readonly List<KeyValuePair<string, double>> _trio = new List<KeyValuePair<string, double>>();
         public bool PodeLancar(int i) { return Ativa && _e.E.feiticos[i] > 0 && Pronto[i] <= 0; }
         /// <summary>Toque no botão: os de mira esperam o toque no chão, os outros saem na hora.</summary>
         public void Usa(int i) { if (!PodeLancar(i)) return; if (_e.D.feiticos[i].mira) { Mirando = Mirando == i ? -1 : i; return; } Lanca(i, 0, 0); }
         public void Lanca(int i, double x, double z)
         {
-            if (!PodeLancar(i)) return; Mirando = -1; var f = _e.D.feiticos[i]; Sinfonia(f.id); Pronto[i] = _e.Recarga(i, _e.E.feiticos[i]); double y = 0.8; bool cristal = false;
+            if (!PodeLancar(i)) return; Mirando = -1; var f = _e.D.feiticos[i]; Sinfonia(f.id); Pronto[i] = _e.Recarga(i, _e.E.feiticos[i]); Desde[i] = 0; double y = 0.8; bool cristal = false;
             Inimigo m = null; if (f.id == "raio") m = MaisForte(null); else if (f.id == "cadeia") foreach (var e in Inimigos) if (e.Vivo && (m == null || !(m.Raio < e.Raio))) m = e;
             if (m != null) { x = m.X; z = m.Z; } else if (f.id != "fogo") cristal = true;
             _orbes.Add(new Orbe { I = i, X = x, Z = z }); P.Lanca(i, x, y, z, cristal);

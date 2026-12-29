@@ -15,9 +15,11 @@ Para criar o jogo como programa: **Torre das Runas > Criar o jogo para Windows**
 Feche o Unity, extraia o zip por cima da pasta antiga (aceite substituir) e abra de novo. O progresso continua.
 
 ## Já dá para jogar
-Toque no cristal com combo, 14 familiares com casa e rotina, 300 melhorias, Círculos Estelares, a torre que cresce, dia e noite, Despertar com runas, ganhos com o jogo fechado, sons e progresso salvo.
+Toque no cristal com combo, 14 familiares com casa e rotina, 349 melhorias, Círculos Estelares, a torre que cresce, dia e noite, Despertar com runas, ganhos com o jogo fechado, sons e progresso salvo.
 
 Hordas à noite, a partir do Círculo Estelar 3: 12 inimigos (dois são chefes, com golpes que se defendem tocando), Lua de Sangue, escudo mágico, raio do cristal, 6 feitiços (botões ou teclas 1 a 6) e 7 melhorias da torre na aba Batalha. Para não esperar, use o botão **Esperar até a noite**.
 
+Relíquias e bestiário na aba Colecionáveis, dificuldade da horda (4 pactos), Trégua da Lua, Bênção do Dia (botão do brilho, no alto), Caminho do Arquimago (Aurora ou Eclipse, no Círculo Estelar 10) e a Árvore Rúnica inteira, na aba Despertar: 10 marcos, 163 nós, Escriba, reembolso e compra automática. Alguns nós só valem quando a parte deles chegar; o cartão do nó avisa.
+
 ## Ainda não veio
-Dificuldade da horda, relíquias, bestiário, árvore rúnica, mascote, treinos, atividades, cosméticos, mercador, reinos, festas, música, animais e outros enfeites vivos do cenário.
+Mascote, treinos, atividades, cometas e Chuva de Mana, cosméticos, mercador, reinos, festas, música, animais e outros enfeites vivos do cenário.

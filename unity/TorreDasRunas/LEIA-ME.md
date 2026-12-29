@@ -15,7 +15,7 @@ Para criar o jogo como programa: **Torre das Runas > Criar o jogo para Windows**
 Feche o Unity, extraia o zip por cima da pasta antiga (aceite substituir) e abra de novo. O progresso continua.
 
 ## Já dá para jogar
-Toque no cristal com combo, 14 familiares com casa e rotina, 393 melhorias, Círculos Estelares, a torre que cresce, dia e noite, Despertar com runas, ganhos com o jogo fechado, sons e progresso salvo.
+Toque no cristal com combo, 14 familiares com casa e rotina, 444 melhorias, Círculos Estelares, a torre que cresce, dia e noite, Despertar com runas, ganhos com o jogo fechado, sons e progresso salvo.
 
 Hordas à noite, a partir do Círculo Estelar 3: 12 inimigos (dois são chefes, com golpes que se defendem tocando), Lua de Sangue, escudo mágico, raio do cristal, 6 feitiços (botões ou teclas 1 a 6) e 7 melhorias da torre na aba Batalha. Para não esperar, use o botão **Esperar até a noite**.
 
@@ -29,5 +29,7 @@ Seis treinos do mago na aba Treinos: Runas de Memória, Desenhar o Selo, Esferas
 
 Aba Atividades: três tarefas por dia, Jardim de Ervas (as plantas crescem com o jogo fechado), Poço dos Desejos e Lago dos Peixes, que a câmera mostra de perto para pescar. Cada lugar abre com o familiar que mora perto dele. De tempos em tempos uma constelação aparece em volta da torre: toque nas estrelas na ordem. O atlas e o Diário de Pesca ficam em Colecionáveis.
 
+O resto das Atividades: Contrato do Conselho (metas com prazo e prêmio), Biblioteca Arcana (6 livros, um por vez, que se leem mesmo com o jogo fechado), Caldeirão de Elixires e o Presente do Dia, no botão do baú, no alto. O pergaminho, o livro e o caldeirão aparecem ao lado do mago enquanto estão em uso, e a gema do cajado muda de cor e tamanho conforme a magia que está pronta.
+
 ## Ainda não veio
-Contratos do Conselho, cofre rúnico, biblioteca, caldeirão, presente do dia, Expansão do Castelo, cosméticos, mercador, reinos, festas, música, animais e outros enfeites vivos do cenário.
+Expansão do Castelo, Fusão de Runas, Forja do Cajado, cosméticos, mercador, duelo de magos, reinos, festas, conquistas, música, animais e outros enfeites vivos do cenário.

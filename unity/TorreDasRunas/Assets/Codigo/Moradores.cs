@@ -17,6 +17,7 @@ namespace TorreDasRunas
         }
         /// <summary>Na horda: para onde o cajado aponta (ângulo do original).</summary>
         public bool Luta; public float Mira;
+        public Transform Gema { get { return _gema; } }
         public Vector3 PontaDoCajado { get { return _gema.position; } }
         public void Magia() { _magia = 0; }
         public void Passo(float dt, float t, Mundo m)

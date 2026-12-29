@@ -85,7 +85,7 @@ namespace TorreDasRunas
         /// <summary>Pesca o peixe i. Devolve a mana; dois: vieram dois de uma vez.</summary>
         public double Pesca(int i, double sorte, double fragmentosPorAbate, out bool dois)
         {
-            var f = D.peixes[i]; dois = Tem("pf_azul3") && sorte < 0.25; int q = dois ? 2 : 1; double v = Math.Max(20, ManaDeAgora * (Tem("vara") ? 2 : 1) * _pesca * 60 * f.minutos) * q; Ganhar(v); E.peixes[i] += q; if (f.xp > 0) GanhaXp(f.xp * q * (f.id == "runa" ? _peixeXp : 1)); if (f.fragmentos > 0) E.fragmentos += Math.Ceiling((HordasAbertas ? fragmentosPorAbate : 2) * f.fragmentos * q * _peixeFrag); return v;
+            var f = D.peixes[i]; dois = Tem("pf_azul3") && sorte < 0.25; int q = dois ? 2 : 1; bool abertas = HordasAbertas; double v = Math.Max(20, ManaDeAgora * (Tem("vara") ? 2 : 1) * _pesca * 60 * f.minutos) * q; Ganhar(v); E.peixes[i] += q; if (f.xp > 0) GanhaXp(f.xp * q * (f.id == "runa" ? _peixeXp : 1)); if (f.fragmentos > 0) E.fragmentos += Math.Ceiling((abertas ? fragmentosPorAbate : 2) * f.fragmentos * q * _peixeFrag); return v;
         }
 
         // ---------- constelações ----------

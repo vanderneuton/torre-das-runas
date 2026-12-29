@@ -137,7 +137,7 @@ namespace TorreDasRunas
         double MultArvore { get { int c = Nivel("coro"); return _arvProd * (c > 0 ? 1 + 0.01 * c * Math.Min(6, Familiares / 200) : 1); } }
         public double PorRuna { get { return 5 + Nivel("runico") + Nivel("runamestra") + 2 * Nivel("runaprimeva"); } }
         double MultDasRunasGanhas { get { return (1 + 0.1 * Nivel("bolsa") + 0.1 * Nivel("fortuna") + 0.2 * Nivel("heranca")) * X("ciclo", 2) * PremioDosMarcos("rune") * FxM("rune"); } }
-        double Desconto { get { return 1 - 0.02 * Nivel("sangueant") - 0.02 * Nivel("pechincha"); } }
+        double Desconto { get { return (1 - 0.02 * Nivel("sangueant") - 0.02 * Nivel("pechincha")) * (1 - 0.01 * Lido("economia")); } }
 
         // ---------- relíquias ----------
         // até o nível 25 cada nível vale inteiro; depois rende cada vez menos

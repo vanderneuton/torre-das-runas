@@ -13,7 +13,7 @@ namespace TorreDasRunas
         // ---------- a aba ----------
         string AssinaDasAtividades()
         {
-            string s = _e.Hoje + _e.JardimAberto + _e.PocoAberto + _e.LagoAberto + _canteiro + "," + _e.Canteiros + _e.E.poco.moedas + (_e.FaltaPoco > 0); foreach (var t in _e.Tarefas) s += t.id + (t.pego ? "p" : t.fez >= t.meta ? "r" : "") + ","; for (int i = 0; i < _e.Canteiros; i++) s += _e.CanteiroDe(i).planta + (_e.Pronta(i) ? "r" : _e.Cresceu(i) < 0.3 ? "b" : "g"); foreach (var d in _e.D.sementes) s += _e.SementeAberta(d) ? 1 : 0; return s;
+            string s = _e.Hoje + _e.JardimAberto + _e.PocoAberto + _e.LagoAberto + _canteiro + "," + _e.Canteiros + _e.E.poco.moedas + (_e.FaltaPoco > 0); foreach (var t in _e.Tarefas) s += t.id + (t.pego ? "p" : t.fez >= t.meta ? "r" : "") + ","; for (int i = 0; i < _e.Canteiros; i++) s += _e.CanteiroDe(i).planta + (_e.Pronta(i) ? "r" : _e.Cresceu(i) < 0.3 ? "b" : "g"); foreach (var d in _e.D.sementes) s += _e.SementeAberta(d) ? 1 : 0; return s + AssinaDoConselho();
         }
         string Dono(string id) { return _e.D.familiares[_e.Indice(id)].nome; }
         void MontaAtividades()
@@ -25,6 +25,7 @@ namespace TorreDasRunas
                 var f = Fila(corpo); f.style.marginTop = 4; f.style.marginBottom = 6; Ficha(f, "i_mana", () => Numeros.Fmt(_e.PremioTarefa)); if (_e.HordasAbertas) Ficha(f, "i_shard", () => Numeros.Fmt(_e.FragmentosTarefa)); var cheia = Trilho(corpo, Verde); var l = Linha(corpo); l.style.justifyContent = Justify.SpaceBetween; l.style.marginTop = 6; var n = Texto("", 14, Creme); l.Add(n);
                 _vivos.Add(() => { cheia.style.width = Length.Percent((float)(q.fez / q.meta) * 100); n.text = Numeros.Fmt(Math.Floor(q.fez)) + " de " + Numeros.Fmt(q.meta); }); if (t.fez >= t.meta) Botao2(l, () => "Receber", () => true, Botao, () => AoReceberTarefa?.Invoke(q));
             }
+            MontaContrato();
             Secao("b_at_gar", "Jardim de Ervas"); if (!_e.JardimAberto) Fechado("b_at_broto", "O jardim abre quando você descobrir " + Dono("sala") + "."); else MontaJardim();
             Secao("i_coin", "Poço dos Desejos"); if (!_e.PocoAberto) Fechado("i_coin", "O poço abre quando você descobrir " + Dono("wyrm") + ".");
             else
@@ -35,6 +36,7 @@ namespace TorreDasRunas
             }
             Secao("b_peixe_azul", "Lago dos Peixes"); if (!_e.LagoAberto) Fechado("b_peixe_azul", "O lago abre quando você descobrir " + Dono("grifo") + ".");
             else { var c = CartaoDe("b_peixe_lume", Agua, out var corpo); _lista.Add(c); corpo.Add(Titulo("Pesca", 17, Creme)); var x = Texto("Toque no peixe enquanto ele está no ar. As metas e os prêmios ficam no Diário de Pesca, em Colecionáveis.", 14, Claro); x.style.marginBottom = 6; corpo.Add(x); Botao2(corpo, () => _noLago ? "Voltar para a torre" : "Ir para o lago", () => !B.Ativa, Botao, () => { if (_noLago) AoSairDoLago?.Invoke(); else AoIrAoLago?.Invoke(); }); }
+            MontaBiblioteca(); MontaCaldeirao();
         }
         void Fechado(string icone, string s) { var c = CartaoDe(icone, H("#2a3350"), out var corpo); c.style.opacity = 0.8f; corpo.style.justifyContent = Justify.Center; corpo.Add(Texto(s, 14, Creme)); _lista.Add(c); }
         void Ficha(VisualElement pai, string icone, Func<string> s) { var x = Linha(pai); x.style.marginRight = 12; x.Add(Icone(icone, 20, 0)); var l = Texto("", 14, Creme); l.style.marginLeft = 4; x.Add(l); _vivos.Add(() => l.text = s()); }

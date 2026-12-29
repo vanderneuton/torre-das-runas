@@ -8031,6 +8031,492 @@
    "meta": 1
   }
  ],
+ "contratos": [
+  {
+   "id": "toques",
+   "texto": "Toque o cristal {n} vezes",
+   "meta": 250,
+   "minutos": 5,
+   "premio": 180
+  },
+  {
+   "id": "cometas",
+   "texto": "Pegue {n} cometas",
+   "meta": 2,
+   "minutos": 20,
+   "premio": 420
+  },
+  {
+   "id": "mana",
+   "texto": "Junte {n} de mana",
+   "meta": 0,
+   "minutos": 10,
+   "premio": 300
+  },
+  {
+   "id": "erupcoes",
+   "texto": "Provoque {n} Erupções do cajado",
+   "meta": 3,
+   "minutos": 8,
+   "premio": 360
+  },
+  {
+   "id": "compassos",
+   "texto": "Toque {n} vezes no compasso da gema",
+   "meta": 15,
+   "minutos": 6,
+   "premio": 300
+  },
+  {
+   "id": "rajadas",
+   "texto": "Solte {n} Rajadas Rúnicas",
+   "meta": 4,
+   "minutos": 10,
+   "premio": 360
+  }
+ ],
+ "livros": [
+  {
+   "id": "tratado",
+   "nome": "Tratado da Mana",
+   "texto": "Toda a mana que você produz aumenta.",
+   "efeito": "+{n}% de produção",
+   "cada": 5,
+   "custo": 2000,
+   "segundos": 300,
+   "icone": "i_mana",
+   "cor": "#22606c"
+  },
+  {
+   "id": "toque",
+   "nome": "Arte do Toque",
+   "texto": "Cada toque no cristal rende mais mana.",
+   "efeito": "+{n}% de mana por toque",
+   "cada": 10,
+   "custo": 5000,
+   "segundos": 300,
+   "icone": "i_hand",
+   "cor": "#5c3494"
+  },
+  {
+   "id": "economia",
+   "nome": "Economia Arcana",
+   "texto": "Invocar familiares fica mais barato.",
+   "efeito": "familiares {n}% mais baratos",
+   "cada": 1,
+   "custo": 20000,
+   "segundos": 600,
+   "icone": "i_coin",
+   "cor": "#2c6236"
+  },
+  {
+   "id": "cronos",
+   "nome": "Cronomancia",
+   "texto": "Os próximos estudos terminam mais rápido.",
+   "efeito": "estudos {n}% mais rápidos",
+   "cada": 5,
+   "custo": 100000,
+   "segundos": 900,
+   "icone": "i_hourglass",
+   "cor": "#2c4488"
+  },
+  {
+   "id": "cerco",
+   "nome": "Táticas de Cerco",
+   "texto": "A torre bate mais forte nas hordas.",
+   "efeito": "+{n}% de dano na horda",
+   "cada": 10,
+   "custo": 500000,
+   "segundos": 1200,
+   "icone": "i_sword",
+   "cor": "#80282e"
+  },
+  {
+   "id": "fauna",
+   "nome": "Zoologia Mágica",
+   "texto": "A raposa sobe de nível mais rápido.",
+   "efeito": "+{n}% de experiência da raposa",
+   "cada": 10,
+   "custo": 2000000,
+   "segundos": 1200,
+   "icone": "i_paw",
+   "cor": "#884a1c"
+  }
+ ],
+ "elixires": [
+  {
+   "id": "vigor",
+   "nome": "Elixir do Vigor",
+   "texto": "toques ×3",
+   "minutos": 10,
+   "cor": "#ff7a5a",
+   "fundo": "#7a3a48"
+  },
+  {
+   "id": "fartura",
+   "nome": "Elixir da Fartura",
+   "texto": "produção ×1,5",
+   "minutos": 15,
+   "cor": "#ffd24a",
+   "fundo": "#7a5c1c"
+  },
+  {
+   "id": "raposa",
+   "nome": "Elixir da Raposa",
+   "texto": "experiência da raposa ×2",
+   "minutos": 15,
+   "cor": "#ff9a3a",
+   "fundo": "#7a4424"
+  },
+  {
+   "id": "estelar",
+   "nome": "Elixir Estelar",
+   "texto": "chance de Centelha ×2",
+   "minutos": 10,
+   "cor": "#9ad8ff",
+   "fundo": "#34589a"
+  }
+ ],
+ "presentes": [
+  {
+   "texto": "10 min de produção",
+   "icones": [
+    "i_mana"
+   ],
+   "bau": false,
+   "segundos": 600,
+   "fragmentos": 0,
+   "raposa": false,
+   "runas": 0
+  },
+  {
+   "texto": "Fragmentos",
+   "icones": [
+    "i_shard"
+   ],
+   "bau": false,
+   "segundos": 0,
+   "fragmentos": 12,
+   "raposa": false,
+   "runas": 0
+  },
+  {
+   "texto": "30 min de produção",
+   "icones": [
+    "i_mana"
+   ],
+   "bau": false,
+   "segundos": 1800,
+   "fragmentos": 0,
+   "raposa": false,
+   "runas": 0
+  },
+  {
+   "texto": "Xp da raposa e refeições cheias",
+   "icones": [
+    "i_paw",
+    "i_fish"
+   ],
+   "bau": false,
+   "segundos": 0,
+   "fragmentos": 0,
+   "raposa": true,
+   "runas": 0
+  },
+  {
+   "texto": "1 hora de produção",
+   "icones": [
+    "i_mana"
+   ],
+   "bau": false,
+   "segundos": 3600,
+   "fragmentos": 0,
+   "raposa": false,
+   "runas": 0
+  },
+  {
+   "texto": "Muitos Fragmentos",
+   "icones": [
+    "i_shard"
+   ],
+   "bau": false,
+   "segundos": 0,
+   "fragmentos": 36,
+   "raposa": false,
+   "runas": 0
+  },
+  {
+   "texto": "Baú: 2 horas de produção e 3 Runas",
+   "icones": [
+    "i_mana",
+    "i_r1"
+   ],
+   "bau": true,
+   "segundos": 7200,
+   "fragmentos": 0,
+   "raposa": false,
+   "runas": 3
+  },
+  {
+   "texto": "10 min de produção",
+   "icones": [
+    "i_mana"
+   ],
+   "bau": false,
+   "segundos": 600,
+   "fragmentos": 0,
+   "raposa": false,
+   "runas": 0
+  },
+  {
+   "texto": "Fragmentos",
+   "icones": [
+    "i_shard"
+   ],
+   "bau": false,
+   "segundos": 0,
+   "fragmentos": 12,
+   "raposa": false,
+   "runas": 0
+  },
+  {
+   "texto": "30 min de produção",
+   "icones": [
+    "i_mana"
+   ],
+   "bau": false,
+   "segundos": 1800,
+   "fragmentos": 0,
+   "raposa": false,
+   "runas": 0
+  },
+  {
+   "texto": "Xp da raposa e refeições cheias",
+   "icones": [
+    "i_paw",
+    "i_fish"
+   ],
+   "bau": false,
+   "segundos": 0,
+   "fragmentos": 0,
+   "raposa": true,
+   "runas": 0
+  },
+  {
+   "texto": "1 hora de produção",
+   "icones": [
+    "i_mana"
+   ],
+   "bau": false,
+   "segundos": 3600,
+   "fragmentos": 0,
+   "raposa": false,
+   "runas": 0
+  },
+  {
+   "texto": "Muitos Fragmentos",
+   "icones": [
+    "i_shard"
+   ],
+   "bau": false,
+   "segundos": 0,
+   "fragmentos": 36,
+   "raposa": false,
+   "runas": 0
+  },
+  {
+   "texto": "Baú: 3 horas de produção e 4 Runas",
+   "icones": [
+    "i_mana",
+    "i_r1"
+   ],
+   "bau": true,
+   "segundos": 10800,
+   "fragmentos": 0,
+   "raposa": false,
+   "runas": 4
+  },
+  {
+   "texto": "10 min de produção",
+   "icones": [
+    "i_mana"
+   ],
+   "bau": false,
+   "segundos": 600,
+   "fragmentos": 0,
+   "raposa": false,
+   "runas": 0
+  },
+  {
+   "texto": "Fragmentos",
+   "icones": [
+    "i_shard"
+   ],
+   "bau": false,
+   "segundos": 0,
+   "fragmentos": 12,
+   "raposa": false,
+   "runas": 0
+  },
+  {
+   "texto": "30 min de produção",
+   "icones": [
+    "i_mana"
+   ],
+   "bau": false,
+   "segundos": 1800,
+   "fragmentos": 0,
+   "raposa": false,
+   "runas": 0
+  },
+  {
+   "texto": "Xp da raposa e refeições cheias",
+   "icones": [
+    "i_paw",
+    "i_fish"
+   ],
+   "bau": false,
+   "segundos": 0,
+   "fragmentos": 0,
+   "raposa": true,
+   "runas": 0
+  },
+  {
+   "texto": "1 hora de produção",
+   "icones": [
+    "i_mana"
+   ],
+   "bau": false,
+   "segundos": 3600,
+   "fragmentos": 0,
+   "raposa": false,
+   "runas": 0
+  },
+  {
+   "texto": "Muitos Fragmentos",
+   "icones": [
+    "i_shard"
+   ],
+   "bau": false,
+   "segundos": 0,
+   "fragmentos": 36,
+   "raposa": false,
+   "runas": 0
+  },
+  {
+   "texto": "Baú: 4 horas de produção e 5 Runas",
+   "icones": [
+    "i_mana",
+    "i_r1"
+   ],
+   "bau": true,
+   "segundos": 14400,
+   "fragmentos": 0,
+   "raposa": false,
+   "runas": 5
+  },
+  {
+   "texto": "10 min de produção",
+   "icones": [
+    "i_mana"
+   ],
+   "bau": false,
+   "segundos": 600,
+   "fragmentos": 0,
+   "raposa": false,
+   "runas": 0
+  },
+  {
+   "texto": "Fragmentos",
+   "icones": [
+    "i_shard"
+   ],
+   "bau": false,
+   "segundos": 0,
+   "fragmentos": 12,
+   "raposa": false,
+   "runas": 0
+  },
+  {
+   "texto": "30 min de produção",
+   "icones": [
+    "i_mana"
+   ],
+   "bau": false,
+   "segundos": 1800,
+   "fragmentos": 0,
+   "raposa": false,
+   "runas": 0
+  },
+  {
+   "texto": "Xp da raposa e refeições cheias",
+   "icones": [
+    "i_paw",
+    "i_fish"
+   ],
+   "bau": false,
+   "segundos": 0,
+   "fragmentos": 0,
+   "raposa": true,
+   "runas": 0
+  },
+  {
+   "texto": "1 hora de produção",
+   "icones": [
+    "i_mana"
+   ],
+   "bau": false,
+   "segundos": 3600,
+   "fragmentos": 0,
+   "raposa": false,
+   "runas": 0
+  },
+  {
+   "texto": "Muitos Fragmentos",
+   "icones": [
+    "i_shard"
+   ],
+   "bau": false,
+   "segundos": 0,
+   "fragmentos": 36,
+   "raposa": false,
+   "runas": 0
+  },
+  {
+   "texto": "10 min de produção",
+   "icones": [
+    "i_mana"
+   ],
+   "bau": false,
+   "segundos": 600,
+   "fragmentos": 0,
+   "raposa": false,
+   "runas": 0
+  },
+  {
+   "texto": "Fragmentos",
+   "icones": [
+    "i_shard"
+   ],
+   "bau": false,
+   "segundos": 0,
+   "fragmentos": 12,
+   "raposa": false,
+   "runas": 0
+  },
+  {
+   "texto": "Baú: 8 horas de produção e 8 Runas",
+   "icones": [
+    "i_mana",
+    "i_r1"
+   ],
+   "bau": true,
+   "segundos": 28800,
+   "fragmentos": 0,
+   "raposa": false,
+   "runas": 8
+  }
+ ],
  "viagens": [
   {
    "id": "bosque",
@@ -8839,6 +9325,48 @@
    ]
   },
   {
+   "id": "paciente",
+   "nome": "Gema Paciente",
+   "desc": "O Cajado em Repouso começa a carregar com 15 segundos parado (antes 30).",
+   "req": "Solte 10 cargas do Cajado em Repouso",
+   "tipo": "carga",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 3000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "cargas",
+     "id": "",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "cisterna",
+   "nome": "Cisterna da Gema",
+   "desc": "O Cajado em Repouso guarda até 10 min (antes 5) e solta 15% da produção (antes 10%).",
+   "req": "Solte 75 cargas do Cajado em Repouso",
+   "tipo": "carga",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 10000000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "cargas",
+     "id": "",
+     "n": 75
+    }
+   ]
+  },
+  {
    "id": "metronomo",
    "nome": "Metrônomo Rúnico",
    "desc": "O Toque no Compasso aceita toques um pouco fora da piscada (janela 60% maior).",
@@ -8881,6 +9409,48 @@
    ]
   },
   {
+   "id": "ressoar",
+   "nome": "Eco da Rajada",
+   "desc": "A Rajada Rúnica solta 60 segundos de produção (antes 30).",
+   "req": "Solte 10 Rajadas Rúnicas",
+   "tipo": "rajada",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 8000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "rajadas",
+     "id": "",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "cadencia",
+   "nome": "Cadência Rúnica",
+   "desc": "A Rajada Rúnica sai a cada 75 toques (antes 100).",
+   "req": "Solte 100 Rajadas Rúnicas",
+   "tipo": "rajada",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 30000000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "rajadas",
+     "id": "",
+     "n": 100
+    }
+   ]
+  },
+  {
    "id": "estandarte",
    "nome": "Estandarte da Torre",
    "desc": "Cada vitória da Série de Vitórias vale +8% de produção (antes +5%, máximo +80%).",
@@ -8919,6 +9489,216 @@
      "t": "serie",
      "id": "",
      "n": 15
+    }
+   ]
+  },
+  {
+   "id": "empunhadura",
+   "nome": "Empunhadura Gasta",
+   "desc": "Cada toque conta em dobro para a Afinidade do Cajado.",
+   "req": "Chegue ao nível 10 da Afinidade do Cajado",
+   "tipo": "afin",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 6000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "afinidade",
+     "id": "",
+     "n": 10000
+    }
+   ]
+  },
+  {
+   "id": "veio",
+   "nome": "Veio Rúnico",
+   "desc": "Cada nível da Afinidade do Cajado vale +5% de mana por toque (antes +3%, máximo +250%).",
+   "req": "Chegue ao nível 30 da Afinidade do Cajado",
+   "tipo": "afin",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 40000000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "afinidade",
+     "id": "",
+     "n": 90000
+    }
+   ]
+  },
+  {
+   "id": "comporta",
+   "nome": "Comporta Larga",
+   "desc": "O Transbordo do Cajado dura 12 segundos em vez de 8.",
+   "req": "Libere 5 Transbordos do Cajado",
+   "tipo": "trans",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 10000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "transbordos",
+     "id": "",
+     "n": 5
+    }
+   ]
+  },
+  {
+   "id": "enxurrada",
+   "nome": "Enxurrada Arcana",
+   "desc": "O Transbordo do Cajado libera 2 minutos de produção em vez de 1.",
+   "req": "Libere 50 Transbordos do Cajado",
+   "tipo": "trans",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 60000000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "transbordos",
+     "id": "",
+     "n": 50
+    }
+   ]
+  },
+  {
+   "id": "lapidada",
+   "nome": "Gema Lapidada",
+   "desc": "A Centelha Rara sai em 5% dos toques (antes 3%).",
+   "req": "Solte 25 Centelhas Raras",
+   "tipo": "cent",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 8000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "centelhas",
+     "id": "",
+     "n": 25
+    }
+   ]
+  },
+  {
+   "id": "estelar",
+   "nome": "Centelha Estelar",
+   "desc": "A Centelha Rara vale ×20 em vez de ×10.",
+   "req": "Solte 250 Centelhas Raras",
+   "tipo": "cent",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 50000000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "centelhas",
+     "id": "",
+     "n": 250
+    }
+   ]
+  },
+  {
+   "id": "meditacao",
+   "nome": "Meditação Profunda",
+   "desc": "A Concentração Arcana continua subindo até 45 minutos (antes 30).",
+   "req": "Fique 15 minutos seguidos em Concentração Arcana",
+   "tipo": "foco",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 10000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "focoMax",
+     "id": "",
+     "n": 15
+    }
+   ]
+  },
+  {
+   "id": "clareza",
+   "nome": "Clareza Absoluta",
+   "desc": "Cada minuto de Concentração Arcana vale +2% de produção (antes +1%).",
+   "req": "Chegue à Concentração Arcana máxima",
+   "tipo": "foco",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 60000000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "focoMax",
+     "id": "",
+     "n": 30
+    }
+   ]
+  },
+  {
+   "id": "brasa",
+   "nome": "Brasa Eterna",
+   "desc": "O Fervor do cajado esfria na metade da velocidade: fica mais fácil manter o calor.",
+   "req": "Provoque 10 Erupções do Cajado",
+   "tipo": "fervor",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 10000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "erupcoes",
+     "id": "",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "vulcao",
+   "nome": "Alma de Magma",
+   "desc": "Cada Erupção do Cajado vale 40 s de produção (antes 20 s).",
+   "req": "Provoque 100 Erupções do Cajado",
+   "tipo": "fervor",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 60000000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "erupcoes",
+     "id": "",
+     "n": 100
     }
    ]
   },
@@ -9133,6 +9913,90 @@
    ]
   },
   {
+   "id": "lacre",
+   "nome": "Lacre do Conselho",
+   "desc": "Contratos têm prazo 50% maior e o próximo chega na metade do tempo.",
+   "req": "Cumpra 5 contratos do Conselho",
+   "tipo": "contr",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 5000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "contratos",
+     "id": "",
+     "n": 5
+    }
+   ]
+  },
+  {
+   "id": "conselheiro",
+   "nome": "Assento no Conselho",
+   "desc": "Você ganha uma cadeira no Conselho dos Magos: o prêmio dos contratos dobra.",
+   "req": "Cumpra 30 contratos do Conselho",
+   "tipo": "contr",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 50000000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "contratos",
+     "id": "",
+     "n": 30
+    }
+   ]
+  },
+  {
+   "id": "alambique",
+   "nome": "Alambique de Cristal",
+   "desc": "Elixires ficam prontos em 2 minutos e a prateleira guarda 5 de cada.",
+   "req": "Prepare 10 elixires no Caldeirão",
+   "tipo": "alq",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 5000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "elixires",
+     "id": "",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "destilaria",
+   "nome": "Destilaria Arcana",
+   "desc": "Elixires destilados duram 50% mais.",
+   "req": "Prepare 60 elixires no Caldeirão",
+   "tipo": "alq",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 50000000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "elixires",
+     "id": "",
+     "n": 60
+    }
+   ]
+  },
+  {
    "id": "mnemos",
    "nome": "Pedra Mnemônica",
    "desc": "Uma pedra que guarda lembranças: o bônus das Runas de Memória dura 50% mais.",
@@ -9171,6 +10035,48 @@
      "t": "memoriaRecorde",
      "id": "",
      "n": 5
+    }
+   ]
+  },
+  {
+   "id": "escriba",
+   "nome": "Pena do Escriba",
+   "desc": "Uma pena encantada copia os tomos para você: estudos da Biblioteca 25% mais rápidos.",
+   "req": "Conclua 5 estudos na Biblioteca",
+   "tipo": "lib",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 5000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "estudos",
+     "id": "",
+     "n": 5
+    }
+   ]
+  },
+  {
+   "id": "arquivista",
+   "nome": "Grande Arquivista",
+   "desc": "Cada estudo já concluído na Biblioteca dá +1% de produção.",
+   "req": "Conclua 30 estudos na Biblioteca",
+   "tipo": "lib",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 40000000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "estudos",
+     "id": "",
+     "n": 30
     }
    ]
   },
@@ -18236,20 +19142,6 @@
   }
  ],
  "fora": [
-  "paciente",
-  "cisterna",
-  "ressoar",
-  "cadencia",
-  "empunhadura",
-  "veio",
-  "comporta",
-  "enxurrada",
-  "lapidada",
-  "estelar",
-  "meditacao",
-  "clareza",
-  "brasa",
-  "vulcao",
   "ancora",
   "chavemestra",
   "faro",
@@ -18259,10 +19151,6 @@
   "lanterna",
   "potevidro",
   "bigorna",
-  "lacre",
-  "conselheiro",
-  "alambique",
-  "destilaria",
   "esgrima",
   "campeao",
   "espantalho",
@@ -18276,8 +19164,6 @@
   "diapasao",
   "coro",
   "tempera",
-  "escriba",
-  "arquivista",
   "fregues",
   "selo1",
   "selo2",

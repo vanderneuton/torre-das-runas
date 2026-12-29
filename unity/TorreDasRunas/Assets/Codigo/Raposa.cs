@@ -29,7 +29,7 @@ namespace TorreDasRunas
         public double GuardaRaposa { get { return Estagio >= 4 ? 1.25 + _guarda : 1; } }
         public void GanhaXp(double n)
         {
-            int l = NivelRaposa, s = Estagio; E.raposa.xp += n * M("raposaluz", 0.25) * FxM("petxp"); int l1 = NivelRaposa; if (l1 > l) AoSubirRaposa?.Invoke(l1, Estagio > s);
+            int l = NivelRaposa, s = Estagio; E.raposa.xp += n * (1 + 0.1 * Lido("fauna")) * (ComElixir("raposa") ? 2 : 1) * M("raposaluz", 0.25) * FxM("petxp"); int l1 = NivelRaposa; if (l1 > l) AoSubirRaposa?.Invoke(l1, Estagio > s);
         }
 
         // ---------- comida ----------

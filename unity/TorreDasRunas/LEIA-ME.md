@@ -34,4 +34,4 @@ O resto das Atividades: Contrato do Conselho (metas com prazo e prêmio), Biblio
 Na aba Melhorias, quatro botões no alto: Poderes, Castelo, Cajado e Fusão. A **Expansão do Castelo** (5 tamanhos) afasta a muralha e abre espaço para familiares, jardim, poço e lago. A **Forja do Cajado** muda o material, a luz e as runas do cajado do mago, e dá para escolher qualquer desenho já alcançado. Na **Fusão de Runas**, os toques trazem pedras: junte duas iguais para fazer uma mais forte. No Despertar o castelo e o cajado recomeçam, e a mesa de fusão fica. Quem já tinha progresso começa com o castelo do tamanho do que já usa.
 
 ## Ainda não veio
-Cosméticos, mercador, duelo de magos, reinos, festas, conquistas, música, animais e outros enfeites vivos do cenário.
+Duelo de magos, reinos, festas, conquistas, música, animais e outros enfeites vivos do cenário.

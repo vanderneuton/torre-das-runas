@@ -8,12 +8,12 @@ namespace TorreDasRunas
     public partial class Interface
     {
         public Action<Vector2> AoPegarCometa, AoPerderCometa; VisualElement _ceuCometa, _cometa, _caudaA, _caudaB, _cabecaC, _estouro; readonly VisualElement[] _poeira = new VisualElement[3]; Vector2 _c0, _c1, _cP; float _cT = 9, _eT = 9; public bool TemCometa { get { return _cT < 1; } }
-        class Placa { public VisualElement R, Cheia, Ico; public Label Vale, Seg; public float T = 9; public double Ultimo; public bool Ve; } Placa _pFuria, _pChuva; VisualElement _placas;
+        class Placa { public VisualElement R, Cheia, Ico; public Label Vale, Seg; public float T = 9; public double Ultimo; public bool Ve; } Placa _pFuria, _pChuva, _pPocao; VisualElement _placas;
         const float DuraCometa = 6.5f;
 
         void MontaCeu()
         {
-            _placas = Ignora(Solto(_raiz, 0, 0, Livre, Livre)); _placas.style.flexDirection = FlexDirection.Row; _placas.style.justifyContent = Justify.Center; _pFuria = NovaPlaca("b_bonus_furia", "i_bo_furia", "Fúria Arcana", "Produção", H("#ffc62e")); _pChuva = NovaPlaca("b_bonus_chuva", "i_bo_chuva", "Chuva de Mana", "Toques", H("#5fe0d0"));
+            _placas = Ignora(Solto(_raiz, 0, 0, Livre, Livre)); _placas.style.flexDirection = FlexDirection.Row; _placas.style.justifyContent = Justify.Center; _pFuria = NovaPlaca("b_bonus_furia", "i_bo_furia", "Fúria Arcana", "Produção", H("#ffc62e")); _pPocao = NovaPlaca("b_bonus_pocao", "i_potion", "Poção Borbulhante", "Produção", H("#ff6a9c")); _pChuva = NovaPlaca("b_bonus_chuva", "i_bo_chuva", "Chuva de Mana", "Toques", H("#5fe0d0"));
             _ceuCometa = Ignora(Solto(_raiz, 0, 0, 0, 0)); _cometa = new VisualElement(); _cometa.style.position = Position.Absolute; _cometa.style.width = 172; _cometa.style.height = 95; Ve(_cometa, false); _ceuCometa.Add(_cometa); _caudaA = Camada("b_bonus_cauda1"); _caudaB = Camada("b_bonus_cauda2");
             for (int i = 0; i < 3; i++) { var p = Ignora(new VisualElement()); p.style.position = Position.Absolute; p.style.width = p.style.height = 16; p.generateVisualContent += c => Estrela(c, new Vector2(8, 8), 8, H("#ffe27a")); _cometa.Add(_poeira[i] = p); } _cabecaC = Camada("b_bonus_cometa");
             _cometa.RegisterCallback<PointerDownEvent>(e => { e.StopPropagation(); if (!TemCometa) return; _cT = 9; Ve(_cometa, false); _estouro.style.left = _cP.x - 130; _estouro.style.top = _cP.y - 130; _eT = 0; Ve(_estouro, true); AoPegarCometa?.Invoke(_cP); });
@@ -50,13 +50,13 @@ namespace TorreDasRunas
         // as placas nascem grandes no meio da torre e voam para o lugar delas; nada aparece durante a horda
         void PassoDoCeu(float dt)
         {
-            if (_cT < 1) PoeCometa(dt); if (_eT < 0.8f) { _eT += dt; _estouro.MarkDirtyRepaint(); if (_eT >= 0.8f) Ve(_estouro, false); } bool luta = B != null && B.Ativa; bool f = _e.MultFuria > 1 && !luta, c = _e.MultChuva > 1 && !luta; float s = _empe ? (f && c ? 0.76f : 0.84f) : 1;
-            PassaPlaca(_pFuria, f, _e.MultFuria, _e.E.furiaFalta, _e.E.furiaDura, s, dt); PassaPlaca(_pChuva, c, _e.MultChuva, _e.ChuvaFalta, _e.ChuvaDura, s, dt);
+            if (_cT < 1) PoeCometa(dt); if (_eT < 0.8f) { _eT += dt; _estouro.MarkDirtyRepaint(); if (_eT >= 0.8f) Ve(_estouro, false); } bool luta = B != null && B.Ativa; bool f = _e.MultFuria > 1 && !luta, po = f && _e.E.pocao, c = _e.MultChuva > 1 && !luta; float s = _empe ? (f && c ? 0.76f : 0.84f) : 1;
+            PassaPlaca(_pPocao, po, _e.MultFuria, _e.E.furiaFalta, _e.E.furiaDura, s, dt); PassaPlaca(_pFuria, f && !po, _e.MultFuria, _e.E.furiaFalta, _e.E.furiaDura, s, dt); PassaPlaca(_pChuva, c, _e.MultChuva, _e.ChuvaFalta, _e.ChuvaDura, s, dt);
         }
         void PassaPlaca(Placa p, bool ve, double mult, double falta, double dura, float s, float dt)
         {
-            if (ve != p.Ve) { p.Ve = ve; Ve(p.R, ve); if (ve) { p.T = 0; p.Ultimo = falta; } } if (!ve) return; if (falta > p.Ultimo + 1) p.T = Mathf.Max(p.T, 1.9f); p.Ultimo = falta; p.T += dt; p.Vale.text = (string)p.Vale.userData + mult; p.Seg.text = Math.Ceiling(falta) + "s"; p.Seg.style.color = falta <= 5 ? H("#ff8f9c") : Color.white; p.Cheia.style.width = Length.Percent(Mathf.Clamp01((float)(falta / Math.Max(1, dura))) * 100);
-            float w = 260 * s, lado = _pFuria.Ve && _pChuva.Ve ? (p == _pFuria ? -w / 2 : w / 2) : 0, k = Mathf.Clamp01(p.T / 1.9f), g = s, vai = 1; if (k < 0.2f) { float u = k / 0.2f; g = Mathf.Lerp(0.1f, 1.6f, 1 - (1 - u) * (1 - u)); vai = 0; } else if (k < 0.62f) { g = 1.6f + (k - 0.2f) * 0.1f; vai = 0; } else if (k < 1) { float u = (k - 0.62f) / 0.38f; vai = u * u * (3 - 2 * u); g = Mathf.Lerp(1.64f, s, vai); } if (_empe) g = Mathf.Min(g, 1.45f); if (p.T > 1.9f && p.T < 2.35f) g *= 1 + 0.16f * Mathf.Sin((p.T - 1.9f) / 0.45f * Mathf.PI);
+            if (ve != p.Ve) { p.Ve = ve; Ve(p.R, ve); if (ve) { p.T = 0; p.Ultimo = falta; } } if (!ve) return; if (falta > p.Ultimo + 1) p.T = Mathf.Max(p.T, 1.9f); p.Ultimo = falta; p.T += dt; p.Vale.text = (string)p.Vale.userData + mult; int sg = (int)Math.Ceiling(falta); p.Seg.text = sg >= 60 ? sg / 60 + ":" + (sg % 60).ToString("00") : sg + "s"; p.Seg.style.color = falta <= 5 ? H("#ff8f9c") : Color.white; p.Cheia.style.width = Length.Percent(Mathf.Clamp01((float)(falta / Math.Max(1, dura))) * 100);
+            float w = 260 * s, lado = (_pFuria.Ve || _pPocao.Ve) && _pChuva.Ve ? (p != _pChuva ? -w / 2 : w / 2) : 0, k = Mathf.Clamp01(p.T / 1.9f), g = s, vai = 1; if (k < 0.2f) { float u = k / 0.2f; g = Mathf.Lerp(0.1f, 1.6f, 1 - (1 - u) * (1 - u)); vai = 0; } else if (k < 0.62f) { g = 1.6f + (k - 0.2f) * 0.1f; vai = 0; } else if (k < 1) { float u = (k - 0.62f) / 0.38f; vai = u * u * (3 - 2 * u); g = Mathf.Lerp(1.64f, s, vai); } if (_empe) g = Mathf.Min(g, 1.45f); if (p.T > 1.9f && p.T < 2.35f) g *= 1 + 0.16f * Mathf.Sin((p.T - 1.9f) / 0.45f * Mathf.PI);
             var fim = new Vector2(LivreL / 2 + lado, _empe ? 180 : _hl - 180); var meio = new Vector2(LivreL / 2, LivreA * 0.4f); var o = Vector2.Lerp(meio, fim, vai); p.R.style.position = Position.Absolute; p.R.style.left = o.x - 130; p.R.style.top = o.y - 48; p.R.style.scale = new Scale(new Vector3(g, g, 1)); float b = Mathf.Sin(Time.unscaledTime * 3.9f); p.Ico.style.rotate = new Rotate(Angle.Degrees(b * 4)); p.Ico.style.scale = new Scale(new Vector3(1.04f + b * 0.045f, 1.04f + b * 0.045f, 1));
         }
         /// <summary>Prêmio que sobe na tela, bem visível.</summary>

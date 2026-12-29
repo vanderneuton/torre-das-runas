@@ -22,6 +22,8 @@ namespace TorreDasRunas
         public Transform Gema { get { return _gema; } }
         public Vector3 PontaDoCajado { get { return _gema.position; } }
         public void Magia() { _magia = 0; }
+        /// <summary>Troca as cores do manto: casaco, forro, painel e ouro (o tecido tem desenho em cinza, por isso as três primeiras são mais claras).</summary>
+        public void Veste(Cena c, DadoCosmetico r) { for (int i = 0; i < 4; i++) { ColorUtility.TryParseHtmlString(r.cores[i], out var x); float k = i < 3 ? 1 / 0.86f : 1; foreach (var m in c.MateriaisDoPapel("manto" + i)) m.SetColor("_Cor", new Color(x.r * k, x.g * k, x.b * k, 1)); } }
         public void Passo(float dt, float t, Mundo m)
         {
             float h = Mathf.Min(dt, 0.05f), pulso = m.Pulso; T.localPosition = new Vector3(0, m.TH + 0.6f, 0);

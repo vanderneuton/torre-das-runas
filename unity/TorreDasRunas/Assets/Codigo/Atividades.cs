@@ -98,7 +98,7 @@ namespace TorreDasRunas
 
         // ---------- tarefas do dia: três por dia, as mesmas para o mesmo dia ----------
         /// <summary>O dia de hoje, "ano-mês-dia" sem zeros. Mercador: a tarefa dele só entra quando ele existir.</summary>
-        public string Hoje = ""; public bool Mercador;
+        public string Hoje = ""; public bool Mercador = true;
         public List<Tarefa> Tarefas
         {
             get

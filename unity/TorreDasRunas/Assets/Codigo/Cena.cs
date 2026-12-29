@@ -42,12 +42,15 @@ namespace TorreDasRunas
         int[] Ix(CForma f) { var v = new int[f.ni]; for (int i = 0, o = _ini + f.idx; i < v.Length; i++) v[i] = f.nv < 65536 ? BitConverter.ToUInt16(_b, o + i * 2) : BitConverter.ToInt32(_b, o + i * 4); return v; }
         float[] Fl(int off, int n) { var v = new float[n]; Buffer.BlockCopy(_b, _ini + off, v, 0, n * 4); return v; }
 
+        // pelagem da raposa: enquanto Pelo estiver posto, o que for montado troca as cores marcadas (1 pelo, 2 claro, 3 escuro, 4 patas, 5 brilho, 6 pelo claro)
+        public Color32[] Pelo; public string PeloId = ""; readonly Dictionary<string, Mesh> _pintadas = new Dictionary<string, Mesh>(); readonly Dictionary<string, Material> _acesos = new Dictionary<string, Material>();
         Mesh Malha(int i)
         {
-            if (_malhas[i] != null) return _malhas[i]; var f = A.formas[i]; var m = new Mesh { name = "forma " + i }; if (f.nv > 65535) m.indexFormat = IndexFormat.UInt32;
-            m.vertices = V3(f.pos, f.nv); m.normals = N8(f.nor, f.nv); m.colors32 = C8(f.cor, f.nv); if (f.uv >= 0) m.uv = V2(f.uv, f.nv);
+            var f = A.formas[i]; Color32[] cor = null; string pinta = ""; if (Pelo != null && f.cor >= 0) { cor = C8(f.cor, f.nv); bool tem = false; for (int k = 0; k < cor.Length; k++) { int q = 255 - _b[_ini + f.cor + k * 4 + 3]; if (q > 0 && q < Pelo.Length) { cor[k] = Pelo[q]; tem = true; } } if (tem) pinta = i + PeloId; } if (pinta != "" ? _pintadas.TryGetValue(pinta, out var ja) : (ja = _malhas[i]) != null) return ja; if (pinta == "") cor = C8(f.cor, f.nv);
+            var m = new Mesh { name = "forma " + i }; if (f.nv > 65535) m.indexFormat = IndexFormat.UInt32;
+            m.vertices = V3(f.pos, f.nv); m.normals = N8(f.nor, f.nv); m.colors32 = cor; if (f.uv >= 0) m.uv = V2(f.uv, f.nv);
             if (f.ono >= 0) { var o = N8(f.ono, f.nv); var t = new Vector4[f.nv]; for (int k = 0; k < t.Length; k++) t[k] = o[k]; m.tangents = t; }
-            m.triangles = Ix(f); m.RecalculateBounds(); m.UploadMeshData(true); return _malhas[i] = m;
+            m.triangles = Ix(f); m.RecalculateBounds(); m.UploadMeshData(true); return pinta != "" ? _pintadas[pinta] = m : _malhas[i] = m;
         }
         public Mesh Quadro()
         {
@@ -61,6 +64,7 @@ namespace TorreDasRunas
         static Shader Sh(string n) { return Resources.Load<Shader>("Shaders/" + n); }
         Material Mat(int i)
         {
+            if (Pelo != null && A.mats[i].emi[0] + A.mats[i].emi[1] + A.mats[i].emi[2] > 0) { string k = i + PeloId; if (_acesos.TryGetValue(k, out var ac)) return ac; var g = Pelo; Pelo = null; ac = new Material(Mat(i)); Pelo = g; Color e = g[5]; ac.SetColor("_Emi", new Color(e.r * 0.5f, e.g * 0.5f, e.b * 0.5f)); return _acesos[k] = ac; }
             if (_mats[i] != null) return _mats[i]; var c = A.mats[i]; string sh = "Desenho";
             if (c.tipo == "brilho") sh = "Brilho"; else if (c.tipo == "chapado") sh = "Chapado"; else if (c.tipo == "chao" || c.tipo == "campo") sh = "Chao"; else if (c.tipo == "grama") sh = "Grama"; else if (c.tipo == "lago" || c.tipo == "queda" || c.tipo == "rio") sh = "Agua";
             var m = new Material(Sh(sh)) { name = c.tipo + " " + i };
@@ -169,6 +173,7 @@ namespace TorreDasRunas
         /// <summary>Volta as peças de um movimento à posição em que o modelo foi feito.</summary>
         public void Descansa(List<int> nos, Dictionary<int, Transform> mapa) { foreach (int i in nos) { var n = A.nos[i]; var t = mapa[i]; t.localPosition = new Vector3(n.p[0], n.p[1], n.p[2]); t.localRotation = new Quaternion(n.q[0], n.q[1], n.q[2], n.q[3]); t.localScale = new Vector3(n.s[0], n.s[1], n.s[2]); } }
         public List<int> Mexe(int raiz) { var l = new List<int>(); foreach (var a in A.animes) if (a.raiz == raiz && !l.Contains(a.no)) l.Add(a.no); return l; }
+        public List<Material> MateriaisDoPapel(string papel) { var l = new List<Material>(); for (int i = 0; i < A.mats.Length; i++) if (A.mats[i].papel == papel) l.Add(Mat(i)); return l; }
         public List<Material> MateriaisDoGrupo(string grupo) { var l = new List<Material>(); foreach (var n in A.nos) if (n.grupo == grupo && n.mat >= 0 && !l.Contains(Mat(n.mat))) l.Add(Mat(n.mat)); return l; }
         /// <summary>Um clarão da cor pedida (a luz do arquivo é branca, para a cor sair certa).</summary>
         public Material BrilhoNovo(Color c) { if (_luz == null) _luz = Resources.Load<Texture2D>("Texturas/luz"); var x = new Material(Sh("Brilho")); if (_luz != null) x.SetTexture("_MainTex", _luz); x.SetColor("_Cor", c); return x; }

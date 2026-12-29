@@ -31,15 +31,18 @@ namespace TorreDasRunas
 
         void Monta(int st)
         {
-            if (_t != null) UnityEngine.Object.Destroy(_t.gameObject); _mostra = st; var mapa = new Dictionary<int, Transform>(); int r = _c.Raiz["raposa_" + st]; _t = _c.Monta(r, _raiz, mapa); _corpo = _cabeca = _racha = null; _caudas = new Transform[0];
+            if (_t != null) UnityEngine.Object.Destroy(_t.gameObject); _mostra = st; _roupa = Roupa; Pinta(st); var mapa = new Dictionary<int, Transform>(); int r = _c.Raiz["raposa_" + st]; _t = _c.Monta(r, _raiz, mapa); _corpo = _cabeca = _racha = null; _caudas = new Transform[0];
             foreach (var par in new List<KeyValuePair<int, Transform>>(mapa)) switch (par.Value.name)
             {
                 case "corpo": _corpo = par.Value; break; case "cabeca": _cabeca = par.Value; break; case "racha": _racha = par.Value; break;
                 case "pata": for (int i = 0; i < 4; i++) { _patas[i] = i == 0 ? par.Value : _c.Monta(par.Key, _t); _patas[i].localPosition = LugarPata[i]; } break;
                 case "cauda": _caudas = new Transform[_e.D.raposas[st].caudas]; for (int i = 0; i < _caudas.Length; i++) { _caudas[i] = i == 0 ? par.Value : _c.Monta(par.Key, _t); _caudas[i].localPosition = new Vector3(0, 0.66f, 0.4f); } break;
             }
-            _t.localScale = Vector3.one * Tam;
+            _c.Pelo = null; _c.PeloId = ""; string a = _e.E.veste[2]; if (st > 0 && _c.Raiz.TryGetValue("acess_" + a, out int no)) _c.Monta(no, a == "cachecol" ? _t : _cabeca); _t.localScale = Vector3.one * Tam;
         }
+        string _roupa = ""; string Roupa { get { return _e.E.veste[1] + _e.E.veste[2]; } }
+        static Color32 Cor(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
+        void Pinta(int st) { var p = _e.Veste(1); if (st == 0 || p.cores.Length < 5) return; var l = new Color32[7]; for (int i = 0; i < 5; i++) l[i + 1] = Cor(p.cores[i]); l[6] = Color32.Lerp(l[1], l[2], 0.4f); _c.Pelo = l; _c.PeloId = p.id; }
         void Pata(int i, float x) { _patas[i].localRotation = Eixo.XYZ(x, 0, 0); }
         void Pose(float t, bool anda, bool dorme, float abana)
         {
@@ -72,7 +75,7 @@ namespace TorreDasRunas
         /// <param name="alvo">na horda, o inimigo mais perto do escudo (nos eixos do original)</param>
         public void Passo(float dt, float t, double agora, bool guerra, bool temAlvo, float alvoX, float alvoZ)
         {
-            int st = _e.Estagio; float chao = _m.TH + 0.4f * _c.A.medidas.TS; if (_mostra < 0 || st < _mostra) { Monta(st); _evolui = 0; } if (_mostra != st && _evolui <= 0) _evolui = 2.4f;
+            int st = _e.Estagio; float chao = _m.TH + 0.4f * _c.A.medidas.TS; if (_mostra < 0 || st < _mostra) { Monta(st); _evolui = 0; } else if (_roupa != Roupa) { bool vista = _t.gameObject.activeSelf; Monta(_mostra); _t.gameObject.SetActive(vista); } if (_mostra != st && _evolui <= 0) _evolui = 2.4f;
             /* ao lado do mago, onde as ameias não tampam */ if (!_temLugar) { _temLugar = true; _p = new Vector3(Mathf.Sin(_m.Yaw - 1.9f), 0, Mathf.Cos(_m.Yaw - 1.9f)) * 1.9f; _yaw = _m.Yaw; }
             // expedição: ela some num giro de magia e volta sozinha quando o tempo acaba
             bool voltou = _e.Voltou(agora), fora = _e.EmViagem && !voltou;

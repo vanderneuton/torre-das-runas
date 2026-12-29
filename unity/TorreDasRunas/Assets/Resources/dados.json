@@ -8745,6 +8745,661 @@
    "runas": 8
   }
  ],
+ "cosmeticos": [
+  {
+   "id": "classico",
+   "tipo": 0,
+   "nome": "Arquimago Azul",
+   "meta": "",
+   "conta": "",
+   "n": 0,
+   "festa": false,
+   "placa": "#2a3cb0",
+   "cores": [
+    "#2a3cb0",
+    "#1d2878",
+    "#121a4a",
+    "#f2c45a"
+   ]
+  },
+  {
+   "id": "rubi",
+   "tipo": 0,
+   "nome": "Manto Rubi",
+   "meta": "Faça 1 Despertar",
+   "conta": "despertares",
+   "n": 1,
+   "festa": false,
+   "placa": "#a32c40",
+   "cores": [
+    "#a32c40",
+    "#7f1f31",
+    "#5c1626",
+    "#f2c45a"
+   ]
+  },
+  {
+   "id": "druida",
+   "tipo": 0,
+   "nome": "Druida Esmeralda",
+   "meta": "Chegue ao nível 10 da Afinidade do Cajado",
+   "conta": "afinidade",
+   "n": 10,
+   "festa": false,
+   "placa": "#2f7f4c",
+   "cores": [
+    "#2f7f4c",
+    "#24623b",
+    "#1a4a2c",
+    "#e3cf86"
+   ]
+  },
+  {
+   "id": "fervor",
+   "tipo": 0,
+   "nome": "Manto do Fervor",
+   "meta": "Provoque 25 Erupções do Cajado",
+   "conta": "erupcoes",
+   "n": 25,
+   "festa": false,
+   "placa": "#c8461c",
+   "cores": [
+    "#c8461c",
+    "#9c3414",
+    "#71240d",
+    "#ffc15a"
+   ]
+  },
+  {
+   "id": "meianoite",
+   "tipo": 0,
+   "nome": "Mago da Meia-Noite",
+   "meta": "Vença a horda 20",
+   "conta": "recorde",
+   "n": 20,
+   "festa": false,
+   "placa": "#2a2f4a",
+   "cores": [
+    "#2a2f4a",
+    "#1c2036",
+    "#121526",
+    "#9fd8ff"
+   ]
+  },
+  {
+   "id": "aurora",
+   "tipo": 0,
+   "nome": "Manto da Aurora",
+   "meta": "Siga o caminho da Aurora",
+   "conta": "luz",
+   "n": 1,
+   "festa": false,
+   "placa": "#c9a85c",
+   "cores": [
+    "#efe2bd",
+    "#d9c58f",
+    "#c9a85c",
+    "#ffd36a"
+   ]
+  },
+  {
+   "id": "eclipse",
+   "tipo": 0,
+   "nome": "Manto do Eclipse",
+   "meta": "Siga o caminho do Eclipse",
+   "conta": "trevas",
+   "n": 1,
+   "festa": false,
+   "placa": "#4d2c80",
+   "cores": [
+    "#4d2c80",
+    "#3b1f66",
+    "#2a154f",
+    "#c48cff"
+   ]
+  },
+  {
+   "id": "estelar",
+   "tipo": 0,
+   "nome": "Manto Estelar",
+   "meta": "Ganhe 60 conquistas",
+   "conta": "conquistas",
+   "n": 60,
+   "festa": false,
+   "placa": "#18285e",
+   "cores": [
+    "#18285e",
+    "#101c48",
+    "#0b1436",
+    "#fff1a8"
+   ]
+  },
+  {
+   "id": "mestre",
+   "tipo": 0,
+   "nome": "Grão-Mestre",
+   "meta": "Faça 10 Despertares",
+   "conta": "despertares",
+   "n": 10,
+   "festa": false,
+   "placa": "#9a3040",
+   "cores": [
+    "#f4f4f8",
+    "#d8d8e6",
+    "#9a3040",
+    "#f2c45a"
+   ]
+  },
+  {
+   "id": "foliao",
+   "tipo": 0,
+   "nome": "Manto Folião",
+   "meta": "Carnaval: pegue 30 máscaras",
+   "conta": "carnaval",
+   "n": 30,
+   "festa": true,
+   "placa": "#7a2fd8",
+   "cores": [
+    "#7a2fd8",
+    "#4a1a94",
+    "#12a04e",
+    "#ffd23a"
+   ]
+  },
+  {
+   "id": "primavera",
+   "tipo": 0,
+   "nome": "Manto Primavera",
+   "meta": "Páscoa: ache 30 ovos",
+   "conta": "pascoa",
+   "n": 30,
+   "festa": true,
+   "placa": "#ff9ccb",
+   "cores": [
+    "#ff9ccb",
+    "#e070a8",
+    "#fff2cc",
+    "#8fd6a0"
+   ]
+  },
+  {
+   "id": "arraial",
+   "tipo": 0,
+   "nome": "Manto Arraial",
+   "meta": "São João: solte 15 balões",
+   "conta": "saojoao",
+   "n": 15,
+   "festa": true,
+   "placa": "#d8302f",
+   "cores": [
+    "#d8302f",
+    "#8a1f24",
+    "#2f6ab0",
+    "#ffd23a"
+   ]
+  },
+  {
+   "id": "abobora",
+   "tipo": 0,
+   "nome": "Manto Bruxo Abóbora",
+   "meta": "Dia das Bruxas: pegue 30 doces",
+   "conta": "bruxas",
+   "n": 30,
+   "festa": true,
+   "placa": "#4a3486",
+   "cores": [
+    "#4a3486",
+    "#1c1236",
+    "#f07a1c",
+    "#ff9a2a"
+   ]
+  },
+  {
+   "id": "velhinho",
+   "tipo": 0,
+   "nome": "Manto Bom Velhinho",
+   "meta": "Natal: pendure 30 bolas",
+   "conta": "natal",
+   "n": 30,
+   "festa": true,
+   "placa": "#d0202c",
+   "cores": [
+    "#d0202c",
+    "#8f1420",
+    "#1f7a3c",
+    "#f4c95a"
+   ]
+  },
+  {
+   "id": "alvorada",
+   "tipo": 0,
+   "nome": "Manto da Alvorada",
+   "meta": "Vença a Fortaleza Sombria",
+   "conta": "fortaleza",
+   "n": 5,
+   "festa": false,
+   "placa": "#6a3fc0",
+   "cores": [
+    "#f4f0ff",
+    "#cdbcf2",
+    "#6a3fc0",
+    "#ffd36a"
+   ]
+  },
+  {
+   "id": "provas",
+   "tipo": 0,
+   "nome": "Manto das Provações",
+   "meta": "Vença os seis Desafios do Despertar",
+   "conta": "desafios",
+   "n": 6,
+   "festa": false,
+   "placa": "#3b3f58",
+   "cores": [
+    "#3b3f58",
+    "#262a40",
+    "#8f2a30",
+    "#ff9a4a"
+   ]
+  },
+  {
+   "id": "celeste",
+   "tipo": 0,
+   "nome": "Manto Celeste",
+   "meta": "Acenda as 12 estrelas do Céu do Arquimago",
+   "conta": "estrelas",
+   "n": 12,
+   "festa": false,
+   "placa": "#1f2f86",
+   "cores": [
+    "#1f2f86",
+    "#121c56",
+    "#3a1f6e",
+    "#ffe08a"
+   ]
+  },
+  {
+   "id": "natural",
+   "tipo": 1,
+   "nome": "Pelagem Natural",
+   "meta": "",
+   "conta": "",
+   "n": 0,
+   "festa": false,
+   "placa": "#2f8a84",
+   "cores": []
+  },
+  {
+   "id": "neve",
+   "tipo": 1,
+   "nome": "Raposa da Neve",
+   "meta": "Vença a horda 10",
+   "conta": "recorde",
+   "n": 10,
+   "festa": false,
+   "placa": "#3e5aa0",
+   "cores": [
+    "#e9efff",
+    "#ffffff",
+    "#3e4c7a",
+    "#8a9ac8",
+    "#9fd8ff"
+   ]
+  },
+  {
+   "id": "cristal",
+   "tipo": 1,
+   "nome": "Raposa de Cristal",
+   "meta": "Alimente a raposa 30 vezes",
+   "conta": "refeicoes",
+   "n": 30,
+   "festa": false,
+   "placa": "#7a4a9a",
+   "cores": [
+    "#6fd8c8",
+    "#e0fff8",
+    "#1e5a5a",
+    "#2f8f80",
+    "#ffffff"
+   ]
+  },
+  {
+   "id": "brasa",
+   "tipo": 1,
+   "nome": "Raposa de Brasa",
+   "meta": "Provoque 50 Erupções do Cajado",
+   "conta": "erupcoes",
+   "n": 50,
+   "festa": false,
+   "placa": "#3a4f96",
+   "cores": [
+    "#ff5a2a",
+    "#ffd36a",
+    "#4a1206",
+    "#7a220c",
+    "#ffb347"
+   ]
+  },
+  {
+   "id": "sombra",
+   "tipo": 1,
+   "nome": "Raposa Sombria",
+   "meta": "Derrote 2.000 inimigos",
+   "conta": "abates",
+   "n": 2000,
+   "festa": false,
+   "placa": "#8468cc",
+   "cores": [
+    "#3c3454",
+    "#8f7fb8",
+    "#120e1c",
+    "#241e34",
+    "#c48cff"
+   ]
+  },
+  {
+   "id": "flor",
+   "tipo": 1,
+   "nome": "Raposa Cerejeira",
+   "meta": "Pegue 40 bolhas de mana da raposa",
+   "conta": "bolhas",
+   "n": 40,
+   "festa": false,
+   "placa": "#3f9478",
+   "cores": [
+    "#ff9ccf",
+    "#fff1fa",
+    "#6a2a5a",
+    "#b05a90",
+    "#ffd6ee"
+   ]
+  },
+  {
+   "id": "dourada",
+   "tipo": 1,
+   "nome": "Raposa Dourada",
+   "meta": "Leve a raposa ao nível 50",
+   "conta": "raposa",
+   "n": 50,
+   "festa": false,
+   "placa": "#6f3f94",
+   "cores": [
+    "#f2c45a",
+    "#fff4cf",
+    "#6a4a10",
+    "#a8782a",
+    "#fff1a8"
+   ]
+  },
+  {
+   "id": "provas",
+   "tipo": 1,
+   "nome": "Raposa das Provações",
+   "meta": "Vença os seis Desafios do Despertar",
+   "conta": "desafios",
+   "n": 6,
+   "festa": false,
+   "placa": "#b0603a",
+   "cores": [
+    "#5a6288",
+    "#e6ebff",
+    "#1a1e30",
+    "#8f2a30",
+    "#ff7a4a"
+   ]
+  },
+  {
+   "id": "celeste",
+   "tipo": 1,
+   "nome": "Raposa Celeste",
+   "meta": "Acenda 6 estrelas do Céu do Arquimago",
+   "conta": "estrelas",
+   "n": 6,
+   "festa": false,
+   "placa": "#b8862e",
+   "cores": [
+    "#3a4fc0",
+    "#fff1c0",
+    "#141c4e",
+    "#7a4fd0",
+    "#ffe08a"
+   ]
+  },
+  {
+   "id": "none",
+   "tipo": 2,
+   "nome": "Sem acessório",
+   "meta": "",
+   "conta": "",
+   "n": 0,
+   "festa": false,
+   "placa": "#5a628a",
+   "cores": [
+    "#3a4060"
+   ]
+  },
+  {
+   "id": "laco",
+   "tipo": 2,
+   "nome": "Laço de Fita",
+   "meta": "Alimente a raposa 10 vezes",
+   "conta": "refeicoes",
+   "n": 10,
+   "festa": false,
+   "placa": "#ff7aa8",
+   "cores": [
+    "#ff7aa8",
+    "#ffd6e6"
+   ]
+  },
+  {
+   "id": "gorro",
+   "tipo": 2,
+   "nome": "Gorro de Inverno",
+   "meta": "Em dezembro, ou ganhe o presente de um boneco de neve",
+   "conta": "neve",
+   "n": 1,
+   "festa": false,
+   "placa": "#d83a3a",
+   "cores": [
+    "#d83a3a",
+    "#ffffff"
+   ]
+  },
+  {
+   "id": "flores",
+   "tipo": 2,
+   "nome": "Coroa de Flores",
+   "meta": "Colha 20 plantas do jardim",
+   "conta": "colheitas",
+   "n": 20,
+   "festa": false,
+   "placa": "#ff9ccf",
+   "cores": [
+    "#ff9ccf",
+    "#ffe066",
+    "#5fc05a"
+   ]
+  },
+  {
+   "id": "cachecol",
+   "tipo": 2,
+   "nome": "Cachecol Listrado",
+   "meta": "Pesque 20 peixes",
+   "conta": "peixes",
+   "n": 20,
+   "festa": false,
+   "placa": "#3a8adf",
+   "cores": [
+    "#3a8adf",
+    "#ffffff"
+   ]
+  },
+  {
+   "id": "chapeu",
+   "tipo": 2,
+   "nome": "Chapéu de Aprendiz",
+   "meta": "Leve a raposa ao nível 25",
+   "conta": "raposa",
+   "n": 25,
+   "festa": false,
+   "placa": "#5a4ed8",
+   "cores": [
+    "#5a4ed8",
+    "#ffd36a"
+   ]
+  },
+  {
+   "id": "coroa",
+   "tipo": 2,
+   "nome": "Coroa Real",
+   "meta": "Vença a horda 25 ou faça 3 Despertares",
+   "conta": "coroa",
+   "n": 25,
+   "festa": false,
+   "placa": "#e0404a",
+   "cores": [
+    "#f2c45a",
+    "#e0404a"
+   ]
+  },
+  {
+   "id": "penas",
+   "tipo": 2,
+   "nome": "Tiara de Penas",
+   "meta": "Carnaval: pegue 15 máscaras",
+   "conta": "carnaval",
+   "n": 15,
+   "festa": true,
+   "placa": "#2fbf5a",
+   "cores": [
+    "#ffd23a",
+    "#2fbf5a",
+    "#ff4f9a"
+   ]
+  },
+  {
+   "id": "coelho",
+   "tipo": 2,
+   "nome": "Orelhas de Coelho",
+   "meta": "Páscoa: ache 15 ovos",
+   "conta": "pascoa",
+   "n": 15,
+   "festa": true,
+   "placa": "#ff9ccb",
+   "cores": [
+    "#ffffff",
+    "#ff9ccb"
+   ]
+  },
+  {
+   "id": "palha",
+   "tipo": 2,
+   "nome": "Chapéu de Palha",
+   "meta": "São João: solte 8 balões",
+   "conta": "saojoao",
+   "n": 8,
+   "festa": true,
+   "placa": "#d8343a",
+   "cores": [
+    "#efcf74",
+    "#d8343a"
+   ]
+  },
+  {
+   "id": "morcego",
+   "tipo": 2,
+   "nome": "Abóbora e Asas",
+   "meta": "Dia das Bruxas: pegue 15 doces",
+   "conta": "bruxas",
+   "n": 15,
+   "festa": true,
+   "placa": "#f08a28",
+   "cores": [
+    "#f08a28",
+    "#7a4ad0"
+   ]
+  },
+  {
+   "id": "rena",
+   "tipo": 2,
+   "nome": "Chifres de Rena",
+   "meta": "Natal: pendure 15 bolas",
+   "conta": "natal",
+   "n": 15,
+   "festa": true,
+   "placa": "#7a4a2a",
+   "cores": [
+    "#7a4a2a",
+    "#ff2a3a"
+   ]
+  },
+  {
+   "id": "alvorada",
+   "tipo": 2,
+   "nome": "Coroa da Alvorada",
+   "meta": "Vença a Fortaleza Sombria",
+   "conta": "fortaleza",
+   "n": 5,
+   "festa": false,
+   "placa": "#a06af0",
+   "cores": [
+    "#ffd36a",
+    "#a06af0"
+   ]
+  }
+ ],
+ "ofertas": [
+  {
+   "id": "pocao",
+   "nome": "Poção Borbulhante",
+   "texto": "Toda a produção ×3 por 3 minutos",
+   "rara": false
+  },
+  {
+   "id": "saco",
+   "nome": "Saco de Fragmentos",
+   "texto": "+15 Fragmentos",
+   "rara": false
+  },
+  {
+   "id": "reliq",
+   "nome": "Caixa Misteriosa",
+   "texto": "Uma relíquia aleatória",
+   "rara": false
+  },
+  {
+   "id": "ampulheta",
+   "nome": "Ampulheta Adiantada",
+   "texto": "Ganhe agora 30 minutos de produção",
+   "rara": false
+  },
+  {
+   "id": "pergaminho",
+   "nome": "Pergaminho de Invocação",
+   "texto": "+1 Dragão Ancestral pela metade do preço",
+   "rara": false
+  },
+  {
+   "id": "garrafa",
+   "nome": "Nuvem Engarrafada",
+   "texto": "Começa uma Chuva de Mana agora",
+   "rara": true
+  },
+  {
+   "id": "mapa",
+   "nome": "Mapa do Tesouro",
+   "texto": "Uma relíquia rara, épica ou lendária",
+   "rara": true
+  }
+ ],
+ "falas": [
+  "Coisas raras, preços justos!",
+  "Ótima escolha!",
+  "Negócio fechado!",
+  "Faça bom proveito!",
+  "Vendi tudo! Até a próxima!"
+ ],
  "viagens": [
   {
    "id": "bosque",
@@ -10710,6 +11365,27 @@
      "t": "dailySets",
      "id": "",
      "n": 10
+    }
+   ]
+  },
+  {
+   "id": "fregues",
+   "nome": "Freguês Fiel",
+   "desc": "O Mercador Viajante aparece com mais frequência.",
+   "req": "Compre 5 ofertas do Mercador Viajante",
+   "tipo": "merchant",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 50000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "merBought",
+     "id": "",
+     "n": 5
     }
    ]
   },
@@ -19472,7 +20148,6 @@
   "tramaley",
   "diapasao",
   "coro",
-  "fregues",
   "selo1",
   "selo2",
   "selo3",

@@ -9,7 +9,7 @@ Versão separada, feita a partir do jogo atual. O jogo do navegador não muda.
 4. No Hub, em **Projects**, clique em **Add**, depois **Add project from disk**, e escolha a pasta `TorreDasRunas`. Se ele perguntar a versão, escolha a 6.7 instalada.
 5. A primeira abertura demora alguns minutos. Depois, no menu do alto, clique em **Torre das Runas > Jogar**.
 
-Para criar o jogo como programa: **Torre das Runas > Criar o jogo para Windows**. Ele sai na pasta `Pronto`.
+Para criar o jogo como programa: **Torre das Runas > Criar o jogo para Windows**. Ele sai na pasta `Pronto` e já abre numa janela própria (Alt+Enter troca para tela cheia).
 
 ## Atualizar para uma versão nova
 Feche o Unity, extraia o zip por cima da pasta antiga (aceite substituir) e abra de novo. O progresso continua.

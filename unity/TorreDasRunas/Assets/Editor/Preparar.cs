@@ -15,7 +15,7 @@ namespace TorreDasRunas.Editor
         static void Tudo()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return; if (EditorApplication.isCompiling || EditorApplication.isUpdating) { EditorApplication.delayCall += Tudo; return; }
-            PlayerSettings.productName = "Torre das Runas"; PlayerSettings.companyName = "Torre das Runas"; PlayerSettings.runInBackground = true; PlayerSettings.resizableWindow = true; if (PlayerSettings.colorSpace != ColorSpace.Gamma) PlayerSettings.colorSpace = ColorSpace.Gamma; // as cores do jogo foram pensadas nesse modo
+            PlayerSettings.productName = "Torre das Runas"; PlayerSettings.companyName = "Torre das Runas"; PlayerSettings.runInBackground = true; PlayerSettings.resizableWindow = true; PlayerSettings.fullScreenMode = FullScreenMode.Windowed; PlayerSettings.defaultScreenWidth = 1600; PlayerSettings.defaultScreenHeight = 900; PlayerSettings.allowFullscreenSwitch = true; if (PlayerSettings.colorSpace != ColorSpace.Gamma) PlayerSettings.colorSpace = ColorSpace.Gamma; // as cores do jogo foram pensadas nesse modo
             // toque e mouse: o jogo usa a entrada clássica (0) ou as duas juntas (2)
             var ajustes = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset"); if (ajustes.Length > 0) { var so = new SerializedObject(ajustes[0]); var ent = so.FindProperty("activeInputHandler"); if (ent != null && ent.intValue == 1) { ent.intValue = 2; so.ApplyModifiedPropertiesWithoutUndo(); Debug.LogWarning("Torre das Runas: feche e abra o Unity uma vez para o toque funcionar."); } }
             if (!File.Exists(Tela)) { var p = ScriptableObject.CreateInstance<PanelSettings>(); p.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>("Assets/Resources/Tema.tss"); AssetDatabase.CreateAsset(p, Tela); }
@@ -27,7 +27,7 @@ namespace TorreDasRunas.Editor
         static void Criar(BuildTarget alvo, string nome)
         {
             Tudo(); string pasta = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Pronto"); Directory.CreateDirectory(pasta); string exe = Path.Combine(pasta, nome); var r = BuildPipeline.BuildPlayer(new[] { CenaVazia }, exe, alvo, BuildOptions.None);
-            if (r.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded) EditorUtility.RevealInFinder(exe); else if (Application.isBatchMode) EditorApplication.Exit(1); else EditorUtility.DisplayDialog("Torre das Runas", "Não consegui criar o jogo. Veja o motivo na janela Console.", "OK");
+            if (r.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded) { if (!Application.isBatchMode) System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe) { UseShellExecute = true, WorkingDirectory = pasta }); } else if (Application.isBatchMode) EditorApplication.Exit(1); else EditorUtility.DisplayDialog("Torre das Runas", "Não consegui criar o jogo. Veja o motivo na janela Console.", "OK");
         }
     }
 

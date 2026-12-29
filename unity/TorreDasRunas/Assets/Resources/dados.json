@@ -7,7 +7,8 @@
    "base": 15,
    "mana": 0.1,
    "atk": 0.3,
-   "cor": "#7fe3d4"
+   "cor": "#7fe3d4",
+   "castelo": 1
   },
   {
    "id": "vela",
@@ -16,7 +17,8 @@
    "base": 100,
    "mana": 1,
    "atk": 1.5,
-   "cor": "#f2b45a"
+   "cor": "#f2b45a",
+   "castelo": 1
   },
   {
    "id": "coruja",
@@ -25,7 +27,8 @@
    "base": 1100,
    "mana": 8,
    "atk": 6,
-   "cor": "#c9b38a"
+   "cor": "#c9b38a",
+   "castelo": 1
   },
   {
    "id": "golem",
@@ -34,7 +37,8 @@
    "base": 12000,
    "mana": 47,
    "atk": 25,
-   "cor": "#8f9ab8"
+   "cor": "#8f9ab8",
+   "castelo": 1
   },
   {
    "id": "sala",
@@ -43,7 +47,8 @@
    "base": 130000,
    "mana": 260,
    "atk": 100,
-   "cor": "#ff8a5b"
+   "cor": "#ff8a5b",
+   "castelo": 2
   },
   {
    "id": "fantasma",
@@ -52,7 +57,8 @@
    "base": 1400000,
    "mana": 1400,
    "atk": 400,
-   "cor": "#b59cff"
+   "cor": "#b59cff",
+   "castelo": 2
   },
   {
    "id": "wyrm",
@@ -61,7 +67,8 @@
    "base": 20000000,
    "mana": 7800,
    "atk": 1600,
-   "cor": "#5fd0ff"
+   "cor": "#5fd0ff",
+   "castelo": 3
   },
   {
    "id": "estrela",
@@ -70,7 +77,8 @@
    "base": 330000000,
    "mana": 44000,
    "atk": 6000,
-   "cor": "#fff1a8"
+   "cor": "#fff1a8",
+   "castelo": 3
   },
   {
    "id": "fenix",
@@ -79,7 +87,8 @@
    "base": 5500000000,
    "mana": 250000,
    "atk": 22000,
-   "cor": "#ff6b3d"
+   "cor": "#ff6b3d",
+   "castelo": 3
   },
   {
    "id": "grifo",
@@ -88,7 +97,8 @@
    "base": 90000000000,
    "mana": 1400000,
    "atk": 120000,
-   "cor": "#e2b46a"
+   "cor": "#e2b46a",
+   "castelo": 4
   },
   {
    "id": "ent",
@@ -97,7 +107,8 @@
    "base": 1450000000000,
    "mana": 7800000,
    "atk": 650000,
-   "cor": "#6fbf5a"
+   "cor": "#6fbf5a",
+   "castelo": 4
   },
   {
    "id": "tita",
@@ -106,7 +117,8 @@
    "base": 23000000000000,
    "mana": 44000000,
    "atk": 3600000,
-   "cor": "#9fb6ff"
+   "cor": "#9fb6ff",
+   "castelo": 5
   },
   {
    "id": "kraken",
@@ -115,7 +127,8 @@
    "base": 370000000000000,
    "mana": 250000000,
    "atk": 20000000,
-   "cor": "#ff7ab0"
+   "cor": "#ff7ab0",
+   "castelo": 5
   },
   {
    "id": "dragao",
@@ -124,7 +137,8 @@
    "base": 5900000000000000,
    "mana": 1400000000,
    "atk": 110000000,
-   "cor": "#e0503a"
+   "cor": "#e0503a",
+   "castelo": 5
   }
  ],
  "circulos": [
@@ -614,6 +628,220 @@
    "cura": 0.12
   }
  ],
+ "expansoes": [
+  {
+   "nome": "Pátio de Pedra",
+   "raio": 28,
+   "custo": 0,
+   "itens": [
+    "torre",
+    "patio",
+    "vela",
+    "coruja",
+    "golem"
+   ]
+  },
+  {
+   "nome": "Campo de Ervas",
+   "raio": 33,
+   "custo": 195000,
+   "itens": [
+    "sala",
+    "fantasma",
+    "jardim"
+   ]
+  },
+  {
+   "nome": "Muro do Poço",
+   "raio": 37,
+   "custo": 30000000,
+   "itens": [
+    "wyrm",
+    "estrela",
+    "fenix",
+    "poco"
+   ]
+  },
+  {
+   "nome": "Muro do Lago",
+   "raio": 41,
+   "custo": 135000000000,
+   "itens": [
+    "grifo",
+    "ent",
+    "lago"
+   ]
+  },
+  {
+   "nome": "Grande Muralha",
+   "raio": 46,
+   "custo": 34500000000000,
+   "itens": [
+    "tita",
+    "kraken",
+    "dragao"
+   ]
+  }
+ ],
+ "forja": [
+  {
+   "id": "mat",
+   "nome": "Material",
+   "efeito": "Toques",
+   "verbo": "Forjar",
+   "texto": "Toques mais fortes, também na horda",
+   "custo": 50000,
+   "cada": 0.3,
+   "porcento": false,
+   "nomes": [
+    "Madeira Velha",
+    "Carvalho Rúnico",
+    "Prata Lunar",
+    "Ouro Solar",
+    "Cristal Vivo",
+    "Obsidiana Estelar",
+    "Luz Astral"
+   ],
+   "cores": [
+    "#6b4a32",
+    "#9a5f2a",
+    "#d4dde8",
+    "#f2c445",
+    "#8fe8ff",
+    "#3b2c55",
+    "#e6d2ff"
+   ],
+   "brilhos": [
+    "#000000",
+    "#3a1a00",
+    "#334455",
+    "#5a3a00",
+    "#1f6a80",
+    "#2a1050",
+    "#7a4ad0"
+   ]
+  },
+  {
+   "id": "luz",
+   "nome": "Luz",
+   "efeito": "Dano na horda",
+   "verbo": "Acender",
+   "texto": "A luz queima os monstros: torre e cajado batem mais forte",
+   "custo": 200000,
+   "cada": 0.25,
+   "porcento": false,
+   "nomes": [
+    "Faísca Apagada",
+    "Brasa Viva",
+    "Luar Prateado",
+    "Aurora Verde",
+    "Sol do Meio-Dia",
+    "Estrela Rosa",
+    "Supernova"
+   ],
+   "cores": [
+    "#7fe3d4",
+    "#ff8a3d",
+    "#c9d4ff",
+    "#7dff9a",
+    "#ffd36a",
+    "#ff8ad0",
+    "#fff6d8"
+   ],
+   "brilhos": [
+    "#000000",
+    "#000000",
+    "#000000",
+    "#000000",
+    "#000000",
+    "#000000",
+    "#000000"
+   ]
+  },
+  {
+   "id": "run",
+   "nome": "Runas",
+   "efeito": "Produção",
+   "verbo": "Gravar",
+   "texto": "As runas puxam mana do ar para todos os familiares",
+   "custo": 1000000,
+   "cada": 0.08,
+   "porcento": true,
+   "nomes": [
+    "Haste Lisa",
+    "Runa do Fluxo",
+    "Runa da Fonte",
+    "Runa do Eco",
+    "Runa da Maré",
+    "Runa do Astro",
+    "Runa Primordial"
+   ],
+   "cores": [
+    "#b59cff",
+    "#b59cff",
+    "#b59cff",
+    "#b59cff",
+    "#b59cff",
+    "#b59cff",
+    "#b59cff"
+   ],
+   "brilhos": [
+    "#000000",
+    "#000000",
+    "#000000",
+    "#000000",
+    "#000000",
+    "#000000",
+    "#000000"
+   ]
+  }
+ ],
+ "fusao": {
+  "vale": [
+   0,
+   0.005,
+   0.02,
+   0.045,
+   0.1,
+   0.21,
+   0.43,
+   0.87,
+   1.75
+  ],
+  "cores": [
+   "#ffffff",
+   "#a9b4c4",
+   "#7fe3d4",
+   "#7fb6ff",
+   "#b59cff",
+   "#ff9ad5",
+   "#ffb86b",
+   "#ffd36a",
+   "#fff6d8"
+  ],
+  "luzes": [
+   "#ffffff",
+   "#8a94a6",
+   "#1fc7ae",
+   "#3a7cff",
+   "#8a52ff",
+   "#ff3fa8",
+   "#ff7a1a",
+   "#ffc314",
+   "#ffffff"
+  ],
+  "icones": [
+   "i_r1",
+   "i_r1",
+   "i_r2",
+   "i_r3",
+   "i_r4",
+   "i_r5",
+   "i_r6",
+   "i_r7",
+   "i_r8"
+  ]
+ },
  "pactos": [
   {
    "id": "carne",
@@ -9913,6 +10141,27 @@
    ]
   },
   {
+   "id": "bigorna",
+   "nome": "Bigorna Rúnica",
+   "desc": "Uma bigorna de runas ajuda a moldar o cajado: as forjas custam metade da mana.",
+   "req": "Forje o cajado em Prata Lunar",
+   "tipo": "forja",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 5000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "forja",
+     "id": "",
+     "n": 2
+    }
+   ]
+  },
+  {
    "id": "lacre",
    "nome": "Lacre do Conselho",
    "desc": "Contratos têm prazo 50% maior e o próximo chega na metade do tempo.",
@@ -9997,6 +10246,48 @@
    ]
   },
   {
+   "id": "cinzel",
+   "nome": "Cinzel Rúnico",
+   "desc": "Uma Pedra Rúnica cai a cada 80 toques (antes 120).",
+   "req": "Faça 10 fusões de Pedras Rúnicas",
+   "tipo": "fus",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 5000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "fusoes",
+     "id": "",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "bancada",
+   "nome": "Bancada Ampliada",
+   "desc": "A mesa de fusão cresce: 16 espaços para Pedras Rúnicas (em vez de 12).",
+   "req": "Faça 100 fusões de Pedras Rúnicas",
+   "tipo": "fus",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 50000000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "fusoes",
+     "id": "",
+     "n": 100
+    }
+   ]
+  },
+  {
    "id": "mnemos",
    "nome": "Pedra Mnemônica",
    "desc": "Uma pedra que guarda lembranças: o bônus das Runas de Memória dura 50% mais.",
@@ -10033,6 +10324,27 @@
    "cond": [
     {
      "t": "memoriaRecorde",
+     "id": "",
+     "n": 5
+    }
+   ]
+  },
+  {
+   "id": "tempera",
+   "nome": "Têmpera Estelar",
+   "desc": "Cada forja do cajado também dá +5% de produção.",
+   "req": "Forje o cajado em Obsidiana Estelar",
+   "tipo": "forja",
+   "mult": 0,
+   "soma": 0,
+   "chances": [],
+   "gens": [],
+   "custo": 50000000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "forja",
      "id": "",
      "n": 5
     }
@@ -19150,7 +19462,6 @@
   "tempestuoso",
   "lanterna",
   "potevidro",
-  "bigorna",
   "esgrima",
   "campeao",
   "espantalho",
@@ -19159,11 +19470,8 @@
   "chuvaestelar",
   "raizley",
   "tramaley",
-  "cinzel",
-  "bancada",
   "diapasao",
   "coro",
-  "tempera",
   "fregues",
   "selo1",
   "selo2",

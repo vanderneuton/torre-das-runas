@@ -5,10 +5,10 @@ namespace TorreDasRunas
 {
     public class Inimigo
     {
-        public DadoInimigo F; public double Vida, Max, Dist, Ang, Passo, Bateu, Espera, Frio, Atira, CuraEm = 2, Tonto, GolpeEm = 4; public float Nasceu; public int Chamou, Golpes; public bool Pequeno; public object Corpo;
+        public DadoInimigo F; public double Vida, Max, Dist, Ang, Passo, Bateu, Espera, Frio, Atira, CuraEm = 2, Tonto, GolpeEm = 4; public float Nasceu; public int Chamou, Golpes; public double Parede; public bool Pequeno; public object Corpo;
         public bool Vivo { get { return Vida > 0; } }
         /// <summary>Onde está, nos eixos do jogo original (x para o lado, z para a frente do portão).</summary>
-        public double Raio { get { return Batalha.Parede + Dist * (Batalha.Mata + 1 - Batalha.Parede); } }
+        public double Raio { get { return Parede + Dist * (Batalha.Mata + 1 - Parede); } }
         public double X { get { return Math.Sin(Ang) * Raio; } }
         public double Z { get { return Math.Cos(Ang) * Raio; } }
     }
@@ -28,7 +28,8 @@ namespace TorreDasRunas
     /// <summary>As hordas, com as mesmas contas do jogo original. Não usa nada do Unity, para poder ser comparada com ele.</summary>
     public class Batalha
     {
-        public const double SR = 52, Mata = 82, Parede = SR + 0.7; const double Frio = 0.35, Carga = 0.35, Facil = 12; const int Pulos = 4, PorQuadro = 6;
+        public const double Mata = 82; /// <summary>Raio do escudo: 6 metros para fora da muralha.</summary>
+        public double SR { get { return _e.RaioDoEscudo; } } const double Frio = 0.35, Carga = 0.35, Facil = 12; const int Pulos = 4, PorQuadro = 6;
         const double Golpe1 = 4, GolpeCada = 6.5, TontoPor = 3; const int GolpeMax = 3;
         readonly Economia _e; public Palco P = new Palco(); public Func<double> Sorte;
         public bool Ativa { get; private set; } public bool Lua { get; private set; } public bool Perdeu; public double Escudo; public int Total { get; private set; }
@@ -110,7 +111,7 @@ namespace TorreDasRunas
 
         void Nasce(DadoInimigo f, double ang, double dist)
         {
-            double hp = VidaBase(Nivel) * f.vida * _e.PactoVida * (f.chefe ? _e.PactoChefe : 1) * (Lua ? 1.3 : 1); var e = new Inimigo { F = f, Vida = hp, Max = hp, Dist = dist, Ang = ang, Passo = Sorte() * 6 }; Inimigos.Add(e); P.Nasce(e);
+            double hp = VidaBase(Nivel) * f.vida * _e.PactoVida * (f.chefe ? _e.PactoChefe : 1) * (Lua ? 1.3 : 1); var e = new Inimigo { F = f, Parede = SR + 0.7, Vida = hp, Max = hp, Dist = dist, Ang = ang, Passo = Sorte() * 6 }; Inimigos.Add(e); P.Nasce(e);
         }
 
         // ---------- um passo ----------

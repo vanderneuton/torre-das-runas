@@ -68,6 +68,8 @@ namespace TorreDasRunas
                 if (k >= 1) { _ef.Estoura(new Vector3(d.P.x, 1.2f, d.P.z), d.Chefe ? 30 : 10, Osso); Larga(d.C); _caidos.RemoveAt(i); }
             }
         }
+        /// <summary>A magia que leva a muralha até o lugar novo.</summary>
+        public void AneisDoCastelo(float r) { Anel(Vector3.zero, r, H("#b59cff")); Depois(0.35f, () => Anel(Vector3.zero, r + 2, H("#7fe3d4"))); Depois(0.7f, () => Anel(Vector3.zero, r + 4, H("#ffd36a"))); }
         public void Onda() { Anel(Vector3.zero, SR, H("#7fe3d4")); }
         public Action<int, DadoRaridade> AoAcharReliquia;
         public override void Reliquia(Inimigo e, int qual, DadoRaridade rar) { var c = H(rar.cor); _ef.Estoura(Em(e, 1.5f), 26, c); Anel(Em(e), 4, c); Fala?.Invoke("Relíquia " + rar.nome + "!", Em(e, 4), c); AoAcharReliquia?.Invoke(qual, rar); }
@@ -100,7 +102,7 @@ namespace TorreDasRunas
         public override void Bate(Inimigo e, double dano) { _bate = 1; Toca?.Invoke("escudo"); Fala?.Invoke("-" + Numeros.Fmt(dano), Em(e, 1.6f), Dano); Batida(e.X, 1.5, e.Z, 0.7f); _m.Treme(e.F.chefe ? 0.3f : 0.12f); }
 
         // ---------- escudo ----------
-        static readonly Color Cheio = H("#3fdccb"), Meio = H("#ffc23d"), Fraco = H("#ff4560"), Apagado = H("#2c2f45"); const int Pilares = 12; const float SR = (float)Batalha.SR;
+        static readonly Color Cheio = H("#3fdccb"), Meio = H("#ffc23d"), Fraco = H("#ff4560"), Apagado = H("#2c2f45"); const int Pilares = 12; float SR { get { return _m.Muro + 6; } } const float Molde = 52;
         Transform _parede, _postes, _aura; Material _mEsc, _mAura; readonly Transform[] _pilar = new Transform[Pilares], _crist = new Transform[Pilares]; readonly Material[] _mCrist = new Material[Pilares]; readonly float[] _aceso = new float[Pilares]; readonly Vector4[] _batidas = new Vector4[4]; int _ib; float _bate, _k = -1, _vida = 1, _forca = 0.35f;
         public static Color CorDoEscudo(float v)
         {
@@ -112,7 +114,7 @@ namespace TorreDasRunas
             for (int i = 0; i < N; i++) for (int j = 0; j < S.Length - 1; j++) { if (j == 1) continue; int a = i * S.Length + j, b = a + S.Length; ix.Add(a); ix.Add(b); ix.Add(a + 1); ix.Add(b); ix.Add(b + 1); ix.Add(a + 1); }
             var m = new Mesh { name = "escudo", vertices = p.ToArray(), triangles = ix.ToArray(), bounds = new Bounds(Vector3.zero, Vector3.one * 400) }; _mEsc = _c.Simples("Escudo"); _parede = Peca("escudo mágico", m, _mEsc, _raiz); for (int i = 0; i < 4; i++) _batidas[i] = new Vector4(0, 0, 9, 0);
             // claridade em volta do escudo: um anel que some para os dois lados
-            var pa = new List<Vector3>(); var pc = new List<Color>(); var pi = new List<int>(); float[] ra = { 38, 44, 49, 57, 62, 69 }, op = { 0, 0.35f, 1, 1, 0.35f, 0 }; for (int j = 0; j < 6; j++) for (int i = 0; i <= 96; i++) { float a = i / 96f * Mathf.PI * 2; pa.Add(new Vector3(Mathf.Sin(a) * ra[j] / SR, 0, Mathf.Cos(a) * ra[j] / SR)); pc.Add(new Color(1, 1, 1, op[j])); if (j < 5 && i < 96) { int q = j * 97 + i; pi.Add(q); pi.Add(q + 97); pi.Add(q + 1); pi.Add(q + 97); pi.Add(q + 98); pi.Add(q + 1); } }
+            var pa = new List<Vector3>(); var pc = new List<Color>(); var pi = new List<int>(); float[] ra = { 38, 44, 49, 57, 62, 69 }, op = { 0, 0.35f, 1, 1, 0.35f, 0 }; for (int j = 0; j < 6; j++) for (int i = 0; i <= 96; i++) { float a = i / 96f * Mathf.PI * 2; pa.Add(new Vector3(Mathf.Sin(a) * ra[j] / Molde, 0, Mathf.Cos(a) * ra[j] / Molde)); pc.Add(new Color(1, 1, 1, op[j])); if (j < 5 && i < 96) { int q = j * 97 + i; pi.Add(q); pi.Add(q + 97); pi.Add(q + 1); pi.Add(q + 97); pi.Add(q + 98); pi.Add(q + 1); } }
             _aura = Peca("claridade", new Mesh { name = "claridade", vertices = pa.ToArray(), colors = pc.ToArray(), triangles = pi.ToArray(), bounds = new Bounds(Vector3.zero, Vector3.one * 4) }, _mAura = Magia(null, 3004, true), _parede); _aura.localPosition = new Vector3(0, 0.2f, 0);
             _postes = new GameObject("pilares do escudo").transform; _postes.SetParent(_raiz, false);
             for (int i = 0; i < Pilares; i++)
@@ -125,7 +127,7 @@ namespace TorreDasRunas
         {
             float quer = _e.HordasAbertas ? 1 : 0; if (_k < 0) _k = quer; if (quer > 0 && _k <= 0) Anel(Vector3.zero, SR, Verde); _k += (quer - _k) * Mathf.Min(1, dt * 1.4f); if (Mathf.Abs(_k - quer) < 0.002f) _k = quer; bool vis = _k > 0.01f; if (_parede.gameObject.activeSelf != vis) { _parede.gameObject.SetActive(vis); _postes.gameObject.SetActive(vis); } if (!vis) return;
             _bate = Mathf.Max(0, _bate - dt * 3); for (int i = 0; i < 4; i++) _batidas[i].z += dt; float k = _k, w = _m.Alto, R = SR * (0.6f + 0.4f * k), v = _b.Ativa ? Mathf.Clamp01((float)(_b.Escudo / _e.EscudoMax)) : 1; w = w * w * (3 - 2 * w); _vida += (v - _vida) * Mathf.Min(1, dt * (v < _vida ? 6 : 1.2f)); if (Mathf.Abs(v - _vida) < 0.001f) _vida = v;
-            float n = Mathf.Round(SR * 6.2831853f / 4.2f); _forca += ((_b.Ativa ? 1 : 0.5f + _m.Noite * 0.1f) - _forca) * Mathf.Min(1, dt * 2); var cor = CorDoEscudo(_vida);
+            float n = Mathf.Round((float)_e.RaioDoEscudo * 6.2831853f / 4.2f); _forca += ((_b.Ativa ? 1 : 0.5f + _m.Noite * 0.1f) - _forca) * Mathf.Min(1, dt * 2); var cor = CorDoEscudo(_vida);
             _mEsc.SetVector("_EscA", new Vector4(_t % 1000, _bate, _forca, SR)); _mEsc.SetVector("_EscB", new Vector4(k, _vida, n, 1 + 0.75f * w)); _mEsc.SetVector("_EscC", new Vector4(w, Mathf.Round(n * (w > 0.5f ? 0.46f : 0.75f)), 0, 0)); _mEsc.SetColor("_Cor", cor); _mAura.SetColor("_Cor", A(cor, (0.05f + 0.1f * _m.Noite + 0.1f * w) * k)); _aura.localScale = Vector3.one * R; for (int i = 0; i < 4; i++) _mEsc.SetVector("_Bate" + i, _batidas[i]);
             float cheios = _vida * Pilares; // cristais acesos conforme a vida; o último pisca quando está para apagar
             for (int i = 0; i < Pilares; i++)

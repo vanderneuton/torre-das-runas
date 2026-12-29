@@ -11,12 +11,14 @@ namespace TorreDasRunas
         public Mago(Cena c, Transform raiz)
         {
             var mapa = new Dictionary<int, Transform>(); T = c.Monta(c.Raiz["mago"], raiz, mapa);
-            foreach (var t in mapa.Values) switch (t.name) { case "corpo": _corpo = t; break; case "braco": _braco = t; break; case "chapeu": _chapeu = t; break; case "gema": _gema = t; break; case "argola": _argola = t; break; case "olhos": _olhos = t; break; }
+            foreach (var t in mapa.Values) switch (t.name) { case "corpo": _corpo = t; break; case "braco": _braco = t; break; case "chapeu": _chapeu = t; break; case "gema": _gema = t; break; case "argola": _argola = t; break; case "olhos": _olhos = t; break; case "haste": Haste = t; break; default: if (t.name.StartsWith("gravada", System.StringComparison.Ordinal)) Gravadas[t.name[7] - '0'] = t; break; }
             // raio de mana do cajado até o cristal
             var g = GameObject.CreatePrimitive(PrimitiveType.Cylinder); g.name = "raio de mana"; Object.Destroy(g.GetComponent<Collider>()); _raio = g.transform; _raio.SetParent(raiz, false); _mraio = c.Simples("Chapado"); _mraio.SetColor("_Cor", new Color(0.62f, 0.95f, 0.9f, 0)); _mraio.SetFloat("_ZW", 0); _mraio.SetFloat("_De", (float)UnityEngine.Rendering.BlendMode.SrcAlpha); _mraio.SetFloat("_Para", (float)UnityEngine.Rendering.BlendMode.One); _mraio.renderQueue = 3000; g.GetComponent<MeshRenderer>().sharedMaterial = _mraio;
         }
         /// <summary>Na horda: para onde o cajado aponta (ângulo do original).</summary>
         public bool Luta; public float Mira;
+        /// <summary>As partes do cajado que a Forja muda: a haste e as seis runas gravadas nela.</summary>
+        public Transform Haste; public readonly Transform[] Gravadas = new Transform[6]; public Transform Argola { get { return _argola; } }
         public Transform Gema { get { return _gema; } }
         public Vector3 PontaDoCajado { get { return _gema.position; } }
         public void Magia() { _magia = 0; }
@@ -50,6 +52,8 @@ namespace TorreDasRunas
             _c = c; _raiz = raiz; _ef = ef; _m = m;
             foreach (var f in d.familiares) _t.Add(new Tipo { D = f, R = System.Array.Find(c.A.rotinas, r => r.id == f.id), Casa = System.Array.Find(c.A.casas, r => r.id == f.id) });
         }
+        /// <summary>A casa deste familiar fica dentro da muralha?</summary>
+        public System.Func<int, bool> Cabe;
         /// <summary>Durante a horda os familiares se escondem.</summary>
         public bool Abrigo; float _abriga;
         public static Color Cor(DadoFamiliar f) { return ColorUtility.TryParseHtmlString(f.cor, out var c) ? c : new Color(0.5f, 0.89f, 0.83f); }
@@ -63,7 +67,7 @@ namespace TorreDasRunas
         {
             for (int i = 0; i < _t.Count; i++)
             {
-                var t = _t[i]; int n = Mathf.Min(Max, quantos[i]);
+                var t = _t[i]; int n = Cabe != null && !Cabe(i) ? 0 : Mathf.Min(Max, quantos[i]);
                 if (n == 0) { if (t.C != null) { Object.Destroy(t.C.gameObject); t.C = null; } foreach (var u in t.L) Object.Destroy(u.T.gameObject); t.L.Clear(); continue; }
                 if (t.C == null && t.Casa != null) { t.C = _c.Monta(_c.Raiz["casa_" + t.D.id], _raiz); t.Surge = magia ? 0 : -1; t.C.localScale = Vector3.one * (magia ? 0.001f : 1); if (magia) _ef.Estoura(new Vector3(t.Casa.x, 2, t.Casa.z), 26, Cor(t.D)); }
                 while (t.L.Count < n)

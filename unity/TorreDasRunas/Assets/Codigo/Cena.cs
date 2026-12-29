@@ -170,7 +170,9 @@ namespace TorreDasRunas
         public void Descansa(List<int> nos, Dictionary<int, Transform> mapa) { foreach (int i in nos) { var n = A.nos[i]; var t = mapa[i]; t.localPosition = new Vector3(n.p[0], n.p[1], n.p[2]); t.localRotation = new Quaternion(n.q[0], n.q[1], n.q[2], n.q[3]); t.localScale = new Vector3(n.s[0], n.s[1], n.s[2]); } }
         public List<int> Mexe(int raiz) { var l = new List<int>(); foreach (var a in A.animes) if (a.raiz == raiz && !l.Contains(a.no)) l.Add(a.no); return l; }
         public List<Material> MateriaisDoGrupo(string grupo) { var l = new List<Material>(); foreach (var n in A.nos) if (n.grupo == grupo && n.mat >= 0 && !l.Contains(Mat(n.mat))) l.Add(Mat(n.mat)); return l; }
-        public Material BrilhoNovo(Color c) { foreach (var m in A.mats) if (m.tipo == "brilho" && m.tex >= 0) { var x = new Material(Sh("Brilho")); x.SetTexture("_MainTex", _texs[m.tex]); x.SetColor("_Cor", c); return x; } return new Material(Sh("Brilho")); }
+        /// <summary>Um clarão da cor pedida (a luz do arquivo é branca, para a cor sair certa).</summary>
+        public Material BrilhoNovo(Color c) { if (_luz == null) _luz = Resources.Load<Texture2D>("Texturas/luz"); var x = new Material(Sh("Brilho")); if (_luz != null) x.SetTexture("_MainTex", _luz); x.SetColor("_Cor", c); return x; }
+        Texture2D _luz;
         public Material Simples(string shader) { return new Material(Sh(shader)); }
     }
 }

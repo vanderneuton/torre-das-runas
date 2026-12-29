@@ -31,6 +31,8 @@ namespace TorreDasRunas
         public void ChamaNoite() { if (!EhNoite) Falta = Mathf.Min(Falta, 3); }
         /// <summary>A câmera chega perto do lago para pescar.</summary>
         public bool Lago; float _lago; public Vector3 LugarDoLago { get { return new Vector3(C.A.medidas.lago[0], 0, C.A.medidas.lago[1]); } }
+        /// <summary>Onde está a muralha do castelo agora (ela desliza quando o castelo cresce); o escudo fica 6 metros para fora.</summary>
+        public float Muro = 46;
         public void FimDaHorda() { Guerra = false; Falta = 8; }
 
         static Color H(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }

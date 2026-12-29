@@ -15,7 +15,7 @@ Para criar o jogo como programa: **Torre das Runas > Criar o jogo para Windows**
 Feche o Unity, extraia o zip por cima da pasta antiga (aceite substituir) e abra de novo. O progresso continua.
 
 ## Já dá para jogar
-Toque no cristal com combo, 14 familiares com casa e rotina, 444 melhorias, Círculos Estelares, a torre que cresce, dia e noite, Despertar com runas, ganhos com o jogo fechado, sons e progresso salvo.
+Toque no cristal com combo, 14 familiares com casa e rotina, 448 melhorias, Círculos Estelares, a torre que cresce, dia e noite, Despertar com runas, ganhos com o jogo fechado, sons e progresso salvo.
 
 Hordas à noite, a partir do Círculo Estelar 3: 12 inimigos (dois são chefes, com golpes que se defendem tocando), Lua de Sangue, escudo mágico, raio do cristal, 6 feitiços (botões ou teclas 1 a 6) e 7 melhorias da torre na aba Batalha. Para não esperar, use o botão **Esperar até a noite**.
 
@@ -27,9 +27,11 @@ A Raposa Rúnica mora no terraço, ao lado do mago: nasce de um ovo, evolui 5 ve
 
 Seis treinos do mago na aba Treinos: Runas de Memória, Desenhar o Selo, Esferas de Mana, Equilíbrio do Cajado, Alquimia Rápida e Duelo de Espelho, com níveis, prêmios e melhorias. E o Toque no Compasso: toque no cristal quando a barra embaixo do mago acender.
 
-Aba Atividades: três tarefas por dia, Jardim de Ervas (as plantas crescem com o jogo fechado), Poço dos Desejos e Lago dos Peixes, que a câmera mostra de perto para pescar. Cada lugar abre com o familiar que mora perto dele. De tempos em tempos uma constelação aparece em volta da torre: toque nas estrelas na ordem. O atlas e o Diário de Pesca ficam em Colecionáveis.
+Aba Atividades: três tarefas por dia, Jardim de Ervas (as plantas crescem com o jogo fechado), Poço dos Desejos e Lago dos Peixes, que a câmera mostra de perto para pescar. Cada lugar abre com uma Expansão do Castelo. De tempos em tempos uma constelação aparece em volta da torre: toque nas estrelas na ordem. O atlas e o Diário de Pesca ficam em Colecionáveis.
 
 O resto das Atividades: Contrato do Conselho (metas com prazo e prêmio), Biblioteca Arcana (6 livros, um por vez, que se leem mesmo com o jogo fechado), Caldeirão de Elixires e o Presente do Dia, no botão do baú, no alto. O pergaminho, o livro e o caldeirão aparecem ao lado do mago enquanto estão em uso, e a gema do cajado muda de cor e tamanho conforme a magia que está pronta.
 
+Na aba Melhorias, quatro botões no alto: Poderes, Castelo, Cajado e Fusão. A **Expansão do Castelo** (5 tamanhos) afasta a muralha e abre espaço para familiares, jardim, poço e lago. A **Forja do Cajado** muda o material, a luz e as runas do cajado do mago, e dá para escolher qualquer desenho já alcançado. Na **Fusão de Runas**, os toques trazem pedras: junte duas iguais para fazer uma mais forte. No Despertar o castelo e o cajado recomeçam, e a mesa de fusão fica. Quem já tinha progresso começa com o castelo do tamanho do que já usa.
+
 ## Ainda não veio
-Expansão do Castelo, Fusão de Runas, Forja do Cajado, cosméticos, mercador, duelo de magos, reinos, festas, conquistas, música, animais e outros enfeites vivos do cenário.
+Cosméticos, mercador, duelo de magos, reinos, festas, conquistas, música, animais e outros enfeites vivos do cenário.

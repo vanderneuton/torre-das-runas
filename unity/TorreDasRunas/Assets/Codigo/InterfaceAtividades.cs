@@ -15,7 +15,6 @@ namespace TorreDasRunas
         {
             string s = _e.Hoje + _e.JardimAberto + _e.PocoAberto + _e.LagoAberto + _canteiro + "," + _e.Canteiros + _e.E.poco.moedas + (_e.FaltaPoco > 0); foreach (var t in _e.Tarefas) s += t.id + (t.pego ? "p" : t.fez >= t.meta ? "r" : "") + ","; for (int i = 0; i < _e.Canteiros; i++) s += _e.CanteiroDe(i).planta + (_e.Pronta(i) ? "r" : _e.Cresceu(i) < 0.3 ? "b" : "g"); foreach (var d in _e.D.sementes) s += _e.SementeAberta(d) ? 1 : 0; return s + AssinaDoConselho();
         }
-        string Dono(string id) { return _e.D.familiares[_e.Indice(id)].nome; }
         void MontaAtividades()
         {
             Secao("b_at_daily", "Tarefas do dia"); int feitas = 0; foreach (var t in _e.Tarefas) if (t.pego) feitas++; var r = Texto(feitas + " de " + _e.Tarefas.Count + " feitas hoje · " + _e.E.diasCompletos + (_e.E.diasCompletos == 1 ? " dia completo" : " dias completos"), 14, Creme); r.style.marginBottom = 8; _lista.Add(r);
@@ -26,15 +25,15 @@ namespace TorreDasRunas
                 _vivos.Add(() => { cheia.style.width = Length.Percent((float)(q.fez / q.meta) * 100); n.text = Numeros.Fmt(Math.Floor(q.fez)) + " de " + Numeros.Fmt(q.meta); }); if (t.fez >= t.meta) Botao2(l, () => "Receber", () => true, Botao, () => AoReceberTarefa?.Invoke(q));
             }
             MontaContrato();
-            Secao("b_at_gar", "Jardim de Ervas"); if (!_e.JardimAberto) Fechado("b_at_broto", "O jardim abre quando você descobrir " + Dono("sala") + "."); else MontaJardim();
-            Secao("i_coin", "Poço dos Desejos"); if (!_e.PocoAberto) Fechado("i_coin", "O poço abre quando você descobrir " + Dono("wyrm") + ".");
+            Secao("b_at_gar", "Jardim de Ervas"); if (!_e.JardimAberto) Fechado("b_at_broto", "O jardim abre com a expansão " + _e.Expansao(2).nome + ", em Melhorias, Castelo."); else MontaJardim();
+            Secao("i_coin", "Poço dos Desejos"); if (!_e.PocoAberto) Fechado("i_coin", "O poço abre com a expansão " + _e.Expansao(3).nome + ", em Melhorias, Castelo.");
             else
             {
                 var c = CartaoDe("i_coin", Agua, out var corpo); _lista.Add(c); var tt = Titulo("", 17, Creme); corpo.Add(tt); corpo.Add(Texto("Jogue uma moeda de mana. O poço devolve mana, Fragmentos ou, com sorte, um desejo: produção ×2 por 5 minutos.", 14, Claro)); var de = Texto("", 14, Ouro); de.style.marginTop = 4; de.style.marginBottom = 6; corpo.Add(de);
                 Compra(corpo, "i_mana", () => "Jogar " + Numeros.Fmt(_e.CustoMoeda), () => _e.FaltaPoco <= 0 && _e.E.mana >= _e.CustoMoeda && !B.Ativa, () => AoJogarMoeda?.Invoke()).style.alignSelf = Align.FlexEnd;
                 _vivos.Add(() => { double p = _e.FaltaPoco, w = _e.E.poco.desejoAte - _e.Agora; tt.text = p > 0 ? "Enchendo: " + Numeros.Tempo(Math.Ceiling(p)) : "O poço está cheio"; de.text = w > 0 ? "Desejo realizado: produção ×2 por " + Numeros.Tempo(Math.Ceiling(w)) : _e.E.poco.moedas == 0 ? "Nenhuma moeda ainda" : Numeros.Inteiro(_e.E.poco.moedas) + (_e.E.poco.moedas == 1 ? " moeda jogada" : " moedas jogadas"); });
             }
-            Secao("b_peixe_azul", "Lago dos Peixes"); if (!_e.LagoAberto) Fechado("b_peixe_azul", "O lago abre quando você descobrir " + Dono("grifo") + ".");
+            Secao("b_peixe_azul", "Lago dos Peixes"); if (!_e.LagoAberto) Fechado("b_peixe_azul", "O lago abre com a expansão " + _e.Expansao(4).nome + ", em Melhorias, Castelo.");
             else { var c = CartaoDe("b_peixe_lume", Agua, out var corpo); _lista.Add(c); corpo.Add(Titulo("Pesca", 17, Creme)); var x = Texto("Toque no peixe enquanto ele está no ar. As metas e os prêmios ficam no Diário de Pesca, em Colecionáveis.", 14, Claro); x.style.marginBottom = 6; corpo.Add(x); Botao2(corpo, () => _noLago ? "Voltar para a torre" : "Ir para o lago", () => !B.Ativa, Botao, () => { if (_noLago) AoSairDoLago?.Invoke(); else AoIrAoLago?.Invoke(); }); }
             MontaBiblioteca(); MontaCaldeirao();
         }
@@ -85,7 +84,7 @@ namespace TorreDasRunas
         }
         void MontaDiario()
         {
-            Secao("b_peixe_lume", "Diário de Pesca"); if (!_e.LagoAberto && _e.Pescados == 0) { Fechado("b_peixe_lume", "O lago abre quando você descobrir " + Dono("grifo") + "."); return; } var t = Texto("Cada meta alcançada aumenta a produção e abre um prêmio. Agora: +" + Pct1(_e.MultPesca - 1) + ".", 14, Creme); t.style.marginBottom = 8; _lista.Add(t); var M = Economia.MetasDoPeixe;
+            Secao("b_peixe_lume", "Diário de Pesca"); if (!_e.LagoAberto && _e.Pescados == 0) { Fechado("b_peixe_lume", "O lago abre com a expansão " + _e.Expansao(4).nome + ", em Melhorias, Castelo."); return; } var t = Texto("Cada meta alcançada aumenta a produção e abre um prêmio. Agora: +" + Pct1(_e.MultPesca - 1) + ".", 14, Creme); t.style.marginBottom = 8; _lista.Add(t); var M = Economia.MetasDoPeixe;
             for (int i = 0; i < _e.D.peixes.Length; i++)
             {
                 var f = _e.D.peixes[i]; int n = _e.E.peixes[i], mk = _e.MetasFeitas(i); var c = CartaoDe("b_peixe_" + f.id, Color.Lerp(H(f.cor), Tinta, n > 0 ? 0.45f : 0.75f), out var corpo); _lista.Add(c); var ic = (VisualElement)c[0][0]; ic.style.width = 72; ic.style.height = 54; c[0].style.justifyContent = Justify.FlexStart; c[0].style.paddingTop = 14; if (n == 0) ic.style.unityBackgroundImageTintColor = new Color(0.04f, 0.05f, 0.1f, 1);

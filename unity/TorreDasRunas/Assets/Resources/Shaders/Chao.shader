@@ -13,7 +13,7 @@ Shader "Torre/Chao"
             #pragma fragment frag
             #pragma target 3.0
             #include "Torre.cginc"
-            float4 _Cor; float _Campo;
+            float4 _Cor, _Trilhas; float _Campo; // _Trilhas: jardim, poço e lago abertos (0 ou 1)
             struct entra { float4 vertex : POSITION; float3 normal : NORMAL; float4 color : COLOR; };
             struct passa { float4 pos : SV_POSITION; float3 n : TEXCOORD0; float3 w : TEXCOORD1; float fundo : TEXCOORD2; float4 cor : COLOR; };
             passa vert(entra v)
@@ -27,8 +27,8 @@ Shader "Torre/Chao"
             {
                 float r = length(p), n = Mancha(p * 2.7 + 13.0); c *= 1.0 + 0.045 * smoothstep(0.08, 0.12, n);
                 float w = sin(p.x * 0.8 + p.y * 0.3) * 0.22 + sin(p.y * 1.1 - p.x * 0.4) * 0.18;
-                float d = min(Trilha(p, float2(-8.89, -8.78), float2(-17.79, -17.57)), Trilha(p, float2(-9.79, 7.77), float2(-21.31, 16.91)));
-                d = min(d, min(Trilha(p, float2(9.79, 7.77), float2(18.41, 14.61)), Trilha(p, float2(0.0, 12.5), float2(0.0, 79.0)))) + w;
+                float d = min(Trilha(p, float2(-8.89, -8.78), float2(-17.79, -17.57)) + 99.0 * (1.0 - _Trilhas.z), Trilha(p, float2(-9.79, 7.77), float2(-21.31, 16.91)) + 99.0 * (1.0 - _Trilhas.y));
+                d = min(d, min(Trilha(p, float2(9.79, 7.77), float2(18.41, 14.61)) + 99.0 * (1.0 - _Trilhas.x), Trilha(p, float2(0.0, 12.5), float2(0.0, 79.0)))) + w;
                 float q = max(fwidth(d), 0.01), m = 1.0 - smoothstep(1.1 - q, 1.1 + q, d), e = 1.0 - smoothstep(1.4 - q, 1.4 + q, d) - m;
                 float3 terra = float3(0.46, 0.33, 0.2) * (0.96 + 0.08 * step(0.1, n));
                 c = lerp(c, c * 0.62, e); return lerp(c, terra, m * 0.92 * smoothstep(5.5, 7.5, r));

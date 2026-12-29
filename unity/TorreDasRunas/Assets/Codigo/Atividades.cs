@@ -27,10 +27,10 @@ namespace TorreDasRunas
             if (E.jardim == null) E.jardim = new Jardim(); if (E.jardim.canteiros == null) E.jardim.canteiros = new List<Canteiro>(); while (E.jardim.canteiros.Count < MaxCanteiros) E.jardim.canteiros.Add(new Canteiro()); foreach (var c in E.jardim.canteiros) if (c.planta == null || (c.planta != "" && Array.FindIndex(D.sementes, s => s.id == c.planta) < 0)) c.planta = "";
             if (E.poco == null) E.poco = new Poco(); if (E.tarefas == null) E.tarefas = new TarefasDoDia(); if (E.tarefas.lista == null) E.tarefas.lista = new List<Tarefa>(); E.tarefas.lista.RemoveAll(t => Array.FindIndex(D.tarefas, x => x.id == t.id) < 0); E.peixes = Cabe(E.peixes, D.peixes.Length); E.constelacoes = Cabe(E.constelacoes, D.constelacoes.Length);
         }
-        // cada lugar abre quando é descoberto o familiar que mora naquela parte do castelo
-        public bool JardimAberto { get { return Aberto(_fam["sala"]); } }
-        public bool PocoAberto { get { return Aberto(_fam["wyrm"]); } }
-        public bool LagoAberto { get { return Aberto(_fam["grifo"]); } }
+        // cada lugar abre quando a Expansão do Castelo chega até ele
+        public bool JardimAberto { get { return Castelo >= 2; } }
+        public bool PocoAberto { get { return Castelo >= 3; } }
+        public bool LagoAberto { get { return Castelo >= 4; } }
         double ManaDeAgora { get { return ManaPorSegundo + ManaPorToque; } }
         double MultAtividades { get { return MultPesca * MultConstelacoes * MultJardim * MultPoco; } }
 

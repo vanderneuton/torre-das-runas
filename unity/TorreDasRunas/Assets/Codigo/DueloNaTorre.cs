@@ -90,7 +90,7 @@ namespace TorreDasRunas
             if (_st != "fim") { _a0 = _mago.PontaDoCajado; _f0 = _gema.position; } _c0 = Vector3.Lerp(_a0, _f0, _pos); _raio.Desenha(_a0, _f0, _c0, carga, _k, _toque, t, _st == "fim", _e.E.caminho, escala);
             if (_st == "luta" && UnityEngine.Random.value < dt * 10) _ef.Estoura(_c0, 3, UnityEngine.Random.value < 0.5f ? RaioDoDuelo.CorDoMago(_e.E.caminho) : RaioDoDuelo.CorDoRival);
         }
-        void Poe(float x, float y, float z, float rx, float ry, float rz, Vector3 esc) { _t.localPosition = Eixo.P(x, y, z); _t.localRotation = Eixo.XYZ(0, ry, 0) * Eixo.XYZ(rx, 0, 0) * Eixo.XYZ(0, 0, rz); _t.localScale = esc * S; }
+        void Poe(float x, float y, float z, float rx, float ry, float rz, Vector3 esc) { _t.localPosition = Eixo.P(x, y, z); _t.localRotation = Eixo.XYZ(0, ry, 0) * Eixo.XYZ(rx, 0, 0) * Eixo.XYZ(0, 0, rz); _t.localScale = esc * S; _m.Sombra(x, 0.17f, -z, 1.1f * S * 1.15f * Mathf.Clamp01(esc.x)); }
         /// <summary>Para onde o mago aponta o cajado.</summary>
         public float Mira { get { return Mathf.Atan2(_para.x, _para.z); } }
     }

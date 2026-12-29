@@ -30,17 +30,33 @@ namespace TorreDasRunas
             foreach (var q in _olhos.GetComponentsInChildren<MeshRenderer>()) { if (!_olho.TryGetValue(q, out var ms)) _olho[q] = ms = q.sharedMaterials; var l = (Material[])ms.Clone(); if (a != null && a.olhos != "" && ColorUtility.TryParseHtmlString(a.olhos, out var co)) { l[0] = new Material(ms[0]); l[0].SetColor("_Cor", co); l[0].SetColor("_Emi", co * 0.9f); } q.sharedMaterials = l; }
         }
         readonly List<GameObject> _enfeites = new List<GameObject>(); List<GameObject> _capuz; Texture _tecido; readonly Dictionary<MeshRenderer, Material[]> _olho = new Dictionary<MeshRenderer, Material[]>();
+        // de vez em quando, parado, o mago gira o cajado, bate com ele no chão, olha em volta, se espreguiça ou faz carinho na raposa
+        string _mania = ""; float _manK, _manEm = 6, _manYaw; bool _manFez; static readonly string[] ManLista = { "gira", "bate", "olha", "espreguica", "gira", "olha", "carinho", "carinho" }; static readonly float[] ManDura = { 1.3f, 1.1f, 3.2f, 2, 1.3f, 3.2f, 2.6f, 2.6f }; int _manI;
+        public System.Func<Vector3?> Raposa; public System.Action AoAcariciar; public System.Action<Vector3, int> Faiscas;
+        void Manias(float dt, Mundo m, ref float ax, ref float ay, ref float cx, ref float sy)
+        {
+            if (Luta || m.Pulso > 0.3f) { _mania = ""; _manEm = Mathf.Max(_manEm, 4); } _manYaw = 0; var r = Raposa?.Invoke(); if (_mania == "") { if ((_manEm -= dt) > 0) return; _manI = Random.Range(0, r.HasValue ? 8 : 6); _mania = ManLista[_manI]; _manK = 0; _manFez = false; }
+            _manK += dt / ManDura[_manI]; float k = Mathf.Min(1, _manK), e = Mathf.Sin(Mathf.PI * k); switch (_mania)
+            {
+                case "gira": ay = k < 1 ? k * Mathf.PI * 2 : 0; ax -= e * 0.5f; if (!_manFez && k > 0.5f) { _manFez = true; Faiscas?.Invoke(PontaDoCajado, 10); } break;
+                case "bate": ax -= (k < 0.55f ? Mathf.Sin(Mathf.PI * k / 0.55f) : 0) * 0.55f; if (!_manFez && k > 0.55f) { _manFez = true; Faiscas?.Invoke(T.position + Vector3.up * 0.2f, 12); } break;
+                case "olha": _manYaw = Mathf.Sin(k * Mathf.PI * 2) * 0.75f * e; break;
+                case "espreguica": sy += e * 0.07f; ax -= e * 0.9f; cx -= e * 0.08f; break;
+                default: if (r.HasValue) _manYaw = Eixo.Volta(Mathf.Atan2(r.Value.x, -r.Value.z) - m.Yaw) * e; cx += e * 0.12f; ax += e * 0.35f; if (!_manFez && k > 0.4f) { _manFez = true; AoAcariciar?.Invoke(); } break;
+            }
+            if (_manK >= 1) { _mania = ""; _manEm = 7 + Random.value * 9; }
+        }
         public void Passo(float dt, float t, Mundo m)
         {
             float h = Mathf.Min(dt, 0.05f), pulso = m.Pulso; T.localPosition = new Vector3(0, m.TH + 0.6f, 0);
             _olhaT -= dt; if (_olhaT <= 0) { _olhaT = 3 + Random.value * 6; _olhaPara = Random.value < 0.5f ? 0 : (Random.value - 0.5f) * 1.4f; }
-            _yaw += Eixo.Volta((Luta ? Mira : m.Yaw + _olhaPara) - _yaw) * Mathf.Min(1, dt * 4); T.localRotation = Eixo.YXZ(0, _yaw, 0);
+            _yaw += Eixo.Volta((Luta ? Mira : m.Yaw + (_mania == "" ? _olhaPara : _manYaw)) - _yaw) * Mathf.Min(1, dt * 4); T.localRotation = Eixo.YXZ(0, _yaw, 0);
             _vErgue += (((Luta ? 1 : pulso) - _ergue) * 160 - _vErgue * 13) * h; _ergue += _vErgue * h; if (pulso > _ultPulso + 0.25f) { _vAgacha -= 2.2f; _vhx += 7; } _ultPulso = pulso;
-            float ax = -0.15f - _ergue * 0.35f, az = Mathf.Sin(t * 1.2f) * 0.04f - _ergue * 0.25f, cx = 0, sy = 1;
+            float ax = -0.15f - _ergue * 0.35f, az = Mathf.Sin(t * 1.2f) * 0.04f - _ergue * 0.25f, cx = 0, sy = 1, ay = 0; Manias(dt, m, ref ax, ref ay, ref cx, ref sy); m.Sombra(T.position.x, T.position.y + 0.3f, T.position.z, 1.4f);
             _vAgacha += (-_agacha * 220 - _vAgacha * 14) * h; _agacha += _vAgacha * h; float q = Mathf.Clamp(_agacha, -0.25f, 0.25f), s = 1 + Mathf.Sin(t * 1.6f) * 0.02f;
             _magia += dt; if (_magia < 0.75f) { float k = _magia / 0.75f, e = Mathf.Sin(Mathf.PI * Mathf.Min(1, k * 1.3f)); ax -= 1.1f * e; cx += 0.14f * e; sy += 0.05f * e; }
-            _braco.localRotation = Eixo.XYZ(ax, 0, az); _corpo.localRotation = Eixo.XYZ(cx, 0, Mathf.Sin(t * 0.8f) * 0.025f); _corpo.localScale = new Vector3(s * (1 - q * 0.5f), sy * (1 + q), s * (1 - q * 0.5f));
-            float yv = Eixo.Volta(_yaw - _ultYaw) / Mathf.Max(h, 1e-3f); _ultYaw = _yaw; _vhz += (-_hz * 70 - _vhz * 6 + Mathf.Clamp(yv, -3, 3) * 4 + Mathf.Sin(t * 1.3f) * 1.4f) * h; _hz += _vhz * h; _vhx += (-_hx * 70 - _vhx * 6 + _ergue * 6) * h; _hx += _vhx * h;
+            _braco.localRotation = Eixo.XYZ(ax, ay, az); _corpo.localRotation = Eixo.XYZ(cx, 0, Mathf.Sin(t * 0.8f) * 0.025f); _corpo.localScale = new Vector3(s * (1 - q * 0.5f), sy * (1 + q), s * (1 - q * 0.5f));
+            float yv = Eixo.Volta(_yaw - _ultYaw) / Mathf.Max(h, 1e-3f); _ultYaw = _yaw; _vhz += (-_hz * 70 - _vhz * 6 + Mathf.Clamp(yv, -3, 3) * 4 + (Mathf.Sin(t * 1.3f) * 0.02f + m.Rajada * 0.12f) * 70) * h; _hz += _vhz * h; _vhx += (-_hx * 70 - _vhx * 6 + _ergue * 6) * h; _hx += _vhx * h;
             _chapeu.localRotation = Eixo.XYZ(Mathf.Clamp(_hx * 0.6f, -0.35f, 0.35f), 0, Mathf.Clamp(_hz * 0.5f, -0.3f, 0.3f));
             _pisca -= dt; if (_pisca <= 0) { _fecha = 0.14f; _pisca = Random.value < 0.2f ? 0.25f : 2 + Random.value * 3.5f; } _fecha = Mathf.Max(0, _fecha - dt); _olhos.localScale = new Vector3(1, _fecha > 0 ? 0.15f : 1, 1);
             _argola.localRotation = Eixo.XYZ(t * 2.2f, t * 1.3f, 0); _argola.localScale = Vector3.one * (1 + _ergue * 0.5f);
@@ -51,7 +67,7 @@ namespace TorreDasRunas
     /// <summary>Casas e familiares. Cada familiar segue uma rotina própria perto da sua casa; no máximo 2 por lugar.</summary>
     public class Moradores
     {
-        class Um { public Transform T; public List<Cena.Anime> A; public float Escala, Nasce = -1, K, Falta, Tau, Dist = 1, Yaw, Espera; public int J, I; public bool Anda, Soltou; public Vector3 De, Para, P; }
+        class Um { public readonly Mola Mo = new Mola(); public float Y, Vy, Larg; public Transform T; public List<Cena.Anime> A; public float Escala, Nasce = -1, K, Falta, Tau, Dist = 1, Yaw, Espera; public int J, I; public bool Anda, Soltou; public Vector3 De, Para, P; }
         class Tipo { public DadoFamiliar D; public CRotina R; public CCasa Casa; public Transform C; public float Surge = -1; public readonly List<Um> L = new List<Um>(); }
         readonly Cena _c; readonly Transform _raiz; readonly List<Tipo> _t = new List<Tipo>(); readonly Efeitos _ef; readonly Mundo _m;
         const int Max = 2;
@@ -80,7 +96,7 @@ namespace TorreDasRunas
                 if (t.C == null && t.Casa != null) { t.C = _c.Monta(_c.Raiz["casa_" + t.D.id], _raiz); t.Surge = magia ? 0 : -1; t.C.localScale = Vector3.one * (magia ? 0.001f : 1); if (magia) _ef.Estoura(new Vector3(t.Casa.x, 2, t.Casa.z), 26, Cor(t.D)); }
                 while (t.L.Count < n)
                 {
-                    int raiz = _c.Raiz["fam_" + t.D.id]; var mapa = new Dictionary<int, Transform>(); var u = new Um { J = t.L.Count, T = _c.Monta(raiz, _raiz, mapa), Espera = 0.5f }; u.A = _c.Animes(raiz, mapa); u.Escala = _c.A.nos[raiz].s[0]; u.Nasce = magia ? 0 : -1;
+                    int raiz = _c.Raiz["fam_" + t.D.id]; var mapa = new Dictionary<int, Transform>(); var u = new Um { J = t.L.Count, T = _c.Monta(raiz, _raiz, mapa), Espera = 0.5f }; u.A = _c.Animes(raiz, mapa); u.Escala = _c.A.nos[raiz].s[0]; u.Larg = _c.Largura(raiz); u.Nasce = magia ? 0 : -1;
                     if (t.Casa != null) { u.Yaw = t.Casa.a + Mathf.PI; var p = t.R.seqs[u.J % t.R.seqs.Length].passos[0]; u.De = u.Para = Ponto(t.Casa, p); u.Falta = p.seg * (0.35f + 0.3f * u.J); } else { u.P = u.De = u.Para = new Vector3(0, _m.TH + _c.A.medidas.CRY_Y, 2); u.K = 1; }
                     t.L.Add(u); if (magia) _ef.Estoura(t.Casa != null ? Eixo.P(u.De.x, u.De.y + 1, u.De.z) : Lugar(i), 14, Cor(t.D));
                 }
@@ -91,16 +107,26 @@ namespace TorreDasRunas
             dt = Mathf.Min(0.1f, dt); _abriga += ((Abrigo ? 1 : 0) - _abriga) * Mathf.Min(1, dt * (Abrigo ? 3 : 1.5f)); if (!Abrigo && _abriga < 0.004f) _abriga = 0; bool some = _abriga > 0.97f;
             for (int i = 0; i < _t.Count; i++)
             {
-                var g = _t[i]; if (g.Surge >= 0) { g.Surge += dt / 0.9f; float x = Mathf.Min(1, g.Surge); g.C.localScale = Vector3.one * Mathf.Max(0.001f, Mola(x)); if (x >= 1) { g.C.localScale = Vector3.one; g.Surge = -1; } }
+                var g = _t[i]; if (g.Surge >= 0) { g.Surge += dt / 0.9f; float x = Mathf.Min(1, g.Surge); g.C.localScale = Vector3.one * Mathf.Max(0.001f, Molinha(x)); if (x >= 1) { g.C.localScale = Vector3.one; g.Surge = -1; } }
                 foreach (var u in g.L)
                 {
                     if (u.T.gameObject.activeSelf == some) u.T.gameObject.SetActive(!some); if (some) continue; float sc = 1; if (g.Casa == null) Faisca(u, t, dt); else sc = Rotina(g, u, t, dt);
-                    if (u.Nasce >= 0) { u.Nasce += dt / 0.7f; if (u.Nasce >= 1) u.Nasce = -1; else { sc = Mathf.Max(0.001f, Mola(u.Nasce)); u.T.localRotation *= Quaternion.Euler(0, -(1 - u.Nasce) * 200, 0); } }
-                    u.T.localScale = Vector3.one * u.Escala * sc * (1 - _abriga); Cena.Anima(u.A, t + u.J * 1.7f + i);
+                    if (u.Nasce >= 0) { u.Nasce += dt / 0.7f; if (u.Nasce >= 1) u.Nasce = -1; else { sc = Mathf.Max(0.001f, Molinha(u.Nasce)); u.T.localRotation *= Quaternion.Euler(0, -(1 - u.Nasce) * 200, 0); } }
+                    u.T.localScale = g.Casa == null ? Vector3.one * u.Escala * sc * (1 - _abriga) : Estica(g, u, t, dt, u.Escala * sc * (1 - _abriga)); Cena.Anima(u.A, t + u.J * 1.7f + i);
                 }
             }
         }
-        static float Mola(float x) { return 1 + 2.7f * Mathf.Pow(x - 1, 3) + 1.7f * Mathf.Pow(x - 1, 2); }
+        // amassa ao cair e ao pisar, estica ao subir; e põe a sombra no chão
+        Vector3 Estica(Tipo g, Um u, float t, float dt, float s)
+        {
+            float y = u.T.localPosition.y, k = 0; bool voa = g.R.voa; if (u.Nasce < 0 && dt > 0)
+            {
+                float vy = (y - u.Y) / dt; bool salto = Mathf.Abs(vy) > 30; if (!salto) { if (u.Vy < -1.1f && vy > -0.4f) u.Mo.V += Mathf.Max(-3.6f, u.Vy * 0.85f); k = Mathf.Clamp(vy * (voa ? 0.022f : 0.045f), -0.07f, 0.15f); }
+                if (u.Anda && !voa) k += (Mathf.Abs(Mathf.Sin(t * g.R.passo)) - 0.5f) * 0.11f; u.Vy = salto ? 0 : vy; u.Mo.Passo(dt); k += u.Mo.Q;
+            }
+            u.Y = y; float e = u.Anda ? u.K : 1, chao = voa ? 0 : u.De.y + (u.Para.y - u.De.y) * e; var p = u.T.localPosition; _m.Sombra(p.x, chao + (p.x * p.x + p.z * p.z < 175 ? 0.62f : 0.17f), p.z, u.Larg * s * 1.6f * Mathf.Max(0.45f, 1 - Mathf.Max(0, y - chao) * 0.05f)); return Mola.Amassa(s, k);
+        }
+        static float Molinha(float x) { return 1 + 2.7f * Mathf.Pow(x - 1, 3) + 1.7f * Mathf.Pow(x - 1, 2); }
 
         float Rotina(Tipo g, Um b, float t, float dt)
         {

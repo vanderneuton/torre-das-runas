@@ -6,9 +6,11 @@ namespace TorreDasRunas
     // Mundo vivo: o tempo que muda e os acontecimentos da clareira
     public partial class Jogo
     {
-        TempoNoMundo _tempo; VivoNoMundo _viv; float _salvaVivo;
+        VidaNoMundo _vida; TempoNoMundo _tempo; VivoNoMundo _viv; float _salvaVivo;
         void LigaVivo(Transform mundo)
         {
+            _vida = new VidaNoMundo(_c, mundo, _m) { Cabeca = () => _mago.T.position, TemCasa = id => { int i = Array.FindIndex(_e.D.familiares, f => f.id == id); return i >= 0 && _e.E.familiares[i] > 0 && _e.Cabe(i); } };
+            _mago.Raposa = () => _rap.AVista && _rap.Livre ? _rap.Meio : (Vector3?)null; _mago.AoAcariciar = () => { _rap.Festeja(); _i.Coracoes(Tela(_rap.Cabeca)); }; _mago.Faiscas = (p, n) => _ef.Estoura(p, n, CorDe("#9ff3e6"));
             _tempo = new TempoNoMundo(_c, mundo, _m, _ef, _e, _mago);
             _tempo.AoCairRaio = v => { if (v <= 0) { _som.Trovao(0.5f); return; } _som.Trovao(1); var p = Tela(_mago.PontaDoCajado); _i.Flutua("Raio no cajado! +" + Numeros.Fmt(v), p + new Vector3(-60, -40, 0), CorDe("#dff0ff"), 26); if (_e.Viu.raios == 1) _i.Faixa("Um raio caiu no cajado!", "Ele virou mana: +" + Numeros.Fmt(v) + ".", CorDe("#dff0ff")); _i.Atualiza(); };
             _viv = new VivoNoMundo(_c, mundo, _m, _ef, _e, _mago)
@@ -26,7 +28,7 @@ namespace TorreDasRunas
                     case "neve": _i.Faixa("Está nevando!", "O frio aguça a magia: produção +15%. Se a neve cobrir o chão, um boneco de neve aparece na clareira.", CorDe("#eaf4ff")); break;
                     case "arcoiris": _i.Faixa("Um arco-íris sobre a torre!", "Toda a produção +25% enquanto ele durar.", CorDe("#ffd36a")); break;
                 }
-            _tempo.Passo(dt, _t, _b.Ativa); _viv.Passo(dt, _t, _b.Ativa, _treino != null || _m.Lago || _rei.Foco != "" || _due.NaTela); _ati.Gelado = _tempo.Neve > 0.4f; if (_tempo.Neva > 0.5f && !_b.Ativa && UnityEngine.Random.value < dt * 0.35f) _rap.Pula(); if (_salvaVivo > 0 && (_salvaVivo -= dt) <= 0) Salva();
+            _vida.Passo(dt, _t, _b.Ativa, _e.ComboVivo(Time.unscaledTime) / 50f, _rei.Foco != ""); _tempo.Passo(dt, _t, _b.Ativa); _viv.Passo(dt, _t, _b.Ativa, _treino != null || _m.Lago || _rei.Foco != "" || _due.NaTela); _ati.Gelado = _tempo.Neve > 0.4f; if (_tempo.Neva > 0.5f && !_b.Ativa && UnityEngine.Random.value < dt * 0.35f) _rap.Pula(); if (_salvaVivo > 0 && (_salvaVivo -= dt) <= 0) Salva();
         }
         bool TocaBoneco(Vector2 p)
         {

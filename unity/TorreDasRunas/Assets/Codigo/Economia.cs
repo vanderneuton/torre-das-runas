@@ -46,6 +46,8 @@ namespace TorreDasRunas
         readonly Dictionary<string, int> _fam = new Dictionary<string, int>();
         readonly HashSet<string> _tem = new HashSet<string>();
         double[] _multFam; double _global, _toque, _reso, _dano, _escudo, _saque, _fora, _onda, _descarga; bool _enxame;
+        /// <summary>Toques seguidos agora: volta a zero quando passa a janela do ritmo.</summary>
+        public int ComboVivo(double agora) { return agora - _ultimoToque < JanelaDoCombo ? Combo : 0; }
         public int Combo { get; private set; } double _ultimoToque = -99;
 
         public Economia(Dados d, Estado e) { D = d; for (int i = 0; i < d.familiares.Length; i++) _fam[d.familiares[i].id] = i; Usar(e); }

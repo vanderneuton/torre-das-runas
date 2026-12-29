@@ -20,6 +20,8 @@ namespace TorreDasRunas
         public Vector3 Meio { get { return _t.position + Vector3.up * 0.65f * Tam; } } public Vector3 Cabeca { get { return _t.position + Vector3.up * 1.2f * Tam; } } public Vector3 LugarBolha { get { return _bolhaT.position; } } public bool TemBolha { get { return _bolhaT.gameObject.activeSelf; } } public float Raio { get { return Mathf.Max(26, 60 * Tam); } }
         public void Pula() { if (_pulo <= 0) _pulo = 0.45f; } public void Festeja() { _feliz = 0.9f; } public void Treme(float k) { _treme = Mathf.Max(_treme, k); }
         public void Tocaram() { if (_mostra == 0) Treme(0.25f); else if (_pulo <= 0 && _feliz <= 0 && Sorte < 0.12f) _pulo = 0.45f; }
+        /// <summary>Acordada e à toa, dá para o mago fazer carinho.</summary>
+        public bool Livre;
         public void Parte() { Bolha = false; _parte = 1.2f; }
         public void PegouBolha() { Bolha = false; _proxBolha = 120 + Sorte * 120; _ef.Estoura(LugarBolha, 26, Mana); }
 
@@ -112,6 +114,7 @@ namespace TorreDasRunas
                 if (dorme) { _zz -= dt; if (_zz <= 0) { _zz = 2.2f; AoDormir?.Invoke(); } }
             }
             _t.localPosition = Eixo.P(_p.x, chao + y, _p.z); _t.localRotation = Eixo.YXZ(inclina, _yaw + gira, tomba);
+            _m.Sombra(_p.x, chao + 0.3f, -_p.z, 0.62f * s * 1.25f / Mathf.Max(1, 1 + y * 0.4f)); Livre = !guerra && !dorme && !ovo && !voltou && _evolui <= 0;
             // bolha de mana que ela achou, ou os achados da expedição
             bool tem = (Bolha || voltou) && !guerra && !dorme; Acende(_bolhaT, tem); if (tem) { _bolhaM.SetColor("_Cor", voltou ? Achados : Mana); _bolhaT.localPosition = Eixo.P(_p.x, chao + y + 1.55f * s + 0.25f + Mathf.Sin(t * 3) * 0.12f, _p.z); _bolhaT.localScale = Vector3.one * (0.8f + Mathf.Sin(t * 6) * 0.08f); }
             _minuto += dt; if (_minuto >= 20) { _minuto = 0; _e.GanhaXp(1); } if (!Bolha) _proxBolha -= dt; if (!guerra && st >= 1 && !Bolha && !_e.EmViagem && _proxBolha <= 0) Bolha = true;

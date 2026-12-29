@@ -72,6 +72,8 @@ namespace TorreDasRunas
             _cresce = jaPronta ? alvo : _cresce + (alvo - _cresce) * Mathf.Min(1, dt * 1.5f); _torre.localScale = new Vector3(_ts, _ts * _cresce, _ts); TH = andares * _fh * _ts * _cresce;
         }
 
+        /// <summary>Quem está de pé pede aqui a sua sombra a cada quadro (lugar e, em w, o raio); a VidaNoMundo desenha todas juntas.</summary>
+        public readonly List<Vector4> Sombras = new List<Vector4>(); public void Sombra(float x, float y, float z, float raio) { if (raio > 0.05f && Sombras.Count < 120) Sombras.Add(new Vector4(x, y, z, raio)); }
         public System.Action AoAnoitecer, AoAmanhecer;
 
         public void Passo(float dt, float t, int circulo, float larguraPainel, float alturaPainel, bool jaPronta)

@@ -7,7 +7,7 @@ namespace TorreDasRunas
     /// <summary>O que se vê da batalha: monstros, tiros, escudo, raio do cristal e feitiços. As regras ficam em Batalha.</summary>
     public class Guerra : Palco
     {
-        class Corpo { public string Id; public GameObject Veste; public int Raiz; public Transform T, Espada; public Quaternion EspadaBase; public Dictionary<int, Transform> Mapa; public List<int> Mexe; public List<Cena.Anime> Anda, Mira, Solta; public int Clipe; public Renderer[] R; public float Pisca, UltPisca, UltBateu; }
+        class Corpo { public readonly Mola Mo = new Mola(); public Inimigo Dono; public float UltAtira, EmMola, EmPe, UltPe; public string Id; public GameObject Veste; public int Raiz; public Transform T, Espada; public Quaternion EspadaBase; public Dictionary<int, Transform> Mapa; public List<int> Mexe; public List<Cena.Anime> Anda, Mira, Solta; public int Clipe; public Renderer[] R; public float Pisca, UltPisca, UltBateu; }
         class Bala { public Transform T; public Transform[] Rastro; public string Tipo; public float Gira; }
         class Caido { public Corpo C; public float T, S0, Y0, Vira, Yaw; public bool Chefe; public Vector3 P; }
         class Fx { public string Tipo; public Transform T; public Material M; public Mesh Malha; public Color Cor; public float Tempo, Vida, R, Gira; }
@@ -54,7 +54,11 @@ namespace TorreDasRunas
             if (deLonge && e.Atira > 0) { Clipe(o, 2); Cena.Anima(o.Solta, Mathf.Clamp01(1 - (float)e.Atira / 0.5f) * 0.5f); } else if (deLonge && !anda) { Clipe(o, 1); Cena.Anima(o.Mira, _t); } else { Clipe(o, 0); Cena.Anima(o.Anda, _t); }
             if (o.Espada != null) o.Espada.localRotation = o.EspadaBase * Eixo.XYZ(golpeia ? -1.9f + Mathf.Sin(_t * 20) * 0.08f : e.Dist <= 0 ? Mathf.Sin(_t * 6) * 0.9f : 0, 0, 0);
             float bk = Mathf.Min(1, e.Nasceu / 0.45f), cresce = bk < 1 ? Mathf.Sin(bk * Mathf.PI * 0.5f) * (1 + 0.25f * Mathf.Sin(bk * Mathf.PI)) : 1; e.Nasceu += dt;
-            o.T.localScale = Vector3.one * Mathf.Max(0.001f, Tamanho(e) * (1 + (float)e.Bateu * 0.8f) * (golpeia ? 1.1f + 0.05f * Mathf.Sin(_t * 14) : 1) * cresce);
+            // esticar e amassar: nasce esticando, encolhe antes do golpe e se joga para a frente, amassa ao pisar
+            if (o.Dono != e) { o.Dono = e; o.Mo.Q = -0.2f; o.Mo.V = 5; o.UltAtira = 0; } if (e.Bateu > o.UltBateu + 0.04f && _t > o.EmMola) { o.EmMola = _t + 0.3f; o.Mo.V -= f.chefe ? 1.6f : 4.2f; if (f.chefe) _m.Treme(0.12f); } if (e.Atira > o.UltAtira + 0.1f) o.Mo.V += 3.4f; o.UltAtira = (float)e.Atira; float mk;
+            if (e.Dist <= 0 && !(e.Tonto > 0) && !golpeia) { float q = 1 - Mathf.Clamp01((float)e.Espera), junta = q > 0.72f ? Mathf.Sin((q - 0.72f) / 0.28f * Mathf.PI / 2) : 0, bote = q < 0.3f ? Mathf.Sin(q / 0.3f * Mathf.PI) : 0; mk = -0.13f * junta + 0.17f * bote; float av = (bote * 0.9f - junta * 0.35f) * (f.chefe ? 1.5f : 1); o.T.localPosition -= Eixo.P(Mathf.Sin((float)e.Ang) * av, 0, Mathf.Cos((float)e.Ang) * av); }
+            else if (!f.voa) { mk = (s - 0.5f) * (f.chefe ? 0.08f : 0.17f); if (f.chefe && s < 0.2f && o.UltPe > 0.5f && _t > o.EmPe) { o.EmPe = _t + 0.75f; _m.Treme(0.1f); _ef.Estoura(Em(e, 0.5f), 5, H("#cdb892")); } o.UltPe = s; } else mk = Mathf.Sin(bob * 0.5f + 1.2f) * 0.07f;
+            o.Mo.Passo(dt); o.T.localScale = Mola.Amassa(Mathf.Max(0.001f, Tamanho(e) * (1 + (float)e.Bateu * 0.8f) * (golpeia ? 1.1f + 0.05f * Mathf.Sin(_t * 14) : 1) * cresce), mk + o.Mo.Q); { var p = o.T.localPosition; _m.Sombra(p.x, 0.17f, p.z, _c.Largura(o.Raiz) * Tamanho(e) * cresce * (f.voa ? 1.4f : 1.75f)); }
             float bt = (float)e.Bateu; if (bt > o.UltBateu + 0.02f && _t - o.UltPisca > 0.3f) { o.Pisca = 1; o.UltPisca = _t; } o.UltBateu = bt; Pinta(o, dt);
         }
         void Pinta(Corpo o, float dt) { if (o.Pisca < 0) return; _bloco.SetFloat("_Pisca", o.Pisca); foreach (var r in o.R) r.SetPropertyBlock(_bloco); o.Pisca = o.Pisca <= 0 ? -1 : Mathf.Max(0, o.Pisca - dt * 8); }
@@ -64,13 +68,13 @@ namespace TorreDasRunas
         public override void Morre(Inimigo e, double fragmentos)
         {
             Toca?.Invoke(e.F.chefe ? "abateChefe" : "abate"); Fala?.Invoke("+" + Numeros.Fmt(fragmentos), Em(e, 3), H("#d3a6ff")); if (_b.Alvo == e) Estrela(Em(e, 2), e.F.chefe ? 16 : 9, Faisca, 0.3f); Anel(Em(e), e.F.chefe ? 4 : 2.2f, Osso);
-            var o = (Corpo)e.Corpo; e.Corpo = null; if (o == null) return; if (o.Pisca > 0) { o.Pisca = 0; Pinta(o, 0); } _caidos.Add(new Caido { C = o, S0 = o.T.localScale.x, Y0 = o.T.localPosition.y, P = o.T.localPosition, Yaw = (float)e.Ang + Mathf.PI, Vira = UnityEngine.Random.value < 0.5f ? -1 : 1, Chefe = e.F.chefe }); if (e.F.chefe) _m.Treme(0.5f);
+            var o = (Corpo)e.Corpo; e.Corpo = null; if (o == null) return; if (o.Pisca > 0) { o.Pisca = 0; Pinta(o, 0); } _caidos.Add(new Caido { C = o, S0 = Tamanho(e), Y0 = o.T.localPosition.y, P = o.T.localPosition, Yaw = (float)e.Ang + Mathf.PI, Vira = UnityEngine.Random.value < 0.5f ? -1 : 1, Chefe = e.F.chefe }); if (e.F.chefe) _m.Treme(0.5f);
         }
         void Caem(float dt)
         {
             for (int i = _caidos.Count - 1; i >= 0; i--)
             {
-                var d = _caidos[i]; d.T += dt; float k = Mathf.Min(1, d.T / (d.Chefe ? 1.1f : 0.55f)); d.C.T.localRotation = Eixo.XYZ(-k * 1.5f * d.Vira, d.Yaw, k * 0.6f * d.Vira); d.C.T.localScale = Vector3.one * (d.S0 * (1 - k * k) + 0.001f); d.C.T.localPosition = new Vector3(d.P.x, d.Y0 + Mathf.Sin(k * Mathf.PI) * 0.8f - k * 0.6f, d.P.z);
+                var d = _caidos[i]; d.T += dt; float k = Mathf.Min(1, d.T / (d.Chefe ? 1.1f : 0.55f)); d.C.T.localRotation = Eixo.XYZ(-k * 1.5f * d.Vira, d.Yaw, k * 0.6f * d.Vira); d.C.T.localScale = Mola.Amassa(d.S0 * (1 - k * k) + 0.001f, k < 0.28f ? -0.3f * Mathf.Sin(k / 0.28f * Mathf.PI) : 0.3f * (k - 0.28f)); _m.Sombra(d.P.x, 0.17f, d.P.z, _c.Largura(d.C.Raiz) * d.S0 * (1 - k * k) * 1.3f); d.C.T.localPosition = new Vector3(d.P.x, d.Y0 + Mathf.Sin(k * Mathf.PI) * 0.8f - k * 0.6f, d.P.z);
                 if (k >= 1) { _ef.Estoura(new Vector3(d.P.x, 1.2f, d.P.z), d.Chefe ? 30 : 10, Osso); Larga(d.C); _caidos.RemoveAt(i); }
             }
         }

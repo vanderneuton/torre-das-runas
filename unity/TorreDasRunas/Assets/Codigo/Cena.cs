@@ -54,6 +54,14 @@ namespace TorreDasRunas
             if (f.ono >= 0) { var o = N8(f.ono, f.nv); var t = new Vector4[f.nv]; for (int k = 0; k < t.Length; k++) t[k] = o[k]; m.tangents = t; }
             m.triangles = Ix(f); m.RecalculateBounds(); m.UploadMeshData(true); return pinta != "" ? _pintadas[pinta] = m : _malhas[i] = m;
         }
+        readonly Dictionary<int, float> _largo = new Dictionary<int, float>();
+        /// <summary>Largura do personagem no tamanho 1, para a sombra no chão (medida uma vez só).</summary>
+        public float Largura(int raiz)
+        {
+            if (_largo.TryGetValue(raiz, out float l)) return l; Vector3 a = Vector3.one * 1e6f, b = Vector3.one * -1e6f;
+            void Mede(int i, Func<Vector3, Vector3> f) { var n = A.nos[i]; if (n.forma >= 0 && n.mat >= 0 && !A.mats[n.mat].transp) { var F = A.formas[n.forma]; var v = V3(F.pos, F.nv); for (int k = 0; k < v.Length; k += 3) { var p = f(v[k]); a = new Vector3(Mathf.Min(a.x, p.x), 0, Mathf.Min(a.z, p.z)); b = new Vector3(Mathf.Max(b.x, p.x), 0, Mathf.Max(b.z, p.z)); } } if (_filhos[i] != null) foreach (int j in _filhos[i]) { var m = A.nos[j]; var o = new Vector3(m.p[0], m.p[1], m.p[2]); var g = new Quaternion(m.q[0], m.q[1], m.q[2], m.q[3]); Mede(j, v => f(o + g * new Vector3(v.x * m.s[0], v.y * m.s[1], v.z * m.s[2]))); } }
+            Mede(raiz, v => v); float x = b.x - a.x, z = b.z - a.z; return _largo[raiz] = x < 0 ? 0 : Mathf.Min(0.62f * Mathf.Sqrt(x * z), 0.7f * Mathf.Min(x, z));
+        }
         public Mesh Quadro()
         {
             if (_quadro != null) return _quadro; _quadro = new Mesh { name = "quadro" };

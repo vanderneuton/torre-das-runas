@@ -69,9 +69,9 @@ function corteAnda(o, go) {
 }
 function corteVista(cam) { _coF.setFromProjectionMatrix(_coM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); _coF.planes.forEach((p, i) => { CORTE.pl[i * 4] = p.normal.x; CORTE.pl[i * 4 + 1] = p.normal.y; CORTE.pl[i * 4 + 2] = p.normal.z; CORTE.pl[i * 4 + 3] = p.constant; }); }
 function corteAntes(cam) {
-  corteVolta(); if (!CORTE.on) { for (const B of ATLAS.lotes.values()) B.m.visible = false; return; } // desligar serve para os testes compararem a imagem
+  corteVolta(); if (!CORTE.on) { for (const B of ATLAS.lotes.values()) B.m.visible = false; corteVista(cam); gramaCorta(cam); return; } // desligar serve para os testes compararem a imagem
   CORTE.q++; CORTE.quem = cam.layers.mask; CORTE.fila.length = 0;
-  corteVista(cam); corteAnda(scene, 0); for (const R of CORTE.fila) corteLote(R); atlasJunta(cam);
+  corteVista(cam); gramaCorta(cam); corteAnda(scene, 0); for (const R of CORTE.fila) corteLote(R); atlasJunta(cam);
   if (CORTE.q % 600 === 0) corteLimpa();
 }
 function corteVolta() { // devolve tudo como o jogo deixou

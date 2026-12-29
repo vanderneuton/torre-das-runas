@@ -84,7 +84,7 @@ function festaTick(dt, t, n, war) {
   const now = festaAgora(), id = now === 'natal' ? '' : now, E = FEST; if (!THREEOK) return;
   if (FBAT.fant !== (id === 'bruxas') && !war && !H_.enemies.length && !DYING.length) { if (Object.keys(FBAT.kits).length) foeReset(id === 'bruxas'); else FBAT.fant = id === 'bruxas'; }
   if (now) festaAviso(now);
-  if (E.id !== id) { if (E.id) festaDesmonta(); if (id) festaMonta(id); }
+  if (E.id !== id) { if (E.id) festaDesmonta(); if (id) festaMonta(id); GRAMA.festa = !!id; }
   if (!id) return;
   if (id === 'bruxas' && n > 0.01) { scene.background.lerp(tmpC.set('#4a1a86'), 0.45 * n); if (scene.fog) scene.fog.color.lerp(tmpC, 0.4 * n); hemi.color.lerp(tmpC.set('#c08aff'), 0.45 * n); } // noite roxa
   if (E.wallR !== CASTLE.R && CASTLE.R && !(CASTLE.k < 1)) { festaTira(E.wall); const w = FESTA_ARTE.muralha(FESTA_ARTE[id].cores, FESTA_ARTE[id].tipo); scene.add(E.wall = festaJunta(w)); E.wallR = CASTLE.R; }

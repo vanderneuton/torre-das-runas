@@ -115,7 +115,7 @@ namespace TorreDasRunas
             if (!E.escriba || Nivel("escriba") < 1) return; _tEsc += dt; if (_tEsc < (Nivel("pressa") > 0 ? 1.2 : 2.4) / (Nivel("escriba2") > 0 ? 2 : 1)) return; _tEsc = 0; var e = DoEscriba(); if (e != null && Aprender(e)) no?.Invoke(e);
         }
         DadoMelhoria MaisBarata() { DadoMelhoria b = null; double bc = E.mana; foreach (var m in D.melhorias) if (!Tem(m.id) && Liberada(m)) { double c = Custo(m); if (c <= bc) { bc = c; b = m; } } return b; }
-        int RendeMais() { int b = -1; double bv = 0; for (int i = 0; i < D.familiares.Length; i++) { if (!Aberto(i) || !Cabe(i)) continue; double c = Custo(i, 1); if (c > E.mana) continue; double v = ManaDe(i) / c; if (v > bv) { bv = v; b = i; } } return b; }
+        int RendeMais() { int b = -1; double bv = 0; for (int i = 0; i < D.familiares.Length; i++) { if (!Aberto(i) || !Cabe(i) || E.familiares[i] >= LimiteDeFamiliares) continue; double c = Custo(i, 1); if (c > E.mana) continue; double v = ManaDe(i) / c; if (v > bv) { bv = v; b = i; } } return b; }
         // o nó aberto mais barato, terminando antes o que já começou; o que ainda não vale nesta versão fica para o fim
         DadoNo DoEscriba() { DadoNo b = null; foreach (var foco in E.focoEscriba != "" ? new[] { E.focoEscriba, "" } : new[] { "" }) { double bc = double.PositiveInfinity; foreach (var e in D.nos) if ((foco == "" || e.ramo == foco) && PodeAprender(e)) { double c = Custo(e) * (e.espera != "" ? 1e30 : 1) / (Nivel(e.id) > 0 ? 1e9 : 1); if (c < bc) { bc = c; b = e; } } if (b != null) return b; } return b; }
 
@@ -136,7 +136,7 @@ namespace TorreDasRunas
         }
         double MultArvore { get { int c = Nivel("coro"); return _arvProd * (c > 0 ? 1 + 0.01 * c * Math.Min(6, Familiares / 200) : 1); } }
         public double PorRuna { get { return 5 + Nivel("runico") + Nivel("runamestra") + 2 * Nivel("runaprimeva"); } }
-        double MultDasRunasGanhas { get { return (1 + 0.1 * Nivel("bolsa") + 0.1 * Nivel("fortuna") + 0.2 * Nivel("heranca")) * X("ciclo", 2) * PremioDosMarcos("rune") * FxM("rune"); } }
+        double MultDasRunasGanhas { get { return (1 + 0.1 * Nivel("bolsa") + 0.1 * Nivel("fortuna") + 0.2 * Nivel("heranca")) * X("ciclo", 2) * PremioDosMarcos("rune") * DoCeu("rune") * FxM("rune"); } }
         double Desconto { get { return (1 - 0.02 * Nivel("sangueant") - 0.02 * Nivel("pechincha")) * (1 - 0.01 * Lido("economia")); } }
 
         // ---------- relíquias ----------
@@ -164,7 +164,7 @@ namespace TorreDasRunas
 
         // ---------- dificuldade da horda ----------
         public int Pacto(string id) { return E.pactos[Array.FindIndex(D.pactos, p => p.id == id)]; }
-        public double PactoVida { get { return 1 + 0.4 * Pacto("carne"); } }
+        public double PactoVida { get { return InimigoVida * (1 + 0.4 * Pacto("carne")); } }
         public double PactoChefe { get { return 1 + 0.6 * Pacto("coroa"); } }
         public double PactoDano { get { return 1 + 0.35 * Pacto("furia"); } }
         public double PactoSaque { get { return (1 + 0.35 * Pacto("carne")) * (1 + 0.3 * Pacto("furia")); } }
@@ -173,7 +173,7 @@ namespace TorreDasRunas
         public bool AumentarPacto(int i) { if (!HordasAbertas || E.pactos[i] >= D.pactos[i].max) return false; double c = CustoPacto(i); if (!(E.fragmentos >= c)) return false; bool g = PactoGratis(i); E.fragmentos -= c; E.pactos[i]++; if (!g) E.pactosPagos[i]++; return true; }
         public bool DiminuirPacto(int i) { if (E.pactos[i] < 1) return false; E.pactos[i]--; return true; }
         public bool Tregua { get { return E.tregua && Nivel("tregua") > 0; } }
-        public double Regenera { get { return 0.005 * Nivel("pedra") + 0.005 * Vale("l_cura") + (Tem("luz4") ? 0.02 : 0) + 0.01 * Nivel("egide") + FxA("regen"); } }
+        public double Regenera { get { return 0.005 * Nivel("pedra") + 0.005 * Vale("l_cura") + (Tem("luz4") ? 0.02 : 0) + 0.01 * Nivel("egide") + FxA("regen") + (Venceu("noite") ? 0.01 : 0); } }
 
         // ---------- magia do cajado: onda e descarga ----------
         public double Onda { get; private set; } int _seguidos; double _folegoAte = -99;
@@ -190,7 +190,7 @@ namespace TorreDasRunas
 
         // ---------- fora do jogo ----------
         public double HorasFora { get { return 8 + 2 * Nivel("sonho") + FxA("awayH"); } }
-        public double RendeFora { get { return (0.5 + 0.1 * Nivel("eco") + 0.1 * Nivel("eco2") + FxA("away")) * FxM("awayX") * (Tem("luz5") ? 1.25 : 1) * GuardaRaposa * (1 + _fora); } }
+        public double RendeFora { get { return (0.5 + 0.1 * Nivel("eco") + 0.1 * Nivel("eco2") + FxA("away")) * FxM("awayX") * DoCeu("away") * (Tem("luz5") ? 1.25 : 1) * GuardaRaposa * (1 + _fora); } }
         public double HorasDeVigilia { get { return Nivel("eternavig") > 0 ? double.PositiveInfinity : 1 + 2 * Nivel("sentinela") + 6 * Nivel("atalaia"); } }
         /// <summary>A mana do tempo fora. Com a autocompra ligada, ela entra aos poucos e vai sendo gasta.</summary>
         public double Fora(double segundos)

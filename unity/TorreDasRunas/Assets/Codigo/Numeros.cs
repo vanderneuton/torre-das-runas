@@ -13,7 +13,7 @@ namespace TorreDasRunas
         {
             return Math.Round((decimal)v, casas, MidpointRounding.AwayFromZero).ToString(casas == 0 ? "#,0" : "#,0." + new string('#', casas), Br);
         }
-        public static string Inteiro(double n) { return Casas(Math.Floor(n), 0); }
+        public static string Inteiro(double n) { if (Math.Abs(n) >= 1e15) return Fmt(n); return Casas(Math.Floor(n), 0); }
         public static string Fmt(double n)
         {
             if (double.IsNaN(n) || double.IsInfinity(n)) return "∞";

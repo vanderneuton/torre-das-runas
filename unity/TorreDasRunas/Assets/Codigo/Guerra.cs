@@ -259,6 +259,7 @@ namespace TorreDasRunas
             Fim(); Toca?.Invoke("vitoria"); string[] cs = { "#ffd36a", "#ff7ab0", "#7fe3d4", "#b59cff", "#8fe39a" };
             for (int i = 0; i < 6; i++) { var c = H(cs[i % 5]); Depois(i * 0.26f, () => { float a = UnityEngine.Random.value * 6.28f, r = 3 + UnityEngine.Random.value * 6; var p = Eixo.P(Mathf.Sin(a) * r, _m.TH + 3 + UnityEngine.Random.value * 4, Mathf.Cos(a) * r); _ef.Voa(_m.Cristal.position, p, c, 0.5f, () => { _ef.Estoura(p, 34, c); }); }); } AoVencer?.Invoke(horda, bonus, proxima, lua);
         }
+        public override void Folego() { var c = H("#a8e4ff"); Toca?.Invoke("escudo"); _m.Treme(0.5f); Anel(Vector3.zero, SR + 2, c, 0.8f); Anel(Vector3.zero, SR + 16, Verde, 0.8f); Coluna(Vector3.zero, c, _m.TH + 12); Fala?.Invoke("Segundo Fôlego!", new Vector3(0, _m.TH * 0.6f, 0), c); }
         public override void Perde(double mana) { Fim(); Toca?.Invoke("derrota"); _m.Treme(1); Anel(Vector3.zero, SR + 1, Fraco, 0.6f); AoPerder?.Invoke(mana); }
 
         public void Passo(float dt)

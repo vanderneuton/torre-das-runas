@@ -103,8 +103,8 @@ namespace TorreDasRunas
                     var so = Ignora(Solto(b, 0, Livre, 0, 0)); so.style.backgroundColor = new Color(0.03f, 0.03f, 0.08f, 0.72f); var seg = Titulo("", 20, Color.white); seg.style.position = Position.Absolute; seg.pickingMode = PickingMode.Ignore; b.Add(seg); var te = Ignora(Texto(f.tecla, 12, Creme)); te.style.position = Position.Absolute; te.style.left = 5; te.style.top = 2; b.Add(te); Clica(b, () => AoUsarFeitico?.Invoke(k)); _magias.Add(b); _botoes.Add(new Magia { I = i, R = b, Sombra = so, Seg = seg });
                 }
             }
-            foreach (var b in _botoes) { double r = B.Pronto[b.I]; b.Sombra.style.height = Length.Percent(r > 0 ? Mathf.Clamp01((float)(r / _e.Recarga(b.I, _e.E.feiticos[b.I]))) * 100 : 0); b.Seg.text = r > 0 ? Math.Ceiling(r).ToString() : ""; var c = B.Mirando == b.I ? Ouro : Tinta; b.R.style.borderLeftColor = b.R.style.borderRightColor = b.R.style.borderTopColor = b.R.style.borderBottomColor = c; }
-            ((VisualElement)_dica.userData).style.visibility = B.Mirando >= 0 ? Visibility.Visible : Visibility.Hidden;
+            bool mudo = _e.NoDesafio("silencio"); foreach (var b in _botoes) { b.R.style.opacity = mudo ? 0.4f : 1; double r = B.Pronto[b.I]; b.Sombra.style.height = Length.Percent(r > 0 ? Mathf.Clamp01((float)(r / _e.Recarga(b.I, _e.E.feiticos[b.I]))) * 100 : 0); b.Seg.text = r > 0 ? Math.Ceiling(r).ToString() : ""; var c = B.Mirando == b.I ? Ouro : Tinta; b.R.style.borderLeftColor = b.R.style.borderRightColor = b.R.style.borderTopColor = b.R.style.borderBottomColor = c; }
+            _dica.text = mudo ? "Torre Silenciosa: sem feitiços" : "Toque no chão para lançar"; ((VisualElement)_dica.userData).style.visibility = mudo && _botoes.Count > 0 || B.Mirando >= 0 ? Visibility.Visible : Visibility.Hidden;
         }
         void GolpeNaTela(float dt)
         {

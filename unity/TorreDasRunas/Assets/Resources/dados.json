@@ -1293,7 +1293,7 @@
    "pacote": false,
    "caminho": "",
    "escolha": "",
-   "espera": "os cometas e a Chuva de Mana",
+   "espera": "",
    "fx": []
   },
   {
@@ -1483,7 +1483,7 @@
    "pacote": false,
    "caminho": "",
    "escolha": "",
-   "espera": "os cometas e a Chuva de Mana",
+   "espera": "",
    "fx": []
   },
   {
@@ -1714,7 +1714,7 @@
    "pacote": false,
    "caminho": "",
    "escolha": "",
-   "espera": "os cometas e a Chuva de Mana",
+   "espera": "",
    "fx": []
   },
   {
@@ -2743,7 +2743,7 @@
    "pacote": false,
    "caminho": "",
    "escolha": "",
-   "espera": "os cometas e a Chuva de Mana",
+   "espera": "",
    "fx": []
   },
   {
@@ -2764,7 +2764,7 @@
    "pacote": false,
    "caminho": "",
    "escolha": "",
-   "espera": "os cometas e a Chuva de Mana",
+   "espera": "",
    "fx": []
   },
   {
@@ -3403,7 +3403,7 @@
    "pacote": false,
    "caminho": "",
    "escolha": "",
-   "espera": "os cometas e a Chuva de Mana",
+   "espera": "",
    "fx": [
     {
      "t": "cometF",
@@ -3511,7 +3511,7 @@
    "pacote": false,
    "caminho": "",
    "escolha": "",
-   "espera": "os cometas e a Chuva de Mana",
+   "espera": "",
    "fx": [
     {
      "t": "comet",
@@ -3710,7 +3710,7 @@
    "pacote": false,
    "caminho": "",
    "escolha": "",
-   "espera": "os cometas e a Chuva de Mana",
+   "espera": "",
    "fx": [
     {
      "t": "rainS",
@@ -4032,7 +4032,7 @@
    "pacote": false,
    "caminho": "",
    "escolha": "",
-   "espera": "os cometas e a Chuva de Mana",
+   "espera": "",
    "fx": [
     {
      "t": "comet",
@@ -4558,7 +4558,7 @@
    "pacote": false,
    "caminho": "",
    "escolha": "caj",
-   "espera": "os cometas e a Chuva de Mana",
+   "espera": "",
    "fx": [
     {
      "t": "comet",
@@ -8435,6 +8435,66 @@
    ]
   },
   {
+   "id": "cauda",
+   "nome": "Cauda de Cometa",
+   "desc": "A Fúria Arcana dos cometas dura 40 segundos em vez de 25.",
+   "req": "Pegue 10 cometas de mana",
+   "tipo": "cometlen",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 2000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "cometsCaught",
+     "id": "",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "id": "cauda2",
+   "nome": "Coração de Cometa",
+   "desc": "A Fúria Arcana dos cometas vale ×10 em vez de ×7.",
+   "req": "Pegue 40 cometas de mana",
+   "tipo": "cometpow",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 50000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "cometsCaught",
+     "id": "",
+     "n": 40
+    }
+   ]
+  },
+  {
+   "id": "ceugen",
+   "nome": "Céu Generoso",
+   "desc": "Na Chuva de Mana, toques valem ×8 em vez de ×5.",
+   "req": "Veja 5 Chuvas de Mana",
+   "tipo": "rain",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 3000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "rains",
+     "id": "",
+     "n": 5
+    }
+   ]
+  },
+  {
    "id": "concilio",
    "nome": "Concílio dos Familiares",
    "desc": "Toda a produção ×1,5.",
@@ -9025,6 +9085,26 @@
    ]
   },
   {
+   "id": "and8",
+   "nome": "Lente do Observatório",
+   "desc": "Cometas aparecem com mais frequência.",
+   "req": "Chegue ao Círculo Estelar 8",
+   "tipo": "comet",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 400000000,
+   "sobe": false,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 7
+    }
+   ]
+  },
+  {
    "id": "and10",
    "nome": "Coração do Wyrm",
    "desc": "Toda a produção ×2.",
@@ -9081,6 +9161,26 @@
      "t": "mana",
      "id": "",
      "n": 300000
+    }
+   ]
+  },
+  {
+   "id": "cometa1",
+   "nome": "Mapa Celeste",
+   "desc": "Cometas aparecem com mais frequência.",
+   "req": "Pegue um cometa de mana",
+   "tipo": "comet",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 40000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "cometsCaught",
+     "id": "",
+     "n": 1
     }
    ]
   },
@@ -15127,6 +15227,26 @@
    ]
   },
   {
+   "id": "cir9",
+   "nome": "Câmara dos Cristais",
+   "desc": "Cometas aparecem com mais frequência.",
+   "req": "Chegue ao Círculo Estelar 9",
+   "tipo": "comet",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 1200000000,
+   "sobe": false,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "circulo",
+     "id": "",
+     "n": 8
+    }
+   ]
+  },
+  {
    "id": "cir11",
    "nome": "Sala do Tempo",
    "desc": "Enquanto você está fora, os familiares juntam +10%.",
@@ -15767,15 +15887,9 @@
   "fonte",
   "sextante",
   "diario",
-  "cauda",
-  "cauda2",
   "rotina",
   "rotina2",
   "fregues",
-  "ceugen",
-  "and8",
-  "cometa1",
-  "cir9",
   "selo1",
   "selo2",
   "selo3",

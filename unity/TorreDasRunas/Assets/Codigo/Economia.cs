@@ -27,7 +27,7 @@ namespace TorreDasRunas
         public int[] arsenal = new int[0], feiticos = new int[0];
         public int[] pactos = new int[0], pactosPagos = new int[0], reliquias = new int[0], bestiario = new int[0]; public bool tregua, reliquiaNova;
         // Árvore Rúnica: as runas gastas saem das livres, mas todas continuam valendo na produção
-        public double runasGastas; public int marco = 1, marcoVisto = 1, reembolsoEm = -1; public string caminho = "", focoEscriba = ""; public bool escriba, autoFam, autoMel; public List<Par> nos = new List<Par>(), trocas = new List<Par>(); public List<string> escolhas = new List<string>(); public int melhorCombo, ondas, descargas;
+        public double runasGastas; public int marco = 1, marcoVisto = 1, reembolsoEm = -1; public string caminho = "", focoEscriba = ""; public bool escriba, autoFam, autoMel; public List<Par> nos = new List<Par>(), trocas = new List<Par>(); public List<string> escolhas = new List<string>(); public int melhorCombo, ondas, descargas, cometas, chuvas; public double furia = 1, furiaFalta, furiaDura = 1;
         public long salvoEm; // segundos desde 1970
     }
 
@@ -81,13 +81,13 @@ namespace TorreDasRunas
         public int Circulo { get { int n = 0; while (n < 300 && E.manaTorre >= ManaDoCirculo(n + 1)) n++; return n; } }
         public string NomeDoCirculo { get { int c = Circulo; return c < D.circulos.Length ? D.circulos[c] : "Além das Estrelas"; } }
         public double MultRunas { get { return 1 + PorRuna / 100 * E.runas; } }
-        public double MultGeral { get { return MultCaminho * MultArvore * MultLua * (1 + 0.1 * Circulo) * MultRunas * Bencaos("prod") * _global * MultSerie * (1 + Reliquia("mana")) * (1 + Arsenal("altar")); } }
+        public double MultGeral { get { return MultCaminho * MultArvore * MultLua * (1 + 0.1 * Circulo) * MultRunas * Bencaos("prod") * MultFuria * _global * MultSerie * (1 + Reliquia("mana")) * (1 + Arsenal("altar")); } }
 
         public double ManaDe(int i) { return D.familiares[i].mana * _multFam[i] * MultGeral; }
         public double ManaPorSegundo { get { double t = 0, g = MultGeral; for (int i = 0; i < _multFam.Length; i++) t += E.familiares[i] * D.familiares[i].mana * _multFam[i] * g; return t; } }
         // Afinidade do Cajado: quanto mais toques, mais forte o toque (+3% por nível, até o nível 50); não zera no Despertar
         public int Afinidade { get { return (int)Math.Min(50, Math.Floor(Math.Sqrt(E.afinidade / 100))); } }
-        public double ManaPorToque { get { return (1 + (_enxame ? E.familiares[0] : 0)) * _toque * _arvToque * (1 + 0.2 * Vale(Noite ? "d_ceifa" : "l_luz")) * M("raiz", 0.1) * M("toque", 0.5) * M("maocristal", 1) * MultRunas * Bencaos("click") * (1 + Reliquia("click")) * (1 + 0.03 * Afinidade) + ManaPorSegundo * _reso; } }
+        public double ManaPorToque { get { return (1 + (_enxame ? E.familiares[0] : 0)) * _toque * _arvToque * (1 + 0.2 * Vale(Noite ? "d_ceifa" : "l_luz")) * M("raiz", 0.1) * M("toque", 0.5) * M("maocristal", 1) * MultRunas * MultFuria * MultChuva * Bencaos("click") * (1 + Reliquia("click")) * (1 + 0.03 * Afinidade) + ManaPorSegundo * _reso; } }
 
         public void Ganhar(double x) { if (double.IsNaN(x) || double.IsInfinity(x)) return; E.mana += x; E.manaTorre += x; E.manaTotal += x; }
 
@@ -107,7 +107,7 @@ namespace TorreDasRunas
         {
             foreach (var c in m.cond)
             {
-                double tem = c.t == "no" ? Nivel(c.id) : c.t == "caminho" ? (E.caminho == c.id ? 1 : 0) : c.t == "bestCombo" ? E.melhorCombo : c.t == "waves" ? E.ondas : c.t == "discharges" ? E.descargas : c.t == "bloodWins" ? E.luasVencidas : c.t == "lichs" ? E.liches : c.t == "feitico" ? E.feiticos[Feitico(c.id)] : c.t == "bestWave" ? E.recorde : c.t == "serie" ? E.serie : c.t == "trolls" ? E.trolls : c.t == "gosmas" ? E.gosmas : c.t == "sinfonias" ? E.sinfonias : c.t == "kills" ? E.abates : c.t == "toques" ? E.toques : c.t == "circulo" ? Circulo : c.t == "mana" ? E.manaTorre : E.familiares[_fam[c.id]];
+                double tem = c.t == "no" ? Nivel(c.id) : c.t == "caminho" ? (E.caminho == c.id ? 1 : 0) : c.t == "cometsCaught" ? E.cometas : c.t == "rains" ? E.chuvas : c.t == "bestCombo" ? E.melhorCombo : c.t == "waves" ? E.ondas : c.t == "discharges" ? E.descargas : c.t == "bloodWins" ? E.luasVencidas : c.t == "lichs" ? E.liches : c.t == "feitico" ? E.feiticos[Feitico(c.id)] : c.t == "bestWave" ? E.recorde : c.t == "serie" ? E.serie : c.t == "trolls" ? E.trolls : c.t == "gosmas" ? E.gosmas : c.t == "sinfonias" ? E.sinfonias : c.t == "kills" ? E.abates : c.t == "toques" ? E.toques : c.t == "circulo" ? Circulo : c.t == "mana" ? E.manaTorre : E.familiares[_fam[c.id]];
                 if (tem < c.n) return false;
             }
             return true;
@@ -135,7 +135,7 @@ namespace TorreDasRunas
             double g = RunasAoDespertar; if (g <= 0) return false;
             var a = E; int mk = Marco; double fr = ComecoDeFragmentos; if (mk < D.marcos.Length - 1 && a.runas + g >= D.marcos[mk + 1].runas) mk++;
             Usar(new Estado { runas = a.runas + g, manaTotal = a.manaTotal, despertares = a.despertares + 1, afinidade = a.afinidade, recorde = a.recorde, abates = a.abates, trolls = a.trolls, gosmas = a.gosmas, liches = a.liches, sinfonias = a.sinfonias, serie = a.serie, luas = a.luas, luasVencidas = a.luasVencidas, luaEspera = a.luaEspera, fragmentos = fr,
-                reliquias = a.reliquias, reliquiaNova = a.reliquiaNova, bestiario = a.bestiario, tregua = a.tregua, runasGastas = a.runasGastas, marco = mk, marcoVisto = a.marcoVisto, reembolsoEm = a.reembolsoEm, focoEscriba = a.focoEscriba, escriba = a.escriba, autoFam = a.autoFam, autoMel = a.autoMel, nos = a.nos, trocas = a.trocas, escolhas = a.escolhas, melhorCombo = a.melhorCombo, ondas = a.ondas, descargas = a.descargas });
+                reliquias = a.reliquias, reliquiaNova = a.reliquiaNova, bestiario = a.bestiario, tregua = a.tregua, runasGastas = a.runasGastas, marco = mk, marcoVisto = a.marcoVisto, reembolsoEm = a.reembolsoEm, focoEscriba = a.focoEscriba, escriba = a.escriba, autoFam = a.autoFam, autoMel = a.autoMel, nos = a.nos, trocas = a.trocas, escolhas = a.escolhas, melhorCombo = a.melhorCombo, ondas = a.ondas, descargas = a.descargas, cometas = a.cometas, chuvas = a.chuvas });
             Combo = 0; Ganhar(ComecoDeMana); E.familiares[_fam["faisca"]] += 5 * Nivel("memoria"); E.familiares[_fam["vela"]] += 3 * Nivel("memoria"); E.familiares[_fam["coruja"]] += 2 * Nivel("memoria2"); return true;
         }
 

@@ -24,7 +24,7 @@ namespace TorreDasRunas
             else { var tx = Texto("Chance de cair: " + Pct1(_e.ChanceDeReliquia) + " por inimigo. Os chefes sempre deixam uma. Elas ficam no Despertar.", 14, Creme); tx.style.marginBottom = 8; _lista.Add(tx); }
             var g = Grade(); for (int i = 0; i < _e.D.reliquias.Length; i++)
             {
-                var r = _e.D.reliquias[i]; int l = _e.E.reliquias[i]; var t = Carta(g, "b_rel_" + r.id, H(r.cor), l > 0 ? "Nível " + l : "Ainda não achada", r.nome, l > 0); t.Add(Titulo("+" + Pct1(l > 0 ? _e.ValorDaReliquia(i) : r.cada), 20, l > 0 ? H("#8fe39a") : Apagado)); t.Add(Texto(r.texto, 13, H("#dfeaf4"))); if (r.tipo == "fury") t.Add(Texto("Vale quando os cometas chegarem a esta versão.", 12, H("#ffb5a0")));
+                var r = _e.D.reliquias[i]; int l = _e.E.reliquias[i]; var t = Carta(g, "b_rel_" + r.id, H(r.cor), l > 0 ? "Nível " + l : "Ainda não achada", r.nome, l > 0); t.Add(Titulo("+" + Pct1(l > 0 ? _e.ValorDaReliquia(i) : r.cada), 20, l > 0 ? H("#8fe39a") : Apagado)); t.Add(Texto(r.texto, 13, H("#dfeaf4")));
             }
             Secao("i_skull", "Bestiário"); var tb = Texto("Cada estrela dá +1% de dano da torre e de Fragmentos. Agora: +" + Pct(_e.MultBestiario - 1) + ".", 14, Creme); tb.style.marginBottom = 8; _lista.Add(tb); g = Grade();
             for (int i = 0; i < _e.D.inimigos.Length; i++)
@@ -79,7 +79,7 @@ namespace TorreDasRunas
         {
             var j = Janela("Bênção do Dia", "Cada dia da semana tem um presente."); for (int i = 0; i < 7; i++)
             {
-                var b = _e.D.bencaos[i]; bool hoje = i == _e.DiaDaSemana; var l = Caixa(new VisualElement(), hoje ? Ouro : Cartao, 10); l.style.marginTop = 6; l.style.paddingLeft = l.style.paddingRight = 10; l.style.paddingTop = l.style.paddingBottom = 4; l.Add(Titulo((hoje ? "Hoje: " : Semana[i] + ": ") + b.nome, 15, hoje ? Tinta : Creme)); l.Add(Texto(b.tipo == "comet" ? b.texto + " (quando os cometas chegarem a esta versão)" : b.texto, 13, hoje ? Tinta : H("#dfeaf4"))); j.Add(l);
+                var b = _e.D.bencaos[i]; bool hoje = i == _e.DiaDaSemana; var l = Caixa(new VisualElement(), hoje ? Ouro : Cartao, 10); l.style.marginTop = 6; l.style.paddingLeft = l.style.paddingRight = 10; l.style.paddingTop = l.style.paddingBottom = 4; l.Add(Titulo((hoje ? "Hoje: " : Semana[i] + ": ") + b.nome, 15, hoje ? Tinta : Creme)); l.Add(Texto(b.texto, 13, hoje ? Tinta : H("#dfeaf4"))); j.Add(l);
             }
             Escolha(j, "Continuar", Botao, Fecha);
         }

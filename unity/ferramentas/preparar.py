@@ -5,7 +5,7 @@ from PIL import Image
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 AQUI = Path(__file__).resolve().parent; RES = AQUI.parent / 'TorreDasRunas/Assets/Resources'
-USA = {'i_mana', 'i_r1', 'i_ab_fam', 'i_ab_upg', 'i_ab_awk', 'i_hand', 'i_star', 'i_gear', 'i_paw', 'i_chain', 'i_orb', 'i_moon', 'i_sun', 'i_crown', 'i_spark', 'i_shard', 'i_flame', 'i_bolt', 'i_floco', 'i_heart', 'i_chain', 'i_swirl', 'i_arrow', 'i_veloz', 'i_punho', 'i_fosso', 'i_bag', 'i_shield', 'i_cup', 'i_ab_war', 'i_skull', 'i_sword', 'i_banner', 'i_note', 'i_ab_rel', 'i_feather', 'i_pena', 'i_lock', 'i_cadeado', 'i_gem'}
+USA = {'i_mana', 'i_r1', 'i_ab_fam', 'i_ab_upg', 'i_ab_awk', 'i_hand', 'i_star', 'i_gear', 'i_paw', 'i_chain', 'i_orb', 'i_moon', 'i_sun', 'i_crown', 'i_spark', 'i_shard', 'i_flame', 'i_bolt', 'i_floco', 'i_heart', 'i_chain', 'i_swirl', 'i_arrow', 'i_veloz', 'i_punho', 'i_fosso', 'i_bag', 'i_shield', 'i_cup', 'i_ab_war', 'i_skull', 'i_sword', 'i_banner', 'i_note', 'i_ab_rel', 'i_feather', 'i_pena', 'i_lock', 'i_cadeado', 'i_gem', 'i_bo_furia', 'i_bo_chuva'}
 USA |= set(re.findall(r'"(i_\w+)"', (RES / 'dados.json').read_text(encoding='utf8'))) # os que os dados citam
 for p in (RES / 'Icones').glob('*.webp'):
     if p.stem.startswith(('fam_', 'b_', 'n_')) or p.stem in USA: Image.open(p).convert('RGBA').save(p.with_suffix('.png'))

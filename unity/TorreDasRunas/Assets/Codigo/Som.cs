@@ -25,6 +25,7 @@ namespace TorreDasRunas
         public void Melhoria() { Toca("melhoria", 0.16f, 0.7f, 0.08f, 67, 71, 74, 79); }
         public void Invocacao() { Toca("invocacao", 0.16f, 0.7f, 0.09f, 76, 79, 84); }
         public void Circulo() { Toca("circulo", 0.15f, 1.6f, 0.12f, 60, 64, 67, 72, 76, 79); }
+        public void Cometa() { Toca("cometa", 0.12f, 0.9f, 0.05f, 84, 88, 91, 96); }
         // ---------- batalha ----------
         // tom que desliza de f0 a f1; forma: 0 senoide, 1 triângulo, 2 dente de serra
         static void Tom(float[] b, float em, float f0, float f1, float vol, float dur, int forma)

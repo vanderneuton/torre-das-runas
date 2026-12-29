@@ -21,14 +21,14 @@ namespace TorreDasRunas
         {
             QualitySettings.vSyncCount = 1; QualitySettings.antiAliasing = 4; QualitySettings.shadows = ShadowQuality.Disable; QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable; Application.runInBackground = true;
             for (int i = 0; i < _toques.Length; i++) _toques[i] = -9; var a = Environment.GetCommandLineArgs(); for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-foto") _foto = a[i + 1]; if (Teste) _foto = "";
-            var d = JsonUtility.FromJson<Dados>(Resources.Load<TextAsset>("dados").text); _e = new Economia(d, _foto != null ? Exemplo(d) : Le()); double fora = _foto != null || _e.E.salvoEm <= 0 ? 0 : Math.Max(0, Agora - _e.E.salvoEm), ganho; Relogio(false); ganho = _e.Fora(fora);
+            var d = JsonUtility.FromJson<Dados>(Resources.Load<TextAsset>("dados").text); _e = new Economia(d, _foto != null ? Exemplo(d) : Le()); double fora = _foto != null || _e.E.salvoEm <= 0 ? 0 : Math.Max(0, Agora - _e.E.salvoEm), ganho; Relogio(false); _e.PassaBonus(fora); ganho = _e.Fora(fora);
             _c = new Cena(); var mundo = new GameObject("Mundo").transform; mundo.SetParent(transform, false); _m = new Mundo(_c, mundo); _ef = new Efeitos(_c, mundo); _mago = new Mago(_c, mundo); _mor = new Moradores(_c, mundo, d, _ef, _m); _som = new Som(gameObject) { Ligado = PlayerPrefs.GetInt("som", 1) == 1 }; _circulo = _e.Circulo;
             _i = new Interface(gameObject, _e) { AoTocar = Toque, AoArrastar = _m.Gira, AoZoom = _m.Zoom, ZoomAtual = () => _m.ZoomAlvo, AoComprarFamiliar = Invoca, AoComprarMelhoria = Melhora, AoDespertar = Desperta, SomLigado = () => _som.Ligado, AoSom = () => { _som.Ligado = !_som.Ligado; PlayerPrefs.SetInt("som", _som.Ligado ? 1 : 0); }, AoRecomecar = Recomeca, AoSair = () => { Salva(); Application.Quit(); } };
-            LigaBatalha(); LigaArvore(); if (ganho > 0) _i.Volta(ganho, fora, _b.Fora(fora)); _i.Atualiza();
+            LigaBatalha(); LigaArvore(); LigaCeu(mundo); if (ganho > 0) _i.Volta(ganho, fora, _b.Fora(fora)); _i.Atualiza();
         }
         void Update()
         {
-            float dt = Mathf.Min(0.1f, Time.unscaledDeltaTime); _t += dt; Relogio(_m.EhNoite); if (!_m.EhNoite) _dia += dt; if (!_b.Ativa) _e.Ganhar(_e.ManaPorSegundo * Time.unscaledDeltaTime); int c = _e.Circulo;
+            float dt = Mathf.Min(0.1f, Time.unscaledDeltaTime); _t += dt; Relogio(_m.EhNoite); if (!_m.EhNoite) _dia += dt; PassoDoCeu(dt); if (!_b.Ativa) _e.Ganhar(_e.ManaPorSegundo * Time.unscaledDeltaTime); int c = _e.Circulo;
             if (c > _circulo && _pronto) { _som.Circulo(); _m.Pulso = 1.5f; _ef.Estoura(_m.Cristal.position, 60, new Color(1, 0.84f, 0.42f)); } _circulo = c;
             bool ab = _e.HordasAbertas; if (ab && !_abertas && _pronto) { _som.Invocacao(); _i.Faixa("As hordas despertaram!", "O escudo mágico agora protege o castelo. Os inimigos saem da mata à noite: prepare-se na aba Batalha.", new Color(0.5f, 0.89f, 0.83f)); } _abertas = ab;
             _m.Arrastando = _i.Arrastando; _m.Passo(dt, _t, c, _i.Largura, _i.Altura, !_pronto); if (!_pronto) { _pronto = true; _mor.Mostra(_e.E.familiares, false); }
@@ -68,6 +68,17 @@ namespace TorreDasRunas
             _g.AoVencer = (n, bonus, prox, lua) => { string rel = _achadas.Count == 0 ? "" : "\n" + (_achadas.Count == 1 ? "Relíquia: " : "Relíquias: ") + string.Join(", ", _achadas) + "."; _achadas.Clear(); _i.Faixa("Horda " + n + " vencida!", "+" + Numeros.Fmt(bonus) + " Fragmentos de bônus.\n" + (prox > n + 1 ? "As mais fracas fugiram: a próxima é a horda " + prox + "." : "A próxima é a horda " + prox + ".") + "\nSérie de " + _e.E.serie + (_e.E.serie == 1 ? " vitória" : " vitórias") + ": +" + Math.Round((_e.MultSerie - 1) * 100) + "% de mana." + rel, new Color(0.97f, 0.76f, 0.24f)); Salva(); };
             _g.AoPerder = mana => { _achadas.Clear(); _i.Faixa("O escudo caiu!", "Os inimigos levaram " + Numeros.Fmt(mana) + " de mana.\nVocê volta para a horda " + _e.E.horda + ".", new Color(1, 0.48f, 0.42f)); Salva(); };
             _g.AoGolpeAcertar = d => _i.Flutua("-" + Numeros.Fmt(d) + " de escudo", Projeta(0, 36, 0), new Color(1, 0.56f, 0.53f), 22); _g.AoGolpeAcabar = (e, defendeu, curou) => { if (defendeu) _i.Flutua("Defendido! Chefe tonto", _i.LugarDoGolpe(e), new Color(0.5f, 0.89f, 0.83f), 24); else if (curou) _i.Flutua("O Lich se curou", _i.LugarDoGolpe(e), new Color(0.5f, 0.89f, 1), 22); };
+        }
+        // ---------- cometas e Chuva de Mana ----------
+        ChuvaDeMana _chuva; double _proxCometa = 35, _proxChuva;
+        void LigaCeu(Transform mundo)
+        {
+            _chuva = new ChuvaDeMana(_c, mundo); _proxChuva = 300 + UnityEngine.Random.value * 240; _i.AoPegarCometa = p => { double v = _e.PegaCometa(UnityEngine.Random.value); _proxCometa = _e.ProximoCometa(UnityEngine.Random.value); _som.Cometa(); if (v > 0) _i.Premio("+" + Numeros.Fmt(v), p); else _m.Pulso = 1.5f; _i.Atualiza(); };
+        }
+        void PassoDoCeu(float dt)
+        {
+            _e.PassaBonus(Time.unscaledDeltaTime); if (!_i.TemCometa) { _proxCometa -= dt; if (_proxCometa <= 0 && !_b.Ativa) { _proxCometa = _e.ProximoCometa(UnityEngine.Random.value); _i.SoltaCometa(); } }
+            _proxChuva -= dt; bool chove = _e.ChuvaFalta > 0; if (chove && (_b.Ativa || _m.EhNoite)) { _e.AcabaChuva(); chove = false; } else if (!chove && _proxChuva <= 0) { _proxChuva = 360 + UnityEngine.Random.value * 300; if (!_m.EhNoite && !_b.Ativa && _e.Circulo >= 1) { _e.ComecaChuva(); _som.Cometa(); } } _chuva.Passo(dt, chove, _m.Cam);
         }
         // ---------- árvore rúnica, caminho e trégua ----------
         bool _chamou; float _dia; readonly System.Collections.Generic.List<string> _achadas = new System.Collections.Generic.List<string>();

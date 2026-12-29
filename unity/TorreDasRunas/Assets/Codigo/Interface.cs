@@ -44,7 +44,7 @@ namespace TorreDasRunas
             var l1 = Linha(cc); l1.style.justifyContent = Justify.SpaceBetween; l1.Add(_circulo = Titulo("", 16, Creme)); var sel = Caixa(new VisualElement(), Ouro, 8); sel.style.paddingLeft = sel.style.paddingRight = 8; sel.style.flexShrink = 0; sel.Add(_bonus = Texto("", 14, Tinta)); l1.Add(sel);
             var trilho = Caixa(new VisualElement(), Tinta, 6); trilho.style.height = 13; trilho.style.marginTop = trilho.style.marginBottom = 8; _barraCheia = new VisualElement(); _barraCheia.style.height = Length.Percent(100); _barraCheia.style.backgroundColor = Verde; Raio(_barraCheia, 4); trilho.Add(_barraCheia); cc.Add(trilho); cc.Add(_prox = Texto("", 13, H("#c6cfe4")));
 
-            MontaGuerra();
+            MontaGuerra(); MontaCeu();
 
             // painel com as abas
             _livro = Caixa(new VisualElement(), Painel, 16); _livro.style.position = Position.Absolute; _livro.style.overflow = Overflow.Hidden; _raiz.Add(_livro);
@@ -168,7 +168,7 @@ namespace TorreDasRunas
 
         // ---------- atualização ----------
         public void Hora(bool noite, float falta) { if (B != null && B.Ativa) { Troca(_horaIcone, "i_skull"); _hora.text = B.Faltam == 1 ? "Falta 1 inimigo" : "Faltam " + B.Faltam + " inimigos"; return; } Troca(_horaIcone, noite ? "i_moon" : "i_sun"); _hora.text = noite ? "Amanhece em " + Mathf.CeilToInt(falta) + "s" : "Anoitece em " + Mathf.CeilToInt(falta) + "s"; }
-        public void Passo(float dt) { Tamanho(); PassoDaGuerra(dt); PassoDaArvore(dt); foreach (var f in _fl) if (f.T < 1) { f.T += dt / 0.9f; if (f.T >= 1) { f.L.style.display = DisplayStyle.None; continue; } f.L.style.left = f.P.x - 20; f.L.style.top = f.P.y - 60 * f.T; f.L.style.opacity = Mathf.Min(1, (1 - f.T) * 2.5f); } }
+        public void Passo(float dt) { Tamanho(); PassoDaGuerra(dt); PassoDoCeu(dt); PassoDaArvore(dt); foreach (var f in _fl) if (f.T < 1) { f.T += dt / 0.9f; if (f.T >= 1) { f.L.style.display = DisplayStyle.None; continue; } f.L.style.left = f.P.x - 20; f.L.style.top = f.P.y - 60 * f.T; f.L.style.opacity = Mathf.Min(1, (1 - f.T) * 2.5f); } }
         public void Atualiza()
         {
             // só refaz os cartões quando muda o que está à venda; os números mudam no lugar

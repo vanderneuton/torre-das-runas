@@ -8,13 +8,15 @@ Shader "Torre/Chapado"
         _ZW ("Escreve profundidade", Float) = 1
         _De ("Mistura", Float) = 1
         _Para ("Mistura do fundo", Float) = 0
+        _OF ("Puxa para a frente", Float) = 0
+        _OU ("Puxa para a frente 2", Float) = 0
     }
     SubShader
     {
         Tags { "RenderType"="Opaque" "Queue"="Geometry" }
         Pass
         {
-            Cull [_Lados] ZWrite [_ZW] Blend [_De] [_Para]
+            Cull [_Lados] ZWrite [_ZW] Blend [_De] [_Para] Offset [_OF], [_OU]
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag

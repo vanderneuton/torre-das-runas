@@ -147,7 +147,7 @@ namespace TorreDasRunas
         void Fere(Inimigo e, double d) { if (!e.Vivo) return; if (e.F.chefe) { if (_e.Tem("selo")) d *= 2; d *= (1 + _e.Reliquia("boss")) * (1 + 0.5 * _e.Nivel("golpe")) * _e.FxM("boss"); if (e.Tonto > 0) d *= 1.5; } e.Vida -= d; e.Bateu = 0.12; if (!e.Vivo) Morre(e); }
         void Morre(Inimigo e)
         {
-            var s = _e.E; double fr = Math.Ceiling(FragmentosPorAbate(Nivel) * (e.F.chefe ? 8 : 1) * _e.Saque * _e.PactoSaque * (Lua ? 2 : 1)); s.fragmentos += fr; s.abates++; int nota = _e.Anota(e.F); if (nota > 0) P.Bestiario(e, nota == 1, _e.Estrelas(Array.IndexOf(_e.D.inimigos, e.F))); Vigilia(e); if (e.F.id == "troll") s.trolls++; if (e.F.id == "lich") s.liches++;
+            var s = _e.E; double fr = Math.Ceiling(FragmentosPorAbate(Nivel) * (e.F.chefe ? 8 : 1) * _e.Saque * _e.PactoSaque * (Lua ? 2 : 1)); s.fragmentos += fr; s.abates++; _e.Fez("kill", 1); int nota = _e.Anota(e.F); if (nota > 0) P.Bestiario(e, nota == 1, _e.Estrelas(Array.IndexOf(_e.D.inimigos, e.F))); Vigilia(e); if (e.F.id == "troll") s.trolls++; if (e.F.id == "lich") s.liches++;
             if (e.F.divide && !e.Pequeno) { s.gosmas++; for (int i = 0; i < 2; i++) { Nasce(e.F, e.Ang + (i > 0 ? 0.05 : -0.05), Math.Min(1, e.Dist + 0.02)); var g = Inimigos[Inimigos.Count - 1]; g.Pequeno = true; g.Vida = g.Max = e.Max * 0.35; Total++; } P.Divide(e); if (_e.Tem("geleia")) _e.Ganhar(_e.ManaPorSegundo * 30); }
             double suga = Math.Min(_e.Reliquia("leech"), 0.05); if (suga > 0) Escudo = Math.Min(_e.EscudoMax, Escudo + _e.EscudoMax * suga);
             double seg = (_e.Tem("tre3") ? 20 : 0) * (e.F.chefe ? 10 : 1) + 5 * _e.Vale("d_alma"); if (seg > 0) _e.Ganhar(_e.ManaPorSegundo * seg);

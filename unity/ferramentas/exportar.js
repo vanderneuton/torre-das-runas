@@ -33,7 +33,7 @@ const naPagina = async () => {
     if (m.type === 'ShaderMaterial') tipo = m === POND.mat ? 'lago' : m.transparent ? 'queda' : 'rio';
     const linha = !hull ? 0 : hull.material.uniforms.teto.value < 20 ? 2 : 1, k = m.uuid + tipo + linha; if (mI.has(k)) return mI.get(k);
     R.mats.push({ tipo, cor: m.color ? r3(m.color) : [1, 1, 1], emi: m.emissive ? r3(m.emissive.clone().multiplyScalar(m.emissiveIntensity)) : [0, 0, 0], tex: tex(m.map), opaco: m.opacity, transp: m.transparent && !m.isSpriteMaterial, soma: m.blending === 2, dois: m.side === 2, corte: m.alphaTest || 0, of: m.polygonOffset ? m.polygonOffsetFactor : 0, ou: m.polygonOffset ? m.polygonOffsetUnits : 0, linha,
-      papel: m === MAT.win ? 'janela' : m === MAT.runa ? 'runa' : IM && m === IM.flat ? 'sala' : CASA_M && m === CASA_M.dentro ? 'casa' : m === crystal.userData.core.material ? 'cristal' : '' });
+      papel: m === MAT.win ? 'janela' : m === MAT.runa ? 'runa' : m === WELL.water.material ? 'poco' : IM && m === IM.flat ? 'sala' : CASA_M && m === CASA_M.dentro ? 'casa' : m === crystal.userData.core.material ? 'cristal' : '' });
     mI.set(k, R.mats.length - 1); return R.mats.length - 1;
   }
   const trs = o => ({ p: [o.position.x, o.position.y, -o.position.z].map(v => +v.toFixed(5)), q: [-o.quaternion.x, -o.quaternion.y, o.quaternion.z, o.quaternion.w].map(v => +v.toFixed(6)), s: o.scale.toArray().map(v => +v.toFixed(5)) });
@@ -48,15 +48,19 @@ const naPagina = async () => {
     for (const c of o.children) no(c, eu, null, null, nomes); return eu;
   }
   // grupos que o jogo liga, desliga ou move
-  const foraIx = new Set([shieldMesh, foeLayer, boltLayer, fxLayer, runeRing, beam, SKYD.mesh, sunSpr, moonSpr, XMAS.g, FLIES.pts, POND.fish, POND.ring, birds, flutter, smoke, clouds, CSH.mesh, scene.children.find(c => c.userData.egg), scene.children.find(c => 'w' in c.userData)]);
+  const foraIx = new Set([shieldMesh, foeLayer, boltLayer, fxLayer, runeRing, beam, SKYD.mesh, sunSpr, moonSpr, XMAS.g, FLIES.pts, POND.fish, POND.ring, POND.sombras, birds, flutter, smoke, clouds, CSH.mesh, scene.children.find(c => c.userData.egg), scene.children.find(c => 'w' in c.userData)]);
   const fams = new Set(); GENS.forEach(g => famG[g.id].forEach(m => fams.add(m)));
   scene.updateMatrixWorld(true);
-  const gramas = GRAMA.tipos ? Object.values(GRAMA.tipos) : [];
+  WELL.spark.visible = WELL.coin.visible = false; const gramas = GRAMA.tipos ? Object.values(GRAMA.tipos) : [];
   for (const T of gramas) { const n = T.casas.reduce((t, c) => t + c.n, 0), g = T.m.geometry; if (!g.attributes.normal) { const nn = new Float32Array(g.attributes.position.count * 3); for (let i = 1; i < nn.length; i += 3) nn[i] = 1; g.setAttribute('normal', new THREE.BufferAttribute(nn, 3)); }
     const A = T.tudo.slice(0, n * 4); for (let i = 0; i < n; i++) A[i * 4 + 1] *= -1;
     R.nos.push(Object.assign({ nome: '', grupo: 'mundo', pai: -1, forma: forma(g, null, null), mat: mat(T.m.material, T.m), inst: poe(A), ninst: n, icor: -1 }, trs(T.m))); foraIx.add(T.m); }
   for (const o of scene.children) if (!foraIx.has(o) && !fams.has(o) && o !== towerG && o !== houseG && o !== crystal && o !== mage) no(o, -1, null, 'mundo');
   no(clouds, -1, 'nuvens', 'nuvens');
+  // jardim, poço e lago: plantas, montinho de terra, peixes de cada espécie, a sombra que nada e o anel na água
+  for (const s of SEEDS) no(plantModel(s.id), -1, 'planta_' + s.id, 'atividade'); { const m = mesh(new THREE.SphereGeometry(0.22, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2), plantMat()); m.scale.y = 0.6; no(m, -1, 'semente', 'atividade'); }
+  for (const f of FISH) { const w = new THREE.Group(); w.add(outline(buildFish(f.id))); w.scale.setScalar(f.sc * FISH_ESC); no(w, -1, 'peixe_' + f.id, 'atividade'); }
+  no(new THREE.Mesh(POND.sombras.geometry, POND.sombras.material), -1, 'sombra_peixe', 'atividade'); POND.ring.scale.setScalar(1); POND.ring.position.set(0, 0, 0); no(POND.ring, -1, 'anel', 'atividade');
   { crystal.position.set(0, 0, 0); crystal.userData.core.rotation.set(0, 0, 0); crystal.userData.core.scale.set(1, 1.7, 1); halo.scale.setScalar(6); no(crystal, -1, 'cristal', 'cristal', new Map([[crystal.userData.core, 'nucleo'], [halo, 'halo']])); }
   { const u = mage.userData; mage.position.set(0, 0, 0); mage.rotation.set(0, 0, 0); [u.body, u.arm, u.hat, u.halo].forEach(o => { o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); }); u.eyes.scale.set(1, 1, 1); no(mage, -1, 'mago', 'mago', new Map([[u.body, 'corpo'], [u.arm, 'braco'], [u.hat, 'chapeu'], [u.gem, 'gema'], [u.halo, 'argola'], [u.eyes, 'olhos']])); }
   Object.keys(HOMES).filter(id => S.gens[id] > 0).forEach((id, i) => no(houseG.children[i], -1, 'casa_' + id, 'casa'));
@@ -89,7 +93,7 @@ const naPagina = async () => {
   R.campo = { SR, FR: FOREST_R };
   for (let st = 0; st < 8; st++) { buildTower(st); const fl = towerG.userData.fl; towerG.scale.set(1, 1, 1); towerG.position.set(0, 0, 0); no(towerG, -1, 'torre_' + st, 'torre'); R.andares.push(fl); }
   R.casas = Object.keys(HOMES).map(id => ({ id, a: HOMES[id].a, x: HOMES[id].x, z: -HOMES[id].z, nome: HOMES[id].name }));
-  R.medidas = { TS, FH, CRY_Y, lagoR: POND.r, estagio: STAGE, dia: DAY_LEN, noite: QUIET_NIGHT };
+  R.medidas = { TS, FH, CRY_Y, lagoR: POND.r, estagio: STAGE, dia: DAY_LEN, noite: QUIET_NIGHT, jardimP: trs(GARV.g).p, jardimQ: trs(GARV.g).q, jardimS: GARV.g.scale.x, canteiros: GARV.local.flatMap(([x, z]) => [x, -z]), poco: [WELL.top.x, WELL.top.y, -WELL.top.z], lago: [POND.x, -POND.z] };
   R.rotinas = GENS.filter(g => FAM_ROUT[g.id]).map(g => ({ id: g.id, v: FAM_MOVE[g.id].v, passo: FAM_MOVE[g.id].step || 0, bob: FAM_MOVE[g.id].bob || 0, voa: !!FAM_MOVE[g.id].fly, pulo: FAM_MOVE[g.id].hop || 0,
     seqs: FAM_ROUT[g.id].map(s => ({ passos: s.map(p => ({ f: p[0], s: p[1], y: p[2], acao: p[3], seg: p[4], olha: p[5] || '' })) })) }));
   // números e textos do jogo
@@ -109,8 +113,7 @@ const naPagina = async () => {
   D.caminhos = Object.keys(PATHS).map(k => ({ id: k, nome: PATHS[k].name, texto: PATHS[k].txt, cor: PATHS[k].gem, botao: PATHS[k].btn, ganha: PATH_GANHA[k].map(([i, t]) => ({ icone: 'i_' + i, texto: t })) }));
   D.marcos = MARCO_NEED.map((n, i) => ({ runas: n, tipo: MARCO_PRIZE[i] ? MARCO_PRIZE[i].k : '', vale: MARCO_PRIZE[i] ? MARCO_PRIZE[i].v : 1, texto: MARCO_PRIZE[i] ? MARCO_PRIZE[i].t : '' }));
   D.ramos = TREE_BR.map(b => { const x = BR_BONUS.find(q => q.id === b.id); return { id: b.id, nome: b.name, raiz: b.root, cor: b.bg, premio: x.t, fx: x.fx.map(([t, v]) => ({ t, v, m: '' })) }; });
-  { const ES = {}, poe = (t, ids) => ids.split(' ').forEach(i => ES[i] = t); // nós de coisas que ainda não existem na versão em Unity
-    poe('o jardim', 'colheita jardineiro'); poe('o Poço dos Desejos', 'balde poco2'); poe('a pesca', 'anzol'); poe('as Tarefas do dia', 'diario2 diario3 diario4'); poe('as constelações', 'nebulosa'); poe('o jardim, o poço e a pesca', 'ch_vila');
+  { const ES = {}; // nós de coisas que ainda não existem na versão em Unity: ES[id] = o que falta
     const raiz = id => enchBr(id) || ''; D.nos = ENCH.map(e => ({ id: e.id, nome: e.name, texto: e.txt, max: e.max, cor: e.color, icone: 'n_' + icoOf('ENCH', e) + e.color.slice(1), req: [].concat(e.req || []), custo: e.base, cresce: enchGrow(e), anel: enchRing(e.id), ramo: raiz(e.id), grande: !!e.big || e.id === 'raiz' || e.id === 'coroa', pacote: !!e.pack, caminho: e.path || '', escolha: e.choice || '', espera: ES[e.id] || '', fx: (e.fx || []).map(([t, v, m]) => ({ t, v, m: m || '' })) })); }
   D.desenhos = ['', 'luz', 'trevas'].map(c => { const g = S.path; S.path = c || null; const L = treeLayout(); S.path = g; return { caminho: c, lugares: L.list.map(e => { const p = L.xy(L.pos[e.id]); return { id: e.id, x: +(p[0] - TREE_SZ / 2).toFixed(1), y: +(p[1] - TREE_SZ / 2).toFixed(1) }; }), setores: L.sect.map(q => ({ ramo: q.b.id, a0: +q.a0.toFixed(5), a1: +q.a1.toFixed(5) })) }; });
   D.raposas = PET_ST.map(p => ({ nivel: p.lv, nome: p.name, texto: p.txt, tamanho: p.sc, caudas: p.tails, cor: p.fur }));
@@ -118,12 +121,15 @@ const naPagina = async () => {
   D.treinos = [{ id: 'mem', nome: 'Runas de Memória', texto: 'O cristal acende as runas. Toque nelas na mesma ordem. A cada acerto vem uma runa a mais.', icone: 'i_mana', oque: 'de mana', cor: SALAS['tre:mem'].c }].concat(TRN_IDS.map(k => ({ id: k, nome: TRN[k].name, texto: TRN[k].txt, icone: 'i_' + TRN[k].ic, oque: TRN[k].what, cor: SALAS['tre:' + k].c })));
   const melTr = (u, moeda) => ({ id: u.id, nome: u.name, texto: u.txt, icone: 'i_' + u.ic, cor: u.cor, moeda, max: u.max, custo: u.base || 0, segundos: u.sec || 0, cresce: u.grow, mostra: u.num[0], vale: Array.from({ length: u.max + 1 }, (_, l) => String(u.num[1](l))) });
   D.treinoMelhorias = TRN_UP.map(u => melTr(u, u.cur === 'mana' ? 'i_mana' : 'i_shard')); D.compassoMelhorias = CPS_UP.map(u => melTr(u, 'i_mana'));
+  // jardim, pesca, constelações e tarefas do dia
+  D.sementes = SEEDS.map(s => ({ id: s.id, nome: s.name, texto: s.txt, precisa: s.need, segundos: s.dur, custo: s.cost })); D.peixes = FISH.map(f => ({ id: f.id, nome: f.name, raridade: f.rar, cor: f.col, estrelas: f.st, chance: f.p, minutos: f.min, tamanho: f.sc, xp: f.xp || 0, fragmentos: f.sh || 0, producao: f.pm }));
+  D.constelacoes = CONSTS.map(c => ({ id: c.id, nome: c.name, fecha: !!c.close, x: c.p.map(p => p[0]), y: c.p.map(p => p[1]) })); D.tarefas = DAILY_POOL.map(t => ({ id: t.id, texto: t.txt(t.goal), icone: 'i_' + DAILY_ART[t.id][0], cor: DAILY_ART[t.id][1], meta: t.goal }));
   D.viagens = EXPS.map(e => ({ id: e.id, nome: e.name, minutos: e.min, nivel: e.lv, cor: EXP_COR[e.id] }));
   // cada condição é achada testando o próprio jogo: um estado cheio que cumpre tudo, e depois cada número baixado até a condição quebrar
-  const GUE = ['bestWave', 'serie', 'trolls', 'gosmas', 'sinfonias', 'kills', 'lichs', 'bloodWins', 'bestCombo', 'waves', 'discharges', 'cometsCaught', 'rains', 'compassos'], guarda = S, cheio0 = () => { const s = fresh(); s.lifeMana = s.allTimeMana = 1e300; s.totalClicks = 1e9; GENS.forEach(g => s.gens[g.id] = 1e6); for (const k of GUE) s[k] = 1e6; SPELLS.forEach(f => s.spells[f.id] = 10); s.mem = { n: 1e6, best: 1e6 }; s.trn = Object.fromEntries(Object.keys(TRN_UPS).map(k => [k, { lv: 6 }])); s.pet = { xp: 25e4, fed: 1e6, trips: 1e6, meals: 5 }; s.marco = 10; s.ench = Object.fromEntries(ENCH.map(e => [e.id, e.max])); return s; };
+  const GUE = ['bestWave', 'serie', 'trolls', 'gosmas', 'sinfonias', 'kills', 'lichs', 'bloodWins', 'bestCombo', 'waves', 'discharges', 'cometsCaught', 'rains', 'compassos', 'constTotal', 'dailySets'], guarda = S, cheio0 = () => { const s = fresh(); s.lifeMana = s.allTimeMana = 1e300; s.totalClicks = 1e9; GENS.forEach(g => s.gens[g.id] = 1e6); for (const k of GUE) s[k] = 1e6; SPELLS.forEach(f => s.spells[f.id] = 10); s.mem = { n: 1e6, best: 1e6 }; s.trn = Object.fromEntries(Object.keys(TRN_UPS).map(k => [k, { lv: 6 }])); s.pet = { xp: 25e4, fed: 1e6, trips: 1e6, meals: 5 }; s.garden = { plots: [], harv: 1e6, buff: 0, kinds: {} }; s.well = { next: 0, n: 1e6, wish: 0 }; s.fish = Object.fromEntries(FISH.map(f => [f.id, 1e6])); s.marco = 10; s.ench = Object.fromEntries(ENCH.map(e => [e.id, e.max])); return s; };
   const busca = (ok, lo, hi) => { while (hi - lo > 1) { const m = Math.floor((lo + hi) / 2); ok(m) ? hi = m : lo = m; } return hi; };
   D.melhorias = []; D.fora = [];
-  for (const u of UPGRADES) { if (!['click', 'swarm', 'pair', 'gen', 'look', 'global', 'reso', 'dmg', 'wallx', 'lootx', 'awayloot', 'spellup', 'chain', 'sinf', 'serie', 'bossdmg', 'armorclick', 'gosma', 'combo', 'wave', 'disc', 'vigil', 'pday', 'pchoir', 'paegis', 'pnight', 'psouls', 'comet', 'cometlen', 'cometpow', 'rain', 'pet', 'exp', 'porb', 'pcomet', 'pfire', 'paway', 'ritmo', 'mem', 'trnesf', 'trndur'].includes(u.kind)) { D.fora.push(u.id); continue; }
+  for (const u of UPGRADES) { if (!['click', 'swarm', 'pair', 'gen', 'look', 'global', 'reso', 'dmg', 'wallx', 'lootx', 'awayloot', 'spellup', 'chain', 'sinf', 'serie', 'bossdmg', 'armorclick', 'gosma', 'combo', 'wave', 'disc', 'vigil', 'pday', 'pchoir', 'paegis', 'pnight', 'psouls', 'comet', 'cometlen', 'cometpow', 'rain', 'pet', 'exp', 'porb', 'pcomet', 'pfire', 'paway', 'ritmo', 'mem', 'trnesf', 'trndur', 'gar', 'fish', 'well', 'cst', 'dailyx', 'fishrare', 'fishfreq', 'fishair', 'fishmana', 'fishduo', 'fishxp', 'fishsh'].includes(u.kind)) { D.fora.push(u.id); continue; }
     const cheio = () => { const s = cheio0(); s.path = u.path || null; return s; }, testa = s => { S = s; try { return !!u.req(s); } catch (e) { return false; } }, c = [], z = fresh();
     if (!testa(cheio()) || testa(fresh())) { D.fora.push(u.id); continue; }
     { const s = cheio(); s.totalClicks = 0; if (!testa(s)) c.push({ t: 'toques', id: '', n: busca(n => { s.totalClicks = n; return testa(s); }, 0, 1e9) }); }
@@ -135,10 +141,12 @@ const naPagina = async () => {
     for (const k in TRN_UPS) { const s = cheio(); s.trn[k].lv = 1; if (!testa(s)) c.push({ t: 'treino', id: k, n: busca(n => { s.trn[k].lv = n; return testa(s); }, 1, 6) }); }
     for (const [k, t] of [['n', 'memorias'], ['best', 'memoriaRecorde']]) { const s = cheio(); s.mem[k] = 0; if (!testa(s)) c.push({ t, id: '', n: busca(n => { s.mem[k] = n; return testa(s); }, 0, 1e6) }); }
     for (const [k, t] of [['fed', 'refeicoes'], ['trips', 'viagens']]) { const s = cheio(); s.pet[k] = 0; if (!testa(s)) c.push({ t, id: '', n: busca(n => { s.pet[k] = n; return testa(s); }, 0, 1e6) }); }
+    for (const [t, põe] of [['colheitas', (s, n) => s.garden.harv = n], ['moedas', (s, n) => s.well.n = n], ['peixes', (s, n) => s.fish = { lume: n }]]) { if (t === 'peixes' && u.fish) continue; const s = cheio(); põe(s, 0); if (!testa(s)) c.push({ t, id: '', n: busca(n => { põe(s, n); return testa(s); }, 0, 1e6) }); }
+    for (const f of FISH) { const s = cheio(); s.fish[f.id] = 0; if (!testa(s)) c.push({ t: 'peixe', id: f.id, n: busca(n => { s.fish[f.id] = n; return testa(s); }, 0, 1e6) }); }
     for (const f of SPELLS) { const s = cheio(); s.spells[f.id] = 0; if (!testa(s)) c.push({ t: 'feitico', id: f.id, n: busca(n => { s.spells[f.id] = n; return testa(s); }, 0, 10) }); }
     { const s = cheio(); s.lifeMana = 0; if (!testa(s)) { let lo = 0, hi = 300; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; s.lifeMana = Math.pow(10, m); testa(s) ? hi = m : lo = m; } const v = Math.pow(10, hi); let circ = -1; for (let f = 1; f < 200; f++) if (Math.abs(Math.log10(floorReq(f)) - hi) < 1e-6) circ = f; c.push(circ > 0 ? { t: 'circulo', id: '', n: circ } : { t: 'mana', id: '', n: +v.toPrecision(6) }); } }
     S = fresh(); const custo0 = u.cost; S.lifeMana = floorReq(200); const custo30 = u.cost;
-    D.melhorias.push({ id: u.id, nome: u.name, desc: u.desc, req: u.reqText || '', tipo: u.kind, mult: u.mult || 0, soma: u.add || 0, gens: u.gens || (u.gen ? [u.gen] : []), custo: custo0, sobe: custo30 !== custo0, caminho: u.path || '', cond: c }); }
+    D.melhorias.push({ id: u.id, nome: u.name, desc: u.desc, req: u.reqText || '', tipo: u.kind, mult: u.mult || 0, soma: u.add || 0, chances: u.fr || [], gens: u.gens || (u.gen ? [u.gen] : []), custo: custo0, sobe: custo30 !== custo0, caminho: u.path || '', cond: c }); }
   S = guarda;
   // retratos dos familiares e ícones já prontos
   const ico = {}; document.querySelectorAll('#famList .item, #famList > *').forEach((el, i) => { const im = el.querySelector('img'); if (im && GENS[i]) ico['fam_' + GENS[i].id] = im.src; });
@@ -151,7 +159,8 @@ const naPagina = async () => {
   for (const k in GOLPE_SVG) { const im = new Image(); im.src = 'data:image/svg+xml,' + encodeURIComponent(GOLPE_SVG[k].replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" ')); await im.decode(); const c = document.createElement('canvas'); c.width = c.height = 160; c.getContext('2d').drawImage(im, 0, 0, 160, 160); ico['b_' + k] = c.toDataURL('image/png'); }
   await artesBonus(); for (const [k, n] of [['furia', 'furia'], ['chuva', 'chuva'], ['cabeca', 'cometa'], ['caudaA', 'cauda1'], ['caudaB', 'cauda2']]) ico['b_bonus_' + n] = BONUSF[k]; // placas dos bônus e o cometa
   { const vira = async (src) => { const im = new Image(); im.src = src; await im.decode(); const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); return c.toDataURL('image/png'); }, acha = h => (/src="([^"]+)"/.exec(h) || [])[1];
-    for (let st = 0; st < PET_ST.length; st++) ico['b_raposa_' + st] = await vira(acha(petFoto(st))); await artesAtividades(); for (const e of EXPS) ico['b_viagem_' + e.id] = await vira(AT_IMG['ex_' + e.id]); }
+    for (let st = 0; st < PET_ST.length; st++) ico['b_raposa_' + st] = await vira(acha(petFoto(st))); await artesAtividades(); for (const e of EXPS) ico['b_viagem_' + e.id] = await vira(AT_IMG['ex_' + e.id]);
+    for (const k of ['daily', 'gar', 'terra', 'broto', 'pl_luz', 'pl_cogu', 'pl_estrela', 'pl_lirio']) ico['b_at_' + k] = await vira(AT_IMG[k]); for (const f of FISH) ico['b_peixe_' + f.id] = await vira(castFoto('peixe:' + f.id)); for (const t of D.tarefas) if (!ico[t.icone]) console.log('sem ícone', t.icone); }
   { await artesTreinos(); for (const k in TR_IMG) ico['b_tre_' + k] = TR_IMG[k]; await artesJogos(); for (const k in TJ) ico['b_tj_' + k] = TJ[k].src; } // retratos dos treinos e as figuras dos joguinhos
   const bin = new Uint8Array(tam); let o = 0; for (const u of partes) { bin.set(u, o); o += u.length; }
   let b = ''; for (let i = 0; i < bin.length; i += 32768) b += String.fromCharCode(...bin.subarray(i, i + 32768));

@@ -13,7 +13,7 @@ namespace TorreDasRunas
     [Serializable] public class CPasso { public float f, s, y, seg; public string acao, olha; }
     [Serializable] public class CSeq { public CPasso[] passos; }
     [Serializable] public class CRotina { public string id; public float v, passo, bob, pulo; public bool voa; public CSeq[] seqs; }
-    [Serializable] public class CMedidas { public float TS, FH, CRY_Y, lagoR, dia, noite; public int estagio; }
+    [Serializable] public class CMedidas { public float TS, FH, CRY_Y, lagoR, dia, noite; public int estagio; public float[] jardimP, jardimQ, canteiros, poco, lago; public float jardimS; }
     [Serializable] public class CArquivo { public CForma[] formas; public CMat[] mats; public string[] texs; public CNo[] nos; public CAnime[] animes; public int[] andares; public CCasa[] casas; public CRotina[] rotinas; public CMedidas medidas; }
 
     /// <summary>Lê Resources/cena.bytes (os modelos do jogo original) e monta as peças no Unity.</summary>
@@ -67,7 +67,7 @@ namespace TorreDasRunas
             if (sh != "Grama" && sh != "Agua") m.SetColor("_Cor", Cor(c.cor, c.opaco));
             if (c.tex >= 0 && sh != "Chao") { m.SetTexture("_MainTex", _texs[c.tex]); _texs[c.tex].wrapMode = sh == "Brilho" ? TextureWrapMode.Clamp : TextureWrapMode.Repeat; _texs[c.tex].anisoLevel = 8; }
             if (sh == "Desenho") { m.SetColor("_Emi", Cor(c.emi)); m.SetFloat("_Corte", c.corte > 0 ? c.corte : -1); m.SetFloat("_Lados", c.dois ? 0 : 2); m.SetFloat("_Balanca", c.tipo == "arvore" ? 1 : 0); m.SetFloat("_Montanha", c.tipo == "montanha" ? 1 : 0); }
-            if (sh == "Desenho" || sh == "Chao" || sh == "Agua") { m.SetFloat("_OF", c.of); m.SetFloat("_OU", c.ou); }
+            if (sh == "Desenho" || sh == "Chao" || sh == "Agua" || sh == "Chapado") { m.SetFloat("_OF", c.of); m.SetFloat("_OU", c.ou); }
             if (sh == "Chao") m.SetFloat("_Campo", c.tipo == "campo" ? 1 : 0);
             if (sh == "Agua") { m.SetFloat("_Tipo", c.tipo == "lago" ? 0 : c.tipo == "queda" ? 1 : 2); m.SetFloat("_R", A.medidas.lagoR); }
             if (sh == "Chapado") { m.SetFloat("_Lados", c.dois ? 0 : 2); if (c.transp) { m.SetFloat("_ZW", 0); m.SetFloat("_De", (float)BlendMode.SrcAlpha); m.SetFloat("_Para", (float)(c.soma ? BlendMode.One : BlendMode.OneMinusSrcAlpha)); m.renderQueue = 3000; } }

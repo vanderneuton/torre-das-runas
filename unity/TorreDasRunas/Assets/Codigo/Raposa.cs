@@ -52,7 +52,7 @@ namespace TorreDasRunas
         public bool Afaga(double agora) { bool ovo = Estagio == 0; double d = agora - E.raposa.carinhoEm; if (d >= 0 && d < (ovo ? 3 : CarinhoCada)) return false; E.raposa.carinhoEm = agora; GanhaXp(ovo ? 2 : 10); return true; }
         public double PegaBolha() { E.raposa.achados++; double v = (ManaPorSegundo + ManaPorToque) * 30 * (1 + NivelRaposa / 25.0) * _bolha; Ganhar(v); return v; }
         /// <summary>O cometa que o jogador deixou passar.</summary>
-        public double RaposaPegaCometa() { double v = Math.Max(Math.Max(ManaPorSegundo * 45, ManaPorToque * 20), 12) * _cometaRaposa; Ganhar(v); E.cometas++; return v; }
+        public double RaposaPegaCometa() { double v = Math.Max(Math.Max(ManaPorSegundo * 45, ManaPorToque * 20), 12) * _cometaRaposa; Ganhar(v); E.cometas++; Fez("comet", 1); return v; }
         public double DanoDoFogo { get { return DanoDaTorre * 3 * (1 + NivelRaposa / 40.0) * _fogo; } }
 
         // ---------- expedições: contam mesmo com o jogo fechado ----------

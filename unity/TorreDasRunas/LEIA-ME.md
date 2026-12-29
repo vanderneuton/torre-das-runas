@@ -27,5 +27,7 @@ A Raposa Rúnica mora no terraço, ao lado do mago: nasce de um ovo, evolui 5 ve
 
 Seis treinos do mago na aba Treinos: Runas de Memória, Desenhar o Selo, Esferas de Mana, Equilíbrio do Cajado, Alquimia Rápida e Duelo de Espelho, com níveis, prêmios e melhorias. E o Toque no Compasso: toque no cristal quando a barra embaixo do mago acender.
 
+Aba Atividades: três tarefas por dia, Jardim de Ervas (as plantas crescem com o jogo fechado), Poço dos Desejos e Lago dos Peixes, que a câmera mostra de perto para pescar. Cada lugar abre com o familiar que mora perto dele. De tempos em tempos uma constelação aparece em volta da torre: toque nas estrelas na ordem. O atlas e o Diário de Pesca ficam em Colecionáveis.
+
 ## Ainda não veio
-Atividades, cosméticos, mercador, reinos, festas, música, animais e outros enfeites vivos do cenário.
+Contratos do Conselho, cofre rúnico, biblioteca, caldeirão, presente do dia, Expansão do Castelo, cosméticos, mercador, reinos, festas, música, animais e outros enfeites vivos do cenário.

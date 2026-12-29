@@ -10,7 +10,7 @@ namespace TorreDasRunas
         public Action<string> AoCaminho; public Action AoMudarTregua;
 
         // ---------- Colecionáveis ----------
-        string AssinaDaColecao() { string s = ""; foreach (int l in _e.E.reliquias) s += "," + l; foreach (int l in _e.E.bestiario) s += "," + l; return s; }
+        string AssinaDaColecao() { string s = ""; foreach (int l in _e.E.reliquias) s += "," + l; foreach (int l in _e.E.bestiario) s += "," + l; return s + AssinaDoAtlas(); }
         static string Pct1(double v) { v *= 100; return (Math.Abs(v - Math.Round(v)) < 0.05 ? Math.Round(v).ToString() : v.ToString("0.0").Replace('.', ',')) + "%"; }
         VisualElement Carta(VisualElement pai, string icone, Color fundo, string cima, string nome, bool tem)
         {
@@ -26,6 +26,7 @@ namespace TorreDasRunas
             {
                 var r = _e.D.reliquias[i]; int l = _e.E.reliquias[i]; var t = Carta(g, "b_rel_" + r.id, H(r.cor), l > 0 ? "Nível " + l : "Ainda não achada", r.nome, l > 0); t.Add(Titulo("+" + Pct1(l > 0 ? _e.ValorDaReliquia(i) : r.cada), 20, l > 0 ? H("#8fe39a") : Apagado)); t.Add(Texto(r.texto, 13, H("#dfeaf4")));
             }
+            MontaAtlas(); MontaDiario();
             Secao("i_skull", "Bestiário"); var tb = Texto("Cada estrela dá +1% de dano da torre e de Fragmentos. Agora: +" + Pct(_e.MultBestiario - 1) + ".", 14, Creme); tb.style.marginBottom = 8; _lista.Add(tb); g = Grade();
             for (int i = 0; i < _e.D.inimigos.Length; i++)
             {

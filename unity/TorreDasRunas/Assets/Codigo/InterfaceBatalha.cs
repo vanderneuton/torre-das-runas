@@ -20,7 +20,7 @@ namespace TorreDasRunas
         static readonly Color Cheia = H("#8fe39a"), Media = H("#f2d35a"), Pouca = H("#ff7a6b"), DoChefe = H("#ff4f6d"), Lilas = H("#c79bff");
         static T Ignora<T>(T e) where T : VisualElement { e.pickingMode = PickingMode.Ignore; return e; }
         static void Ve(VisualElement e, bool sim) { e.style.display = sim ? DisplayStyle.Flex : DisplayStyle.None; }
-        static string IconeDeBatalha(string t) { switch (t) { case "pet": case "porb": case "pcomet": case "paway": return "i_paw"; case "pfire": return "i_flame"; case "exp": return "i_bag"; case "dmg": return "i_sword"; case "wallx": return "i_shield"; case "lootx": case "awayloot": return "i_shard"; case "spellup": return "i_flame"; case "chain": return "i_chain"; case "sinf": return "i_note"; case "serie": return "i_banner"; case "bossdmg": return "i_skull"; case "armorclick": return "i_punho"; default: return "i_spark"; } }
+        static string IconeDeBatalha(string t) { switch (t) { case "ritmo": return "i_note"; case "mem": case "trnesf": return "i_orb"; case "trndur": return "i_hourglass"; case "pet": case "porb": case "pcomet": case "paway": return "i_paw"; case "pfire": return "i_flame"; case "exp": return "i_bag"; case "dmg": return "i_sword"; case "wallx": return "i_shield"; case "lootx": case "awayloot": return "i_shard"; case "spellup": return "i_flame"; case "chain": return "i_chain"; case "sinf": return "i_note"; case "serie": return "i_banner"; case "bossdmg": return "i_skull"; case "armorclick": return "i_punho"; default: return "i_spark"; } }
         float LivreL { get { return _wl * (1 - Largura); } } float LivreA { get { return _hl * (1 - Altura); } }
 
         void MontaGuerra()

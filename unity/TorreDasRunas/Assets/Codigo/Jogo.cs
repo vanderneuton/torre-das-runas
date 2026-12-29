@@ -24,7 +24,7 @@ namespace TorreDasRunas
             var d = JsonUtility.FromJson<Dados>(Resources.Load<TextAsset>("dados").text); _e = new Economia(d, _foto != null ? Exemplo(d) : Le()); double fora = _foto != null || _e.E.salvoEm <= 0 ? 0 : Math.Max(0, Agora - _e.E.salvoEm), ganho; Relogio(false); _e.PassaBonus(fora); ganho = _e.Fora(fora);
             _c = new Cena(); var mundo = new GameObject("Mundo").transform; mundo.SetParent(transform, false); _m = new Mundo(_c, mundo); _ef = new Efeitos(_c, mundo); _mago = new Mago(_c, mundo); _mor = new Moradores(_c, mundo, d, _ef, _m); _som = new Som(gameObject) { Ligado = PlayerPrefs.GetInt("som", 1) == 1 }; _circulo = _e.Circulo;
             _i = new Interface(gameObject, _e) { AoTocar = Toque, AoArrastar = _m.Gira, AoZoom = _m.Zoom, ZoomAtual = () => _m.ZoomAlvo, AoComprarFamiliar = Invoca, AoComprarMelhoria = Melhora, AoDespertar = Desperta, SomLigado = () => _som.Ligado, AoSom = () => { _som.Ligado = !_som.Ligado; PlayerPrefs.SetInt("som", _som.Ligado ? 1 : 0); }, AoRecomecar = Recomeca, AoSair = () => { Salva(); Application.Quit(); } };
-            LigaBatalha(); LigaArvore(); LigaCeu(mundo); LigaRaposa(mundo); if (ganho > 0) _i.Volta(ganho, fora, _b.Fora(fora)); _i.Atualiza();
+            LigaBatalha(); LigaArvore(); LigaCeu(mundo); LigaRaposa(mundo); LigaTreinos(); if (ganho > 0) _i.Volta(ganho, fora, _b.Fora(fora)); _i.Atualiza();
         }
         void Update()
         {
@@ -32,7 +32,7 @@ namespace TorreDasRunas
             if (c > _circulo && _pronto) { _som.Circulo(); _m.Pulso = 1.5f; _ef.Estoura(_m.Cristal.position, 60, new Color(1, 0.84f, 0.42f)); } _circulo = c;
             bool ab = _e.HordasAbertas; if (ab && !_abertas && _pronto) { _som.Invocacao(); _i.Faixa("As hordas despertaram!", "O escudo mágico agora protege o castelo. Os inimigos saem da mata à noite: prepare-se na aba Batalha.", new Color(0.5f, 0.89f, 0.83f)); } _abertas = ab;
             _m.Arrastando = _i.Arrastando; _m.Passo(dt, _t, c, _i.Largura, _i.Altura, !_pronto); if (!_pronto) { _pronto = true; _mor.Mostra(_e.E.familiares, false); }
-            _mago.Passo(dt, _t, _m); _mor.Passo(dt, _t); _ef.Passo(dt, _m.Cam); _b.Passo(dt); _mor.Abrigo = _b.Ativa; _g.Passo(dt); PassoDaRaposa(dt); Mira(); _i.Passo(dt);
+            _mago.Passo(dt, _t, _m); _mor.Passo(dt, _t); _ef.Passo(dt, _m.Cam); _b.Passo(dt); _mor.Abrigo = _b.Ativa; _g.Passo(dt); PassoDaRaposa(dt); PassoDosTreinos(dt); Mira(); _i.Passo(dt);
             _e.Ajudantes(Time.unscaledDeltaTime, (i, n) => { if (_e.E.familiares[i] - n < 2) _mor.Mostra(_e.E.familiares, true); }, null, no => { _m.Pulso = Mathf.Max(_m.Pulso, 0.6f); }); if (_e.Descarga(Time.unscaledTime, _b.Ativa) > 0) { _m.Pulso = 1.5f; _ef.Estoura(_m.Cristal.position, 40, new Color(0.62f, 0.95f, 0.9f)); }
             _tNumeros += dt; if (_tNumeros > 0.15f) { _tNumeros = 0; _i.Atualiza(); _i.Hora(_m.EhNoite, _m.Falta); } _tSalva += dt; if (_tSalva > 10) { _tSalva = 0; Salva(); }
             if (_foto != null && !Teste) { _fotoEm += dt; if (_fotoEm > 4 && _fotoEm < 90) { ScreenCapture.CaptureScreenshot(_foto); _fotoEm = 100; } if (_fotoEm > 102) Application.Quit(); }
@@ -44,7 +44,7 @@ namespace TorreDasRunas
             float agora = Time.unscaledTime; if (agora - _toques[_it] < 1) return; _toques[_it] = agora; _it = (_it + 1) % _toques.Length; // até 20 toques por segundo
             if (_b.Ativa) { TocaNaBatalha(p); return; }
             if (TocaRaposa(p)) return;
-            double v = _e.Tocar(agora); _rap.Tocaram(); if (_e.Onda > 0) { _g.Onda(); _ef.Estoura(_m.Cristal.position, 30, new Color(0.5f, 0.89f, 1)); } _m.Pulso = 1; _som.Toque(); _ef.Estoura(_m.Cristal.position, 6, new Color(0.62f, 0.95f, 0.9f)); _i.Flutua("+" + Numeros.Fmt2(v), p);
+            double v = _e.Tocar(agora); NoCompasso(v, p); _rap.Tocaram(); if (_e.Onda > 0) { _g.Onda(); _ef.Estoura(_m.Cristal.position, 30, new Color(0.5f, 0.89f, 1)); } _m.Pulso = 1; _som.Toque(); _ef.Estoura(_m.Cristal.position, 6, new Color(0.62f, 0.95f, 0.9f)); _i.Flutua("+" + Numeros.Fmt2(v), p);
         }
         void Invoca(int i, int n)
         {
@@ -112,9 +112,35 @@ namespace TorreDasRunas
         {
             if (!_rap.AVista) return false; var q = Tela(_rap.Meio); bool sim = q.z > 0 && Vector2.Distance(q, p) <= _rap.Raio; if (!sim && _rap.TemBolha) { q = Tela(_rap.LugarBolha); sim = Vector2.Distance(q, p) <= 34; } if (sim) MexeNaRaposa(); return sim;
         }
+        // ---------- treinos e Toque no Compasso ----------
+        Joguinho _treino; static readonly Color Ciano = new Color(0.62f, 0.95f, 0.9f);
+        void LigaTreinos()
+        {
+            _i.AoTreinar = Treina; _i.AoPararTreino = AcabaTreino; _i.AoMelhorarTreino = i => { if (_e.ComprarMelTreino(i)) Comprou(CorDe(_e.D.treinoMelhorias[i].cor)); }; _i.AoMelhorarCompasso = i => { if (_e.ComprarMelCompasso(i)) Comprou(CorDe(_e.D.compassoMelhorias[i].cor)); };
+        }
+        void Treina(string id)
+        {
+            if (_treino != null || _b.Ativa || _e.FaltaDescanso(id) > 0) return; var j = Joguinho.Novo(id); j.Nota = _som.Nota; j.Efeito = ok => { if (ok) { _som.Melhoria(); _ef.Estoura(_mago.PontaDoCajado, 10, Amarelo); } else _som.Erro(); };
+            if (j is JogoMemoria m) { m.Chances = _e.Tem("lembranca") ? 1 : 0; m.Premio = (c, p) => "+" + _e.PremioMemoria(c, p) + "%"; } double d = _e.Dificuldade(id); j.Comeca(d); _treino = j; _som.Invocacao(); _i.AbreTreino(j, Array.Find(_e.D.treinos, t => t.id == id), d);
+        }
+        void PassoDosTreinos(float dt)
+        {
+            double agora = Time.unscaledTimeAsDouble; _e.PerdeCompasso(agora); _i.Compasso(!_b.Ativa && _treino == null, Tela(_mago.T.position), Tela(_mago.T.TransformPoint(new Vector3(0, 2.3f, 0))), Tela(_mago.PontaDoCajado), agora, dt);
+            if (_treino == null) return; _treino.Anda(dt); if (_treino.Fim) AcabaTreino(); else _i.PassoDoTreino();
+        }
+        void AcabaTreino()
+        {
+            var j = _treino; if (j == null) return; _treino = null; _i.FechaTreino(); double v = j is JogoMemoria m ? _e.TerminaMemoria(m.Certas, m.Precisa) : _e.TerminaTreino(j.Id, j.Q, j is JogoEsferas f ? f.Pegas : 0);
+            if (v > 0) { _som.Circulo(); _m.Pulso = 1; _ef.Estoura(_mago.PontaDoCajado, 36, j is JogoMemoria ? Ciano : Amarelo); if (j is JogoEsferas) _i.Premio("+" + Numeros.Fmt(v), Tela(_m.Cristal.position)); } Salva(); _i.Atualiza();
+        }
+        void NoCompasso(double v, Vector2 p)
+        {
+            double r = _e.Compassa(Time.unscaledTimeAsDouble, v); if (r <= 0) return; _i.Flutua("No compasso! ×" + Numeros.Fmt2(r), p + new Vector2(0, -26), Ciano, 18); _ef.Estoura(_mago.PontaDoCajado, 6, Ciano);
+            var g = _e.GrandeCompasso(); if (g == null) return; _som.Circulo(); _m.Pulso = 1.5f; _ef.Estoura(_mago.PontaDoCajado, 60, Amarelo); _i.Premio("Grande Compasso! +" + Numeros.Fmt(g[0]), p + new Vector2(-60, -60)); Salva();
+        }
         // ---------- árvore rúnica, caminho e trégua ----------
         bool _chamou; float _dia; readonly System.Collections.Generic.List<string> _achadas = new System.Collections.Generic.List<string>();
-        void Relogio(bool noite) { _e.Noite = noite; _e.DiaDaSemana = (int)DateTime.Now.DayOfWeek; }
+        void Relogio(bool noite) { _e.Noite = noite; _e.Agora = Hora; _e.DiaDaSemana = (int)DateTime.Now.DayOfWeek; }
         static Color CorDe(string h) { return ColorUtility.TryParseHtmlString(h, out var c) ? c : Color.white; }
         void LigaArvore()
         {

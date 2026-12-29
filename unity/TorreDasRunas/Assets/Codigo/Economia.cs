@@ -11,7 +11,7 @@ namespace TorreDasRunas
     [Serializable] public class DadoFeitico { public string id, nome, texto, tecla, cor, icone; public double custo, cresce, recarga; public int max; public bool mira; }
     [Serializable] public class DadoArsenal { public string id, nome, texto, mostra, icone, cor; public double custo, cresce, cada, cada2; public int suave, max; } // max 0: sem limite
     [Serializable] public class DadoGolpe { public string id, nome; public double dura, dano, cura; public int toques, voam; }
-    [Serializable] public class Dados { public DadoInimigo[] inimigos; public DadoFeitico[] feiticos; public DadoArsenal[] arsenal; public DadoGolpe[] golpes; public DadoRaposa[] raposas; public DadoViagem[] viagens; public DadoPacto[] pactos; public DadoReliquia[] reliquias; public DadoRaridade[] raridades; public DadoBencao[] bencaos; public DadoCaminho[] caminhos; public DadoMarco[] marcos; public DadoRamo[] ramos; public DadoNo[] nos; public Desenho[] desenhos; public DadoFamiliar[] familiares; public string[] circulos; public double crescimento; public DadoMelhoria[] melhorias; }
+    [Serializable] public class Dados { public DadoInimigo[] inimigos; public DadoFeitico[] feiticos; public DadoArsenal[] arsenal; public DadoGolpe[] golpes; public DadoRaposa[] raposas; public DadoViagem[] viagens; public DadoTreino[] treinos; public DadoMelTreino[] treinoMelhorias, compassoMelhorias; public DadoPacto[] pactos; public DadoReliquia[] reliquias; public DadoRaridade[] raridades; public DadoBencao[] bencaos; public DadoCaminho[] caminhos; public DadoMarco[] marcos; public DadoRamo[] ramos; public DadoNo[] nos; public Desenho[] desenhos; public DadoFamiliar[] familiares; public string[] circulos; public double crescimento; public DadoMelhoria[] melhorias; }
 
     /// <summary>O progresso guardado.</summary>
     [Serializable]
@@ -29,6 +29,7 @@ namespace TorreDasRunas
         // Árvore Rúnica: as runas gastas saem das livres, mas todas continuam valendo na produção
         public double runasGastas; public int marco = 1, marcoVisto = 1, reembolsoEm = -1; public string caminho = "", focoEscriba = ""; public bool escriba, autoFam, autoMel; public List<Par> nos = new List<Par>(), trocas = new List<Par>(); public List<string> escolhas = new List<string>(); public int melhorCombo, ondas, descargas, cometas, chuvas; public double furia = 1, furiaFalta, furiaDura = 1;
         public Raposa raposa = new Raposa();
+        public List<Treino> treinos = new List<Treino>(); public int[] treinoMelhorias = new int[0], compassoMelhorias = new int[0]; public Memoria memoria = new Memoria(); public int compassos, maiorRitmo, grandes;
         public long salvoEm; // segundos desde 1970
     }
 
@@ -47,7 +48,7 @@ namespace TorreDasRunas
             E = e; if (E.familiares == null || E.familiares.Length != D.familiares.Length) { var v = new int[D.familiares.Length]; if (E.familiares != null) Array.Copy(E.familiares, v, Math.Min(v.Length, E.familiares.Length)); E.familiares = v; }
             if (E.melhorias == null) E.melhorias = new List<string>(); if (E.horda < 1) E.horda = 1;
             E.arsenal = Cabe(E.arsenal, D.arsenal.Length); E.feiticos = Cabe(E.feiticos, D.feiticos.Length); E.pactos = Cabe(E.pactos, D.pactos.Length); E.pactosPagos = Cabe(E.pactosPagos, D.pactos.Length); E.reliquias = Cabe(E.reliquias, D.reliquias.Length); E.bestiario = Cabe(E.bestiario, D.inimigos.Length);
-            if (E.nos == null) E.nos = new List<Par>(); if (E.trocas == null) E.trocas = new List<Par>(); if (E.escolhas == null) E.escolhas = new List<string>(); if (E.caminho == null) E.caminho = ""; if (E.focoEscriba == null) E.focoEscriba = ""; if (E.raposa == null) E.raposa = new Raposa(); if (E.raposa.nome == null) E.raposa.nome = ""; if (E.raposa.viagem == null || Array.FindIndex(D.viagens, v => v.id == E.raposa.viagem) < 0) E.raposa.viagem = ""; RecalculaBestiario(); _seguidos = 0;
+            if (E.nos == null) E.nos = new List<Par>(); if (E.trocas == null) E.trocas = new List<Par>(); if (E.escolhas == null) E.escolhas = new List<string>(); if (E.caminho == null) E.caminho = ""; if (E.focoEscriba == null) E.focoEscriba = ""; if (E.raposa == null) E.raposa = new Raposa(); if (E.raposa.nome == null) E.raposa.nome = ""; if (E.raposa.viagem == null || Array.FindIndex(D.viagens, v => v.id == E.raposa.viagem) < 0) E.raposa.viagem = ""; RecalculaBestiario(); AjeitaTreinos(); _seguidos = 0;
             Recalcular();
         }
         static int[] Cabe(int[] a, int n) { if (a != null && a.Length == n) return a; var v = new int[n]; if (a != null) Array.Copy(a, v, Math.Min(n, a.Length)); return v; }
@@ -58,7 +59,7 @@ namespace TorreDasRunas
         {
             _tem.Clear(); foreach (var m in E.melhorias) _tem.Add(m); foreach (var m in D.melhorias) if (m.caminho != "" && m.caminho != E.caminho) _tem.Remove(m.id); // melhoria de outro caminho fica guardada, sem efeito
             _multFam = new double[D.familiares.Length]; for (int i = 0; i < _multFam.Length; i++) _multFam[i] = 1;
-            _global = 1; _toque = 1; _reso = 0; _enxame = false; _dano = _escudo = _saque = _onda = _descarga = _bolha = _cometaRaposa = _fogo = 1; _fora = _guarda = 0;
+            _global = 1; _toque = 1; _reso = 0; _enxame = false; _dano = _escudo = _saque = _onda = _descarga = _esferas = _bolha = _cometaRaposa = _fogo = 1; _fora = _guarda = 0;
             foreach (var m in D.melhorias)
             {
                 if (!_tem.Contains(m.id)) continue;
@@ -70,6 +71,7 @@ namespace TorreDasRunas
                 else if (m.tipo == "wallx") _escudo *= m.mult;
                 else if (m.tipo == "wave") _onda *= m.mult;
                 else if (m.tipo == "disc") _descarga *= m.mult;
+                else if (m.tipo == "trnesf") _esferas *= m.mult;
                 else if (m.tipo == "porb") _bolha *= m.mult;
                 else if (m.tipo == "pcomet") _cometaRaposa *= m.mult;
                 else if (m.tipo == "pfire") _fogo *= m.mult;
@@ -86,13 +88,13 @@ namespace TorreDasRunas
         public int Circulo { get { int n = 0; while (n < 300 && E.manaTorre >= ManaDoCirculo(n + 1)) n++; return n; } }
         public string NomeDoCirculo { get { int c = Circulo; return c < D.circulos.Length ? D.circulos[c] : "Além das Estrelas"; } }
         public double MultRunas { get { return 1 + PorRuna / 100 * E.runas; } }
-        public double MultGeral { get { return MultRaposa * MultCaminho * MultArvore * MultLua * (1 + 0.1 * Circulo) * MultRunas * Bencaos("prod") * MultFuria * _global * MultSerie * (1 + Reliquia("mana")) * (1 + Arsenal("altar")); } }
+        public double MultGeral { get { return MultRaposa * MultTreinos * MultMemoria * MultCaminho * MultArvore * MultLua * (1 + 0.1 * Circulo) * MultRunas * Bencaos("prod") * MultFuria * _global * MultSerie * (1 + Reliquia("mana")) * (1 + Arsenal("altar")); } }
 
         public double ManaDe(int i) { return D.familiares[i].mana * _multFam[i] * MultGeral; }
         public double ManaPorSegundo { get { double t = 0, g = MultGeral; for (int i = 0; i < _multFam.Length; i++) t += E.familiares[i] * D.familiares[i].mana * _multFam[i] * g; return t; } }
         // Afinidade do Cajado: quanto mais toques, mais forte o toque (+3% por nível, até o nível 50); não zera no Despertar
         public int Afinidade { get { return (int)Math.Min(50, Math.Floor(Math.Sqrt(E.afinidade / 100))); } }
-        public double ManaPorToque { get { return (1 + (_enxame ? E.familiares[0] : 0)) * _toque * _arvToque * (1 + 0.2 * Vale(Noite ? "d_ceifa" : "l_luz")) * M("raiz", 0.1) * M("toque", 0.5) * M("maocristal", 1) * MultRunas * MultFuria * MultChuva * Bencaos("click") * (1 + Reliquia("click")) * (1 + 0.03 * Afinidade) * ToqueRaposa + ManaPorSegundo * _reso; } }
+        public double ManaPorToque { get { return (1 + (_enxame ? E.familiares[0] : 0)) * _toque * _arvToque * (1 + 0.2 * Vale(Noite ? "d_ceifa" : "l_luz")) * M("raiz", 0.1) * M("toque", 0.5) * M("maocristal", 1) * MultRunas * MultFuria * MultChuva * Bencaos("click") * (1 + Reliquia("click")) * (1 + 0.03 * Afinidade) * ToqueRaposa * MultMemoria * TreinoMul("selo") + ManaPorSegundo * _reso; } }
 
         public void Ganhar(double x) { if (double.IsNaN(x) || double.IsInfinity(x)) return; E.mana += x; E.manaTorre += x; E.manaTotal += x; }
 
@@ -112,7 +114,7 @@ namespace TorreDasRunas
         {
             foreach (var c in m.cond)
             {
-                double tem = c.t == "no" ? Nivel(c.id) : c.t == "caminho" ? (E.caminho == c.id ? 1 : 0) : c.t == "raposa" ? NivelRaposa : c.t == "refeicoes" ? E.raposa.alimentada : c.t == "viagens" ? E.raposa.viagens : c.t == "cometsCaught" ? E.cometas : c.t == "rains" ? E.chuvas : c.t == "bestCombo" ? E.melhorCombo : c.t == "waves" ? E.ondas : c.t == "discharges" ? E.descargas : c.t == "bloodWins" ? E.luasVencidas : c.t == "lichs" ? E.liches : c.t == "feitico" ? E.feiticos[Feitico(c.id)] : c.t == "bestWave" ? E.recorde : c.t == "serie" ? E.serie : c.t == "trolls" ? E.trolls : c.t == "gosmas" ? E.gosmas : c.t == "sinfonias" ? E.sinfonias : c.t == "kills" ? E.abates : c.t == "toques" ? E.toques : c.t == "circulo" ? Circulo : c.t == "mana" ? E.manaTorre : E.familiares[_fam[c.id]];
+                double tem = c.t == "no" ? Nivel(c.id) : c.t == "caminho" ? (E.caminho == c.id ? 1 : 0) : c.t == "raposa" ? NivelRaposa : c.t == "treino" ? TreinoDe(c.id).nivel : c.t == "memorias" ? E.memoria.feitos : c.t == "memoriaRecorde" ? E.memoria.recorde : c.t == "compassos" ? E.compassos : c.t == "refeicoes" ? E.raposa.alimentada : c.t == "viagens" ? E.raposa.viagens : c.t == "cometsCaught" ? E.cometas : c.t == "rains" ? E.chuvas : c.t == "bestCombo" ? E.melhorCombo : c.t == "waves" ? E.ondas : c.t == "discharges" ? E.descargas : c.t == "bloodWins" ? E.luasVencidas : c.t == "lichs" ? E.liches : c.t == "feitico" ? E.feiticos[Feitico(c.id)] : c.t == "bestWave" ? E.recorde : c.t == "serie" ? E.serie : c.t == "trolls" ? E.trolls : c.t == "gosmas" ? E.gosmas : c.t == "sinfonias" ? E.sinfonias : c.t == "kills" ? E.abates : c.t == "toques" ? E.toques : c.t == "circulo" ? Circulo : c.t == "mana" ? E.manaTorre : E.familiares[_fam[c.id]];
                 if (tem < c.n) return false;
             }
             return true;
@@ -140,7 +142,7 @@ namespace TorreDasRunas
             double g = RunasAoDespertar; if (g <= 0) return false;
             var a = E; int mk = Marco; double fr = ComecoDeFragmentos; if (mk < D.marcos.Length - 1 && a.runas + g >= D.marcos[mk + 1].runas) mk++;
             Usar(new Estado { runas = a.runas + g, manaTotal = a.manaTotal, despertares = a.despertares + 1, afinidade = a.afinidade, recorde = a.recorde, abates = a.abates, trolls = a.trolls, gosmas = a.gosmas, liches = a.liches, sinfonias = a.sinfonias, serie = a.serie, luas = a.luas, luasVencidas = a.luasVencidas, luaEspera = a.luaEspera, fragmentos = fr,
-                reliquias = a.reliquias, reliquiaNova = a.reliquiaNova, bestiario = a.bestiario, tregua = a.tregua, runasGastas = a.runasGastas, marco = mk, marcoVisto = a.marcoVisto, reembolsoEm = a.reembolsoEm, focoEscriba = a.focoEscriba, escriba = a.escriba, autoFam = a.autoFam, autoMel = a.autoMel, nos = a.nos, trocas = a.trocas, escolhas = a.escolhas, melhorCombo = a.melhorCombo, ondas = a.ondas, descargas = a.descargas, cometas = a.cometas, chuvas = a.chuvas, raposa = a.raposa });
+                reliquias = a.reliquias, reliquiaNova = a.reliquiaNova, bestiario = a.bestiario, tregua = a.tregua, runasGastas = a.runasGastas, marco = mk, marcoVisto = a.marcoVisto, reembolsoEm = a.reembolsoEm, focoEscriba = a.focoEscriba, escriba = a.escriba, autoFam = a.autoFam, autoMel = a.autoMel, nos = a.nos, trocas = a.trocas, escolhas = a.escolhas, melhorCombo = a.melhorCombo, ondas = a.ondas, descargas = a.descargas, cometas = a.cometas, chuvas = a.chuvas, raposa = a.raposa, compassos = a.compassos, maiorRitmo = a.maiorRitmo, memoria = new Memoria { recorde = a.memoria.recorde, feitos = a.memoria.feitos } });
             Combo = 0; Ganhar(ComecoDeMana); E.familiares[_fam["faisca"]] += 5 * Nivel("memoria"); E.familiares[_fam["vela"]] += 3 * Nivel("memoria"); E.familiares[_fam["coruja"]] += 2 * Nivel("memoria2"); return true;
         }
 
@@ -153,15 +155,15 @@ namespace TorreDasRunas
         double Arsenal(string id) { int i = Item(id); return Arsenal(i, E.arsenal[i]); }
         public bool HordasAbertas { get { return Circulo >= 2 || E.horda > 1; } }
         public double MultSerie { get { return 1 + (Tem("estandarte") ? 0.08 : 0.05) * Math.Min(10, E.serie); } }
-        public double DanoDaTorre { get { double d = 3; for (int i = 0; i < E.familiares.Length; i++) d += E.familiares[i] * D.familiares[i].atk; return d * _dano * _arvDano * MultBestiario * Bencaos("dmg") * (1 + Reliquia("dmg")) * (1 + Arsenal("dano")) * Math.Sqrt(MultRunas); } }
+        public double DanoDaTorre { get { double d = 3; for (int i = 0; i < E.familiares.Length; i++) d += E.familiares[i] * D.familiares[i].atk; return d * _dano * _arvDano * TreinoMul("esp") * MultBestiario * Bencaos("dmg") * (1 + Reliquia("dmg")) * (1 + Arsenal("dano")) * Math.Sqrt(MultRunas); } }
         public double Rapidez { get { return (1 + Arsenal("cad")) * (1 + Reliquia("rate")); } }
         public double PulosPorSegundo { get { return Math.Min(8, 1.2 * Rapidez); } }
         public double DanoDoRaio { get { return DanoDaTorre * Rapidez; } }
         public double DanoDosFeiticos { get { return DanoDaTorre * Math.Sqrt(Rapidez); } }
         public double DanoDoToque { get { return (5 + DanoDaTorre * 0.4) * (1 + Arsenal("toque")) * (1 + Reliquia("cdmg")) * (Tem("tre4") ? 2 : 1); } }
         public double Lentidao { get { return Math.Max(0.5, 1 - Arsenal("gelo") - Math.Min(Reliquia("slow"), 0.15)); } }
-        public double Saque { get { return _saque * _arvSaque * MultBestiario * Bencaos("loot") * (1 + Reliquia("loot")) * (1 + Arsenal("saque")); } }
-        public double EscudoMax { get { return _escudo * _arvEscudo * (1 + Reliquia("wall")) * (Tem("luz4") ? 2 : 1) * (120 + 60 * Circulo) * (1 + Arsenal("muralha")); } }
+        public double Saque { get { return _saque * _arvSaque * TreinoMul("alqr") * MultBestiario * Bencaos("loot") * (1 + Reliquia("loot")) * (1 + Arsenal("saque")); } }
+        public double EscudoMax { get { return _escudo * _arvEscudo * TreinoMul("equ") * (1 + Reliquia("wall")) * (Tem("luz4") ? 2 : 1) * (120 + 60 * Circulo) * (1 + Arsenal("muralha")); } }
         public double CustoArsenal(int i) { var a = D.arsenal[i]; return Math.Ceiling(a.custo * Math.Pow(a.cresce, E.arsenal[i])); }
         public bool ArsenalCheio(int i) { return D.arsenal[i].max > 0 && E.arsenal[i] >= D.arsenal[i].max; }
         public bool ComprarArsenal(int i) { if (ArsenalCheio(i) || !HordasAbertas) return false; double c = CustoArsenal(i); if (!(E.fragmentos >= c)) return false; E.fragmentos -= c; E.arsenal[i]++; return true; }

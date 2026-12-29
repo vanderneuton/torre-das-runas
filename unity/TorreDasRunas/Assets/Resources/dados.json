@@ -2089,7 +2089,7 @@
    "pacote": false,
    "caminho": "",
    "escolha": "",
-   "espera": "os treinos",
+   "espera": "",
    "fx": []
   },
   {
@@ -3079,7 +3079,7 @@
    "pacote": false,
    "caminho": "",
    "escolha": "",
-   "espera": "os treinos",
+   "espera": "",
    "fx": []
   },
   {
@@ -3946,7 +3946,7 @@
    "pacote": false,
    "caminho": "",
    "escolha": "",
-   "espera": "os treinos",
+   "espera": "",
    "fx": [
     {
      "t": "trnxp",
@@ -7531,6 +7531,178 @@
    "cor": "#ffdf9a"
   }
  ],
+ "treinos": [
+  {
+   "id": "mem",
+   "nome": "Runas de Memória",
+   "texto": "O cristal acende as runas. Toque nelas na mesma ordem. A cada acerto vem uma runa a mais.",
+   "icone": "i_mana",
+   "oque": "de mana",
+   "cor": "#4350b8"
+  },
+  {
+   "id": "selo",
+   "nome": "Desenhar o Selo",
+   "texto": "Passe o dedo pelas runas na ordem dos números, sem soltar. São 4 selos.",
+   "icone": "i_hand",
+   "oque": "de mana por toque",
+   "cor": "#7a3a94"
+  },
+  {
+   "id": "esf",
+   "nome": "Esferas de Mana",
+   "texto": "Toque nas esferas antes que escapem pelo alto. As sombrias roubam 2 esferas suas.",
+   "icone": "i_mana",
+   "oque": "de mana na hora",
+   "cor": "#2377a8"
+  },
+  {
+   "id": "equ",
+   "nome": "Equilíbrio do Cajado",
+   "texto": "O vento empurra o cajado. Segure de um lado ou do outro para ele ficar na faixa verde por 20 segundos.",
+   "icone": "i_shield",
+   "oque": "de escudo da torre",
+   "cor": "#2f8a5a"
+  },
+  {
+   "id": "alqr",
+   "nome": "Alquimia Rápida",
+   "texto": "Toque nos 4 ingredientes na ordem da receita, antes que o tempo acabe.",
+   "icone": "i_shard",
+   "oque": "de Fragmentos dos inimigos",
+   "cor": "#a03a78"
+  },
+  {
+   "id": "esp",
+   "nome": "Duelo de Espelho",
+   "texto": "Toque no escudo da mesma cor antes que a magia chegue. São 14 magias.",
+   "icone": "i_sword",
+   "oque": "de dano da torre nas hordas",
+   "cor": "#4d549c"
+  }
+ ],
+ "treinoMelhorias": [
+  {
+   "id": "calma",
+   "nome": "Mente Calma",
+   "texto": "Todos os treinos ficam mais fáceis.",
+   "icone": "i_orb",
+   "cor": "#3f6fc8",
+   "moeda": "i_mana",
+   "max": 3,
+   "custo": 0,
+   "segundos": 600,
+   "cresce": 8,
+   "mostra": "Dificuldade",
+   "vale": [
+    "Normal",
+    "Menor",
+    "Bem menor",
+    "Mínima"
+   ]
+  },
+  {
+   "id": "descanso",
+   "nome": "Descanso Curto",
+   "texto": "O mago volta a treinar mais cedo.",
+   "icone": "i_hourglass",
+   "cor": "#2f8a68",
+   "moeda": "i_mana",
+   "max": 2,
+   "custo": 0,
+   "segundos": 1200,
+   "cresce": 10,
+   "mostra": "Descanso",
+   "vale": [
+    "10 min",
+    "7 min",
+    "4 min"
+   ]
+  },
+  {
+   "id": "foco",
+   "nome": "Foco Total",
+   "texto": "Os treinos sobem de nível mais rápido.",
+   "icone": "i_target",
+   "cor": "#8a5ac8",
+   "moeda": "i_shard",
+   "max": 2,
+   "custo": 20,
+   "segundos": 0,
+   "cresce": 3,
+   "mostra": "Experiência extra",
+   "vale": [
+    "+0",
+    "+1",
+    "+2"
+   ]
+  },
+  {
+   "id": "premio",
+   "nome": "Prêmio Maior",
+   "texto": "O bônus de todos os treinos cresce.",
+   "icone": "i_gift",
+   "cor": "#b0436c",
+   "moeda": "i_shard",
+   "max": 3,
+   "custo": 30,
+   "segundos": 0,
+   "cresce": 3,
+   "mostra": "Bônus",
+   "vale": [
+    "+0%",
+    "+25%",
+    "+50%",
+    "+75%"
+   ]
+  }
+ ],
+ "compassoMelhorias": [
+  {
+   "id": "max",
+   "nome": "Pêndulo Rúnico",
+   "texto": "A sequência fica mais longa e o prêmio cresce junto.",
+   "icone": "i_note",
+   "cor": "#8a5ac8",
+   "moeda": "i_mana",
+   "max": 6,
+   "custo": 2000000,
+   "segundos": 0,
+   "cresce": 25,
+   "mostra": "Batidas",
+   "vale": [
+    "20",
+    "25",
+    "30",
+    "35",
+    "40",
+    "45",
+    "50"
+   ]
+  },
+  {
+   "id": "prize",
+   "nome": "Coro do Compasso",
+   "texto": "O Grande Compasso dá mais mana e mais Fragmentos.",
+   "icone": "i_bell",
+   "cor": "#b0436c",
+   "moeda": "i_mana",
+   "max": 6,
+   "custo": 5000000,
+   "segundos": 0,
+   "cresce": 25,
+   "mostra": "Prêmio",
+   "vale": [
+    "+0%",
+    "+75%",
+    "+150%",
+    "+225%",
+    "+300%",
+    "+375%",
+    "+450%"
+   ]
+  }
+ ],
  "viagens": [
   {
    "id": "bosque",
@@ -8307,6 +8479,46 @@
    ]
   },
   {
+   "id": "metronomo",
+   "nome": "Metrônomo Rúnico",
+   "desc": "O Toque no Compasso aceita toques um pouco fora da piscada (janela 60% maior).",
+   "req": "Acerte 50 toques no compasso",
+   "tipo": "ritmo",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 5000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "compassos",
+     "id": "",
+     "n": 50
+    }
+   ]
+  },
+  {
+   "id": "batuta",
+   "nome": "Batuta do Arquimago",
+   "desc": "O Toque no Compasso rende ×5 em vez de ×3.",
+   "req": "Acerte 400 toques no compasso",
+   "tipo": "ritmo",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 20000000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "compassos",
+     "id": "",
+     "n": 400
+    }
+   ]
+  },
+  {
    "id": "estandarte",
    "nome": "Estandarte da Torre",
    "desc": "Cada vitória da Série de Vitórias vale +8% de produção (antes +5%, máximo +80%).",
@@ -8423,6 +8635,46 @@
      "t": "viagens",
      "id": "",
      "n": 25
+    }
+   ]
+  },
+  {
+   "id": "mnemos",
+   "nome": "Pedra Mnemônica",
+   "desc": "Uma pedra que guarda lembranças: o bônus das Runas de Memória dura 50% mais.",
+   "req": "Termine 3 treinos de Runas de Memória",
+   "tipo": "mem",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 5000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "memorias",
+     "id": "",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "id": "lembranca",
+   "nome": "Lembrança Persistente",
+   "desc": "Errou? O cristal mostra a sequência mais uma vez (1 chance por treino).",
+   "req": "Acerte 5 sequências num treino de Runas de Memória",
+   "tipo": "mem",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 50000000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "memoriaRecorde",
+     "id": "",
+     "n": 5
     }
    ]
   },
@@ -15987,6 +16239,506 @@
    ]
   },
   {
+   "id": "tr_selo2",
+   "nome": "Pena de Grafite",
+   "desc": "Toques +25%.",
+   "req": "Leve o treino Desenhar o Selo ao nível 2",
+   "tipo": "click",
+   "mult": 1.25,
+   "soma": 0,
+   "gens": [],
+   "custo": 5000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "treino",
+     "id": "selo",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "id": "tr_selo3",
+   "nome": "Tinta Rúnica",
+   "desc": "Toques +25%.",
+   "req": "Leve o treino Desenhar o Selo ao nível 3",
+   "tipo": "click",
+   "mult": 1.25,
+   "soma": 0,
+   "gens": [],
+   "custo": 50000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "treino",
+     "id": "selo",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "id": "tr_selo4",
+   "nome": "Compasso de Prata",
+   "desc": "Toques +25%.",
+   "req": "Leve o treino Desenhar o Selo ao nível 4",
+   "tipo": "click",
+   "mult": 1.25,
+   "soma": 0,
+   "gens": [],
+   "custo": 500000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "treino",
+     "id": "selo",
+     "n": 4
+    }
+   ]
+  },
+  {
+   "id": "tr_selo5",
+   "nome": "Selo Gravado",
+   "desc": "Toques +25%.",
+   "req": "Leve o treino Desenhar o Selo ao nível 5",
+   "tipo": "click",
+   "mult": 1.25,
+   "soma": 0,
+   "gens": [],
+   "custo": 5000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "treino",
+     "id": "selo",
+     "n": 5
+    }
+   ]
+  },
+  {
+   "id": "tr_selo6",
+   "nome": "Mestre dos Selos",
+   "desc": "O bônus do treino Desenhar o Selo dura 50% mais.",
+   "req": "Leve o treino Desenhar o Selo ao nível 6",
+   "tipo": "trndur",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 50000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "treino",
+     "id": "selo",
+     "n": 6
+    }
+   ]
+  },
+  {
+   "id": "tr_esf2",
+   "nome": "Rede de Mana",
+   "desc": "O prêmio das Esferas de Mana fica 25% maior.",
+   "req": "Leve o treino Esferas de Mana ao nível 2",
+   "tipo": "trnesf",
+   "mult": 1.25,
+   "soma": 0,
+   "gens": [],
+   "custo": 5000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "treino",
+     "id": "esf",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "id": "tr_esf3",
+   "nome": "Esfera Dupla",
+   "desc": "O prêmio das Esferas de Mana fica 25% maior.",
+   "req": "Leve o treino Esferas de Mana ao nível 3",
+   "tipo": "trnesf",
+   "mult": 1.25,
+   "soma": 0,
+   "gens": [],
+   "custo": 50000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "treino",
+     "id": "esf",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "id": "tr_esf4",
+   "nome": "Mãos Rápidas",
+   "desc": "O prêmio das Esferas de Mana fica 25% maior.",
+   "req": "Leve o treino Esferas de Mana ao nível 4",
+   "tipo": "trnesf",
+   "mult": 1.25,
+   "soma": 0,
+   "gens": [],
+   "custo": 500000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "treino",
+     "id": "esf",
+     "n": 4
+    }
+   ]
+  },
+  {
+   "id": "tr_esf5",
+   "nome": "Chuva de Esferas",
+   "desc": "O prêmio das Esferas de Mana fica 25% maior.",
+   "req": "Leve o treino Esferas de Mana ao nível 5",
+   "tipo": "trnesf",
+   "mult": 1.25,
+   "soma": 0,
+   "gens": [],
+   "custo": 5000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "treino",
+     "id": "esf",
+     "n": 5
+    }
+   ]
+  },
+  {
+   "id": "tr_esf6",
+   "nome": "Mestre das Esferas",
+   "desc": "O bônus do treino Esferas de Mana dura 50% mais.",
+   "req": "Leve o treino Esferas de Mana ao nível 6",
+   "tipo": "trndur",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 50000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "treino",
+     "id": "esf",
+     "n": 6
+    }
+   ]
+  },
+  {
+   "id": "tr_equ2",
+   "nome": "Pés Firmes",
+   "desc": "Escudo da torre +15%.",
+   "req": "Leve o treino Equilíbrio do Cajado ao nível 2",
+   "tipo": "wallx",
+   "mult": 1.15,
+   "soma": 0,
+   "gens": [],
+   "custo": 5000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "treino",
+     "id": "equ",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "id": "tr_equ3",
+   "nome": "Cajado Leve",
+   "desc": "Escudo da torre +15%.",
+   "req": "Leve o treino Equilíbrio do Cajado ao nível 3",
+   "tipo": "wallx",
+   "mult": 1.15,
+   "soma": 0,
+   "gens": [],
+   "custo": 50000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "treino",
+     "id": "equ",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "id": "tr_equ4",
+   "nome": "Postura do Monge",
+   "desc": "Escudo da torre +15%.",
+   "req": "Leve o treino Equilíbrio do Cajado ao nível 4",
+   "tipo": "wallx",
+   "mult": 1.15,
+   "soma": 0,
+   "gens": [],
+   "custo": 500000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "treino",
+     "id": "equ",
+     "n": 4
+    }
+   ]
+  },
+  {
+   "id": "tr_equ5",
+   "nome": "Equilíbrio Perfeito",
+   "desc": "Escudo da torre +15%.",
+   "req": "Leve o treino Equilíbrio do Cajado ao nível 5",
+   "tipo": "wallx",
+   "mult": 1.15,
+   "soma": 0,
+   "gens": [],
+   "custo": 5000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "treino",
+     "id": "equ",
+     "n": 5
+    }
+   ]
+  },
+  {
+   "id": "tr_equ6",
+   "nome": "Mestre do Equilíbrio",
+   "desc": "O bônus do treino Equilíbrio do Cajado dura 50% mais.",
+   "req": "Leve o treino Equilíbrio do Cajado ao nível 6",
+   "tipo": "trndur",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 50000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "treino",
+     "id": "equ",
+     "n": 6
+    }
+   ]
+  },
+  {
+   "id": "tr_alqr2",
+   "nome": "Pilão de Prata",
+   "desc": "Fragmentos dos inimigos +15%.",
+   "req": "Leve o treino Alquimia Rápida ao nível 2",
+   "tipo": "lootx",
+   "mult": 1.15,
+   "soma": 0,
+   "gens": [],
+   "custo": 5000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "treino",
+     "id": "alqr",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "id": "tr_alqr3",
+   "nome": "Frascos Extras",
+   "desc": "Fragmentos dos inimigos +15%.",
+   "req": "Leve o treino Alquimia Rápida ao nível 3",
+   "tipo": "lootx",
+   "mult": 1.15,
+   "soma": 0,
+   "gens": [],
+   "custo": 50000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "treino",
+     "id": "alqr",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "id": "tr_alqr4",
+   "nome": "Receita Secreta",
+   "desc": "Fragmentos dos inimigos +15%.",
+   "req": "Leve o treino Alquimia Rápida ao nível 4",
+   "tipo": "lootx",
+   "mult": 1.15,
+   "soma": 0,
+   "gens": [],
+   "custo": 500000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "treino",
+     "id": "alqr",
+     "n": 4
+    }
+   ]
+  },
+  {
+   "id": "tr_alqr5",
+   "nome": "Destilação Rápida",
+   "desc": "Fragmentos dos inimigos +15%.",
+   "req": "Leve o treino Alquimia Rápida ao nível 5",
+   "tipo": "lootx",
+   "mult": 1.15,
+   "soma": 0,
+   "gens": [],
+   "custo": 5000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "treino",
+     "id": "alqr",
+     "n": 5
+    }
+   ]
+  },
+  {
+   "id": "tr_alqr6",
+   "nome": "Mestre Alquimista",
+   "desc": "O bônus do treino Alquimia Rápida dura 50% mais.",
+   "req": "Leve o treino Alquimia Rápida ao nível 6",
+   "tipo": "trndur",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 50000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "treino",
+     "id": "alqr",
+     "n": 6
+    }
+   ]
+  },
+  {
+   "id": "tr_esp2",
+   "nome": "Reflexo Rápido",
+   "desc": "A torre causa +25% de dano nas hordas.",
+   "req": "Leve o treino Duelo de Espelho ao nível 2",
+   "tipo": "dmg",
+   "mult": 1.25,
+   "soma": 0,
+   "gens": [],
+   "custo": 5000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "treino",
+     "id": "esp",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "id": "tr_esp3",
+   "nome": "Espelho Polido",
+   "desc": "A torre causa +25% de dano nas hordas.",
+   "req": "Leve o treino Duelo de Espelho ao nível 3",
+   "tipo": "dmg",
+   "mult": 1.25,
+   "soma": 0,
+   "gens": [],
+   "custo": 50000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "treino",
+     "id": "esp",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "id": "tr_esp4",
+   "nome": "Guarda Alta",
+   "desc": "A torre causa +25% de dano nas hordas.",
+   "req": "Leve o treino Duelo de Espelho ao nível 4",
+   "tipo": "dmg",
+   "mult": 1.25,
+   "soma": 0,
+   "gens": [],
+   "custo": 500000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "treino",
+     "id": "esp",
+     "n": 4
+    }
+   ]
+  },
+  {
+   "id": "tr_esp5",
+   "nome": "Contra-ataque",
+   "desc": "A torre causa +25% de dano nas hordas.",
+   "req": "Leve o treino Duelo de Espelho ao nível 5",
+   "tipo": "dmg",
+   "mult": 1.25,
+   "soma": 0,
+   "gens": [],
+   "custo": 5000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "treino",
+     "id": "esp",
+     "n": 5
+    }
+   ]
+  },
+  {
+   "id": "tr_esp6",
+   "nome": "Mestre do Espelho",
+   "desc": "O bônus do treino Duelo de Espelho dura 50% mais.",
+   "req": "Leve o treino Duelo de Espelho ao nível 6",
+   "tipo": "trndur",
+   "mult": 0,
+   "soma": 0,
+   "gens": [],
+   "custo": 50000000000,
+   "sobe": true,
+   "caminho": "",
+   "cond": [
+    {
+     "t": "treino",
+     "id": "esp",
+     "n": 6
+    }
+   ]
+  },
+  {
    "id": "pet_faro",
    "nome": "Faro Aguçado",
    "desc": "As bolhas de mana que a raposa acha valem o dobro.",
@@ -16090,8 +16842,6 @@
  "fora": [
   "paciente",
   "cisterna",
-  "metronomo",
-  "batuta",
   "ressoar",
   "cadencia",
   "empunhadura",
@@ -16134,8 +16884,6 @@
   "cinzel",
   "bancada",
   "diapasao",
-  "mnemos",
-  "lembranca",
   "coro",
   "tempera",
   "escriba",
@@ -16176,31 +16924,6 @@
   "selo28",
   "selo29",
   "selo30",
-  "tr_selo2",
-  "tr_selo3",
-  "tr_selo4",
-  "tr_selo5",
-  "tr_selo6",
-  "tr_esf2",
-  "tr_esf3",
-  "tr_esf4",
-  "tr_esf5",
-  "tr_esf6",
-  "tr_equ2",
-  "tr_equ3",
-  "tr_equ4",
-  "tr_equ5",
-  "tr_equ6",
-  "tr_alqr2",
-  "tr_alqr3",
-  "tr_alqr4",
-  "tr_alqr5",
-  "tr_alqr6",
-  "tr_esp2",
-  "tr_esp3",
-  "tr_esp4",
-  "tr_esp5",
-  "tr_esp6",
   "pf_lume0",
   "pf_lume1",
   "pf_lume2",

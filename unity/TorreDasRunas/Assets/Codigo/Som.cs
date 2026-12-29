@@ -21,6 +21,10 @@ namespace TorreDasRunas
             _s.PlayOneShot(clip);
         }
         public void Toque() { _nota = Time.unscaledTime - _ultimo < 0.6f ? (_nota + 1) % 15 : 0; _ultimo = Time.unscaledTime; Toca("toque" + _nota, 0.14f, 0.5f, 0, 72 + Penta[_nota % 5] + 12 * (_nota / 5)); }
+        static readonly int[] Memoria = { 72, 74, 76, 79, 81, 84, 86, 88 };
+        /// <summary>Nota dos treinos, de 1 em diante.</summary>
+        public void Nota(int n) { int k = Memoria[(n - 1 + 8) % 8]; Toca("nota" + k, 0.15f, 0.7f, 0, k); }
+        public void Erro() { if (!_c.TryGetValue("erro", out var clip)) { var b = new float[(int)(0.5f * Taxa)]; Tom(b, 0, 220, 140, 0.16f, 0.45f, 1); clip = AudioClip.Create("erro", b.Length, 1, Taxa, false); clip.SetData(b, 0); _c["erro"] = clip; } _s.PlayOneShot(clip); }
         public void Compra() { Toca("compra", 0.16f, 0.4f, 0.07f, 79, 84); }
         public void Melhoria() { Toca("melhoria", 0.16f, 0.7f, 0.08f, 67, 71, 74, 79); }
         public void Invocacao() { Toca("invocacao", 0.16f, 0.7f, 0.09f, 76, 79, 84); }

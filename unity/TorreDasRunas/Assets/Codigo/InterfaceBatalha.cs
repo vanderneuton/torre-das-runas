@@ -48,12 +48,14 @@ namespace TorreDasRunas
         {
             if (_guerra == null) return; float l = LivreL; var baixo = (VisualElement)_magias.userData; baixo.style.width = l; baixo.style.bottom = _hl * Altura + (_empe ? 8 : 16);
             if (_empe) { _placa.style.left = 6; _placa.style.top = 80; _placa.style.width = 168; _placa.style.height = 78; _placa.style.paddingTop = 40; _placaTexto.style.fontSize = 17; _escudo.style.left = 184; _escudo.style.top = 130; _escudo.style.width = 230; } else { _placa.style.left = 16; _placa.style.top = 80; _placa.style.width = 210; _placa.style.height = 98; _placa.style.paddingTop = 50; _placaTexto.style.fontSize = 20; _escudo.style.left = 16; _escudo.style.top = 184; _escudo.style.width = 250; }
-            float f = Mathf.Min(400, l - 32); _faixa.style.width = f; _faixa.style.left = (l - f) / 2; _faixa.style.top = _empe ? 180 : 110;
+            _faixaL = l; ArrumaFaixa();
         }
 
         // ---------- o que acontece ----------
         public void Clarao(Color c, float a) { _claraoCor = c; _claraoA = Mathf.Max(_claraoA, a); }
-        public void Faixa(string titulo, string texto, Color cor) { _faixaTitulo.text = titulo; _faixaTitulo.style.color = cor; _faixaTexto.text = texto; _faixaT = 6; Ve(_faixa, true); }
+        float _faixaL = 400; // no começo da horda a faixa fica ao lado da placa e do escudo, sem tampar
+        void ArrumaFaixa() { float x = _lutando && !_empe ? 292 : 16, f = Mathf.Min(400, _faixaL - x - 16); _faixa.style.width = f; _faixa.style.left = Mathf.Max(x, (_faixaL - f) / 2); _faixa.style.top = _empe ? 180 : 110; }
+        public void Faixa(string titulo, string texto, Color cor) { _faixaTitulo.text = titulo; _faixaTitulo.style.color = cor; _faixaTexto.text = texto; _faixaT = 6; ArrumaFaixa(); Ve(_faixa, true); }
         public void ComecaHorda(bool lua) { Troca(_placa, lua ? "b_sangue" : "b_placa"); _placaTexto.text = "Horda " + _e.E.horda; _faixaT = 0; Ve(_faixa, false); if (lua) { Faixa("Lua de Sangue!", "Inimigos com mais vida e o dobro de Fragmentos.", DoChefe); _faixaT = 4; } }
         // posição presa à parte livre da tela, sempre ao alcance do dedo
         Vector2 Preso(float x, float y, float z) { var p = Projeta(x, y, z); if (p.z < 0) { p.x = LivreL - p.x; p.y = LivreA; } return new Vector2(Mathf.Clamp(p.x, 46, LivreL - 46), Mathf.Clamp(p.y, _empe ? 262 : 215, Mathf.Max(263, LivreA - 112))); }

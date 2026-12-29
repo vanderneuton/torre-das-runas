@@ -7,6 +7,9 @@ namespace TorreDasRunas
     /// <summary>Liga tudo. Nasce sozinho quando o jogo abre: a cena do Unity pode estar vazia.</summary>
     public class Jogo : MonoBehaviour
     {
+        /// <summary>Ligado pelo menu "Testar uma horda": joga com um progresso de exemplo e nunca mexe no progresso salvo.</summary>
+        public static bool Teste;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Comeca() { foreach (var c in Camera.allCameras) c.gameObject.SetActive(false); var g = new GameObject("Torre das Runas"); DontDestroyOnLoad(g); g.AddComponent<Jogo>(); }
 
@@ -17,7 +20,7 @@ namespace TorreDasRunas
         void Awake()
         {
             QualitySettings.vSyncCount = 1; QualitySettings.antiAliasing = 4; QualitySettings.shadows = ShadowQuality.Disable; QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable; Application.runInBackground = true;
-            for (int i = 0; i < _toques.Length; i++) _toques[i] = -9; var a = Environment.GetCommandLineArgs(); for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-foto") _foto = a[i + 1];
+            for (int i = 0; i < _toques.Length; i++) _toques[i] = -9; var a = Environment.GetCommandLineArgs(); for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-foto") _foto = a[i + 1]; if (Teste) _foto = "";
             var d = JsonUtility.FromJson<Dados>(Resources.Load<TextAsset>("dados").text); _e = new Economia(d, _foto != null ? Exemplo(d) : Le()); double fora = _foto != null || _e.E.salvoEm <= 0 ? 0 : Math.Max(0, Agora - _e.E.salvoEm), ganho = _e.Fora(fora);
             _c = new Cena(); var mundo = new GameObject("Mundo").transform; mundo.SetParent(transform, false); _m = new Mundo(_c, mundo); _ef = new Efeitos(_c, mundo); _mago = new Mago(_c, mundo); _mor = new Moradores(_c, mundo, d, _ef, _m); _som = new Som(gameObject) { Ligado = PlayerPrefs.GetInt("som", 1) == 1 }; _circulo = _e.Circulo;
             _i = new Interface(gameObject, _e) { AoTocar = Toque, AoArrastar = _m.Gira, AoZoom = _m.Zoom, ZoomAtual = () => _m.ZoomAlvo, AoComprarFamiliar = Invoca, AoComprarMelhoria = Melhora, AoDespertar = Desperta, SomLigado = () => _som.Ligado, AoSom = () => { _som.Ligado = !_som.Ligado; PlayerPrefs.SetInt("som", _som.Ligado ? 1 : 0); }, AoRecomecar = Recomeca, AoSair = () => { Salva(); Application.Quit(); } };
@@ -31,7 +34,7 @@ namespace TorreDasRunas
             _m.Arrastando = _i.Arrastando; _m.Passo(dt, _t, c, _i.Largura, _i.Altura, !_pronto); if (!_pronto) { _pronto = true; _mor.Mostra(_e.E.familiares, false); }
             _mago.Passo(dt, _t, _m); _mor.Passo(dt, _t); _ef.Passo(dt, _m.Cam); _b.Passo(dt); _mor.Abrigo = _b.Ativa; _g.Passo(dt); Mira(); _i.Passo(dt);
             _tNumeros += dt; if (_tNumeros > 0.15f) { _tNumeros = 0; _i.Atualiza(); _i.Hora(_m.EhNoite, _m.Falta); } _tSalva += dt; if (_tSalva > 10) { _tSalva = 0; Salva(); }
-            if (_foto != null) { _fotoEm += dt; if (_fotoEm > 4 && _fotoEm < 90) { ScreenCapture.CaptureScreenshot(_foto); _fotoEm = 100; } if (_fotoEm > 102) Application.Quit(); }
+            if (_foto != null && !Teste) { _fotoEm += dt; if (_fotoEm > 4 && _fotoEm < 90) { ScreenCapture.CaptureScreenshot(_foto); _fotoEm = 100; } if (_fotoEm > 102) Application.Quit(); }
         }
 
         // tudo vem do cajado: o toque carrega o cristal, a compra sai em forma de orbe de mana

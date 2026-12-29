@@ -389,9 +389,8 @@ function archShape(w, h) { const s = new THREE.Shape(); s.moveTo(-w/2, 0); s.lin
 
 let MAT = {};
 function initScene() {
-  renderer = new THREE.WebGLRenderer({ canvas: sky, antialias: GFX.q !== 'leve' });
+  renderer = new THREE.WebGLRenderer({ canvas: sky, antialias: GFX.q !== 'leve', powerPreference: 'high-performance' }); // em notebook com duas placas de vídeo, pede a mais forte (só vale na criação)
   renderer.setPixelRatio(gfxPR());
-  renderer.powerPreference = 'high-performance';
   renderer.shadowMap.enabled = false;
   scene = new THREE.Scene(); scene.background = C('#0b0f22');
   camera = new THREE.PerspectiveCamera(42, 1, 0.5, 900);

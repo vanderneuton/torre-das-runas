@@ -4052,8 +4052,9 @@ def main():
     for f in (faisca, vela, sala, fantasma, wyrm, estrela, fenix, grifo, ent, tita, kraken, dragao):
         f()
     linhas = []
+    from escondidos import tira
     for nome, tris in PARTES.items():
-        n, m, b = empacota(tris)
+        n, m, b = empacota(tira(tris))
         print('%-16s %5d triângulos %5d pontos %6.1f KB' % (nome, m, n, len(b) / 1024))
         linhas.append("  %s: [%d, %d, '%s']," % (nome, n, m, b))
     SAIDA.write_text(CABECA + '\n'.join(linhas) + '\n};\n' + PE.replace('%s', LETRAS), encoding='utf-8')

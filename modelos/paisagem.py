@@ -10,7 +10,8 @@ import math
 import random
 from pathlib import Path
 
-import familiares as f  # traz o Blender: precisa vir antes do bmesh
+import familiares as f
+from escondidos import tira  # traz o Blender: precisa vir antes do bmesh
 import bmesh
 from familiares import parte, Vector, bpy
 
@@ -240,7 +241,7 @@ def main():
         m()
     linhas = []
     for nome, tris in f.PARTES.items():
-        n, m, b = f.empacota(tris)
+        n, m, b = f.empacota(tira(tris))
         print('%-22s %5d triângulos %5d pontos %5.1f KB' % (nome, m, n, len(b) / 1024))
         linhas.append("  %s: [%d, %d, '%s']," % (nome, n, m, b))
     SAIDA.write_text('/* Árvores, montanhas e nuvens, geradas por modelos/paisagem.py: não editar à mão (formato de 08-modelos-blender.js). */\n'

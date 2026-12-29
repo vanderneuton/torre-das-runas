@@ -13,7 +13,8 @@ import random
 import sys
 from pathlib import Path
 
-import familiares as f  # traz o Blender: precisa vir antes do bmesh
+import familiares as f
+from escondidos import tira  # traz o Blender: precisa vir antes do bmesh
 import bmesh
 import bpy
 from mathutils.bvhtree import BVHTree
@@ -1172,7 +1173,7 @@ def main(so):
             tris = getattr(c, parte)
             if not tris:
                 continue
-            n, t, b = f.empacota(tris)
+            n, t, b = f.empacota(tira(tris))
             formas.append("  casa_%s_%s: [%d, %d, '%s']," % (c.nome, parte, n, t, b))
             conta.append('%s %d' % (parte, t))
             total += t

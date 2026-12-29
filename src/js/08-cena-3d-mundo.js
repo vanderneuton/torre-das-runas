@@ -75,34 +75,15 @@ function pondShape(k, y, mat) {
 }
 // pedras, plantas, taboas e o píer: uma peça só, com cor por ponto
 function pondDecor() {
-  const g = new THREE.Group(), M = {}, mat = c => M[c] || (M[c] = std(c)), v = new THREE.Vector3();
-  const pc = (geo, cor, x, y, z) => { const m = mesh(geo, mat(cor), x, y, z); g.add(m); return m; };
-  const rnd = (() => { let s = 5; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
-  const pedra = new THREE.DodecahedronGeometry(0.5, 0), a0 = Math.atan2(POND.z, -POND.x); // a0: lado da torre (o píer)
-  const longe = (a, d) => Math.abs(Math.atan2(Math.sin(a - a0), Math.cos(a - a0))) > d;
-  // pedras em montinhos, em alguns pontos da margem
-  [0.5, 1.5, 2.7, 3.9, 5.1].forEach((d, i) => { const a = a0 + d; [[0, 1.05, 1.25], [0.13, 1.09, 0.8], [-0.11, 1.1, 0.6]].forEach(([da, k, e], j) => {
-    pondP(a + da, k, 0.2 + e * 0.12, v); const m = pc(pedra, ['#7d87a3', '#67708c', '#939cb6'][(i + j) % 3], v.x, v.y, v.z); m.scale.set(e, e * 0.72, e * 0.9); m.rotation.set(rnd() * 0.4, rnd() * 6, rnd() * 0.3); }); });
-  // taboas
-  const haste = new THREE.CylinderGeometry(0.05, 0.07, 1, 5), espiga = new THREE.CylinderGeometry(0.15, 0.15, 0.5, 8), folha = new THREE.ConeGeometry(0.11, 1.3, 4);
-  [1.05, 2.15, 4.5].forEach(d => { const a = a0 + d; for (let j = 0; j < 5; j++) { pondP(a + (j - 2) * 0.055, 0.98 + (j % 3) * 0.05, 0, v); const h = 1.1 + rnd() * 0.9;
-    if (j % 2) { const f = pc(folha, j % 4 === 1 ? '#3f9a48' : '#5cbc50', v.x, h * 0.45, v.z); f.scale.y = h * 0.75; f.rotation.set((rnd() - 0.5) * 0.5, 0, (rnd() - 0.5) * 0.6); }
-    else { pc(haste, '#4f9a3c', v.x, h / 2, v.z).scale.y = h; pc(espiga, '#d9772e', v.x, h + 0.15, v.z); pc(haste, '#8a5a2a', v.x, h + 0.5, v.z).scale.y = 0.22; } } });
-  // tufos baixos e florzinhas na areia
-  for (let i = 0; i < 26; i++) { const a = a0 + i * 0.2417 + rnd() * 0.1; if (!longe(a, 0.35)) continue; pondP(a, 1.07 + rnd() * 0.08, 0.25, v);
-    if (i % 4 === 0) pc(new THREE.IcosahedronGeometry(0.17, 0), ['#ffffff', '#ffd23f', '#ff86c0'][(i / 4) % 3], v.x, 0.32, v.z);
-    else pc(folha, '#57b04a', v.x, 0.34, v.z).scale.set(1.4, 0.45, 1.4); }
-  // píer de tábuas do lado da torre
-  const p = new THREE.Group(); pondP(a0, 1.0, 0, v); p.position.set(v.x, 0, v.z); p.rotation.y = Math.atan2(POND.x - v.x, POND.z - v.z); g.add(p);
-  const tab = new THREE.BoxGeometry(2.1, 0.14, 0.52), poste = new THREE.CylinderGeometry(0.15, 0.15, 0.95, 8);
-  for (let i = 0; i < 8; i++) p.add(mesh(tab, mat(i % 2 ? '#b57a45' : '#c98d52'), 0, 0.52, -1.3 + i * 0.57));
-  for (const x of [-0.95, 0.95]) for (const z of [-1.1, 1.1, 2.6]) p.add(mesh(poste, mat('#7a4a28'), x, 0.34, z));
-  // junta tudo numa malha só
-  g.updateMatrixWorld(true); const todas = []; g.traverse(m => { if (m.isMesh) todas.push(m); });
-  const um = std('#ffffff', { vertexColors: true }), junto = new THREE.Group();
-  for (const m of todas) { const q = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); q.applyMatrix4(m.matrixWorld); const n = q.attributes.position.count, C = new Float32Array(n * 3), k = m.material.color;
-    for (let i = 0; i < n; i++) { C[i * 3] = k.r; C[i * 3 + 1] = k.g; C[i * 3 + 2] = k.b; } q.setAttribute('color', new THREE.BufferAttribute(C, 3)); junto.add(new THREE.Mesh(q, um)); }
-  const out = mergeByMat(junto); Object.values(M).forEach(m => m.dispose()); scene.add(out); return out;
+  const g = new THREE.Group(), v = new THREE.Vector3(), rnd = (() => { let s = 5; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+  const poe = (nome, a, k, y, s, ry) => { pondP(a, k, y, v); const m = peca3(nome, 'lag'); m.position.copy(v); m.rotation.y = ry; m.scale.setScalar(s); g.add(m); return m; };
+  const a0 = Math.atan2(POND.z, -POND.x), longe = (a, d) => Math.abs(Math.atan2(Math.sin(a - a0), Math.cos(a - a0))) > d; // a0: lado da torre (o píer)
+  [0.55, 1.5, 2.7, 3.9, 5.1].forEach((d, i) => poe('lag_pedras', a0 + d, 1.07, 0.18, 0.95 + (i * 7 % 3) * 0.12, a0 + d + Math.PI / 2 + (rnd() - 0.5)));
+  [1.05, 2.15, 4.5].forEach(d => { poe('lag_taboas', a0 + d, 1.0, 0, 0.95, rnd() * 6); poe('lag_taboas', a0 + d + 0.13, 1.04, 0, 0.68, rnd() * 6); });
+  for (let i = 0; i < 26; i++) { const a = a0 + i * 0.2417 + rnd() * 0.1, k = 1.07 + rnd() * 0.08; if (longe(a, 0.35)) poe(i % 5 ? 'lag_tufo' : 'lag_flor', a, k, 0.12, 0.85 + rnd() * 0.35, rnd() * 6); }
+  // píer do lado da torre, com a ponta para dentro da água
+  const p = poe('lag_pier', a0, 1, 0, 1, 0); p.rotation.y = Math.atan2(POND.x - v.x, POND.z - v.z);
+  const out = festaJunta(g); scene.add(out); return out;
 }
 function buildPond() {
   // sem areia (pedido do Vander): a grama vai até a água, só com um filete escuro de contorno
@@ -140,10 +121,10 @@ function buildPond() {
     const g2 = new THREE.ShapeGeometry(sh, 8); g2.rotateX(-Math.PI / 2); const sm = new THREE.MeshBasicMaterial({ color: '#0b3566', transparent: true, opacity: 0.55, depthWrite: false }); layerFix(sm, 5);
     POND.sombras = new THREE.InstancedMesh(g2, sm, 4); POND.sombras.frustumCulled = false; POND.sombras.renderOrder = 2; scene.add(POND.sombras); POND.objs.push(POND.sombras); }
   // vitórias-régias (folha redonda com cortezinho) e flores
-  const lg = new THREE.CylinderGeometry(0.65, 0.65, 0.06, 12, 1, false, 0.3, Math.PI * 2 - 0.3), pads = new THREE.InstancedMesh(lg, std('#4cc04a'), 7), fl = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.2, 0), std('#ff9ccf', { emissive: '#ff9ccf', emissiveIntensity: 0.2 }), 4);
+  const pads = new THREE.InstancedMesh(blenderGeo('lag_folha', OBJETO_PAL.lag_folha), std('#ffffff', { vertexColors: true }), 7), fl = new THREE.InstancedMesh(blenderGeo('lag_lotus', OBJETO_PAL.lag_lotus), std('#ffffff', { vertexColors: true }), 4);
   POND.pads = [];
   for (let i = 0; i < 7; i++) { const a = Math.random() * 6.28, r = Math.random() * POND.r * 0.7; POND.pads.push({ x: POND.x + Math.cos(a) * r, z: POND.z + Math.sin(a) * r, s: 0.6 + Math.random() * 0.6, ry: Math.random() * 6, ph: Math.random() * 6 }); }
-  outline(pads); scene.add(pads, fl); POND.objs.push(pads, fl); POND.padM = pads; POND.flM = fl;
+  outline(pads); outline(fl); scene.add(pads, fl); POND.objs.push(pads, fl); POND.padM = pads; POND.flM = fl;
   // 2026-12-28 (pedido do Vander: as vitórias-régias sumiam de longe): a água passa à frente das outras peças (layerFix 3), então folhas e flores
   // precisam passar à frente dela; e as peças repetidas não podem ser descartadas pelo ponto (0,0,0), onde fica o pé da torre
   for (const m of [pads, fl]) { layerFix(m.material, 6); m.frustumCulled = false; }
@@ -157,7 +138,7 @@ function updatePond(dt, t, n, war) {
   POND.mat.uniforms.t.value = t; POND.mat.uniforms.n.value = n; POND.mat.uniforms.ic = SNOW.k;
   const d = _pd || new THREE.Object3D();
   POND.pads.forEach((p, i) => { d.position.set(p.x + Math.sin(t * 0.3 + p.ph) * 0.15, 0.38 + Math.sin(t * 1.1 + p.ph) * 0.02, p.z + Math.cos(t * 0.25 + p.ph) * 0.15); d.rotation.set(0, p.ry + Math.sin(t * 0.2 + p.ph) * 0.2, 0); d.scale.set(p.s, 1, p.s); d.updateMatrix(); POND.padM.setMatrixAt(i, d.matrix);
-    if (i < 4) { d.position.y += 0.18; d.scale.setScalar(p.s); d.rotation.set(0, t * 0.2, 0); d.updateMatrix(); POND.flM.setMatrixAt(i, d.matrix); } });
+    if (i < 4) { d.position.y += 0.05; d.scale.setScalar(p.s); d.rotation.set(0, t * 0.2, 0); d.updateMatrix(); POND.flM.setMatrixAt(i, d.matrix); } });
   for (let i = 0; i < 4; i++) { const w = t * (0.22 + i * 0.05) * (i % 2 ? -1 : 1) + i * 1.7, r = POND.r * (0.28 + 0.13 * i + 0.05 * Math.sin(t * 0.7 + i));
     d.position.set(POND.x + Math.cos(w) * r, 0.25, POND.z + Math.sin(w) * r); d.rotation.set(0, -w - (i % 2 ? -1 : 1) * Math.PI / 2 + Math.sin(t * 6 + i) * 0.14, 0); d.scale.setScalar(0.85 + i * 0.12); d.updateMatrix(); POND.sombras.setMatrixAt(i, d.matrix); }
   POND.sombras.instanceMatrix.needsUpdate = true;
@@ -392,18 +373,8 @@ function buildWaterfall() {
   const terr = terrY;
   const g = new THREE.Group(); const base = terr(cx, cz), face = Math.atan2(-cx, -cz); // a frente do penhasco olha para a torre
   const fwd = new THREE.Vector3(Math.sin(face), 0, Math.cos(face)), side = new THREE.Vector3(fwd.z, 0, -fwd.x);
-  // penhasco: pedras empilhadas (uma malha com cor por vértice + contorno)
-  const parts = [], ico = new THREE.IcosahedronGeometry(1, 1), cc = new THREE.Color(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), pp = new THREE.Vector3(), sc = new THREE.Vector3();
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const rock = (sx, up, back, s, sy, col) => { pp.copy(fwd).multiplyScalar(-back).addScaledVector(side, sx).add(new THREE.Vector3(cx, 0, cz)); pp.y = terr(pp.x, pp.z) + up; q.setFromEuler(e.set(rnd() * 0.6, rnd() * 6, rnd() * 0.6)); sc.set(s, s * sy, s * (0.8 + rnd() * 0.4)); const gg = ico.clone(); gg.applyMatrix4(m4.compose(pp, q, sc)); parts.push([gg, cc.set(col).clone()]); };
-  for (let i = 0; i < 9; i++) { const sx = (i - 4) * 4.2 + (rnd() - 0.5) * 2; if (Math.abs(sx) < 7) continue; rock(sx, 6 + rnd() * 8, 1 + rnd() * 3, 6 + rnd() * 3, 1.8 + rnd() * 0.8, ['#6b6f86', '#5c6075', '#777b92'][i % 3]); }
-  for (let i = 0; i < 5; i++) rock((i - 2) * 6.5, 20 + rnd() * 3, 7, 6 + rnd() * 2, 1.0, ['#6b6f86', '#5c6075'][i % 2]); rock(0, 9, 9, 6, 2.2, '#4e5266'); // fundo escuro atrás da água
-  rock(-5.4, 19, 2.5, 3.4, 1.3, '#5c6075'); rock(5.4, 19, 2.5, 3.4, 1.3, '#5c6075'); // as bordas de onde a água cai
-  for (let i = 0; i < 7; i++) rock((rnd() - 0.5) * 30, 27 + rnd() * 2, 6 + rnd() * 3, 2.2 + rnd(), 1.4, '#2f6a44'); // moitas no alto
-  const n = parts.reduce((t, [p]) => t + p.attributes.position.count, 0), P = new Float32Array(n * 3), N = new Float32Array(n * 3), Cc = new Float32Array(n * 3); let o = 0;
-  for (const [p, c] of parts) { p.computeVertexNormals(); const k = p.attributes.position.count; P.set(p.attributes.position.array, o * 3); N.set(p.attributes.normal.array, o * 3); for (let i = 0; i < k; i++) { Cc[(o + i) * 3] = c.r; Cc[(o + i) * 3 + 1] = c.g; Cc[(o + i) * 3 + 2] = c.b; } o += k; p.dispose(); }
-  const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(P, 3)); rg.setAttribute('normal', new THREE.BufferAttribute(N, 3)); rg.setAttribute('color', new THREE.BufferAttribute(Cc, 3));
-  const rocks = new THREE.Mesh(rg, toonMat({ color: '#ffffff', vertexColors: true, flatShading: true })); outline(rocks); g.add(rocks); ico.dispose();
+  const rocks = outline(boneco('cach')); rocks.position.set(cx, base, cz); rocks.rotation.y = face; g.add(rocks); // penhasco com pinheiros, moitas e pedras em volta do poço
   // água: faixa com listras que descem (shader), um pouco curvada para fora no alto
   const top = base + 22, bot = base + 1.5, H = top - bot, wg = new THREE.PlaneGeometry(7, H, 1, 10), wp = wg.attributes.position;
   for (let i = 0; i < wp.count; i++) { const v = (wp.getY(i) + H / 2) / H; wp.setZ(i, Math.pow(v, 3) * 2.2 + 0.6); wp.setX(i, wp.getX(i) * (0.85 + 0.3 * (1 - v))); }
@@ -429,7 +400,7 @@ function buildWaterfall() {
       c = mix(c, vec3(0.13,0.2,0.3), smoothstep(0.35,0.5,abs(vU.x-0.5))); c *= mix(1.0, 0.45, uN); gl_FragColor = vec4(c,1.0); }` });
   const river = new THREE.Mesh(rgeo, rm); g.add(river);
   // espuma: bolinhas brancas que pulsam na base da queda
-  const NF = 14, foam = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), std('#f4f8ff', { emissive: '#8fb8e8', emissiveIntensity: 0.3 }), NF); foam.frustumCulled = false;
+  const NF = 14, foam = new THREE.InstancedMesh(blenderGeo('cach_espuma', OBJETO_PAL.cach_espuma), std('#f4f8ff', { emissive: '#8fb8e8', emissiveIntensity: 0.3 }), NF); foam.frustumCulled = false;
   for (let i = 0; i < NF; i++) FALL.fd.push({ x: cx + fwd.x * (2.5 + rnd() * 2.5) + side.x * (rnd() - 0.5) * 6, z: cz + fwd.z * (2.5 + rnd() * 2.5) + side.z * (rnd() - 0.5) * 6, y: bot - 0.6, s: 0.9 + rnd() * 0.9, ph: rnd() * 6.28 });
   outline(foam); g.add(foam); FALL.foam = foam;
   scene.add(g); FALL.g = g;
@@ -441,26 +412,10 @@ function waterfallTick(dt, t, n, war) {
 }
 /* ---------- v192: mundo vivo ao longe: balões, moinhos girando, luzes nas janelas à noite e um dragão rondando a Fortaleza Sombria ---------- */
 function buildWorldLife() {
-  const sd = new THREE.Object3D();
-  { // balões de ar quente: 2 InstancedMesh (balão listrado + cesto) para os 4 balões
-    const env = new THREE.SphereGeometry(1, 14, 10), P = env.attributes.position, col = new Float32Array(P.count * 3);
-    for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); const s = y < 0 ? 1 + y * 0.58 : 1; P.setXYZ(i, x * s, y * 1.12, z * s); const st = Math.floor((Math.atan2(z, x) + Math.PI) / (Math.PI * 2) * 14 + 0.5) % 2; const band = Math.abs(y - 0.25) < 0.12; const k = band ? 1.25 : st ? 1 : 0.72; col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = Math.min(1, k); if (band) { col[i * 3 + 2] = 0.55; } }
-    env.computeVertexNormals(); env.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    const em = toonMat({ color: '#ffffff', vertexColors: true }); const envM = new THREE.InstancedMesh(env, em, 4);
-    const bg = new THREE.Group(); const wood = std('#8a5a32'); bg.add(mesh(new THREE.BoxGeometry(0.5, 0.36, 0.5), wood, 0, -1.72, 0));
-    for (const [x, z] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) { const r = mesh(new THREE.BoxGeometry(0.04, 0.62, 0.04), wood, x * 1.25, -1.28, z * 1.25); r.rotation.set(z * 0.6, 0, -x * 0.6); bg.add(r); }
-    bg.add(mesh(new THREE.CylinderGeometry(0.42, 0.4, 0.12, 10), std('#c9864a'), 0, -1.06, 0));
-    const parts = bg.children.slice();
-    // as peças do cesto viram uma geometria só
-    const n = parts.reduce((t, m) => t + (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count), 0), Pp = new Float32Array(n * 3), Nn = new Float32Array(n * 3); let o = 0;
-    for (const m of parts) { m.updateMatrix(); const q = (m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()); q.applyMatrix4(m.matrix); Pp.set(q.attributes.position.array, o * 3); Nn.set(q.attributes.normal.array, o * 3); o += q.attributes.position.count; q.dispose(); m.geometry.dispose(); }
-    const bgg = new THREE.BufferGeometry(); bgg.setAttribute('position', new THREE.BufferAttribute(Pp, 3)); bgg.setAttribute('normal', new THREE.BufferAttribute(Nn, 3));
-    const basM = new THREE.InstancedMesh(bgg, toonMat({ color: '#a8743f' }), 4);
-    const cols = ['#e8453c', '#3a6fd1', '#f2b45a', '#7a5ac8'];
-    [[0.3, 128, 52, 0.010], [2.0, 150, 64, 0.007], [3.9, 118, 46, -0.009], [5.0, 160, 70, 0.006]].forEach(([a, r, h, sp], i) => { WL.bl.push({ a, r, h, sp, ph: i * 1.7, s: 6.5 + i * 0.6 }); envM.setColorAt(i, C(cols[i])); });
-    envM.instanceColor.needsUpdate = true;
-    [envM, basM].forEach(m => { m.frustumCulled = false; m.material.userData.keep = true; outline(m); scene.add(m); });
-    WL.env = envM; WL.bas = basM;
+  { // quatro balões de ar quente, cada um com as suas cores
+    WL.env = new THREE.Group(); WL.env.userData.keep = true;
+    [[0.3, 128, 52, 0.010], [2.0, 150, 64, 0.007], [3.9, 118, 46, -0.009], [5.0, 160, 70, 0.006]].forEach(([a, r, h, sp], i) => { WL.bl.push({ a, r, h, sp, ph: i * 1.7, s: 6.5 + i * 0.6 }); WL.env.add(peca3('bal', 'bal_' + i)); });
+    outline(WL.env); scene.add(WL.env);
   }
   { // luzes das janelas (acendem ao anoitecer): um Points só
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(WL.lit, 3));
@@ -493,32 +448,19 @@ function buildWorldLife() {
     WL.smoke = new THREE.Points(sg, sm); WL.smoke.frustumCulled = false; scene.add(WL.smoke);
   }
   { // dragão distante rondando a Fortaleza Sombria
-    const d = new THREE.Group(), skin = std('#3b2c4e'), belly = std('#6a4a7a'), eye = glow('#c98aff', 1.2);
-    const bodyM = mesh(new THREE.SphereGeometry(1, 8, 6), skin); bodyM.scale.set(0.9, 0.8, 2.2); d.add(bodyM);
-    const neck = mesh(new THREE.CylinderGeometry(0.35, 0.6, 1.8, 6), skin, 0, 0.6, 2.2); neck.rotation.x = 1.0; d.add(neck);
-    const head = mesh(new THREE.ConeGeometry(0.55, 1.6, 6), skin, 0, 1.1, 3.4); head.rotation.x = Math.PI / 2; d.add(head);
-    d.add(mesh(new THREE.SphereGeometry(0.16, 6, 4), eye, 0.3, 1.3, 3.1), mesh(new THREE.SphereGeometry(0.16, 6, 4), eye, -0.3, 1.3, 3.1));
-    for (const s of [-1, 1]) { const h = mesh(new THREE.ConeGeometry(0.14, 0.8, 4), belly, s * 0.3, 1.6, 2.9); h.rotation.x = -0.6; d.add(h); }
-    const tail = mesh(new THREE.ConeGeometry(0.5, 3.6, 6), skin, 0, -0.1, -3.6); tail.rotation.x = -Math.PI / 2; d.add(tail);
-    const tip = mesh(new THREE.ConeGeometry(0.5, 0.7, 3), belly, 0, -0.1, -5.5); tip.rotation.x = -Math.PI / 2; tip.scale.set(1, 1, 0.3); d.add(tip);
-    const wsh = new THREE.Shape(); wsh.moveTo(0, 0.5); wsh.lineTo(2.2, 1.6); wsh.lineTo(4.6, 2.2); wsh.quadraticCurveTo(4.2, 0.6, 4.4, -0.8); wsh.quadraticCurveTo(3.6, -0.3, 3.1, -1.2); wsh.quadraticCurveTo(2.4, -0.4, 1.7, -1.3); wsh.quadraticCurveTo(1.1, -0.4, 0, -0.9); wsh.closePath();
-    const wingGeo = new THREE.ExtrudeGeometry(wsh, { depth: 0.12, bevelEnabled: false }); wingGeo.translate(0, 0, -0.06); wingGeo.rotateX(-Math.PI / 2); // asa de morcego deitada (ponta para +x)
-    const wings = [];
-    for (const s of [-1, 1]) { const piv = new THREE.Group(); piv.position.set(s * 0.6, 0.4, 0.4); const w = mesh(wingGeo, belly); w.scale.set(0.95, 1, 0.95); if (s < 0) w.rotation.y = Math.PI; piv.add(w); d.add(piv); wings.push(piv); }
+    const d = new THREE.Group(), wings = []; d.add(peca3('dra_corpo', 'dra'));
+    for (const s of [-1, 1]) { const piv = new THREE.Group(); piv.position.set(s * 0.6, 0.4, 0.4); piv.add(new THREE.Mesh(blenderGeo('dra_asa', BONECO_PAL.dra, s < 0), boneMats().fosco)); d.add(piv); wings.push(piv); }
     d.scale.setScalar(2.2); outline(d); scene.add(d);
     const ca = 5.45; WL.dr = { g: d, wings, cx: Math.sin(ca) * 200, cz: Math.cos(ca) * 200, a: 0, y: landH(200) + 62 };
   }
 }
 function worldLifeTick(dt, t, n, war) {
   if (!WL.env) return; const vis = !war;
-  WL.dr.g.visible = vis; WL.env.visible = WL.bas.visible = vis && REI.fk < 0.2; /* v288: sem balão na frente do lugar que se está vendo */ if (WL.flagM) WL.flagM.visible = vis; if (WL.smoke) { WL.smoke.visible = vis; WL.smU.t.value = t; WL.smU.n.value = n; }
+  WL.dr.g.visible = vis; WL.env.visible = vis && REI.fk < 0.2; /* v288: sem balão na frente do lugar que se está vendo */ if (WL.flagM) WL.flagM.visible = vis; if (WL.smoke) { WL.smoke.visible = vis; WL.smU.t.value = t; WL.smU.n.value = n; }
   WL.lights.visible = vis && n > 0.05; WL.lights.material.opacity = Math.min(1, n * 2.2) * (0.85 + Math.sin(t * 3) * 0.08);
   if (!vis) return;
-  if (!WL.m) WL.m = [new THREE.Matrix4(), new THREE.Quaternion(), new THREE.Euler(), new THREE.Vector3(), new THREE.Vector3()]; const [m, q, e, p, s] = WL.m;
   WL.bl.forEach((b, i) => { b.a += b.sp * dt; const y = b.h + Math.sin(t * 0.35 + b.ph) * 2.5 + landH(b.r);
-    p.set(Math.sin(b.a) * b.r, y, Math.cos(b.a) * b.r); q.setFromEuler(e.set(Math.sin(t * 0.5 + b.ph) * 0.04, t * 0.05 + b.ph, Math.cos(t * 0.4 + b.ph) * 0.04)); s.setScalar(b.s);
-    m.compose(p, q, s); WL.env.setMatrixAt(i, m); WL.bas.setMatrixAt(i, m); });
-  WL.env.instanceMatrix.needsUpdate = WL.bas.instanceMatrix.needsUpdate = true;
+    const m = WL.env.children[i]; m.position.set(Math.sin(b.a) * b.r, y, Math.cos(b.a) * b.r); m.rotation.set(Math.sin(t * 0.5 + b.ph) * 0.04, t * 0.05 + b.ph, Math.cos(t * 0.4 + b.ph) * 0.04); m.scale.setScalar(b.s); });
   const D = WL.dr; D.a += dt * 0.12; const R = 38; const x = D.cx + Math.cos(D.a) * R, z = D.cz + Math.sin(D.a) * R, y = D.y + Math.sin(t * 0.6) * 4;
   D.g.position.set(x, y, z); D.g.rotation.set(Math.sin(t * 0.6 + 1) * 0.12, Math.atan2(-Math.sin(D.a), Math.cos(D.a)), -0.35);
   const f = Math.sin(t * 3.2); D.wings[0].rotation.z = -f * 0.7; D.wings[1].rotation.z = f * 0.7;

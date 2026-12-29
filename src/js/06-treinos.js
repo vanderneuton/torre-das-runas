@@ -395,11 +395,7 @@ let _memC = null;
 function alqFx(dt, t, war) {
   const A = S.alq, cur = A && A.cur ? ALQ.find(q => q.id === A.cur) : null, on = !war && !!cur;
   ALQFX.k = Math.max(0, Math.min(1, ALQFX.k + (on ? 2 : -3) * dt)); let C = mage.userData.cald;
-  if (!C && on) { const iron = std('#3a3448'), rim = std('#5a5070'), tmp = new THREE.Group();
-    const pot = mesh(new THREE.SphereGeometry(0.3, 14, 10, 0, Math.PI * 2, Math.PI * 0.35, Math.PI * 0.65), iron, 0, 0, 0); tmp.add(pot);
-    const ri = mesh(new THREE.TorusGeometry(0.27, 0.045, 8, 18), rim, 0, 0.13, 0); ri.rotation.x = Math.PI / 2; tmp.add(ri);
-    for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2; tmp.add(mesh(new THREE.CylinderGeometry(0.035, 0.025, 0.16, 6), iron, Math.cos(a) * 0.19, -0.3, Math.sin(a) * 0.19)); }
-    C = mage.userData.cald = new THREE.Group(); C.add(mergeByMat(tmp));
+  if (!C && on) { C = mage.userData.cald = new THREE.Group(); C.add(outline(boneco('cald')));
     const liq = new THREE.Mesh(new THREE.CircleGeometry(0.25, 18), new THREE.MeshBasicMaterial({ color: '#ffffff' })); liq.rotation.x = -Math.PI / 2; liq.position.y = 0.1; C.add(liq); C.userData.liq = liq;
     const bm = new THREE.SpriteMaterial({ map: spriteTex('rgba(255,255,255,1)', 'rgba(255,255,255,.6)'), color: '#ffffff', depthWrite: false, transparent: true, opacity: 0.9 }); C.userData.bm = bm; C.userData.bub = [];
     for (let i = 0; i < 6; i++) { const b = new THREE.Sprite(bm); b.userData.ph = i / 6; b.userData.x = (Math.random() - 0.5) * 0.3; b.userData.z = (Math.random() - 0.5) * 0.3; C.add(b); C.userData.bub.push(b); }
@@ -582,10 +578,9 @@ function meteoFireTex() {
   const tx = new THREE.CanvasTexture(c); tx.userData.keep = true; return tx;
 }
 function meteoBuild() {
-  const tmp = new THREE.Group(), rock = METEO.rm = std('#5a4a6a'), cry = std('#7fe3ff'); cry.emissive && cry.emissive.set('#1f6a80');
-  tmp.add(mesh(new THREE.IcosahedronGeometry(0.95, 0), rock, 0, 0, 0));
-  for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2, c = mesh(new THREE.OctahedronGeometry(0.32, 0), cry, Math.cos(a) * 0.75, (i % 2 ? 0.4 : -0.3), Math.sin(a) * 0.75); c.scale.set(0.8, 1.5, 0.8); c.lookAt(0, 0, 0); c.rotateX(Math.PI / 2); tmp.add(c); }
-  const G = new THREE.Group(); G.add(mergeByMat(tmp)); METEO.rock = G.children[0];
+  const tmp = new THREE.Group(), cry = std('#ffffff', { vertexColors: true }); METEO.rm = std('#ffffff', { vertexColors: true }); cry.emissive && cry.emissive.set('#0f3a48');
+  tmp.add(new THREE.Mesh(blenderGeo('met', OBJETO_PAL.met), METEO.rm), new THREE.Mesh(blenderGeo('met_cristal', OBJETO_PAL.met_cristal), cry));
+  const G = new THREE.Group(); G.add(outline(tmp)); METEO.rock = tmp;
   const fm = new THREE.SpriteMaterial({ map: spriteTex('rgba(255,250,220,1)', 'rgba(255,140,40,.55)'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
   METEO.glow = new THREE.Sprite(fm); METEO.glow.scale.setScalar(3.2); G.add(METEO.glow);
   const ft = meteoFireTex(); METEO.fire = new THREE.Sprite(new THREE.SpriteMaterial({ map: ft, transparent: true, depthWrite: false })); METEO.fire.scale.setScalar(2.4); G.add(METEO.fire);

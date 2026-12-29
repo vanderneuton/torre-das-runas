@@ -2212,7 +2212,7 @@ body.calm .wcard [class^="co-"], body.sheet-min .wcard [class^="co-"] { animatio
   /* Atividades */
   .avlista { gap: 8px; padding: 2px; } .avt { font-size: 17px; }
   #panel-lib .btn { min-height: 32px; padding: 4px 8px; font-size: 14px; }
-  #panel-lib .trcard h3 { font-size: 18px; } #panel-lib .trcard .plc img { width: 102px; height: 102px; } #panel-lib .trcard h3, .avl h3, .avaviso h3 { font-size: 16px; }
+  #panel-lib .trcard h3 { font-size: 18px; } #panel-lib .trcard:not(.avilha) .plc img { width: 102px; height: 102px; } #panel-lib .trcard h3, .avl h3, .avaviso h3 { font-size: 16px; }
   .avl { grid-template-columns: 74px minmax(0, 1fr); } .avl.alto { grid-template-columns: 86px minmax(0, 1fr); } .avl .plc { gap: 3px; padding: 5px 3px; } .avl .plc > img { width: 52px; height: 52px; } .avl.alto .plc > img, #dailyList .plc > img { width: 68px; height: 68px; } .avl .plc.livro > img + img { width: 28px; height: 28px; top: calc(50% - 14px); left: calc(50% + 4px); } .avl .plc .lv { font-size: 12px; padding: 3px 6px 2px; }
   .avl .cx { gap: 4px; padding: 6px 8px 8px; } .avl p, .avaviso p { font-size: 12.5px; line-height: 1.22; } .avm, .avl .dn { font-size: 12.5px; } .avn { font-size: 16px; } .avf { font-size: 12.5px; padding: 2px 7px 2px 4px; } .avf :is(svg, img) { width: 16px; height: 16px; }
   .avcs { gap: 6px; } .avc { padding: 3px 3px 5px; } .avc .vaso { max-width: 72px; } .avc b { font-size: 13px; } .avc small { font-size: 12px; }
@@ -15265,7 +15265,7 @@ window.__torre = { REI, VILAS, REINOS, CERCO, GUE, FEST, FESTAS, festaAgora, fes
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol) || /claude|anthropic/.test(location.hostname)) return; // só no app
-  var VER = 'v297-rodada-de-arte', NAME = 'v297', shown = false;
+  var VER = 'v298-mundo-novo', NAME = 'v298', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;

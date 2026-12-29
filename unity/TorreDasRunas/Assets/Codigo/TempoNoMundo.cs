@@ -96,7 +96,7 @@ namespace TorreDasRunas
         public double TocaBoneco() { _pulo = 0.6f; if (!_presente) return 0; _presente = false; _ef.Estoura(_homem.position + Vector3.up * 3, 30, H("#eaf4ff")); return _e.PresenteDoBoneco(); }
         void Guarda(float dt, float t, bool chove)
         {
-            _um = Vai(_um, chove ? 1 : 0, dt * 1.5f); Ve(_guarda, _um > 0.01f); if (_um <= 0.01f) return; var p = _mago.T.position; float s = 2.6f * (0.3f + 0.7f * _um) * (1 + 0.03f * Mathf.Sin(t * 2.2f)); _guarda.position = p + new Vector3(0.6f, 2.4f + 0.08f * Mathf.Sin(t * 1.3f), 0); _guarda.localScale = new Vector3(s, s * 0.8f, s); _guarda.localRotation = Eixo.XYZ(0, t * 0.3f, 0); _mguarda.SetFloat("_K", _um);
+            _um = Vai(_um, chove ? 1 : 0, dt * 1.5f); Ve(_guarda, _um > 0.01f); if (_um <= 0.01f) return; var p = _mago.T.position; float s = 2.6f * Mago.Tam * (0.3f + 0.7f * _um) * (1 + 0.03f * Mathf.Sin(t * 2.2f)); _guarda.position = p + new Vector3(0.6f, 2.4f + 0.08f * Mathf.Sin(t * 1.3f), 0) * Mago.Tam; _guarda.localScale = new Vector3(s, s * 0.8f, s); _guarda.localRotation = Eixo.XYZ(0, t * 0.3f, 0); _mguarda.SetFloat("_K", _um);
             if ((_gota -= dt) <= 0 && _um > 0.6f) { _gota = 0.35f + Random.value * 0.5f; float a = Random.value * 6.28f; _ef.Estoura(_guarda.position + new Vector3(Mathf.Cos(a) * s * 0.85f, s * 0.25f, Mathf.Sin(a) * s * 0.85f), 3, H("#cfe0ff")); }
         }
     }

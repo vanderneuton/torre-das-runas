@@ -17,7 +17,7 @@ namespace TorreDasRunas
         string Pede(DadoContrato c, double meta) { return c.texto.Replace("{n}", c.id == "mana" ? Numeros.Fmt(meta) : Numeros.Inteiro(meta)); }
         void MontaContrato()
         {
-            Secao("b_at_contr", "Contrato do Conselho"); var x = _e.E.contrato; var c = CartaoDe("b_at_contr", H("#7a5426"), out var corpo); _lista.Add(c); var ja = _e.ContratoAtual; var of = _e.ContratoOferta;
+            var x = _e.E.contrato; var c = CartaoDe("b_at_contr", H("#7a5426"), out var corpo); _lista.Add(c); var ja = _e.ContratoAtual; var of = _e.ContratoOferta;
             if (ja != null)
             {
                 corpo.Add(Texto("Em andamento", 13, H("#a9e8ff"))); var t = Titulo(Pede(ja, x.meta), 17, Creme); t.style.marginBottom = 6; corpo.Add(t); var cheia = Trilho(corpo, Verde); var l = Linha(corpo); l.style.justifyContent = Justify.SpaceBetween; l.style.marginTop = 4; var n = Texto("", 14, Creme); l.Add(n); var f = Texto("", 14, Ouro); l.Add(f); var p = Fila(corpo); p.style.marginTop = 4; Ficha(p, "i_mana", () => Numeros.Fmt(_e.PremioContrato(ja)));
@@ -33,7 +33,7 @@ namespace TorreDasRunas
         }
         void MontaBiblioteca()
         {
-            Secao("b_at_lv_tratado", "Biblioteca Arcana"); var b = _e.E.biblioteca; var r = Texto("Um livro por vez. A leitura continua com o jogo fechado, e os níveis ficam depois do Despertar.", 14, Creme); r.style.marginBottom = 8; _lista.Add(r);
+            var b = _e.E.biblioteca; var r = Texto("Um livro por vez. A leitura continua com o jogo fechado, e os níveis ficam depois do Despertar.", 14, Creme); r.style.marginBottom = 8; _lista.Add(r);
             for (int i = 0; i < _e.D.livros.Length; i++)
             {
                 int k = i; var d = _e.D.livros[i]; int n = b.niveis[i]; bool lendo = b.lendo == d.id, fim = n >= Economia.MaxLivro; var c = CartaoDe("b_at_lv_" + d.id, H(d.cor), out var corpo); _lista.Add(c); var im = c[0][0]; var ic = Icone(d.icone, 26, 0); ic.style.position = Position.Absolute; ic.style.left = 23; ic.style.top = 16; im.Add(ic); if (lendo) Destaca(c);
@@ -47,7 +47,7 @@ namespace TorreDasRunas
         static void Destaca(VisualElement c) { c.style.borderLeftColor = c.style.borderRightColor = c.style.borderTopColor = c.style.borderBottomColor = Ouro; }
         void MontaCaldeirao()
         {
-            Secao("b_at_fr_vigor", "Caldeirão de Elixires"); var a = _e.E.caldeirao; var r = Texto("Cada elixir gasta 1 runa das que estão livres. Beber de novo soma o tempo.", 14, Creme); r.style.marginBottom = 8; _lista.Add(r); int max = _e.MaxElixir;
+            var a = _e.E.caldeirao; var r = Texto("Cada elixir gasta 1 runa das que estão livres. Beber de novo soma o tempo.", 14, Creme); r.style.marginBottom = 8; _lista.Add(r); int max = _e.MaxElixir;
             for (int i = 0; i < _e.D.elixires.Length; i++)
             {
                 int k = i; var d = _e.D.elixires[i]; int n = a.prontos[i]; bool on = _e.ComElixir(d.id), faz = a.prepara == d.id; var c = CartaoDe("b_at_fr_" + d.id, H(d.fundo), out var corpo); _lista.Add(c); if (faz) Destaca(c); corpo.Add(Titulo(d.nome, 17, Creme)); corpo.Add(Texto(char.ToUpper(d.texto[0]) + d.texto.Substring(1) + " por " + Minutos(_e.DuraElixir(i)), 14, Claro));
@@ -66,7 +66,7 @@ namespace TorreDasRunas
             var tx = Titulo("Dia " + (hoje + 1) + ": " + _e.D.presentes[hoje].texto, 18, Creme); tx.style.unityTextAlign = TextAnchor.MiddleCenter; j.Add(tx); var s = Texto(vez > 1 ? vez + "º dia de presente" + (forca > 1 ? " · presentes +" + Pct1(forca - 1) : "") : "Cada dia jogado conta. Não precisa ser seguido!", 14, Claro); s.style.unityTextAlign = TextAnchor.MiddleCenter; s.style.marginBottom = 8; j.Add(s);
             var g = Fila(j); g.style.justifyContent = Justify.SpaceBetween; g.style.flexShrink = 0; for (int i = 0; i < _e.D.presentes.Length; i++)
             {
-                var p = _e.D.presentes[i]; bool foi = i < hoje || (i == hoje && !tem); var q = Caixa(new VisualElement(), i == hoje ? H("#8a5a24") : p.bau ? H("#5b3a94") : Cartao, 8); q.style.width = Length.Percent(15.6f); q.style.height = 46; q.style.marginBottom = 4; q.style.flexShrink = 0; q.style.alignItems = Align.Center; q.style.justifyContent = Justify.FlexEnd; q.style.paddingBottom = 2; if (i == hoje) Destaca(q); else if (foi) q.style.opacity = 0.45f; g.Add(q);
+                var p = _e.D.presentes[i]; bool foi = i < hoje || (i == hoje && !tem); var q = Caixa(new VisualElement(), i == hoje ? H("#8a5a24") : p.bau ? H("#5b3a94") : CartaoAzul, 8); q.style.width = Length.Percent(15.6f); q.style.height = 46; q.style.marginBottom = 4; q.style.flexShrink = 0; q.style.alignItems = Align.Center; q.style.justifyContent = Justify.FlexEnd; q.style.paddingBottom = 2; if (i == hoje) Destaca(q); else if (foi) q.style.opacity = 0.45f; g.Add(q);
                 var n = Ignora(Texto((i + 1).ToString(), 12, Creme)); n.style.position = Position.Absolute; n.style.left = 4; n.style.top = 1; q.Add(n); q.Add(Icone(p.bau ? "b_bau_0" : p.icones[0], p.bau ? 34 : 28, 0));
             }
             if (!tem) { Escolha(j, "Fechar", Azul, Fecha); return; }

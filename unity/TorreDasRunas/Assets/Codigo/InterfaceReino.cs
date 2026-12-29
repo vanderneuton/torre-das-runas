@@ -7,23 +7,18 @@ namespace TorreDasRunas
     // Atividades, Reino Vivo: vilarejos, reinos e a Fortaleza Sombria
     public partial class Interface
     {
-        public Action<string> AoVerLugar; public Action<int> AoCrescerVila, AoReceberCarga, AoEntregarPedido, AoTrocarPedido; public Action<int, bool> AoPresentear; public Action AoAtacar; static readonly string[] AtivNome = { "Do dia", "Reino Vivo", "Festas" }, ReinoNome = { "Vilarejos", "Reinos", "Fortaleza" }; int _ativ, _reino; VisualElement _pontoRei, _sairReino, _cerco, _cercoCheio, _cercoVidas; Label _cercoT;
+        public Action<string> AoVerLugar; public Action<int> AoCrescerVila, AoReceberCarga, AoEntregarPedido, AoTrocarPedido; public Action<int, bool> AoPresentear; public Action AoAtacar; static readonly string[] ReinoNome = { "Vilarejos", "Reinos", "Fortaleza" }; int _reino; VisualElement _sairReino, _cerco, _cercoCheio, _cercoVidas; Label _cercoT;
         /// <summary>Onde a câmera está agora ("" = na torre).</summary>
-        public string LugarVisto { get; private set; } = ""; public bool VendoReino { get { return _aba == 7 && _ativ == 1; } } public float LivreParaTexto { get { return LivreL / 2; } }
+        public string LugarVisto { get; private set; } = ""; public bool VendoReino { get { return Na(7, "reino"); } } public float LivreParaTexto { get { return LivreL / 2; } }
         public void NoReino(string id) { LugarVisto = id; Ve(_sairReino, id != "" && !_emCerco); _assina = ""; }
-        void Ativ(int n) { _ativ = n; _assina = ""; _lista.scrollOffset = Vector2.zero; Quantias(); Atualiza(); }
-        public void AbreReino(string id) { int s = id == "fortaleza" ? 2 : _e.Reino(id) >= 0 ? 1 : 0; _reino = s; _ativ = 1; if (_aba != 7) Aba(7); Ativ(1); }
-        void SalasDasAtividades()
-        {
-            for (int i = 0; i < AtivNome.Length; i++) { int k = i; bool on = i == _ativ; var b = Meio(Caixa(new VisualElement(), on ? Ouro : H("#2f6b4a"), 11)); b.style.flexGrow = 1; b.style.flexBasis = 0; b.style.marginLeft = b.style.marginRight = 3; b.style.height = 42; b.Add(Titulo(AtivNome[i], 16, on ? Tinta : Creme)); if (i == 1) { _pontoRei = Ponto(b); Ve(_pontoRei, _ativ != 1 && _e.ReinoAvisa); } Clica(b, () => Ativ(k)); _salas.Add(b); }
-        }
+        public void AbreReino(string id) { int s = id == "fortaleza" ? 2 : _e.Reino(id) >= 0 ? 1 : 0; _reino = s; if (!Na(7, "reino")) { if (_aba != 7) Aba(7); Entra("reino"); } }
         string AssinaDoReino()
         {
             string s = "R" + _reino + LugarVisto + _e.ReinoAberto + _e.ReinoAlcanca + _e.ReinosAbertos + _e.FortalezaAberta + _e.R.torres + _emCerco; if (_reino == 0) for (int i = 0; i < _e.R.vilas.Count; i++) { var v = _e.R.vilas[i]; s += "," + v.nivel + "." + v.carrocas + v.pedido + _e.PedidoPronto(i) + (v.pedido != "" && _e.PedidoPode(v.pedido)) + _e.FaltaNaVila(i); } if (_reino == 0) s += _e.R.sementes > 0; if (_reino == 1) for (int i = 0; i < _e.R.amigos.Count; i++) { var a = _e.R.amigos[i]; s += "," + a.coracoes + a.mana + a.fragmentos + (_e.FeitoDaMissao(i) >= _e.MetaDaMissao(i)) + _e.PedidoPode(_e.D.reinos[i].pedido); } return s;
         }
         void MontaReino()
         {
-            var bar = Linha(_lista.contentContainer); bar.style.flexShrink = 0; bar.style.marginBottom = 10; for (int i = 0; i < 3; i++) { int k = i; bool on = i == _reino; var b = Meio(Caixa(new VisualElement(), on ? H("#7fe3a0") : H("#24503a"), 11)); b.style.flexGrow = 1; b.style.flexBasis = 0; b.style.marginLeft = b.style.marginRight = 2; b.style.height = 38; b.Add(Titulo(ReinoNome[i], 15, on ? Tinta : Creme)); Clica(b, () => { _reino = k; Ativ(1); }); bar.Add(b); }
+            var bar = Linha(_lista.contentContainer); bar.style.flexShrink = 0; bar.style.marginBottom = 10; for (int i = 0; i < 3; i++) { int k = i; bool on = i == _reino; var b = Meio(Caixa(new VisualElement(), on ? H("#7fe3a0") : H("#24503a"), 11)); b.style.flexGrow = 1; b.style.flexBasis = 0; b.style.marginLeft = b.style.marginRight = 2; b.style.height = 38; b.Add(Titulo(ReinoNome[i], 15, on ? Tinta : Creme)); Clica(b, () => { _reino = k; _assina = ""; _lista.scrollOffset = Vector2.zero; Atualiza(); }); bar.Add(b); }
             if (_reino == 0) Vilarejos(); else if (_reino == 1) Reinos(); else Fortaleza();
         }
         // cartão grande: foto do lugar como ele está no mapa, nome e medidor
@@ -35,7 +30,7 @@ namespace TorreDasRunas
         }
         VisualElement Faixinha(VisualElement p, bool ok, string titulo, string sub, out Label menor)
         {
-            var f = Caixa(new VisualElement(), ok ? H("#24603f") : H("#1d2440"), 11); f.style.flexDirection = FlexDirection.Row; f.style.alignItems = Align.Center; f.style.justifyContent = Justify.SpaceBetween; f.style.marginTop = 7; f.style.paddingLeft = 10; f.style.paddingRight = 7; f.style.paddingTop = 6; f.style.paddingBottom = 6; f.style.minHeight = 48; p.Add(f);
+            var f = Caixa(new VisualElement(), ok ? H("#24603f") : Escura, 11); f.style.flexDirection = FlexDirection.Row; f.style.alignItems = Align.Center; f.style.justifyContent = Justify.SpaceBetween; f.style.marginTop = 7; f.style.paddingLeft = 10; f.style.paddingRight = 7; f.style.paddingTop = 6; f.style.paddingBottom = 6; f.style.minHeight = 48; p.Add(f);
             var t = new VisualElement(); t.style.flexShrink = 1; t.style.flexGrow = 1; t.style.flexBasis = 0; t.style.marginRight = 8; f.Add(t); if (titulo != "") t.Add(Texto(titulo, 14, Creme)); menor = Texto(sub, 13, Claro); if (sub != null) t.Add(menor); return f;
         }
         void Vilarejos()
@@ -89,7 +84,7 @@ namespace TorreDasRunas
         }
         void PassoDoReino()
         {
-            if (_pontoRei != null && _aba == 7) Ve(_pontoRei, _ativ != 1 && _e.ReinoAvisa); bool esconde = LugarVisto != ""; _cartaoCirculo.style.visibility = esconde ? Visibility.Hidden : Visibility.Visible; if (LugarVisto == "") return; _sairReino.style.left = LivreL / 2 - 110; _sairReino.style.top = LivreA - (_empe ? 64 : 66); _cerco.style.left = LivreL / 2 - 165; _cerco.style.top = _empe ? LivreA - 104 : 84;
+            bool esconde = LugarVisto != ""; _cartaoCirculo.style.visibility = esconde ? Visibility.Hidden : Visibility.Visible; if (LugarVisto == "") return; _sairReino.style.left = LivreL / 2 - 110; _sairReino.style.top = LivreA - (_empe ? 64 : 66); _cerco.style.left = LivreL / 2 - 165; _cerco.style.top = _empe ? LivreA - 104 : 84;
         }
     }
 }

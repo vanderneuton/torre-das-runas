@@ -23,10 +23,16 @@ namespace TorreDasRunas
         }
         void MontaTreinos()
         {
-            var q = Quadro(_lista.contentContainer, "", H("#1f5a44")); var ql = Linha(q); ql.Add(Icone("i_ab_tre", 56, 0)); var qt = new VisualElement(); qt.style.flexGrow = qt.style.flexShrink = 1; qt.style.flexBasis = 0; qt.style.marginLeft = 10; ql.Add(qt); qt.Add(Titulo("+" + Math.Round((_e.MultTreinos - 1) * 100) + "% de produção", 20, H("#8ff0b0"))); qt.Add(Texto("Cada nível de treino dá mais 2% de produção e aumenta o prêmio dele em 20%. Os níveis voltam ao começo quando você desperta.", 14, Creme));
-            foreach (var d in _e.D.treinos) CartaoDoTreino(d);
-            Secao("i_target", "Melhorias dos treinos"); for (int i = 0; i < _e.D.treinoMelhorias.Length; i++) { int k = i; MelhoriaDeTreino(_e.D.treinoMelhorias[i], _e.E.treinoMelhorias[i], () => _e.CustoMelTreino(k), () => AoMelhorarTreino?.Invoke(k)); }
-            Secao("i_note", "Toque no Compasso"); var c = CartaoDe("b_tre_cps", H("#a8503a"), out var corpo); _lista.Add(c); int max = _e.MaxSeguidas; corpo.Add(Texto("Toque no cristal quando a barra embaixo do mago acender. Cada batida seguida dá +10% no toque, até +" + max * 10 + "% com " + max + " batidas. Se errar ou pular uma, a sequência volta ao zero.", 14, Claro));
+            var q = Quadro(_lista.contentContainer, "", Cartao); var ql = Linha(q); ql.Add(Icone("i_ab_tre", 56, 0)); var qt = new VisualElement(); qt.style.flexGrow = qt.style.flexShrink = 1; qt.style.flexBasis = 0; qt.style.marginLeft = 10; ql.Add(qt); qt.Add(Titulo("+" + Math.Round((_e.MultTreinos - 1) * 100) + "% de produção", 20, H("#8ff0b0"))); qt.Add(Texto("Cada nível de treino dá mais 2% de produção e aumenta o prêmio dele em 20%. Os níveis voltam ao começo quando você desperta.", 14, Creme));
+            Opcoes(2, 96, "cps", "mem", "selo", "esf", "equ", "alqr", "esp", "up");
+        }
+        void MontaMelhoriasDeTreino()
+        {
+            for (int i = 0; i < _e.D.treinoMelhorias.Length; i++) { int k = i; MelhoriaDeTreino(_e.D.treinoMelhorias[i], _e.E.treinoMelhorias[i], () => _e.CustoMelTreino(k), () => AoMelhorarTreino?.Invoke(k)); }
+        }
+        void MontaTelaDoCompasso()
+        {
+            var corpo = Retrato("b_cv_tre_cps", 168, 168, H("#a8503a"), "Recorde " + _e.E.maiorRitmo); int max = _e.MaxSeguidas; corpo.Add(Texto("Toque no cristal quando a barra embaixo do mago acender. Cada batida seguida dá +10% no toque, até +" + max * 10 + "% com " + max + " batidas. Se errar ou pular uma, a sequência volta ao zero.", 14, Claro));
             var g = Titulo("Grande Compasso", 17, Ouro); g.style.marginTop = 8; corpo.Add(g); corpo.Add(Texto("Chegue a " + max + " batidas seguidas para ganhar:", 14, Claro)); Ganho(corpo, "i_mana", () => "+" + Numeros.Fmt(_e.ManaPorSegundo * _e.SegundosDoGrande + _e.ManaPorToque * 60) + " de mana"); if (_e.HordasAbertas) Ganho(corpo, "i_shard", () => "+" + Numeros.Fmt(_e.FragmentosDoGrande) + " Fragmentos");
             var r = Texto("Maior sequência: " + _e.E.maiorRitmo + "\nGrandes Compassos feitos: " + _e.E.grandes, 14, H("#a9e8ff")); r.style.marginTop = 6; corpo.Add(r);
             for (int i = 0; i < _e.D.compassoMelhorias.Length; i++) { int k = i; MelhoriaDeTreino(_e.D.compassoMelhorias[i], _e.E.compassoMelhorias[i], () => _e.CustoMelCompasso(k), () => AoMelhorarCompasso?.Invoke(k)); }
@@ -34,12 +40,12 @@ namespace TorreDasRunas
         void Ganho(VisualElement pai, string icone, Func<string> s) { var l = Linha(pai); l.style.marginTop = 4; l.Add(Icone(icone, 24, 0)); var t = Titulo("", 16, Creme); t.style.marginLeft = 6; t.style.flexShrink = 1; l.Add(t); _vivos.Add(() => t.text = s()); }
         void CartaoDoTreino(DadoTreino d)
         {
-            var t = _e.TreinoDe(d.id); bool cheio = t.nivel >= Economia.NivelMaxTreino; var c = CartaoDe("b_tre_" + d.id, H(d.cor), out var corpo); _lista.Add(c); corpo.Add(Titulo(d.nome, 17, Creme)); corpo.Add(Texto(d.texto, 14, Claro));
-            var lx = Linha(corpo); lx.style.justifyContent = Justify.SpaceBetween; lx.style.marginTop = 6; lx.style.marginBottom = 3; lx.Add(Texto("Nível " + t.nivel + " de " + Economia.NivelMaxTreino, 14, H("#a9e8ff"))); lx.Add(Texto(cheio ? "Nível máximo" : t.xp + " de " + Economia.XpDoTreino(t.nivel) + " xp", 13, Creme)); Trilho(corpo, Xp).style.width = Length.Percent(cheio ? 100 : t.xp * 100f / Economia.XpDoTreino(t.nivel));
+            var t = _e.TreinoDe(d.id); bool cheio = t.nivel >= Economia.NivelMaxTreino; var corpo = Retrato("b_cv_tre_" + d.id, 168, 168, _corSala, "Nível " + t.nivel + " de " + Economia.NivelMaxTreino); corpo.Add(Texto(d.texto, 14, Claro));
+            var lx = Linha(corpo); lx.style.justifyContent = Justify.SpaceBetween; lx.style.marginTop = 6; lx.style.marginBottom = 3; lx.Add(Texto("Experiência", 14, Creme)); lx.Add(Texto(cheio ? "Nível máximo" : t.xp + " de " + Economia.XpDoTreino(t.nivel) + " xp", 13, Creme)); Trilho(corpo, Xp).style.width = Length.Percent(cheio ? 100 : t.xp * 100f / Economia.XpDoTreino(t.nivel));
             Premio(d, out string vale, out string oque); var lp = Linha(corpo); lp.style.marginTop = 7; lp.Add(Icone(d.icone, 28, 0)); var tp = new VisualElement(); tp.style.marginLeft = 7; tp.style.flexGrow = tp.style.flexShrink = 1; tp.style.flexBasis = 0; lp.Add(tp); tp.Add(Titulo(vale, 16, H("#8ff0b0"))); tp.Add(Texto(oque, 13, Creme));
             int rec = d.id == "mem" ? _e.E.memoria.recorde : t.recorde; if (rec > 0) { var re = Texto("Recorde: " + (d.id == "mem" ? rec + (rec == 1 ? " sequência" : " sequências") : rec + "%"), 13, H("#a9e8ff")); re.style.marginTop = 4; corpo.Add(re); }
             bool mem = d.id == "mem"; if (mem ? _e.MultMemoria > 1 : _e.BonusTreino(d.id) > 0) { var on = Texto("", 14, Ouro); on.style.marginTop = 4; corpo.Add(on); _vivos.Add(() => { double b = mem ? (_e.MultMemoria - 1) * 100 : _e.BonusTreino(d.id), f = (mem ? _e.E.memoria.ate : t.ate) - _e.Agora; on.text = "Bônus ativo: +" + Math.Round(b) + "% por mais " + Numeros.Tempo(Math.Max(1, f)); }); }
-            Func<bool> pode = () => !EmHorda && _e.FaltaDescanso(d.id) <= 0; var bt = Botao2(corpo, () => EmHorda ? "Termine a horda" : _e.FaltaDescanso(d.id) > 0 ? "Descansa " + Numeros.Tempo(Math.Ceiling(_e.FaltaDescanso(d.id))) : "Treinar", pode, Botao, () => { if (pode()) AoTreinar?.Invoke(d.id); }); bt.style.marginTop = 8;
+            Func<bool> pode = () => !EmHorda && _e.FaltaDescanso(d.id) <= 0; var bt = Botao2(corpo, () => EmHorda ? "Termine a horda" : _e.FaltaDescanso(d.id) > 0 ? "Descansa " + Numeros.Tempo(Math.Ceiling(_e.FaltaDescanso(d.id))) : "Começar treino", pode, Botao, () => { if (pode()) AoTreinar?.Invoke(d.id); }); bt.style.marginTop = 10; bt.style.minHeight = 46; bt.style.alignSelf = Align.Stretch;
         }
         void MelhoriaDeTreino(DadoMelTreino u, int l, Func<double> custo, Action compra)
         {

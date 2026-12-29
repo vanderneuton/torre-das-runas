@@ -52,11 +52,12 @@ namespace TorreDasRunas
             GHemi = H("#d6dcff"), GChao = H("#4a5266"), GSol = H("#e4e8ff"), GCeu = H("#1e0f24"), LuaCeu = H("#5a0e1c"), Nublado = H("#8a96a8"), CeuRaio = H("#c8d6f0"), LuaLuz = H("#ff5a4a"), GCristal = H("#ff9fb8");
         static readonly Color ERuna = new Color(0.208f, 0.788f, 0.722f), EJanela = new Color(0.949f, 0.706f, 0.353f), ESala = new Color(1f, 0.69f, 0.439f), ECasa = new Color(1f, 0.604f, 0.235f), ECristal = new Color(0.247f, 0.749f, 0.682f);
 
+        const float TamCristal = 1.25f; // o cristal do alto da torre
         public Mundo(Cena c, Transform raiz)
         {
             C = c; Raiz = raiz; _ts = c.A.medidas.TS; _fh = c.A.medidas.FH; Falta = 60;
             C.MontaGrupo("mundo", raiz);
-            var mapa = new Dictionary<int, Transform>(); Cristal = C.Monta(C.Raiz["cristal"], raiz, mapa); foreach (var t in mapa.Values) { if (t.name == "nucleo") _nucleo = t; if (t.name == "halo") _halo = t; }
+            var mapa = new Dictionary<int, Transform>(); Cristal = C.Monta(C.Raiz["cristal"], raiz, mapa); Cristal.localScale = Vector3.one * TamCristal; foreach (var t in mapa.Values) { if (t.name == "nucleo") _nucleo = t; if (t.name == "halo") _halo = t; }
             var g = new GameObject("Câmera"); g.transform.SetParent(raiz, false); g.tag = "MainCamera"; Cam = g.AddComponent<Camera>(); g.AddComponent<AudioListener>();
             Cam.fieldOfView = 42; Cam.nearClipPlane = 0.5f; Cam.farClipPlane = 900; Cam.clearFlags = CameraClearFlags.SolidColor; Cam.backgroundColor = CeuDia; Cam.allowHDR = false; Cam.allowMSAA = true; Cam.renderingPath = RenderingPath.Forward;
             // o céu é uma caixa que acompanha a câmera
@@ -99,7 +100,7 @@ namespace TorreDasRunas
             Shader.SetGlobalColor("_NevoaCor", ceu); Cam.backgroundColor = ceu;
 
             // cristal
-            Cristal.localPosition = new Vector3(0, TH + C.A.medidas.CRY_Y + Mathf.Sin(t * 1.4f) * 0.25f, 0); _nucleo.localRotation = Eixo.XYZ(0, t * 0.6f, 0); _nucleo.localScale = new Vector3(1 + Pulso * 0.25f, 1.7f + Pulso * 0.4f, 1 + Pulso * 0.25f);
+            Cristal.localPosition = new Vector3(0, TH + C.A.medidas.CRY_Y + 1.1f + Mathf.Sin(t * 1.4f) * 0.25f, 0); _nucleo.localRotation = Eixo.XYZ(0, t * 0.6f, 0); _nucleo.localScale = new Vector3(1 + Pulso * 0.25f, 1.7f + Pulso * 0.4f, 1 + Pulso * 0.25f);
             _halo.localScale = Vector3.one * (6 + Pulso * 3 + Mathf.Sin(t * 2) * 0.4f); var pc = Cristal.position; Shader.SetGlobalVector("_LuzPos", new Vector4(pc.x, pc.y, pc.z, 30)); Shader.SetGlobalVector("_LuzCor", Color.Lerp(LuzCristal, GCristal, Alto) * (1.6f + n * 1.6f + Pulso * 3));
             Emi("cristal", ECristal, 0.95f + Mathf.Sin(t * 2.3f) * 0.25f + Pulso * 0.35f); Emi("runa", ERuna, 0.55f + 0.35f * Mathf.Sin(t * 1.4f) + n * 0.4f); Emi("janela", EJanela, Mathf.Lerp(0.25f, 1.6f, n) + Mathf.Sin(t * 2) * 0.05f); Emi("sala", ESala, Mathf.Lerp(0.1f, 0.5f, n)); Emi("casa", ECasa, Mathf.Lerp(0.12f, 0.6f, n));
 

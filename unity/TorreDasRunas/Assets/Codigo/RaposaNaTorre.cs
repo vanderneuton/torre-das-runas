@@ -15,7 +15,7 @@ namespace TorreDasRunas
 
         /// <summary>A raposa achou uma bolha de mana.</summary>
         public bool Bolha; public Action AoDormir, AoVoltar, AoEvoluir, AoFogo;
-        float Tam { get { return _e.D.raposas[Mathf.Max(0, _mostra)].tamanho; } }
+        float Tam { get { return _e.D.raposas[Mathf.Max(0, _mostra)].tamanho * 1.3f; } }
         public bool AVista { get { return _t != null && _t.gameObject.activeSelf; } }
         public Vector3 Meio { get { return _t.position + Vector3.up * 0.65f * Tam; } } public Vector3 Cabeca { get { return _t.position + Vector3.up * 1.2f * Tam; } } public Vector3 LugarBolha { get { return _bolhaT.position; } } public bool TemBolha { get { return _bolhaT.gameObject.activeSelf; } } public float Raio { get { return Mathf.Max(26, 60 * Tam); } }
         public void Pula() { if (_pulo <= 0) _pulo = 0.45f; } public void Festeja() { _feliz = 0.9f; } public void Treme(float k) { _treme = Mathf.Max(_treme, k); }

@@ -7,7 +7,7 @@ namespace TorreDasRunas
     // Despertar: Desafios do Despertar e Céu do Arquimago
     public partial class Interface
     {
-        public Action<string> AoEscolherDesafio, AoLigarPremio; public Action AoDesistir, AoAcenderEstrela; VisualElement _etiqueta, _tituloDes; Label _etiquetaT; bool _premiosDoCeu; int _rolaDes;
+        public Action<string> AoEscolherDesafio, AoLigarPremio; public Action AoDesistir, AoAcenderEstrela; VisualElement _etiqueta; Label _etiquetaT; bool _premiosDoCeu;
         static readonly Color NoiteCeu = H("#22318c");
         string AssinaDoDespertar() { var d = _e.E.desafio; return "D" + _e.DesafiosAbertos + d.agora + "/" + d.proximo + "/" + string.Join(",", d.vencidos) + "/" + string.Join(",", d.desligados) + (_e.Marco >= 7) + _e.CeuAberto + _e.E.estrelas + _premiosDoCeu + _e.E.recorde; }
         VisualElement Medida(VisualElement p, string nome, Func<string> texto, Func<double> parte, Color cor)
@@ -16,14 +16,13 @@ namespace TorreDasRunas
         }
         void Premiado(VisualElement p, string nome, string texto, bool meu)
         {
-            var l = Caixa(new VisualElement(), meu ? H("#24603f") : H("#1d2440"), 11); l.style.flexDirection = FlexDirection.Row; l.style.alignItems = Align.Center; l.style.marginTop = 8; l.style.paddingLeft = 6; l.style.paddingRight = 9; l.style.paddingTop = l.style.paddingBottom = 6; p.Add(l); l.Add(Icone("i_gift", 34, 0));
+            var l = Caixa(new VisualElement(), meu ? H("#24603f") : Escura, 11); l.style.flexDirection = FlexDirection.Row; l.style.alignItems = Align.Center; l.style.marginTop = 8; l.style.paddingLeft = 6; l.style.paddingRight = 9; l.style.paddingTop = l.style.paddingBottom = 6; p.Add(l); l.Add(Icone("i_gift", 34, 0));
             var t = new VisualElement(); t.style.flexShrink = 1; t.style.flexGrow = 1; t.style.flexBasis = 0; t.style.marginLeft = 8; l.Add(t); t.Add(Titulo(nome, 15, Creme)); t.Add(Texto(char.ToUpperInvariant(texto[0]) + texto.Substring(1) + ".", 13, Claro));
         }
-        void CabecaDe(string nome, string conta) { var l = Linha(_lista.contentContainer); l.style.justifyContent = Justify.SpaceBetween; l.style.marginTop = 16; l.style.marginBottom = 9; l.style.flexShrink = 0; l.Add(Titulo(nome, 20, Ouro)); if (conta != "") l.Add(Titulo(conta, 16, Creme)); }
 
         void Desafios()
         {
-            var d = _e.E.desafio; int n = d.vencidos.Count, tudo = _e.D.desafios.Length; bool ab = _e.DesafiosAbertos; CabecaDe("Desafios do Despertar", n + " de " + tudo); _tituloDes = _lista.contentContainer[_lista.contentContainer.childCount - 1];
+            var d = _e.E.desafio; int n = d.vencidos.Count, tudo = _e.D.desafios.Length; bool ab = _e.DesafiosAbertos;
             var ex = Texto(ab ? "Escolha um: a regra dele vale na próxima torre, e o prêmio fica para sempre." : "Abrem no " + Economia.DesafiosAbrem + "º Despertar.", 14, Creme); ex.style.marginBottom = 9; _lista.Add(ex);
             foreach (var D in _e.D.desafios)
             {
@@ -50,24 +49,23 @@ namespace TorreDasRunas
         }
         void Ceu()
         {
-            if (_e.Marco < 7) return; int n = _e.E.estrelas, f = _e.EstrelasComNome; bool ab = _e.CeuAberto; CabecaDe("Céu do Arquimago", !ab ? "" : n > f ? f + " e " + (n - f) + (n - f > 1 ? " eternas" : " eterna") : n + " de " + f);
+            if (_e.Marco < 7) return; int n = _e.E.estrelas, f = _e.EstrelasComNome; bool ab = _e.CeuAberto;
             var c = Caixa(new VisualElement(), Cartao, 14); c.style.flexShrink = 0; c.style.overflow = Overflow.Hidden; c.style.marginBottom = 11; _lista.Add(c); var q = new VisualElement(); q.style.height = 210; q.style.flexShrink = 0; q.style.overflow = Overflow.Hidden; q.style.backgroundColor = NoiteCeu; q.style.borderBottomWidth = 2; q.style.borderBottomColor = Tinta; var mapa = Ignora(Solto(q, 0, 0, 0, 0)); mapa.generateVisualContent += DesenhaCeu; c.Add(q); var p = Folga(new VisualElement(), 12, 10); c.Add(p);
             if (!ab) { p.Add(Texto("Abre no Marco 10 da Árvore Rúnica. O cajado acende estrelas, e cada uma dá um prêmio para sempre.", 15, Creme)); return; }
             var s = _e.ProximaEstrela; double nd = _e.RunasDaEstrela(n + 1); p.Add(Titulo(s.nome, 20, Creme)); Premiado(p, "Prêmio", s.texto, false); Medida(p, "Runas no total", () => Numeros.Fmt(Math.Min(_e.E.runas, nd)) + " de " + Numeros.Fmt(nd), () => _e.E.runas / nd, Rosa); if (s.conta != "") Medida(p, s.missao, () => Numeros.Inteiro(Math.Min(s.n, _e.FeitoDaEstrela(s))) + " de " + Numeros.Inteiro(s.n), () => _e.FeitoDaEstrela(s) / s.n, Ouro);
             var b = Botao2(p, () => _e.PodeAcender && B.Ativa ? "Espere a horda acabar" : "Acender a estrela", () => _e.PodeAcender && !B.Ativa, Botao, () => AoAcenderEstrela?.Invoke()); b.style.alignSelf = Align.Stretch; b.style.marginTop = 11; if (n == 0) return;
             var g = Botao2(p, () => _premiosDoCeu ? "Esconder os prêmios" : "Prêmios já ganhos (" + n + ")", () => true, H("#a9b8cc"), () => { _premiosDoCeu = !_premiosDoCeu; Atualiza(); }); g.style.alignSelf = Align.Stretch; g.style.marginTop = 8; if (!_premiosDoCeu) return;
-            void Um(string nome, string texto) { var x = Caixa(new VisualElement(), H("#1d2440"), 10); Folga(x, 10, 6); x.style.marginTop = 7; x.Add(Titulo(nome, 15, Ouro)); x.Add(Texto(texto, 14, Claro)); p.Add(x); } for (int i = 0; i < n && i < f; i++) Um(_e.D.estrelas[i].nome, _e.D.estrelas[i].texto + "."); if (n > f) Um("Estrelas Eternas", "Toda a produção ×" + Numeros.Fmt2(Math.Pow(1.2, n - f)) + ".");
+            void Um(string nome, string texto) { var x = Caixa(new VisualElement(), Escura, 10); Folga(x, 10, 6); x.style.marginTop = 7; x.Add(Titulo(nome, 15, Ouro)); x.Add(Texto(texto, 14, Claro)); p.Add(x); } for (int i = 0; i < n && i < f; i++) Um(_e.D.estrelas[i].nome, _e.D.estrelas[i].texto + "."); if (n > f) Um("Estrelas Eternas", "Toda a produção ×" + Numeros.Fmt2(Math.Pow(1.2, n - f)) + ".");
         }
 
         // ---------- etiqueta na tela: em que horda o desafio está ----------
         void MontaEtiqueta()
         {
-            _etiqueta = Folga(Caixa(new VisualElement(), Barra, 12), 10, 0); _etiqueta.style.position = Position.Absolute; _etiqueta.style.height = 38; _etiqueta.style.flexDirection = FlexDirection.Row; _etiqueta.style.alignItems = Align.Center; _etiqueta.Add(_etiquetaT = Titulo("", 15, Ouro)); Clica(_etiqueta, () => { Aba(4); _rolaDes = 3; }); Ve(_etiqueta, false); _raiz.Insert(_raiz.IndexOf(_livro), _etiqueta);
+            _etiqueta = Folga(Caixa(new VisualElement(), Barra, 12), 10, 0); _etiqueta.style.position = Position.Absolute; _etiqueta.style.height = 38; _etiqueta.style.flexDirection = FlexDirection.Row; _etiqueta.style.alignItems = Align.Center; _etiqueta.Add(_etiquetaT = Titulo("", 15, Ouro)); Clica(_etiqueta, () => { Aba(4); Entra("des"); }); Ve(_etiqueta, false); _raiz.Insert(_raiz.IndexOf(_livro), _etiqueta);
         }
         void PassoDosDesafios()
         {
             var a = _e.E.desafio.agora; bool v = a != "" && LugarVisto == "" && (B == null || !B.Ativa); Ve(_etiqueta, v); if (v) { _etiqueta.style.left = 16; _etiqueta.style.top = _empe ? 134 : 84; _etiquetaT.text = _e.DesafioDe(a).nome + " " + _e.FeitoNoDesafio + "/" + _e.E.desafio.meta; }
-            if (_rolaDes > 0 && --_rolaDes == 0 && _aba == 4 && _tituloDes != null) _lista.scrollOffset = new Vector2(0, Mathf.Max(0, _tituloDes.layout.yMin - 8));
         }
         /// <summary>Dedos parados há mais de 0,4 s, para o Toque Contínuo. Ao soltar, eles não contam mais um toque.</summary>
         public void Segurados(System.Collections.Generic.List<Vector2> onde) { onde.Clear(); if (_dedos.Count == 1) foreach (var d in _dedos.Values) if (!d.Mexeu && Time.unscaledTime - d.T > 0.4f) { d.Seguro = true; onde.Add(d.P); } }

@@ -12,17 +12,12 @@ namespace TorreDasRunas
         static string Foto(DadoCosmetico c) { return "b_cos_" + c.tipo + "_" + c.id; }
         public void RoupaNova() { _roupaNova = true; Atualiza(); }
         string AssinaDasRoupas() { return "/" + _guarda + string.Join(",", _e.E.veste) + _e.E.roupas.Count; }
-        void GuardaRoupa(int n) { _guarda = n; _assina = ""; _lista.scrollOffset = Vector2.zero; Quantias(); Atualiza(); }
         void MontaRoupas()
         {
-            _roupaNova = false; var c = Caixa(new VisualElement(), H("#5a2440"), 14); c.style.flexShrink = 0; c.style.overflow = Overflow.Hidden; c.style.marginBottom = 10; _lista.Add(c);
-            // o ateliê, com o mago e a raposa como estão agora
-            var s = new VisualElement(); s.style.height = 190; s.style.flexShrink = 0; s.style.overflow = Overflow.Hidden; s.style.borderBottomWidth = 2; s.style.borderBottomColor = Tinta; s.Add(NoAtelie("b_atelie", 605, 190, -339, 0)); s.Add(NoAtelie(Foto(_e.Veste(0)), 112, 126, -62, 44)); s.Add(NoAtelie(Foto(_e.Veste(_guarda == 2 ? 2 : 1)), 78, 78, 32, 92)); c.Add(s);
-            var usa = _e.Veste(_guarda); var t = Folga(new VisualElement(), 12, 9); t.Add(Centro(Texto("Usando agora", 13, Ouro))); t.Add(Centro(Titulo(usa.nome, 21, Creme))); c.Add(t);
+            _roupaNova = false; var usa = _e.Veste(_guarda); var p = Retrato(Foto(usa), _guarda == 0 ? 178 : 190, 200, _corSala, "Usando agora", 212); p.Add(Centro(Titulo(usa.nome, 22, CremeClaro)));
             var tem = new List<DadoCosmetico>(); var falta = new List<DadoCosmetico>(); foreach (var r in _e.D.cosmeticos) if (r.tipo == _guarda) { if (_e.TemRoupa(r)) tem.Add(r); else falta.Add(r); }
             Roupas(RoupaSeus[_guarda], tem); Roupas("Para conquistar", falta); var d = Centro(Texto("As roupas só mudam o visual e ficam com você mesmo depois do Despertar.", 14, Claro)); d.style.marginTop = 4; _lista.Add(d);
         }
-        VisualElement NoAtelie(string nome, float w, float h, float x, float y) { var i = Imagem(nome, w, h); i.style.position = Position.Absolute; i.style.left = Length.Percent(50); i.style.marginLeft = x; i.style.top = y; return i; }
         void Roupas(string titulo, List<DadoCosmetico> l)
         {
             if (l.Count == 0) return; var t = Titulo(titulo, 17, Ouro); t.style.marginTop = 2; t.style.marginBottom = 8; _lista.Add(t); var g = Grade();

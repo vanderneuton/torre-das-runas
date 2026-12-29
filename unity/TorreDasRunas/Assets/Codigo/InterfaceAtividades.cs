@@ -15,29 +15,32 @@ namespace TorreDasRunas
         {
             string s = _e.Hoje + _e.JardimAberto + _e.PocoAberto + _e.LagoAberto + _canteiro + "," + _e.Canteiros + _e.E.poco.moedas + (_e.FaltaPoco > 0); foreach (var t in _e.Tarefas) s += t.id + (t.pego ? "p" : t.fez >= t.meta ? "r" : "") + ","; for (int i = 0; i < _e.Canteiros; i++) s += _e.CanteiroDe(i).planta + (_e.Pronta(i) ? "r" : _e.Cresceu(i) < 0.3 ? "b" : "g"); foreach (var d in _e.D.sementes) s += _e.SementeAberta(d) ? 1 : 0; return s + AssinaDoConselho();
         }
-        void MontaAtividades()
+        void MontaTarefas()
         {
-            Secao("b_at_daily", "Tarefas do dia"); int feitas = 0; foreach (var t in _e.Tarefas) if (t.pego) feitas++; var r = Texto(feitas + " de " + _e.Tarefas.Count + " feitas hoje · " + _e.E.diasCompletos + (_e.E.diasCompletos == 1 ? " dia completo" : " dias completos"), 14, Creme); r.style.marginBottom = 8; _lista.Add(r);
+            int feitas = 0; foreach (var t in _e.Tarefas) if (t.pego) feitas++; var r = Texto(feitas + " de " + _e.Tarefas.Count + " feitas hoje · " + _e.E.diasCompletos + (_e.E.diasCompletos == 1 ? " dia completo" : " dias completos"), 14, Creme); r.style.marginBottom = 8; _lista.Add(r);
             foreach (var t in _e.Tarefas)
             {
                 var q = t; var d = Array.Find(_e.D.tarefas, x => x.id == t.id); var c = CartaoDe(d.icone, H(d.cor), out var corpo); _lista.Add(c); corpo.Add(Titulo(d.texto, 16, Creme)); if (t.pego) { var ok = Texto("Prêmio recebido", 14, Cheia); ok.style.marginTop = 6; corpo.Add(ok); continue; }
                 var f = Fila(corpo); f.style.marginTop = 4; f.style.marginBottom = 6; Ficha(f, "i_mana", () => Numeros.Fmt(_e.PremioTarefa)); if (_e.HordasAbertas) Ficha(f, "i_shard", () => Numeros.Fmt(_e.FragmentosTarefa)); var cheia = Trilho(corpo, Verde); var l = Linha(corpo); l.style.justifyContent = Justify.SpaceBetween; l.style.marginTop = 6; var n = Texto("", 14, Creme); l.Add(n);
                 _vivos.Add(() => { cheia.style.width = Length.Percent((float)(q.fez / q.meta) * 100); n.text = Numeros.Fmt(Math.Floor(q.fez)) + " de " + Numeros.Fmt(q.meta); }); if (t.fez >= t.meta) Botao2(l, () => "Receber", () => true, Botao, () => AoReceberTarefa?.Invoke(q));
             }
-            MontaContrato();
-            Secao("b_at_gar", "Jardim de Ervas"); if (!_e.JardimAberto) Fechado("b_at_broto", "O jardim abre com a expansão " + _e.Expansao(2).nome + ", em Melhorias, Castelo."); else MontaJardim();
-            Secao("i_coin", "Poço dos Desejos"); if (!_e.PocoAberto) Fechado("i_coin", "O poço abre com a expansão " + _e.Expansao(3).nome + ", em Melhorias, Castelo.");
+        }
+        void MontaJardimEPoco()
+        {
+            if (!_e.JardimAberto) Fechado("b_at_broto", "O jardim abre com a expansão " + _e.Expansao(2).nome + ", em Melhorias."); else MontaJardim();
+            Secao("b_cast_poco", "Poço dos Desejos"); if (!_e.PocoAberto) Fechado("i_coin", "O poço abre com a expansão " + _e.Expansao(3).nome + ", em Melhorias.");
             else
             {
-                var c = CartaoDe("i_coin", Agua, out var corpo); _lista.Add(c); var tt = Titulo("", 17, Creme); corpo.Add(tt); corpo.Add(Texto("Jogue uma moeda de mana. O poço devolve mana, Fragmentos ou, com sorte, um desejo: produção ×2 por 5 minutos.", 14, Claro)); var de = Texto("", 14, Ouro); de.style.marginTop = 4; de.style.marginBottom = 6; corpo.Add(de);
+                var c = CartaoDe("b_cast_poco", Agua, out var corpo); _lista.Add(c); var tt = Titulo("", 17, Creme); corpo.Add(tt); corpo.Add(Texto("Jogue uma moeda de mana. O poço devolve mana, Fragmentos ou, com sorte, um desejo: produção ×2 por 5 minutos.", 14, Claro)); var de = Texto("", 14, Ouro); de.style.marginTop = 4; de.style.marginBottom = 6; corpo.Add(de);
                 Compra(corpo, "i_mana", () => "Jogar " + Numeros.Fmt(_e.CustoMoeda), () => _e.FaltaPoco <= 0 && _e.E.mana >= _e.CustoMoeda && !B.Ativa, () => AoJogarMoeda?.Invoke()).style.alignSelf = Align.FlexEnd;
                 _vivos.Add(() => { double p = _e.FaltaPoco, w = _e.E.poco.desejoAte - _e.Agora; tt.text = p > 0 ? "Enchendo: " + Numeros.Tempo(Math.Ceiling(p)) : "O poço está cheio"; de.text = w > 0 ? "Desejo realizado: produção ×2 por " + Numeros.Tempo(Math.Ceiling(w)) : _e.E.poco.moedas == 0 ? "Nenhuma moeda ainda" : Numeros.Inteiro(_e.E.poco.moedas) + (_e.E.poco.moedas == 1 ? " moeda jogada" : " moedas jogadas"); });
             }
-            Secao("b_peixe_azul", "Lago dos Peixes"); if (!_e.LagoAberto) Fechado("b_peixe_azul", "O lago abre com a expansão " + _e.Expansao(4).nome + ", em Melhorias, Castelo.");
-            else { var c = CartaoDe("b_peixe_lume", Agua, out var corpo); _lista.Add(c); corpo.Add(Titulo("Pesca", 17, Creme)); var x = Texto("Toque no peixe enquanto ele está no ar. As metas e os prêmios ficam no Diário de Pesca, em Colecionáveis.", 14, Claro); x.style.marginBottom = 6; corpo.Add(x); Botao2(corpo, () => _noLago ? "Voltar para a torre" : "Ir para o lago", () => !B.Ativa, Botao, () => { if (_noLago) AoSairDoLago?.Invoke(); else AoIrAoLago?.Invoke(); }); }
-            MontaBiblioteca(); MontaCaldeirao();
         }
-        void Fechado(string icone, string s) { var c = CartaoDe(icone, H("#2a3350"), out var corpo); c.style.opacity = 0.8f; corpo.style.justifyContent = Justify.Center; corpo.Add(Texto(s, 14, Creme)); _lista.Add(c); }
+        void MontaLago()
+        {
+            { var c = CartaoDe("b_cast_lago", Agua, out var corpo); _lista.Add(c); corpo.Add(Titulo("Pesca", 17, Creme)); var x = Texto("Toque no peixe enquanto ele está no ar. Cada espécie tem metas e prêmios.", 14, Claro); x.style.marginBottom = 6; corpo.Add(x); Botao2(corpo, () => _noLago ? "Voltar para a torre" : "Ir para o lago", () => !B.Ativa, Botao, () => { if (_noLago) AoSairDoLago?.Invoke(); else AoIrAoLago?.Invoke(); }); }
+        }
+        void Fechado(string icone, string s) { var c = CartaoDe(icone, Escura, out var corpo); c.style.opacity = 0.8f; corpo.style.justifyContent = Justify.Center; corpo.Add(Texto(s, 14, Creme)); _lista.Add(c); }
         void Ficha(VisualElement pai, string icone, Func<string> s) { var x = Linha(pai); x.style.marginRight = 12; x.Add(Icone(icone, 20, 0)); var l = Texto("", 14, Creme); l.style.marginLeft = 4; x.Add(l); _vivos.Add(() => l.text = s()); }
 
         void MontaJardim()
@@ -66,11 +69,11 @@ namespace TorreDasRunas
         }
 
         // ---------- Colecionáveis: atlas e Diário de Pesca ----------
-        string AssinaDoAtlas() { string s = "|" + _e.E.melhorias.Count + _e.LagoAberto; foreach (int l in _e.E.constelacoes) s += "," + l; foreach (int l in _e.E.peixes) s += "," + l; return s; }
+        string AssinaDoAtlas() { string s = "|" + _e.E.melhorias.Count + _e.LagoAberto + _noLago; foreach (int l in _e.E.constelacoes) s += "," + l; foreach (int l in _e.E.peixes) s += "," + l; return s; }
         static void Ponta(Painter2D p, Vector2 m, float r, Color c, bool linha) { p.fillColor = c; p.BeginPath(); for (int i = 0; i < 8; i++) { float a = i * Mathf.PI / 4 - Mathf.PI / 2, q = i % 2 == 0 ? r : r * 0.42f; var v = m + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * q; if (i == 0) p.MoveTo(v); else p.LineTo(v); } p.ClosePath(); if (linha) { p.lineJoin = LineJoin.Round; p.lineWidth = Mathf.Max(3, r * 0.4f); p.strokeColor = new Color(0.02f, 0.024f, 0.047f, c.a); p.Stroke(); } p.Fill(); }
         void MontaAtlas()
         {
-            Secao("n_starf2c45a", "Constelações"); var t = Texto("Estrelas aparecem em volta da torre. Toque nelas na ordem para desenhar. Cada constelação achada dá +2% de produção. Agora: +" + Pct1(_e.MultConstelacoes - 1) + ".", 14, Creme); t.style.marginBottom = 8; _lista.Add(t); var g = Grade();
+            var t = Texto("Estrelas aparecem em volta da torre. Toque nelas na ordem para desenhar. Cada constelação achada dá +2% de produção. Agora: +" + Pct1(_e.MultConstelacoes - 1) + ".", 14, Creme); t.style.marginBottom = 8; _lista.Add(t); var g = Grade();
             for (int i = 0; i < _e.D.constelacoes.Length; i++)
             {
                 var d = _e.D.constelacoes[i]; int n = _e.E.constelacoes[i]; bool on = n > 0; var c = Caixa(new VisualElement(), Cartao, 12); c.style.width = Length.Percent(48.5f); c.style.marginBottom = 10; c.style.overflow = Overflow.Hidden; c.style.flexShrink = 0; g.Add(c); var ceu = new VisualElement(); ceu.style.height = 110; ceu.style.flexShrink = 0; ceu.style.backgroundColor = on ? H("#2b3fae") : Noturno; c.Add(ceu);
@@ -84,7 +87,7 @@ namespace TorreDasRunas
         }
         void MontaDiario()
         {
-            Secao("b_peixe_lume", "Diário de Pesca"); if (!_e.LagoAberto && _e.Pescados == 0) { Fechado("b_peixe_lume", "O lago abre com a expansão " + _e.Expansao(4).nome + ", em Melhorias, Castelo."); return; } var t = Texto("Cada meta alcançada aumenta a produção e abre um prêmio. Agora: +" + Pct1(_e.MultPesca - 1) + ".", 14, Creme); t.style.marginBottom = 8; _lista.Add(t); var M = Economia.MetasDoPeixe;
+            if (!_e.LagoAberto && _e.Pescados == 0) { Fechado("b_peixe_lume", "O lago abre com a expansão " + _e.Expansao(4).nome + ", em Melhorias."); return; } if (_e.LagoAberto) MontaLago(); var t = Texto("Cada meta alcançada aumenta a produção e abre um prêmio. Agora: +" + Pct1(_e.MultPesca - 1) + ".", 14, Creme); t.style.marginBottom = 8; _lista.Add(t); var M = Economia.MetasDoPeixe;
             for (int i = 0; i < _e.D.peixes.Length; i++)
             {
                 var f = _e.D.peixes[i]; int n = _e.E.peixes[i], mk = _e.MetasFeitas(i); var c = CartaoDe("b_peixe_" + f.id, Color.Lerp(H(f.cor), Tinta, n > 0 ? 0.45f : 0.75f), out var corpo); _lista.Add(c); var ic = (VisualElement)c[0][0]; ic.style.width = 72; ic.style.height = 54; c[0].style.justifyContent = Justify.FlexStart; c[0].style.paddingTop = 14; if (n == 0) ic.style.unityBackgroundImageTintColor = new Color(0.04f, 0.05f, 0.1f, 1);
@@ -94,7 +97,7 @@ namespace TorreDasRunas
                 var lm = Linha(corpo); for (int k = 0; k < 4; k++) { var x = Texto(M[k].ToString(), 12, n >= M[k] ? Cheia : Claro); x.style.width = Length.Percent(25); x.style.unityTextAlign = TextAnchor.MiddleRight; lm.Add(x); } if (n == 0) continue;
                 for (int k = 0; k < 4 && k <= mk; k++)
                 {
-                    var m = Array.Find(_e.D.melhorias, x => x.id == "pf_" + f.id + k); if (m == null) continue; bool tem = _e.Tem(m.id), abre = n >= M[k]; var u = Caixa(new VisualElement(), tem ? H("#24603f") : abre ? Azul : H("#2a3350"), 10); u.style.marginTop = 6; u.style.paddingLeft = u.style.paddingRight = 8; u.style.paddingTop = 5; u.style.paddingBottom = 6; corpo.Add(u);
+                    var m = Array.Find(_e.D.melhorias, x => x.id == "pf_" + f.id + k); if (m == null) continue; bool tem = _e.Tem(m.id), abre = n >= M[k]; var u = Caixa(new VisualElement(), tem ? H("#24603f") : abre ? Azul : Escura, 10); u.style.marginTop = 6; u.style.paddingLeft = u.style.paddingRight = 8; u.style.paddingTop = 5; u.style.paddingBottom = 6; corpo.Add(u);
                     if (!abre && !tem) { u.Add(Texto("Pesque " + M[k] + " para abrir o prêmio", 13, Creme)); continue; } u.Add(Titulo(m.nome, 15, Creme)); u.Add(Texto(m.desc, 13, Claro)); if (tem) { u.Add(Texto("Ativo", 13, Cheia)); continue; } var b = Compra(u, "i_mana", () => Numeros.Fmt(_e.Custo(m)), () => _e.E.mana >= _e.Custo(m), () => AoComprarMelhoria?.Invoke(m)); b.style.alignSelf = Align.FlexEnd; b.style.marginTop = 4;
                 }
             }
@@ -111,7 +114,7 @@ namespace TorreDasRunas
         void MontaEstrelas()
         {
             _ceuEst = Ignora(Solto(_raiz, 0, 0, 0, 0)); _ceuEst.generateVisualContent += PintaEstrelas; var n = Ignora(new VisualElement()); n.style.position = Position.Absolute; n.style.width = 300; n.style.alignItems = Align.Center; _ceuEst.Add(n); n.Add(_nomeEst = Contorno(Titulo("", 20, H("#cfe0ff")))); n.Add(_dicaEst = Contorno(Texto("Toque na ordem, começando pela dourada", 14, Color.white))); _dicaEst.style.unityTextAlign = _nomeEst.style.unityTextAlign = TextAnchor.MiddleCenter; Ve(_ceuEst, false);
-            _voltar = Caixa(new VisualElement(), Botao, 12); _voltar.style.position = Position.Absolute; _voltar.style.width = 220; _voltar.style.height = 46; _voltar.style.alignItems = Align.Center; _voltar.style.justifyContent = Justify.Center; _voltar.Add(Titulo("Voltar para a torre", 18, Tinta)); Clica(_voltar, () => AoSairDoLago?.Invoke()); Ve(_voltar, false); _raiz.Add(_voltar);
+            _voltar = Caixa(new VisualElement(), Botao, 12); _voltar.style.position = Position.Absolute; _voltar.style.width = 220; _voltar.style.height = 46; _voltar.style.alignItems = Align.Center; _voltar.style.justifyContent = Justify.Center; _voltar.Add(Titulo("Voltar para a torre", 18, CremeClaro)); Clica(_voltar, () => AoSairDoLago?.Invoke()); Ve(_voltar, false); _raiz.Add(_voltar);
         }
         Vector3 LugarDaEstrela(Ceu3 K, int i, float giro, float sobe) { float a = giro + (K.C.x[i] - 0.5f) * K.Largo; return Projeta(Mathf.Sin(a) * K.R, K.Base + (1 - K.C.y[i]) * K.Alto + sobe, Mathf.Cos(a) * K.R); }
         /// <summary>Uma constelação aparece na parte livre da tela, na altura do mago.</summary>

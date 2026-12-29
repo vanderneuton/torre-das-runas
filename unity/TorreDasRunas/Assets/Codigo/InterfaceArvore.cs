@@ -144,7 +144,7 @@ namespace TorreDasRunas
         // ---------- cartões ----------
         void Cabeca(string nome, string lado) { var a = Linha(_cartaoNo); a.style.justifyContent = Justify.SpaceBetween; var n = Titulo(nome, 19, H("#ffe9a8")); n.style.flexShrink = 1; a.Add(n); var l = Texto(lado, 14, H("#c6cfe4")); l.style.marginLeft = 8; l.style.flexShrink = 0; a.Add(l); }
         void Frase(string s, Color c) { var t = Texto(s, 15, c); t.style.marginTop = 6; _cartaoNo.Add(t); }
-        void Botao2(string icone, string s, bool pode, Action a) { var b = Caixa(new VisualElement(), pode ? Botao : Apagado, 12); b.style.flexDirection = FlexDirection.Row; b.style.alignItems = Align.Center; b.style.justifyContent = Justify.Center; b.style.minHeight = 42; b.style.marginTop = 8; if (icone != "") b.Add(Icone(icone, 26, 4)); b.Add(Titulo(s, 17, Tinta)); if (pode) Clica(b, a); _cartaoNo.Add(b); }
+        void Botao2(string icone, string s, bool pode, Action a) { var b = Caixa(new VisualElement(), !pode ? Apagado : icone != "" ? CorMoeda(icone) : Botao, 12); b.style.flexDirection = FlexDirection.Row; b.style.alignItems = Align.Center; b.style.justifyContent = Justify.Center; b.style.minHeight = 42; b.style.marginTop = 8; if (icone != "") { var di = Disco(icone, 30); di.style.marginRight = 7; b.Add(di); } b.Add(Titulo(s, 17, pode && icone == "" ? CremeClaro : Tinta)); if (pode) Clica(b, a); _cartaoNo.Add(b); }
         static string Runas(double n) { return Numeros.Fmt(n) + (n == 1 ? " runa" : " runas"); }
         string OQueFaz(DadoNo e)
         {

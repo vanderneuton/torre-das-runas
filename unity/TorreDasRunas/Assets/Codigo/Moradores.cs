@@ -8,9 +8,11 @@ namespace TorreDasRunas
     {
         public readonly Transform T; readonly Transform _corpo, _braco, _chapeu, _gema, _argola, _olhos; readonly Transform _raio; readonly Material _mraio;
         float _yaw, _ergue, _vErgue, _agacha, _vAgacha, _hx, _vhx, _hz, _vhz, _ultPulso, _ultYaw, _pisca = 2, _fecha, _magia = 9, _olhaPara, _olhaT;
+        /// <summary>Tamanho do mago na torre. O rival do duelo usa o mesmo.</summary>
+        public const float Tam = 1.25f;
         public Mago(Cena c, Transform raiz)
         {
-            var mapa = new Dictionary<int, Transform>(); T = c.Monta(c.Raiz["mago"], raiz, mapa);
+            var mapa = new Dictionary<int, Transform>(); T = c.Monta(c.Raiz["mago"], raiz, mapa); T.localScale = Vector3.one * Tam;
             foreach (var t in mapa.Values) switch (t.name) { case "corpo": _corpo = t; break; case "braco": _braco = t; break; case "chapeu": _chapeu = t; break; case "gema": _gema = t; break; case "argola": _argola = t; break; case "olhos": _olhos = t; break; case "haste": Haste = t; break; default: if (t.name.StartsWith("gravada", System.StringComparison.Ordinal)) Gravadas[t.name[7] - '0'] = t; break; }
             // raio de mana do cajado até o cristal
             var g = GameObject.CreatePrimitive(PrimitiveType.Cylinder); g.name = "raio de mana"; Object.Destroy(g.GetComponent<Collider>()); _raio = g.transform; _raio.SetParent(raiz, false); _mraio = c.Simples("Chapado"); _mraio.SetColor("_Cor", new Color(0.62f, 0.95f, 0.9f, 0)); _mraio.SetFloat("_ZW", 0); _mraio.SetFloat("_De", (float)UnityEngine.Rendering.BlendMode.SrcAlpha); _mraio.SetFloat("_Para", (float)UnityEngine.Rendering.BlendMode.One); _mraio.renderQueue = 3000; g.GetComponent<MeshRenderer>().sharedMaterial = _mraio;

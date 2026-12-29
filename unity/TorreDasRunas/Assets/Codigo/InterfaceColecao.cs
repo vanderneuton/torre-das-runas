@@ -14,20 +14,22 @@ namespace TorreDasRunas
         static string Pct1(double v) { v *= 100; return (Math.Abs(v - Math.Round(v)) < 0.05 ? Math.Round(v).ToString() : v.ToString("0.0").Replace('.', ',')) + "%"; }
         VisualElement Carta(VisualElement pai, string icone, Color fundo, string cima, string nome, bool tem)
         {
-            var c = Caixa(new VisualElement(), Cartao, 12); c.style.width = Length.Percent(48.5f); c.style.marginBottom = 10; c.style.overflow = Overflow.Hidden; c.style.flexShrink = 0; var r = new VisualElement(); r.style.height = 96; r.style.backgroundColor = tem ? Color.Lerp(fundo, Tinta, 0.3f) : H("#2a3350"); r.style.alignItems = Align.Center; r.style.justifyContent = Justify.Center; r.style.flexShrink = 0; var ic = Icone(icone, 86, 0); if (!tem) ic.style.opacity = 0.25f; r.Add(ic); c.Add(r);
+            var c = Caixa(new VisualElement(), Cartao, 12); c.style.width = Length.Percent(48.5f); c.style.marginBottom = 10; c.style.overflow = Overflow.Hidden; c.style.flexShrink = 0; var r = new VisualElement(); r.style.height = 96; r.style.backgroundColor = tem ? Color.Lerp(fundo, Tinta, 0.3f) : Escura; r.style.alignItems = Align.Center; r.style.justifyContent = Justify.Center; r.style.flexShrink = 0; var ic = Icone(icone, 86, 0); if (!tem) ic.style.opacity = 0.25f; r.Add(ic); c.Add(r);
             var t = new VisualElement(); t.style.paddingLeft = t.style.paddingRight = 8; t.style.paddingTop = 6; t.style.paddingBottom = 8; c.Add(t); if (cima != "") t.Add(Texto(cima, 13, H("#a9e8ff"))); t.Add(Titulo(nome, 16, Creme)); pai.Add(c); c.userData = t; return t;
         }
         VisualElement Grade() { var g = Fila(_lista.contentContainer); g.style.justifyContent = Justify.SpaceBetween; g.style.flexShrink = 0; return g; }
         void MontaColecao()
         {
-            _e.E.reliquiaNova = false; Secao("i_ab_rel", "Relíquias"); if (!_e.HordasAbertas && _e.ReliquiasAchadas == 0) { var q = Quadro(_lista.contentContainer, "", H("#5a4420")); q.Add(Texto("Os inimigos das hordas guardam relíquias, e os chefes sempre deixam uma. As hordas abrem no Círculo Estelar 3.", 14, Creme)); }
+            _e.E.reliquiaNova = false; if (!_e.HordasAbertas && _e.ReliquiasAchadas == 0) { var q = Quadro(_lista.contentContainer, "", Cartao); q.Add(Texto("Os inimigos das hordas guardam relíquias, e os chefes sempre deixam uma. As hordas abrem no Círculo Estelar 3.", 14, Creme)); }
             else { var tx = Texto("Chance de cair: " + Pct1(_e.ChanceDeReliquia) + " por inimigo. Os chefes sempre deixam uma. Elas ficam no Despertar.", 14, Creme); tx.style.marginBottom = 8; _lista.Add(tx); }
             var g = Grade(); for (int i = 0; i < _e.D.reliquias.Length; i++)
             {
                 var r = _e.D.reliquias[i]; int l = _e.E.reliquias[i]; var t = Carta(g, "b_rel_" + r.id, H(r.cor), l > 0 ? "Nível " + l : "Ainda não achada", r.nome, l > 0); t.Add(Titulo("+" + Pct1(l > 0 ? _e.ValorDaReliquia(i) : r.cada), 20, l > 0 ? H("#8fe39a") : Apagado)); t.Add(Texto(r.texto, 13, H("#dfeaf4")));
             }
-            MontaConquistas(); MontaAtlas(); MontaDiario();
-            Secao("i_skull", "Bestiário"); var tb = Texto("Cada estrela dá +1% de dano da torre e de Fragmentos. Agora: +" + Pct(_e.MultBestiario - 1) + ".", 14, Creme); tb.style.marginBottom = 8; _lista.Add(tb); g = Grade();
+        }
+        void MontaBestiario()
+        {
+            Secao("i_skull", "Bestiário"); var tb = Texto("Cada estrela dá +1% de dano da torre e de Fragmentos. Agora: +" + Pct(_e.MultBestiario - 1) + ".", 14, Creme); tb.style.marginBottom = 8; _lista.Add(tb); var g = Grade();
             for (int i = 0; i < _e.D.inimigos.Length; i++)
             {
                 var f = _e.D.inimigos[i]; int n = _e.E.bestiario[i], s = _e.Estrelas(i); var m = Economia.Metas(f); var t = Carta(g, "b_foe_" + f.id, H(f.cor), "", n > 0 ? f.nome : "Desconhecido", n > 0); var ls = Linha(t); ls.style.marginTop = 4; for (int k = 0; k < 4; k++) { var e = Icone("n_starf2c45a", 20, 0); e.style.marginRight = 2; if (k >= s) e.style.opacity = 0.2f; ls.Add(e); }
@@ -39,7 +41,7 @@ namespace TorreDasRunas
         readonly System.Collections.Generic.List<int> _gruposAbertos = new System.Collections.Generic.List<int>();
         void MontaConquistas()
         {
-            Secao("b_trofeu", "Conquistas"); var L = _e.D.conquistas; var tx = Texto("Cada uma dá +" + Pct1(_e.PorConquista) + " de produção para sempre. Você tem " + _e.Conquistas + " de " + L.Length + ": +" + Pct1(_e.PorConquista * _e.Conquistas) + ".", 14, Creme); tx.style.marginBottom = 8; _lista.Add(tx);
+            var L = _e.D.conquistas; var tx = Texto("Cada uma dá +" + Pct1(_e.PorConquista) + " de produção para sempre. Você tem " + _e.Conquistas + " de " + L.Length + ": +" + Pct1(_e.PorConquista * _e.Conquistas) + ".", 14, Creme); tx.style.marginBottom = 8; _lista.Add(tx);
             for (int i = 0; i < _e.D.gruposDeConquistas.Length; i++)
             {
                 int k = i; var g = _e.D.gruposDeConquistas[i]; int n = 0, t = g.conquistas.Length; foreach (var id in g.conquistas) if (_e.Ganhou(id)) n++; bool aberto = _gruposAbertos.Contains(i); var c = Caixa(new VisualElement(), Cartao, 12); c.style.flexShrink = 0; c.style.overflow = Overflow.Hidden; c.style.marginBottom = 9; if (n == t) c.style.borderLeftColor = c.style.borderRightColor = c.style.borderTopColor = c.style.borderBottomColor = Ouro; _lista.Add(c);
@@ -61,7 +63,7 @@ namespace TorreDasRunas
         }
         void MontaDificuldade()
         {
-            Secao("i_skull", "Dificuldade da Horda"); var tx = Texto("Deixe a horda mais difícil para ganhar mais. Dá para diminuir quando quiser, e voltar a um nível já pago é de graça.", 14, Creme); tx.style.marginBottom = 8; _lista.Add(tx);
+            var tx = Texto("Deixe a horda mais difícil para ganhar mais. Dá para diminuir quando quiser, e voltar a um nível já pago é de graça.", 14, Creme); tx.style.marginBottom = 8; _lista.Add(tx);
             for (int i = 0; i < _e.D.pactos.Length; i++)
             {
                 int k = i, l = _e.E.pactos[i]; var p = _e.D.pactos[i]; var c = CartaoDe(p.icone, Color.Lerp(H(p.cor), Tinta, 0.35f), out var corpo); _lista.Add(c); var a = Linha(corpo); a.style.justifyContent = Justify.SpaceBetween; var n = Titulo(p.nome, 16, Creme); n.style.flexShrink = 1; a.Add(n); var ni = Texto("nível " + l + " de " + p.max, 13, H("#a9e8ff")); ni.style.flexShrink = 0; ni.style.marginLeft = 8; a.Add(ni);
@@ -70,15 +72,11 @@ namespace TorreDasRunas
                 if (l < p.max) Compra(bs, "i_shard", () => _e.PactoGratis(k) ? "Aumentar grátis" : "Aumentar " + Numeros.Fmt(_e.CustoPacto(k)), () => !B.Ativa && _e.E.fragmentos >= _e.CustoPacto(k), () => { if (!B.Ativa && _e.AumentarPacto(k)) Atualiza(); });
             }
         }
-        void MontaTregua()
-        {
-            if (_e.Nivel("tregua") < 1) return; var q = Quadro(_lista.contentContainer, "Trégua da Lua", H("#2d2f66")); var tx = Texto(_e.Tregua ? "As noites estão calmas. A horda só vem quando você chamar." : "As hordas vêm toda noite. Ligue a trégua para só lutar quando quiser.", 14, Creme); tx.style.marginTop = 4; q.Add(tx); Escolha(q, _e.Tregua ? "Trégua ligada" : "Trégua desligada", _e.Tregua ? Ouro : Azul, () => { AoMudarTregua?.Invoke(); Atualiza(); });
-        }
 
         // ---------- Caminho do Arquimago ----------
         void MontaCaminho()
         {
-            if (!_e.CaminhoAparece) return; var q = Quadro(_lista.contentContainer, "Caminho do Arquimago", H("#3a2766")); if (!_e.CaminhoAberto) { var f = Texto("No Círculo Estelar 10 você escolhe entre a luz da Aurora e a sombra do Eclipse. Cada caminho tem melhorias só dele.", 14, Creme); f.style.marginTop = 4; q.Add(f); return; }
+            if (!_e.CaminhoAparece) return; var q = Quadro(_lista.contentContainer, "", Cartao); if (!_e.CaminhoAberto) { var f = Texto("No Círculo Estelar 10 você escolhe entre a luz da Aurora e a sombra do Eclipse. Cada caminho tem melhorias só dele.", 14, Creme); f.style.marginTop = 4; q.Add(f); return; }
             var tx = Texto(_e.E.caminho == "" ? "Escolha um. Cada caminho tem melhorias só dele e vale até o próximo Despertar." : "Vale até o próximo Despertar.", 14, Creme); tx.style.marginTop = 4; tx.style.marginBottom = 8; q.Add(tx);
             DadoCaminho outro = null; foreach (var c in _e.D.caminhos)
             {
@@ -99,7 +97,7 @@ namespace TorreDasRunas
         {
             var j = Janela("Bênção do Dia", "Cada dia da semana tem um presente."); for (int i = 0; i < 7; i++)
             {
-                var b = _e.D.bencaos[i]; bool hoje = i == _e.DiaDaSemana; var l = Caixa(new VisualElement(), hoje ? Ouro : Cartao, 10); l.style.marginTop = 6; l.style.paddingLeft = l.style.paddingRight = 10; l.style.paddingTop = l.style.paddingBottom = 4; l.Add(Titulo((hoje ? "Hoje: " : Semana[i] + ": ") + b.nome, 15, hoje ? Tinta : Creme)); l.Add(Texto(b.texto, 13, hoje ? Tinta : H("#dfeaf4"))); j.Add(l);
+                var b = _e.D.bencaos[i]; bool hoje = i == _e.DiaDaSemana; var l = Caixa(new VisualElement(), hoje ? Ouro : CartaoAzul, 10); l.style.marginTop = 6; l.style.paddingLeft = l.style.paddingRight = 10; l.style.paddingTop = l.style.paddingBottom = 4; l.Add(Titulo((hoje ? "Hoje: " : Semana[i] + ": ") + b.nome, 15, hoje ? Tinta : Creme)); l.Add(Texto(b.texto, 13, hoje ? Tinta : H("#dfeaf4"))); j.Add(l);
             }
             Escolha(j, "Continuar", Botao, Fecha);
         }

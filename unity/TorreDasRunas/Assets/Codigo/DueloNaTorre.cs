@@ -7,7 +7,7 @@ namespace TorreDasRunas
     /// <summary>Duelo Arcano: o mago rival sai da mata, para do lado de fora da muralha e os dois raios se chocam. Cada toque empurra o choque até ele.</summary>
     public class DueloNaTorre
     {
-        const float S = 3.5f, Mata = 82; static readonly Color Ouro = new Color(1, 0.83f, 0.42f), Vermelho = new Color(1, 0.35f, 0.29f), Po = new Color(0.85f, 0.82f, 0.91f);
+        const float Mata = 82; float _s = 2.6f, _sq = 2.6f; static readonly Color Ouro = new Color(1, 0.83f, 0.42f), Vermelho = new Color(1, 0.35f, 0.29f), Po = new Color(0.85f, 0.82f, 0.91f);
         readonly Mundo _m; readonly Efeitos _ef; readonly Economia _e; readonly Mago _mago; readonly Transform _t, _cabeca, _capa, _braco, _gema, _chama; readonly RaioDoDuelo _raio;
         string _st = ""; float _tempo, _pos = 0.5f, _k, _toque, _erg, _gy; bool _venceu, _puf; Vector3 _de, _para, _b0, _c0, _a0, _f0; double _prox = 60;
         public Action AoAtacar, AoPerder; public Action<double, Vector3> AoVencer; public bool Forca;
@@ -17,10 +17,14 @@ namespace TorreDasRunas
             _m = m; _ef = ef; _e = e; _mago = mago; var mapa = new Dictionary<int, Transform>(); _t = c.Monta(c.Raiz["rival"], raiz, mapa); foreach (var x in mapa.Values) switch (x.name) { case "cabeca": _cabeca = x; break; case "capa": _capa = x; break; case "braco": _braco = x; break; case "gema": _gema = x; break; case "chama": _chama = x; break; }
             _b0 = _braco.localPosition; _t.gameObject.SetActive(false); _raio = new RaioDoDuelo(c, raiz, m.Cam);
         }
+        // na tela, o rival fica do tamanho do mago da torre: quanto mais longe da câmera, maior
+        static float Tamanho(float zRival, float zMago) { return Mago.Tam * Mathf.Clamp(zRival / Mathf.Max(1, zMago), 1, 2.4f); }
+        /// <summary>Onde o rival para: bem depois do escudo, que passa 6 metros da muralha, e antes das árvores.</summary>
+        float Longe { get { return Mathf.Clamp(_m.Muro + 15, _m.Muro + 9, Mathf.Max(_m.Muro + 9, Mata - 4)); } }
         /// <summary>Procura, do lado de fora da muralha, um lugar que apareça inteiro na tela; se não couber, afasta e sobe a câmera só durante o duelo.</summary>
         bool Lugar(float larg, float alto, float escala, out Vector3 pe)
         {
-            float W = Screen.width / escala, H = Screen.height / escala, x1 = W * (1 - larg), y1 = H * (1 - alto), r = Mathf.Min(_m.Muro + 6, Mata - 8), lado = UnityEngine.Random.value < 0.5f ? -1 : 1, tan = Mathf.Tan(_m.Cam.fieldOfView * 0.5f * Mathf.Deg2Rad), asp = W / H; pe = Vector3.zero;
+            float W = Screen.width / escala, H = Screen.height / escala, x1 = W * (1 - larg), y1 = H * (1 - alto), r = Longe, lado = UnityEngine.Random.value < 0.5f ? -1 : 1, tan = Mathf.Tan(_m.Cam.fieldOfView * 0.5f * Mathf.Deg2Rad), asp = W / H; pe = Vector3.zero;
             float[] cz = { 1, 1.2f, 1.2f, 1.4f, 1.4f, 1.6f, 1.6f, 1.6f, 2, 2, 1.8f, 2, 2.4f, 2.4f, 2.4f, 2.8f, 2.8f, 3.2f, 3.2f, 3.8f, 3.8f, 4.4f }, cp = { 0, 0, 0.2f, 0.2f, 0.35f, 0.1f, 0.35f, 0.5f, 0.1f, 0.25f, 0.5f, 0.5f, 0.1f, 0.3f, 0.5f, 0.3f, 0.55f, 0.4f, 0.65f, 0.45f, 0.75f, 0.7f }, off = { 2.35f, 2.1f, 2.5f, 1.85f, 2.65f, 2.75f, 2.85f, 2.95f };
             foreach (float vao in new[] { 0.24f, 0.14f }) for (int i = 0; i < cz.Length; i++)
                 {
@@ -30,9 +34,9 @@ namespace TorreDasRunas
                     float tx = Tela(new Vector3(0, _m.TH, 0)).x;
                     foreach (float o in off) for (int k = 0; k < 2; k++)
                         {
-                            float a = _m.Yaw + (k == 0 ? lado : -lado) * o; var c = new Vector3(Mathf.Sin(a) * r, 0, Mathf.Cos(a) * r); Vector3 q = Tela(c + Vector3.up * 4), topo = Tela(c + Vector3.up * 11);
+                            float a = _m.Yaw + (k == 0 ? lado : -lado) * o; var c = new Vector3(Mathf.Sin(a) * r, 0, Mathf.Cos(a) * r); float s = _sq = Tamanho(Tela(c + Vector3.up * 3).z, Tela(new Vector3(0, _m.TH + 2, 0)).z); Vector3 q = Tela(c + Vector3.up * 1.15f * s), topo = Tela(c + Vector3.up * 3.15f * s);
                             if (q.z < 1 || q.x < 60 || q.x > x1 - 60 || topo.y < (larg > 0 ? H * 0.2f : 125) || q.y > y1 - 110 || (larg > 0 && q.x < 480 && q.y > H - 150) || Mathf.Abs(q.x - tx) < Mathf.Min(100, W * vao)) continue;
-                            var l = dir * 2.8f; if (Tapa(olho, c + Vector3.up * 2) || Tapa(olho, c + Vector3.up * 9.5f) || Tapa(olho, c + l + Vector3.up * 5) || Tapa(olho, c - l + Vector3.up * 5)) continue;
+                            var l = dir * 0.8f * s; if (Tapa(olho, c + Vector3.up * 0.7f * s) || Tapa(olho, c + Vector3.up * 2.7f * s) || Tapa(olho, c + l + Vector3.up * 1.4f * s) || Tapa(olho, c - l + Vector3.up * 1.4f * s)) continue;
                             pe = c; _m.DueloLonge = cz[i]; _m.DueloSobe = cp[i]; return true;
                         }
                 }
@@ -51,8 +55,8 @@ namespace TorreDasRunas
         }
         void Comeca(float larg, float alto, float escala)
         {
-            if (!Lugar(larg, alto, escala, out var p)) { float a = _m.Yaw + 2.5f * (UnityEngine.Random.value < 0.5f ? -1 : 1), r = Mathf.Min(_m.Muro + 6, Mata - 8); p = new Vector3(Mathf.Sin(a) * r, 0, Mathf.Cos(a) * r); _m.DueloLonge = larg > 0 ? 1.8f : 3.8f; _m.DueloSobe = 0.5f; }
-            _para = p; _de = p.normalized * (Mata + 1); _t.gameObject.SetActive(true); _st = "anda"; _tempo = 0; _pos = 0.5f; _k = 0; _toque = 0; _puf = false;
+            if (!Lugar(larg, alto, escala, out var p)) { float a = _m.Yaw + 2.5f * (UnityEngine.Random.value < 0.5f ? -1 : 1), r = Longe; p = new Vector3(Mathf.Sin(a) * r, 0, Mathf.Cos(a) * r); _m.DueloLonge = larg > 0 ? 1.8f : 3.8f; _m.DueloSobe = 0.5f; _sq = 2.4f; }
+            _s = _sq; _para = p; _de = p.normalized * (Mata + 1); _t.gameObject.SetActive(true); _st = "anda"; _tempo = 0; _pos = 0.5f; _k = 0; _toque = 0; _puf = false;
         }
         void Fim(bool venceu)
         {
@@ -90,7 +94,7 @@ namespace TorreDasRunas
             if (_st != "fim") { _a0 = _mago.PontaDoCajado; _f0 = _gema.position; } _c0 = Vector3.Lerp(_a0, _f0, _pos); _raio.Desenha(_a0, _f0, _c0, carga, _k, _toque, t, _st == "fim", _e.E.caminho, escala);
             if (_st == "luta" && UnityEngine.Random.value < dt * 10) _ef.Estoura(_c0, 3, UnityEngine.Random.value < 0.5f ? RaioDoDuelo.CorDoMago(_e.E.caminho) : RaioDoDuelo.CorDoRival);
         }
-        void Poe(float x, float y, float z, float rx, float ry, float rz, Vector3 esc) { _t.localPosition = Eixo.P(x, y, z); _t.localRotation = Eixo.XYZ(0, ry, 0) * Eixo.XYZ(rx, 0, 0) * Eixo.XYZ(0, 0, rz); _t.localScale = esc * S; _m.Sombra(x, 0.17f, -z, 1.1f * S * 1.15f * Mathf.Clamp01(esc.x)); }
+        void Poe(float x, float y, float z, float rx, float ry, float rz, Vector3 esc) { _t.localPosition = Eixo.P(x, y, z); _t.localRotation = Eixo.XYZ(0, ry, 0) * Eixo.XYZ(rx, 0, 0) * Eixo.XYZ(0, 0, rz); _t.localScale = esc * _s; _m.Sombra(x, 0.17f, -z, 1.1f * _s * 1.15f * Mathf.Clamp01(esc.x)); }
         /// <summary>Para onde o mago aponta o cajado.</summary>
         public float Mira { get { return Mathf.Atan2(_para.x, _para.z); } }
     }

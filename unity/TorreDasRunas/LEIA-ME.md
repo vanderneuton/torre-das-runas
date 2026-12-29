@@ -48,4 +48,4 @@ O mundo em volta: chuva, tempestade, neve com boneco, arco-íris, vagalumes, met
 Música composta na hora, diferente de dia, de noite e na horda. O volume geral, o da música e o dos efeitos ficam nas Configurações; a tecla M liga e desliga o som.
 
 ## Diferenças para o jogo do navegador
-O progresso das duas versões é separado. As opções de desempenho e a cópia de segurança do progresso ainda só existem no navegador.
+O progresso das duas versões é separado. Para guardar uma cópia, use "Copiar o progresso" nas Configurações.

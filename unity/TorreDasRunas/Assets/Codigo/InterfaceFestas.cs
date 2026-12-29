@@ -17,7 +17,7 @@ namespace TorreDasRunas
         }
         void PremioDaFesta(VisualElement p, DadoFesta F, int tipo, string falta)
         {
-            var r = Array.Find(_e.D.cosmeticos, c => c.tipo == tipo && c.conta == F.id); bool tem = _e.TemRoupa(r); var l = Caixa(new VisualElement(), tem ? H("#24603f") : H("#1d2440"), 11); l.style.flexDirection = FlexDirection.Row; l.style.alignItems = Align.Center; l.style.marginTop = 7; l.style.paddingLeft = l.style.paddingRight = 8; l.style.paddingTop = l.style.paddingBottom = 5; p.Add(l); l.Add(Imagem("b_cos_" + tipo + "_" + r.id, 50, tipo == 0 ? 56 : 50));
+            var r = Array.Find(_e.D.cosmeticos, c => c.tipo == tipo && c.conta == F.id); bool tem = _e.TemRoupa(r); var l = Caixa(new VisualElement(), tem ? H("#24603f") : Escura, 11); l.style.flexDirection = FlexDirection.Row; l.style.alignItems = Align.Center; l.style.marginTop = 7; l.style.paddingLeft = l.style.paddingRight = 8; l.style.paddingTop = l.style.paddingBottom = 5; p.Add(l); l.Add(Imagem("b_cos_" + tipo + "_" + r.id, 50, tipo == 0 ? 56 : 50));
             var t = new VisualElement(); t.style.flexShrink = 1; t.style.flexGrow = 1; t.style.flexBasis = 0; t.style.marginLeft = 9; l.Add(t); t.Add(Titulo(r.nome, 16, Creme)); t.Add(Texto((tipo == 0 ? "Para o mago" : "Para a raposa") + (tem ? ", já é seu" : falta), 13, Claro));
         }
         void MontaFestas()

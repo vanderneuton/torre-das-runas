@@ -243,7 +243,7 @@ function plantaLonge(lista) {
 const MONT_COR = ['#7f87a8', '#565d84', '#ffffff', '#a9bfe6', '#4f8a56', '#38694a'];
 function buildMountains() {
   const mtMat = toonMat({ color: '#ffffff', vertexColors: true }); mtMat.userData.keep = true; MT_MAT = mtMat;
-  mtMat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>', 'gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, smoothstep(fogNear, fogFar, vFogDepth) * 0.5);'); }; // a névoa azula a serra, mas não apaga a neve e as quinas
+  mtMat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>', 'gl_FragColor.rgb = bruma(mix(gl_FragColor.rgb, fogColor, smoothstep(fogNear, fogFar, vFogDepth) * 0.5));'); }; // a névoa azula a serra, mas não apaga a neve e as quinas
   const N = [17, 21], total = N[0] + N[1], nomes = ['mon_a', 'mon_b', 'mon_c'], ms = nomes.map(n => { const m = new THREE.InstancedMesh(blenderGeo(n, MONT_COR), mtMat, total); m.frustumCulled = false; m.count = 0; return m; });
   const d = new THREE.Object3D(), c = new THREE.Color();
   N.forEach((n, ring) => { for (let i = 0; i < n; i++) {

@@ -313,7 +313,7 @@ function gfxApply(save) {
   if (typeof renderer !== 'undefined' && renderer) { renderer.setPixelRatio(gfxPR()); resize(); }
   if (save) try { localStorage.setItem('torre-gfx', JSON.stringify(GFX)); } catch (e) {}
   document.querySelectorAll('[data-gq]').forEach(b => b.setAttribute('aria-pressed', b.dataset.gq === GFX.q)); if ($('cfgCalm')) { $('cfgCalm').checked = !!GFX.calm; $('cfgFps').checked = !!GFX.fps30; if ($('cfgAuto')) $('cfgAuto').checked = !!GFX.auto; }
-  if ($('gfxNote')) $('gfxNote').textContent = GFX.q === 'alta' ? 'Tudo ligado, imagem mais nítida.' : GFX.q === 'media' ? 'Imagem um pouco menos nítida e sem balões, dragão, moinhos e fumaça ao longe.' : 'O mais leve: imagem simples, sem enfeites ao longe, sem cachoeira e com árvores sem contorno. Ao abrir o jogo de novo ele também desliga a suavização das bordas.';
+  if ($('gfxNote')) $('gfxNote').textContent = GFX.q === 'alta' ? 'Tudo ligado, imagem mais nítida.' : GFX.q === 'media' ? 'Imagem um pouco menos nítida e sem balões, dragão, moinhos e fumaça ao longe.' : 'O mais leve: imagem simples, sem o brilho da magia, sem enfeites ao longe, sem cachoeira e com árvores sem contorno. Ao abrir o jogo de novo ele também desliga a suavização das bordas.';
 }
 const reducedMo = () => GFX.calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
 function juice(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); clearTimeout(el._jt); el._jt = setTimeout(() => el.classList.remove(cls), 800); }

@@ -15,20 +15,35 @@
 <meta charset="utf-8">
 <title>Torre das Runas</title>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700;800&family=Fondamento&family=Homemade+Apple&family=Rock+Salt&family=Kalam&family=Gloria+Hallelujah&family=Pirata+One&family=Alegreya+Sans:wght@400;500;700;800&family=Spline+Sans+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fondamento&family=Homemade+Apple&family=Rock+Salt&family=Kalam&family=Gloria+Hallelujah&display=swap">
 <style>
+<!-- incluir css/00-letras.css -->
 <!-- incluir css/01-base.css -->
 <!-- incluir css/02-tela-cheia.css -->
 <!-- incluir css/03-botoes-e-cards.css -->
 <!-- incluir css/04-animacoes-dos-icones.css -->
 <!-- incluir css/05-abas-treinos-arvore.css -->
 <!-- incluir css/06-letras-e-botoes.css -->
+<!-- incluir css/07-salas-da-torre.css -->
+<!-- incluir css/08-batalha-artes.css -->
+<!-- incluir css/09-colecao.css -->
+<!-- incluir css/10-despertar.css -->
+<!-- incluir css/11-mascote.css -->
+<!-- incluir css/12-treinos.css -->
+<!-- incluir css/13-atividades.css -->
+<!-- incluir css/14-cosmeticos.css -->
+<!-- incluir css/15-compacto.css -->
+<!-- incluir css/15-horda.css -->
+<!-- incluir css/15-escudo.css -->
+<!-- incluir css/16-avisos.css -->
+<!-- incluir css/16-mercador.css -->
+<!-- incluir css/16-bonus.css -->
+<!-- incluir css/17-gigante.css -->
 </style>
 <!-- incluir corpo.html -->
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <!-- incluir som-gerado.html -->
+<script src="artes-prontas.js?v=__ARTE_SELO__"></script>
 <script>
 (() => {
 <!-- incluir js/01-dados.js -->
@@ -37,10 +52,37 @@
 <!-- incluir js/04-telas-familiares-feiticos.js -->
 <!-- incluir js/05-cena-3d-torre.js -->
 <!-- incluir js/06-treinos.js -->
+<!-- incluir js/06-duelo-raios.js -->
 <!-- incluir js/07-eventos-do-mundo.js -->
 <!-- incluir js/08-cena-3d-mundo.js -->
+<!-- incluir js/08-modelos-blender.js -->
+<!-- incluir js/08-monstros-blender.js -->
+<!-- incluir js/08-gigante-blender.js -->
+<!-- incluir js/08-rival-blender.js -->
+<!-- incluir js/08-carroca-blender.js -->
+<!-- incluir js/08-abas-blender.js -->
+<!-- incluir js/08-avisos-blender.js -->
+<!-- incluir js/08-horda-blender.js -->
+<!-- incluir js/08-escudo-blender.js -->
+<!-- incluir js/08-mercador-blender.js -->
+<!-- incluir js/08-bonus-blender.js -->
+<!-- incluir js/08-castelo-blender.js -->
+<!-- incluir js/08-casas-blender.js -->
+<!-- incluir js/08-paisagem-blender.js -->
+<!-- incluir js/08-reinos-blender.js -->
+<!-- incluir js/08-bonecos-blender.js -->
+<!-- incluir js/08-objetos-blender.js -->
+<!-- incluir js/08-bonecos-no-jogo.js -->
+<!-- incluir js/08-sala-familiares-blender.js -->
+<!-- incluir js/08-grama-blender.js -->
+<!-- incluir js/09-grama.js -->
 <!-- incluir js/09-cena-3d-modelos.js -->
 <!-- incluir js/10-cena-3d-camera.js -->
+<!-- incluir js/10-fora-da-tela.js -->
+<!-- incluir js/10-atlas-dos-brilhos.js -->
+<!-- incluir js/10-brilho.js -->
+<!-- incluir js/10-vida.js -->
+<!-- incluir js/11-raio-do-cristal.js -->
 <!-- incluir js/11-hordas-e-batalha.js -->
 <!-- incluir js/11-golpes-dos-chefes.js -->
 <!-- incluir js/12-cliques-e-eventos.js -->
@@ -56,9 +98,26 @@
 <!-- incluir js/16-desafios.js -->
 <!-- incluir js/16-ceu-do-arquimago.js -->
 <!-- incluir js/16-abas-aos-poucos.js -->
+<!-- incluir js/16-artes-melhorias.js -->
+<!-- incluir js/14-avisos-arte.js -->
+<!-- incluir js/16-guerra-artes.js -->
+<!-- incluir js/16-horda-arte.js -->
+<!-- incluir js/16-escudo-arte.js -->
+<!-- incluir js/16-mercador-artes.js -->
+<!-- incluir js/16-bonus-arte.js -->
+<!-- incluir js/16-colecao-artes.js -->
+<!-- incluir js/16-despertar-artes.js -->
+<!-- incluir js/16-treinos-artes.js -->
+<!-- incluir js/16-treinos-joguinhos.js -->
+<!-- incluir js/16-atividades-artes.js -->
+<!-- incluir js/16-cosmeticos-artes.js -->
+<!-- incluir js/16-familiares-sala.js -->
+<!-- incluir js/16-salas-da-torre.js -->
 <!-- incluir js/16-historia-da-torre.js -->
 <!-- incluir js/16-copia-de-seguranca.js -->
 <!-- incluir js/16-abertura-do-app.js -->
+<!-- incluir js/16-preparar-imagens.js -->
+<!-- incluir js/16-gigante.js -->
 <!-- incluir js/17-laco-e-inicio.js -->
 <!-- incluir js/18-ganchos-de-teste.js -->
 })();
@@ -69,12 +128,13 @@
 // versão do app: aparece nas Configurações; ao voltar para o jogo ele confere se há versão nova e oferece atualizar
 (function () {
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol) || /claude|anthropic/.test(location.hostname)) return; // só no app
-  var VER = 'v294-fusao-compensa', NAME = 'v294', shown = false;
+  var VER = 'v299-desempenho', NAME = 'v299', shown = false;
   function label() { var p = document.getElementById('sndPanel'); if (!p || document.getElementById('appVer')) return; var d = document.createElement('div'); d.id = 'appVer'; d.style.cssText = 'font-size:11px;opacity:.6;text-align:center;margin-top:8px'; d.textContent = 'Versão do app: ' + NAME; p.appendChild(d); }
   function offer() {
     if (shown) return; shown = true;
-    var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Versão nova do jogo! Toque para atualizar';
-    b.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);z-index:9999;padding:10px 16px;border-radius:12px;border:2px solid #05060c;background:#f2c45a;color:#1a1420;font:600 14px system-ui,sans-serif;box-shadow:0 3px 0 #05060c';
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'tst novaver'; b.style.setProperty('--p1', '#b07a1e');
+    b.innerHTML = '<span class="tt"><b>Versão nova do jogo!</b><span>Toque para atualizar</span></span>';
+    if (window.__medalhao) b.prepend(window.__medalhao('gift', '#b07a1e'));
     b.onclick = function () { try { if (typeof save === 'function') save(); } catch (e) {} location.reload(); };
     document.body.appendChild(b);
   }

@@ -2,7 +2,6 @@
 body.calm *, body.calm *::before, body.calm *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
 /* v232: HUD do celular reorganizado. Linha 1: recursos; linha 2: relógio e bênção à esquerda, botões redondos numa coluna à direita;
    escudo logo abaixo; embaixo, a barra do círculo fica compacta e a dica/avisos ficam sempre acima dela (posições medidas por hudFit()). */
-.toast { pointer-events: none; }
 @media (max-width: 860px) { body.cston .floorbar, body.cston #hint { opacity: 0; visibility: hidden; transition: opacity .4s, visibility 0s .4s; } }
 .cst3lab { position: absolute; left: 0; top: 0; z-index: 4; pointer-events: none; white-space: nowrap; font-family: var(--f-fantasy); font-size: 18px; color: #e9e1cc; text-shadow: 0 2px 0 #05060c, 0 0 8px #05060c, 0 0 2px #05060c; transition: opacity .3s; }
 .cst3lab.done { color: #fff1a8; font-size: 22px; }
@@ -36,8 +35,6 @@ body.calm *, body.calm *::before, body.calm *::after { animation-duration: .001s
   .floorbar .next { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .hint { bottom: calc(var(--sheet) + 38px + var(--fbH, 70px)) !important; } .debug { bottom: calc(var(--sheet) + 70px + var(--fbH, 70px)) !important; }
   body.inwar .hint { bottom: calc(var(--sheet) + 104px) !important; } body.inwar .debug { bottom: calc(var(--sheet) + 136px) !important; }
-  .toast { bottom: calc(var(--sheet) + 74px + var(--fbH, 70px)) !important; max-width: calc(100% - 40px); }
-  body.inwar .toast { bottom: calc(var(--sheet) + 104px) !important; }
 }
 @media (max-width: 400px) {
   header.top .chips { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 4px; }
@@ -92,8 +89,7 @@ body.calm *, body.calm *::before, body.calm *::after { animation-duration: .001s
 .c-equ { background: linear-gradient(#2e4a3a, #12201a); } .c-alqr { background: linear-gradient(#4a2a4a, #221222); } .c-esp { background: linear-gradient(#3a305e, #18122e); }
 .c-tup { background: linear-gradient(#5a3a2a, #241410); }
 .c-cmage { background: linear-gradient(#3a347a, #1c1840); } .c-cpet { background: linear-gradient(#5e3a1e, #2e1a0c); } .c-chat { background: linear-gradient(#5a2030, #2a0e16); }
-.panel > *, #panel-pet .petinfo { min-width: 0; } .petbox, .petinfo { grid-template-columns: minmax(0, 1fr); } #panel-pet .petnm input { min-width: 0; }
-#panel-cos .wrgrid { padding: 4px; } #panel-cos .wrnote { margin: 6px 4px 0; }
+.panel > * { min-width: 0; } .petbox { grid-template-columns: minmax(0, 1fr); } #panel-pet .petnm input { min-width: 0; }
 .trnxp { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); }
 .trnxp b { font: 400 18px/1 var(--f-fantasy); color: var(--gold-hi); } .trnxp small { font-size: 13px; color: var(--parchment); font-variant-numeric: tabular-nums; }
 .trnxp .m { height: 10px; border-radius: 5px; border: 2px solid var(--ink); background: rgba(0,0,0,.35); overflow: hidden; } .trnxp .m i { display: block; height: 100%; background: linear-gradient(90deg, #ffd36a, #ff9a4a); }
@@ -282,6 +278,8 @@ body.gq-leve .tree.rad .truna, body.gq-leve .tree.rad .tconst { animation: none;
 .openv { position: fixed; inset: 0; z-index: 9000; touch-action: none; cursor: pointer; --rr: clamp(74px, 25vw, 104px); }
 .openv[hidden] { display: none; }
 .openv:not([hidden]) ~ .wrap :is(#ritmoGem, #floaters) { visibility: hidden; } /* nada na frente do cristal enquanto ele aparece */
+.openload { position: absolute; left: 50%; bottom: max(8vh, 40px); transform: translateX(-50%); width: min(62vw, 260px); height: 12px; border: 3px solid #05060c; border-radius: 99px; background: #2a2452; overflow: hidden; }
+.openload i { display: block; height: 100%; width: 0; background: #8ff4e0; transition: width .25s; }
 .openv.sai { opacity: 0; transition: opacity .22s; }
 .opencover { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(circle at var(--ox, 50%) var(--oy, 22%), #5a37c4 0 calc(var(--rr) * 1.75), #452a9e calc(var(--rr) * 1.75 + 1px) calc(var(--rr) * 2.7), #351f80 calc(var(--rr) * 2.7 + 1px)); }
 .openring { position: absolute; left: var(--ox, 50%); top: var(--oy, 22%); width: 0; height: 0; }

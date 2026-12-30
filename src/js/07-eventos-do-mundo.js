@@ -236,6 +236,7 @@ function mageIdle(dt, t, war) {
   if (M.k >= 1) { M.kind = null; M.next = 7 + Math.random() * 9; }
   return yaw;
 }
+const _fpM = THREEOK ? new THREE.Vector3() : null;
 function updateMage(dt, t) {
   if (!mage) return;
   if (INTRO.on || (!S.intro && THREEOK && towerG)) { introTick(dt, t); return; }
@@ -243,7 +244,7 @@ function updateMage(dt, t) {
   const war = H_.active, aim = war && H_.aim && H_.aim.hp > 0 ? H_.aim : null;
   // olha para o inimigo que está atacando; fora da horda, para a câmera
   const duel = !war && (DUEL.st === 'ready' || DUEL.st === 'fight'); // v279: no duelo o mago vira para o rival e ergue o cajado
-  const want = aim ? Math.atan2(foePos(aim).x, foePos(aim).z) : duel ? Math.atan2(DUEL.g.position.x, DUEL.g.position.z) : camYaw + (MIDLE.yaw || 0);
+  const want = aim ? Math.atan2(foePos(aim, _fpM).x, _fpM.z) : duel ? Math.atan2(DUEL.g.position.x, DUEL.g.position.z) : camYaw + (MIDLE.yaw || 0);
   let d = want - mage.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); mage.rotation.y += d * Math.min(1, dt * 4);
   const raise = war || duel ? 1 : pulse, A = MANI, h = Math.min(dt, 0.05);
   A.av += ((raise - mageAim) * 160 - A.av * 13) * h; mageAim += A.av * h; // mola: o cajado sobe rápido, passa um pouco e volta

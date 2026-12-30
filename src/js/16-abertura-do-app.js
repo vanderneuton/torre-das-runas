@@ -1,6 +1,6 @@
 /* ---------- v283 (pedido do Vander): abertura do app. As runas acendem enquanto o jogo carrega; depois a tampa ganha um buraco com o
    formato exato do cristal 3D do jogo (é ele mesmo que aparece, não um desenho) e o jogo se abre a partir dele. Um toque pula. ---------- */
-const OPEN = { el: $('openView'), on: !$('openView').hidden, n: 0, t: 0, skip: false, q: [], pop: 0.4, hold: 0.45, iris: 0.8 };
+const OPEN = { el: $('openView'), on: !$('openView').hidden, ready: false, n: 0, t: 0, skip: false, q: [], pop: 0.4, hold: 0.45, iris: 0.8 };
 const opened = fn => { if (OPEN.on) OPEN.q.push(fn); else fn(); }; // avisos e resumo esperam a abertura acabar
 OPEN.el.addEventListener('pointerdown', e => { e.preventDefault(); OPEN.skip = true; });
 window.addEventListener('keydown', () => { OPEN.skip = true; }, { once: true });
@@ -15,6 +15,7 @@ function openHull() {
 function openTick(dt) {
   if (!OPEN.on) return; const O = OPEN; if (O.el.hidden) { openEnd(); return; }
   if (++O.n < 4) return; // espera os primeiros quadros do 3D
+  if (!O.ready && performance.now() - (window.__openT || 0) < 45000) return; // e os desenhos das abas; depois de 45 s abre mesmo assim e o resto sai com o jogo andando
   if (O.skip || !THREEOK || reducedMo()) { if (!O.fade) { O.fade = true; O.el.classList.add('sai'); setTimeout(openEnd, 250); } return; }
   const hull = openHull(), c = hull ? hull.c : { x: parseFloat(O.el.style.getPropertyValue('--ox')), y: parseFloat(O.el.style.getPropertyValue('--oy')) };
   if (hull && !O.placed) { O.placed = true; O.el.style.setProperty('--ox', c.x.toFixed(1) + 'px'); O.el.style.setProperty('--oy', c.y.toFixed(1) + 'px'); if (!INTRO.on) try { localStorage.setItem(innerWidth <= 860 ? 'torre-cristal-c' : 'torre-cristal-p', (c.x / innerWidth).toFixed(4) + ',' + (c.y / innerHeight).toFixed(4)); } catch (e) {} }

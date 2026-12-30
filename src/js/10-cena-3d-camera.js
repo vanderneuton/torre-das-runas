@@ -10,8 +10,11 @@ function skyDome(n, dusk, war) { // chamado depois do clima, que já acinzentou 
   u.hz.value.copy(bg).lerp(SKYD.white, 0.22 * (1 - n) * (1 - WX.cl * 0.6)).lerp(SKYD.warm, dusk * 0.35);
   u.top.value.copy(bg).lerp(SKYD.deep, 0.55 * (1 - n) * (1 - WX.cl * 0.7)).lerp(SKYD.deepN, 0.5 * n); if (war) u.top.value.lerp(SKY_WAR, 0.4);
   u.glow.value.copy(SKYD.sun).lerp(SKYD.warm, dusk); u.sk.value = (1 - n) * (1 - 0.7 * WX.cl);
-  u.sunD.value.copy(sunSpr.position).normalize(); u.moonD.value.copy(moonSpr.position).normalize(); u.mk.value = n;
+  u.sunD.value.copy(sunSpr.position).normalize(); u.moonD.value.copy(moonSpr.position).normalize(); u.mk.value = n; u.t.value = (performance.now() / 1000) % 5000;
+  { let g = Math.atan2(camera.position.x, camera.position.z) - (SKYD.g || 0); g -= Math.round(g / 6.2832) * 6.2832; SKYD.g = (SKYD.g || 0) + g; u.giro.value = SKYD.g; } // giro sem salto na volta completa
 }
+const _corF = {}, corFixa = h => _corF[h] || (_corF[h] = C(h)); // cores que o céu consulta todo quadro: criadas uma vez só (não mudar o valor)
+const _solP = THREEOK ? new THREE.Vector3() : null;
 function updateWorld(dt, t) {
   const stg = stageOf(fi() + 1); if (stg !== builtFloors) { buildTower(stg); }
   { const gy = towerGrow(fi() + 1); TOWER_GY += (gy - TOWER_GY) * Math.min(1, dt * 1.5); if (towerG && !INTRO.on) { towerG.scale.set(TS, TS * TOWER_GY, TS); TH = towerG.userData.fl * FH * TS * TOWER_GY; } }
@@ -24,24 +27,25 @@ function updateWorld(dt, t) {
   scene.background.copy(tmpC); if (scene.fog) scene.fog.color.copy(tmpC);
   if (cloudWall) cloudWall.material.color.setRGB(1 - n * 0.6, 1 - n * 0.58, 1 - n * 0.45);
   stars.material.opacity = Math.max(0, n * 1.2 - 0.2);
-  MAT.stone.emissiveIntensity = 0.55 + 0.35 * Math.sin(t * 1.4) + n * 0.4; // runas da torre pulsam (mais fortes à noite)
+  MAT.runa.emissiveIntensity = 0.55 + 0.35 * Math.sin(t * 1.4) + n * 0.4; // cristais da torre e da muralha pulsam (mais fortes à noite)
   updateFlies(t, n, war); updateShoot(dt, n, war); updateAurora(t, n, war); updatePond(dt, t, n, war); updateGarden(dt, t, war); updateWell(dt, t, war); updateCastle(dt, t);
   // sol e lua em arco
   const pDay = CYC.phase === 'day' ? 1 - CYC.left / DAY_LEN : 1;
-  const sa = lerp(0.25, 2.9, pDay); const sunPos = new THREE.Vector3(Math.cos(sa) * 330, Math.sin(sa) * 400 * (1 - n) + 60, -330);
+  const sa = lerp(0.25, 2.9, pDay); const sunPos = _solP.set(Math.cos(sa) * 330, Math.sin(sa) * 400 * (1 - n) + 60, -330);
   sunSpr.position.copy(sunPos); sunSpr.material.opacity = 1 - n;
   moonSpr.position.set(-260, 330 * n + 40, -330); moonSpr.material.opacity = n;
   if (n > 0.5) sunLight.position.copy(moonSpr.position).multiplyScalar(0.4); else sunLight.position.set(Math.cos(sa) * 30, 34 + Math.sin(sa) * 16, 22);
   sunLight.target.position.set(0, TH / 2, 0);
-  sunLight.color.set(n > 0.5 ? '#9fb0ff' : '#ffe9c4').lerp(C('#ffa070'), dusk * 0.6);
-  { const pw = CYC.phase === 'day' ? Math.min(1, Math.max(0, (pDay - 0.62) / 0.3)) : 0, dk = war ? 0 : Math.max(dusk, pw * pw * (3 - 2 * pw) * 0.9); if (MT_MAT) MT_MAT.color.set('#ffffff').lerp(C('#ffb0a8'), dk * 0.75); // montanhas ficam rosadas no fim da tarde
-    if (sunSpr.material.color) sunSpr.material.color.set('#ffffff').lerp(C('#ff9a5a'), dk);
+  sunLight.color.set(n > 0.5 ? '#9fb0ff' : '#ffe9c4').lerp(corFixa('#ffa070'), dusk * 0.6);
+  { const pw = CYC.phase === 'day' ? Math.min(1, Math.max(0, (pDay - 0.62) / 0.3)) : 0, dk = war ? 0 : Math.max(dusk, pw * pw * (3 - 2 * pw) * 0.9); if (MT_MAT) MT_MAT.color.set('#ffffff').lerp(corFixa('#ffb0a8'), dk * 0.75); // montanhas ficam rosadas no fim da tarde
+    if (sunSpr.material.color) sunSpr.material.color.set('#ffffff').lerp(corFixa('#ff9a5a'), dk);
     const q = Math.round(dk * 50) / 50; if (q !== DUSKV.k) { DUSKV.k = q; document.body.style.setProperty('--dusk', q); document.body.classList.toggle('dusk', q > 0); } }
   sunLight.intensity = lerp(1.2, 0.45, n); BLOOD.k += ((BLOOD.on && war ? 1 : 0) - BLOOD.k) * Math.min(1, dt * 0.8); document.body.classList.toggle('blood', BLOOD.k > 0.05); if (BLOOD.k > 0.05) document.body.style.setProperty('--bk', BLOOD.k.toFixed(2)); if (BLOOD.k > 0.01) { sunLight.color.lerp(BLOOD.light, 0.9 * BLOOD.k); hemi.color.lerp(BLOOD.light, 0.8 * BLOOD.k); hemi.groundColor.lerp(BLOOD.sky, 0.6 * BLOOD.k); sunLight.intensity += 0.45 * BLOOD.k; moonSpr.material.color.setRGB(1, 1 - 0.7 * BLOOD.k, 1 - 0.75 * BLOOD.k); moonSpr.scale.setScalar(70 * (1 + 0.6 * BLOOD.k)); }
-  hemi.color.set('#e6ecff').lerp(C('#9fb6ff'), n); hemi.groundColor.set('#4a5a3a').lerp(C('#1a2030'), n);
+  hemi.color.set('#e6ecff').lerp(corFixa('#9fb6ff'), n); hemi.groundColor.set('#4a5a3a').lerp(corFixa('#1a2030'), n);
   hemi.intensity = lerp(0.5, 0.42, n);
   MAT.win.emissiveIntensity = lerp(0.25, 1.6, n) + Math.sin(t * 2) * 0.05;
   if (IM) IM.flat.emissiveIntensity = lerp(0.1, 0.5, n); // salas de dentro acendem à noite
+  if (CASA_M) CASA_M.dentro.emissiveIntensity = lerp(0.12, 0.6, n);
   // cristal
   pulse = Math.max(0, pulse - dt * 3);
   crystal.position.set(0, TH + CRY_Y + Math.sin(t * 1.4) * 0.25, 0);
@@ -76,6 +80,8 @@ function updateWorld(dt, t) {
     warD = td * k;
   }
   reinoCamera(dt, _camA, _lookA, aspect); // v287: câmera perto de um vilarejo
+  lagoCamera(dt, _camA, _lookA, aspect);
+  gigCamera(dt, _camA, _lookA);
   if (INTRO.on && INTRO.cam) { _camA.copy(INTRO.cam); _lookA.copy(INTRO.look); }
   camera.position.copy(_camA); { const sh = Math.max(AWK.shake, FXK.shake); if (sh > 0) { const k = sh * 0.35; camera.position.x += (Math.random() - 0.5) * k; camera.position.y += (Math.random() - 0.5) * k; } } camera.lookAt(_lookA);
   // v262 (pedido do Vander): ao afastar o zoom a névoa recua junto com a câmera, então a vila não some no branco

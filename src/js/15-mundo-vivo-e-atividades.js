@@ -108,9 +108,12 @@ function constTick(dt) {
 function renderAtlas() {
   const L = $('atlasList'); if (!L) return; L.innerHTML = '';
   CONSTS.forEach(C => { const n = S.consts[C.id] || 0, d = document.createElement('div'); d.className = 'atl' + (n ? ' on' : '');
-    const pts = C.p.map(([u, v]) => `${4 + u * 52},${4 + v * 36}`).join(' ');
-    d.innerHTML = `<svg viewBox="0 0 60 44"><polyline points="${pts}${C.close ? ' ' + (4 + C.p[0][0] * 52) + ',' + (4 + C.p[0][1] * 36) : ''}" fill="none" stroke="${n ? '#fff1a8' : '#4a5278'}" stroke-width="2"/>${C.p.map(([u, v]) => `<circle cx="${4 + u * 52}" cy="${4 + v * 36}" r="2.6" fill="${n ? '#ffffff' : '#5a6390'}"/>`).join('')}</svg><b></b><small></small>`;
-    d.querySelector('b').textContent = n ? C.name : '???'; d.querySelector('small').textContent = n ? `${n}× desenhada` : 'Ainda não vista'; L.appendChild(d); });
+    const X = u => 26 + u * 68, Y = v => 17 + v * 48, pts = C.p.map(([u, v]) => `${X(u)},${Y(v)}`).join(' ');
+    const linha = pts + (C.close ? ' ' + X(C.p[0][0]) + ',' + Y(C.p[0][1]) : ''), ponta = (x, y, r, cor, s) => `<path d="M${x} ${y - r}l${r * .3} ${r * .7} ${r * .7} ${r * .3}-${r * .7} ${r * .3}-${r * .3} ${r * .7}-${r * .3}-${r * .7}-${r * .7}-${r * .3} ${r * .7}-${r * .3}Z" fill="${cor}"${s ? ' stroke="#05060c" stroke-width="2" stroke-linejoin="round" paint-order="stroke"' : ''}/>`;
+    // céu com morros embaixo; a constelação achada acende em ouro
+    d.innerHTML = `<svg viewBox="0 0 120 92" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="120" height="92" fill="${n ? '#2b3fae' : '#1a2358'}"/><circle cx="60" cy="40" r="44" fill="${n ? '#3a54cc' : '#202b68'}"/>${[[10, 14], [108, 20], [16, 58], [104, 60], [52, 6], [90, 8]].map(([x, y], i) => ponta(x, y, 2 + i % 3, n ? '#cfe0ff' : '#4a5796')).join('')}
+      <path d="M-4 84Q18 70 40 80T84 78T124 74V96H-4Z" fill="${n ? '#1a2468' : '#121840'}"/><polyline points="${linha}" fill="none" stroke="#05060c" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${linha}" fill="none" stroke="${n ? '#ffd36a' : '#46528e'}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${C.p.map(([u, v]) => ponta(X(u), Y(v), n ? 8 : 6, n ? '#fff6c8' : '#6a78b8', 1)).join('')}</svg><b></b><small></small>`;
+    d.querySelector('b').textContent = n ? C.name : '???'; d.querySelector('small').textContent = n ? `Desenhada ${n} ${n > 1 ? 'vezes' : 'vez'}` : 'Ainda não vista'; L.appendChild(d); });
   $('atlasBonus').textContent = `+${2 * constFound()}% de produção`; renderFishLog();
 }
 /* ================= BESTIÁRIO (v152) ================= */
@@ -126,14 +129,23 @@ function bestAdd(f, sc) {
   BESTV.dirty = true;
 }
 const BESTV = { pics: {}, dirty: true, pop: '' };
-function foeThumb(f) {
-  if (BESTV.pics[f.id] !== undefined || !THREEOK) return BESTV.pics[f.id] || '';
-  try { if (!thumbInit()) return (BESTV.pics[f.id] = ''); thumbFree();
-    const m = outline(FOE_MODELS[f.id]()); m.rotation.y = 0.55; thumbS.add(m); m.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(m), c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3()).length();
-    thumbCam.position.set(c.x, c.y + sz * 0.18, c.z + sz * 1.25); thumbCam.lookAt(c); thumbR.render(thumbS, thumbCam);
-    BESTV.pics[f.id] = thumbR.domElement.toDataURL(); thumbS.remove(m); disposeTree(m);
-  } catch (e) { BESTV.pics[f.id] = ''; }
+const FOE_POSE = { lobo: 0.7, morcego: 0.3, gosma: 0.3, ogro: 0.3, arqueiro: 0.35 }; // de que lado cada monstro aparece no retrato
+function foeFotos() { // retratos guardados no aparelho, para o 3D não refazer os 12 toda vez que o jogo abre
+  if (BESTV.sig) return; let h = 5381; for (const k in BLENDER) if (k.startsWith('m_')) for (const x of BLENDER[k]) { const t = String(x); for (let i = 0; i < t.length; i += 7) h = (h * 33 + t.charCodeAt(i)) | 0; }
+  for (const f of FOES) { const t = FOE_MODELS[f.id].toString(); for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0; }
+  BESTV.sig = (h >>> 0).toString(36);
+}
+async function foeAbre() { foeFotos(); const c = await jogoBanco(null, 'torre-monstros'); if (c && c.sig === BESTV.sig) { BESTV.pics = Object.assign(c.pics, BESTV.pics); BESTV.dirty = true; } }
+function foeThumb(f) { // igual ao retrato dos familiares: grande, com a linha preta em volta
+  if (!THREEOK) return ''; foeFotos(); if (BESTV.pics[f.id] !== undefined) return BESTV.pics[f.id];
+  try { if (!thumbInit()) return ''; thumbR.setSize(384, 384); const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.0085;
+    const m = outline(FOE_MODELS[f.id]()), u = m.userData; if (u.shoot) u.shoot(0, 0.3); else if (u.walk) u.walk(0.3); m.rotation.y = FOE_POSE[f.id] === undefined ? 0.45 : FOE_POSE[f.id]; thumbS.add(m); m.updateMatrixWorld(true);
+    const box = new THREE.Box3(), q = new THREE.Box3(); m.traverse(n => { if (n.isMesh && !n.userData.isHull && n.visible) { if (!n.geometry.boundingBox) n.geometry.computeBoundingBox(); box.union(q.copy(n.geometry.boundingBox).applyMatrix4(n.matrixWorld)); } });
+    const c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3()).length();
+    thumbCam.position.set(c.x, c.y + sz * 0.2, c.z + sz * 1.45); thumbCam.lookAt(c); thumbR.render(thumbS, thumbCam);
+    BESTV.pics[f.id] = thumbRecorta(thumbR.domElement); thumbS.remove(m); disposeTree(m); lin.value = lin0; thumbR.setSize(96, 96); thumbFree();
+    if (FOES.every(x => BESTV.pics[x.id])) jogoBanco({ sig: BESTV.sig, pics: { ...BESTV.pics } }, 'torre-monstros');
+  } catch (e) { BESTV.pics[f.id] = BESTV.pics[f.id] || ''; }
   return BESTV.pics[f.id];
 }
 function renderBestiary() {
@@ -173,8 +185,8 @@ const CV = { upg: null, rel: null, lib: null, tre: null, cos: null };
 function cardOpen(tab, v) {
   const P = $('panel-' + tab); if (!P) return; CV[tab] = v || null;
   const view = !v ? '' : tab + ':' + v;
-  P.querySelector('[data-cards]').hidden = !!v; P.querySelectorAll('.cview').forEach(e => e.hidden = e.dataset.view !== view); P.scrollTop = 0;
-  if (!v) { playCards(tab); return; }
+  P.querySelector('[data-cards]').hidden = !!v; P.querySelectorAll('.cview').forEach(e => e.hidden = e.dataset.view !== view); P.scrollTop = 0; queueMicrotask(salaPinta);
+  if (!v) { if (tab === 'cos') renderWardrobe(); playCards(tab); return; }
   if (tab === 'upg') { FORGEV.sig = ''; FUSV.sig = ''; CASTLEV.sig = ''; renderShop(true); }
   GARV.on = tab === 'lib' && v === 'gar';
   if (tab === 'lib') { RESV.sig = ''; CONTRV.sig = ''; COFREV.sig = ''; dailyKey = ''; renderLib(); renderAlq(); renderDaily(); renderContr(); renderCofre(); if (v === 'exp') { $('expList').dataset.sig = ''; renderExps(); } if (v === 'gar') { GARV.sig = ''; renderGarden(); } }
@@ -192,7 +204,7 @@ function playCards(tab) { if (matchMedia('(hover: hover) and (pointer: fine)').m
 const _cc = {};
 function ccSet(id, tx, dot) { if (_cc[id] !== tx) { _cc[id] = tx; const e = $(id); if (e) e.textContent = tx; } const d = $(id + 'D'); if (d && d.hidden === !!dot) d.hidden = !dot; }
 function renderCards() {
-  const tab = curTab; if (!(tab in CV) || CV[tab]) return;
+  const tab = curTab; if (!(tab in CV)) return; // v295: também com uma tela de dentro aberta, porque a etiqueta da sala usa o mesmo texto do cartão
   try {
     if (tab === 'upg') {
       const bn = $('buyAll').hidden ? '' : $('buyAllN').textContent; ccSet('ccUpg', bn ? `Dá para comprar ${bn.replace(/[()]/g, '')}` : 'Comprar melhorias', !!bn);
@@ -218,11 +230,11 @@ function renderCards() {
       { const f = festaAgora(), F = festaDe(f || festaProx().id); ccSet('ccFest', f ? `${F.nome} · ${festaN(f)}/${F.meta}` : `${F.nome} ${festaFalta(festaProx().dias)}`, !!f && !festaN(f)); }
       { const nv = VILAS.reduce((a, V) => a + vilaS(V.id).lv, 0), nc = VILAS.reduce((a, V) => a + vilaS(V.id).n, 0); ccSet('ccReino', !reinoOpen() ? `Círculo Estelar ${REINO_CIRC}` : nc ? `${nc} carroça${nc > 1 ? 's' : ''} esperando` : nv ? `Vilarejos ${nv}/${VILAS.length * VILA_MAX}` : 'Vilarejos na névoa', reinoAviso() || (reinoOpen() && !nv)); }
       const K = S.cofre || {}; ccSet('ccCofre', K.amt > 0 ? `Rendendo +${Math.round(cofreBonus() * 100)}%` : 'Cofre vazio', !!COFREV.ripe);
-      ccSet('ccExp', expDone() ? 'Voltou com uma bolsa!' : petAway() ? `Volta em ${fmtTime(Math.max(0, (S.pet.exp.end - Date.now()) / 1000))}` : 'Pronta para explorar', expDone());
+      ccSet('ccExp', expDone() ? 'Voltou com uma bolsa!' : petAway() ? `Volta em ${atTempo(Math.max(0, (S.pet.exp.end - Date.now()) / 1000))}` : 'Pronta para explorar', expDone());
       { const gc = document.querySelector('[data-cv="lib:gar"]'); if (gc && gc.hidden === gardenOpen()) gc.hidden = !gardenOpen(); } // v259: o jardim só aparece com a Expansão 2
       const gr = gardenReadyN(); ccSet('ccGar', gr ? `${gr} planta${gr > 1 ? 's' : ''} para colher!` : 'Plantas crescendo', gr > 0);
-      const R_ = S.res && S.res.cur; ccSet('ccLib', R_ ? (Date.now() >= S.res.end ? 'Livro pronto!' : 'Lendo um livro…') : 'Escolha um livro para ler', !!R_ && Date.now() >= S.res.end);
-      const A = S.alq || {}; ccSet('ccAlq', A.cur ? (Date.now() >= A.end ? 'Elixir pronto!' : 'Preparando...') : 'Prepare um elixir', !!A.cur && Date.now() >= A.end);
+      const R_ = S.res && S.res.cur; ccSet('ccLib', R_ ? (Date.now() >= S.res.end ? 'Livro pronto!' : 'Lendo um livro') : 'Escolha um livro para ler', !!R_ && Date.now() >= S.res.end);
+      const A = S.alq || {}; ccSet('ccAlq', A.cur ? (Date.now() >= A.end ? 'Elixir pronto!' : 'Elixir no fogo') : 'Prepare um elixir', !!A.cur && Date.now() >= A.end);
     }
   } catch (e) {}
 }
@@ -232,6 +244,19 @@ const fmtPct = v => nfmt(v * 100, 1) + '%';
 // ali ela para e espera você. As Vigílias da Árvore Rúnica aumentam o tempo (Vigília Eterna: sem limite).
 const offWaveHrs = () => enchLvl('eternavig') ? Infinity : 1 + 2 * enchLvl('sentinela') + 6 * enchLvl('atalaia');
 function offPool(n) { const p = n < 3 ? [0] : n < 6 ? [0, 1] : n < 9 ? [0, 1, 2] : n < 14 ? [0, 1, 2, 4, 4] : n < 19 ? [0, 1, 2, 4, 4, 5] : n < 30 ? [0, 1, 2, 4, 4, 5, 6] : [0, 1, 2, 4, 4, 5, 6, 8]; if (n >= 7) p.push(9); if (n >= 12) p.push(10); if (n >= 24) p.push(11); return p; }
+// Pedido do Vander (2026-12-26): hordas mais difíceis. Depois de uma vitória a torre pula as hordas que derrubaria antes de alguém chegar perto (HFACIL segundos de tiros)
+// e vai direto às que dão trabalho. Nunca pula um chefe acima do recorde e, num Desafio do Despertar, só pula até a metade da meta.
+const HFACIL = 12;
+function hordaPeso(n) { // segundos de tiros que a horda n pede da torre
+  const lvl = n + 2 * hordeFi(), pool = offPool(n), cnt = waveCount(n) + 2 * pactLvl('multidao'), hp = waveHp(lvl) * pactMul.hp(); let t = 0;
+  const vida = f => f.hp * (f.boss ? 1 + 0.6 * pactLvl('coroa') : 1) * (f.split ? 1.6 : 1) * (f.summon ? 1.5 : 1) / (f.armor ? 1 - f.armor : 1);
+  for (let i = 0; i < cnt; i++) t += vida(FOES[pool[(i * 7 + n) % pool.length]]); if (n % 5 === 0) t += vida(n % 25 === 0 ? FOES[7] : FOES[3]);
+  return t * hp / shotDps();
+}
+function hordaProx(n) { // a horda que vem depois de vencer a n
+  let p = n + 1; const D = desDe(S.des && S.des.on), rec = Math.max(S.bestWave || 0, n), teto = Math.min((Math.floor(rec / 5) + 1) * 5, D ? Math.floor(desAlvo(D) / 2) : Infinity);
+  while (p < teto && hordaPeso(p) <= HFACIL) p++; return p;
+}
 function simWave(n) { // devolve os segundos que a torre levou para vencer a horda n sozinha, ou 0 se ela perde
   const lvl = n + 2 * hordeFi(), pool = offPool(n), cnt = waveCount(n) + 2 * pactLvl('multidao'), q = [];
   for (let i = 0; i < cnt; i++) q.push(FOES[pool[(i * 7 + n) % pool.length]]); if (n % 5 === 0) q.push(n % 25 === 0 ? FOES[7] : FOES[3]);
@@ -269,13 +294,13 @@ function offlineWaves(sec) {
     const tw = simWave(n); if (!tw) { out.stop = 'forte'; break; }
     left -= need + tw + 8; const lvl = n + 2 * hordeFi(), cnt = waveCount(n) + 2 * pactLvl('multidao') + (n % 5 === 0 ? 1 : 0), lm = lootMult() * pactMul.loot();
     const sh = Math.ceil(shardPer(lvl) * lm) * cnt + (n % 5 === 0 ? Math.ceil(shardPer(lvl) * 7 * lm) : 0) + Math.ceil(shardPer(lvl) * 3 * lm);
-    S.shards += sh; out.sh += sh; S.kills = (S.kills || 0) + cnt; S.bestWave = Math.max(S.bestWave, n); S.wave = n + 1; desVence(n); S.serie = (S.serie || 0) + 1; out.won++;
+    const px = hordaProx(n); S.shards += sh; out.sh += sh; S.kills = (S.kills || 0) + cnt; S.bestWave = Math.max(S.bestWave, n); S.wave = px; desVence(n); S.serie = (S.serie || 0) + 1; out.won++; out.last = n;
   }
   out.to = S.wave; return out;
 }
 function offWaveTxt(ow) {
   const st = ow.stop === 'forte' ? ` Ela parou na horda ${ow.to}, que é forte demais para ela sozinha.` : ow.stop === 'tempo' ? ` Ela parou porque o tempo de vigília acabou (${offWaveHrs()} h; a Árvore Rúnica aumenta).` : '';
-  return ow.won ? `A torre venceu ${ow.won} horda${ow.won > 1 ? 's' : ''} sozinha (até a horda ${ow.to - 1}) e juntou ${fmt(ow.sh)} Fragmentos.${st}` : `A torre não conseguiu vencer a horda ${ow.to} sozinha. Volte para ajudá-la com toques e feitiços!`;
+  return ow.won ? `A torre venceu ${ow.won} horda${ow.won > 1 ? 's' : ''} sozinha (até a horda ${ow.last}) e juntou ${fmt(ow.sh)} Fragmentos.${st}` : `A torre não conseguiu vencer a horda ${ow.to} sozinha. Volte para ajudá-la com toques e feitiços!`;
 }
 /* ================= BEM-VINDO DE VOLTA (v154) ================= */
 const AWAY = { v: 0, done: true, sum: null };
@@ -296,7 +321,7 @@ function awaySim(earned) {
 }
 function awayNotes() {
   const L = AWAYN.notes, ul = $('awayNotes'); if (!ul) return; $('awayNoteSec').hidden = !L.length; $('awayNoteN').textContent = L.length > 1 ? `(${L.length})` : '';
-  for (let i = ul.children.length; i < L.length; i++) { const [msg, ico] = L[i], li = document.createElement('li'); li.innerHTML = '<canvas></canvas><span></span>'; li.lastChild.textContent = msg; try { const ic = ico || toastIco(msg); drawIcon(li.firstChild, ic[0], ic[1]); } catch (e) { li.firstChild.remove(); } ul.appendChild(li); }
+  for (let i = ul.children.length; i < L.length; i++) { const [msg, ico] = L[i], li = document.createElement('li'), tx = document.createElement('span'); tx.textContent = msg; li.append(medalhao(...avisoArte(msg, ico)), tx); ul.appendChild(li); }
 }
 // v253 (pedido do Vander): painel "De onde vem sua mana": todos os bônus de produção ativos, do maior para o menor
 function manaSources() {
@@ -378,13 +403,7 @@ const SEEDS = [
   { id: 'estrela', name: 'Flor-estrela', dur: 7200, cost: 1200, txt: '×1,5 na produção por 20 min', ok: () => fi() >= 10, need: 'Círculo Estelar 11' },
   { id: 'lirio', name: 'Lírio-lunar', dur: 28800, cost: 3600, txt: '3 h de produção e xp para a raposa', ok: () => S.awakenings >= 1, need: '1 Despertar' },
 ];
-const SEED_ICO = {
-  luz: '<svg viewBox="0 0 40 40"><path d="M20 36V18M20 26l-7-6M20 24l7-7" stroke="#2f8a4a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="20" cy="14" r="6" fill="#fff3a0" stroke="#05060c" stroke-width="2"/><circle cx="12" cy="19" r="4" fill="#ffe066" stroke="#05060c" stroke-width="2"/><circle cx="28" cy="16" r="4" fill="#ffe066" stroke="#05060c" stroke-width="2"/></svg>',
-  cogu: '<svg viewBox="0 0 40 40"><path d="M16 36v-12h8v12Z" fill="#f2ead8" stroke="#05060c" stroke-width="2"/><path d="M6 25c0-10 6-16 14-16s14 6 14 16Z" fill="#9a5ae0" stroke="#05060c" stroke-width="2.4"/><circle cx="14" cy="19" r="2.4" fill="#e8dcff"/><circle cx="24" cy="15" r="2" fill="#e8dcff"/><circle cx="27" cy="21" r="2.2" fill="#e8dcff"/></svg>',
-  estrela: '<svg viewBox="0 0 40 40"><path d="M20 38V22" stroke="#2f8a4a" stroke-width="3"/><path d="M20 4l4.5 9.5 10 1.3-7.3 7 1.9 10L20 27l-9.1 4.8 1.9-10-7.3-7 10-1.3Z" fill="#ffd36a" stroke="#05060c" stroke-width="2.2" stroke-linejoin="round"/><circle cx="20" cy="17" r="3.5" fill="#ff8a3a"/></svg>',
-  lirio: '<svg viewBox="0 0 40 40"><path d="M20 38V24" stroke="#2f8a4a" stroke-width="3"/><path d="M20 26c-9-2-13-10-12-18 5 3 9 8 12 18Zm0 0c9-2 13-10 12-18-5 3-9 8-12 18Zm0 0c-3-8-3-16 0-22 3 6 3 14 0 22Z" fill="#dfe8ff" stroke="#05060c" stroke-width="2.2" stroke-linejoin="round"/><circle cx="20" cy="20" r="2" fill="#9fd8ff"/></svg>',
-};
-const GARV = { on: false, sig: '', g: null, plots: [], built: [] , spark: null };
+const GARV = { on: false, sig: '', sel: -1, g: null, plots: [], built: [] , spark: null };
 const GARDEN_POS = { a: 0.9, r: 26 }, GARDEN_X = Math.sin(0.9) * 26, GARDEN_Z = Math.cos(0.9) * 26; // v259: dentro da muralha
 const gardenMult = () => S.garden && S.garden.buff > Date.now() ? 1.5 : 1;
 const gardenSlots = () => 3 + (fi() >= 7 ? 1 : 0) + (fi() >= 14 ? 1 : 0) + (S.awakenings >= 1 ? 1 : 0);
@@ -415,62 +434,38 @@ function gardenHit(x, y) {
     if (Math.hypot(s.x - x, s.y - y) < 36) { gardenHarvest(i); return true; } }
   return false;
 }
-function renderGarden() {
-  if (!GARV.on) return; const k = gardenSlots(), now = Date.now(), L = $('garPlots');
-  const sig = k + '|' + SEEDS.map(s => s.ok() ? 1 : 0).join('') + '|' + S.garden.plots.slice(0, k).map(p => p ? p.s + (plotGrowth(p, now) >= 1 ? 'r' : 'g') : '-').join(',') + '|' + Math.floor(now / 1000);
-  if (sig.split('|').slice(0, 3).join('|') !== GARV.sig.split('|').slice(0, 3).join('|')) {
-    L.innerHTML = '';
-    for (let i = 0; i < 6; i++) { const d = document.createElement('div'); d.className = 'gplot'; L.appendChild(d);
-      if (i >= k) { const miss = [[fi() >= 7, 'Abre no Círculo Estelar 8'], [fi() >= 14, 'Abre no Círculo Estelar 15'], [S.awakenings >= 1, 'Abre com 1 Despertar']].filter(c => !c[0]); d.classList.add('lock'); d.innerHTML = `<div class="gico">🔒</div><b>Canteiro fechado</b><small>${(miss[i - k] || [0, ''])[1]}</small>`; continue; }
-      const p = gardenPlot(i);
-      if (!p) { d.classList.add('empty'); d.innerHTML = '<b>Canteiro vazio</b><small>Escolha uma semente:</small><div class="gseeds"></div>'; const R = d.querySelector('.gseeds');
-        SEEDS.forEach(sd => { const b = document.createElement('button'); b.type = 'button'; b.className = 'gseed'; b.dataset.seed = sd.id; b.dataset.i = i;
-          b.innerHTML = `${SEED_ICO[sd.id]}<span></span><em></em>`; b.querySelector('span').textContent = sd.name; b.querySelector('em').textContent = sd.ok() ? `${fmtTime(sd.dur * (1 - 0.04 * amz('elfica')) * (has('regador') ? 0.75 : 1))}` : sd.need; b.title = sd.ok() ? `${sd.name}: ${sd.txt}` : `Abre com ${sd.need}`;
-          if (!sd.ok()) b.disabled = true; b.addEventListener('click', () => gardenPlant(i, sd.id)); R.appendChild(b); });
-        continue; }
-      const sd = SEEDS.find(s => s.id === p.s), rd = plotGrowth(p, now) >= 1; d.classList.add(rd ? 'ready' : 'grow');
-      d.innerHTML = `<div class="gico">${celStr(SEED_ICO[p.s])}</div><b></b><small class="gtxt"></small><div class="meter"><i></i></div>${rd ? '<button class="btn small" type="button">Colher</button>' : ''}`;
-      d.querySelector('b').textContent = sd.name; if (rd) d.querySelector('button').addEventListener('click', () => { gardenHarvest(i); renderGarden(); });
-    }
+const seedDur = sd => Math.round(sd.dur * (1 - 0.04 * amz('elfica')) * (has('regador') ? 0.75 : 1));
+function renderGarden() { // em cima os seis canteiros; embaixo, o que dá para fazer no canteiro escolhido
+  if (!GARV.on) return; const k = gardenSlots(), now = Date.now(), L = $('garPlots'), B = $('garSel'), P = Array.from({ length: k }, (_, i) => gardenPlot(i)), pronta = p => plotGrowth(p, now) >= 1;
+  if (GARV.sel < 0 || GARV.sel >= k) { const v = P.findIndex(p => !p); GARV.sel = v < 0 ? 0 : v; }
+  const sig = [k, GARV.sel, SEEDS.map(s => s.ok() ? 1 : 0).join(''), P.map(p => p ? p.s + (pronta(p) ? 'r' : plotGrowth(p, now) < 0.3 ? 'b' : 'g') : '-').join()].join('|'), sel = P[GARV.sel];
+  if (sig !== GARV.sig) { GARV.sig = sig;
+    L.innerHTML = Array.from({ length: 6 }, (_, i) => { const p = P[i], falta = i < k ? '' : ([[fi() >= 7, 'Círculo Estelar 8'], [fi() >= 14, 'Círculo Estelar 15'], [S.awakenings >= 1, '1 Despertar']].filter(c => !c[0])[i - k] || [0, ''])[1], r = p && pronta(p);
+      return `<button type="button" class="avc${i >= k ? ' lock' : !p ? ' vazio' : r ? ' pronta' : ''}${i === GARV.sel ? ' sel' : ''}" data-i="${i}"${i >= k ? ' disabled' : ` aria-pressed="${i === GARV.sel}"`}><span class="vaso">${atImg('terra')}${p ? atImg(plotGrowth(p, now) < 0.3 ? 'broto' : 'pl_' + p.s, 'pl') : i < k ? '<i class="mais"></i>' : ''}</span><b>${i >= k ? 'Fechado' : !p ? 'Vazio' : r ? 'Colher' : SEEDS.find(s => s.id === p.s).name}</b><small>${falta}</small></button>`; }).join('');
+    const sd = sel && SEEDS.find(s => s.id === sel.s);
+    B.innerHTML = sel ? `<div class="avl${pronta(sel) ? ' ok' : ''}"><div class="plc muda">${atImg('pl_' + sel.s)}</div><div class="cx"><h3>${sd.name}</h3><p>Dá ${sd.txt}.</p>${pronta(sel) ? '<button class="btn" type="button" data-colhe>Colher</button>' : '<span class="runeBar"><i></i></span><p class="avon">Pronta em <b></b></p>'}</div></div>`
+      : '<h3 class="avt">Escolha uma semente</h3>' + SEEDS.map(s => `<div class="avl${s.ok() ? '' : ' fechada'}"><div class="plc muda">${atImg('pl_' + s.id)}</div><div class="cx"><h3>${s.ok() ? s.name : '???'}</h3>${s.ok() ? `<p>Dá ${s.txt}.</p><div class="ave"><span class="avm">Cresce em ${atTempo(seedDur(s))}</span></div><button class="btn" type="button" data-seed="${s.id}"></button>` : `<p>Abre com ${s.need}.</p>`}</div></div>`).join('');
   }
-  GARV.sig = sig;
-  [...L.children].forEach((d, i) => { const p = S.garden.plots[i]; if (!p || i >= k) { d.querySelectorAll('.gseed').forEach(b => { const sd = SEEDS.find(s => s.id === b.dataset.seed); if (sd.ok()) { const gr = reinoS().sem > 0, c = gr ? 0 : seedCost(sd); b.classList.toggle('poor', S.mana < c); { const h = `${gr ? 'Grátis' : priceH('mana', c)} · ${fmtTime(Math.round(sd.dur * (1 - 0.04 * amz('elfica')) * (has('regador') ? 0.75 : 1)))}`, em = b.querySelector('em'); if (em.dataset.h !== h) { em.dataset.h = h; em.innerHTML = h; } } } }); return; }
-    const g = plotGrowth(p, now), m = d.querySelector('.meter > i'), t = d.querySelector('.gtxt'); if (m) m.style.width = (g * 100).toFixed(1) + '%';
-    if (t) t.textContent = g >= 1 ? SEEDS.find(s => s.id === p.s).txt : `Pronta em ${fmtTime(Math.ceil((p.t0 + p.dur * 1000 - now) / 1000))}`; });
-  const rn = gardenReadyN(); $('garAll').hidden = rn < 2;
-  const bf = (S.garden.buff || 0) - now; $('garBuff').hidden = !(bf > 0); if (bf > 0) $('garBuff').textContent = `Flor-estrela: produção ×1,5 por mais ${fmtTime(Math.ceil(bf / 1000))}`;
+  P.forEach((p, i) => { if (!p) return; const g = plotGrowth(p, now), e = L.children[i], im = e.querySelector('.pl'); if (im && g >= 0.3) im.style.setProperty('--k', (0.55 + 0.45 * g).toFixed(2)); if (g < 1) atTexto(e.querySelector('small'), atTempo((p.t0 + p.dur * 1000 - now) / 1000)); else atTexto(e.querySelector('small'), SEEDS.find(s => s.id === p.s).name); });
+  if (sel && !pronta(sel)) { B.querySelector('.runeBar i').style.width = (plotGrowth(sel, now) * 100).toFixed(1) + '%'; atTexto(B.querySelector('.avon b'), atTempo((sel.t0 + sel.dur * 1000 - now) / 1000)); }
+  B.querySelectorAll('[data-seed]').forEach(b => { const sd = SEEDS.find(s => s.id === b.dataset.seed), gr = reinoS().sem > 0, c = gr ? 0 : seedCost(sd), h = gr ? `Plantar grátis (${reinoS().sem})` : `Plantar ${priceH('mana', c)}`; b.disabled = S.mana < c; if (b.dataset.k !== h) { b.dataset.k = h; b.innerHTML = h; } });
+  $('garAll').hidden = gardenReadyN() < 2;
+  const bf = (S.garden.buff || 0) - now; $('garBuff').hidden = !(bf > 0); if (bf > 0) atTexto($('garBuff'), `Flor-estrela: produção ×1,5 por ${atTempo(bf / 1000)}`);
 }
+$('garPlots').addEventListener('click', e => { const b = e.target.closest('.avc'); if (!b || b.disabled) return; const i = +b.dataset.i, p = gardenPlot(i); GARV.sel = i; if (p && plotGrowth(p) >= 1) gardenHarvest(i); renderGarden(); });
+$('garSel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.dataset.seed) { const i = GARV.sel; GARV.sel = -1; gardenPlant(i, b.dataset.seed); } else gardenHarvest(GARV.sel); renderGarden(); });
 // ---- 3D: canteiros de terra com borda de madeira e plantas que crescem ----
-function soilCanvas() { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#6a4a32'; g.fillRect(0, 0, 128, 128);
-  for (let i = 0; i < 5; i++) { const y = 12 + i * 26; g.fillStyle = '#7d5a3c'; g.fillRect(0, y, 128, 12); g.fillStyle = '#54381f'; g.fillRect(0, y + 12, 128, 3); }
-  for (let i = 0; i < 90; i++) { g.fillStyle = Math.random() < 0.5 ? '#8a6848' : '#4a3020'; g.fillRect(Math.random() * 128, Math.random() * 128, 2 + Math.random() * 3, 2); } return c; }
 function buildGarden() {
   const G = new THREE.Group(), x0 = Math.sin(GARDEN_POS.a) * GARDEN_POS.r, z0 = Math.cos(GARDEN_POS.a) * GARDEN_POS.r; G.position.set(x0, Math.max(0, landH(GARDEN_POS.r)), z0); G.rotation.y = Math.atan2(-x0, -z0); G.scale.setScalar(1.3);
-  const parts = new THREE.Group(), soil = std('#ffffff', { map: _tex(soilCanvas(), 1, 1) }), wood = std('#9a6a3a', { map: _tex(barkCanvas(), 1, 1) });
-  GARV.local = [];
-  for (let i = 0; i < 6; i++) { const cx = (i % 3 - 1) * 2.3, cz = (Math.floor(i / 3) - 0.5) * 2.3; GARV.local.push([cx, cz]);
-    parts.add(mesh(new THREE.BoxGeometry(1.8, 0.28, 1.8), soil, cx, 0.14, cz));
-    [[0, 0.96, 2.04, 0.14], [0, -0.96, 2.04, 0.14], [0.96, 0, 0.14, 1.78], [-0.96, 0, 0.14, 1.78]].forEach(([dx, dz, w, d]) => parts.add(mesh(new THREE.BoxGeometry(w, 0.36, d), wood, cx + dx, 0.18, cz + dz))); }
-  // cerquinha baixa nos cantos e uma placa
-  [[-3.7, -2.6], [3.7, -2.6], [-3.7, 2.6], [3.7, 2.6]].forEach(([x, z]) => parts.add(mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.9, 6), wood, x, 0.45, z)));
-  const sign = mesh(new THREE.BoxGeometry(1.2, 0.6, 0.1), wood, 0, 0.95, 2.95); parts.add(sign); parts.add(mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.9, 5), wood, 0, 0.45, 2.95));
-  G.add(mergeByMat(parts)); scene.add(G); G.updateMatrixWorld(true);
+  GARV.local = []; for (let i = 0; i < 6; i++) GARV.local.push([(i % 3 - 1) * 2.3, (Math.floor(i / 3) - 0.5) * 2.3]); // centro de cada canteiro (igual a canteiros() em modelos/bonecos.py)
+  G.add(outline(boneco('cant'))); scene.add(G); G.updateMatrixWorld(true);
   GARV.plots = GARV.local.map(([cx, cz]) => new THREE.Vector3(cx, 0, cz).applyMatrix4(G.matrixWorld));
   GARV.g = G; GARV.built = []; GARV.sparkM = new THREE.SpriteMaterial({ map: spriteTex('rgba(255,255,230,1)', 'rgba(255,220,120,.5)'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
 }
-const PLANT_MATS = {};
-function plantMat(k) { if (!PLANT_MATS[k]) { const M = { stem: () => std('#3f9a4a'), leaf: () => std('#5fc05a'), bulb: () => glow('#ffe066', 0.9), cap: () => std('#9a5ae0'), capS: () => std('#f2ead8'), petal: () => std('#ffd36a'), core: () => glow('#ff8a3a', 0.6), lily: () => toonMat({ color: '#e6eeff', emissive: '#9fc8ff', emissiveIntensity: 0.35 }), seed: () => std('#5a3a22') }; PLANT_MATS[k] = M[k](); PLANT_MATS[k].userData.keep = true; } return PLANT_MATS[k]; }
-function plantModel(id) {
-  const g = new THREE.Group(), m = plantMat;
-  if (id === 'luz') { [[0, 0], [-0.3, 0.2], [0.3, 0.15]].forEach(([x, z], k) => { const h = 0.8 + k * 0.15; const st = mesh(new THREE.CylinderGeometry(0.035, 0.05, h, 5), m('stem'), x, h / 2, z); st.rotation.z = x * 0.6; g.add(st); g.add(mesh(new THREE.SphereGeometry(0.16, 8, 6), m('bulb'), x * 1.5, h, z)); });
-    [-1, 1].forEach(s => { const l = mesh(new THREE.SphereGeometry(0.2, 6, 4), m('leaf'), s * 0.18, 0.25, 0); l.scale.set(1.4, 0.35, 0.6); l.rotation.z = s * 0.5; g.add(l); }); }
-  if (id === 'cogu') { [[0, 0, 1], [0.4, 0.25, 0.7], [-0.35, -0.2, 0.6]].forEach(([x, z, s]) => { g.add(mesh(new THREE.CylinderGeometry(0.1 * s, 0.13 * s, 0.6 * s, 7), m('capS'), x, 0.3 * s, z)); const c = mesh(new THREE.SphereGeometry(0.36 * s, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), m('cap'), x, 0.58 * s, z); g.add(c);
-    [[0.15, 0.2], [-0.18, 0.12], [0.02, -0.2]].forEach(([a, b]) => g.add(mesh(new THREE.SphereGeometry(0.05 * s, 5, 4), m('capS'), x + a * s, 0.58 * s + 0.26 * s, z + b * s))); }); }
-  if (id === 'estrela') { g.add(mesh(new THREE.CylinderGeometry(0.04, 0.06, 1.1, 5), m('stem'), 0, 0.55, 0)); const st = mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.08, 5), m('petal'), 0, 1.15, 0.05); st.rotation.x = Math.PI / 2 - 0.35; g.add(st); g.add(mesh(new THREE.SphereGeometry(0.14, 8, 6), m('core'), 0, 1.17, 0.12));
-    [-1, 1].forEach(s => { const l = mesh(new THREE.SphereGeometry(0.22, 6, 4), m('leaf'), s * 0.2, 0.45, 0); l.scale.set(1.4, 0.3, 0.6); l.rotation.z = s * 0.45; g.add(l); }); }
-  if (id === 'lirio') { g.add(mesh(new THREE.CylinderGeometry(0.04, 0.06, 0.9, 5), m('stem'), 0, 0.45, 0)); for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2, p = mesh(new THREE.SphereGeometry(0.2, 7, 5), m('lily'), Math.sin(a) * 0.2, 1.05, Math.cos(a) * 0.2); p.scale.set(0.6, 1.5, 0.35); p.rotation.set(Math.cos(a) * 0.6, 0, -Math.sin(a) * 0.6); g.add(p); }
-    g.add(mesh(new THREE.SphereGeometry(0.08, 6, 5), m('bulb'), 0, 1.0, 0)); [-1, 1].forEach(s => { const l = mesh(new THREE.SphereGeometry(0.26, 6, 4), m('leaf'), s * 0.25, 0.12, 0.1); l.scale.set(1.5, 0.25, 0.7); g.add(l); }); }
-  return mergeByMat(g);
+function plantMat() { if (!plantMat.m) { plantMat.m = std('#7a5238'); plantMat.m.userData.keep = true; } return plantMat.m; } // montinho de terra em cima da semente
+function plantModel(id) { // as mesmas plantas do Blender que aparecem na tela do Jardim
+  const g = new THREE.Group(), [peca, cor] = ATIV_PAL['pl_' + id], m = new THREE.Mesh(blenderGeo(peca, cor), toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }));
+  m.position.set(0, 0.68, -0.1); g.add(m); outline(g); return g;
 }
 /* ================= POÇO DOS DESEJOS (v160) ================= */
 // um poço na clareira: tocar nele joga uma moeda de mana (1 min de produção); a cada 10 min ele enche de novo; o prêmio é sorteado
@@ -480,15 +475,7 @@ const wellMult = () => S.well && S.well.wishUntil > Date.now() ? 2 : 1;
 const wellReady = () => Date.now() >= ((S.well && S.well.next) || 0);
 function buildWell() {
   const G = new THREE.Group(), x0 = Math.sin(WELL.a) * WELL.r, z0 = Math.cos(WELL.a) * WELL.r; G.position.set(x0, Math.max(0, landH(WELL.r)), z0); G.rotation.y = Math.atan2(-x0, -z0) + 0.6; G.scale.setScalar(1.25);
-  const parts = new THREE.Group(), stone = std('#9aa0b5', { map: _tex(cobbleCanvas(), 2, 0.6) }), wood = std('#8a5a32', { map: _tex(barkCanvas(), 1, 1) }), roof = std('#c4384a');
-  parts.add(mesh(new THREE.CylinderGeometry(1.5, 1.6, 1.2, 16, 1, true), stone, 0, 0.6, 0)); parts.add(mesh(new THREE.TorusGeometry(1.52, 0.18, 6, 18), stone, 0, 1.2, 0)); parts.children[1].rotation.x = Math.PI / 2;
-  parts.add(mesh(new THREE.CylinderGeometry(1.4, 1.4, 0.2, 16), stone, 0, 0.1, 0));
-  [-1, 1].forEach(s => parts.add(mesh(new THREE.BoxGeometry(0.2, 2.6, 0.2), wood, s * 1.45, 1.6, 0)));
-  const ax = mesh(new THREE.CylinderGeometry(0.1, 0.1, 3.2, 8), wood, 0, 2.55, 0); ax.rotation.z = Math.PI / 2; parts.add(ax);
-  parts.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.3, 4), wood, 0, 1.9, 0)); parts.add(mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.4, 10), wood, 0, 1.2 + 0.05, 0));
-  const cr = mesh(new THREE.BoxGeometry(0.08, 0.5, 0.08), wood, 1.7, 2.35, 0); parts.add(cr);
-  [-1, 1].forEach(s => { const r = mesh(new THREE.BoxGeometry(3.5, 0.12, 1.5), roof, 0, 3.25, s * 0.62); r.rotation.x = s * 0.62; parts.add(r); });
-  G.add(mergeByMat(parts));
+  G.add(outline(boneco('poco')));
   WELL.water = new THREE.Mesh(new THREE.CircleGeometry(1.38, 20), new THREE.MeshBasicMaterial({ color: '#3fa0d8' })); WELL.water.rotation.x = -Math.PI / 2; WELL.water.position.y = 0.95; G.add(WELL.water);
   WELL.spark = new THREE.Sprite(new THREE.SpriteMaterial({ map: spriteTex('rgba(255,255,230,1)', 'rgba(127,227,212,.55)'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); WELL.spark.position.y = 1.4; G.add(WELL.spark);
   WELL.coin = mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.06, 14), glow('#ffd36a', 0.6)); WELL.coin.visible = false; scene.add(WELL.coin);
@@ -530,7 +517,7 @@ function updateGarden(dt, t, war) {
   const G = GARV.g; G.visible = !war && gardenOpen(); if (!G.visible) return; const k = gardenSlots(), now = Date.now();
   for (let i = 0; i < 6; i++) { const p = i < k ? S.garden.plots[i] : null, id = p ? p.s : (i < k ? '' : 'x'), B = GARV.built[i] || (GARV.built[i] = { id: null, o: null, sp: null, seed: null });
     if (B.id !== id) { if (B.o) { G.remove(B.o); disposeTree(B.o); B.o = null; } if (B.seed) { G.remove(B.seed); B.seed.geometry.dispose(); B.seed = null; }
-      if (p) { B.o = plantModel(p.s); B.o.position.set(GARV.local[i][0], 0.28, GARV.local[i][1]); G.add(B.o); const sd = mesh(new THREE.SphereGeometry(0.22, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2), plantMat('seed'), GARV.local[i][0], 0.28, GARV.local[i][1]); sd.scale.y = 0.6; B.seed = sd; G.add(sd); }
+      if (p) { B.o = plantModel(p.s); B.o.position.set(GARV.local[i][0], 0.28, GARV.local[i][1]); G.add(B.o); const sd = mesh(new THREE.SphereGeometry(0.22, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2), plantMat(), GARV.local[i][0], 0.28, GARV.local[i][1]); sd.scale.y = 0.6; B.seed = sd; G.add(sd); }
       B.id = id; }
     if (!p) { if (B.sp) B.sp.visible = false; continue; }
     const g = plotGrowth(p, now), ready = g >= 1, s = 0.12 + 0.88 * Math.pow(g, 0.7);
@@ -549,19 +536,40 @@ const FISH = [
   { id: 'estrela', name: 'Peixe-estrela', rar: 'Lendário', st: 5, col: '#7fffe8', p: 0.02, min: 45, sc: 1.5, xp: 300, em: 0.6, pm: 0.05 },
 ];
 const FISH_MARKS = [10, 25, 50, 100];
+const FISH_ESC = 1.1; // tamanho no lago: o peixe tem de um terço a metade da altura do mago (pedido do Vander)
 const fishMarks = id => { const n = (S.fish && S.fish[id]) || 0; let k = 0; for (const m of FISH_MARKS) if (n >= m) k++; return k; };
 const fishMult = () => 1 + FISH.reduce((a, f) => a + f.pm * fishMarks(f.id), 0) * efM('fish');
 // chance de cada espécie: Isca Rúnica e as melhorias do Peixinho-lume (fr = multiplicador por espécie)
 function fishWeights() { return FISH.map((F, i) => { let w = F.p * (has('isca') && F.min >= 6 ? 2 : 1); for (const u of FISH_UPS) if (u.fr && has(u.id)) w *= u.fr[i]; return w; }); }
 const fishGap = () => (has('vara') ? 0.6 : 1) * upMul('fishfreq'), fishAir = () => 1.25 * upMul('fishair');
 function fishPick() { const w = fishWeights(), tot = w.reduce((a, b) => a + b, 0); let r = Math.random() * tot, f = FISH[0]; for (let i = 0; i < FISH.length; i++) { if (r < w[i]) { f = FISH[i]; break; } r -= w[i]; } POND.sp = f; POND.caught = false;
-  if (POND.fishM) { POND.fishM.color.set(f.col); POND.fishM.emissive.set(f.em ? f.col : '#000000'); POND.fishM.emissiveIntensity = f.em || 0; } if (POND.fish) POND.fish.scale.setScalar(f.sc * 1.7); }
+  if (POND.especie) for (const id in POND.especie) POND.especie[id].visible = id === f.id; if (POND.fish) POND.fish.scale.setScalar(f.sc * FISH_ESC); }
+// lago de perto (pedido do Vander): tocar na água aproxima a câmera para ver os peixes e pescar; "Voltar para a torre" sai
+const LAGO = { on: false, k: 0, yaw0: 0, zoom0: 1, v: null };
+function lagoHit(x, y) {
+  if (LAGO.on || !THREEOK || !pondOpen() || DUEL.st || REI.foc) return false;
+  const V = LAGO.v || (LAGO.v = { rc: new THREE.Raycaster(), n: new THREE.Vector2(), pl: new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.22), p: new THREE.Vector3(), cam: new THREE.Vector3(), look: new THREE.Vector3() });
+  V.rc.setFromCamera(V.n.set(x / W * 2 - 1, 1 - y / H * 2), camera);
+  if (!V.rc.ray.intersectPlane(V.pl, V.p) || Math.hypot(V.p.x - POND.x, V.p.z - POND.z) > POND.r * 1.15) return false;
+  LAGO.on = true; LAGO.yaw0 = camYaw; LAGO.zoom0 = camZoomT; document.documentElement.classList.add('lago'); $('lagoVoltar').hidden = false; POND.next = Math.min(POND.next, 1.2); SND.play('toque');
+  return true;
+}
+function lagoSolta() { if (!LAGO.on) return; LAGO.on = false; camYaw = LAGO.yaw0; camZoomT = LAGO.zoom0; document.documentElement.classList.remove('lago'); $('lagoVoltar').hidden = true; }
+function lagoCamera(dt, A, L, aspect) {
+  if (LAGO.on && (H_.active || DUEL.st || INTRO.on || REI.foc || !pondOpen())) lagoSolta();
+  LAGO.k += ((LAGO.on ? 1 : 0) - LAGO.k) * Math.min(1, dt * 3); if (LAGO.k < 0.002 || !LAGO.v) return;
+  // olha de fora para dentro, por cima da muralha, com a torre ao fundo
+  const d = 8.2 / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.min(1, aspect)), el = 1.05, r = Math.hypot(POND.x, POND.z), V = LAGO.v;
+  V.cam.set(POND.x + POND.x / r * d * Math.cos(el), d * Math.sin(el), POND.z + POND.z / r * d * Math.cos(el)); V.look.set(POND.x, 0.6, POND.z);
+  const k = LAGO.k * LAGO.k * (3 - 2 * LAGO.k); A.lerp(V.cam, k); L.lerp(V.look, k);
+}
+$('lagoVoltar').addEventListener('click', lagoSolta);
 function fishHit(x, y) {
   if (!THREEOK || !POND.fish || !POND.fish.visible || POND.jump <= 0 || POND.caught) return false;
-  const s = toScreen(POND.fish.position); if (Math.hypot(s.x - x, s.y - y) > 48 * (has('pf_azul1') ? 1.35 : 1)) return false;
+  const s = toScreen(POND.fish.position); if (Math.hypot(s.x - x, s.y - y) > (LAGO.on ? 80 : 48) * (has('pf_azul1') ? 1.35 : 1)) return false; // de perto o toque vale numa área maior que o peixe
   const f = POND.sp || FISH[0], two = has('pf_azul3') && Math.random() < 0.25, q = two ? 2 : 1;
   const P = (mps() + mpc()) * (has('vara') ? 2 : 1) * upMul('fishmana'), v = Math.max(20, P * 60 * f.min) * q; POND.caught = true; POND.jump = Math.min(POND.jump, 0.02);
-  const m0 = fishMarks(f.id); gain(v); S.fish[f.id] = (S.fish[f.id] || 0) + q; const m1 = fishMarks(f.id);
+  gigFeito('peixe'); const m0 = fishMarks(f.id); gain(v); S.fish[f.id] = (S.fish[f.id] || 0) + q; const m1 = fishMarks(f.id);
   if (f.xp) { const xp = f.xp * q * (f.id === 'runa' ? upMul('fishxp') : 1); petXp(xp); }
   if (f.sh) { const sh = Math.ceil((hordesOpen() ? shardPer(hordeLvl()) : 2) * f.sh * q * upMul('fishsh')); S.shards += sh; }
   floatText(two ? `2× ${f.name}!` : `${f.name}!`, x, y - 30, f.col); flyGems(x, y, 'mana', f.min >= 15 ? 12 : 6); burst3(POND.fish.position.clone(), f.min >= 15 ? 30 : 14, f.col); SND.play(f.min >= 15 || m1 > m0 ? 'reliquia' : 'cometa');
@@ -571,6 +579,8 @@ function fishHit(x, y) {
   renderFishLog(true); // v265: o diário aberto acompanha na hora (antes ficava parado no número velho, como "9/10")
   POND.rt = 0; POND.rx = POND.fish.position.x; POND.rz = POND.fish.position.z; return true;
 }
+// retrato do peixe no Diário (o mesmo modelo do lago); sem 3D, o desenho antigo
+function fishIco(f, n) { const u = castFoto('peixe:' + f.id); return u ? `<img class="fpic${n ? '' : ' no'}" src="${u}" alt="">` : fishSvg(f.col, n); }
 function fishSvg(col, on) { return `<svg viewBox="0 0 60 44"><path d="M8 22c8-12 26-14 36-4l10-8v24l-10-8C34 36 16 34 8 22Z" fill="${on ? col : '#2a3050'}" stroke="${on ? '#05060c' : '#4a5278'}" stroke-width="2.5" stroke-linejoin="round"/>${on ? '<circle cx="17" cy="20" r="2.6" fill="#05060c"/><path d="M26 14q4 8 0 16" fill="none" stroke="#05060c" stroke-width="1.6" opacity=".5"/>' : ''}</svg>`; }
 const fishOpen = () => { const L = $('fishList'); const v = L && L.closest('.cview'); return !!(v && !v.hidden && !document.hidden); };
 const FLOG = { sig: '' };
@@ -584,15 +594,17 @@ function renderFishLog(live) {
   FISH.forEach((f, i) => { const n = S.fish[f.id] || 0, mk = fishMarks(f.id), nx = FISH_MARKS[mk], prev = mk ? FISH_MARKS[mk - 1] : 0;
     const d = document.createElement('div'); d.className = 'frow' + (n ? ' on' : '') + (mk >= 4 ? ' done' : ''); d.style.setProperty('--fc', f.col);
     const bar = FISH_MARKS.map((m, j) => `<i class="${n >= m ? 'ok' : ''}" style="left:${25 * (j + 1)}%"><span>${m}</span></i>`).join(''), fw = mk >= 4 ? 100 : 25 * (mk + (n - prev) / (nx - prev)); // metas com o mesmo espaço entre si
-    const ups = FISH_UPS.filter(u => u.fish === f.id).map(u => { const own = has(u.id), ok = u.req(S);
-      if (own) return `<div class="fup own"><b>${u.mark}</b><span class="fn"></span><span class="fd">✓</span></div>`;
+    // aparecem os prêmios já liberados e só o próximo; os outros continuam em segredo
+    const meus = FISH_UPS.filter(u => u.fish === f.id).filter(u => has(u.id) || u.req(S) || u.mark === nx);
+    const ups = meus.map(u => { const own = has(u.id), ok = u.req(S);
+      if (own) return `<div class="fup own"><b>${u.mark}</b><span class="fn"></span><span class="fd">Ativo</span></div>`;
       if (ok) return `<button class="fup buy" type="button" data-fup="${u.id}"${S.mana < u.cost ? ' aria-disabled="true"' : ''}><b>${u.mark}</b><span class="fn"></span>${priceH('mana', u.cost)}</button>`;
-      return `<div class="fup lock"><b>${u.mark}</b><span class="fn"></span><span class="fd">Pesque ${u.mark}</span></div>`; }).join('');
-    d.innerHTML = `<div class="fhead">${n ? celStr(fishSvg(f.col, n)) : fishSvg(f.col, n)}<div class="ftx"><b class="fnm"></b><small class="frar">${'★'.repeat(f.st)}<span>${f.rar}</span></small><small class="finfo"></small></div><div class="fcount">${fmt(n)}</div></div>
-      <div class="fmeta"><div class="fmfill" style="width:${fw}%"></div>${bar}</div><div class="fups">${ups}</div>`;
+      return `<div class="fup lock"><b>${u.mark}</b><span class="fn"></span></div>`; }).join('');
+    d.innerHTML = `<div class="plc">${fishIco(f, n)}<span class="lv">${n ? fmt(n) + (n > 1 ? ' pescados' : ' pescado') : 'Nenhum'}</span></div><div class="cx"><b class="fnm"></b><small class="frar">${'★'.repeat(f.st)}<i>${'★'.repeat(5 - f.st)}</i><span>${f.rar}</span></small>
+      <div class="nums"></div><div class="fmeta"><div class="fmfill" style="width:${fw}%"></div>${bar}</div></div>${n ? `<div class="fups">${ups}</div>` : ''}`;
+    armNums(d, [['Cada pesca', `${f.min} min de mana`, ''], ['Produção', mk ? `+${pct(f.pm * mk)}` : '', mk < 4 ? `+${pct(f.pm * (mk + 1))}` : '']]);
     d.querySelector('.fnm').textContent = n ? f.name : '???';
-    d.querySelector('.finfo').textContent = n ? `Cada pesca: ${f.min} min de produção · cada meta: +${pct(f.pm)}${mk ? ` (agora +${pct(f.pm * mk)})` : ''}` : `Ainda não pescado · cada meta: +${pct(f.pm)} de produção`;
-    d.querySelectorAll('.fup').forEach((el, k) => { const u = FISH_UPS.filter(u => u.fish === f.id)[k]; el.querySelector('.fn').textContent = n >= u.mark || has(u.id) ? u.name : '???'; el.title = n >= u.mark || has(u.id) ? `${u.name}: ${u.desc}` : `Pesque ${u.mark} ${f.name} para liberar`;
+    d.querySelectorAll('.fup').forEach((el, k) => { const u = meus[k]; el.querySelector('.fn').textContent = n >= u.mark || has(u.id) ? u.name : `Pesque ${u.mark} para abrir o prêmio`; el.title = n >= u.mark || has(u.id) ? `${u.name}: ${u.desc}` : `Pesque ${u.mark} ${f.name} para liberar`;
       if (n >= u.mark) { const s = document.createElement('small'); s.className = 'fdesc'; s.textContent = u.desc; el.appendChild(s); } });
     L.appendChild(d); });
 }
@@ -600,25 +612,36 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
   if (S.mana < u.cost) { b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); return; } buyUpg(u); FLOG.sig = ''; renderFishLog(); });
 setInterval(() => renderFishLog(true), 1000);
 /* ================= PRESENTE DO DIA (v151) ================= */
-// um presente por dia; abrir em dias seguidos sobe a sequência (7 presentes que se repetem, mais fortes a cada semana completa)
-const GIFTS = [
-  { t: '10 min de produção', f: w => ({ mana: (mps() + mpc()) * 600 * w }) },
-  { t: 'Fragmentos', f: w => ({ shards: Math.ceil((hordesOpen() ? shardPer(hordeLvl()) : 2) * 12 * w) }) },
-  { t: '30 min de produção', f: w => ({ mana: (mps() + mpc()) * 1800 * w }) },
-  { t: 'Xp da raposa e refeições cheias', f: w => ({ xp: Math.round((300 + 30 * petLv()) * w), meals: 1 }) },
-  { t: '1 hora de produção', f: w => ({ mana: (mps() + mpc()) * 3600 * w }) },
-  { t: 'Muitos Fragmentos', f: w => ({ shards: Math.ceil((hordesOpen() ? shardPer(hordeLvl()) : 2) * 36 * w) }) },
-  { t: 'Baú: 2 horas de produção e Runas', f: w => ({ mana: (mps() + mpc()) * 7200 * w, runes: 2 + Math.floor((S.gift.streak || 0) / 7) }) },
+// um presente por dia; cada dia em que se abre um presente avança a sequência. São 30 dias (pedido do Vander): nos dias comuns um prêmio pequeno
+// e nos dias 7, 14, 21 e 30 um baú maior; depois do 30 recomeça, e os presentes ficam mais fortes a cada semana completa.
+const giftMana = seg => w => ({ mana: (mps() + mpc()) * seg * w });
+const giftFrag = n => w => ({ shards: Math.ceil((hordesOpen() ? shardPer(hordeLvl()) : 2) * n * w) });
+const giftBau = (horas, runes) => ({ t: `Baú: ${horas} horas de produção e ${runes} Runas`, ic: ['mana', 'rune'], bau: true, f: w => ({ mana: (mps() + mpc()) * horas * 3600 * w, runes }) });
+const GIFT_COMUNS = [
+  { t: '10 min de produção', ic: ['mana'], f: giftMana(600) },
+  { t: 'Fragmentos', ic: ['shard'], f: giftFrag(12) },
+  { t: '30 min de produção', ic: ['mana'], f: giftMana(1800) },
+  { t: 'Xp da raposa e refeições cheias', ic: ['paw', 'fish'], f: w => ({ xp: Math.round((300 + 30 * petLv()) * w), meals: 1 }) },
+  { t: '1 hora de produção', ic: ['mana'], f: giftMana(3600) },
+  { t: 'Muitos Fragmentos', ic: ['shard'], f: giftFrag(36) },
 ];
+const GIFT_BAUS = { 7: giftBau(2, 3), 14: giftBau(3, 4), 21: giftBau(4, 5), 30: giftBau(8, 8) };
+const GIFTS = []; { let c = 0; for (let d = 1; d <= 30; d++) GIFTS.push(GIFT_BAUS[d] || GIFT_COMUNS[c++ % GIFT_COMUNS.length]); }
 const dayStr = (off = 0) => { const d = new Date(Date.now() + off * 86400000); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 const giftReady = () => S.gift.last !== dayStr();
-const giftNextStreak = () => S.gift.last === dayStr(-1) ? (S.gift.streak || 0) + 1 : 1;
+const giftNextStreak = () => (S.gift.streak || 0) + 1; // conta dias jogados, não seguidos: perder um dia não zera (pedido do Vander)
 function giftOpen(auto) {
-  const v = $('giftView'), st = giftNextStreak(), idx = (st - 1) % 7, week = Math.floor((st - 1) / 7), w = 1 + Math.min(0.5, 0.1 * week);
-  const L = $('giftDays'); L.innerHTML = '';
-  GIFTS.forEach((G, i) => { const d = document.createElement('div'); d.className = 'gday' + (i < idx ? ' got' : i === idx ? ' now' : ''); d.innerHTML = `<b>Dia ${i + 1}</b><span></span>`; d.querySelector('span').textContent = G.t; L.appendChild(d); });
-  $('giftStreak').textContent = st > 1 ? `Sequência: ${st} dias seguidos${week ? ` · presentes +${Math.round((w - 1) * 100)}%` : ''}` : 'Volte amanhã para continuar a sequência!';
-  $('giftChest').className = 'chest'; $('giftRes').textContent = ''; $('giftTake').hidden = false; $('giftTake').disabled = !giftReady(); $('giftClose').hidden = true;
+  const v = $('giftView'), st = giftNextStreak(), idx = (st - 1) % 30, week = Math.floor((st - 1) / 7), w = 1 + Math.min(0.5, 0.1 * week);
+  const u = bauFoto(), L = $('giftDays'); L.innerHTML = '';
+  if (u) v.style.setProperty('--bau', `url(${u})`);
+  GIFTS.forEach((G, i) => {
+    const d = document.createElement('div'); d.className = 'gday' + (G.bau ? ' grande' : '') + (i < idx ? ' got' : i === idx ? ' now' : ''); d.title = G.t; d.setAttribute('aria-label', `Dia ${i + 1}: ${G.t}`);
+    d.innerHTML = `<b>${i + 1}</b>` + (G.bau && u ? '<i class="mini"></i>' : ICO3D_IMG[G.ic[0]] ? `<img alt="" src="${ICO3D_IMG[G.ic[0]]}">` : ''); L.appendChild(d);
+  });
+  $('giftHoje').textContent = `Dia ${idx + 1}: ${GIFTS[idx].t}`;
+  $('giftChest').querySelector('.premios')?.remove();
+  $('giftStreak').textContent = st > 1 ? `${st}º dia de presente${week ? ` · presentes +${Math.round((w - 1) * 100)}%` : ''}` : 'Cada dia jogado conta. Não precisa ser seguido!';
+  $('giftChest').className = BAU_IMG ? 'chest tres' : 'chest'; $('giftRes').textContent = ''; $('giftTake').hidden = false; $('giftTake').disabled = !giftReady(); $('giftClose').hidden = false; $('giftClose').textContent = giftReady() ? 'Abrir depois' : 'Fechar';
   v.hidden = false; GIFT.idx = idx; GIFT.w = w; GIFT.st = st;
 }
 const GIFT = { idx: 0, w: 1, st: 1 };
@@ -630,9 +653,20 @@ function giftTake() {
   if (r.xp) { petXp(r.xp); parts.push(`+${fmt(r.xp)} xp para a raposa`); }
   if (r.meals) { S.pet.meals = petMax(); parts.push('refeições cheias'); }
   if (r.runes) { S.runes += r.runes; parts.push(`+${r.runes} Runas Ancestrais`); $('runeLine').hidden = false; flyFrom($('giftChest'), 'rune', 4); }
-  $('giftChest').className = 'chest open'; $('giftRes').textContent = parts.join(' · '); $('giftTake').hidden = true; $('giftClose').hidden = false; SND.play('reliquia');
+  $('giftChest').className = BAU_IMG ? 'chest tres open' : 'chest open'; $('giftRes').textContent = parts.join(' · '); $('giftTake').hidden = true; $('giftClose').textContent = 'Fechar'; SND.play('reliquia');
+  giftSai(G.ic);
   document.querySelectorAll('#giftDays .gday.now').forEach(d => d.classList.add('got')); save();
   if (THREEOK) burst3(crystal.position, 40, '#ff9ab4');
+}
+// o prêmio sai voando de dentro do baú, com um clarão de magia atrás e faíscas
+function giftSai(ic) {
+  const c = $('giftChest'); c.querySelector('.premios')?.remove();
+  const img = (cls, n, st) => ICO3D_IMG[n] ? `<img class="${cls}" alt="" src="${ICO3D_IMG[n]}" style="${st}">` : '';
+  let h = '<i class="raios"></i>';
+  ic.forEach((n, i) => { h += img('grande', n, `--x:${ic.length > 1 ? (i ? 40 : -40) : 0}px;animation-delay:${0.3 + i * 0.15}s`); });
+  for (let i = 0; i < 8; i++) h += img('solto', ic[i % ic.length], `--x:${Math.round((i - 3.5) * 27)}px;--y:${-40 - (i * 37) % 70}px;animation-delay:${0.35 + (i % 4) * 0.09}s`);
+  for (let i = 0; i < 10; i++) h += `<b style="--x:${Math.round(Math.cos(i * 0.63) * (70 + (i % 3) * 18))}px;--y:${Math.round(Math.sin(i * 0.63) * 62) - 40}px;animation-delay:${0.45 + (i % 5) * 0.12}s"></b>`;
+  c.insertAdjacentHTML('beforeend', `<div class="premios" aria-hidden="true">${h}</div>`);
 }
 // v232: mede o HUD e posiciona as linhas de baixo para nada ficar por cima de nada
 function hudFit() {
@@ -669,26 +703,26 @@ function expClaim() {
   if (THREEOK && petG) { burst3(petG.position.clone().setY(petG.position.y + 1), 36, '#ffd36a'); ringFx(petG.position.clone(), 2.4, '#f2c45a'); }
   _petSig = ''; renderPet();
 }
+const EXP_COR = { bosque: '#3f8a4a', ruinas: '#8a7038', picos: '#5a6fa8', lago: '#3a4a94' };
 function renderExps() {
   const L = $('expList'), l = petLv(), X = S.pet.exp, now = Date.now();
-  const sig = (X ? X.id + (expDone() ? 'd' : '') : '-') + '|' + l;
-  if (L.dataset.sig !== sig) { L.dataset.sig = sig; L.innerHTML = '';
-    EXPS.forEach(E => { const d = document.createElement('div'); d.className = 'exp'; d.dataset.id = E.id;
-      d.innerHTML = `<span class="ico"><canvas></canvas></span><div class="ein"><b></b><small></small><div class="meter" hidden><i></i></div></div><button class="btn small" type="button"></button>`;
-      drawIcon(d.querySelector('canvas'), icoOf('EXPS', E), { bosque: '#e8453c', ruinas: '#c9a46a', picos: '#7a9ad8', lago: '#9ff3e6' }[E.id] || '#f2b45a'); d.querySelector('b').textContent = `${E.name} · ${E.min < 60 ? E.min + ' min' : E.min / 60 + ' h'}`; d.querySelector('small').textContent = E.txt;
-      d.querySelector('button').addEventListener('click', () => { if (S.pet.exp && S.pet.exp.id === E.id) expClaim(); else expStart(E.id); }); L.appendChild(d); });
+  const sig = (X ? X.id + (expDone() ? 'd' : '') : '-') + '|' + l + '|' + petStage();
+  if (L.dataset.sig !== sig) { L.dataset.sig = sig;
+    L.innerHTML = EXPS.map(E => { const mine = X && X.id === E.id, lock = !mine && (l < E.lv || petStage() < 1);
+      return `<div class="avl alto${mine ? expDone() ? ' ok' : ' on' : ''}${lock ? ' fechada' : ''}" data-id="${E.id}" style="--p1:${EXP_COR[E.id]}"><div class="plc">${atImg('ex_' + E.id)}<span class="lv">${atTempo(E.min * 60 * expSpeed())}</span></div><div class="cx"><h3>${E.name}</h3>${lock ? `<p>Abre com a raposa no nível ${E.lv}. A sua está no nível ${l}.</p>` : '<div class="avfs"></div>'}`
+        + (lock ? '' : mine ? expDone() ? `<p class="avon">Ela voltou com uma bolsa cheia!</p><button class="btn" type="button">Receber</button>` : `<span class="runeBar"><i></i></span><p class="avon">Volta em <b></b></p>` : `<button class="btn" type="button"${X ? ' disabled' : ''}>${X ? 'Raposa ocupada' : 'Explorar'}</button>`) + '</div></div>'; }).join('');
+    L.querySelectorAll('.btn').forEach(b => b.addEventListener('click', () => { const id = b.closest('.avl').dataset.id; if (S.pet.exp && S.pet.exp.id === id) expClaim(); else expStart(id); }));
   }
-  L.querySelectorAll('.exp').forEach(d => { const E = EXPS.find(e => e.id === d.dataset.id), b = d.querySelector('button'), mt = d.querySelector('.meter'), mine = X && X.id === E.id;
-    d.classList.toggle('on', !!mine); mt.hidden = !mine;
-    if (mine) { const left = Math.max(0, X.end - now); mt.firstChild.style.width = (100 - left / ((X.dur || E.min * 60000) / 100)) + '%'; b.disabled = left > 0; b.textContent = left > 0 ? `Volta em ${fmtTime(left / 1000)}` : 'Receber'; }
-    else { const lock = l < E.lv || petStage() < 1; b.disabled = lock || !!X; b.textContent = lock ? `Nível ${E.lv}` : X ? 'Ocupada' : 'Enviar'; } });
+  L.querySelectorAll('.avl').forEach(d => { const E = EXPS.find(e => e.id === d.dataset.id), mine = X && X.id === E.id, f = d.querySelector('.avfs');
+    if (f) { const r = mine && X.rew || expReward(E); atFichas(f, [['mana', r.mana], ...(r.shards ? [['shard', r.shards]] : []), ...(r.runes ? [['rune', r.runes]] : []), ['paw', `${fmt(r.xp)} xp`]]); }
+    if (mine && !expDone()) { const left = Math.max(0, X.end - now); d.querySelector('.runeBar i').style.width = Math.min(100, 100 - left / ((X.dur || E.min * 60000) / 100)).toFixed(1) + '%'; atTexto(d.querySelector('.avon b'), atTempo(left / 1000)); } });
 }
 /* ================= GUARDA-ROUPA (v141) ================= */
 const skinOwned = (kind, sk) => !sk.req || !!(S.skins.own && S.skins.own[kind + ':' + sk.id]);
 function skinCheck() { // libera de vez o que já cumpriu a meta
   const o = S.skins.own || (S.skins.own = {}); let nw = null;
   for (const kind of ['mage', 'pet', 'hat']) for (const sk of SKINS[kind]) if (sk.req && !o[kind + ':' + sk.id] && sk.req(S)) { o[kind + ':' + sk.id] = 1; nw = sk; }
-  if (nw && booted) { $('cosDot').dataset.sk = '1'; }
+  if (nw && booted) { $('cosDot').dataset.sk = '1'; if (curTab === 'cos') renderWardrobe(); }
 }
 const skinSig = () => S.skins.mage + '|' + S.skins.pet + '|' + (S.skins.hat || '') + '|' + Object.keys(S.skins.own || {}).length;
 function skinPetPal(st) { if (!st) return null; const sk = SKINS.pet.find(k => k.id === S.skins.pet); return sk && sk.c ? sk.c : null; }
@@ -703,17 +737,4 @@ function wearSkin(kind, id) {
   if (kind === 'mage') { applyMageSkin(); if (THREEOK && mage) burst3(mage.position.clone().setY(mage.position.y + 1.5), 30, sk.c[3]); }
   else { PET.skinDirty = true; if (THREEOK && petG) burst3(petG.position.clone().setY(petG.position.y + 0.7), 24, kind === 'hat' ? sk.col[0] : (sk.c && sk.c.fur) || '#f08a3a'); if (kind === 'hat' && PET.hop <= 0) PET.hop = 0.45; }
   _petSig = ''; renderWardrobe();
-}
-function renderWardrobe() {
-  for (const kind of ['mage', 'pet', 'hat']) {
-    const L = $(kind === 'mage' ? 'wrMage' : kind === 'hat' ? 'wrHat' : 'wrPet'); L.innerHTML = ''; const cur = S.skins[kind] || (kind === 'hat' ? 'none' : '');
-    for (const sk of SKINS[kind]) {
-      const own = skinOwned(kind, sk), on = cur === sk.id, b = document.createElement('button');
-      b.type = 'button'; b.className = 'wr' + (on ? ' on' : '') + (own ? '' : ' lock'); b.disabled = !own;
-      const cols = kind === 'hat' ? sk.col : kind === 'mage' ? sk.c : sk.c ? [sk.c.fur, sk.c.cream, sk.c.dark] : ['#f08a3a', '#fff1dc', '#3a2418'];
-      b.innerHTML = `<span class="sw">${cols.map(c => `<i style="background:${c}"></i>`).join('')}</span><b></b><small></small>`;
-      b.querySelector('b').textContent = sk.name; b.querySelector('small').textContent = on ? 'Usando' : own ? 'Vestir' : sk.rt;
-      b.addEventListener('click', () => wearSkin(kind, sk.id)); L.appendChild(b);
-    }
-  }
 }

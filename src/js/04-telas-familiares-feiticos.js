@@ -4,30 +4,20 @@ const $ = id => document.getElementById(id);
 const introBusy = () => INTRO.on || (!S.intro && THREEOK && !!towerG);
 function gain(x, force) { if (!Number.isFinite(x) || (!force && introBusy())) return; S.mana += x; S.lifeMana += x; S.allTimeMana += x; }
 // v284: comum = texto que se repete a cada toque; com muitos na tela ele não aparece (tocar com vários dedos não pesa no celular). Os prêmios aparecem sempre
-const FLOAT_MAX = 22;
+const FLOAT_MAX = 22, FLOATS = []; // FLOATS: números que já sumiram, prontos para o próximo
 function floatText(txt, x, y, color, comum) {
   if (comum && $('floaters').childElementCount >= FLOAT_MAX) return;
-  const el = document.createElement('div'); el.className = 'floater f2' + (txt.length <= 3 ? ' big' : ''); el.textContent = txt; el.style.setProperty('--dx', (Math.random() * 36 - 18).toFixed(0) + 'px'); el.style.setProperty('--rot', (Math.random() * 16 - 8).toFixed(0) + 'deg');
-  x = Math.min(W - 44, Math.max(44, x)); // v232: número não sai pela borda da tela
-  el.style.left = x + 'px'; el.style.top = y + 'px'; if (color) el.style.color = color;
-  $('floaters').appendChild(el); setTimeout(() => el.remove(), 1000);
+  const el = FLOATS.pop() || document.createElement('div'); el.className = 'floater f2' + (txt.length <= 3 ? ' big' : ''); el.textContent = txt; el.style.setProperty('--dx', (Math.random() * 36 - 18).toFixed(0) + 'px'); el.style.setProperty('--rot', (Math.random() * 16 - 8).toFixed(0) + 'deg');
+  // prêmio com nome ("Eco Rúnico! +12 mi") vira duas linhas: o nome na cor dele e o valor grande, com a gema quando é mana. Avisos ruins, da horda e da autocompra continuam simples
+  const premio = !comum && txt.length > 3 && !H_.active && !/^(-|Auto:|Sequência|Sem |Enchendo|Mana insuf|\d+\/|★|[♥✦❄])/.test(txt); let meia = 44;
+  if (premio) { const m = /^(.*?)\s*(\+\S.*)$/.exec(txt), u = m && !/[%◆]|xp|ragment|flecha|runa|refei|semente/i.test(m[2]) ? ICO3D_IMG.mana : ''; el.classList.add('premio'); el.classList.remove('big');
+    if (m) { el.textContent = m[1]; const v = document.createElement('span'); v.className = 'pv'; v.textContent = u ? m[2].replace(' de mana', '') : m[2]; if (u) { const i = new Image(); i.alt = ''; i.src = u; v.prepend(i); } el.appendChild(v); }
+    meia = Math.min(W / 2, 12 + Math.max((m ? m[1] : txt).length * 5, m ? m[2].length * 7 + 15 : 0)); }
+  x = Math.min(W - meia, Math.max(meia, x)); // v232: número não sai pela borda da tela
+  el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.color = color || '';
+  $('floaters').appendChild(el); setTimeout(() => { el.remove(); FLOATS.push(el); }, premio ? 1700 : 1000);
 }
-// v238: notificações empilhadas (até 3), com o ícone do que você ganhou e um × para fechar; toque e arraste para o lado também fecha
-const TOAST_ICO = [
-  [/Relíquia/, () => null],
-  [/[Cc]onquista/, ['crown', '#ffd36a']], [/Runa|runa|Despert/, ['gem', '#b59cff']], [/Fragmento/, ['gem', '#ff8ad0']],
-  [/[Hh]orda|[Ii]nimig|[Cc]hefe|[Ee]scudo/, ['shield', '#7fe3d4']], [/[Ee]xpedição|[Rr]aposa/, ['paw', '#ff9a3a']],
-  [/[Tt]reino/, ['target', '#ffd36a']], [/[Pp]oção|[Ee]lixir/, ['potion', '#c48cff']], [/[Cc]ometa|[Mm]eteoro/, ['comet', '#ffd36a']],
-  [/[Mm]ercador|[Mm]oeda/, ['coin', '#f2c445']], [/[Ff]orja|[Cc]ajado/, ['wand', '#e6d2ff']], [/[Cc]onstela/, ['star', '#fff1a8']],
-  [/[Pp]eix|[Pp]esca/, ['fish', '#9ad8ff']], [/[Jj]ardim|[Ss]emente|[Ff]lor/, ['sprout', '#8ad86a']], [/[Bb]aú|[Pp]resente|[Cc]ofre/, ['chest', '#c9a24a']],
-  [/[Cc]írculo|[Tt]orre/, ['crown', '#7fe3d4']], [/[Ff]amiliar|[Ii]nvoc/, ['star', '#b59cff']], [/subiu|[Nn]ível|[Mm]elhoria/, ['arrow', '#8ad86a']],
-  [/mana/, ['drop', '#7fe3d4']],
-];
-function toastIco(msg) {
-  const m = /Relíquia [^:]*: ([^(]+?) \(/.exec(msg); if (m) { const r = RELICS.find(r => r.name === m[1].trim()); if (r) return [icoOf('RELICS', r), r.color]; }
-  for (const [re, ic] of TOAST_ICO) if (re.test(msg) && Array.isArray(ic)) return ic;
-  return ['spark', '#ffd36a'];
-}
+// v238: notificações empilhadas (até 3), com o desenho do que você ganhou e um × para fechar; arrastar para o lado também fecha. O balão é montado em 14-avisos-arte.js
 function toastClose(el) { if (!el || el._gone) return; el._gone = true; clearTimeout(el._t); el.classList.add('out'); setTimeout(() => el.remove(), 230); }
 var AWAYN = { hold: false, notes: [] }; // v245: avisos que chegam junto com a volta vão para o resumo, não viram uma chuva de notificações
 var TOASTQ = []; // v239: avisos que chegam durante a abertura esperam ela acabar
@@ -35,12 +25,10 @@ function toast(msg, ms = 3400, ico) {
   try { if (INTRO.on) { if (!TOASTQ.some(q => q[0] === msg)) TOASTQ.push([msg, ms, ico]); return; } } catch (e) {}
   try { if (TREEV.open && !TREEV.say) { if (!TREEV.q.some(q => q[0] === msg)) TREEV.q.push([msg, ms, ico]); return; } } catch (e) {} // v271: com a árvore aberta, os avisos esperam
   if (AWAYN.hold) { if (!AWAYN.notes.some(q => q[0] === msg)) { AWAYN.notes.push([msg, ico]); try { awayNotes(); } catch (e) {} } return; }
+  try { if (H_.active) return; } catch (e) {} // pedido do Vander: durante a horda não aparece notificação (o aviso é descartado, não volta depois)
   const box = $('toast'); if (!box) return;
   for (const el of box.children) if (el._msg === msg && !el._gone) { clearTimeout(el._t); el._t = setTimeout(() => toastClose(el), ms); return; } // a mesma mensagem só renova o tempo
-  const el = document.createElement('div'); el.className = 'tst'; el._msg = msg; el.setAttribute('role', 'status');
-  el.innerHTML = '<span class="ti"><canvas></canvas></span><span class="tt"></span><button class="tx" type="button" aria-label="Fechar aviso">×</button>';
-  el.querySelector('.tt').textContent = msg; const ic = ico || toastIco(msg);
-  try { drawIcon(el.querySelector('canvas'), ic[0], ic[1]); setTimeout(() => icoPlay(el.querySelector('canvas')), 120); } catch (e) { el.querySelector('.ti').remove(); }
+  const el = avisoBalao(msg, ico); el._msg = msg;
   el.querySelector('.tx').addEventListener('click', ev => { ev.stopPropagation(); toastClose(el); });
   let x0 = null; el.addEventListener('pointerdown', e => { x0 = e.clientX; }); el.addEventListener('pointerup', e => { if (x0 !== null && Math.abs(e.clientX - x0) > 50) toastClose(el); x0 = null; });
   box.appendChild(el); const live = [...box.children].filter(c => !c._gone); if (live.length > 3) toastClose(live[0]);
@@ -204,6 +192,7 @@ function upgThumb(b, u) {
   const ico = b.querySelector('.ico'); if (!ico) return;
   if ((u.kind === 'gen' || u.kind === 'look') && THUMB[u.gen]) { ico.innerHTML = `<img class="th" alt="" src="${THUMB[u.gen]}">` + (u.kind === 'gen' ? `<i class="tier">${ROMAN[+u.id.split('_').pop()] || ''}</i>` : '<i class="tier new">✦</i>'); ico.classList.add('thumb'); }
   else if (u.kind === 'pair' && u.gens && THUMB[u.gens[0]] && THUMB[u.gens[1]]) { ico.innerHTML = `<img class="th a" alt="" src="${THUMB[u.gens[0]]}"><img class="th b" alt="" src="${THUMB[u.gens[1]]}">`; ico.classList.add('thumb', 'pair'); }
+  else if (ICO3D[upgIcon(u)]) ico3d(b, upgIcon(u));
 }
 // v242: sombreado em faixa nos ícones SVG (estilo do catálogo do Vander): cada forma com contorno ganha uma faixa escura embaixo à direita
 const CEL = { n: 0, cx: document.createElement('canvas').getContext('2d'), cache: new Map(), NS: 'http://www.w3.org/2000/svg' };
@@ -278,35 +267,40 @@ function hullTick(dt) {
   const v = HULLS.v || (HULLS.v = new THREE.Vector3()), cam = camera.position, far = cam.distanceTo(_lookA) + 6, leve = GFX.q === 'leve';
   for (const h of HULLS.list) {
     if (h.userData.forest && leve) { h.visible = false; continue; }
+    if (h.userData.sempre) { h.visible = true; continue; } // carroças do Reino Vivo: poucas e de tocar, com contorno em qualquer distância
     const g = h.geometry; let r;
-    if (h.isInstancedMesh) { const bs = g.boundingSphere; if (!bs || bs.radius < 3) { h.visible = true; continue; } v.copy(bs.center); r = bs.radius; } // floresta: uma esfera por fatia, já no mundo
+    if (h.isInstancedMesh) { const bs = g.boundingSphere; if (!bs || bs.radius < 3) { h.visible = true; continue; } v.copy(bs.center).applyMatrix4(h.matrixWorld); r = bs.radius; } // floresta: uma esfera por fatia, girada com ela
     else { if (!g.boundingSphere) g.computeBoundingSphere(); const bs = g.boundingSphere; v.copy(bs.center).applyMatrix4(h.matrixWorld); r = bs.radius * h.matrixWorld.getMaxScaleOnAxis(); }
     h.visible = Math.hypot(v.x, v.z) < HULLS.keepR || v.distanceTo(cam) - r * 0.5 < far;
   }
 }
 // v269: nitidez automática. Mede os quadros por segundo de verdade; se ficar abaixo de 50 (25 no limite de 30), baixa a
-// nitidez um degrau (1,5 → 1 → 0,75). Se sobrar folga por um bom tempo, sobe de novo. Desligável nas configurações.
-const AUTOQ = { pr: 0, n: 0, t: 0, slow: 0, fast: 0 };
+// nitidez um degrau (2,5 → 2 → 1,5 → 1; só as qualidades Média e Leve vão a 0,75). Se sobrar folga por um bom tempo, sobe de novo, mas
+// não insiste num degrau que já pesou duas vezes. O degrau fica guardado para a próxima abertura. Desligável nas configurações.
+const AUTOQ = { pr: 0, n: 0, t: 0, slow: 0, fast: 0, caiu: {} };
+try { AUTOQ.pr = +localStorage.getItem('torre-nitidez') || 0; } catch (e) {}
+function autoQMuda(pr) { AUTOQ.pr = pr; renderer.setPixelRatio(gfxPR()); resize(); try { localStorage.setItem('torre-nitidez', pr); } catch (e) {} }
 function autoQTick(rawDt) {
   if (!GFX.auto || document.hidden || OPEN.on || (typeof coverOpen === 'function' && coverOpen()) || rawDt > 0.25) { AUTOQ.n = 0; AUTOQ.t = 0; return; }
   AUTOQ.n++; AUTOQ.t += rawDt; if (AUTOQ.t < 3) return;
   const fps = AUTOQ.n / AUTOQ.t, low = GFX.fps30 ? 25 : 50, hi = GFX.fps30 ? 29 : 58; AUTOQ.n = 0; AUTOQ.t = 0;
-  const cur = renderer.getPixelRatio(), steps = [1.5, 1, 0.75].filter(x => x <= gfxPRmax() + 1e-6);
-  if (fps < low) { AUTOQ.fast = 0; if (++AUTOQ.slow >= 2) { AUTOQ.slow = 0; const nx = steps.find(x => x < cur - 1e-6); if (nx) { AUTOQ.pr = nx; renderer.setPixelRatio(nx); resize(); } } }
-  else if (fps > hi && AUTOQ.pr) { AUTOQ.slow = 0; if (++AUTOQ.fast >= 10) { AUTOQ.fast = 0; const up = steps.slice().reverse().find(x => x > cur + 1e-6); AUTOQ.pr = up && up < gfxPRmax() - 1e-6 ? up : 0; renderer.setPixelRatio(gfxPR()); resize(); } }
+  const cur = renderer.getPixelRatio(), steps = (GFX.q === 'alta' ? [2.5, 2, 1.5, 1] : [1, 0.75]).filter(x => x <= gfxPRmax() + 1e-6);
+  if (fps < low) { AUTOQ.fast = 0; if (++AUTOQ.slow >= 2) { AUTOQ.slow = 0; const nx = steps.find(x => x < cur - 1e-6); if (nx) { AUTOQ.caiu[cur] = (AUTOQ.caiu[cur] || 0) + 1; autoQMuda(nx); } } }
+  else if (fps > hi && AUTOQ.pr) { AUTOQ.slow = 0; if (++AUTOQ.fast >= 10) { AUTOQ.fast = 0; const up = steps.slice().reverse().find(x => x > cur + 1e-6); const vai = up && up < gfxPRmax() - 1e-6 ? up : 0; if ((AUTOQ.caiu[vai || gfxPRmax()] || 0) < 2) autoQMuda(vai); } }
   else { AUTOQ.slow = 0; AUTOQ.fast = 0; }
 }
-const gfxPRmax = () => { const r = window.devicePixelRatio || 1; return GFX.q === 'alta' ? Math.min(r, 1.5) : GFX.q === 'media' ? Math.min(r, 1) : Math.min(r, 0.75); };
+// v295 (pedido do Vander: jogo bem nítido): na Alta, o celular desenha até 2,5 pontos por pixel (era 1,5) e a tela comum de PC desenha 1,5 vez maior e reduz, o que alisa as linhas
+const gfxPRmax = () => { const r = window.devicePixelRatio || 1; return GFX.q === 'alta' ? Math.min(Math.max(r, 1.5), 2.5) : GFX.q === 'media' ? Math.min(r, 1) : Math.min(r, 0.75); };
 // v269: com "Ajustar sozinho" ligado, a nitidez pode ter baixado (AUTOQ.pr) porque o aparelho estava lento
 const gfxPR = () => GFX.auto && AUTOQ.pr ? Math.min(gfxPRmax(), AUTOQ.pr) : gfxPRmax();
 function gfxApply(save) {
   document.body.classList.toggle('calm', !!GFX.calm); FOREST_OUTL.forEach(o => { o.userData.forest = true; o.visible = GFX.q !== 'leve'; }); HULLS.t = 99;
   document.body.classList.toggle('gq-media', GFX.q === 'media'); document.body.classList.toggle('gq-leve', GFX.q === 'leve'); // v269: sem desfoque atrás dos painéis
-  if (!GFX.auto) AUTOQ.pr = 0;
+  if (!GFX.auto || save) { AUTOQ.pr = 0; AUTOQ.caiu = {}; try { localStorage.removeItem('torre-nitidez'); } catch (e) {} }
   if (typeof renderer !== 'undefined' && renderer) { renderer.setPixelRatio(gfxPR()); resize(); }
   if (save) try { localStorage.setItem('torre-gfx', JSON.stringify(GFX)); } catch (e) {}
   document.querySelectorAll('[data-gq]').forEach(b => b.setAttribute('aria-pressed', b.dataset.gq === GFX.q)); if ($('cfgCalm')) { $('cfgCalm').checked = !!GFX.calm; $('cfgFps').checked = !!GFX.fps30; if ($('cfgAuto')) $('cfgAuto').checked = !!GFX.auto; }
-  if ($('gfxNote')) $('gfxNote').textContent = GFX.q === 'alta' ? 'Tudo ligado, imagem mais nítida.' : GFX.q === 'media' ? 'Imagem um pouco menos nítida e sem balões, dragão, moinhos e fumaça ao longe.' : 'O mais leve: imagem simples, sem enfeites ao longe, sem cachoeira e com árvores sem contorno. Ao abrir o jogo de novo ele também desliga a suavização das bordas.';
+  if ($('gfxNote')) $('gfxNote').textContent = GFX.q === 'alta' ? 'Tudo ligado, imagem mais nítida.' : GFX.q === 'media' ? 'Imagem um pouco menos nítida e sem balões, dragão, moinhos e fumaça ao longe.' : 'O mais leve: imagem simples, sem o brilho da magia, sem enfeites ao longe, sem cachoeira e com árvores sem contorno. Ao abrir o jogo de novo ele também desliga a suavização das bordas.';
 }
 const reducedMo = () => GFX.calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
 function juice(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); clearTimeout(el._jt); el._jt = setTimeout(() => el.classList.remove(cls), 800); }
@@ -334,7 +328,7 @@ $('buyAll').addEventListener('click', buyAll);
 $('giftBtn').addEventListener('click', () => giftOpen()); 
 $('awayTake').addEventListener('click', awayCollect); $('awayView').addEventListener('pointerdown', e => e.stopPropagation()); $('giftTake').addEventListener('click', giftTake);
 $('giftClose').addEventListener('click', () => { $('giftView').hidden = true; giftCheck(); });
-$('giftView').addEventListener('pointerdown', e => { e.stopPropagation(); if (e.target === $('giftView') && !giftReady()) { $('giftView').hidden = true; giftCheck(); } });
+$('giftView').addEventListener('pointerdown', e => { e.stopPropagation(); if (e.target === $('giftView')) { $('giftView').hidden = true; giftCheck(); } });
 // v147: Autocompra. Familiares: libera no Círculo Estelar 6 ou depois do 1º Despertar. Melhorias: Círculo Estelar 10 ou 2 Despertares
 const autoGenOk = () => enchLvl('autofam') > 0, autoUpgOk = () => enchLvl('autoupg') > 0; // v238: só pela Árvore Rúnica
 const AUTO = { t: 0, sum: 0, n: 0, shown: null };
@@ -447,15 +441,18 @@ function renderShop(force) {
   GENS.forEach((g, gi) => {
     const b = famEls[g.id]; const un = unlockedGen(gi);
     b.hidden = !un && !(gi > 0 && unlockedGen(gi - 1));
-    b.classList.toggle('locked', !un);
+    // v295 (pedido do Vander): aparecem os que já são seus e o próximo a comprar (com o preço); os depois dele são segredo
+    const ve = S.gens[g.id] > 0 || gi === GENS.findIndex(x => !(S.gens[x.id] > 0));
+    b.classList.toggle('locked', !un); b.classList.toggle('segredo', !ve);
+    if (ve) b.removeAttribute('aria-label'); else b.setAttribute('aria-label', 'Familiar ainda em segredo');
     const cheio = S.gens[g.id] >= famCap(), n = Math.max(1, Math.min(famCap() - S.gens[g.id], buyQty === 'max' ? Math.max(1, maxAfford(g)) : buyQty)); const c = costOf(g, n);
-    b.querySelector('.nm').textContent = un ? g.name : '???';
-    b.querySelector('.dtx').textContent = un ? g.desc : 'Continue acumulando mana para descobrir.';
-    b.querySelector('.drate').textContent = un ? `${fmt(genRate(g))} mana/s cada` : '';
+    b.querySelector('.nm').textContent = ve ? g.name : '???';
+    b.querySelector('.dtx').textContent = ve ? g.desc : '';
+    b.querySelector('.drate').textContent = ve ? `${fmt(genRate(g))} mana/s cada` : '';
     b.querySelector('.own').textContent = S.gens[g.id];
-    const cw = un && !castleOk(g.id); b.classList.toggle('cwall', cw); // v259: descoberto, mas a casa dele fica fora da muralha
+    const cw = ve && !castleOk(g.id); b.classList.toggle('cwall', cw); // v259: descoberto, mas a casa dele fica fora da muralha
     if (cw) { const t = `Precisa da Expansão ${GEN_CASTLE[g.id]}`; if (b.querySelector('.drate').textContent !== t) b.querySelector('.drate').textContent = t; }
-    setCost(b, fmt(c), n > 1 ? `×${n}` : '');
+    setCost(b, ve ? fmt(c) : '', ve && n > 1 ? `×${n}` : '');
     if (cheio && !cw) b.querySelector('.drate').textContent = `Limite do desafio: ${DES_FAM}`; // v289: Poucos Amigos
     b.disabled = !un || cw || cheio || c > S.mana; b.classList.toggle('cant', cw || cheio || c > S.mana);
   });
@@ -497,14 +494,31 @@ function renderShop(force) {
 const armEls = {}, pactEls = {};
 function makeArm(def, isPact) {
   const el = document.createElement('div'); el.className = 'arm' + (isPact ? ' pact' : '');
-  el.innerHTML = `<span class="ico"><canvas></canvas></span><div style="min-width:0"><div class="nm"></div><div class="ds"></div></div><div class="act"><span class="lv"></span>${isPact ? '<button type="button" class="minus" aria-label="Desfazer um nível">−</button>' : ''}<button type="button" class="buy"></button></div><div class="seg"></div>`;
+  // placa colorida com o desenho e o nível; ao lado, nome, o que faz, os números (agora e no próximo nível) e o botão
+  el.dataset.k = def.id; el.innerHTML = `<div class="plc"><span class="ico"><canvas></canvas></span><span class="lv"></span><div class="seg"></div></div><div class="cx"><div class="nm"></div><div class="ds"></div><div class="nums"></div><div class="act">${isPact ? '<button type="button" class="minus" aria-label="Desfazer um nível">−</button>' : ''}<button type="button" class="buy"></button></div></div>`;
   drawIcon(el.querySelector('canvas'), icoOf(isPact ? 'PACTS' : 'ARSENAL', def), def.color);
   el.querySelector('.nm').textContent = def.name; el.querySelector('.ds').textContent = def.txt;
-  const seg = el.querySelector('.seg'); if (def.max === Infinity) { seg.className = 'armnow'; return el; } // sem limite: no lugar das barrinhas, quanto dá agora
+  const seg = el.querySelector('.seg'); if (def.max === Infinity) { seg.remove(); return el; }
+  if (def.max > 10) { seg.classList.add('cheia'); seg.appendChild(document.createElement('i')); return el; } // muitos níveis: uma barra só que enche
   seg.style.gridTemplateColumns = `repeat(${def.max}, 1fr)`;
   for (let i = 0; i < def.max; i++) seg.appendChild(document.createElement('i'));
   return el;
 }
+/* números do item: [nome, agora, no próximo nível, tipo]. Sem "agora" (ainda não comprado) ou sem "próximo" (nível máximo) aparece um valor só */
+const SETA_NUM = '<svg viewBox="0 0 16 12" aria-label="passa para"><path d="M1 4.2h7V1l7 5-7 5V7.8H1Z"/></svg>';
+function armNums(el, linhas) {
+  const curto = (a, b) => { const i = a.indexOf(' '); return i > 0 && b.endsWith(a.slice(i)) ? a.slice(0, i) : a; }; // mesma unidade dos dois lados: escreve uma vez só
+  const h = linhas.map(([nome, a, b, tipo]) => `<p class="${tipo || ''}"><span>${nome}</span><b>${a && b && a !== b ? `${curto(a, b)}${SETA_NUM}<em>${b}</em>` : a || `<em>${b}</em>`}</b></p>`).join('');
+  if (el._nums !== h) { el._nums = h; el.querySelector('.nums').innerHTML = h; }
+}
+const ARM_NUM = { dano: 'Dano', cad: 'Rapidez e dano', toque: 'Dano', gelo: 'Lentidão', saque: 'Fragmentos', muralha: 'Vida do escudo', altar: 'Mana' };
+// cada nível de dificuldade tem um lado ruim e um prêmio
+const PACT_NUM = {
+  carne: [['Vida deles', l => `+${fmtPct(0.4 * l)}`], ['Fragmentos', l => `+${fmtPct(0.35 * l)}`]],
+  furia: [['Dano deles', l => `+${fmtPct(0.35 * l)}`], ['Fragmentos', l => `+${fmtPct(0.3 * l)}`]],
+  multidao: [['Inimigos', l => `+${2 * l}`], ['Achar relíquia', l => `+${fmtPct(0.005 * l)}`]],
+  coroa: [['Vida do chefe', l => `+${fmtPct(0.6 * l)}`], ['Relíquia lendária', l => fmtPct(0.08 + 0.04 * l)]],
+};
 ARSENAL.forEach(a => { const el = makeArm(a, false); el.querySelector('.buy').addEventListener('click', () => buyArm(a)); $('armList').appendChild(el); armEls[a.id] = el; });
 PACTS.forEach(a => { const el = makeArm(a, true); el.querySelector('.buy').addEventListener('click', () => buyPact(a)); el.querySelector('.minus').addEventListener('click', () => dropPact(a)); $('pactList').appendChild(el); pactEls[a.id] = el; });
 const armCost = a => Math.ceil(a.base * Math.pow(a.grow, armLvl(a.id)));
@@ -524,17 +538,18 @@ function buyPact(a) {
 }
 function dropPact(a) { if (pactsLocked() || pactLvl(a.id) <= 0) return; S.pacts[a.id] = pactLvl(a.id) - 1; renderArsenal(); }
 function paintArm(el, lv, max, costTxt, canBuy) {
-  el.querySelector('.lv').textContent = max === Infinity ? `Nv ${lv}` : `${lv}/${max}`;
+  const nv = el.querySelector('.lv'), tx = `Nível ${lv}`; if (nv.textContent !== tx) nv.textContent = tx; el.classList.toggle('novo', !lv);
   const b = el.querySelector('.buy'); shardBtn(b, lv >= max ? 'Máximo' : costTxt); b.disabled = !canBuy || lv >= max; b.classList.toggle('selo', lv >= max);
-  el.querySelectorAll('.seg i').forEach((c, i) => c.classList.toggle('on', i < lv));
+  const ch = el.querySelector('.seg.cheia i'); if (ch) ch.style.width = lv / max * 100 + '%'; else el.querySelectorAll('.seg i').forEach((c, i) => c.classList.toggle('on', i < lv));
 }
 function renderArsenal() {
   const open = hordesOpen(); renderSpells();
   ARSENAL.forEach(a => { const lv = armLvl(a.id), c = armCost(a); paintArm(armEls[a.id], lv, a.max, `Melhorar ◆ ${fmt(c)}`, open && S.shards >= c);
-    if (a.max === Infinity) { const n = armEls[a.id].querySelector('.armnow'), tx = `Agora: +${fmtPct(armVal(a.id))} de mana · sem limite de nível`; if (n.textContent !== tx) n.textContent = tx; } });
+    const v = l => (a.id === 'gelo' ? '' : '+') + fmtPct(armVal(a.id, l)); armNums(armEls[a.id], [[ARM_NUM[a.id], lv ? v(lv) : '', lv < a.max ? v(lv + 1) : '']]); });
   PACTS.forEach(a => {
     const lv = pactLvl(a.id), free = pactPaid(a.id) > lv, c = free ? 0 : pactCost(a);
-    const el = pactEls[a.id]; paintArm(el, lv, a.max, free ? 'Refazer (grátis)' : `${lv ? 'Aumentar' : 'Aceitar'} ◆ ${fmt(c)}`, open && !pactsLocked() && S.shards >= c);
+    const el = pactEls[a.id]; paintArm(el, lv, a.max, free ? 'Refazer grátis' : `${lv ? 'Aumentar' : 'Aceitar'} ◆ ${fmt(c)}`, open && !pactsLocked() && S.shards >= c);
+    armNums(el, PACT_NUM[a.id].map(([nome, f], i) => [nome, lv || a.id === 'coroa' && i ? f(lv) : '', lv < a.max ? f(lv + 1) : '', i ? 'bom' : 'mau']));
     el.querySelector('.minus').disabled = !open || pactsLocked() || lv <= 0;
   });
 }
@@ -768,8 +783,8 @@ setInterval(escribaTick, 400);
 let enchKey = '';
 function renderEnch() {
   const f = enchFree();
-  { const t = $('treeOpenPts'), tx = `${fmt(f)}/${fmt(S.runes || 0)}`; if (t.textContent !== tx) t.textContent = tx; }
-  { const k = f + '|' + marco() + '|' + S.path + '|' + (S.runeSpent || 0); if (k !== TREEV.ck) { TREEV.ck = k; TREEV.cn = treeCan().length; const c = $('treeOpenCan'); c.hidden = !TREEV.cn; c.textContent = `${TREEV.cn} para aprender`; } } // v271
+  { const t = $('treeOpenPts'), tx = `${fmt(f)} ${f === 1 ? 'runa' : 'runas'} para gastar`; if (t.textContent !== tx) t.textContent = tx; }
+  { const k = f + '|' + marco() + '|' + S.path + '|' + (S.runeSpent || 0); if (k !== TREEV.ck) { TREEV.ck = k; TREEV.cn = treeCan().length; const c = $('treeOpenCan'); c.hidden = !TREEV.cn; c.textContent = `${TREEV.cn} ${TREEV.cn > 1 ? 'melhorias liberadas' : 'melhoria liberada'}`; } } // v271
   if (!TREEV.open || !TREEV.L) return;
   const key = f + '|' + marco() + '|' + enchSel + '|' + TREEV.mk + '|' + (S.runes || 0) + '|' + S.path + '|' + TREEV.br + '|' + (S.chcV || 0) + '|' + S.refundAw + '|' + ENCH.map(e => enchLvl(e.id)).join(); if (key === enchKey) return; enchKey = key;
   renderTrail(); renderEsc();
@@ -819,6 +834,10 @@ const PATHS = {
     gem: '#d48cff', emi: '#8a1f6a', beam: '#e0a0ff',
     svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle class="pe-corona" cx="32" cy="32" r="24" fill="none" stroke="#ff4f6d" stroke-width="3" stroke-dasharray="6 5" opacity=".9"/><circle cx="32" cy="32" r="17" fill="#c48cff" stroke="#05060c" stroke-width="2.5"/><circle cx="38" cy="27" r="15" fill="#1a1238" stroke="#05060c" stroke-width="2.5"/><path d="M22 40l2 2M18 30l3 0M27 47l1 3" stroke="#ff4f6d" stroke-width="2" stroke-linecap="round"/><circle cx="35" cy="24" r="1.6" fill="#ff4f6d"/><circle cx="42" cy="24" r="1.6" fill="#ff4f6d"/></svg>' },
 };
+const PATH_GANHA = { // o que cada caminho faz, em quatro selos (a explicação inteira fica no "?")
+  luz: [['mana', 'Produção constante'], ['sun', 'Dia mais forte'], ['shield', 'Escudo se cura'], ['spark', 'Bênçãos maiores']],
+  trevas: [['hand', 'Toques fortes'], ['moon', 'Noite mais forte'], ['skull', 'Inimigos dão mana'], ['bolt', 'Combo dobrado']],
+};
 const PATH_CIRC = 10, pathOpen = () => !!S.path || fi() >= PATH_CIRC - 1;
 const pathSeen = () => pathOpen() || fi() >= 5 || (S.awakenings || 0) > 0; // o card aparece antes, dizendo quando abre
 const pathSwapCost = () => Math.max(10, Math.ceil((S.runes || 0) * 0.1));
@@ -838,12 +857,14 @@ function renderPath() {
   const box = $('pathBox'); if (!box) return;
   // v258: o caminho fica só no próprio card (Poderes > Caminho do Arquimago), não dentro da lista de Poderes Arcanos
   { const sec = $('pathSec'); sec.hidden = !pathSeen(); }
-  const open = pathOpen(), key = [open, S.path, pathArm, enchFree() >= pathSwapCost(), pathSwapCost(), H_ && H_.active].join('|'); if (key === pathKey) return; pathKey = key;
-  if (!open) { box.className = 'pathbox lockd'; box.innerHTML = `<p>Chegue ao <b>Círculo Estelar ${PATH_CIRC}</b> nesta torre para escolher entre a magia da luz e a magia sombria.</p>`; return; }
+  const open = pathOpen(), vis = !!box.offsetParent, key = [open, vis, S.path, pathArm, enchFree() >= pathSwapCost(), pathSwapCost(), H_ && H_.active, Object.keys(ICO3D_IMG).length, mageSig()].join('|'); if (key === pathKey) return; pathKey = key;
+  const foto = p => { const u = vis ? caminhoFoto(p) : ''; return `<div class="pfoto">${u ? `<img alt="" src="${u}">` : ''}</div>`; };
+  if (!open) { box.className = 'pathbox lockd'; box.innerHTML = ['luz', 'trevas'].map(p => `<div class="pcard ${p}">${foto(p)}<b>${PATHS[p].name}</b></div>`).join('') + `<p>Abre no <b>Círculo Estelar ${PATH_CIRC}</b></p>`; return; }
   const card = (p, cur) => { const P = PATHS[p], arm = pathArm === p, swap = !!S.path && !cur, c = pathSwapCost();
-    const lbl = cur ? 'Seu caminho' : arm ? (swap ? `Confirmar troca ${priceH('rune', c)}` : `Confirmar: ${P.btn}`) : swap ? `Trocar ${priceH('rune', c)}` : P.btn;
+    const selos = PATH_GANHA[p].map(([ic, t]) => `<li>${ICO3D_IMG[ic] ? `<img alt="" src="${ICO3D_IMG[ic]}">` : ''}<span>${t}</span></li>`).join('');
+    const lbl = cur ? '✓ Seu caminho' : arm ? (swap ? `Confirmar troca ${priceH('rune', c)}` : `Confirmar: ${P.btn}`) : swap ? `Trocar ${priceH('rune', c)}` : P.btn;
     const dis = cur || (swap && enchFree() < c) || (H_ && H_.active);
-    return `<div class="pcard ${p}${cur ? ' cur' : ''}${S.path && !cur ? ' other' : ''}"><div class="pemb">${P.svg}</div><b>${P.name}</b><small>${P.txt}</small><button class="btn ${p === 'luz' ? '' : 'rune'} pbtn" type="button" data-path="${p}"${dis ? ' disabled' : ''}>${lbl}</button></div>`; };
+    return `<div class="pcard ${p}${cur ? ' cur' : ''}${S.path && !cur ? ' other' : ''}">${foto(p)}<b>${P.name}</b><ul class="pganha">${selos}</ul><button class="btn ${p === 'luz' ? '' : 'rune'} pbtn" type="button" data-path="${p}"${dis ? ' disabled' : ''}>${lbl}</button></div>`; };
   box.className = 'pathbox' + (S.path ? ' chosen ' + S.path : '');
   box.innerHTML = card('luz', S.path === 'luz') + card('trevas', S.path === 'trevas') + (pathArm ? '<button class="btn small pcancel" type="button">Cancelar</button>' : '');
   box.querySelectorAll('[data-path]').forEach(b => b.addEventListener('click', () => choosePath(b.dataset.path)));
@@ -865,7 +886,19 @@ $('treeOpen').addEventListener('click', openTree); $('treeClose').addEventListen
 $('treeView').addEventListener('pointerdown', e => { e.stopPropagation(); if (e.target === $('treeView')) closeTree(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && TREEV.open) closeTree(); });
 const achEls = {};
-ACHS.forEach(([id, nm, tx]) => { const d = document.createElement('div'); d.className = 'ach'; d.innerHTML = `<b></b>`; d.querySelector('b').textContent = nm; d.append(tx); $('achList').appendChild(d); achEls[id] = d; });
+// conquistas em grupos que abrem com um toque: [nome, ícone, cor, começos dos ids]
+const ACH_GRUPOS = [
+  ['Toques', 'hand', '#2f8f9a', 'toq cmb raj rit'], ['Cajado', 'wand', '#7a4ac8', 'ond car afi tra cen foc eru for tem vig'], ['Familiares', 'paw', '#c0702c', 'fam fenix ent tita kraken dragao'], ['Mana e Despertar', 'mana', '#2f7fc0', 'man awk pth arv'],
+  ['Batalha', 'sword', '#b03a4a', 'kil tro gos lic hor ser blo bes sin spl ven due'], ['Céu', 'comet', '#3f50b8', 'com cst chu wx met bal'], ['Natureza', 'sprout', '#4a8f3a', 'pet gar fis vag wel nat'], ['Ofícios e tesouros', 'key', '#b8862a', ''],
+].map(([nome, ico, cor, ids]) => ({ nome, ico, cor, ids: ids.split(' ').filter(Boolean), itens: [] }));
+const achGrupo = id => ACH_GRUPOS.find(g => g.ids.includes(id) || g.ids.includes(id.replace(/\d+$/, ''))) || ACH_GRUPOS[ACH_GRUPOS.length - 1]; // o último junta o que sobrar
+ACHS.forEach(([id, nm, tx]) => { const d = document.createElement('div'); d.className = 'ach'; d.innerHTML = `<i></i><b></b><span></span>`; d.querySelector('b').textContent = nm; d.querySelector('span').textContent = tx; achGrupo(id).itens.push(id); achEls[id] = d; });
+ACH_GRUPOS.forEach(g => {
+  const s = document.createElement('section'); s.className = 'agr'; s.style.setProperty('--p1', g.cor);
+  s.innerHTML = `<button type="button" class="agh" aria-expanded="false"><span class="agi"></span><b>${g.nome}</b><em></em><span class="agb"><i></i></span></button><div class="agl" hidden></div>`;
+  const b = s.firstChild, L = s.lastChild; g.itens.forEach(id => L.appendChild(achEls[id])); b.addEventListener('click', () => { L.hidden = !L.hidden; b.setAttribute('aria-expanded', String(!L.hidden)); });
+  $('achList').appendChild(s); g.el = s;
+});
 let achBoot = true;
 function checkAchs() {
   if (!S.ach) S.ach = {}; const got = [];
@@ -875,19 +908,22 @@ function checkAchs() {
   achBoot = false;
 }
 function renderAchs() {
-  const n = achN(); $('achHead').firstChild.textContent = `Conquistas ${n}/${ACHS.length} (+${n * 2}% de produção)`;
+  $('achHead').firstChild.textContent = 'Conquistas';
   ACHS.forEach(([id]) => achEls[id].classList.toggle('on', !!S.ach[id]));
+  ACH_GRUPOS.forEach(g => { const n = g.itens.filter(id => S.ach[id]).length, tot = g.itens.length, q = s => g.el.querySelector(s); q('em').textContent = `${n} de ${tot}`; q('.agb i').style.width = n / tot * 100 + '%'; g.el.classList.toggle('cheio', n === tot);
+    if (ICO3D_IMG[g.ico] && !q('.agi img')) q('.agi').innerHTML = `<img alt="" src="${ICO3D_IMG[g.ico]}">`; });
 }
 const relEls = {};
-RELICS.forEach(r => { const b = makeItem(icoOf('RELICS', r), r.color, true); b.classList.add('static'); b.tabIndex = -1; $('relList').appendChild(b); relEls[r.id] = b; });
+RELICS.forEach(r => { const b = document.createElement('div'); b.className = 'relq'; b.style.setProperty('--p1', `color-mix(in srgb, ${r.color} 60%, #1c1238)`); b.innerHTML = '<div class="plc"><canvas></canvas><span class="lv"></span></div><b></b><strong></strong><span class="ds"></span>'; drawIcon(b.querySelector('canvas'), icoOf('RELICS', r), r.color); $('relList').appendChild(b); relEls[r.id] = b; });
 function renderRelics() {
   RELICS.forEach(r => {
     const b = relEls[r.id]; const lv = relicLvl(r.id);
-    b.querySelector('.nm').textContent = lv ? r.name : '???';
-    b.querySelector('.ds').textContent = lv ? r.txt(relicVal(r.stat)) : 'Ainda não encontrada. Derrote inimigos das hordas.';
-    b.querySelector('.own').textContent = lv ? `nv ${lv}` : '';
-    setCost(b, '');
-    b.classList.toggle('locked', !lv);
+    const u = COL_IMG['r:' + r.id], cv = b.querySelector('canvas'); if (u && cv) { const im = document.createElement('img'); im.alt = ''; im.src = u; cv.replaceWith(im); }
+    const [, antes, num, depois] = /^(.*?)([+]?[\d.,]+%)\s*(.*)$/.exec(r.txt(relicVal(r.stat))) || [0, '', '', '']; // o número vai em destaque; o resto da frase embaixo
+    b.querySelector('b').textContent = lv ? r.name : '???'; b.querySelector('strong').textContent = lv ? num : '';
+    b.querySelector('.ds').textContent = lv ? (antes.trim() + ' ' + depois).trim() : 'Ainda não encontrada';
+    b.querySelector('.lv').textContent = lv ? `Nível ${lv}` : ''; b.querySelector('.lv').hidden = !lv;
+    b.classList.toggle('oculta', !lv);
   });
 }
 let unseenRelic = false;

@@ -1,0 +1,51 @@
+/* ---------- tela do mercador (pedido do Vander): tenda no alto e ofertas com placa, como os itens da Batalha ---------- */
+.mshop .mbox { display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden; }
+.mcena { position: relative; flex: none; height: 164px; overflow: hidden; background: #8c2f45; border-bottom: 3px solid var(--ink); }
+.mcam { position: absolute; left: 50%; bottom: 0; height: 100%; aspect-ratio: 1200 / 420; transform: translateX(-50%); }
+.mcam img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mshop .mcena h3 { margin: 0; position: absolute; left: 10px; top: 10px; padding: 6px 13px 7px; border-radius: 12px; background: #05060cd9; font: 400 23px/1.1 var(--f-fantasy); color: #fff1c8; text-shadow: none; }
+.mshop .mcena .close { position: absolute; right: 10px; top: 10px; }
+.mshop .mfala { position: absolute; left: 12px; top: 57px; margin: 0; max-width: 142px; padding: 8px 11px 9px; border: 2.5px solid var(--ink); border-radius: 14px; background: #fff8e6; color: #2a1606; font: 800 14px/1.2 var(--f-body); opacity: 1; }
+.mfala::after { content: ''; position: absolute; right: -9px; top: 50%; width: 13px; height: 13px; margin-top: -8px; background: #fff8e6; border: solid var(--ink); border-width: 2.5px 2.5px 0 0; transform: rotate(45deg); }
+.mfala.nova { animation: merfala .3s cubic-bezier(.2,.9,.3,1.4); }
+@keyframes merfala { from { transform: scale(.7); opacity: 0; } }
+.mtime { position: absolute; left: 10px; bottom: 9px; padding: 4px 10px; border-radius: 99px; background: #05060cd9; color: #fff; font: 800 13px/1.2 var(--f-num); font-variant-numeric: tabular-nums; }
+/* de vez em quando ele acena com a moeda e pisca; parado é o desenho completo */
+.mc-braco { transform-origin: 62.29% 51.56%; animation: meraceno 6s ease-in-out infinite; }
+.mc-olhos { transform-origin: 69.12% 34.29%; animation: merpisca 4.3s linear infinite; }
+@keyframes meraceno { 0%, 62%, 100% { transform: none; } 67%, 79% { transform: rotate(9deg); } 73%, 85% { transform: rotate(-7deg); } 92% { transform: rotate(2deg); } }
+@keyframes merpisca { 0%, 93%, 100% { transform: none; } 96% { transform: scaleY(.08); } }
+.mcam.feliz :is(.mc-corpo, .mc-olhos, .mc-braco) { animation: merpulo .5s ease-out 1; }
+@keyframes merpulo { 0%, 100% { transform: none; } 40% { transform: translateY(-5%); } 75% { transform: translateY(1%); } }
+.mcaixa { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; gap: 10px; padding: 9px 10px 14px; align-content: start; }
+.mwallet { display: flex; gap: 8px; flex-wrap: wrap; }
+.mshop .mw { background: var(--s4); }
+.mlist { display: grid; gap: 10px; }
+.mshop .moffer { --p1: #8a5ae0; --p2: color-mix(in srgb, var(--p1) 84%, #fff); display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 0; padding: 0; overflow: hidden; min-height: 112px; text-align: left; color: #fff1c8; background: var(--s3); border: 2.5px solid var(--ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ink); cursor: pointer; }
+.mshop .moffer:disabled { cursor: default; }
+.moffer .plc { position: relative; display: grid; place-items: center; border-right: 2.5px solid var(--ink); background: repeating-conic-gradient(from 0deg at 50% 50%, var(--p1) 0 15deg, var(--p2) 0 30deg); }
+.moffer .oico { width: 86px; height: 86px; }
+.moffer .plc em { position: absolute; left: 50%; bottom: 5px; transform: translateX(-50%); padding: 3px 10px; border-radius: 99px; background: var(--ink); color: #ffd36a; font: 400 14px/1.1 var(--f-fantasy); }
+.moffer .cx { display: grid; align-content: center; gap: 3px; min-width: 0; padding: 7px 9px 10px; }
+.moffer b { font: 400 18px/1.1 var(--f-fantasy); letter-spacing: .02em; }
+.moffer small { font: 600 14px/1.25 var(--f-body); color: #f8efe2; }
+.moffer .price { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 6px; min-height: 42px; box-sizing: border-box; margin-top: 4px; padding: 5px 8px; border: 2.5px solid var(--ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ink); font: 400 17px/1.1 var(--f-fantasy); color: #05231f; background: #5fd9c6; }
+.moffer .price.shard { color: #2a0612; background: #ff8aa8; }
+.moffer .price.cant { color: #1c2033; background: #8d93ab; }
+.moffer .price.fora { border: 2px dashed #ffd36a; box-shadow: none; color: #ffd36a; background: #05060c70; }
+.moffer .price .val { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.moffer .price svg { width: 21px; height: 21px; }
+.moffer.rare { box-shadow: 0 3px 0 var(--ink), inset 0 0 0 2.5px #ffd36a; } .moffer.rare .oico { width: 80px; height: 80px; margin-bottom: 20px; } .moffer.rare .plc { box-shadow: inset 2.5px 0 0 #ffd36a, inset 0 2.5px 0 #ffd36a, inset 0 -2.5px 0 #ffd36a; }
+.mshop .moffer.sold { --p1: #5a4636; } .moffer.sold .oico { opacity: .35; }
+.moffer[data-o="pocao"] { --p1: #2f9a78; } .moffer[data-o="saco"] { --p1: #3f7fd0; } .moffer[data-o="reliq"] { --p1: #e0803a; } .moffer[data-o="ampulheta"] { --p1: #b8405a; } .moffer[data-o="pergaminho"] { --p1: #4a86c8; } .moffer[data-o="garrafa"] { --p1: #e09a3a; } .moffer[data-o="mapa"] { --p1: #2a8a94; }
+@media (min-width: 600px) {
+  .mcena { height: 236px; } .mcam { width: 100%; height: auto; } .mshop .mcena h3 { left: 16px; top: 14px; font-size: 30px; }
+  .mshop .mfala { left: 18px; top: 78px; max-width: 210px; font-size: 16px; } .mtime { left: 16px; bottom: 12px; font-size: 14px; }
+  .mcaixa { padding: 13px 16px 18px; gap: 12px; } .mlist { grid-template-columns: 1fr 1fr; } .mshop .moffer { grid-template-columns: 104px minmax(0, 1fr); min-height: 118px; } .moffer b { font-size: 20px; } .moffer:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (max-width: 599px) and (max-height: 700px) { .mcena { height: 142px; } .mshop .mfala { top: 50px; } }
+/* etiqueta em cima dele, na torre */
+.mtag { min-height: 40px; padding: 4px 14px 4px 5px; gap: 6px; border: 2.5px solid var(--ink); background: #9a5f24; color: #fff1c8; box-shadow: 0 3px 0 var(--ink); }
+.mtag img { width: 32px; height: 32px; }
+body.calm .mcam img { animation: none; }
+@media (prefers-reduced-motion: reduce) { .mcam img, .mfala.nova { animation: none !important; } }

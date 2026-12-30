@@ -93,15 +93,18 @@ function desChip() {
   const tx = `${D.nome} ${desProg()}/${desAlvo(D)}`; if (c.textContent !== tx) { c.textContent = tx; c.setAttribute('aria-label', `Desafio ${tx}. Abrir a aba Despertar`); }
 }
 const DESV = { sig: '' };
+// quadro do prêmio, usado nos desafios e no Céu do Arquimago
+const awPremio = (nome, tx) => `<div class="awpremio">${ICO3D_IMG.gift ? `<img alt="" src="${ICO3D_IMG.gift}">` : ''}<div><b>${nome}</b><span>${tx.charAt(0).toUpperCase() + tx.slice(1)}</span></div></div>`;
 function renderDes() {
   const B = $('desBox'); if (!B) return; const d = desS(), ab = desOpen(), sig = [ab, d.on, d.next, S.awakenings, Object.keys(d.w).join(), Object.keys(d.off || {}).filter(k => d.off[k]).join(), S.bestWave, d.b].join('|');
   if (sig === DESV.sig) return; DESV.sig = sig; $('desCount').textContent = `${desN()} de ${DES.length}`;
   const card = D => { const w = d.w[D.id], on = d.on === D.id, nx = d.next === D.id, p = desProg(), m = desAlvo(D);
-    const bt = w ? (D.auto ? `<button class="btn small ${d.off[D.id] ? 'ghost' : ''}" type="button" data-dv="${D.id}" aria-pressed="${!d.off[D.id]}">${d.off[D.id] ? 'Desligado' : 'Ligado'}</button>` : '<span class="desok">Vencido</span>')
-      : on ? `<button class="btn small ghost" type="button" data-dx="1">Desistir</button>` : `<button class="btn small ${nx ? '' : 'ghost'}" type="button" data-dn="${D.id}" aria-pressed="${nx}" ${ab ? '' : 'disabled'}>${nx ? 'Escolhido' : 'Escolher'}</button>`;
-    return `<div class="descard ${w ? 'won' : ''} ${on ? 'now' : ''} ${nx ? 'next' : ''}" style="--f1:${D.cor[0]};--f2:${D.cor[1]}"><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="#05060c" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${D.ic}</svg><div class="dtop"><h3>${D.nome}</h3>${bt}</div>
-      ${w ? '' : `<p>${D.regra}</p><p class="dmeta">Meta: vencer a horda ${m}</p>`}${on ? `<div class="festbar" role="progressbar" aria-valuemin="0" aria-valuemax="${m}" aria-valuenow="${p}" aria-label="${D.nome}"><i style="width:${p / m * 100}%"></i></div><p>Horda ${p} de ${m}</p>` : ''}<p class="dpz"><b>${D.premio}</b>: ${D.ptx}</p></div>`; };
-  B.innerHTML = (ab ? '' : `<p>Abrem no ${DES_MIN}º Despertar.</p>`) + DES.map(card).join('') + `<p class="desfim ${desN() === DES.length ? 'ok' : ''}">Vencendo os seis: Manto das Provações e Raposa das Provações.</p>`;
+    const bt = w ? (D.auto ? `<button class="btn small ${d.off[D.id] ? 'ghost' : ''}" type="button" data-dv="${D.id}" aria-pressed="${!d.off[D.id]}">${d.off[D.id] ? 'Desligado' : 'Ligado'}</button>` : '')
+      : on ? `<button class="btn small ghost" type="button" data-dx="1">Desistir</button>` : `<button class="btn small ${nx ? 'sim' : ''}" type="button" data-dn="${D.id}" aria-pressed="${nx}" ${ab ? '' : 'disabled'}>${nx ? 'Escolhido' : 'Escolher'}</button>`;
+    return `<div class="descard ${w ? 'won' : ''} ${on ? 'now' : ''} ${nx ? 'next' : ''}" style="--p1:${D.cor[0]}"><div class="plc">${AW_IMG[D.id] ? `<img alt="" src="${AW_IMG[D.id]}">` : `<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="#05060c" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${D.ic}</svg>`}<span class="lv">${w ? 'Vencido' : `Horda ${m}`}</span></div>
+      <div class="cx"><h3>${D.nome}</h3>${w ? '' : `<p>${D.regra} <b>${on ? '' : `Vença até a horda ${m}.`}</b></p>`}${on ? `<div class="awmeta" style="--p:${p / m}"><span>Hordas vencidas</span><b>${p} de ${m}</b><div class="runeBar" role="progressbar" aria-valuemin="0" aria-valuemax="${m}" aria-valuenow="${p}" aria-label="${D.nome}"><i></i></div></div>` : ''}${awPremio(D.premio, D.ptx)}${bt}</div></div>`; };
+  const n = desN(), tudo = n === DES.length;
+  B.innerHTML = (ab ? '' : `<p>Abrem no ${DES_MIN}º Despertar.</p>`) + DES.map(card).join('') + `<div class="descard desfim ${tudo ? 'ok' : ''}" style="--p1:#b8862a"><div class="plc">${COL_IMG.trofeu ? `<img alt="" src="${COL_IMG.trofeu}">` : ''}<span class="lv">${n} de ${DES.length}</span></div><div class="cx"><h3>${tudo ? 'Você venceu os seis!' : 'Vença os seis'}</h3><p>Manto das Provações e Raposa das Provações.</p><div class="despips">${DES.map(D => `<i class="${d.w[D.id] ? 'on' : ''}"></i>`).join('')}</div></div></div>`;
 }
 $('desBox').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = desS();

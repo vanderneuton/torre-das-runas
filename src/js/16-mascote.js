@@ -11,41 +11,22 @@ function buildPet(st) {
   const P = PET_ST[st], pal = petPal(st), g = new THREE.Group(), ud = g.userData;
   const glowM = std(pal.glow, { emissive: pal.glow, emissiveIntensity: 0.6 });
   if (st === 0) {
-    const eg = new THREE.Group(), shell = std(pal.fur);
-    const e = mesh(new THREE.SphereGeometry(0.5, 14, 10), shell, 0, 0.55, 0); e.scale.set(0.82, 1.08, 0.82); eg.add(e);
-    for (const [x, y, z, r] of [[0.3, 0.65, 0.22, 0.09], [-0.25, 0.4, 0.3, 0.07], [0.05, 0.85, 0.33, 0.06], [-0.32, 0.75, -0.1, 0.08], [0.2, 0.3, -0.3, 0.07], [0.36, 0.45, -0.05, 0.06], [-0.1, 0.25, -0.36, 0.06]]) eg.add(mesh(new THREE.SphereGeometry(r, 6, 5), glowM, x, y, z));
-    const body = mergeByMat(eg); g.add(body); ud.body = body;
+    const body = new THREE.Group(); body.add(new THREE.Mesh(blenderGeo('pet_ovo', [pal.fur, '#fffaf0', pal.glow]), std('#ffffff', { vertexColors: true }))); outline(body); body.add(new THREE.Mesh(blenderGeo('pet_ovo_runas', [pal.fur, '#c9b88a', pal.glow]), std('#ffffff', { vertexColors: true }))); g.add(body); ud.body = body;
     const cr = new THREE.Group(), dk = std('#2a1a10');
-    for (let i = 0; i < 6; i++) { const a = i * 1.05; const b = mesh(new THREE.BoxGeometry(0.045, 0.17, 0.03), dk, Math.sin(a) * 0.375, 0.78 + (i % 2) * 0.07, Math.cos(a) * 0.375); b.rotation.set(0, a, i % 2 ? 0.75 : -0.75); cr.add(b); }
+    for (let i = 0; i < 6; i++) { const a = i * 1.05; const b = mesh(new THREE.BoxGeometry(0.045, 0.17, 0.03), dk, Math.sin(a) * 0.37, 0.78 + (i % 2) * 0.07, Math.cos(a) * 0.37); b.rotation.set(0, a, i % 2 ? 0.75 : -0.75); cr.add(b); }
     const crack = mergeByMat(cr, true); crack.visible = false; g.add(crack); ud.crack = crack; ud.egg = true;
   } else {
-    const fur = std(pal.fur), cream = std(pal.cream), dark = std(pal.dark);
-    const bg = new THREE.Group();
-    { const o = mesh(new THREE.SphereGeometry(0.42, 12, 9), fur, 0, 0.62, -0.02); o.scale.set(0.78, 0.74, 1.2); bg.add(o); }
-    { const o = mesh(new THREE.SphereGeometry(0.3, 10, 8), cream, 0, 0.66, 0.3); o.scale.set(0.8, 0.9, 0.7); bg.add(o); }
-    if (st >= 3) for (const sx of [-1, 1]) bg.add(mesh(new THREE.OctahedronGeometry(0.07, 0), glowM, sx * 0.31, 0.7, -0.1));
-    const body = mergeByMat(bg); g.add(body); ud.body = body;
-    const hg = new THREE.Group();
-    hg.add(mesh(new THREE.SphereGeometry(0.3, 12, 9), fur, 0, 0, 0));
-    { const o = mesh(new THREE.ConeGeometry(0.15, 0.36, 8), cream, 0, -0.07, 0.3); o.rotation.x = Math.PI / 2; hg.add(o); }
-    hg.add(mesh(new THREE.SphereGeometry(0.06, 6, 5), dark, 0, -0.06, 0.48));
-    for (const sx of [-1, 1]) {
-      { const o = mesh(new THREE.SphereGeometry(0.15, 8, 6), cream, sx * 0.16, -0.1, 0.12); o.scale.set(1, 0.8, 0.9); hg.add(o); }
-      hg.add(mesh(new THREE.SphereGeometry(0.05, 6, 5), dark, sx * 0.12, 0.05, 0.26));
-      { const o = mesh(new THREE.ConeGeometry(0.12, 0.3, 4), fur, sx * 0.16, 0.3, -0.02); o.rotation.z = -sx * 0.3; hg.add(o); }
-      { const o = mesh(new THREE.ConeGeometry(0.065, 0.18, 4), dark, sx * 0.165, 0.29, 0.045); o.rotation.z = -sx * 0.3; hg.add(o); }
-    }
-    if (st >= 3) hg.add(mesh(new THREE.OctahedronGeometry(0.06, 0), glowM, 0, 0.15, 0.27));
-    const head = mergeByMat(hg); head.position.set(0, 1.0, 0.42); g.add(head); ud.head = head;
-    const tmp = new THREE.Group();
-    const legs = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.065, 0.055, 0.44, 6).translate(0, -0.22, 0), std(pal.sock), 4);
-    const n = P.tails, tf = new THREE.SphereGeometry(0.2, 10, 8).scale(0.75, 0.75, 1.7).translate(0, 0, -0.34), tt = new THREE.SphereGeometry(0.13, 8, 6).scale(1, 1, 1.3).translate(0, 0, -0.66);
-    const tA = new THREE.InstancedMesh(tf, fur, n), tB = new THREE.InstancedMesh(tt, cream, n);
-    tmp.add(legs, tA, tB); outline(tmp); [legs, tA, tB].forEach(m => { m.frustumCulled = false; g.add(m); });
-    ud.legs = legs; ud.tails = [tA, tB]; ud.n = n; ud.legP = [[0.17, 0.46, 0.28], [-0.17, 0.46, 0.28], [0.17, 0.46, -0.3], [-0.17, 0.46, -0.3]];
+    // peças do Blender (raposa() em modelos/familiares.py): giram nos mesmos pontos, então poses e acessórios não mudam
+    const pele = std('#ffffff', { vertexColors: true }), claro = '#' + new THREE.Color(pal.fur).lerp(new THREE.Color(pal.cream), 0.4).getHexString();
+    const body = new THREE.Group(); body.add(new THREE.Mesh(blenderGeo('pet_corpo', [pal.fur, pal.cream, claro]), pele)); if (st >= 3) body.add(new THREE.Mesh(blenderGeo('pet_runas', [pal.glow]), std('#ffffff', { vertexColors: true, emissive: pal.glow, emissiveIntensity: 0.5 }))); outline(body); body.add(new THREE.Mesh(blenderGeo('pet_peito', [pal.cream]), pele)); g.add(body); ud.body = body;
+    const cor = [pal.fur, pal.cream, pal.dark, '#170f1e', '#ffffff', claro], head = new THREE.Group(); head.add(new THREE.Mesh(blenderGeo('pet_cabeca', cor), pele)); if (st >= 3) head.add(new THREE.Mesh(blenderGeo('pet_testa', [pal.glow]), std('#ffffff', { vertexColors: true, emissive: pal.glow, emissiveIntensity: 0.5 })));
+    outline(head); head.add(new THREE.Mesh(blenderGeo('pet_rosto', cor), pele)); head.position.set(0, 1.0, 0.42); g.add(head); ud.head = head;
+    const n = P.tails, tmp = new THREE.Group(), legs = new THREE.InstancedMesh(blenderGeo('pet_pata', [pal.fur, pal.sock]), pele, 4), tA = new THREE.InstancedMesh(blenderGeo('pet_cauda', [pal.fur, pal.cream]), pele, n);
+    tmp.add(legs, tA); outline(tmp); [legs, tA].forEach(m => { m.frustumCulled = false; g.add(m); });
+    ud.legs = legs; ud.tails = tA; ud.n = n; ud.legP = [[0.17, 0.46, 0.28], [-0.17, 0.46, 0.28], [0.17, 0.46, -0.3], [-0.17, 0.46, -0.3]];
     petHat(g, head);
   }
-  g.scale.setScalar(P.sc); return g;
+  g.scale.setScalar(P.sc); return outlineFino(g);
 }
 // v195: a raposa faz coisas sozinha quando está parada: senta e coça a orelha, se espreguiça, fareja o chão, persegue o rabo, dá um bote
 const PIDLE = { kind: null, k: 0, dur: 1, next: 5 };
@@ -81,9 +62,9 @@ function petPose(ud, t, walk, sleep, wagK) {
     const sp = n > 1 ? (i - half) / half : 0; d.position.set(0, 0.66, -0.4);
     if (sleep) d.rotation.set(0.12, 1.5 + sp * 0.35 + Math.sin(t * 1.3 + i) * 0.05, 0);
     else d.rotation.set(0.75 + (n > 1 ? 0.25 * (1 - Math.abs(sp)) : 0), sp * Math.min(1.25, 0.3 * n) + Math.sin(t * 4 + i * 0.7) * 0.3 * wagK, 0);
-    d.updateMatrix(); ud.tails[0].setMatrixAt(i, d.matrix); ud.tails[1].setMatrixAt(i, d.matrix);
+    d.updateMatrix(); ud.tails.setMatrixAt(i, d.matrix);
   }
-  ud.tails[0].instanceMatrix.needsUpdate = true; ud.tails[1].instanceMatrix.needsUpdate = true;
+  ud.tails.instanceMatrix.needsUpdate = true;
 }
 function petFx() {
   if (PET.fx) return PET.fx;
@@ -93,24 +74,19 @@ function petFx() {
 }
 // v161: acessórios da raposa (presos na cabeça; o cachecol vai no pescoço)
 function petHat(g, head) {
-  const id = S.skins && S.skins.hat; if (!id || id === 'none') return; const h = new THREE.Group(), m = c => std(c);
+  const id = S.skins && S.skins.hat; if (!id || id === 'none') return; const h = new THREE.Group();
   { const sk = SKINS.hat.find(k => k.id === id); if (sk && sk.fest) { const a = new THREE.Group(), b = new THREE.Group(); FESTA_ARTE[sk.fest].raposa(a, b); head.add(festaJunta(a)); g.add(festaJunta(b)); return; } } // v286: acessórios das festas
-  if (id === 'gorro') { const c = mesh(new THREE.ConeGeometry(0.2, 0.46, 10), m('#d83a3a'), 0, 0.2, 0); c.rotation.x = -0.15; const tip = new THREE.Group(); tip.position.set(0, 0.42, -0.06); tip.add(mesh(new THREE.SphereGeometry(0.075, 8, 6), m('#ffffff')));
-    const br = mesh(new THREE.TorusGeometry(0.19, 0.055, 6, 16), m('#ffffff'), 0, 0, 0); br.rotation.x = Math.PI / 2; h.add(c, br, tip); h.position.set(0, 0.27, -0.03); h.rotation.x = -0.35; }
-  if (id === 'coroa') { const gd = m('#f2c45a'); h.add(mesh(new THREE.CylinderGeometry(0.17, 0.15, 0.1, 12, 1, true), gd, 0, 0, 0)); for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; h.add(mesh(new THREE.ConeGeometry(0.04, 0.12, 4), gd, Math.sin(a) * 0.16, 0.1, Math.cos(a) * 0.16)); }
-    h.add(mesh(new THREE.SphereGeometry(0.035, 6, 5), m('#e0404a'), 0, 0.01, 0.165)); h.position.set(0, 0.3, -0.02); }
-  if (id === 'flores') { const v = mesh(new THREE.TorusGeometry(0.21, 0.025, 5, 18), m('#4a9a4a')); v.rotation.x = Math.PI / 2; h.add(v); ['#ff9ccf', '#ffe066', '#ffffff', '#ff9ccf', '#c48cff', '#ffe066', '#ffffff'].forEach((c, k) => { const a = k / 7 * Math.PI * 2; h.add(mesh(new THREE.SphereGeometry(0.05, 6, 5), m(c), Math.sin(a) * 0.21, 0.02, Math.cos(a) * 0.21)); });
-    h.position.set(0, 0.22, 0); h.rotation.x = -0.2; }
-  if (id === 'laco') { const pk = m('#ff7aa8'); [-1, 1].forEach(s => { const c = mesh(new THREE.ConeGeometry(0.07, 0.14, 4), pk, s * 0.07, 0, 0); c.rotation.z = s * Math.PI / 2; h.add(c); }); h.add(mesh(new THREE.SphereGeometry(0.035, 6, 5), m('#ffd6e6'))); h.position.set(0.17, 0.3, 0.06); h.rotation.z = -0.4; }
-  if (id === 'chapeu') { const p = m('#5a4ed8'); h.add(mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.03, 14), p)); const c = mesh(new THREE.ConeGeometry(0.15, 0.42, 10), p, 0, 0.21, 0); c.rotation.x = -0.25; h.add(c); h.add(mesh(new THREE.OctahedronGeometry(0.05, 0), glow('#ffd36a', 0.5), 0, 0.2, 0.1)); h.position.set(0, 0.3, -0.02); }
-  if (id === 'cachecol') { const s = new THREE.Group(); const t1 = mesh(new THREE.TorusGeometry(0.2, 0.06, 6, 16), m('#3a8adf')); t1.rotation.x = Math.PI / 2; s.add(t1); const t2 = mesh(new THREE.TorusGeometry(0.2, 0.062, 6, 16, Math.PI * 0.5), m('#ffffff')); t2.rotation.x = Math.PI / 2; s.add(t2);
-    const tl = mesh(new THREE.BoxGeometry(0.1, 0.26, 0.04), m('#3a8adf'), 0.1, -0.14, 0.16); tl.rotation.z = 0.25; s.add(tl); s.position.set(0, 0.84, 0.36); s.rotation.x = 0.35; g.add(outline(s)); return; }
+  // peças do Blender (acessorios() em modelos/familiares.py)
+  const p = CHAPEU_PAL[id] && new THREE.Mesh(blenderGeo('ch_' + id, CHAPEU_PAL[id]), std('#ffffff', { vertexColors: true })); if (!p) return; h.add(p);
+  if (id === 'cachecol') { h.position.set(0, 0.84, 0.36); h.rotation.x = 0.35; g.add(outline(h)); return; }
+  const [x, y, z, rx, rz] = { gorro: [0, 0.27, -0.03, -0.35, 0], coroa: [0, 0.3, -0.02, 0, 0], flores: [0, 0.22, 0, -0.2, 0], laco: [0.17, 0.3, 0.06, 0, -0.4], chapeu: [0, 0.3, -0.02, 0, 0] }[id]; h.position.set(x, y, z); h.rotation.set(rx, 0, rz);
   h.scale.multiplyScalar(1.25); head.add(outline(h));
 }
 function petRebuild(st) {
   if (petG) { scene.remove(petG); disposeTree(petG); }
   petG = buildPet(st); scene.add(petG); PET.shown = st;
 }
+const _fpP = THREEOK ? new THREE.Vector3() : null;
 function updatePet(dt, t, war) {
   if (!mage) return; const P = PET, st = petStage();
   if (!petG) petRebuild(st);
@@ -127,7 +103,7 @@ function updatePet(dt, t, war) {
   const sleep = !war && night && !ud.egg && P.happy <= 0 && P.evo <= 0 && P.hop <= 0 && !P.orb;
   let walk = false, want = camYaw, y = 0, spin = 0;
   if (war) {
-    P.tgt = null; const aim = H_.aim && H_.aim.hp > 0 ? H_.aim : null; if (aim) { const f = foePos(aim); want = Math.atan2(f.x - P.pos.x, f.z - P.pos.z); }
+    P.tgt = null; const aim = H_.aim && H_.aim.hp > 0 ? H_.aim : null; if (aim) { const f = foePos(aim, _fpP); want = Math.atan2(f.x - P.pos.x, f.z - P.pos.z); }
     if (st >= 3 && !petAway()) { P.fire -= dt; if (P.fire <= 0) { P.fire = 2.6; petFire(); } }
   } else if (!sleep && !ud.egg && P.evo <= 0) {
     P.tt -= dt;
@@ -230,21 +206,73 @@ function petSvg(st) {
 }
 function renderPet() {
   const P = S.pet, l = petLv(), st = petStage(), ST = PET_ST[st], meals = petMeals();
-  const sig = st + '|' + l + '|' + (P.name || '') + '|' + (typeof skinSig === 'function' ? skinSig() : '');
+  const sig = st + '|' + l + '|' + (P.name || '') + '|' + (typeof skinSig === 'function' ? skinSig() : '') + Object.keys(ICO3D_IMG).length;
   if (sig !== _petSig) {
-    _petSig = sig; $('petPic').innerHTML = celStr(petSvg(st));
-    $('petName').textContent = P.name || ST.name; $('petStage').textContent = (P.name ? ST.name + ' · ' : '') + (st ? `${ST.tails} cauda${ST.tails > 1 ? 's' : ''}` : 'ainda no ovo');
-    const L = $('petStages'); L.innerHTML = '';
-    PET_ST.forEach((p, i) => { const d = document.createElement('div'); d.className = 'petstg' + (i <= st ? ' on' : ''); d.innerHTML = `<b></b><span></span>`; d.querySelector('b').textContent = `${p.name} · nível ${p.lv}`; d.querySelector('span').textContent = i === 0 ? 'Chocar: toque na torre e faça carinho no ovo.' : p.txt; L.appendChild(d); });
-    $('petBonus').innerHTML = `<div><b>+${l}%</b> produção</div><div><b>+${2 * l}%</b> mana por toque</div>` + (st >= 5 ? '<div><b>×2</b> produção</div>' : '');
+    _petSig = sig; $('petPic').innerHTML = petFoto(st);
+    $('petName').textContent = P.name || ST.name; $('petStage').textContent = (P.name ? ST.name + ' · ' : '') + (st ? `${ST.tails} cauda${ST.tails > 1 ? 's' : ''}` : 'Ainda no ovo');
+    // evoluções: as que já vieram e a próxima; as outras continuam em segredo
+    $('petStages').innerHTML = PET_ST.map((p, i) => { const oculta = i > st + 1; return `<div class="petstg ${i === st ? 'agora' : i < st ? 'on' : oculta ? 'oculta' : 'prox'}"><div class="plc">${petFoto(i)}<span class="lv">${i === st ? 'Agora' : `Nível ${p.lv}`}</span></div><div class="cx"><b>${oculta ? '???' : p.name}</b><span>${oculta ? 'Ainda é segredo' : i === 0 ? 'Toque na torre e aqueça o ovo para chocar.' : p.txt}</span></div></div>`; }).join('');
+    const ic = n => ICO3D_IMG[n] ? `<img alt="" src="${ICO3D_IMG[n]}">` : '';
+    $('petBonus').innerHTML = [['mana', `+${l}%`, 'de produção'], ['hand', `+${2 * l}%`, 'de mana por toque']].concat(st >= 5 ? [['spark', '×2', 'em toda a produção']] : []).map(([n, v, t]) => `<div>${ic(n)}<p><b>${v}</b>${t}</p></div>`).join('');
+    document.querySelectorAll('[data-pic]').forEach(e => { e.innerHTML = ic(e.dataset.pic); });
   }
   renderExps();
   const x0 = 25 * l * l, x1 = petNextXp(l), xp = P.xp;
-  $('petLv').textContent = l; $('petXp').textContent = l >= PET.MAXLV ? 'nível máximo' : `${fmt(xp - x0)} / ${fmt(x1 - x0)} xp`;
+  $('petLv').textContent = l; $('petXp').textContent = l >= PET.MAXLV ? 'Nível máximo' : `${fmt(xp - x0)} de ${fmt(x1 - x0)}`;
   $('petMeter').style.width = (l >= PET.MAXLV ? 100 : Math.min(100, (xp - x0) / (x1 - x0) * 100)) + '%';
-  const c = petMealCost(), fb = $('petFeed'); fb.disabled = meals <= 0 || S.mana < c; { const h = `${priceH('mana', c)} · +${petMealXp()} xp`; if ($('petFeedC').dataset.h !== h) { $('petFeedC').dataset.h = h; $('petFeedC').innerHTML = h; } }
+  const c = petMealCost(), fb = $('petFeed'); fb.disabled = meals <= 0 || S.mana < c; $('petFeedXp').textContent = `+${petMealXp()} de experiência`; { const h = `<span>Alimentar</span>${priceH('mana', c)}`; if (fb.dataset.h !== h) { fb.dataset.h = h; fb.innerHTML = h; } }
   const mp = $('petMeals'); if (mp.dataset.n !== String(meals)) { mp.dataset.n = meals; mp.innerHTML = ''; for (let i = 0; i < petMax(); i++) { const s = document.createElement('i'); if (i < meals) s.className = 'on'; mp.appendChild(s); } }
-  $('petMealNext').textContent = meals >= petMax() ? 'Refeições cheias' : `Próxima refeição em ${fmtTime(Math.max(1, (PET.MEAL_MS - (Date.now() - P.mealT)) / 1000))}`;
-  const cd = Math.max(0, PET.PET_CD - (Date.now() - (P.lastPet || 0))); $('petPetBtn').disabled = (cd > 0 && !PET.orb) || (petAway() && !expDone()); $('petPetBtn').textContent = petAway() ? (expDone() ? 'Receber a expedição' : 'Em expedição') : PET.orb ? 'Pegar a bolha de mana' : st === 0 ? 'Aquecer o ovo' : cd > 0 ? `Carinho (${Math.ceil(cd / 1000)} s)` : 'Fazer carinho';
+  $('petMealNext').textContent = meals >= petMax() ? 'Refeições cheias' : `Mais uma em ${fmtTime(Math.max(1, (PET.MEAL_MS - (Date.now() - P.mealT)) / 1000))}`;
+  const cd = Math.max(0, PET.PET_CD - (Date.now() - (P.lastPet || 0))); $('petPetBtn').disabled = (cd > 0 && !PET.orb) || (petAway() && !expDone()); const vol = expDone(), fora = petAway() && !vol; $('petPetBtn').textContent = vol ? 'Receber os achados' : fora ? 'Em expedição' : PET.orb ? 'Pegar a bolha' : st === 0 ? 'Aquecer' : cd > 0 ? `Espere ${Math.ceil(cd / 1000)} s` : 'Fazer carinho';
+  $('petPoT').textContent = vol ? 'Voltou da expedição!' : PET.orb ? 'Bolha de mana' : st === 0 ? 'Aquecer o ovo' : 'Carinho'; $('petPoX').textContent = vol ? 'Veja o que a raposa trouxe.' : fora ? 'A raposa está fora da torre.' : PET.orb ? 'A raposa achou mana para você.' : `+${st === 0 ? 2 : 10} de experiência`;
+  $('petBox').classList.toggle('fora', fora);
 }
-
+// retrato da raposa de verdade (o mesmo modelo que anda na torre, com a pelagem e o acessório escolhidos)
+const PETF = new Map();
+function petFoto(st) {
+  const k = [st, S.skins && S.skins.pet, S.skins && S.skins.hat].join('|'); if (PETF.has(k)) return PETF.get(k);
+  if (!THREEOK || !thumbInit()) return celStr(petSvg(st));
+  const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.008; thumbR.setSize(512, 512);
+  const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight('#d8e4ff', '#2a2440', 0.6)); const sol = new THREE.DirectionalLight('#fff', 0.72); sol.position.set(-2, 2.6, 3); cena.add(sol);
+  const g = buildPet(st), ud = g.userData, R = st === 0 ? 0.72 : st < 3 ? 1.06 : 1.2, cx = st === 0 ? 0 : 0.1, cy = st === 0 ? 0.56 : st < 3 ? 0.86 : 0.94; g.scale.setScalar(1); g.rotation.y = st === 0 ? 0.2 : -0.5;
+  g.traverse(n => { if (n.userData.isHull) n.material = outlineMat(); }); if (!ud.egg) { petPose(ud, 0, false, false, 1); ud.head.rotation.set(0.02, 0.22, 0.05); }
+  cena.add(g); const cam = new THREE.OrthographicCamera(-R, R, R, -R, 0.1, 30); cam.position.set(cx, cy + 1.1, 8); cam.lookAt(cx, cy, 0); thumbR.render(cena, cam);
+  const h = `<img alt="" src="${arteLinha(thumbR.domElement, 320)}">`; lin.value = lin0; thumbR.setSize(96, 96); thumbFree(); disposeTree(g);
+  if (PETF.size > 40) PETF.clear(); PETF.set(k, h); return h;
+}
+// a raposa enrolada na caminha, para o alto da aba (raposa_deitada() em modelos/familiares.py): mesma pelagem, caudas e acessório da raposa que anda na torre
+function buildPetDeitado(st) {
+  const g = new THREE.Group(); if (st === 0) { const o = buildPet(0); o.scale.setScalar(0.92); o.rotation.z = -0.12; g.add(o); return g; }
+  const pal = petPal(st), pele = std('#ffffff', { vertexColors: true }), aceso = std('#ffffff', { vertexColors: true, emissive: pal.glow, emissiveIntensity: 0.5 }), claro = '#' + new THREE.Color(pal.fur).lerp(new THREE.Color(pal.cream), 0.4).getHexString();
+  const peca = (n, cor, onde = g, mat = pele) => { const m = new THREE.Mesh(blenderGeo(n, cor), mat); onde.add(m); return m; }, cor = [pal.fur, pal.cream, pal.dark, '#170f1e', '#ffffff', claro];
+  peca('pet_deita_corpo', [pal.fur, pal.cream, claro, pal.sock]); peca('pet_deita_cauda', [pal.fur, pal.cream]); if (st >= 3) peca('pet_deita_runas', [pal.glow], g, aceso);
+  for (let i = 0, n = PET_ST[st].tails - 1; i < n; i++) { const u = n > 1 ? i / (n - 1) : 0.5, m = peca('pet_deita_leque', [pal.fur, pal.cream]); m.position.set(0.62, 0.3, -0.26 - (i % 2) * 0.14); m.rotation.z = -1.0 + u * Math.min(1.75, 0.45 * n); }
+  const head = new THREE.Group(); peca('pet_cabeca', cor, head); if (st >= 3) peca('pet_testa', [pal.glow], head, aceso); outline(g); outline(head); peca('pet_rosto_dorme', cor, head);
+  head.position.set(-0.46, 0.46, 0.44); head.rotation.set(0.06, -0.12, 0.1); g.add(head);
+  // o que não vai na cabeça: asas atrás da cabeça; cachecol e lenço mais largos, para aparecer em volta do rosto deitado
+  const solto = new THREE.Group(), asas = S.skins && S.skins.hat === 'morcego'; petHat(solto, head); if (asas) solto.position.set(-0.42, -0.42, -0.08); else { solto.scale.set(1.75, 1.5, 1.5); solto.position.set(-0.3, -0.8, -0.32); } g.add(solto);
+  g.scale.setScalar(st === 1 ? 0.9 : 1); return g;
+}
+// sai com a mesma câmera da toca e já com a caminha, para a borda passar na frente da raposa
+function petDeitado(st) {
+  const k = ['deita', st, S.skins && S.skins.pet, S.skins && S.skins.hat].join('|'); if (PETF.has(k)) return PETF.get(k); if (!thumbInit()) return '';
+  const lin = outlineMat().uniforms.thick, lin0 = lin.value, cena = salaCena(), g = new THREE.Group(), cama = new THREE.Group(), r = buildPetDeitado(st); lin.value = 0.0055;
+  cama.add(new THREE.Mesh(blenderGeo('sala_pe_almofada', TOCA_PAL.sala_pe_almofada), toonMat({ color: '#ffffff', vertexColors: true, flatShading: true }))); r.position.set(1.23, 0.23, -0.04); if (st) r.scale.x *= -1; /* virada para a direita: o nome da raposa, embaixo à esquerda, não cobre o rosto */ g.add(outline(cama), r);
+  g.traverse(n => { if (n.userData.isHull) n.material = outlineMat(); }); cena.add(g); g.updateMatrixWorld(true); thumbR.setSize(1242, 390); thumbR.render(cena, salaCam());
+  const u = arteLinha(thumbR.domElement, 1242, 3, 390); lin.value = lin0; thumbR.setSize(96, 96); thumbFree(); disposeTree(g); PETF.set(k, u); return u;
+}
+/* a toca da raposa em 3D no alto da aba */
+const TOCA_PAL = {
+  sala_pe_parede: ['#b56a34', '#c67c42', '#6b3718', '#e8b84a'], sala_pe_janela: ['#e8b84a', '#ffb45e', '#fff1a8', '#8a5aa8', '#5f3f88'], sala_pe_chao: ['#8a4c26', '#a4602f', '#c8404a', '#e8b84a'], sala_pe_almofada: ['#c23648', '#ec6a6e', '#f2c04a', '#ffe3c2'],
+  sala_pe_tigela: ['#3a7fd8', '#a8d4ff', '#3fc0c8', '#a8f0ec', '#141024'], sala_pe_novelo: ['#4fb86a', '#a4ecae'], sala_pe_torre: ['#d9b27a', '#f0d6a4', '#7a4320', '#6a58c8'], sala_pe_lanterna: ['#e8b84a', '#fff1a8'],
+};
+let ARTE_TOCA = '';
+async function artesMascote() {
+  if (!THREEOK) return; const t = artesMascote.toString() + pintaSala3d.toString() + JSON.stringify(TOCA_PAL) + Object.keys(TOCA_PAL).map(n => BLENDER[n].join()).join();
+  let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0;
+  let c = await jogoBanco(null, 'torre-toca') || {};
+  if (c.h !== h) { if (!thumbInit()) return; const lin = outlineMat().uniforms.thick, lin0 = lin.value; lin.value = 0.0042; c = { h, sala: pintaSala3d(TOCA_PAL) }; lin.value = lin0; thumbR.setSize(96, 96); thumbFree(); jogoBanco(c, 'torre-toca'); }
+  ARTE_TOCA = c.sala; _petSig = '';
+}
+// a raposa dorme na caminha; em expedição, a caminha fica vazia
+const tocaCena = () => `<image href="${ARTE_TOCA}" width="414" height="130"/>${petAway() && !expDone() ? '' : `<image href="${petDeitado(petStage())}" width="414" height="130"/>`}`;

@@ -134,9 +134,9 @@ class Efeitos extends AudioProcessor {
     if (!this.gate('golpe', 45)) return; const t = this.t;
     this.v.tone(t, 900, 220, 'triangle', 0.13, 0.12, 0.1); this.v.hiss(t, 'bandpass', 2500, 900, 1.5, 0.08, 0.002, 0.08, 0.05);
   }
-  tiro() { // a torre dispara (bem baixinho, é muito frequente)
-    if (!this.gate('tiro', 140, 20)) return;
-    this.v.tone(this.t, 1400 + Math.random() * 300, 500, 'sine', 0.035, 0.12, 0.2);
+  raio() { // o raio contínuo do cristal: um zumbido mágico bem baixinho, em pedaços que se emendam enquanto ele está aceso
+    if (!this.gate('raio', 260, 20)) return; const t = this.t;
+    this.v.hiss(t, 'bandpass', 640, 680, 14, 0.07, 0.18, 0.32, 0.25); this.v.hiss(t, 'bandpass', 1900, 2300, 9, 0.025, 0.18, 0.3, 0.35);
   }
   abate(chefe) {
     if (!this.gate('abate', 50)) return; const t = this.t;

@@ -15,13 +15,14 @@ async function abrir(browser, arquivo, T3, tela, muda = {}) {
   p.on('pageerror', e => erros.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED/.test(m.text())) erros.push(m.text().slice(0, 300)); });
   await p.route('**/three.min.js', r => r.fulfill({ body: T3, contentType: 'application/javascript' })); await p.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   const hora = Date.parse('2027-08-10T15:00:00Z'), s = JSON.parse(fs.readFileSync(path.join(__dirname, 'save-prints.json'), 'utf8')); s.lastSave = s.lastGift = s.started = hora; s.castle = 5; delete s.reino; Object.assign(s, muda);
+  await p.addInitScript(() => { window.__fotosJa = true; }); // as fotos das abas saem de uma vez, sem pausas
   await p.addInitScript(([s, hora]) => { // o relógio e os quadros só andam quando o teste manda; __des(false) pula o desenho, que é lento sem placa de vídeo
     localStorage.setItem('torre-das-runas-v1', s); localStorage.setItem('torre-som', '0'); localStorage.setItem('torre-gfx', JSON.stringify({ auto: false }));
     let T = 1000, q = []; const RD = Date; window.Date = class extends RD { constructor(...a) { if (a.length) super(...a); else super(hora + T); } static now() { return hora + T; } }; performance.now = () => T;
     window.requestAnimationFrame = f => { q.push(f); return q.length; }; window.__pula = ms => { T += ms; };
     window.__anda = n => { for (let i = 0; i < n; i++) { T += 100; const c = q; q = []; c.forEach(f => f(T)); } };
   }, [JSON.stringify(s), hora]);
-  await p.goto('file://' + arquivo); await p.waitForFunction(() => window.__booted && window.__sim, null, { timeout: 90000 });
+  await p.goto('file://' + arquivo, { timeout: 120000 }); await p.waitForFunction(() => window.__booted && window.__artes !== 0 && window.__sim, null, { timeout: 120000, polling: 200 });
   await p.evaluate(() => { const r = __t3.renderer(); r.__r = r.render; window.__des = on => { r.render = on ? r.__r : () => {}; }; __des(false); __sim('() => { DUEL.next = 1e6; INTRO.on = false; OPEN.on = false; S.intro = 1; S.gift.last = dayStr(); CYC.phase = "day"; CYC.left = 1e6; }'); ['openView', 'giftView', 'awayView', 'introUi'].forEach(i => { const e = document.getElementById(i); if (e) e.hidden = true; }); __anda(12); });
   return { p, ctx, erros, sim: f => p.evaluate(f => __sim(f), f) };
 }

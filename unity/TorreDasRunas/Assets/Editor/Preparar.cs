@@ -23,11 +23,12 @@ namespace TorreDasRunas.Editor
             if (EditorBuildSettings.scenes.Length == 0) EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(CenaVazia, true) }; AssetDatabase.SaveAssets();
         }
         [MenuItem("Torre das Runas/Jogar")] static void Jogar() { if (!EditorApplication.isPlaying) { EditorSceneManager.OpenScene(CenaVazia); EditorApplication.isPlaying = true; } }
-        [MenuItem("Torre das Runas/Criar o jogo para Windows")] static void Windows() { Criar(BuildTarget.StandaloneWindows64, "TorreDasRunas.exe"); }
+        static bool _abre; [MenuItem("Torre das Runas/Criar para Windows sem abrir")] static void WindowsSemAbrir() { _abre = false; Criar(BuildTarget.StandaloneWindows64, "TorreDasRunas.exe"); }
+        [MenuItem("Torre das Runas/Criar o jogo para Windows")] static void Windows() { _abre = true; Criar(BuildTarget.StandaloneWindows64, "TorreDasRunas.exe"); }
         static void Criar(BuildTarget alvo, string nome)
         {
             Tudo(); string pasta = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Pronto"); Directory.CreateDirectory(pasta); string exe = Path.Combine(pasta, nome); var r = BuildPipeline.BuildPlayer(new[] { CenaVazia }, exe, alvo, BuildOptions.None);
-            if (r.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded) { if (!Application.isBatchMode) System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe) { UseShellExecute = true, WorkingDirectory = pasta }); } else if (Application.isBatchMode) EditorApplication.Exit(1); else EditorUtility.DisplayDialog("Torre das Runas", "Não consegui criar o jogo. Veja o motivo na janela Console.", "OK");
+            if (r.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded) { if (_abre && !Application.isBatchMode) System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe) { UseShellExecute = true, WorkingDirectory = pasta }); } else if (Application.isBatchMode) EditorApplication.Exit(1); else EditorUtility.DisplayDialog("Torre das Runas", "Não consegui criar o jogo. Veja o motivo na janela Console.", "OK");
         }
     }
 

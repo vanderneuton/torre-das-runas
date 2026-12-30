@@ -69,6 +69,21 @@ namespace TorreDasRunas
             _quadro.uv = new[] { new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0) }; _quadro.triangles = new[] { 0, 1, 2, 0, 2, 3 }; _quadro.bounds = new Bounds(Vector3.zero, Vector3.one * 2); return _quadro;
         }
 
+        /// <summary>Onde ficam as janelas e lampiões acesos de uma peça (o meio de cada parte de cor chapada), para pôr o clarão da noite.</summary>
+        public List<KeyValuePair<Vector3, Color>> Luzinhas(int raiz)
+        {
+            var g = new List<Vector4>(); var cs = new List<Color>(); void Olha(int i, Vector3 de)
+            {
+                var n = A.nos[i]; if (n.forma >= 0 && n.mat >= 0 && A.mats[n.mat].tipo == "chapado")
+                {
+                    var f = A.formas[n.forma]; var v = V3(f.pos, f.nv); var c = C8(f.cor, f.nv);
+                    for (int k = 0; k < v.Length; k++) { var p = v[k] + de; int q = -1; for (int j = 0; j < g.Count && q < 0; j++) if ((new Vector3(g[j].x, g[j].y, g[j].z) / g[j].w - p).sqrMagnitude < 1.7f) q = j; if (q < 0) { g.Add(new Vector4(p.x, p.y, p.z, 1)); cs.Add(c[k]); } else g[q] = new Vector4(g[q].x + p.x, g[q].y + p.y, g[q].z + p.z, g[q].w + 1); }
+                }
+                if (_filhos[i] != null) foreach (int j in _filhos[i]) Olha(j, de + new Vector3(A.nos[j].p[0], A.nos[j].p[1], A.nos[j].p[2]));
+            }
+            Olha(raiz, Vector3.zero); var r = new List<KeyValuePair<Vector3, Color>>(); for (int i = 0; i < g.Count; i++) if (g[i].w > 2) r.Add(new KeyValuePair<Vector3, Color>(new Vector3(g[i].x, g[i].y, g[i].z) / g[i].w, cs[i])); return r;
+        }
+
         // ---------- materiais ----------
         static Color Cor(float[] c, float a = 1) { return new Color(c[0], c[1], c[2], a); }
         static Shader Sh(string n) { return Resources.Load<Shader>("Shaders/" + n); }
@@ -115,12 +130,53 @@ namespace TorreDasRunas
             if (_filhos[i] != null) foreach (int f in _filhos[i]) Monta(f, t, mapa);
             return t;
         }
-        public void MontaGrupo(string grupo, Transform pai) { for (int i = 0; i < A.nos.Length; i++) if (A.nos[i].pai < 0 && A.nos[i].grupo == grupo) Monta(i, pai); }
+        /// <summary>Peça feita só para a versão em Unity (Resources/patio.bytes): pedra sem contorno, borda com contorno e luz acesa.</summary>
+        public void MontaPatio(Transform pai)
+        {
+            var b = Resources.Load<TextAsset>("patio").bytes; int o = 4, n = BitConverter.ToInt32(b, 0);
+            for (int k = 0; k < n; k++)
+            {
+                int nv = BitConverter.ToInt32(b, o), ni = BitConverter.ToInt32(b, o + 4); o += 8; var p = new Vector3[nv]; var no = new Vector3[nv]; var c = new Color32[nv]; var t = new Vector4[nv]; var ix = new int[ni];
+                for (int i = 0; i < nv; i++, o += 12) p[i] = new Vector3(BitConverter.ToSingle(b, o), BitConverter.ToSingle(b, o + 4), BitConverter.ToSingle(b, o + 8));
+                for (int i = 0; i < nv; i++, o += 4) no[i] = new Vector3((sbyte)b[o] / 127f, (sbyte)b[o + 1] / 127f, (sbyte)b[o + 2] / 127f);
+                for (int i = 0; i < nv; i++, o += 4) c[i] = new Color32(b[o], b[o + 1], b[o + 2], 255);
+                for (int i = 0; i < nv; i++, o += 4) t[i] = new Vector4((sbyte)b[o] / 127f, (sbyte)b[o + 1] / 127f, (sbyte)b[o + 2] / 127f, 0);
+                for (int i = 0; i < ni; i++, o += 2) ix[i] = BitConverter.ToUInt16(b, o);
+                var m = new Mesh { name = "pátio " + k }; m.vertices = p; m.normals = no; m.colors32 = c; m.tangents = t; m.triangles = ix; m.RecalculateBounds(); m.UploadMeshData(true);
+                var a = new Material(Sh("Desenho")) { name = "pátio " + k }; a.SetColor("_Cor", Color.white); a.SetColor("_Emi", k == 2 ? new Color(0.05f, 0.4f, 0.5f) : Color.black); a.SetFloat("_Corte", -1); a.SetFloat("_Lados", 2); a.SetFloat("_OF", k == 1 ? 0 : -1); a.SetFloat("_OU", k == 1 ? 0 : -4);
+                var g = new GameObject("pátio " + k); g.transform.SetParent(pai, false); g.AddComponent<MeshFilter>().sharedMesh = m; var r = g.AddComponent<MeshRenderer>(); r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off; r.sharedMaterials = k == 1 ? new[] { a, Linha(false, false) } : new[] { a };
+            }
+        }
+        // o piso antigo em volta da torre: dois anéis com a textura de pedrinhas e o meio-fio liso
+        bool PisoVelho(CNo n) { if (n.mat < 0 || n.forma < 0) return false; var c = A.mats[n.mat]; return c.tipo == "desenho" && (c.tex >= 0 && c.of == -3 || c.ou == -16); }
+        public void MontaGrupo(string grupo, Transform pai) { for (int i = 0; i < A.nos.Length; i++) if (A.nos[i].pai < 0 && A.nos[i].grupo == grupo && !PisoVelho(A.nos[i])) Monta(i, pai); }
+
+        // árvores feitas só para a versão em Unity (Resources/arvores.bytes): cada uma entra no lugar da antiga com a mesma quantidade de pontos
+        class Muda { public Vector3[] P, N, O; public Color32[] K; public Vector2[] U; public int[] X; }
+        Dictionary<int, Muda> _mudas;
+        Dictionary<int, Muda> Mudas
+        {
+            get
+            {
+                if (_mudas != null) return _mudas; _mudas = new Dictionary<int, Muda>(); var arq = Resources.Load<TextAsset>("arvores"); if (arq == null) return _mudas; var b = arq.bytes; int o = 4, q = BitConverter.ToInt32(b, 0);
+                Vector3[] Dir(int n) { var v = new Vector3[n]; for (int i = 0; i < n; i++, o += 4) v[i] = new Vector3((sbyte)b[o] / 127f, (sbyte)b[o + 1] / 127f, (sbyte)b[o + 2] / 127f); return v; }
+                for (int k = 0; k < q; k++)
+                {
+                    int id = BitConverter.ToInt32(b, o), nv = BitConverter.ToInt32(b, o + 4), ni = BitConverter.ToInt32(b, o + 8); o += 12; var m = new Muda { P = new Vector3[nv], K = new Color32[nv], U = new Vector2[nv], X = new int[ni] };
+                    for (int i = 0; i < nv; i++, o += 12) m.P[i] = new Vector3(BitConverter.ToSingle(b, o), BitConverter.ToSingle(b, o + 4), BitConverter.ToSingle(b, o + 8)); m.N = Dir(nv);
+                    for (int i = 0; i < nv; i++, o += 4) m.K[i] = new Color32(b[o], b[o + 1], b[o + 2], 255); m.O = Dir(nv);
+                    for (int i = 0; i < nv; i++, o += 8) m.U[i] = new Vector2(BitConverter.ToSingle(b, o), BitConverter.ToSingle(b, o + 4));
+                    for (int i = 0; i < ni; i++, o += 2) m.X[i] = BitConverter.ToUInt16(b, o); if (ni % 2 == 1) o += 2; _mudas[id] = m;
+                }
+                return _mudas;
+            }
+        }
 
         // peças repetidas (árvores, montanhas, nuvens...) entram juntas em poucas malhas
         void Repetidas(CNo n, CMat c, Transform pai)
         {
             var f = A.formas[n.forma]; var P = V3(f.pos, f.nv); var N = N8(f.nor, f.nv); var O = f.ono >= 0 ? N8(f.ono, f.nv) : null; var K = C8(f.cor, f.nv); var U = f.uv >= 0 ? V2(f.uv, f.nv) : null; var X = Ix(f);
+            if (c.tipo == "arvore" && Mudas.TryGetValue(f.nv, out var u)) { P = u.P; N = u.N; O = u.O; K = u.K; U = u.U; X = u.X; f = new CForma { nv = P.Length }; }
             var M = Fl(n.inst, n.ninst * 12); var Q = n.icor >= 0 ? Fl(n.icor, n.ninst * 3) : null; bool arvore = c.tipo == "arvore"; int cabe = Mathf.Max(1, Lote / Mathf.Max(1, f.nv));
             for (int a = 0; a < n.ninst; a += cabe)
             {

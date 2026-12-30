@@ -34,17 +34,21 @@ float3 Bruma(float3 c, float fundo, float alto, float forca)
     k *= 0.85 * exp(-max(0.0, alto - 34.0) / 26.0);
     return lerp(c, _NevoaCor.rgb + _NevoaCor.rgb * (1.0 - _NevoaCor.rgb) * 0.9, k);
 }
-// vento nas copas (peso guardado em uv2: x, z do pé da planta e quanto ela balança)
-float3 Balanco(float3 p, float3 pe)
-{
-    float h = max(p.y - 1.2, 0.0) * 0.05 * pe.z, f = dot(pe.xy, float2(0.94, -0.34)) * 0.07 - _Vento.x * 1.3;
-    float w = (0.55 * sin(f) + 0.22 * sin(f * 2.7 + pe.y * 0.3)) * (0.6 + 1.8 * _Vento.y * (0.5 + 0.5 * sin(f * 0.5 + _Vento.x)));
-    p.xz += float2(0.94, -0.34) * w * h * 3.0; return p;
-}
 float RuidoH(float2 p) { p = frac(p * float2(0.1031, 0.1130)); p += dot(p, p.yx + 33.33); return frac((p.x + p.y) * p.x * 7.13); }
 float RuidoN(float2 p)
 {
     float2 i = floor(p), f = frac(p); f = f * f * (3.0 - 2.0 * f);
     return lerp(lerp(RuidoH(i), RuidoH(i + float2(1, 0)), f.x), lerp(RuidoH(i + float2(0, 1)), RuidoH(i + float2(1, 1)), f.x), f.y);
+}
+// a rajada corre pelo mundo como uma onda: 0 fora dela, 1 na crista
+float Onda(float2 xz) { float f = dot(xz, float2(0.94, -0.34)) * 0.05 + 0.5 * sin(xz.y * 0.045 + xz.x * 0.02) - _Vento.x * 0.85; return pow(0.5 + 0.5 * sin(f), 4.0) * (0.35 + 0.65 * _Vento.y); }
+// vento nas copas (peso guardado em uv2: x, z do pé da planta e quanto ela balança): a árvore enverga quando a onda passa e as folhas tremem
+float3 Balanco(float3 p, float3 pe)
+{
+    float h = max(p.y - 1.2, 0.0) * 0.05 * pe.z, f = dot(pe.xy, float2(0.94, -0.34)) * 0.07 - _Vento.x * 1.3, o = Onda(pe.xy);
+    float w = (0.5 * sin(f) + 0.22 * sin(f * 2.7 + pe.y * 0.3)) * (0.7 + 0.8 * _Vento.y) + 2.6 * o * (1.0 + 0.25 * sin(_Vento.x * 5.0 + pe.x));
+    p.xz += float2(0.94, -0.34) * w * h * 3.0; p.y -= o * h * 0.7;
+    float3 t = float3(sin(p.y * 2.3 + pe.x + _Vento.x * 4.1), sin(p.x * 1.9 + _Vento.x * 4.7), sin(p.z * 2.1 + pe.y + _Vento.x * 3.7));
+    return p + t * (0.035 + 0.11 * o) * saturate(h * 6.0);
 }
 #endif

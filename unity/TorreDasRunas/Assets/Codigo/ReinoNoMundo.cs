@@ -224,8 +224,27 @@ namespace TorreDasRunas
         /// <summary>Os orbes que estão no ar, para o ensaio.</summary>
         public IEnumerable<Vector3> NoAr { get { foreach (var o in _orbes) if (o.On) yield return o.P; } }
 
-        public void Passo(float dt, float t)
+        // as janelas e os lampiões dos vilarejos e das praças acendem um a um quando escurece, com um clarão em volta e a luz caindo no chão
+        readonly Dictionary<string, List<KeyValuePair<Vector3, Color>>> _acesas = new Dictionary<string, List<KeyValuePair<Vector3, Color>>>(); Quadros _clarao;
+        void Acende(string nome, Transform T, float t, float n)
         {
+            if (!_acesas.TryGetValue(nome, out var l)) _acesas[nome] = l = _c.Luzinhas(_c.Raiz[nome]); if (l.Count == 0) return; float s = (T.TransformPoint(Vector3.right) - T.position).magnitude; var olho = _m.Cam.transform.position;
+            for (int i = 0; i < l.Count; i++)
+            {
+                float h = Mathf.Repeat(Mathf.Sin(l[i].Key.x * 12.9f + l[i].Key.y * 78.2f + l[i].Key.z * 37.7f) * 437.5f, 1), k = Mathf.Clamp01((n - 0.3f - 0.42f * h) * 9); if (k <= 0) continue; k *= 0.88f + 0.12f * Mathf.Sin(t * (2 + 3 * h) + h * 40);
+                var p = T.TransformPoint(l[i].Key); var d = (olho - p).normalized; bool janela = l[i].Value.r > 0.95f && l[i].Value.g > 0.8f && l[i].Value.b > 0.4f && l[i].Value.b < 0.6f; if (!janela) { var x = l[i].Value; _clarao.Poe(p + d * (0.7f * s), 3 * k * s, 3 * k * s, new Color(x.r, x.g, x.b, 0.16f * k)); continue; } Color c = Color.Lerp(l[i].Value, new Color(1, 0.62f, 0.22f), 0.45f); float g = (k > 0.95f ? 1 : k) * s;
+                _clarao.Poe(p + d * (0.7f * s), 4.4f * g, 4.4f * g, new Color(c.r, c.g, c.b, 0.6f * k)); _clarao.Poe(p + d * (0.8f * s), 1.7f * g, 1.7f * g, new Color(1, 0.9f, 0.6f, 0.75f * k));
+                if (l[i].Key.y < 4) { var q = l[i].Key; q.y = 0.2f; float m = Mathf.Max(0.1f, Mathf.Sqrt(q.x * q.x + q.z * q.z)); q -= new Vector3(q.x, 0, q.z) * Mathf.Min(0.5f, 1.3f / m); _clarao.Deita(T.TransformPoint(q), new Vector3(3 * s, 0, 0), new Vector3(0, 0, 3 * s), new Color(1, 0.62f, 0.25f, 0.42f * k)); }
+            }
+        }
+        void Janelas(float t)
+        {
+            if (_clarao == null) _clarao = new Quadros(_c, _raiz, "janelas dos vilarejos", 900, _c.Luz, true); _clarao.Comeca(_m.Cam); float n = _m.Noite;
+            if (n > 0.3f && !_b.Ativa) { foreach (var v in _v) for (int i = 0; i < 6; i++) if (v.Camada[i] != null && v.Camada[i].gameObject.activeSelf) Acende("vila_" + v.Id + "_" + i, v.T, t, n); foreach (var p in _p) for (int i = 0; i < 6; i++) if (p.Camada[i] != null && p.Camada[i].gameObject.activeSelf) Acende("praca_" + p.L.id + "_" + i, p.T, t, n); }
+            _clarao.Fim();
+        }
+        public void Passo(float dt, float t)
+        { Janelas(t);
             _t = t; bool guerra = _b.Ativa; if (guerra && Foco != "") Solta(); Poe(_fixo, !guerra); if (guerra) { foreach (var v in _v) { Poe(v.C.T, false); Poe(v.C.Icone, false); if (v.C.St != "fora") { v.C.St = "fora"; v.C.Tempo = 0; } } if (_raioDe >= 0) { _raioDe = -1; Poe(_raio, false); } }
             else { Vilas(dt); Nevoa(dt); Andam(); Carrocas(dt); Pracas(); Cai(dt); PassoDosFogos(dt); PassoDoCerco(dt); } Flechas(dt); Cavaleiros(dt);
         }

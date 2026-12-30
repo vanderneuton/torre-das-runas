@@ -22,7 +22,7 @@ namespace TorreDasRunas
         public float Yaw = 0.35f, Pitch = 0.26f, ZoomAlvo = 0.62f, Noite; public float Pulso; public bool Arrastando; public float ParadoHa = 99;
         public bool EhNoite { get; private set; } public float Falta { get; private set; }
         public Transform Cristal; Transform _nucleo, _halo, _torre; int _estagio = -1; float _cresce = 1, _zoom = 0.62f; readonly float _ts, _fh;
-        float _raj, _rajT = 12, _rajK = 9;
+        float _raj, _rajT = 12, _rajK = 9, _ergue; const float Poente = 14; // _ergue: a câmera desce um pouco para mostrar o céu do fim da tarde e as estrelas
         /// <summary>O tempo (quem manda é o TempoNoMundo): céu nublado, tempestade e o clarão de um raio, de 0 a 1.</summary>
         public float Cinza, Temporal, Clarao; public float Rajada { get { return _raj; } } /// <summary>Quanto da rajada de vento já passou (0 a 1); fora dela, -1.</summary>
         public float NaRajada { get { return _rajK < 7 && !Guerra ? _rajK / 7 : -1; } }
@@ -49,8 +49,8 @@ namespace TorreDasRunas
         public void FimDaHorda() { Guerra = false; Falta = 8; }
 
         static Color H(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
-        static readonly Color CeuDia = H("#7fb3dd"), CeuNoite = H("#0b0f22"), CeuTarde = H("#d98a6a"), Fundo = H("#2f6fc6"), FundoN = H("#03050f"), Claro = H("#e8f4ff"), Morno = H("#ffb070"), Sol = H("#fff0c8"),
-            SolDia = H("#ffe9c4"), SolNoite = H("#9fb0ff"), SolTarde = H("#ffa070"), HemiDia = H("#e6ecff"), HemiNoite = H("#9fb6ff"), ChaoDia = H("#4a5a3a"), ChaoNoite = H("#1a2030"), LuzCristal = H("#7fe3d4"),
+        static readonly Color CeuDia = H("#7fb3dd"), CeuNoite = H("#0e1430"), CeuOuro = H("#eaa36c"), CeuRosa = H("#a3589c"), Fundo = H("#2f6fc6"), FundoN = H("#0b1238"), Claro = H("#e8f4ff"), Morno = H("#ffb070"), Sol = H("#fff0c8"),
+            SolDia = H("#ffe9c4"), SolNoite = H("#9fb0ff"), SolOuro = H("#ffb255"), SolRosa = H("#ff86a4"), HemiOuro = H("#ffd6a8"), HemiRosa = H("#cf9cf5"), HemiDia = H("#e6ecff"), HemiNoite = H("#9fb6ff"), ChaoDia = H("#4a5a3a"), ChaoNoite = H("#1a2030"), LuzCristal = H("#7fe3d4"),
             GHemi = H("#d6dcff"), GChao = H("#4a5266"), GSol = H("#e4e8ff"), GCeu = H("#1e0f24"), LuaCeu = H("#5a0e1c"), Nublado = H("#8a96a8"), CeuRaio = H("#c8d6f0"), LuaLuz = H("#ff5a4a"), GCristal = H("#ff9fb8");
         static readonly Color ERuna = new Color(0.208f, 0.788f, 0.722f), EJanela = new Color(0.949f, 0.706f, 0.353f), ESala = new Color(1f, 0.69f, 0.439f), ECasa = new Color(1f, 0.604f, 0.235f), ECristal = new Color(0.247f, 0.749f, 0.682f);
 
@@ -58,7 +58,7 @@ namespace TorreDasRunas
         public Mundo(Cena c, Transform raiz)
         {
             C = c; Raiz = raiz; _ts = c.A.medidas.TS; _fh = c.A.medidas.FH; Falta = 60;
-            C.MontaGrupo("mundo", raiz);
+            C.MontaGrupo("mundo", raiz); C.MontaPatio(raiz);
             var mapa = new Dictionary<int, Transform>(); Cristal = C.Monta(C.Raiz["cristal"], raiz, mapa); Cristal.localScale = Vector3.one * TamCristal; foreach (var t in mapa.Values) { if (t.name == "nucleo") _nucleo = t; if (t.name == "halo") _halo = t; }
             var g = new GameObject("Câmera"); g.transform.SetParent(raiz, false); g.tag = "MainCamera"; Cam = g.AddComponent<Camera>(); g.AddComponent<AudioListener>();
             Cam.fieldOfView = 42; Cam.nearClipPlane = 0.5f; Cam.farClipPlane = 900; Cam.clearFlags = CameraClearFlags.SolidColor; Cam.backgroundColor = CeuDia; Cam.allowHDR = false; Cam.allowMSAA = true; Cam.renderingPath = RenderingPath.Forward;
@@ -83,13 +83,15 @@ namespace TorreDasRunas
         {
             Torre(circulo, dt, jaPronta);
             if (!Guerra) Falta -= dt; if (Falta <= 0) { EhNoite = !EhNoite; Falta = EhNoite ? C.A.medidas.noite : C.A.medidas.dia; (EhNoite ? AoAnoitecer : AoAmanhecer)?.Invoke(); }
-            float alvo = EhNoite ? 1 : Falta < 6 ? 0.5f * (1 - Falta / 6) : 0; Noite += (alvo - Noite) * Mathf.Min(1, dt * 1.2f);
-            float n = Noite, tarde = Mathf.Max(0, 1 - Mathf.Abs(n - 0.45f) * 3.2f), pDia = EhNoite ? 1 : 1 - Mathf.Min(1, Falta / C.A.medidas.dia); Pulso = Mathf.Max(0, Pulso - dt * 3);
+            float alvo = EhNoite ? 1 : Falta < Poente ? 0.6f * (1 - Falta / Poente) : 0; Noite += (alvo - Noite) * Mathf.Min(1, dt * (EhNoite ? 0.9f : Falta < Poente ? 1.2f : 0.5f));
+            float n = Noite, ouro = Mathf.SmoothStep(0, 1, n / 0.24f) * Mathf.SmoothStep(1, 0, (n - 0.3f) / 0.22f), rosa = Mathf.SmoothStep(0, 1, (n - 0.24f) / 0.2f) * Mathf.SmoothStep(1, 0, (n - 0.56f) / 0.38f), tarde = Mathf.Max(ouro, rosa), pDia = EhNoite ? 1 : 1 - Mathf.Min(1, Falta / C.A.medidas.dia); Pulso = Mathf.Max(0, Pulso - dt * 3);
 
             Alto += ((Guerra ? 1 : 0) - Alto) * Mathf.Min(1, dt * 1.6f); if (!Guerra && Alto < 0.001f) Alto = 0; _lua += ((Guerra && Lua ? 1 : 0) - _lua) * Mathf.Min(1, dt * 0.8f); float gn = Alto * n; Shader.SetGlobalFloat("_Luta", Alto);
 
-            // cores do céu
-            Color ceu = Color.Lerp(Color.Lerp(Color.Lerp(Color.Lerp(Color.Lerp(CeuDia, CeuNoite, n), CeuTarde, tarde * 0.45f), RoxoCeu, 0.45f * n * Roxo), GCeu, 0.5f * gn), LuaCeu, 0.45f * _lua); { ceu = Color.Lerp(ceu, Nublado, Cinza * (1 - n) * 0.45f); float es = 1 - 0.35f * Temporal; ceu = Color.Lerp(new Color(ceu.r * es, ceu.g * es, ceu.b * es), CeuRaio, 0.3f * Clarao); }
+            // cores do céu: no fim do dia ele fica dourado, depois rosa e violeta, e só então escurece (no amanhecer, ao contrário)
+            _ergue += ((Guerra || Lago || Duelo || _foca ? 0 : Mathf.Max(tarde, 0.85f * n)) - _ergue) * Mathf.Min(1, dt * 0.8f); { float q = (1 - 0.6f * Cinza) * (1 - 0.8f * Temporal); Shader.SetGlobalVector("_Tarde", new Vector4(ouro * q, rosa * q, 0, 0)); }
+            Color Cai(Color c, Color o, Color r, float k) { float q = (1 - 0.6f * Cinza) * k; return Color.Lerp(Color.Lerp(c, o, ouro * q), r, rosa * q); }
+            Color ceu = Color.Lerp(Color.Lerp(Color.Lerp(Cai(Color.Lerp(CeuDia, CeuNoite, n), CeuOuro, CeuRosa, 0.7f), RoxoCeu, 0.45f * n * Roxo), GCeu, 0.5f * gn), LuaCeu, 0.45f * _lua); { ceu = Color.Lerp(ceu, Nublado, Cinza * (1 - n) * 0.45f); float es = 1 - 0.35f * Temporal; ceu = Color.Lerp(new Color(ceu.r * es, ceu.g * es, ceu.b * es), CeuRaio, 0.3f * Clarao); }
             Color alto = Color.Lerp(Color.Lerp(ceu, Fundo, 0.55f * (1 - n) * (1 - 0.7f * Cinza)), FundoN, 0.5f * n), baixo = Color.Lerp(Color.Lerp(ceu, Claro, 0.22f * (1 - n) * (1 - 0.6f * Cinza)), Morno, tarde * 0.35f);
             float sa = Mathf.Lerp(0.25f, 2.9f, pDia); var pSol = new Vector3(Mathf.Cos(sa) * 330, Mathf.Sin(sa) * 400 * (1 - n) + 60, -330); var pLua = new Vector3(-260, 330 * n + 40, -330);
             Vector3 ds = pSol.normalized, dl = pLua.normalized; Shader.SetGlobalColor("_CeuAlto", alto); Shader.SetGlobalColor("_CeuBaixo", baixo); Shader.SetGlobalColor("_CeuBrilho", Color.Lerp(Sol, Morno, tarde));
@@ -97,8 +99,8 @@ namespace TorreDasRunas
 
             // luz
             var pl = n > 0.5f ? pLua * 0.4f : new Vector3(Mathf.Cos(sa) * 30, 34 + Mathf.Sin(sa) * 16, 22); var d = (pl - new Vector3(0, TH / 2, 0)).normalized;
-            Shader.SetGlobalVector("_SolDir", new Vector4(d.x, d.y, -d.z, 0)); var cs = Color.Lerp(Color.Lerp(Color.Lerp(n > 0.5f ? SolNoite : SolDia, SolTarde, tarde * 0.6f), LuaLuz, 0.6f * _lua), GSol, 0.5f * gn); Shader.SetGlobalVector("_SolCor", cs * ((Mathf.Lerp(1.2f, 0.45f, n) + Alto * (0.5f + 0.35f * n)) * (1 - 0.35f * Cinza) * (1 - 0.3f * Temporal) + 0.4f * Clarao));
-            float hemi = Mathf.Lerp(0.5f, 0.42f, n) + Alto * (0.45f + 0.3f * n) + 0.7f * Clarao; Shader.SetGlobalVector("_CeuCor", Color.Lerp(Color.Lerp(Color.Lerp(Color.Lerp(HemiDia, HemiNoite, n), RoxoLuz, 0.45f * n * Roxo), LuaLuz, 0.5f * _lua), GHemi, 0.5f * gn) * hemi); Shader.SetGlobalVector("_ChaoCor", Color.Lerp(Color.Lerp(ChaoDia, ChaoNoite, n), GChao, 0.6f * gn) * hemi);
+            Shader.SetGlobalVector("_SolDir", new Vector4(d.x, d.y, -d.z, 0)); var cs = Color.Lerp(Color.Lerp(Cai(Color.Lerp(SolDia, SolNoite, Mathf.SmoothStep(0, 1, (n - 0.4f) / 0.3f)), SolOuro, SolRosa, 0.75f), LuaLuz, 0.6f * _lua), GSol, 0.5f * gn); Shader.SetGlobalVector("_SolCor", cs * ((Mathf.Lerp(1.2f, 0.45f, n) + Alto * (0.5f + 0.35f * n)) * (1 - 0.35f * Cinza) * (1 - 0.3f * Temporal) + 0.4f * Clarao));
+            float hemi = Mathf.Lerp(0.5f, 0.42f, n) + Alto * (0.45f + 0.3f * n) + 0.7f * Clarao; Shader.SetGlobalVector("_CeuCor", Color.Lerp(Color.Lerp(Color.Lerp(Cai(Color.Lerp(HemiDia, HemiNoite, n), HemiOuro, HemiRosa, 0.7f), RoxoLuz, 0.45f * n * Roxo), LuaLuz, 0.5f * _lua), GHemi, 0.5f * gn) * hemi); Shader.SetGlobalVector("_ChaoCor", Color.Lerp(Color.Lerp(ChaoDia, ChaoNoite, n), GChao, 0.6f * gn) * hemi);
             Shader.SetGlobalColor("_NevoaCor", ceu); Cam.backgroundColor = ceu;
 
             // cristal
@@ -106,13 +108,13 @@ namespace TorreDasRunas
             _halo.localScale = Vector3.one * (6 + Pulso * 3 + Mathf.Sin(t * 2) * 0.4f); var pc = Cristal.position; Shader.SetGlobalVector("_LuzPos", new Vector4(pc.x, pc.y, pc.z, 30)); Shader.SetGlobalVector("_LuzCor", Color.Lerp(LuzCristal, GCristal, Alto) * (1.6f + n * 1.6f + Pulso * 3));
             Emi("cristal", ECristal, 0.95f + Mathf.Sin(t * 2.3f) * 0.25f + Pulso * 0.35f); Emi("runa", ERuna, 0.55f + 0.35f * Mathf.Sin(t * 1.4f) + n * 0.4f); Emi("janela", EJanela, Mathf.Lerp(0.25f, 1.6f, n) + Mathf.Sin(t * 2) * 0.05f); Emi("sala", ESala, Mathf.Lerp(0.1f, 0.5f, n)); Emi("casa", ECasa, Mathf.Lerp(0.12f, 0.6f, n));
 
-            // vento: uma rajada de 7 segundos a cada 25 a 60
-            _rajT -= dt; if (_rajT <= 0 && !Guerra) { _rajT = 25 + Random.value * 35; _rajK = 0; } _rajK += dt; float sopra = _rajK < 7 ? Mathf.Min(1, Mathf.Sin(_rajK / 7 * Mathf.PI) * 1.6f) : 0; _raj += (sopra - _raj) * Mathf.Min(1, dt * 2); Shader.SetGlobalVector("_Vento", new Vector4(t % 5000, _raj, Mathf.Min(1.5f, Pulso), 0));
+            // vento: uma rajada de 7 segundos a cada 11 a 23
+            _rajT -= dt; if (_rajT <= 0 && !Guerra) { _rajT = 11 + Random.value * 12; _rajK = 0; } _rajK += dt; float sopra = _rajK < 7 ? Mathf.Min(1, Mathf.Sin(_rajK / 7 * Mathf.PI) * 1.6f) : 0; _raj += (sopra - _raj) * Mathf.Min(1, dt * 2); Shader.SetGlobalVector("_Vento", new Vector4(t % 5000, _raj, Mathf.Min(1.5f, Pulso), 0));
 
             // câmera: sempre em volta do mago; larguraPainel e alturaPainel são a parte da tela coberta (0 a 1)
             float asp = Mathf.Max(0.2f, Cam.pixelWidth * (1 - larguraPainel) / Mathf.Max(1f, Cam.pixelHeight * (1 - alturaPainel))), h = TH + 7, dist = Mathf.Max(40, h * 1.8f + 18); if (asp < 1) dist /= Mathf.Max(0.55f, asp);
             _zoom += (ZoomAlvo - _zoom) * Mathf.Min(1, dt * 6); if (jaPronta) _zoom = ZoomAlvo; ParadoHa = Arrastando ? 0 : ParadoHa + dt; if (ParadoHa > 6 && !Guerra && !Lago && !Duelo && !_foca) Yaw += dt * 0.02f;
-            _dl += ((Duelo && !Guerra ? DueloLonge : 1) - _dl) * Mathf.Min(1, dt * 1.5f); _ds += ((Duelo && !Guerra ? DueloSobe : 0) - _ds) * Mathf.Min(1, dt * 1.5f); Base = dist * _zoom; float pit = _ds > 0.001f ? Mathf.Max(Pitch, Mathf.Min(DueloTeto, Pitch + _ds)) : Pitch;
+            _dl += ((Duelo && !Guerra ? DueloLonge : 1) - _dl) * Mathf.Min(1, dt * 1.5f); _ds += ((Duelo && !Guerra ? DueloSobe : 0) - _ds) * Mathf.Min(1, dt * 1.5f); Base = dist * _zoom; float dia0 = Pitch * (1 - 0.6f * _ergue * Mathf.Clamp01((0.6f - Pitch) / 0.2f)), pit = _ds > 0.001f ? Mathf.Max(Pitch, Mathf.Min(DueloTeto, Pitch + _ds)) : dia0;
             float recuo = dist * Mathf.Max(0, _zoom * _dl - 0.62f), meio = TH + 0.4f * _ts + 1.6f; Meio = meio; dist *= _zoom * _dl; float cp = Mathf.Cos(pit), sp = Mathf.Sin(pit); var olha = new Vector3(0, meio, 0);
             var olho = olha + Eixo.P(Mathf.Sin(Yaw) * dist * cp, dist * sp, Mathf.Cos(Yaw) * dist * cp); float longe = 0;
             // batalha: a câmera sobe e olha a torre de cima, mostrando o campo todo até a mata
@@ -127,7 +129,7 @@ namespace TorreDasRunas
                 float k = PertoDoLugar * PertoDoLugar * (3 - 2 * PertoDoLugar); olho = Vector3.Lerp(olho, _fOlho, k); olha = Vector3.Lerp(olha, _fOlha, k);
             }
             _treme = Mathf.Max(0, _treme - dt * 2.2f); if (_treme > 0) olho += new Vector3((Random.value - 0.5f) * _treme * 0.35f, (Random.value - 0.5f) * _treme * 0.35f, 0);
-            Cam.transform.position = olho; Cam.transform.LookAt(olha); Shader.SetGlobalVector("_Nevoa", new Vector4(150 + recuo + longe, 430 + recuo * 1.3f + longe, n, 0));
+            float ve = _ergue * (1 - PertoDoLugar) * (1 - _lago) * (1 - Alto) * Mathf.Clamp01((0.6f - Pitch) / 0.2f); olha.y += ve * 0.13f * dist; Cam.transform.position = olho; Cam.transform.LookAt(olha); Shader.SetGlobalVector("_Nevoa", new Vector4(150 + recuo + longe, 430 + recuo * 1.3f + longe, n, 0));
             Cam.ResetProjectionMatrix(); var p = Cam.projectionMatrix; p.m02 += larguraPainel; p.m12 -= alturaPainel; Cam.projectionMatrix = p;
         }
         void Emi(string papel, Color c, float k) { if (C.Papel.TryGetValue(papel, out var m)) m.SetColor("_Emi", c * k); }

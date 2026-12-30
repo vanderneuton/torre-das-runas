@@ -36,14 +36,14 @@ namespace TorreDasRunas
             var mapa = new Dictionary<int, Transform>(); _dragao = c.Monta(c.Raiz["dragao_longe"], _raiz, mapa); foreach (var t in mapa.Values) { if (t.name == "asa0") _da0 = t; if (t.name == "asa1") _da1 = t; }
             _somb = new Quadros(c, _raiz, "sombras", 120, c.Luz); _somb.M.renderQueue = 2985; _luz = new Quadros(c, _raiz, "janelas ao longe", Mathf.Max(1, a.luzes.Length / 3), c.Luz, true); _poeira = new Quadros(c, _raiz, "poeira de magia", 70, Resources.Load<Texture2D>("Efeitos/estrela"), true);
             _coroa = new Quadros(c, _raiz, "coroa da série", 20, c.Luz);
-            for (int i = 0; i < _vis.Length; i++) { _vis[i] = new Visita { B = Asas("passaro", 0.13f, 0.08f, 0.08f), T = 1.5f + i * 1.3f }; _vis[i].B.T.localScale = Vector3.one * 1.45f; Ve(_vis[i].B.T, false); } _cad = new Quadros(c, _raiz, "estrelas cadentes", 90, c.Luz, true); _enx = new Quadros(c, _raiz, "enxames de vagalumes", 220, c.Luz, true);
+            for (int i = 0; i < _vis.Length; i++) { _vis[i] = new Visita { B = Asas("passaro", 0.13f, 0.08f, 0.08f), T = 1.5f + i * 1.3f }; _vis[i].B.T.localScale = Vector3.one * 1.45f; Ve(_vis[i].B.T, false); } _cad = new Quadros(c, _raiz, "estrelas cadentes", 90, c.Luz, true); _enx = new Quadros(c, _raiz, "enxames de vagalumes", 220, c.Luz, true); _sopro = new Quadros(c, _raiz, "riscos de vento", Sopros * Pts, null);
             foreach (var h in _cham) { var q = System.Array.Find(a.chamines, x => x.id == h.Id); h.P = new Vector3(q.x, q.y, q.z); }
         }
 
         /// <summary>fervor = toques seguidos dividido por 50; focado = a câmera está olhando um lugar do reino.</summary>
         public void Passo(float dt, float t, bool guerra, float fervor, bool focado = false)
         {
-            float n = _m.Noite; _c1 += (fervor - _c1) * Mathf.Min(1, dt * 5); fervor = _c1; Passaros(dt, t, !guerra && n < 0.6f); Borboletas(t, !guerra && n < 0.5f); Fumaca(dt, guerra); Visitas(dt, t, !guerra && n < 0.55f); Noite(dt, t, n, guerra, focado); Longe(t, n, guerra, focado); Chao(); Poeira(dt, t, n, guerra);
+            float n = _m.Noite; _c1 += (fervor - _c1) * Mathf.Min(1, dt * 5); fervor = _c1; Passaros(dt, t, !guerra && n < 0.6f); Borboletas(t, !guerra && n < 0.5f); Fumaca(dt, guerra); Visitas(dt, t, !guerra && n < 0.55f); Noite(dt, t, n, guerra, focado); Vento(dt, guerra || focado); Longe(t, n, guerra, focado); Chao(); Poeira(dt, t, n, guerra);
         }
         void Passaros(float dt, float t, bool ve)
         {
@@ -97,6 +97,28 @@ namespace TorreDasRunas
                     for (int j = 0; j < 14; j++) for (int g = 0; g < 3; g++) { float u = t - g * 0.13f, w = j * 2.4f, q = 1.2f + 2.6f * ((j * 7) % 14) / 14f; var p = o + new Vector3(Mathf.Sin(u * (0.7f + j % 3 * 0.2f) + w) * q, Mathf.Sin(u * 1.1f + w * 1.7f) * 1.5f, Mathf.Cos(u * (0.6f + j % 4 * 0.15f) + w * 1.3f) * q); float b = 0.25f + 0.75f * Mathf.Pow(0.5f + 0.5f * Mathf.Sin(t * 2.2f - j * 0.45f + e), 2), s = (0.75f + 0.5f * b) * (1 - g * 0.28f); _enx.Poe(p, s, s, new Color(0.8f, 1, 0.4f, b * k * (g == 0 ? 0.95f : 0.35f / g))); }
                 }
             _enx.Fim();
+        }
+        // riscos de vento de desenho animado: correm por cima da mata na rajada e terminam num caracol
+        struct Sopro { public Vector3 O; public float T, Dura, L, R, Fase; }
+        const int Sopros = 7, Pts = 26; readonly Sopro[] _sp = new Sopro[Sopros]; readonly Vector3[] _fita = new Vector3[Pts]; readonly Quadros _sopro; float _spT; static readonly Vector3 DirVento = new Vector3(0.94f, 0, -0.34f);
+        void Vento(float dt, bool para)
+        {
+            _sopro.Comeca(_m.Cam); if ((_spT -= dt) <= 0 && !para && _m.Rajada > 0.3f) for (int i = 0; i < Sopros; i++) if (_sp[i].T >= _sp[i].Dura)
+                {
+                    var c = _m.Cam.transform; var f = c.forward; f.y = 0; f = f.normalized; var l = new Vector3(f.z, 0, -f.x); float comp = 24 + Random.value * 14;
+                    _sp[i] = new Sopro { O = f * (46 + Random.value * 34) + l * ((Random.value - 0.5f) * 90) - DirVento * (comp * 0.5f) + Vector3.up * (8.5f + Random.value * 7), Dura = 2.1f + Random.value * 0.8f, L = comp, R = 1.5f + Random.value * 1.1f, Fase = Random.value * 6 }; _spT = 0.22f + Random.value * 0.3f; break;
+                }
+            for (int i = 0; i < Sopros; i++)
+            {
+                var s = _sp[i]; if (s.T >= s.Dura) continue; s.T += dt; _sp[i] = s; float k = Mathf.Clamp01(s.T / s.Dura), cabeca = 1.45f * (1 - (1 - k) * (1 - k)), cauda = Mathf.Max(0, cabeca - 0.55f), ponta = Mathf.Min(1, cabeca); if (ponta - cauda < 0.02f) continue;
+                for (int j = 0; j < Pts; j++)
+                {
+                    float u = Mathf.Lerp(cauda, ponta, j / (Pts - 1f)), reto = Mathf.Min(u, 0.68f) / 0.68f; var p = s.O + DirVento * (s.L * reto) + Vector3.up * (Mathf.Sin(reto * 5 + s.Fase) * 0.9f);
+                    if (u > 0.68f) { float g = (u - 0.68f) / 0.32f, a = g * 5.2f, r = s.R * (1 - 0.55f * g); p += DirVento * (Mathf.Sin(a) * r) + Vector3.up * (s.R - Mathf.Cos(a) * r - (s.R - r) * (1 - g)); } _fita[j] = p;
+                }
+                _sopro.Fita(_fita, Pts, 0.62f, new Color(1, 1, 1, 0.85f * Mathf.Min(1, (1 - k) * 4)));
+            }
+            _sopro.Fim();
         }
         static void Bate(Bicho b, float a) { b.A0.localRotation = Eixo.XYZ(0, 0, -a); b.A1.localRotation = Eixo.XYZ(0, 0, a); }
         void Borboletas(float t, bool ve)

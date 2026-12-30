@@ -61,11 +61,11 @@ namespace TorreDasRunas
         // ---------- etiqueta na tela: em que horda o desafio está ----------
         void MontaEtiqueta()
         {
-            _etiqueta = Folga(Caixa(new VisualElement(), Barra, 12), 10, 0); _etiqueta.style.position = Position.Absolute; _etiqueta.style.height = 38; _etiqueta.style.flexDirection = FlexDirection.Row; _etiqueta.style.alignItems = Align.Center; _etiqueta.Add(_etiquetaT = Titulo("", 15, Ouro)); Clica(_etiqueta, () => { Aba(4); Entra("des"); }); Ve(_etiqueta, false); _raiz.Insert(_raiz.IndexOf(_livro), _etiqueta);
+            _etiqueta = Folga(Vidro(new VisualElement(), 18), 12, 0); _etiqueta.style.position = Position.Absolute; _etiqueta.style.height = 38; _etiqueta.style.flexDirection = FlexDirection.Row; _etiqueta.style.alignItems = Align.Center; _etiqueta.Add(_etiquetaT = Titulo("", 15, Ouro)); Clica(_etiqueta, () => { Aba(4); Entra("des"); }); Ve(_etiqueta, false); _raiz.Insert(_raiz.IndexOf(_livro), _etiqueta);
         }
         void PassoDosDesafios()
         {
-            var a = _e.E.desafio.agora; bool v = a != "" && LugarVisto == "" && (B == null || !B.Ativa); Ve(_etiqueta, v); if (v) { _etiqueta.style.left = 16; _etiqueta.style.top = _empe ? 134 : 82; _etiquetaT.text = _e.DesafioDe(a).nome + " " + _e.FeitoNoDesafio + "/" + _e.E.desafio.meta; }
+            var a = _e.E.desafio.agora; bool v = a != "" && LugarVisto == "" && (B == null || !B.Ativa); Ve(_etiqueta, v); if (v) { _etiqueta.style.left = 16; _etiqueta.style.top = _empe ? 122 : 68; _etiquetaT.text = _e.DesafioDe(a).nome + " " + _e.FeitoNoDesafio + "/" + _e.E.desafio.meta; }
         }
         /// <summary>Dedos parados há mais de 0,4 s, para o Toque Contínuo. Ao soltar, eles não contam mais um toque.</summary>
         public void Segurados(System.Collections.Generic.List<Vector2> onde) { onde.Clear(); if (_dedos.Count == 1) foreach (var d in _dedos.Values) if (!d.Mexeu && Time.unscaledTime - d.T > 0.4f) { d.Seguro = true; onde.Add(d.P); } }

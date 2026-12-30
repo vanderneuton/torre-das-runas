@@ -9,7 +9,7 @@ namespace TorreDasRunas
     public partial class Interface
     {
         class Mote { public VisualElement E; public NoTela De, Para; public float T, V; public bool Festa; }
-        class Centelha { public VisualElement E; public Vector2 P, V; public float T = 9, Dura, De, Ate, Gira; public string Img = ""; }
+        class Centelha { public VisualElement E; public Vector2 P, V; public float T = 9, Dura, De, Ate, Gira, Op = 1; public string Img = ""; }
         VisualElement _ceuLonge, _arvoreMeio, _selNo, _medalha, _placaM, _aneisArv; bool _medalhaPronta; float _tArv, _placaMT = 9, _expT = -1, _expR, _expZ0, _expZ1; int _expDe; Vector2 _expO; bool _brota;
         readonly List<Mote> _motes = new List<Mote>(); readonly List<Centelha> _centelhas = new List<Centelha>(); readonly List<VisualElement> _piscam = new List<VisualElement>(), _aneis = new List<VisualElement>(), _luzRamo = new List<VisualElement>(); readonly List<NoTela[]> _acesos = new List<NoTela[]>();
 
@@ -77,11 +77,11 @@ namespace TorreDasRunas
         // ---------- animações ----------
         void Lanca(string img, Vector2 p, Vector2 v, float dura, float de, float ate, Color c, float gira = 0)
         {
-            Centelha b = null; foreach (var x in _centelhas) if (x.T >= x.Dura) { b = x; break; } if (b == null) return; b.P = p; b.V = v; b.T = 0; b.Dura = dura; b.De = de; b.Ate = ate; b.Gira = gira; if (b.Img != img) { b.Img = img; if (img.Contains("/")) { if (_icones.TryGetValue(img, out var t)) b.E.style.backgroundImage = new StyleBackground(t); } else Troca(b.E, img); } Tinge(b.E, c); Ve(b.E, true); b.E.BringToFront();
+            Centelha b = null; foreach (var x in _centelhas) if (x.T >= x.Dura) { b = x; break; } if (b == null) return; b.P = p; b.V = v; b.T = 0; b.Dura = dura; b.De = de; b.Ate = ate; b.Gira = gira; if (b.Img != img) { b.Img = img; if (img.Contains("/")) { if (_icones.TryGetValue(img, out var t)) b.E.style.backgroundImage = new StyleBackground(t); } else Troca(b.E, img); } b.Op = c.a; c.a = 1; Tinge(b.E, c); Ve(b.E, true); b.E.BringToFront();
         }
         void Festeja(DadoNo e)
         {
-            if (_arv == null || !_noDe.TryGetValue(e.id, out var n)) return; n.Pulo = 0; bool cheio = _e.Completo(e.id); var c = Color.Lerp(H(e.cor), Color.white, 0.3f); float t = Tam(e); Lanca("r_raios", n.P, Vector2.zero, cheio ? 0.85f : 0.5f, t * 0.8f, t * (cheio ? 4 : 2.6f), cheio ? H("#ffe08a") : c, cheio ? 70 : 40); Lanca("r_onda", n.P, Vector2.zero, 0.45f, t * 0.7f, t * (cheio ? 3.4f : 2.3f), Color.white);
+            if (_arv == null || !_noDe.TryGetValue(e.id, out var n)) return; n.Pulo = 0; bool cheio = _e.Completo(e.id); var c = Color.Lerp(H(e.cor), Color.white, 0.3f); float t = Tam(e); Lanca("r_raios", n.P, Vector2.zero, cheio ? 0.85f : 0.5f, t * 0.8f, t * (cheio ? 4 : 2.6f), cheio ? H("#ffe08a") : c, cheio ? 70 : 40); Lanca("r_onda", n.P, Vector2.zero, 0.45f, t * 0.7f, t * (cheio ? 3.4f : 2.3f), new Color(1, 1, 1, 0.7f));
             int q = cheio ? 12 : 7; for (int i = 0; i < q; i++) { float a = 2 * Mathf.PI * (i + Sorte(i + (int)(_tArv * 9)) * 0.7f) / q; Lanca("r_faisca", n.P, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (90 + 80 * Sorte(i + 7)), 0.7f, 26, 4, i % 2 == 0 ? H("#fff0b8") : c, 180); }
             if (cheio) foreach (var o in _nos) if (o.Ve && Array.IndexOf(o.E.req, e.id) >= 0) foreach (var m in _motes) if (!m.Festa) { m.De = n; m.Para = o; m.T = 0; m.V = 2.1f; m.Festa = true; break; }
         }
@@ -89,7 +89,7 @@ namespace TorreDasRunas
         void Brota(int antes)
         {
             _brota = true; _expDe = antes; if (antes >= _e.Marco) { foreach (var n in _nos) { n.A = n.E.anel == 0 ? 1 : 0; n.Demora = 0.045f * n.E.anel; } PoeNos(); return; }
-            foreach (var n in _nos) { n.A = n.E.anel > antes + 1 ? 0 : 1; n.Demora = 99; n.Espera = n.E.anel > antes; if (n.Ve) Veste(n); } _expT = 0; _expR = 0; _expO = Vector2.zero; float l = Mathf.Min(_mapa.layout.width, _mapa.layout.height); if (float.IsNaN(l) || l < 10) l = 600; _expZ0 = Mathf.Clamp(l / 2 / (RaioDoAnel(Mathf.Max(1, antes)) + 60), ZMin, 1); _expZ1 = Mathf.Clamp(l / 2 / (RaioDoAnel(AnelVisivel) + 60), ZMin, 1); _zArv = _expZ0; _oArv = _oAlvo = Vector2.zero;
+            foreach (var n in _nos) { n.A = n.E.anel > antes + 1 ? 0 : 1; n.Demora = 99; n.Espera = n.E.anel > antes; if (n.Ve) Veste(n); } _expT = 0; _expR = 0; _expO = Vector2.zero; ZoomDoMarco(); _zArv = _expZ0; _oArv = _oAlvo = Vector2.zero;
             _placaM = Ignora(new VisualElement()); _placaM.style.position = Position.Absolute; _placaM.style.left = _placaM.style.right = 0; _placaM.style.top = 18; _placaM.style.alignItems = Align.Center; var f = Caixa(new VisualElement(), H("#3a2390"), 18); f.style.flexDirection = FlexDirection.Row; f.style.alignItems = Align.Center; f.style.paddingRight = 20; f.style.paddingLeft = 8; f.style.paddingTop = f.style.paddingBottom = 4; f.style.borderLeftColor = f.style.borderRightColor = f.style.borderTopColor = f.style.borderBottomColor = Ouro; _placaM.Add(f);
             var me = Icone("r_marco_on", 64, 0); me.style.alignItems = Align.Center; me.style.justifyContent = Justify.Center; me.style.marginRight = 10; me.Add(Titulo(_e.Marco.ToString(), 25, Tinta)); f.Add(me); var tx = new VisualElement(); f.Add(tx); tx.Add(Titulo("Marco " + _e.Marco + " aberto!", 24, CremeClaro)); int q = 0; foreach (var n in _nos) if (n.E.anel > antes && n.E.anel <= _e.Marco) q++; tx.Add(Titulo(q + " pontos novos na árvore", 15, Ouro)); _mapa.Add(_placaM); _placaMT = 0; _placaM.style.opacity = 0; PoeNos();
         }
@@ -117,18 +117,20 @@ namespace TorreDasRunas
             }
             foreach (var b in _centelhas)
             {
-                if (b.T >= b.Dura) continue; b.T += dt; float k = Mathf.Clamp01(b.T / b.Dura), f = 1 - (1 - k) * (1 - k), s = Mathf.Lerp(b.De, b.Ate, f) / 100; if (b.T >= b.Dura) { Ve(b.E, false); continue; } var p = b.P * z + b.V * (f * b.Dura); b.E.style.translate = new Translate(p.x, p.y); b.E.style.scale = new Scale(new Vector3(s, s, 1)); b.E.style.rotate = new Rotate(Angle.Degrees(b.Gira * k)); b.E.style.opacity = Mathf.Clamp01((1 - k) * 1.8f);
+                if (b.T >= b.Dura) continue; b.T += dt; float k = Mathf.Clamp01(b.T / b.Dura), f = 1 - (1 - k) * (1 - k), s = Mathf.Lerp(b.De, b.Ate, f) / 100; if (b.T >= b.Dura) { Ve(b.E, false); continue; } var p = b.P * z + b.V * (f * b.Dura); b.E.style.translate = new Translate(p.x, p.y); b.E.style.scale = new Scale(new Vector3(s, s, 1)); b.E.style.rotate = new Rotate(Angle.Degrees(b.Gira * k)); b.E.style.opacity = b.Op * Mathf.Clamp01((1 - k) * 1.8f);
             }
             bool sel = _marcoSel == 0 && _noDe.TryGetValue(_noSel, out _); Ve(_selNo, sel); if (sel) { var n = _noDe[_noSel]; float w = Tam(n.E) * (1.5f + 0.05f * Mathf.Sin(t * 4)); var p = Onde(n) * z; _selNo.style.width = _selNo.style.height = w; _selNo.style.translate = new Translate(p.x - w / 2, p.y - w / 2); _selNo.style.rotate = new Rotate(Angle.Degrees(t * 26)); }
             if (_medalha != null) { float s = _medalhaPronta ? 1.08f + 0.12f * Mathf.Sin(t * 5) : 1 + 0.05f * Mathf.Sin(t * 2.4f); _medalha.style.scale = new Scale(new Vector3(s, s, 1)); }
             if (_placaMT < 5) { _placaMT += dt; float k = Mathf.Clamp01((_placaMT - 1.1f) * 3), f = Mathf.Clamp01((4.9f - _placaMT) * 3), s = Mathf.Max(0.01f, Volta(k)); _placaM.style.opacity = Mathf.Min(k, f); _placaM.style.scale = new Scale(new Vector3(s, s, 1)); if (_placaMT >= 5) { _placaM.RemoveFromHierarchy(); _placaM = null; } }
         }
+        void ZoomDoMarco() { float l = Mathf.Min(_mapa.layout.width, _mapa.layout.height); if (float.IsNaN(l) || l < 10) l = 600; _expZ0 = Mathf.Clamp(l / 2 / (RaioDoAnel(Mathf.Max(1, _expDe)) + 60), ZMin, 1); _expZ1 = Mathf.Clamp(l / 2 / (RaioDoAnel(AnelVisivel) + 60), ZMin, 1); }
         void PassoDoMarco(float dt)
         {
+            if (_expT < 0.3f) ZoomDoMarco();
             float a = _expT, b = _expT += dt; float R = RaioDoAnel(AnelVisivel) + 40; if (_dedosArv.Count == 0 && b < 2.4f) { float k = Mathf.SmoothStep(0, 1, Mathf.Clamp01((b - 0.3f) / 1.7f)); _zArv = Mathf.Lerp(_expZ0, _expZ1, k); }
-            if (a < 0.35f && b >= 0.35f) { _noDe["raiz"].Pulo = 0; Lanca("r_raios", Vector2.zero, Vector2.zero, 1.3f, 60, 620, H("#ffe08a"), 80); Lanca("r_halo", Vector2.zero, Vector2.zero, 0.8f, 100, 700, H("#fff0b8")); }
+            if (a < 0.35f && b >= 0.35f) { _noDe["raiz"].Pulo = 0; Lanca("r_raios", Vector2.zero, Vector2.zero, 1.3f, 60, 620, new Color(1, 0.88f, 0.54f, 0.45f), 80); Lanca("r_halo", Vector2.zero, Vector2.zero, 0.8f, 100, 700, H("#fff0b8")); }
             // a onda: um anel grande que cresce até a borda
-            for (int i = 0; i < 2; i++) { float t0 = 0.45f + i * 0.22f; if (a < t0 && b >= t0) Lanca("r_onda", Vector2.zero, Vector2.zero, 1.5f, 40, 2.1f * R * _expZ1, i == 0 ? H("#ffe08a") : H("#a8f2ff"), 30); }
+            for (int i = 0; i < 2; i++) { float t0 = 0.45f + i * 0.22f; if (a < t0 && b >= t0) Lanca("r_onda", Vector2.zero, Vector2.zero, 1.5f, 40, 2.1f * R * _expZ1, i == 0 ? new Color(1, 0.88f, 0.54f, 0.6f) : new Color(0.66f, 0.95f, 1, 0.5f), 30); }
             float v = Mathf.Clamp01((b - 0.45f) / 1.5f); _expR = R * (1 - (1 - v) * (1 - v));
             foreach (var n in _nos) if (n.Espera && _expR >= RaioDoAnel(n.E.anel)) { n.Espera = false; if (n.E.anel > _expDe + 1) n.Demora = 0.5f * Mathf.Repeat(Mathf.Atan2(n.P.y, n.P.x) / (2 * Mathf.PI) + 0.25f, 1); else { n.Pulo = 0; Lanca("r_faisca", n.P, Vector2.zero, 0.6f, 30, 130, H("#a8f2ff"), 90); } Veste(n); }
             if (b > 3.4f) { _expT = -1; foreach (var n in _nos) if (n.Demora > 5) n.Demora = 0; PoeNos(); }

@@ -12,7 +12,7 @@ namespace TorreDasRunas
         /// <summary>Leva um ponto do jogo original (x, y, z) para a tela; z negativo quer dizer atrás da câmera.</summary>
         public Func<float, float, float, Vector3> Projeta; public Vector2 Ponteiro { get; private set; } public float Escala { get { return _escala; } }
 
-        float _wl = 1, _hl = 1, _escala = 1; VisualElement _guerra, _barras, _placa, _escudo, _emblema, _escudoCheio, _magias, _faixa, _clarao; Label _placaTexto, _escudoTexto, _dica, _faixaTitulo, _faixaTexto; float _faixaT, _claraoA; bool _lutando; Color _claraoCor; string _magiasAssina = "", _emblemaDe = "";
+        float _wl = 1, _hl = 1, _escala = 1; VisualElement _guerra, _barras, _placa, _escudo, _emblema, _escudoCheio, _magias, _faixa, _clarao; Label _placaTexto, _escudoTexto, _dica, _faixaTitulo, _faixaTexto; float _faixaT, _faixaDe = 5, _claraoA; bool _lutando; Color _claraoCor; string _magiasAssina = "", _emblemaDe = "";
         class Vida { public VisualElement R, Cheia; public bool Usada; public int Tipo = -1; } readonly List<Vida> _vidas = new List<Vida>();
         class Magia { public int I; public VisualElement R, Sombra; public Label Seg; } readonly List<Magia> _botoes = new List<Magia>();
         VisualElement _golpe, _anelGolpe; Label _golpeNome, _golpeNum; float _golpeK = 1, _golpeBate; DadoGolpe _golpeDe; readonly VisualElement[] _voa = new VisualElement[3]; readonly Vector2[] _voaP = new Vector2[3]; Vector2 _golpeP;
@@ -37,7 +37,7 @@ namespace TorreDasRunas
             // feitiços aprendidos
             var baixo = Ignora(Solto(_guerra, 0, Livre, Livre, 0)); baixo.style.alignItems = Align.Center; _dica = Texto("Toque no chão para lançar", 15, Tinta); var cd = Ignora(Caixa(new VisualElement(), Ouro, 10)); cd.style.paddingLeft = cd.style.paddingRight = 12; cd.style.paddingTop = cd.style.paddingBottom = 4; cd.style.marginBottom = 8; cd.Add(_dica); baixo.Add(cd); _magias = Ignora(new VisualElement()); _magias.style.flexDirection = FlexDirection.Row; baixo.Add(_magias); _magias.userData = baixo; _dica.userData = cd;
             // resultado da horda
-            _faixa = Ignora(Caixa(new VisualElement(), Painel, 16)); _faixa.style.position = Position.Absolute; _faixa.style.paddingLeft = _faixa.style.paddingRight = 20; _faixa.style.paddingTop = 14; _faixa.style.paddingBottom = 14; _faixa.Add(_faixaTitulo = Titulo("", 26, Ouro)); _faixa.Add(_faixaTexto = Texto("", 16, Creme)); _faixaTitulo.style.unityTextAlign = _faixaTexto.style.unityTextAlign = TextAnchor.MiddleCenter; _faixaTexto.style.marginTop = 6; Ve(_faixa, false); _raiz.Add(_faixa);
+            _faixa = Ignora(Vidro(new VisualElement(), 20)); _faixa.style.position = Position.Absolute; _faixa.style.paddingLeft = _faixa.style.paddingRight = 20; _faixa.style.paddingTop = 7; _faixa.style.paddingBottom = 9; _faixa.Add(_faixaTitulo = Titulo("", 19, Ouro)); _faixa.Add(_faixaTexto = Texto("", 14, Creme)); _faixaTitulo.style.unityTextAlign = _faixaTexto.style.unityTextAlign = TextAnchor.MiddleCenter; _faixaTexto.style.marginTop = 2; Ve(_faixa, false); _raiz.Add(_faixa);
         }
         const float Livre = float.NaN; // lado da caixa sem posição fixa
         void PintaAnel(MeshGenerationContext c)
@@ -54,8 +54,8 @@ namespace TorreDasRunas
         // ---------- o que acontece ----------
         public void Clarao(Color c, float a) { if (Opc.calmo) return; _claraoCor = c; _claraoA = Mathf.Max(_claraoA, a); }
         float _faixaL = 400; // no começo da horda a faixa fica ao lado da placa e do escudo, sem tampar
-        void ArrumaFaixa() { float x = _lutando && !_empe ? 292 : TemPlaca && !_empe ? 236 : 16, f = Mathf.Min(400, _faixaL - x - 16); _faixa.style.width = f; _faixa.style.left = Mathf.Max(x, (_faixaL - f) / 2); _faixa.style.top = _empe ? (TemPlaca || TemEtiqueta ? 214 : 180) : _dueloVisto ? LinhaDoMeio + 132 : LinhaDoMeio + 20; }
-        public void Faixa(string titulo, string texto, Color cor) { _faixaTitulo.text = titulo; _faixaTitulo.style.color = cor; _faixaTexto.text = texto; _faixaT = 6; ArrumaFaixa(); Ve(_faixa, true); }
+        void ArrumaFaixa() { float x = _lutando && !_empe ? 292 : TemPlaca && !_empe ? 236 : 16, f = Mathf.Min(360, _faixaL - x - 16); _faixa.style.width = f; _faixa.style.left = Mathf.Max(x, (_faixaL - f) / 2); _faixa.style.top = _empe ? (TemPlaca || TemEtiqueta ? 204 : 126) : _dueloVisto ? LinhaDoMeio + 132 : LinhaDoMeio + 6; }
+        public void Faixa(string titulo, string texto, Color cor) { _faixaTitulo.text = titulo; _faixaTitulo.style.color = cor; _faixaTexto.text = texto; _faixaT = _faixaDe = 5; ArrumaFaixa(); Ve(_faixa, true); }
         public void ComecaHorda(bool lua) { FechaVitoria(); Troca(_placa, lua ? "b_sangue" : "b_placa"); _placaTexto.text = "Horda " + _e.E.horda; _faixaT = 0; Ve(_faixa, false); if (lua) { Faixa("Lua de Sangue!", "Inimigos com mais vida e o dobro de Fragmentos.", DoChefe); _faixaT = 4; } }
         // posição presa à parte livre da tela, sempre ao alcance do dedo
         Vector2 Preso(float x, float y, float z) { var p = Projeta(x, y, z); if (p.z < 0) { p.x = LivreL - p.x; p.y = LivreA; } return new Vector2(Mathf.Clamp(p.x, 46, LivreL - 46), Mathf.Clamp(p.y, _empe ? 262 : 215, Mathf.Max(263, LivreA - 112))); }
@@ -77,7 +77,7 @@ namespace TorreDasRunas
         void PassoDaGuerra(float dt)
         {
             if (_claraoA > 0) { _claraoA = Mathf.Max(0, _claraoA - dt * 1.8f); _clarao.style.backgroundColor = new Color(_claraoCor.r, _claraoCor.g, _claraoCor.b, _claraoA); Ve(_clarao, _claraoA > 0); }
-            if (_faixaT > 0) { _faixaT -= dt; _faixa.style.opacity = Mathf.Clamp01(_faixaT * 2); if (_faixaT <= 0) Ve(_faixa, false); }
+            if (_faixaT > 0) { _faixaT -= dt; _faixa.style.opacity = Mathf.Clamp01(_faixaT * 2); { float k = Volta(Mathf.Clamp01((_faixaDe - _faixaT) * 3.5f)); _faixa.style.scale = new Scale(new Vector3(Mathf.Max(0.05f, k), Mathf.Max(0.05f, k), 1)); } if (_faixaT <= 0) Ve(_faixa, false); }
             if (B == null) return; bool luta = B.Ativa; if (luta != _lutando) { _lutando = luta; Ve(_guerra, luta); Ve(_barras, luta); Ve(_cartaoCirculo, !luta); } if (!luta) return;
             // vida dos inimigos
             int n = 0; bool mini = _empe;

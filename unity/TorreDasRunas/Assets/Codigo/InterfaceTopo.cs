@@ -9,27 +9,36 @@ namespace TorreDasRunas
     {
         // ---------- lugares ----------
         // PC: moedas no alto à esquerda, relógio e botões no alto à direita; embaixo das moedas, uma coluna com o desafio e os bônus; no meio, duelo, cerco e avisos; embaixo, Círculo ou "Voltar para a torre".
-        bool Apertado { get { return !_empe && LivreL < 846; } }
-        float LinhaDoMeio { get { return Apertado ? 138 : 84; } }
+        bool Apertado { get { return !_empe && LivreL < 760; } }
+        float LinhaDoMeio { get { return Apertado ? 126 : 72; } }
         bool TemPlaca { get { return _pFuria != null && (_pFuria.Ve || _pPocao.Ve || _pChuva.Ve); } }
         bool TemEtiqueta { get { return _e.E.desafio.agora != "" && LugarVisto == "" && (B == null || !B.Ativa); } }
         /// <summary>Lugar da placa de bônus: na coluna da esquerda no computador; lado a lado, abaixo dos botões do alto, no celular.</summary>
-        Vector2 LugarDaPlaca(int qual, float s) { float w = 260 * s, h = 96 * s; if (_empe) return new Vector2(8 + w / 2 + qual * (w + 2), (TemEtiqueta ? 176 : 132) + h / 2); return new Vector2(10 + w / 2, (TemEtiqueta ? 128 : 82) + h / 2 + qual * (h + 2)); }
+        Vector2 LugarDaPlaca(int qual, float s) { float w = 260 * s, h = 96 * s; if (_empe) return new Vector2(8 + w / 2 + qual * (w + 2), (TemEtiqueta ? 164 : 120) + h / 2); return new Vector2(10 + w / 2, (TemEtiqueta ? 114 : 68) + h / 2 + qual * (h + 2)); }
 
         // ---------- o relógio do dia ----------
-        VisualElement _relogio, _viraNoite; Label _horaSub, _viraNoiteT; Func<bool> _podeNoite;
+        VisualElement _relogio, _viraNoite, _mostrador; Label _horaSub, _viraNoiteT, _circuloN; Func<bool> _podeNoite; bool _circuloAberto; float _horaK, _horaMax = 1, _horaPintada = -1; int _horaTipo = -1;
+        /// <summary>Fundo leve das peças do alto: escuro, meio transparente e com um fio claro, para o mundo aparecer por trás.</summary>
+        static T Vidro<T>(T e, float raio) where T : VisualElement { Caixa(e, new Color(0.075f, 0.08f, 0.2f, 0.82f), raio); e.style.borderBottomWidth = 3; return e; }
+        VisualElement Redondo(string icone, float t, Action a) { var b = Meio(Vidro(new VisualElement(), 23)); b.style.width = b.style.height = 46; b.style.marginLeft = 7; b.Add(Icone(icone, t, 0)); Clica(b, a); return b; }
+        void PintaMostrador(MeshGenerationContext c)
+        {
+            var p = c.painter2D; var m = new Vector2(23, 23); p.lineCap = LineCap.Round; p.lineWidth = 5; p.strokeColor = Tinta; p.BeginPath(); p.Arc(m, 19.5f, Angle.Degrees(0), Angle.Degrees(360)); p.Stroke(); if (_horaK <= 0.01f) return;
+            p.lineWidth = 3; p.strokeColor = _horaTipo == 2 ? H("#ff7a6b") : _ehNoite ? H("#a98fff") : Ouro; p.BeginPath(); p.Arc(m, 19.5f, Angle.Degrees(-90), Angle.Degrees(-90 + 360 * _horaK)); p.Stroke();
+        }
         VisualElement MontaRelogio(out VisualElement icone, out Label hora)
         {
-            var r = _relogio = Caixa(new VisualElement(), Barra, 14); r.style.flexDirection = FlexDirection.Row; r.style.alignItems = Align.Center; r.style.height = 48; r.style.marginRight = 8; r.style.overflow = Overflow.Hidden; r.Add(icone = Icone("b_dia", 36, 5)); var t = Ignora(new VisualElement()); t.style.marginRight = 10; r.Add(t); t.Add(hora = Ignora(Titulo("", 15, Ouro))); t.Add(_horaSub = Ignora(Texto("", 12, H("#c6cfe4"))));
-            var n = _viraNoite = Ignora(new VisualElement()); n.style.flexDirection = FlexDirection.Row; n.style.alignItems = Align.Center; n.style.height = Length.Percent(100); n.style.paddingLeft = 5; n.style.paddingRight = 10; n.style.backgroundColor = H("#4a3aa8"); n.style.borderLeftWidth = 2; n.style.borderLeftColor = Tinta; Relevo(n, 6); n.Add(Icone("b_virar_noite", 38, 0)); n.Add(_viraNoiteT = Ignora(Titulo("", 14, CremeClaro))); _viraNoiteT.style.marginLeft = 4; r.Add(n);
+            var r = _relogio = Vidro(new VisualElement(), 23); r.style.flexDirection = FlexDirection.Row; r.style.alignItems = Align.Center; r.style.height = 46; r.style.overflow = Overflow.Hidden; var d = _mostrador = Ignora(Meio(new VisualElement())); d.style.width = d.style.height = 46; d.style.marginLeft = -1; d.style.flexShrink = 0; d.generateVisualContent += PintaMostrador; r.Add(d); d.Add(icone = Icone("b_dia", 29, 0));
+            var t = Ignora(new VisualElement()); t.style.marginLeft = 5; t.style.marginRight = 12; t.style.minWidth = 66; r.Add(t); t.Add(_horaSub = Ignora(Texto("", 12, H("#c6cfe4")))); _horaSub.style.whiteSpace = WhiteSpace.NoWrap; t.Add(hora = Ignora(Titulo("", 17, Ouro)));
+            var n = _viraNoite = Ignora(new VisualElement()); n.style.flexDirection = FlexDirection.Row; n.style.alignItems = Align.Center; n.style.height = Length.Percent(100); n.style.paddingLeft = 4; n.style.paddingRight = 13; n.style.backgroundColor = H("#4a3aa8"); n.style.borderLeftWidth = 2; n.style.borderLeftColor = Tinta; Relevo(n, 6); n.Add(Icone("b_virar_noite", 34, 0)); n.Add(_viraNoiteT = Ignora(Titulo("", 14, CremeClaro))); _viraNoiteT.style.marginLeft = 4; r.Add(n);
             Clica(r, () => { if (DaParaEsperar != null && DaParaEsperar() && !(B != null && B.Ativa)) AoEsperarNoite?.Invoke(); }); return r;
         }
         public void Hora(bool noite, float falta)
         {
             _ehNoite = noite; bool luta = B != null && B.Ativa; int seg = Mathf.CeilToInt(falta); string tempo = seg >= 60 ? Numeros.Tempo(seg) : seg + "s"; _tempoDaHorda = luta ? "A horda está aqui!" : _e.Tregua ? "Trégua da Lua: a noite está calma" : (noite ? "Amanhece em " : "Anoitece em ") + Numeros.Tempo(seg);
             bool pode = !luta && DaParaEsperar != null && DaParaEsperar(); Ve(_viraNoite, pode); _viraNoiteT.text = noite ? "Horda" : "Virar\nnoite"; Troca(_horaIcone, luta ? "i_skull" : noite ? "b_noite" : "b_dia");
-            if (luta) { _hora.text = B.Faltam == 1 ? "Falta 1 inimigo" : "Faltam " + B.Faltam + " inimigos"; Ve(_horaSub, false); return; }
-            _hora.text = (noite ? "Amanhece em " : "Anoitece em ") + tempo; string clima = noite ? "" : _e.NomeDoClima; Ve(_horaSub, clima != ""); _horaSub.text = clima + (_e.Clima == "arcoiris" ? " · " + Mathf.CeilToInt((float)_e.FaltaClima) + "s" : "");
+            int tipo = luta ? 2 : noite ? 1 : 0; float v = luta ? B.Faltam : falta; if (tipo != _horaTipo) { _horaTipo = tipo; _horaMax = 1; _horaPintada = -1; } _horaMax = Mathf.Max(_horaMax, v); _horaK = Mathf.Clamp01(v / _horaMax); if (Mathf.Abs(_horaK - _horaPintada) > 0.008f) { _horaPintada = _horaK; _mostrador.MarkDirtyRepaint(); }
+            string clima = noite || luta ? "" : _e.NomeDoClima; _horaSub.text = luta ? (B.Faltam == 1 ? "Falta" : "Faltam") : clima != "" && Time.unscaledTime % 8 < 4 ? clima : noite ? "Amanhece em" : "Anoitece em"; _hora.text = luta ? B.Faltam + (B.Faltam == 1 ? " inimigo" : " inimigos") : tempo;
         }
 
         // ---------- voltar para a torre: o mesmo botão no lago e nos vilarejos ----------

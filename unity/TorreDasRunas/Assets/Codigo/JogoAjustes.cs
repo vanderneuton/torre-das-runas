@@ -33,7 +33,7 @@ namespace TorreDasRunas
             string s = (GUIUtility.systemCopyBuffer ?? "").Trim(); if (!s.StartsWith("TORRE1", StringComparison.Ordinal)) return "Não achei um código de cópia. Copie o código guardado e tente de novo."; Estado e;
             try { using (var m = new MemoryStream(Convert.FromBase64String(s.Substring(6)))) using (var z = new GZipStream(m, CompressionMode.Decompress)) using (var r = new StreamReader(z, Encoding.UTF8)) e = JsonUtility.FromJson<Estado>(r.ReadToEnd()); if (e == null || double.IsNaN(e.mana)) return "O código está incompleto. Copie de novo, inteiro."; } catch (Exception) { return "O código está incompleto. Copie de novo, inteiro."; }
             Salva(); try { if (File.Exists(Arquivo)) File.Copy(Arquivo, Arquivo + ".antes-da-copia", true); } catch (Exception x) { Debug.LogWarning(x.Message); }
-            SaiDoLago(); SaiDoReino(); _b.Cancela(); _g.Cancela(); _e.Usar(e); _b.Cancela(); _mor.Mostra(_e.E.familiares, false); _circulo = _e.Circulo; Salva(); _i.Atualiza(); return "";
+            SaiDaCasa(); SaiDoLago(); SaiDoReino(); _b.Cancela(); _g.Cancela(); _e.Usar(e); _b.Cancela(); _mor.Mostra(_e.E.familiares, false); _circulo = _e.Circulo; Salva(); _i.Atualiza(); return "";
         }
         void Ferramenta(string id)
         {

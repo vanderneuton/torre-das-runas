@@ -10,7 +10,7 @@ namespace TorreDasRunas
         const float Mata = 82; float _s = 2.6f, _sq = 2.6f; static readonly Color Ouro = new Color(1, 0.83f, 0.42f), Vermelho = new Color(1, 0.35f, 0.29f), Po = new Color(0.85f, 0.82f, 0.91f);
         readonly Mundo _m; readonly Efeitos _ef; readonly Economia _e; readonly Mago _mago; readonly Transform _t, _cabeca, _capa, _braco, _gema, _chama; readonly RaioDoDuelo _raio;
         string _st = ""; float _tempo, _pos = 0.5f, _k, _toque, _erg, _gy; bool _venceu, _puf; Vector3 _de, _para, _b0, _c0, _a0, _f0; double _prox = 60;
-        public Action AoAtacar, AoPerder; public Action<double, Vector3> AoVencer; public bool Forca;
+        public Action AoAtacar, AoPerder, AoChocar; public Action<double, Vector3> AoVencer; public bool Forca;
         public string Estado { get { return _st; } } public float Falta { get { return _tempo; } } public float Choque { get { return _pos; } } public bool Lutando { get { return _st == "luta"; } } public bool NaTela { get { return _st == "pronto" || _st == "luta"; } }
         public DueloNaTorre(Cena c, Transform raiz, Mundo m, Efeitos ef, Economia e, Mago mago)
         {
@@ -35,7 +35,7 @@ namespace TorreDasRunas
                     foreach (float o in off) for (int k = 0; k < 2; k++)
                         {
                             float a = _m.Yaw + (k == 0 ? lado : -lado) * o; var c = new Vector3(Mathf.Sin(a) * r, 0, Mathf.Cos(a) * r); float s = _sq = Tamanho(Tela(c + Vector3.up * 3).z, Tela(new Vector3(0, _m.TH + 2, 0)).z); Vector3 q = Tela(c + Vector3.up * 1.15f * s), topo = Tela(c + Vector3.up * 3.15f * s);
-                            if (q.z < 1 || q.x < 60 || q.x > x1 - 60 || topo.y < (larg > 0 ? H * 0.2f : 125) || q.y > y1 - 110 || (larg > 0 && q.x < 480 && q.y > H - 150) || Mathf.Abs(q.x - tx) < Mathf.Min(100, W * vao)) continue;
+                            if (q.z < 1 || q.x < 60 || q.x > x1 - 60 || topo.y < (larg > 0 ? H * 0.3f : 135) || q.y > y1 - (larg > 0 ? 110 : 150) || (larg > 0 && q.x < 250 && topo.y < 245) || (larg > 0 && q.x < 480 && q.y > H - 150) || Mathf.Abs(q.x - tx) < Mathf.Min(100, W * vao)) continue;
                             var l = dir * 0.8f * s; if (Tapa(olho, c + Vector3.up * 0.7f * s) || Tapa(olho, c + Vector3.up * 2.7f * s) || Tapa(olho, c + l + Vector3.up * 1.4f * s) || Tapa(olho, c - l + Vector3.up * 1.4f * s)) continue;
                             pe = c; _m.DueloLonge = cz[i]; _m.DueloSobe = cp[i]; return true;
                         }
@@ -81,7 +81,7 @@ namespace TorreDasRunas
                 _raio.Some(); if (u >= 1) { _st = "pronto"; _tempo = 1.2f; AoAtacar?.Invoke(); } return;
             }
             _tempo -= dt; _toque = Mathf.Max(0, _toque - dt * 6); float y = 0, rx = 0, ry = 0, rz = 0; var esc = Vector3.one;
-            if (_st == "pronto") { if (_tempo <= 0) { _st = "luta"; _tempo = 25; } }
+            if (_st == "pronto") { if (_tempo <= 0) { _st = "luta"; _tempo = 25; AoChocar?.Invoke(); } }
             else if (_st == "luta") { _pos = Mathf.Max(0, _pos - (float)_e.ForcaDoRival * dt); if (_pos <= 0) Fim(false); else if (_tempo <= 0) Fim(_pos > 0.5f); rx = -0.45f * Mathf.Max(0, _pos - 0.35f) - 0.12f * _toque; rz = 0.05f * Mathf.Sin(t * 30) * _toque; esc = new Vector3(1 + 0.06f * _toque, 1 - 0.06f * _toque + 0.03f * Mathf.Sin(t * 6), 1 + 0.06f * _toque); }
             else
             {
@@ -102,7 +102,7 @@ namespace TorreDasRunas
     /// <summary>Os dois raios em desenho animado: relâmpago em zigue-zague, bola de energia em cada cajado e a explosão no meio, tudo desenhado em pontos da tela, num desenho só.</summary>
     public class RaioDoDuelo
     {
-        const int Max = 9000; readonly Vector3[] _v = new Vector3[Max]; readonly Color32[] _c = new Color32[Max]; readonly Mesh _malha; readonly GameObject _g; readonly Camera _cam; int _n; float _w, _h, _m00, _m02, _m11, _m12; readonly float[] _x = new float[64], _y = new float[64], _l = new float[64], _nx = new float[64], _ny = new float[64];
+        const int Max = 15000; readonly Vector3[] _v = new Vector3[Max]; readonly Color32[] _c = new Color32[Max]; readonly Mesh _malha; readonly GameObject _g; readonly Camera _cam; int _n; float _w, _h, _m00, _m02, _m11, _m12; readonly float[] _x = new float[64], _y = new float[64], _l = new float[64], _nx = new float[64], _ny = new float[64];
         static Color32 C(int h) { return new Color32((byte)(h >> 16), (byte)(h >> 8 & 255), (byte)(h & 255), 255); }
         static readonly Color32[] Nenhum = { C(0x0b5be0), C(0x22b4ff), C(0xdcf8ff) }, Luz = { C(0xe87a00), C(0xffc61f), C(0xfffbd6) }, Trevas = { C(0x5b16cc), C(0xa64dff), C(0xf3e2ff) }, Rival = { C(0xb0061f), C(0xff3a2c), C(0xffe6cf) }; static readonly Color32 Tinta = C(0x0a0912), Branco = C(0xffffff), Creme = C(0xfff0a8);
         static Color32[] Tons(string caminho) { return caminho == "luz" ? Luz : caminho == "trevas" ? Trevas : Nenhum; } public static Color CorDoMago(string caminho) { return Tons(caminho)[1]; } public static Color ClaroDoMago(string caminho) { return Tons(caminho)[2]; } public static Color CorDoRival { get { return Rival[1]; } }
@@ -133,17 +133,39 @@ namespace TorreDasRunas
         void Disco(float x, float y, float r, Color32 c) { for (int i = 0; i < 20; i++) { float a = i / 20f * 6.2832f, b = (i + 1) / 20f * 6.2832f; Tri(x, y, x + Mathf.Cos(a) * r, y + Mathf.Sin(a) * r, x + Mathf.Cos(b) * r, y + Mathf.Sin(b) * r, c); } }
         void Anel(float x, float y, float r, float g, Color32 c) { float q = Mathf.Max(0, r - g), R = r + g; for (int i = 0; i < 32; i++) { float a = i / 32f * 6.2832f, b = (i + 1) / 32f * 6.2832f, ca = Mathf.Cos(a), sa = Mathf.Sin(a), cb = Mathf.Cos(b), sb = Mathf.Sin(b); Tri(x + ca * q, y + sa * q, x + ca * R, y + sa * R, x + cb * q, y + sb * q, c); Tri(x + ca * R, y + sa * R, x + cb * R, y + sb * R, x + cb * q, y + sb * q, c); } }
         void Lasca(float x, float y, float ux, float uy, float l, float w, Color32 c) { Tri(x + ux * l, y + uy * l, x - uy * w, y + ux * w, x + uy * w, y - ux * w, c); Tri(x - ux * l * 0.6f, y - uy * l * 0.6f, x - uy * w, y + ux * w, x + uy * w, y - ux * w, c); }
-        // um raio de (ax, ay) até (bx, by): camada 0 = contorno, 1 = tom escuro, 2 = cor, 3 = miolo claro
-        void Feixe(float ax, float ay, float bx, float by, float hw, float t, int lado, int camada, Color32[] C, float forca, bool ponta)
+        // a linha do raio: um feixe grosso que ondula, com nós de energia correndo do cajado até o choque
+        void Tronco(float ax, float ay, float bx, float by, float hw, float t, int lado, float k, float mais, Color32 cor, bool ponta)
         {
-            float dx = bx - ax, dy = by - ay, L = Mathf.Sqrt(dx * dx + dy * dy); if (L < 4) return; float ux = dx / L, uy = dy / L, px = -uy, py = ux, passo = Mathf.Max(L / 26, hw * 2.6f), anda = t * 4.5f, f = anda % 1; int id0 = Mathf.FloorToInt(anda), tique = Mathf.FloorToInt(t * 11), n = 0;
-            float k0 = camada < 2 ? 1 : camada == 2 ? 0.7f : 0.28f, k1 = camada == 0 ? 2.4f : 0; var cor = camada == 0 ? Tinta : C[camada - 1];
-            float Dobra(float s, int id) { float borda = Mathf.Min(1, Mathf.Min(s, L - s) / (passo * 0.9f)); return ((id % 2 != 0 ? 1 : -1) * (0.55f + 0.75f * Hash(id, lado)) + (Hash(id, tique + lado * 9) - 0.5f) * 0.5f) * hw * 1.15f * Mathf.Max(0, borda); }
-            float Larg(float s) { float w = s / L - t * 1.7f; w -= Mathf.Floor(w); return hw * (0.72f + 0.38f * s / L) * (1 + 0.42f * Mathf.Max(0, 1 - Mathf.Abs(w - 0.5f) * 7)) * forca * (ponta ? Mathf.Min(1, (L - s) / (hw * 5) + 0.02f) : 1); }
-            void Poe(float s, float o, float w) { _x[n] = ax + ux * s + px * o; _y[n] = ay + uy * s + py * o; _l[n++] = w; }
-            int Q = Mathf.Min(34, Mathf.FloorToInt(L / passo) + 1);
-            for (int i = 0; i <= Q; i++) { float s = (i + f) * passo; int id = i - id0; if (s < passo * 0.6f || s > L - passo * 1.1f || Hash(id, 5 + lado) < 0.42f) continue; float o = Dobra(s, id), sg = o < 0 ? -1 : 1, g = hw * (1.9f + 2.2f * Hash(id, tique / 2)) * forca, w = Larg(s) * 0.62f; n = 0; Poe(s - hw * 0.3f, o * 0.4f, w); Poe(s + g * 0.34f, o + sg * g * 0.52f, w * 0.72f); Poe(s + g * 0.5f, o + sg * g * 0.42f, w * 0.6f); Poe(s + g * 1.15f, o + sg * g * 1.05f, 0.01f); Fita(4, k0, k1, cor); }
-            n = 0; Poe(0, 0, Larg(0)); for (int i = 0; i <= Q; i++) { float s = (i + f) * passo; if (s > hw * 0.6f && s < L - hw * 0.6f) Poe(s, Dobra(s, i - id0), Larg(s)); } Poe(L, 0, Larg(L)); Fita(n, k0, k1, cor);
+            float dx = bx - ax, dy = by - ay, L = Mathf.Sqrt(dx * dx + dy * dy); if (L < 4) return; float ux = dx / L, uy = dy / L, px = -uy, py = ux; int n = Mathf.Clamp(Mathf.RoundToInt(L / 9), 8, 60);
+            for (int i = 0; i <= n; i++)
+            {
+                float s = i / (float)n, q = s * L, borda = Mathf.Min(1, Mathf.Min(q, L - q) / (hw * 5)), o = (Mathf.Sin(q * 0.028f - t * 9 + lado * 2) * 0.55f + Mathf.Sin(q * 0.061f - t * 15 + lado) * 0.3f) * hw * borda;
+                float w = s * L / (hw * 11) - t * 2.6f; w -= Mathf.Floor(w); float no = Mathf.Max(0, 1 - Mathf.Abs(w - 0.5f) * 4.2f); no = no * no * (3 - 2 * no); float g = hw * (0.66f + 0.3f * s + 0.42f * no) * (1 + 0.05f * Mathf.Sin(t * 40 + i)); if (ponta) g *= Mathf.Min(1, (L - q) / (hw * 5) + 0.02f);
+                _x[i] = ax + ux * q + px * o; _y[i] = ay + uy * q + py * o; _l[i] = g;
+            }
+            Fita(n + 1, k, mais, cor);
+        }
+        // relâmpagos finos em zigue-zague que se enrolam em volta do tronco; mudam de forma 14 vezes por segundo
+        void Relampago(float ax, float ay, float bx, float by, float hw, float t, int lado, int qual, float w, float mais, Color32 cor)
+        {
+            float dx = bx - ax, dy = by - ay, L = Mathf.Sqrt(dx * dx + dy * dy); if (L < 30) return; float ux = dx / L, uy = dy / L, px = -uy, py = ux; int tq = Mathf.FloorToInt(t * 14) + qual * 31 + lado * 77, n = Mathf.Clamp(Mathf.RoundToInt(L / (hw * 2.3f)), 5, 40);
+            for (int i = 0; i <= n; i++) { float s = i / (float)n, q = Mathf.Clamp(s + (i > 0 && i < n ? (Hash(i, tq) - 0.5f) * 0.6f / n : 0), 0, 1) * L, b = Mathf.Min(1, Mathf.Min(s, 1 - s) * 7), o = (Mathf.Sin(s * L * 0.02f - t * 6 + qual * 3.14f) * 1.35f + (i % 2 == 0 ? 1 : -1) * (0.3f + 0.75f * Hash(i, tq + 5))) * hw * b; _x[i] = ax + ux * q + px * o; _y[i] = ay + uy * q + py * o; _l[i] = w * (0.55f + 0.6f * Hash(i, tq + 9)); }
+            Fita(n + 1, 1, mais, cor);
+        }
+        /// <summary>Um raio inteiro: contorno, brilho escuro, cor, miolo claro, relâmpagos em volta e argolas de energia que viajam até o choque.</summary>
+        void Feixe(float ax, float ay, float bx, float by, float hw, float t, int lado, Color32[] C, float forca, bool ponta, float toque)
+        {
+            float g = hw * forca, dx = bx - ax, dy = by - ay, L = Mathf.Max(1, Mathf.Sqrt(dx * dx + dy * dy)), ux = dx / L, uy = dy / L; for (int q = 0; q < 2; q++) Relampago(ax, ay, bx, by, g, t, lado, q, g * 0.17f + 0.8f, 2.6f, Tinta);
+            Tronco(ax, ay, bx, by, g, t, lado, 1, 3.4f, Tinta, ponta); Tronco(ax, ay, bx, by, g, t, lado, 1, 0, C[0], ponta); Tronco(ax, ay, bx, by, g, t, lado, 0.74f, 0, C[1], ponta); Tronco(ax, ay, bx, by, g, t, lado, 0.4f, 0, C[2], ponta); Tronco(ax, ay, bx, by, g, t, lado, 0.16f, 0, Branco, ponta);
+            for (int q = 0; q < 2; q++) { Relampago(ax, ay, bx, by, g, t, lado, q, g * 0.17f + 0.8f, 0, C[2]); }
+            // argolas achatadas, como ondas de força passando pelo raio
+            int m = Mathf.Clamp(Mathf.RoundToInt(L / 90), 1, 5); for (int i = 0; i < m; i++) { float s = (i + t * 1.5f) / m; s -= Mathf.Floor(s); float f = Mathf.Sin(s * Mathf.PI), r = g * (1.5f + 0.7f * f); if (f < 0.12f) continue; Argola(ax + ux * s * L, ay + uy * s * L, ux, uy, r, g * 0.2f * f + 2, Tinta); Argola(ax + ux * s * L, ay + uy * s * L, ux, uy, r, g * 0.2f * f, C[2]); }
+            // a descarga do toque: uma bola clara que sai do cajado e bate no choque
+            if (toque > 0.01f) { float s = 1 - toque; s = s * (2 - s); float x = ax + dx * s, y = ay + dy * s, r = g * 1.5f; Estrela(x, y, r * 1.5f + 3, r * 0.8f + 2, 8, t * 9, (int)(t * 20), Tinta); Estrela(x, y, r * 1.5f, r * 0.8f, 8, t * 9, (int)(t * 20), C[1]); Disco(x, y, r * 0.72f, C[2]); Disco(x, y, r * 0.42f, Branco); }
+        }
+        void Argola(float x, float y, float ux, float uy, float r, float w, Color32 c)
+        {
+            for (int i = 0; i < 14; i++) { float a = i / 14f * 6.2832f, b = (i + 1) / 14f * 6.2832f, ca = Mathf.Cos(a) * 0.34f, sa = Mathf.Sin(a), cb = Mathf.Cos(b) * 0.34f, sb = Mathf.Sin(b), q = r - w, R = r + w; float X(float u, float v, float k) { return x + (ux * u - uy * v) * k; } float Y(float u, float v, float k) { return y + (uy * u + ux * v) * k; } Tri(X(ca, sa, q), Y(ca, sa, q), X(ca, sa, R), Y(ca, sa, R), X(cb, sb, q), Y(cb, sb, q), c); Tri(X(ca, sa, R), Y(ca, sa, R), X(cb, sb, R), Y(cb, sb, R), X(cb, sb, q), Y(cb, sb, q), c); }
         }
         void Bola(float x, float y, float R, float t, int lado, Color32[] C) { if (R < 1) return; int tq = Mathf.FloorToInt(t * 9) + lado * 50; float g = t * (lado == 1 ? -2.2f : 2.2f); Estrela(x, y, R + 3.4f, R * 0.62f + 2.6f, 9, g, tq, Tinta); Estrela(x, y, R, R * 0.62f, 9, g, tq, C[0]); Estrela(x, y, R * 0.8f, R * 0.54f, 9, g, tq, C[1]); Disco(x, y, R * 0.46f, C[2]); Disco(x, y, R * 0.27f, Branco); }
         void Estouro(float x, float y, float R, float t, float ux, float uy, Color32[] A, Color32[] B, float toque)
@@ -162,8 +184,8 @@ namespace TorreDasRunas
         public void Desenha(Vector3 a, Vector3 b, Vector3 c, float carga, float k, float toque, float t, bool fim, string caminho, float escala)
         {
             var P = _cam.projectionMatrix; _m00 = P.m00; _m02 = P.m02; _m11 = P.m11; _m12 = P.m12; _w = Screen.width / escala; _h = Screen.height / escala; if (!Tela(a, b, out var A) || !Tela(b, a, out var B)) { Some(); return; } if (!Tela(c, a, out var X)) X = B;
-            var d = B - A; float L = Mathf.Max(1, d.magnitude), ux = d.x / L, uy = d.y / L, hw = Mathf.Clamp(3 + L * 0.024f, 5, 13), curto = Mathf.Clamp(L / 230, 0.72f, 1); var M = Tons(caminho); var R = Rival; int antes = _n; _n = 0;
-            if (k > 0.01f) { float q = fim ? 1 : k, g = fim ? k : 0.35f + 0.65f * k, f = g * (1 + 0.3f * toque); Vector2 e1 = A + (X - A) * q, f1 = B + (X - B) * q; bool sai = q < 1; for (int n = 0; n < 4; n++) { Feixe(B.x, B.y, f1.x, f1.y, hw, t + 3.7f, 1, n, R, g, sai); Feixe(A.x, A.y, e1.x, e1.y, hw, t, 0, n, M, f, sai); } }
+            var d = B - A; float L = Mathf.Max(1, d.magnitude), ux = d.x / L, uy = d.y / L, hw = Mathf.Clamp(4 + L * 0.026f, 7, 16), curto = Mathf.Clamp(L / 230, 0.72f, 1); var M = Tons(caminho); var R = Rival; int antes = _n; _n = 0;
+            if (k > 0.01f) { float q = fim ? 1 : k, g = fim ? k : 0.35f + 0.65f * k, f = g * (1 + 0.3f * toque); Vector2 e1 = A + (X - A) * q, f1 = B + (X - B) * q; bool sai = q < 1; Feixe(B.x, B.y, f1.x, f1.y, hw, t + 3.7f, 1, R, g, sai, 0); Feixe(A.x, A.y, e1.x, e1.y, hw, t, 0, M, f, sai, fim ? 0 : toque); }
             Bola(B.x, B.y, hw * 1.75f * curto * carga, t, 1, R); Bola(A.x, A.y, hw * 1.75f * curto * carga * (1 + 0.25f * toque), t, 0, M);
             float e = fim ? k : Mathf.Max(0, (k - 0.75f) * 4); if (e > 0) Estouro(X.x, X.y, hw * 2.5f * curto * (fim ? 1.35f : 1) * e * (1 + 0.3f * toque), t, ux, uy, M, R, toque);
             for (int i = _n; i < antes; i++) _v[i] = Vector3.zero; _malha.vertices = _v; _malha.colors32 = _c; _g.transform.SetPositionAndRotation(_cam.transform.position, _cam.transform.rotation); if (!_g.activeSelf) _g.SetActive(true);

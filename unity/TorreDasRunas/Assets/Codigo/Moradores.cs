@@ -66,13 +66,13 @@ namespace TorreDasRunas
         }
     }
 
-    /// <summary>Casas e familiares. Cada familiar segue uma rotina própria perto da sua casa; no máximo 2 por lugar.</summary>
+    /// <summary>Casas e familiares. Cada familiar segue uma rotina própria perto da sua casa; até 4 por lugar.</summary>
     public class Moradores
     {
-        class Um { public readonly Mola Mo = new Mola(); public float Y, Vy, Larg; public Transform T; public List<Cena.Anime> A; public float Escala, Nasce = -1, K, Falta, Tau, Dist = 1, Yaw, Espera; public int J, I; public bool Anda, Soltou; public Vector3 De, Para, P; }
+        class Um { public readonly Mola Mo = new Mola(); public float Y, Vy, Larg; public Transform T; public List<Cena.Anime> A; public float Escala, Nasce = -1, K, Falta, Tau, Dist = 1, Yaw, Espera; public int J, I; public bool Anda, Soltou; public float Pulo = 1; public CPasso[] Meu; public Vector2 Sep; public Vector3 De, Para, P; }
         class Tipo { public DadoFamiliar D; public CRotina R; public CCasa Casa; public Transform C; public float Surge = -1; public readonly List<Um> L = new List<Um>(); }
         readonly Cena _c; readonly Transform _raiz; readonly List<Tipo> _t = new List<Tipo>(); readonly Efeitos _ef; readonly Mundo _m;
-        const int Max = 2;
+        public const int Max = 4;
         public Moradores(Cena c, Transform raiz, Dados d, Efeitos ef, Mundo m)
         {
             _c = c; _raiz = raiz; _ef = ef; _m = m;
@@ -80,6 +80,36 @@ namespace TorreDasRunas
         }
         /// <summary>A casa deste familiar fica dentro da muralha?</summary>
         public System.Func<int, bool> Cabe;
+        // o quarto familiar faz a rotina do primeiro ao contrário, do outro lado, e nunca sobe no mesmo poleiro
+        static CPasso Passo0(CRotina r, Um u, int i)
+        {
+            var q = r.seqs[u.J % r.seqs.Length].passos; if (u.J < r.seqs.Length) return q[i]; if (u.Meu == null) u.Meu = new CPasso[q.Length]; if (u.Meu[i] != null) return u.Meu[i];
+            var p = q[q.Length - 1 - i]; float chao = 99; foreach (var x in q) if (x.y >= 0) chao = Mathf.Min(chao, x.y); bool poleiro = p.f < 3; return u.Meu[i] = new CPasso { f = poleiro ? 6.5f : p.f + 0.8f, s = poleiro ? 3.6f : Mathf.Abs(p.s) < 0.6f ? -2 : -p.s, y = poleiro ? r.voa ? Mathf.Max(chao, 2.4f) : Mathf.Min(chao, 0.25f) : p.y, seg = p.seg + 0.7f, acao = poleiro ? r.voa ? "hover" : "look" : p.acao, olha = p.olha };
+        }
+        /// <summary>A casa que a câmera está vendo de perto; -1 = nenhuma.</summary>
+        public int Vista = -1;
+        public bool TemCasa(int i) { return i >= 0 && _t[i].Casa != null && _t[i].L.Count > 0; }
+        /// <summary>Leva a câmera para perto da casa, pelo lado com mais espaço livre.</summary>
+        public void CameraDaCasa(int i)
+        {
+            var c = _t[i].Casa; float dir = 9, esq = 9, R = Mathf.Sqrt(c.x * c.x + c.z * c.z), alto = 0, soma = 0; int q = 0; foreach (var t in _t) { if (t.Casa == null || t == _t[i] || t.C == null) continue; float d = Eixo.Volta(t.Casa.a - c.a), r = Mathf.Sqrt(t.Casa.x * t.Casa.x + t.Casa.z * t.Casa.z); if (Mathf.Abs(r - R) > 9) continue; if (d > 0) dir = Mathf.Min(dir, d); else esq = Mathf.Min(esq, -d); }
+            foreach (var s in _t[i].R.seqs) foreach (var p in s.passos) { alto = Mathf.Max(alto, p.y); soma += Mathf.Max(0, p.y); q++; } Vista = i; _m.AproximaCasa(new Vector3(c.x, 0, -c.z), c.a, 6.6f + alto * 0.24f + (R > 30 ? 1.5f : 0), Mathf.Clamp(soma / q * 0.85f, 2.2f, 7), dir >= esq ? 1 : -1);
+        }
+        /// <summary>A casa (ou o familiar) embaixo do dedo; -1 se não houver.</summary>
+        public int Perto(Vector2 p, System.Func<Vector3, Vector3> tela, System.Func<Vector3, bool> tapado)
+        {
+            int qual = -1; float perto = 1; for (int i = 0; i < _t.Count; i++)
+            {
+                if (!TemCasa(i)) continue; var c = _t[i].Casa; var m = new Vector3(c.x, 2.6f, c.z); var s = tela(m); if (s.z > 0 && !tapado(m)) { float r = Mathf.Max(26, Mathf.Abs(tela(m + Vector3.up * 3.2f).y - s.y)), d = Vector2.Distance(s, p) / r; if (d < perto) { perto = d; qual = i; } }
+                foreach (var u in _t[i].L) { var o = u.T.position + Vector3.up; s = tela(o); if (s.z <= 0 || tapado(o)) continue; float d = Vector2.Distance(s, p) / 30; if (d < perto) { perto = d; qual = i; } }
+            }
+            return qual;
+        }
+        /// <summary>O familiar mais perto do dedo dá um pulo; devolve onde ele está.</summary>
+        public Vector3? Alegra(int i, Vector2 p, System.Func<Vector3, Vector3> tela)
+        {
+            Um m = null; float perto = 90; foreach (var u in _t[i].L) { var s = tela(u.T.position + Vector3.up); float d = Vector2.Distance(s, p); if (s.z > 0 && d < perto) { perto = d; m = u; } } if (m == null) return null; m.Pulo = 0; return m.T.position + Vector3.up * 2;
+        }
         /// <summary>Durante a horda os familiares se escondem.</summary>
         public bool Abrigo; float _abriga;
         public static Color Cor(DadoFamiliar f) { return ColorUtility.TryParseHtmlString(f.cor, out var c) ? c : new Color(0.5f, 0.89f, 0.83f); }
@@ -99,7 +129,7 @@ namespace TorreDasRunas
                 while (t.L.Count < n)
                 {
                     int raiz = _c.Raiz["fam_" + t.D.id]; var mapa = new Dictionary<int, Transform>(); var u = new Um { J = t.L.Count, T = _c.Monta(raiz, _raiz, mapa), Espera = 0.5f }; u.A = _c.Animes(raiz, mapa); u.Escala = _c.A.nos[raiz].s[0]; u.Larg = _c.Largura(raiz); u.Nasce = magia ? 0 : -1;
-                    if (t.Casa != null) { u.Yaw = t.Casa.a + Mathf.PI; var p = t.R.seqs[u.J % t.R.seqs.Length].passos[0]; u.De = u.Para = Ponto(t.Casa, p); u.Falta = p.seg * (0.35f + 0.3f * u.J); } else { u.P = u.De = u.Para = new Vector3(0, _m.TH + _c.A.medidas.CRY_Y, 2); u.K = 1; }
+                    if (t.Casa != null) { u.Yaw = t.Casa.a + Mathf.PI; var p = t.R.seqs[u.J % t.R.seqs.Length].passos[0]; p = Passo0(t.R, u, 0); u.De = u.Para = Ponto(t.Casa, p); u.Falta = p.seg * (0.35f + 0.3f * u.J); } else { u.P = u.De = u.Para = new Vector3(0, _m.TH + _c.A.medidas.CRY_Y, 2); u.K = 1; }
                     t.L.Add(u); if (magia) _ef.Estoura(t.Casa != null ? Eixo.P(u.De.x, u.De.y + 1, u.De.z) : Lugar(i), 14, Cor(t.D));
                 }
             }
@@ -110,13 +140,19 @@ namespace TorreDasRunas
             for (int i = 0; i < _t.Count; i++)
             {
                 var g = _t[i]; if (g.Surge >= 0) { g.Surge += dt / 0.9f; float x = Mathf.Min(1, g.Surge); g.C.localScale = Vector3.one * Mathf.Max(0.001f, Molinha(x)); if (x >= 1) { g.C.localScale = Vector3.one; g.Surge = -1; } }
+                if (g.Casa != null && !some) Separa(g, dt);
                 foreach (var u in g.L)
                 {
-                    if (u.T.gameObject.activeSelf == some) u.T.gameObject.SetActive(!some); if (some) continue; float sc = 1; if (g.Casa == null) Faisca(u, t, dt); else sc = Rotina(g, u, t, dt);
+                    bool fora = some || (Vista >= 0 && i != Vista && (u.T.position - _m.Cam.transform.position).sqrMagnitude < 170); if (u.T.gameObject.activeSelf == fora) u.T.gameObject.SetActive(!fora); if (some) continue; float sc = 1; if (g.Casa == null) Faisca(u, t, dt); else sc = Rotina(g, u, t, dt);
                     if (u.Nasce >= 0) { u.Nasce += dt / 0.7f; if (u.Nasce >= 1) u.Nasce = -1; else { sc = Mathf.Max(0.001f, Molinha(u.Nasce)); u.T.localRotation *= Quaternion.Euler(0, -(1 - u.Nasce) * 200, 0); } }
-                    u.T.localScale = g.Casa == null ? Vector3.one * u.Escala * sc * (1 - _abriga) : Estica(g, u, t, dt, u.Escala * sc * (1 - _abriga)); Cena.Anima(u.A, t + u.J * 1.7f + i);
+                    u.T.localScale = g.Casa == null ? Vector3.one * u.Escala * sc * (1 - _abriga) : Estica(g, u, t, dt, u.Escala * sc * (1 - _abriga)); if (!fora) Cena.Anima(u.A, t + u.J * 1.7f + i);
                 }
             }
+        }
+        // dois familiares nunca ficam um dentro do outro: quem chega perto demais escorrega para o lado
+        static void Separa(Tipo g, float dt)
+        {
+            for (int a = 0; a < g.L.Count; a++) { var u = g.L[a]; u.Sep *= Mathf.Max(0, 1 - dt * 0.7f); for (int b = 0; b < g.L.Count; b++) { if (a == b) continue; var v = g.L[b]; var d = u.T.localPosition - v.T.localPosition; float min = Mathf.Max(1.5f, u.Larg * u.Escala * 1.15f), h = new Vector2(d.x, d.z).magnitude; if (h >= min || Mathf.Abs(d.y) > min) continue; var dir = h < 0.05f ? new Vector2(Mathf.Cos(a * 2.1f), Mathf.Sin(a * 2.1f)) : new Vector2(d.x, d.z) / h; u.Sep += dir * ((min - h) * Mathf.Min(1, dt * 3)); } u.Sep = Vector2.ClampMagnitude(u.Sep, 2.6f); }
         }
         // amassa ao cair e ao pisar, estica ao subir; e põe a sombra no chão
         Vector3 Estica(Tipo g, Um u, float t, float dt, float s)
@@ -132,7 +168,7 @@ namespace TorreDasRunas
 
         float Rotina(Tipo g, Um b, float t, float dt)
         {
-            var h = g.Casa; var r = g.R; var seq = r.seqs[b.J % r.seqs.Length].passos; var st = seq[b.I]; float x, y, z, yawT = b.Yaw, pitch = 0, roll = 0, sc = 1;
+            var h = g.Casa; var r = g.R; var seq = r.seqs[b.J % r.seqs.Length].passos; var st = Passo0(r, b, b.I); float x, y, z, yawT = b.Yaw, pitch = 0, roll = 0, sc = 1;
             if (b.Anda)
             {
                 b.K = Mathf.Min(1, b.K + dt * r.v / b.Dist); float e = r.voa ? b.K * b.K * (3 - 2 * b.K) : b.K; x = b.De.x + (b.Para.x - b.De.x) * e; z = b.De.z + (b.Para.z - b.De.z) * e; y = b.De.y + (b.Para.y - b.De.y) * e + Mathf.Sin(b.K * Mathf.PI) * r.pulo * Mathf.Min(1, b.Dist / 4);
@@ -157,9 +193,10 @@ namespace TorreDasRunas
                     case "twinkle": sc = 1 + Mathf.Sin(tau * 5) * 0.14f; yawT = b.Yaw + dt * 1.2f; y += Mathf.Sin(tau * 1.5f) * 0.25f; break;
                     default: sc = 1 + Mathf.Sin(tau * 1.6f) * 0.02f; break;
                 }
-                if (b.Falta <= 0) { b.De = b.Para; b.I = (b.I + 1) % seq.Length; b.Para = Ponto(h, seq[b.I]); b.Dist = Mathf.Max(0.3f, Vector3.Distance(b.De, b.Para)); b.K = 0; b.Anda = true; }
+                if (b.Falta <= 0) { b.De = b.Para; b.I = (b.I + 1) % seq.Length; b.Para = Ponto(h, Passo0(r, b, b.I)); b.Dist = Mathf.Max(0.3f, Vector3.Distance(b.De, b.Para)); b.K = 0; b.Anda = true; }
             }
             b.Yaw = st.acao == "spin" || st.acao == "cast" || st.acao == "twinkle" ? yawT : b.Yaw + Eixo.Volta(yawT - b.Yaw) * Mathf.Min(1, dt * 6);
+            x += b.Sep.x; z -= b.Sep.y; if (b.Pulo < 1) { b.Pulo += dt / 0.7f; float k = Mathf.Min(1, b.Pulo); y += Mathf.Sin(k * Mathf.PI) * 1.7f; b.T.localPosition = Eixo.P(x, y, z); b.T.localRotation = Eixo.YXZ(pitch, b.Yaw + k * 6.2832f, roll); return sc; }
             b.T.localPosition = Eixo.P(x, y, z); b.T.localRotation = Eixo.YXZ(pitch, b.Yaw, roll); return sc;
         }
         // as Faíscas moram no cristal: uma faz um oito, a outra sobe e desce em espiral

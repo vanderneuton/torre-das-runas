@@ -10,6 +10,7 @@ namespace TorreDasRunas
         {
             _forja = new ForjaNaTorre(_c, _mago, _ef, _e); _e.Lutando = () => _b.Ativa;
             _cas.AoMexer = r => { _som.Invocacao(); _mago.Magia(); _m.Pulso = 1.5f; _ef.Estoura(_mago.PontaDoCajado, 30, Lilas); _g.AneisDoCastelo(r); _mor.Mostra(_e.E.familiares, true); };
+            _cas.AoErguer = () => _som.Batalha("abateChefe");
             _i.AoExpandir = () => { if (!_e.Expandir()) return; _som.Circulo(); Salva(); _i.Atualiza(); };
             _i.AoForjar = k => { if (!_e.Forjar(k)) return; _som.Circulo(); _mago.Magia(); _m.Pulso = 1; _forja.Forjou(k); Salva(); _i.Atualiza(); };
             _i.AoFundir = q => { if (_e.Pedras[q] >= 6) _som.Circulo(); else _som.Melhoria(); _forja.Fundiu(q); Salva(); };

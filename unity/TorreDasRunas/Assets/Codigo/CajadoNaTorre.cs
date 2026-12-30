@@ -26,10 +26,10 @@ namespace TorreDasRunas
         static void Liga(Transform t, bool sim) { if (t.gameObject.activeSelf != sim) t.gameObject.SetActive(sim); }
 
         public void Passo(float dt, float t, double agora, bool luta) { Gema(dt, t, agora, luta); Pergaminho(dt, t, luta); Livro(dt, t, luta); Caldeirao(dt, t, luta); Elixires(t, luta); }
-        // a gema cresce com a carga, pisca no compasso, fica rosa perto da Rajada, vermelha com o Fervor e laranja no Transbordo
+        // a gema cresce e clareia aos poucos com a carga, sem pulsar; fica rosa perto da Rajada, vermelha com o Fervor e laranja no Transbordo
         void Gema(float dt, float t, double agora, bool luta)
         {
-            float cf = luta ? 0 : (float)_e.Carga(agora), ph = (float)(agora % Economia.Batida), rf = luta ? 0 : Mathf.Max(0, 1 - Mathf.Min(ph, (float)Economia.Batida - ph) / 0.17f), sc = 1 + cf * 0.6f + rf * 0.35f, forca = 0.7f + Mathf.Sin(t * (3.1f + cf * 4)) * 0.3f + cf * 1.6f + rf * 2.2f, rp = luta ? 0 : (float)_e.RajadaPerto, h = luta ? 0 : (float)_e.Fervor(agora);
+            float cf = luta ? 0 : (float)_e.Carga(agora), sc = 1 + cf * 0.35f, forca = 0.9f + cf * 0.9f, rp = luta ? 0 : (float)_e.RajadaPerto, h = luta ? 0 : (float)_e.Fervor(agora);
             string p = _e.E.caminho; Color cor = H(p == "luz" ? "#ffe08a" : p == "trevas" ? "#d48cff" : "#5fdcff"), emi = Color.Lerp(H(p == "luz" ? "#d99a1a" : p == "trevas" ? "#8a1f6a" : "#1590c8"), Rosa, rp); forca += rp * (0.8f + 0.6f * Mathf.Sin(t * 10));
             if (_e.Transborda && !luta) { emi = Laranja; forca += 1.2f + 0.8f * Mathf.Sin(t * 14); } else if (h > 0.05f) { float k = Mathf.Min(1, h / 0.7f); emi = Color.Lerp(emi, Brasa, k); cor = Color.Lerp(cor, Fogo, k); forca = Mathf.Min(forca, 0.5f) + k * 0.15f + (h >= 0.7f ? 0.12f * Mathf.Sin(t * 22) : 0); if (h >= 0.7f) sc *= 1 + 0.08f * Mathf.Sin(t * 30); }
             _gema.SetColor("_Cor", cor); _gema.SetColor("_Emi", emi * forca); _mago.Gema.localScale = new Vector3(sc, 1.4f * sc, sc);

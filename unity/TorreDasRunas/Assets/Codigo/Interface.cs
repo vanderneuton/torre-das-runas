@@ -33,13 +33,13 @@ namespace TorreDasRunas
             LeArte(); MontaEstrelas();
             // moedas: barra fixa, os números não empurram nada
             var moedas = Caixa(new VisualElement(), Barra, 12); moedas.style.position = Position.Absolute; moedas.style.left = 16; moedas.style.top = 16; moedas.style.height = 58; moedas.style.width = 398; moedas.style.flexDirection = FlexDirection.Row; moedas.style.alignItems = Align.Center; moedas.pickingMode = PickingMode.Ignore; _raiz.Add(moedas);
-            moedas.Add(Icone("i_mana", 40, 7)); var cm = new VisualElement(); cm.style.width = 138; moedas.Add(cm); cm.Add(_mana = Titulo("0", 21, Verde)); cm.Add(_porSeg = Texto("", 13, Creme)); _runas = Moeda(moedas, "i_r1", Rosa); _frag = Moeda(moedas, "i_shard", H("#c79bff"));
+            moedas.Add(Icone("i_mana", 40, 7)); var cm = new VisualElement(); cm.style.width = 138; moedas.Add(cm); cm.Add(_mana = Titulo("0", 21, Verde)); cm.Add(_porSeg = Texto("", 13, Creme)); _runas = Moeda(moedas, "i_rune", Rosa); _frag = Moeda(moedas, "i_shard", H("#c79bff"));
 
             // hora do dia e ajustes
-            _topo = new VisualElement(); _topo.style.position = Position.Absolute; _topo.style.flexDirection = FlexDirection.Row; _topo.pickingMode = PickingMode.Ignore; _raiz.Add(_topo); var hora = Caixa(new VisualElement(), Barra, 12); hora.style.flexDirection = FlexDirection.Row; hora.style.alignItems = Align.Center; hora.style.height = 44; hora.style.paddingLeft = hora.style.paddingRight = 10; hora.style.marginRight = 8; hora.Add(_horaIcone = Icone("i_sun", 26, 6)); hora.Add(_hora = Texto("", 14, Ouro)); _topo.Add(hora);
-            var ben = Caixa(new VisualElement(), Barra, 12); ben.style.width = ben.style.height = 44; ben.style.marginRight = 8; ben.style.alignItems = Align.Center; ben.style.justifyContent = Justify.Center; ben.Add(Icone("i_spark", 30, 0)); Clica(ben, VeBencao); _topo.Add(ben);
-            _botaoPresente = Caixa(new VisualElement(), H("#8a2f5a"), 12); _botaoPresente.style.width = _botaoPresente.style.height = 44; _botaoPresente.style.marginRight = 8; _botaoPresente.style.alignItems = Align.Center; _botaoPresente.style.justifyContent = Justify.Center; _botaoPresente.Add(Icone("i_gift", 34, 0)); Clica(_botaoPresente, VePresente); _topo.Add(_botaoPresente);
-            var eng = Caixa(new VisualElement(), Barra, 12); eng.style.width = eng.style.height = 44; eng.style.alignItems = Align.Center; eng.style.justifyContent = Justify.Center; eng.Add(Icone("i_gear", 30, 0)); Clica(eng, Ajustes); _topo.Add(eng);
+            _topo = new VisualElement(); _topo.style.position = Position.Absolute; _topo.style.flexDirection = FlexDirection.Row; _topo.pickingMode = PickingMode.Ignore; _raiz.Add(_topo); _topo.Add(MontaRelogio(out _horaIcone, out _hora));
+            var ben = Caixa(new VisualElement(), Barra, 12); ben.style.width = ben.style.height = 48; ben.style.marginRight = 8; ben.style.alignItems = Align.Center; ben.style.justifyContent = Justify.Center; ben.Add(Icone("b_bencao", 36, 0)); Clica(ben, VeBencao); _topo.Add(ben);
+            _botaoPresente = Caixa(new VisualElement(), H("#8a2f5a"), 12); _botaoPresente.style.width = _botaoPresente.style.height = 48; _botaoPresente.style.marginRight = 8; _botaoPresente.style.alignItems = Align.Center; _botaoPresente.style.justifyContent = Justify.Center; _botaoPresente.Add(Icone("i_gift", 34, 0)); Clica(_botaoPresente, VePresente); _topo.Add(_botaoPresente);
+            var eng = Caixa(new VisualElement(), Barra, 12); eng.style.width = eng.style.height = 48; eng.style.alignItems = Align.Center; eng.style.justifyContent = Justify.Center; eng.Add(Icone("i_gear", 30, 0)); Clica(eng, Ajustes); _topo.Add(eng);
 
             // Círculo Estelar
             _cartaoCirculo = Caixa(new VisualElement(), Barra, 14); var cc = _cartaoCirculo; cc.style.position = Position.Absolute; cc.style.left = 16; cc.style.paddingLeft = cc.style.paddingRight = 14; cc.style.paddingTop = 10; cc.style.paddingBottom = 10; cc.pickingMode = PickingMode.Ignore; _raiz.Add(cc);
@@ -50,11 +50,11 @@ namespace TorreDasRunas
 
             // painel com as abas
             _livro = Caixa(new VisualElement(), Painel, 16); _livro.style.position = Position.Absolute; _livro.style.overflow = Overflow.Hidden; _raiz.Add(_livro);
-            _abas = new VisualElement(); _abas.style.flexDirection = FlexDirection.Row; _abas.style.backgroundColor = Barra; _abas.style.height = 52; _abas.style.flexShrink = 0; _livro.Add(_abas);
+            _abas = new VisualElement(); _abas.style.flexDirection = FlexDirection.Row; _abas.style.backgroundColor = Barra; _abas.style.height = 46; _abas.style.flexShrink = 0; _livro.Add(_abas);
             _cab = new VisualElement(); _cab.style.flexShrink = 0; _cab.style.height = _altoCab; _cab.style.overflow = Overflow.Hidden; _cab.style.borderTopWidth = 3; _cab.style.borderBottomWidth = 3; _cab.style.borderTopColor = _cab.style.borderBottomColor = Tinta; _livro.Add(_cab); _resumo = Texto("", 14, Creme);
-            _qtds = new VisualElement(); _qtds.style.flexDirection = FlexDirection.Row; _qtds.style.justifyContent = Justify.FlexEnd; _qtds.style.alignItems = Align.Center; _qtds.style.paddingTop = 10; _qtds.style.paddingRight = 12; _qtds.style.flexShrink = 0; _livro.Add(_qtds);
-            _lista = new ScrollView(ScrollViewMode.Vertical); _lista.style.flexGrow = 1; _lista.verticalScrollerVisibility = ScrollerVisibility.Hidden; _lista.horizontalScrollerVisibility = ScrollerVisibility.Hidden; _lista.mouseWheelScrollSize = 220; _lista.contentContainer.style.paddingLeft = _lista.contentContainer.style.paddingRight = 12; _lista.contentContainer.style.paddingTop = _lista.contentContainer.style.paddingBottom = 10; _livro.Add(_lista);
-            MontaPlacaMer(); MontaDuelo(); MontaPlacasDoReino(); MontaEtiqueta(); Tamanho(); Aba(0);
+            _qtds = new VisualElement(); _qtds.style.flexDirection = FlexDirection.Row; _qtds.style.justifyContent = Justify.FlexEnd; _qtds.style.alignItems = Align.Center; _qtds.style.paddingTop = 7; _qtds.style.paddingRight = 12; _qtds.style.flexShrink = 0; _livro.Add(_qtds);
+            _lista = new ScrollView(ScrollViewMode.Vertical); _lista.style.flexGrow = 1; _lista.verticalScrollerVisibility = ScrollerVisibility.Hidden; _lista.horizontalScrollerVisibility = ScrollerVisibility.Hidden; _lista.mouseWheelScrollSize = 220; _lista.contentContainer.style.paddingLeft = 10; _lista.contentContainer.style.paddingRight = 4; _lista.contentContainer.style.paddingTop = _lista.contentContainer.style.paddingBottom = 8; _livro.Add(ComBarra(_lista));
+            MontaPlacaMer(); MontaDuelo(); MontaPlacasDoReino(); MontaEtiqueta(); MontaToque(); MontaVitoria(); MontaCasas(); Tamanho(); Aba(0);
         }
 
         // ---------- peças ----------
@@ -69,12 +69,31 @@ namespace TorreDasRunas
         Label Titulo(string s, float t, Color c) { var l = Zera(new Label(s), t, c); Letra(l, _fTitulo); return l; }
         VisualElement Icone(string nome, float t, float dir) { var e = new VisualElement(); e.style.width = e.style.height = t; e.style.flexShrink = 0; e.style.marginLeft = dir; e.style.marginRight = dir; e.pickingMode = PickingMode.Ignore; Troca(e, nome); return e; }
         void Troca(VisualElement e, string nome) { if (!_icones.TryGetValue(nome, out var x)) _icones[nome] = x = Resources.Load<Texture2D>("Icones/" + nome); if (x != null) e.style.backgroundImage = new StyleBackground(x); }
-        static void Clica(VisualElement e, Action a) { e.RegisterCallback<ClickEvent>(ev => { ev.StopPropagation(); a(); }); }
         /// <summary>Botão de compra: sempre com o ícone da moeda.</summary>
         VisualElement Compra(VisualElement pai, string moeda, Func<string> texto, Func<bool> pode, Action a)
         {
-            var b = Caixa(new VisualElement(), CorMoeda(moeda), 12); b.style.flexDirection = FlexDirection.Row; b.style.alignItems = Align.Center; b.style.justifyContent = Justify.Center; b.style.minHeight = 38; b.style.paddingRight = 12; b.style.paddingLeft = 4; b.style.flexShrink = 0; var di = Disco(moeda, 28); di.style.marginLeft = 2; di.style.marginRight = 6; b.Add(di); var l = Titulo("", 16, Tinta); l.style.whiteSpace = WhiteSpace.NoWrap; b.Add(l); pai.Add(b); Clica(b, a); var cor = CorMoeda(moeda);
+            var b = Caixa(new VisualElement(), CorMoeda(moeda), 12); b.style.flexDirection = FlexDirection.Row; b.style.alignItems = Align.Center; b.style.justifyContent = Justify.Center; b.style.minHeight = AltoBotao; b.style.paddingRight = 10; b.style.paddingLeft = 3; b.style.flexShrink = 0; var di = Disco(moeda, 23); di.style.marginLeft = 1; di.style.marginRight = 5; b.Add(di); var l = Titulo("", 15, Tinta); l.style.whiteSpace = WhiteSpace.NoWrap; b.Add(l); Relevo(b); pai.Add(b); Clica(b, a); var cor = CorMoeda(moeda);
             _vivos.Add(() => { l.text = texto(); b.style.backgroundColor = pode() ? cor : Apagado; }); return b;
+        }
+
+        /// <summary>Altura dos botões: baixa no computador, um pouco maior no celular, para o dedo.</summary>
+        float AltoBotao { get { return _empe ? 36 : 31; } }
+
+        // ---------- barra de rolagem ----------
+        /// <summary>Põe a barra de rolagem do lado da lista: dá para arrastar o pegador ou tocar no trilho.</summary>
+        VisualElement ComBarra(ScrollView s)
+        {
+            var q = new VisualElement(); q.style.flexDirection = FlexDirection.Row; q.style.flexGrow = q.style.flexShrink = 1; q.style.flexBasis = 0; q.style.minHeight = 0; s.style.flexGrow = 1; q.Add(s);
+            var lado = new VisualElement(); lado.name = "barra"; lado.style.width = 20; lado.style.flexShrink = 0; lado.style.marginTop = lado.style.marginBottom = 8; q.Add(lado); var trilho = Ignora(Solto(lado, 5, 0, 4, 0)); trilho.style.backgroundColor = new Color(0.02f, 0.024f, 0.047f, 0.6f); Raio(trilho, 6);
+            var peg = Ignora(Caixa(new VisualElement(), Creme, 6)); peg.name = "pegador"; peg.style.position = Position.Absolute; peg.style.left = 4; peg.style.right = 3; peg.style.top = 0; peg.style.height = 40; peg.style.borderBottomWidth = 3; lado.Add(peg); float pega = -1;
+            float Alto() { return lado.layout.height; } float Sobra() { return Mathf.Max(0, s.contentContainer.layout.height - s.contentViewport.layout.height); } float Pega() { return Mathf.Clamp(Alto() * s.contentViewport.layout.height / Mathf.Max(1, s.contentContainer.layout.height), 34, Mathf.Max(34, Alto())); }
+            void Arruma() { float r = Sobra(), a = Alto(); if (float.IsNaN(r) || float.IsNaN(a)) return; bool tem = r > 2; lado.style.width = tem ? 20 : 6; lado.style.visibility = tem ? Visibility.Visible : Visibility.Hidden; if (!tem) return; float p = Pega(); peg.style.height = p; peg.style.top = Mathf.Clamp01(s.scrollOffset.y / r) * (a - p); }
+            void Leva(float y) { float vao = Alto() - Pega(); s.scrollOffset = new Vector2(0, vao < 1 ? 0 : Mathf.Clamp01((y - pega) / vao) * Sobra()); Arruma(); }
+            lado.RegisterCallback<PointerDownEvent>(e => { e.StopPropagation(); if (e.button > 0) return; float p = Pega(), topo = Sobra() < 1 ? 0 : Mathf.Clamp01(s.scrollOffset.y / Sobra()) * (Alto() - p), y = e.localPosition.y; pega = y >= topo && y <= topo + p ? y - topo : p / 2; lado.CapturePointer(e.pointerId); peg.style.backgroundColor = Ouro; Leva(y); });
+            lado.RegisterCallback<PointerMoveEvent>(e => { if (pega >= 0 && lado.HasPointerCapture(e.pointerId)) { e.StopPropagation(); Leva(e.localPosition.y); } });
+            void Larga(int id) { pega = -1; peg.style.backgroundColor = Creme; if (lado.HasPointerCapture(id)) lado.ReleasePointer(id); }
+            lado.RegisterCallback<PointerUpEvent>(e => Larga(e.pointerId)); lado.RegisterCallback<PointerCancelEvent>(e => Larga(e.pointerId)); lado.RegisterCallback<ClickEvent>(e => e.StopPropagation());
+            s.verticalScroller.valueChanged += v => Arruma(); s.contentContainer.RegisterCallback<GeometryChangedEvent>(e => Arruma()); s.contentViewport.RegisterCallback<GeometryChangedEvent>(e => Arruma()); return q;
         }
 
         // ---------- tamanho da tela ----------
@@ -83,11 +102,11 @@ namespace TorreDasRunas
         {
             if (Screen.width == _w && Screen.height == _h) return; _w = Screen.width; _h = Screen.height; _empe = _w < _h * 0.85f; float s = _empe ? _w / 430f : Mathf.Max(0.75f, Mathf.Min(_h / 720f, _w / 1100f)); _ps.scale = s; float w = _w / s, h = _h / s;
             _wl = w; _hl = h; _escala = s;
-            if (_empe) { _larguraAba = w - 16; _altoCab = 102; float alto = h * 0.46f; _livro.style.left = 6; _livro.style.right = 6; _livro.style.width = StyleKeyword.Auto; _livro.style.top = StyleKeyword.Auto; _livro.style.bottom = 6; _livro.style.height = alto; Largura = 0; Altura = (alto + 6) / h; _topo.style.right = 16; _topo.style.top = 82; _topo.style.left = StyleKeyword.Auto; _cartaoCirculo.style.bottom = alto + 14; _cartaoCirculo.style.width = w - 32; }
-            else { float larg = Mathf.Min(400, w * 0.36f); _larguraAba = larg - 4; _altoCab = 132; _livro.style.left = StyleKeyword.Auto; _livro.style.right = 16; _livro.style.width = larg; _livro.style.top = 16; _livro.style.bottom = 16; _livro.style.height = StyleKeyword.Auto; Largura = (larg + 16) / w; Altura = 0; _topo.style.left = StyleKeyword.Auto; _topo.style.right = larg + 32; _topo.style.top = 16; _cartaoCirculo.style.bottom = 16; _cartaoCirculo.style.width = Mathf.Min(460, w - larg - 48); }
+            if (_empe) { _larguraAba = w - 16; _altoCab = 88; float alto = h * 0.46f; _livro.style.left = 6; _livro.style.right = 6; _livro.style.width = StyleKeyword.Auto; _livro.style.top = StyleKeyword.Auto; _livro.style.bottom = 6; _livro.style.height = alto; Largura = 0; Altura = (alto + 6) / h; _topo.style.right = 16; _topo.style.top = 82; _topo.style.left = StyleKeyword.Auto; _cartaoCirculo.style.bottom = alto + 14; _cartaoCirculo.style.width = w - 32; }
+            else { float larg = Mathf.Min(400, w * 0.36f); _larguraAba = larg - 4; _altoCab = 104; _livro.style.left = StyleKeyword.Auto; _livro.style.right = 16; _livro.style.width = larg; _livro.style.top = 16; _livro.style.bottom = 16; _livro.style.height = StyleKeyword.Auto; Largura = (larg + 16) / w; Altura = 0; _topo.style.left = StyleKeyword.Auto; _topo.style.right = larg + 32; _topo.style.top = w - larg - 16 < 846 ? 82 : 16; _cartaoCirculo.style.bottom = 16; _cartaoCirculo.style.width = Mathf.Min(460, w - larg - 48); }
             LugarDaGuerra(); Cena();
         }
-        float _larguraAba = 396, _altoCab = 132;
+        float _larguraAba = 396, _altoCab = 104;
 
         // ---------- toque, arrasto e zoom ----------
         void Toques()
@@ -111,13 +130,13 @@ namespace TorreDasRunas
         // ---------- abas ----------
         void Aba(int n)
         {
-            _aba = n; _dentro = ""; _pedra = -1; _guarda = 0; _assina = ""; _lista.scrollOffset = Vector2.zero; Cabecalho(); Quantias(); Atualiza();
+            _aba = n; _dentro = ""; _pedra = -1; _guarda = 0; _assina = ""; _lista.scrollOffset = Vector2.zero; Cabecalho(); Quantias(); Atualiza(); Desliza(false);
         }
         VisualElement Ponto(VisualElement a) { var p = Ignora(Solto(a, float.NaN, 3, 2, float.NaN)); p.style.width = p.style.height = 14; p.style.backgroundColor = Ouro; Raio(p, 7); p.style.borderLeftWidth = p.style.borderRightWidth = p.style.borderTopWidth = p.style.borderBottomWidth = 2; p.style.borderLeftColor = p.style.borderRightColor = p.style.borderTopColor = p.style.borderBottomColor = Tinta; return p; }
         void Quantias()
         {
             _qtds.Clear(); bool af = _e.Nivel("autofam") > 0, am = _e.Nivel("autoupg") > 0; _qtds.style.display = _aba == 0 || (Na(1, "list") && am) ? DisplayStyle.Flex : DisplayStyle.None; if (_aba == 1) { if (am) BotaoAuto(_e.E.autoMel ? "Compra sozinho: ligado" : "Compra sozinho: desligado", _e.E.autoMel, () => { _e.E.autoMel = !_e.E.autoMel; Quantias(); }); return; } if (_aba != 0) return; if (af) BotaoAuto(_e.E.autoFam ? "Sozinho: sim" : "Sozinho: não", _e.E.autoFam, () => { _e.E.autoFam = !_e.E.autoFam; Quantias(); });
-            var l = Texto("Comprar", 14, Creme); l.style.marginRight = 8; _qtds.Add(l); foreach (var q in new[] { 1, 10, 0 }) { int k = q; var b = Caixa(new VisualElement(), q == _qtd ? Ouro : Azul, 10); b.style.minWidth = 48; b.style.height = 36; b.style.alignItems = Align.Center; b.style.justifyContent = Justify.Center; b.style.paddingLeft = b.style.paddingRight = 8; b.style.marginLeft = 6; b.Add(Texto(q == 0 ? "Máx" : "×" + q, 15, q == _qtd ? Tinta : Creme)); Clica(b, () => { _qtd = k; Quantias(); Atualiza(); }); _qtds.Add(b); } }
+            var l = Texto("Comprar", 14, Creme); l.style.marginRight = 8; _qtds.Add(l); foreach (var q in new[] { 1, 10, 0 }) { int k = q; var b = Caixa(new VisualElement(), q == _qtd ? Ouro : Azul, 10); b.style.minWidth = 48; b.style.height = AltoBotao; b.style.alignItems = Align.Center; b.style.justifyContent = Justify.Center; b.style.paddingLeft = b.style.paddingRight = 8; b.style.marginLeft = 6; b.Add(Texto(q == 0 ? "Máx" : "×" + q, 15, q == _qtd ? Tinta : Creme)); Clica(b, () => { _qtd = k; Quantias(); Atualiza(); }); _qtds.Add(b); } }
         int Quantos(int i) { return Math.Max(1, _qtd == 0 ? _e.Maximo(i) : Math.Min(_qtd, _e.LimiteDeFamiliares - _e.E.familiares[i])); }
 
         string IconeDe(DadoMelhoria m) { return m.id.StartsWith("selo", StringComparison.Ordinal) ? "b_trofeu" : m.gens != null && m.gens.Length > 0 ? "fam_" + m.gens[0] : m.id.StartsWith("pf_", StringComparison.Ordinal) ? "b_peixe_" + m.id.Substring(3, m.id.Length - 4) : m.tipo == "click" ? "i_hand" : m.tipo == "reso" ? "i_orb" : m.tipo == "swarm" ? "fam_faisca" : IconeDeBatalha(m.tipo); }
@@ -126,8 +145,8 @@ namespace TorreDasRunas
         List<DadoMelhoria> Abertas() { var l = new List<DadoMelhoria>(); foreach (var m in _e.D.melhorias) if (Falta(m) && _e.Liberada(m)) l.Add(m); l.Sort((a, b) => _e.Custo(a).CompareTo(_e.Custo(b))); return l; }
         VisualElement CartaoDe(string icone, Color cor, out VisualElement corpo)
         {
-            var c = Caixa(new VisualElement(), Cartao, 12); c.style.flexDirection = FlexDirection.Row; c.style.marginBottom = 9; c.style.overflow = Overflow.Hidden; c.style.minHeight = 92; c.style.flexShrink = 0; var r = new VisualElement(); r.style.width = 74; r.style.flexShrink = 0; r.style.backgroundColor = cor; r.style.alignItems = Align.Center; r.style.justifyContent = Justify.Center; r.style.borderRightWidth = 2; r.style.borderRightColor = Tinta; r.style.overflow = Overflow.Hidden; Raios(r, Color.Lerp(cor, Color.white, 0.14f)); r.Add(Icone(icone, 64, 0)); c.Add(r);
-            corpo = new VisualElement(); corpo.style.flexGrow = 1; corpo.style.flexShrink = 1; corpo.style.flexBasis = 0; corpo.style.paddingLeft = corpo.style.paddingRight = 10; corpo.style.paddingTop = 8; corpo.style.paddingBottom = 8; c.Add(corpo); return c;
+            var c = Caixa(new VisualElement(), Cartao, 12); c.style.flexDirection = FlexDirection.Row; c.style.marginBottom = 7; c.style.overflow = Overflow.Hidden; c.style.minHeight = 58; c.style.flexShrink = 0; var r = new VisualElement(); r.style.width = 58; r.style.flexShrink = 0; r.style.backgroundColor = cor; r.style.alignItems = Align.Center; r.style.justifyContent = Justify.Center; r.style.borderRightWidth = 2; r.style.borderRightColor = Tinta; r.style.overflow = Overflow.Hidden; Raios(r, Color.Lerp(cor, Color.white, 0.14f)); r.Add(Icone(icone, 50, 0)); c.Add(r);
+            corpo = new VisualElement(); corpo.style.flexGrow = 1; corpo.style.flexShrink = 1; corpo.style.flexBasis = 0; corpo.style.paddingLeft = corpo.style.paddingRight = 8; corpo.style.paddingTop = corpo.style.paddingBottom = 5; c.Add(corpo); return c;
         }
         static readonly Color[] Fundos = { H("#c98a2b"), H("#8a56b8"), H("#3f7fbf"), H("#8088b0"), H("#c4522e"), H("#4f8f8a"), H("#4a62b8"), H("#3b3f86"), H("#b8562a"), H("#8f7a3a"), H("#4f8a3a"), H("#8a7060"), H("#7a3f8f"), H("#a03838") };
 
@@ -136,20 +155,22 @@ namespace TorreDasRunas
             for (int i = 0; i < _e.D.familiares.Length; i++)
             {
                 int k = i; var f = _e.D.familiares[i]; if (!_e.Aberto(i)) { var x = CartaoDe("fam_" + f.id, Escura, out var cx); x.style.opacity = 0.75f; cx.style.justifyContent = Justify.Center; cx.Add(Titulo("Próximo familiar", 16, Creme)); cx.Add(Texto("Invoque " + _e.D.familiares[i - 1].nome + " para abrir.", 14, Creme)); _lista.Add(x); break; }
-                var c = CartaoDe("fam_" + f.id, Fundos[i % Fundos.Length], out var corpo); _lista.Add(c); var a = Linha(corpo); a.style.justifyContent = Justify.SpaceBetween; a.style.alignItems = Align.FlexStart; var nome = Titulo(f.nome, 17, Creme); nome.style.flexShrink = 1; a.Add(nome); var n = Titulo("", 19, Creme); n.style.marginLeft = 8; a.Add(n); var cada = Texto("", 14, H("#a9e8ff")); cada.style.marginBottom = 6; corpo.Add(cada);
-                if (!_e.Cabe(k)) { var fe = Texto("Precisa de mais espaço: expansão " + _e.Expansao(f.castelo).nome + ".", 14, Ouro); fe.style.marginBottom = 6; corpo.Add(fe); Botao2(corpo, () => "Ver o castelo", () => true, Ouro, () => { Aba(1); Entra("castelo"); }); _vivos.Add(() => { n.text = _e.E.familiares[k].ToString(); cada.text = Numeros.Fmt2(_e.ManaDe(k)) + " mana/s cada"; }); continue; }
-                var b = Compra(corpo, "i_mana", () => _e.E.familiares[k] >= _e.LimiteDeFamiliares ? "Cheio neste desafio" : (Quantos(k) > 1 ? "Invocar " + Quantos(k) + " por " : "Invocar ") + Numeros.Fmt(_e.Custo(k, Quantos(k))), () => _e.E.familiares[k] < _e.LimiteDeFamiliares && _e.E.mana >= _e.Custo(k, Quantos(k)), () => AoComprarFamiliar?.Invoke(k, Quantos(k))); b.style.alignSelf = Align.FlexEnd; _vivos.Add(() => { n.text = _e.E.familiares[k].ToString(); cada.text = Numeros.Fmt2(_e.ManaDe(k)) + " mana/s cada"; });
+                // tudo numa linha só: foto, nome com a mana, quantidade e botão
+                var c = CartaoDe("fam_" + f.id, Fundos[i % Fundos.Length], out var corpo); _lista.Add(c); if (i > 0 && _e.E.familiares[i] > 0 && _e.Cabe(i)) { var lupa = Ignora(Icone("i_eye", 20, 0)); lupa.style.position = Position.Absolute; lupa.style.right = 1; lupa.style.bottom = 1; c[0].Add(lupa); c[0].pickingMode = PickingMode.Position; Clica(c[0], () => AoVerCasa?.Invoke(k)); } corpo.style.flexDirection = FlexDirection.Row; corpo.style.alignItems = Align.Center; var t = new VisualElement(); t.style.flexGrow = t.style.flexShrink = 1; t.style.flexBasis = 0; corpo.Add(t);
+                var nome = Titulo(f.nome, 16, Creme); t.Add(nome); var cada = Texto("", 13, H("#a9e8ff")); t.Add(cada); var n = Titulo("", 19, Creme); n.style.marginLeft = 6; n.style.marginRight = 8; n.style.flexShrink = 0; corpo.Add(n); _vivos.Add(() => { n.text = _e.E.familiares[k].ToString(); cada.text = "Cada: " + Numeros.Fmt2(_e.ManaDe(k)) + "/s"; });
+                if (!_e.Cabe(k)) { t.Add(Texto("Precisa da expansão " + _e.Expansao(f.castelo).nome + ".", 13, Ouro)); Botao2(corpo, () => "Ver o castelo", () => true, Ouro, () => { Aba(1); Entra("castelo"); }).style.alignSelf = Align.Center; continue; }
+                Compra(corpo, "i_mana", () => _e.E.familiares[k] >= _e.LimiteDeFamiliares ? "Cheio" : (Quantos(k) > 1 ? "×" + Quantos(k) + " por " : "") + Numeros.Fmt(_e.Custo(k, Quantos(k))), () => _e.E.familiares[k] < _e.LimiteDeFamiliares && _e.E.mana >= _e.Custo(k, Quantos(k)), () => AoComprarFamiliar?.Invoke(k, Quantos(k))).style.minWidth = 92;
             }
         }
         void MontaDespertar()
         {
-            if (_e.Marco >= 7) Opcoes(3, 76, "arvore", "des", "ceu"); else Opcoes(2, 96, "arvore", "des");
-            var c = Retrato("b_cv_awk", 0, 0, H("#4a35a0"), "", 0); var cx = c.parent; cx[0].style.height = 150; var ic = cx[0]; ic.Clear(); ic.Add(Imagem("b_aw_despertar", 138, 138));
-            c.Add(Titulo("O Despertar", 21, CremeClaro)); var q = Texto("", 14, Claro); c.Add(q); var g = Titulo("", 28, Cheia); c.Add(g); var d = Texto("", 14, Creme); d.style.marginTop = 4; d.style.marginBottom = 8; c.Add(d);
+            if (_e.Marco >= 7) Opcoes(3, 58, "arvore", "des", "ceu"); else Opcoes(2, 60, "arvore", "des");
+            var c = Retrato("b_cv_awk", 0, 0, H("#4a35a0"), "", 0); var cx = c.parent; cx[0].style.height = 104; var ic = cx[0]; ic.Clear(); ic.Add(Imagem("b_aw_despertar", 98, 98));
+            c.Add(Titulo("O Despertar", 21, CremeClaro)); var q = Texto("", 14, Claro); c.Add(q); var g = Titulo("", 24, Cheia); c.Add(g); var d = Texto("", 14, Creme); d.style.marginTop = 4; d.style.marginBottom = 8; c.Add(d);
             var n = Folga(Caixa(new VisualElement(), Escura, 11), 10, 7); c.Add(n); void Dupla(string nome, Func<string> vale, Color cor) { var l = Linha(n); l.style.justifyContent = Justify.SpaceBetween; l.style.marginTop = l.style.marginBottom = 2; l.Add(Texto(nome, 14, Creme)); var v = Titulo("", 15, cor); l.Add(v); _vivos.Add(() => v.text = vale()); }
             Dupla("Produção", () => { double r = _e.RunasAoDespertar, m = _e.PorRuna / 100; return "×" + Numeros.Fmt2(1 + m * _e.E.runas) + (r > 0 ? " para ×" + Numeros.Fmt2(1 + m * (_e.E.runas + r)) : ""); }, Cheia); Dupla(_e.RunasAoDespertar > 0 ? "Próxima runa" : "Primeira runa", () => Numeros.Fmt(_e.ManaDaRuna(_e.RunasDe(_e.E.manaTorre) + 1)) + " de mana", CremeClaro); Dupla("Despertares", () => _e.E.despertares.ToString(), CremeClaro);
             var lm = Linha(c); lm.style.justifyContent = Justify.SpaceBetween; lm.style.marginTop = 9; lm.style.marginBottom = 5; var mn = Texto("", 14, Creme); mn.style.flexShrink = 1; lm.Add(mn); var mv = Titulo("", 14, Creme); mv.style.flexShrink = 0; mv.style.marginLeft = 6; lm.Add(mv); var cheia = Trilho(c, Ouro);
-            var b = Meio(Caixa(new VisualElement(), Botao, 13)); b.style.minHeight = 48; b.style.marginTop = 11; b.Add(Titulo("Despertar", 20, CremeClaro)); Clica(b, () => { if (_e.RunasAoDespertar > 0) Confirma(); }); c.Add(b);
+            var b = Meio(Caixa(new VisualElement(), Botao, 13)); b.style.minHeight = 40; b.style.marginTop = 8; b.Add(Titulo("Despertar", 20, CremeClaro)); Clica(b, () => { if (_e.RunasAoDespertar > 0) Confirma(); }); c.Add(b);
             _vivos.Add(() =>
             {
                 double r = _e.RunasAoDespertar; b.style.backgroundColor = r > 0 ? Botao : Apagado; q.text = r > 0 ? "Runas que você ganha agora" : "Ainda não há runas"; g.text = r > 0 ? "+" + Numeros.Fmt(r) : "0"; d.text = r > 0 ? "A torre recomeça do chão, e as runas ficam para sempre. Cada runa dá +" + _e.PorRuna + "% de mana, mesmo depois de gasta na árvore." : "Junte " + Numeros.Fmt(1e7) + " de mana nesta torre para despertar.";
@@ -185,8 +206,7 @@ namespace TorreDasRunas
         public void Volta(double ganho, double seg, Batalha.Vigia v) { string h = v.Vencidas > 0 ? "\nA torre venceu " + v.Vencidas + (v.Vencidas == 1 ? " horda" : " hordas") + " sozinha, até a horda " + v.Ultima + ", e juntou " + Numeros.Fmt(v.Fragmentos) + " Fragmentos." : ""; if (h != "" && v.Parou == "forte") h += " A horda " + _e.E.horda + " é forte demais para ela sozinha."; var j = Janela("A torre trabalhou!", "Você ficou fora por " + Numeros.Tempo(seg) + ". Os familiares juntaram " + Numeros.Fmt(ganho) + " de mana." + h); Escolha(j, "Continuar", Botao, Fecha); }
 
         // ---------- atualização ----------
-        public void Hora(bool noite, float falta) { _ehNoite = noite; _tempoDaHorda = B != null && B.Ativa ? "A horda está aqui!" : _e.Tregua ? "Trégua da Lua: a noite está calma" : (noite ? "Amanhece em " : "Anoitece em ") + Numeros.Tempo(Mathf.CeilToInt(falta)); if (B != null && B.Ativa) { Troca(_horaIcone, "i_skull"); _hora.text = B.Faltam == 1 ? "Falta 1 inimigo" : "Faltam " + B.Faltam + " inimigos"; return; } Troca(_horaIcone, noite ? "i_moon" : "i_sun"); string tempo = noite ? "" : _e.NomeDoClima; _hora.text = tempo != "" ? tempo + (_e.Clima == "arcoiris" ? " · " + Mathf.CeilToInt((float)_e.FaltaClima) + "s" : (Screen.width / Escala * (1 - Largura) < 700 ? " · " : " · noite em ") + Mathf.CeilToInt(falta) + "s") : noite ? "Amanhece em " + Mathf.CeilToInt(falta) + "s" : "Anoitece em " + Mathf.CeilToInt(falta) + "s"; }
-        public void Passo(float dt) { Tamanho(); PassoDaGuerra(dt); PassoDoCeu(dt); PassoDaArvore(dt); PassoDaRaposa(dt); PassoDoPresente(dt); PassoDoReino(); PassoDosDesafios(); PassoDosAjustes(); foreach (var f in _fl) if (f.T < 1) { f.T += dt / 0.9f; if (f.T >= 1) { f.L.style.display = DisplayStyle.None; continue; } f.L.style.left = f.P.x - 20; f.L.style.top = f.P.y - 60 * f.T; f.L.style.opacity = Mathf.Min(1, (1 - f.T) * 2.5f); } }
+        public void Passo(float dt) { Tamanho(); PassoDaGuerra(dt); PassoDoCeu(dt); PassoDaArvore(dt); PassoDaRaposa(dt); PassoDoPresente(dt); PassoDoReino(); PassoDosDesafios(); PassoDosAjustes(); PassoDoToque(dt); PassoDaVitoria(dt); PassoDasCasas(); foreach (var f in _fl) if (f.T < 1) { f.T += dt / 0.9f; if (f.T >= 1) { f.L.style.display = DisplayStyle.None; continue; } f.L.style.left = f.P.x - 20; f.L.style.top = f.P.y - 60 * f.T; f.L.style.opacity = Mathf.Min(1, (1 - f.T) * 2.5f); } }
         public void Atualiza()
         {
             // só refaz os cartões quando muda o que está à venda; os números mudam no lugar

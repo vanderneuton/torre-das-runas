@@ -7888,31 +7888,31 @@
  "compassoMelhorias": [
   {
    "id": "max",
-   "nome": "Pêndulo Rúnico",
-   "texto": "A sequência fica mais longa e o prêmio cresce junto.",
-   "icone": "i_note",
+   "nome": "Fôlego do Cajado",
+   "texto": "O cajado descansa menos entre um combo e outro.",
+   "icone": "i_hourglass",
    "cor": "#8a5ac8",
    "moeda": "i_mana",
    "max": 6,
    "custo": 2000000,
    "segundos": 0,
    "cresce": 25,
-   "mostra": "Batidas",
+   "mostra": "Descanso",
    "vale": [
-    "20",
-    "25",
-    "30",
-    "35",
-    "40",
-    "45",
-    "50"
+    "30 s",
+    "26 s",
+    "22 s",
+    "18 s",
+    "14 s",
+    "10 s",
+    "6 s"
    ]
   },
   {
    "id": "prize",
-   "nome": "Coro do Compasso",
-   "texto": "O Grande Compasso dá mais mana e mais Fragmentos.",
-   "icone": "i_bell",
+   "nome": "Tesouro do Combo",
+   "texto": "O Combo Completo dá mais mana e mais Fragmentos.",
+   "icone": "i_gem",
    "cor": "#b0436c",
    "moeda": "i_mana",
    "max": 6,
@@ -8290,8 +8290,8 @@
   },
   {
    "id": "compassos",
-   "texto": "Toque {n} vezes no compasso da gema",
-   "meta": 15,
+   "texto": "Complete {n} combos do cajado",
+   "meta": 3,
    "minutos": 6,
    "premio": 300
   },
@@ -10450,8 +10450,8 @@
   },
   {
    "id": "rit1",
-   "nome": "Primeira Batida",
-   "texto": "Toque no cristal no compasso da gema",
+   "nome": "Primeiro Combo",
+   "texto": "Complete um combo do cajado",
    "meta": {
     "t": "compassos",
     "id": "",
@@ -10460,22 +10460,22 @@
   },
   {
    "id": "rit2",
-   "nome": "Mão Ritmada",
-   "texto": "Acerte 250 toques no compasso",
+   "nome": "Mão que Não Para",
+   "texto": "Complete 25 combos do cajado",
    "meta": {
     "t": "compassos",
     "id": "",
-    "n": 250
+    "n": 25
    }
   },
   {
    "id": "rit3",
    "nome": "Maestro do Cajado",
-   "texto": "Acerte 2.500 toques no compasso",
+   "texto": "Complete 250 combos do cajado",
    "meta": {
     "t": "compassos",
     "id": "",
-    "n": 2500
+    "n": 250
    }
   },
   {
@@ -12433,9 +12433,9 @@
   {
    "id": "metronomo",
    "nome": "Metrônomo Rúnico",
-   "desc": "O Toque no Compasso aceita toques um pouco fora da piscada (janela 60% maior).",
-   "req": "Acerte 50 toques no compasso",
-   "tipo": "ritmo",
+   "desc": "O combo de toques espera +0,3 s antes de zerar.",
+   "req": "Complete 3 combos do cajado",
+   "tipo": "combo",
    "mult": 0,
    "soma": 0,
    "chances": [],
@@ -12447,16 +12447,16 @@
     {
      "t": "compassos",
      "id": "",
-     "n": 50
+     "n": 3
     }
    ]
   },
   {
    "id": "batuta",
    "nome": "Batuta do Arquimago",
-   "desc": "O Toque no Compasso rende ×5 em vez de ×3.",
-   "req": "Acerte 400 toques no compasso",
-   "tipo": "ritmo",
+   "desc": "O Combo Completo dá o dobro de mana.",
+   "req": "Complete 20 combos do cajado",
+   "tipo": "combo",
    "mult": 0,
    "soma": 0,
    "chances": [],
@@ -12468,7 +12468,7 @@
     {
      "t": "compassos",
      "id": "",
-     "n": 400
+     "n": 20
     }
    ]
   },
@@ -14782,7 +14782,7 @@
   {
    "id": "ritmo",
    "nome": "Ritmo Arcano",
-   "desc": "O combo de toques vai até 75 toques seguidos (até ×2,5 por toque).",
+   "desc": "O combo de toques vai até 75 toques seguidos (até ×2,5 por toque) e o prêmio cresce junto.",
    "req": "Chegue ao combo ×2 (50 toques seguidos)",
    "tipo": "combo",
    "mult": 0,
@@ -14803,7 +14803,7 @@
   {
    "id": "transe",
    "nome": "Transe Rúnico",
-   "desc": "O combo vai até 100 toques (até ×3) e espera um pouco mais entre um toque e outro.",
+   "desc": "O combo vai até 100 toques (até ×3), o prêmio cresce junto e ele espera um pouco mais entre um toque e outro.",
    "req": "Chegue ao combo de 75 toques",
    "tipo": "combo",
    "mult": 0,

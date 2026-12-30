@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -76,13 +77,13 @@ namespace TorreDasRunas
             var t = Texto("Estrelas aparecem em volta da torre. Toque nelas na ordem para desenhar. Cada constelação achada dá +2% de produção. Agora: +" + Pct1(_e.MultConstelacoes - 1) + ".", 14, Creme); t.style.marginBottom = 8; _lista.Add(t); var g = Grade();
             for (int i = 0; i < _e.D.constelacoes.Length; i++)
             {
-                var d = _e.D.constelacoes[i]; int n = _e.E.constelacoes[i]; bool on = n > 0; var c = Caixa(new VisualElement(), Cartao, 12); c.style.width = Length.Percent(48.5f); c.style.marginBottom = 10; c.style.overflow = Overflow.Hidden; c.style.flexShrink = 0; g.Add(c); var ceu = new VisualElement(); ceu.style.height = 110; ceu.style.flexShrink = 0; ceu.style.backgroundColor = on ? H("#2b3fae") : Noturno; c.Add(ceu);
+                var d = _e.D.constelacoes[i]; int n = _e.E.constelacoes[i]; bool on = n > 0; var c = Caixa(new VisualElement(), Cartao, 12); c.style.width = Length.Percent(48.5f); c.style.marginBottom = 7; c.style.overflow = Overflow.Hidden; c.style.flexShrink = 0; g.Add(c); var ceu = new VisualElement(); ceu.style.height = 92; ceu.style.flexShrink = 0; ceu.style.backgroundColor = on ? H("#2b3fae") : Noturno; c.Add(ceu);
                 ceu.generateVisualContent += m =>
                 {
-                    var p = m.painter2D; var r = m.visualElement.contentRect; float w = Mathf.Min(r.width, 172), x0 = (r.width - w) / 2; Func<int, Vector2> P = k => new Vector2(x0 + w * (0.22f + d.x[k] * 0.56f), 24 + d.y[k] * 60); for (int k = 0; k < 6; k++) Ponta(p, new Vector2(r.width * (k * 0.37f % 1), 8 + k * 29 % 90), 3 + k % 3, on ? H("#cfe0ff") : H("#4a5796"), false);
+                    var p = m.painter2D; var r = m.visualElement.contentRect; float w = Mathf.Min(r.width, 172), x0 = (r.width - w) / 2; Func<int, Vector2> P = k => new Vector2(x0 + w * (0.22f + d.x[k] * 0.56f), 19 + d.y[k] * 52); for (int k = 0; k < 6; k++) Ponta(p, new Vector2(r.width * (k * 0.37f % 1), 6 + k * 29 % 78), 3 + k % 3, on ? H("#cfe0ff") : H("#4a5796"), false);
                     p.lineCap = LineCap.Round; p.lineJoin = LineJoin.Round; for (int v = 0; v < 2; v++) { p.strokeColor = v == 0 ? Tinta : on ? H("#ffd36a") : H("#46528e"); p.lineWidth = v == 0 ? 8 : 4; p.BeginPath(); p.MoveTo(P(0)); for (int k = 1; k < d.x.Length; k++) p.LineTo(P(k)); if (d.fecha) p.LineTo(P(0)); p.Stroke(); } for (int k = 0; k < d.x.Length; k++) Ponta(p, P(k), on ? 11 : 8, on ? H("#fff6c8") : H("#6a78b8"), true);
                 };
-                var b = new VisualElement(); b.style.paddingLeft = b.style.paddingRight = 8; b.style.paddingTop = 6; b.style.paddingBottom = 8; b.Add(Titulo(on ? d.nome : "???", 16, Creme)); b.Add(Texto(on ? "Desenhada " + n + (n == 1 ? " vez" : " vezes") : "Ainda não vista", 13, Claro)); c.Add(b);
+                var b = new VisualElement(); b.style.paddingLeft = b.style.paddingRight = 8; b.style.paddingTop = 3; b.style.paddingBottom = 5; b.Add(Titulo(on ? d.nome : "???", 16, Creme)); b.Add(Texto(on ? "Desenhada " + n + (n == 1 ? " vez" : " vezes") : "Ainda não vista", 13, Claro)); c.Add(b);
             }
         }
         void MontaDiario()
@@ -90,7 +91,7 @@ namespace TorreDasRunas
             if (!_e.LagoAberto && _e.Pescados == 0) { Fechado("b_peixe_lume", "O lago abre com a expansão " + _e.Expansao(4).nome + ", em Melhorias."); return; } if (_e.LagoAberto) MontaLago(); var t = Texto("Cada meta alcançada aumenta a produção e abre um prêmio. Agora: +" + Pct1(_e.MultPesca - 1) + ".", 14, Creme); t.style.marginBottom = 8; _lista.Add(t); var M = Economia.MetasDoPeixe;
             for (int i = 0; i < _e.D.peixes.Length; i++)
             {
-                var f = _e.D.peixes[i]; int n = _e.E.peixes[i], mk = _e.MetasFeitas(i); var c = CartaoDe("b_peixe_" + f.id, Color.Lerp(H(f.cor), Tinta, n > 0 ? 0.45f : 0.75f), out var corpo); _lista.Add(c); var ic = (VisualElement)c[0][0]; ic.style.width = 72; ic.style.height = 54; c[0].style.justifyContent = Justify.FlexStart; c[0].style.paddingTop = 14; if (n == 0) ic.style.unityBackgroundImageTintColor = new Color(0.04f, 0.05f, 0.1f, 1);
+                var f = _e.D.peixes[i]; int n = _e.E.peixes[i], mk = _e.MetasFeitas(i); var c = CartaoDe("b_peixe_" + f.id, Color.Lerp(H(f.cor), Tinta, n > 0 ? 0.45f : 0.75f), out var corpo); _lista.Add(c); var ic = (VisualElement)c[0][0]; ic.style.width = 54; ic.style.height = 40; c[0].style.justifyContent = Justify.FlexStart; c[0].style.paddingTop = 14; if (n == 0) ic.style.unityBackgroundImageTintColor = new Color(0.04f, 0.05f, 0.1f, 1);
                 var l = Linha(corpo); l.style.justifyContent = Justify.SpaceBetween; var nm = Titulo(n > 0 ? f.nome : "???", 17, Creme); nm.style.flexShrink = 1; l.Add(nm); var q = Texto(n == 0 ? "Nenhum" : Numeros.Inteiro(n) + (n == 1 ? " pescado" : " pescados"), 13, H("#a9e8ff")); q.style.flexShrink = 0; q.style.marginLeft = 8; l.Add(q);
                 var e = Linha(corpo); e.style.marginTop = 3; for (int k = 0; k < 5; k++) { var x = Icone("n_starf2c45a", 16, 0); x.style.marginRight = 1; if (k >= f.estrelas) x.style.opacity = 0.2f; e.Add(x); } var ra = Texto(f.raridade, 13, Claro); ra.style.marginLeft = 6; e.Add(ra);
                 corpo.Add(Texto("Cada pesca: " + f.minutos + " min de mana" + (mk > 0 ? " · produção +" + Pct1(f.producao * mk) : ""), 13, Claro)); var cheia = Trilho(corpo, H(f.cor)); cheia.parent.style.marginTop = 6; float antes = mk > 0 ? M[mk - 1] : 0; cheia.style.width = Length.Percent(mk >= 4 ? 100 : 25 * (mk + (n - antes) / (M[mk] - antes)));
@@ -106,7 +107,7 @@ namespace TorreDasRunas
         // ---------- o lago de perto ----------
         VisualElement _voltar; bool _noLago;
         public void NoLago(bool sim) { _noLago = sim; Ve(_voltar, sim); _assina = ""; }
-        void LugarDoVoltar() { _voltar.style.left = LivreL / 2 - 110; _voltar.style.top = LivreA - (_empe ? 170 : 190); }
+        void LugarDoVoltar() { LugarDoBotaoDaTorre(_voltar); }
 
         // ---------- constelações em volta da torre: tocar nas estrelas na ordem ----------
         class Ceu3 { public DadoConstelacao C; public int N; public float T, Dura, Giro, R, Largo, Base, Alto, Fim, Some, Op; public int Vez; public bool Solta; public float[] Acesa, Ruim, Fase, Cresce; public Vector2[] P; }
@@ -114,7 +115,7 @@ namespace TorreDasRunas
         void MontaEstrelas()
         {
             _ceuEst = Ignora(Solto(_raiz, 0, 0, 0, 0)); _ceuEst.generateVisualContent += PintaEstrelas; var n = Ignora(new VisualElement()); n.style.position = Position.Absolute; n.style.width = 300; n.style.alignItems = Align.Center; _ceuEst.Add(n); n.Add(_nomeEst = Contorno(Titulo("", 20, H("#cfe0ff")))); n.Add(_dicaEst = Contorno(Texto("Toque na ordem, começando pela dourada", 14, Color.white))); _dicaEst.style.unityTextAlign = _nomeEst.style.unityTextAlign = TextAnchor.MiddleCenter; Ve(_ceuEst, false);
-            _voltar = Caixa(new VisualElement(), Botao, 12); _voltar.style.position = Position.Absolute; _voltar.style.width = 220; _voltar.style.height = 46; _voltar.style.alignItems = Align.Center; _voltar.style.justifyContent = Justify.Center; _voltar.Add(Titulo("Voltar para a torre", 18, CremeClaro)); Clica(_voltar, () => AoSairDoLago?.Invoke()); Ve(_voltar, false); _raiz.Add(_voltar);
+            _voltar = BotaoDaTorre(() => AoSairDoLago?.Invoke()); _raiz.Add(_voltar);
         }
         Vector3 LugarDaEstrela(Ceu3 K, int i, float giro, float sobe) { float a = giro + (K.C.x[i] - 0.5f) * K.Largo; return Projeta(Mathf.Sin(a) * K.R, K.Base + (1 - K.C.y[i]) * K.Alto + sobe, Mathf.Cos(a) * K.R); }
         /// <summary>Uma constelação aparece na parte livre da tela, na altura do mago.</summary>
@@ -141,15 +142,33 @@ namespace TorreDasRunas
             if (_noLago) LugarDoVoltar(); var K = _cst; if (K == null) return; K.T += dt; if (K.Fim > 0) { K.Fim += dt; if (K.Fim > 2.2f) { ApagaEstrelas(); return; } } else if (luta || _noLago || K.T > K.Dura) { K.Some += dt; if (K.Some > 0.9f) { ApagaEstrelas(); AoSumirEstrelas?.Invoke(); return; } }
             float fim = K.Fim > 0 ? Mathf.Clamp01(1 - Mathf.Max(0, K.Fim - 1.2f)) : K.Some > 0 ? 1 - K.Some / 0.9f : K.T > K.Dura - 5 ? 0.55f : 1; K.Op += (Mathf.Min(1, K.T / 0.8f) * fim - K.Op) * Mathf.Min(1, dt * 8); if (arrastou) K.Solta = true; if (!K.Solta) K.Giro = giro;
             float g = K.Giro + Mathf.Sin(K.T * 0.32f) * 0.12f, y = Mathf.Sin(K.T * 0.9f) * 0.4f, x0 = 1e9f, x1 = -1e9f, y0 = 1e9f; for (int i = 0; i < K.P.Length; i++) { var s = LugarDaEstrela(K, i, g, y); K.P[i] = new Vector2(s.x, s.z > 0 ? s.y : -9999); if (K.Ruim[i] > 0) { K.Ruim[i] -= dt; K.P[i].y += Mathf.Sin(K.Ruim[i] * 50) * 6; } K.Acesa[i] = Mathf.Max(0, K.Acesa[i] - dt * 3); x0 = Mathf.Min(x0, s.x); x1 = Mathf.Max(x1, s.x); y0 = Mathf.Min(y0, s.y); }
-            for (int i = 0; i < K.Cresce.Length; i++) if (i < K.Vez - 1 || (K.Fim > 0 && K.C.fecha)) K.Cresce[i] = Mathf.Min(1, K.Cresce[i] + dt / 0.35f); var n = _nomeEst.parent; n.style.left = Mathf.Clamp((x0 + x1) / 2, 158, Mathf.Max(159, LivreL - 158)) - 150; n.style.top = Mathf.Max(_empe ? 128 : 78, y0 - (_e.E.constelacoesFeitas == 0 ? 96 : 76)); n.style.opacity = K.Op; _ceuEst.MarkDirtyRepaint();
+            for (int i = 0; i < K.Cresce.Length; i++) if (i < K.Vez - 1 || (K.Fim > 0 && K.C.fecha)) K.Cresce[i] = Mathf.Min(1, K.Cresce[i] + dt / 0.35f); var n = _nomeEst.parent; n.style.left = Mathf.Clamp((x0 + x1) / 2, 158, Mathf.Max(159, LivreL - 158)) - 150; n.style.top = Mathf.Max(_empe ? 128 : 78, y0 - (_e.E.constelacoesFeitas == 0 ? 96 : 76)); n.style.opacity = K.Op; PoeEstrelas(K); _ceuEst.MarkDirtyRepaint();
         }
+        // cada estrela é um desenho pronto: apagada, a da vez (pulando, com um anel chamando) e a já tocada, com brilho atrás
+        void PoeEstrelas(Ceu3 K)
+        {
+            for (int i = 0; i < K.P.Length; i++)
+            {
+                while (_estrelas.Count <= i) { var n = Ignora(new VisualElement()); n.style.position = Position.Absolute; n.style.width = n.style.height = 60; n.style.left = n.style.top = -30; _ceuEst.Insert(0, n); _estrelas.Add(n); }
+                var e = _estrelas[i]; bool feita = i < K.Vez, vez = i == K.Vez, ruim = K.Ruim[i] > 0; Troca(e, ruim ? "b_est_ruim" : feita ? "b_est_ouro" : vez ? "b_est_vez" : "b_est_fria"); float fim = K.Fim > 0 ? Mathf.Clamp01((K.Fim - i * 0.05f) / 0.45f) : 0, t = feita ? 46 * (1 + K.Acesa[i] * 0.55f + Mathf.Sin(fim * Mathf.PI) * 0.5f) : vez ? 52 + Mathf.Sin(K.T * 6) * 5 : 34 + Mathf.Sin(K.T * 2.6f + K.Fase[i]) * 2.5f, g = feita ? K.Acesa[i] * 72 + fim * 72 : vez ? Mathf.Sin(K.T * 3) * 8 : Mathf.Sin(K.T * 0.9f + K.Fase[i]) * 7;
+                Ve(e, K.P[i].y > -999); e.style.translate = new Translate(K.P[i].x, K.P[i].y); e.style.scale = new Scale(new Vector3(t / 60, t / 60, 1)); Gira(e, g); e.style.opacity = K.Op;
+            }
+            for (int i = K.P.Length; i < _estrelas.Count; i++) Ve(_estrelas[i], false);
+        }
+        readonly List<VisualElement> _estrelas = new List<VisualElement>();
+        static void Disco(Painter2D p, Vector2 m, float r, Color c) { p.fillColor = c; p.BeginPath(); p.Arc(m, r, Angle.Degrees(0), Angle.Degrees(360)); p.Fill(); }
         void PintaEstrelas(MeshGenerationContext c)
         {
-            var K = _cst; if (K == null) return; var p = c.painter2D; int q = K.P.Length; p.lineCap = LineCap.Round; for (int v = 0; v < 2; v++) for (int i = 0; i < q; i++) { float k = K.Cresce[i]; if (k <= 0 || (i == q - 1 && !K.C.fecha)) continue; var a = K.P[i]; var b = Vector2.Lerp(a, K.P[(i + 1) % q], k); p.strokeColor = v == 0 ? new Color(0.02f, 0.024f, 0.047f, 0.85f * K.Op) : new Color(1, 0.88f, 0.48f, K.Op); p.lineWidth = v == 0 ? 9.5f : 5; p.BeginPath(); p.MoveTo(a); p.LineTo(b); p.Stroke(); }
+            var K = _cst; if (K == null) return; var p = c.painter2D; int q = K.P.Length; p.lineCap = LineCap.Round;
+            // o caminho que falta, em pontinhos apagados
+            for (int i = Mathf.Max(0, K.Vez - 1); i < q; i++) { if (K.Fim > 0 || (i == q - 1 && !K.C.fecha)) break; var a = K.P[i]; var b = K.P[(i + 1) % q]; if (a.y < -999 || b.y < -999) continue; float d = Vector2.Distance(a, b); for (float x = 30; x < d - 28; x += 13) Disco(p, Vector2.Lerp(a, b, x / d), 2.2f, new Color(0.78f, 0.86f, 1, (i == K.Vez - 1 ? 0.35f + 0.45f * Mathf.Max(0, Mathf.Sin(x * 0.09f - K.T * 7)) : 0.3f) * K.Op)); }
+            // o traço já feito: contorno, dourado e miolo claro, com uma faísca que corre por ele
+            for (int v = 0; v < 3; v++) for (int i = 0; i < q; i++) { float k = K.Cresce[i]; if (k <= 0 || (i == q - 1 && !K.C.fecha)) continue; var a = K.P[i]; var b = Vector2.Lerp(a, K.P[(i + 1) % q], k); if (a.y < -999 || b.y < -999) continue; p.strokeColor = v == 0 ? new Color(0.02f, 0.024f, 0.047f, 0.9f * K.Op) : v == 1 ? new Color(1, 0.75f, 0.2f, K.Op) : new Color(1, 0.97f, 0.8f, K.Op); p.lineWidth = v == 0 ? 11 : v == 1 ? 6.5f : 2.4f; p.BeginPath(); p.MoveTo(a); p.LineTo(b); p.Stroke(); if (v == 2) { var m = Vector2.Lerp(a, b, Mathf.Repeat(K.T * 0.6f + i * 0.37f, 1)); var o = new Color(1, 1, 1, K.Op); Ponta(p, m, 7, o, false); } }
             for (int i = 0; i < q; i++)
             {
-                Color cor; float t; if (i < K.Vez) { cor = K.Fim > 0 ? H("#fff6c8") : H("#ffd36a"); t = 46 * (K.Fim > 0 ? 1 + Mathf.Min(1, K.Fim / 0.4f) * 0.35f : 1) * (1 + K.Acesa[i] * 0.5f); } else if (i == K.Vez) { cor = H("#ffe07a"); t = 52 + Mathf.Sin(K.T * 9) * 10; } else { cor = H("#cfe0ff"); t = 36 + Mathf.Sin(K.T * 3.5f + K.Fase[i]) * 5; } if (K.Ruim[i] > 0) cor = H("#ff7a7a");
-                var h = cor; h.a = 0.22f * K.Op; p.fillColor = h; p.BeginPath(); p.Arc(K.P[i], t * 0.42f, Angle.Degrees(0), Angle.Degrees(360)); p.Fill(); cor.a = K.Op; Ponta(p, K.P[i], t * 0.4f, cor, true);
+                var m = K.P[i]; if (m.y < -999) continue; bool vez = i == K.Vez, feita = i < K.Vez; Color h = feita ? H("#ffd36a") : vez ? H("#ffb84a") : H("#9db8ff"); float r = feita ? 30 : vez ? 34 : 22; h.a = 0.16f * K.Op; Disco(p, m, r, h); h.a = 0.2f * K.Op; Disco(p, m, r * 0.76f, h);
+                if (vez) { float k = Mathf.Repeat(K.T * 0.9f, 1); p.strokeColor = new Color(1, 0.88f, 0.48f, (1 - k) * K.Op); p.lineWidth = 4 * (1 - k) + 1; p.BeginPath(); p.Arc(m, 26 + 24 * k, Angle.Degrees(0), Angle.Degrees(360)); p.Stroke(); }
+                float x = K.Fim > 0 ? Mathf.Clamp01((K.Fim - i * 0.05f) / 0.6f) : feita ? 1 - K.Acesa[i] : 1; if (x > 0 && x < 1) for (int j = 0; j < 6; j++) { float a = j * Mathf.PI / 3 + i; Ponta(p, m + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (18 + 34 * x), 9 * (1 - x) + 2, new Color(1, 0.94f, 0.66f, K.Op), true); }
             }
         }
     }

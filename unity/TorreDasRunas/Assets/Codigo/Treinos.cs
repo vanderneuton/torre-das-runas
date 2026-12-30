@@ -10,7 +10,7 @@ namespace TorreDasRunas
     /// <summary>O prêmio das Runas de Memória. O recorde e a conta de treinos ficam no Despertar.</summary>
     [Serializable] public class Memoria { public double ate, vale = 1, prox; public int recorde, feitos; }
 
-    /// <summary>Treinos do mago, suas melhorias e o Toque no Compasso. Mesmas contas do jogo original.</summary>
+    /// <summary>Treinos do mago, suas melhorias e o Combo do Cajado. As contas dos treinos são as do jogo original.</summary>
     public partial class Economia
     {
         public const int NivelMaxTreino = 6; double _esferas = 1;
@@ -20,7 +20,7 @@ namespace TorreDasRunas
         void AjeitaTreinos()
         {
             if (E.treinos == null) E.treinos = new List<Treino>(); if (E.memoria == null) E.memoria = new Memoria(); if (E.memoria.vale < 1) E.memoria.vale = 1;
-            E.treinoMelhorias = Cabe(E.treinoMelhorias, D.treinoMelhorias.Length); E.compassoMelhorias = Cabe(E.compassoMelhorias, D.compassoMelhorias.Length); Seguidas = 0; _batida = -9;
+            E.treinoMelhorias = Cabe(E.treinoMelhorias, D.treinoMelhorias.Length); E.compassoMelhorias = Cabe(E.compassoMelhorias, D.compassoMelhorias.Length); Seguidas = 0; _comboEm = _descansaAte = -99;
         }
         public Treino TreinoDe(string id) { foreach (var x in E.treinos) if (x.id == id) return x; var t = new Treino { id = id }; E.treinos.Add(t); return t; }
         int MelTreino(string id) { return E.treinoMelhorias[Array.FindIndex(D.treinoMelhorias, m => m.id == id)]; }
@@ -69,7 +69,7 @@ namespace TorreDasRunas
             double v = 1 + pc / 100, dura = MinutosMemoria(certas, precisa) * 60, tem = MultMemoria; if (v >= tem) { m.vale = v; m.ate = Math.Max(v == tem ? m.ate : 0, Agora + dura); } return pc;
         }
 
-        // ---------- melhorias dos treinos e do compasso ----------
+        // ---------- melhorias dos treinos e do combo ----------
         public double CustoMelTreino(int i) { var u = D.treinoMelhorias[i]; double p = Math.Pow(u.cresce, E.treinoMelhorias[i]); return u.moeda == "i_mana" ? Math.Max(1e4, Math.Ceiling(Math.Max(ManaPorSegundo, 1) * u.segundos * p / 100) * 100) : Math.Ceiling(u.custo * p); }
         public bool ComprarMelTreino(int i)
         {
@@ -79,26 +79,25 @@ namespace TorreDasRunas
         public double CustoMelCompasso(int i) { var u = D.compassoMelhorias[i]; return Math.Ceiling(u.custo * Math.Pow(u.cresce, E.compassoMelhorias[i])); }
         public bool ComprarMelCompasso(int i) { if (E.compassoMelhorias[i] >= D.compassoMelhorias[i].max) return false; double c = CustoMelCompasso(i); if (!(E.mana >= c)) return false; E.mana -= c; E.compassoMelhorias[i]++; return true; }
 
-        // ---------- Toque no Compasso: a gema pisca a cada 0,8 s ----------
-        public const double Batida = 0.8; double _batida = -9;
-        /// <summary>Batidas seguidas acertadas. Cada uma soma +10% ao bônus.</summary>
+        // ---------- Combo do Cajado: tocar sem parar até o combo encher dá um prêmio; depois o cajado descansa um pouco ----------
+        double _comboEm = -99, _descansaAte = -99;
+        /// <summary>Toques seguidos rumo ao prêmio.</summary>
         public int Seguidas { get; private set; }
-        public int MaxSeguidas { get { return 20 + 5 * MelCompasso("max"); } }
-        public double JanelaCompasso { get { return 0.1 * (Tem("metronomo") ? 1.6 : 1); } }
-        public double BonusCompasso { get { return Math.Min(MaxSeguidas, Seguidas) * 0.1; } }
-        public static double LongeDaBatida(double agora) { double f = agora % Batida; return Math.Min(f, Batida - f); }
-        public double SegundosDoGrande { get { return 6 * MaxSeguidas * (1 + 0.75 * MelCompasso("prize")); } }
+        /// <summary>Tamanho do combo: 50, 75 com o Ritmo Arcano, 100 com o Transe Rúnico.</summary>
+        public int MaxSeguidas { get { return ComboMax; } }
+        public double DescansoDoCombo { get { return 30 - 4 * MelCompasso("max"); } }
+        public double SegundosDoGrande { get { return 1.8 * MaxSeguidas * (1 + 0.75 * MelCompasso("prize")) * (Tem("batuta") ? 2 : 1); } }
+        public double ManaDoGrande { get { return ManaPorSegundo * SegundosDoGrande + ManaPorToque * 60; } }
         public double FragmentosDoGrande { get { return HordasAbertas ? Math.Ceiling((5 + 3 * MelCompasso("prize")) * (1 + E.recorde * 0.05)) : 0; } }
-        /// <summary>Chamado depois do toque que rendeu v. Devolve quantas vezes o toque rendeu (0: fora do compasso).</summary>
-        public double Compassa(double agora, double v)
-        {
-            if (LongeDaBatida(agora) > JanelaCompasso) { Seguidas = 0; return 0; }
-            double b = Arredonda(agora / Batida); if (b != _batida) { Seguidas = b == _batida + 1 ? Seguidas + 1 : 1; _batida = b; if (Seguidas > E.maiorRitmo) E.maiorRitmo = Seguidas; }
-            double r = (Tem("batuta") ? 5 : 3) * (1 + BonusCompasso); Ganhar(v * (r - 1)); E.compassos++; return r;
-        }
-        /// <summary>A sequência chegou ao máximo: devolve a mana e os Fragmentos do prêmio, ou nulo.</summary>
-        public double[] GrandeCompasso() { if (Seguidas < MaxSeguidas) return null; var p = new[] { ManaPorSegundo * SegundosDoGrande + ManaPorToque * 60, FragmentosDoGrande }; Ganhar(p[0]); E.fragmentos += p[1]; E.grandes++; Seguidas = 0; _batida = -9; return p; }
-        /// <summary>Uma batida que passou sem toque zera a sequência. Devolve se acabou de zerar.</summary>
-        public bool PerdeCompasso(double agora) { if (Seguidas <= 0 || agora / Batida - _batida <= 1 + JanelaCompasso / Batida) return false; Seguidas = 0; return true; }
+        /// <summary>Segundos até o cajado aceitar outro combo.</summary>
+        public double FaltaDoCombo(double agora) { return Math.Max(0, _descansaAte - agora); }
+        /// <summary>Quanto ainda dá para esperar antes de perder o combo (1 = acabou de tocar, 0 = perdeu).</summary>
+        public double RestoDoCombo(double agora) { return Seguidas > 0 ? Math.Max(0, 1 - (agora - _comboEm) / JanelaDoCombo) : 0; }
+        /// <summary>Soma um toque ao combo e devolve quantos já foram (0: o cajado descansa).</summary>
+        public int SomaCombo(double agora) { if (FaltaDoCombo(agora) > 0) return 0; PerdeCombo(agora); Seguidas++; _comboEm = agora; if (Seguidas > E.maiorRitmo) E.maiorRitmo = Seguidas; return Seguidas; }
+        /// <summary>O combo encheu: devolve a mana e os Fragmentos do prêmio, ou nulo.</summary>
+        public double[] ComboCompleto(double agora) { if (Seguidas < MaxSeguidas) return null; var p = new[] { ManaDoGrande, FragmentosDoGrande }; Ganhar(p[0]); E.fragmentos += p[1]; E.grandes++; Seguidas = 0; _descansaAte = agora + DescansoDoCombo; return p; }
+        /// <summary>Ficar sem tocar zera o combo. Devolve se acabou de zerar.</summary>
+        public bool PerdeCombo(double agora) { if (Seguidas <= 0 || agora - _comboEm < JanelaDoCombo) return false; Seguidas = 0; return true; }
     }
 }

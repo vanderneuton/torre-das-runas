@@ -55,7 +55,7 @@ namespace TorreDasRunas
                 if (on) { var t = Texto("", 14, Cheia); t.style.marginBottom = 6; corpo.Add(t); _vivos.Add(() => t.text = "Faz efeito por " + Falta(a.ate[k] - _e.Agora)); }
                 if (faz) { var cheia = Trilho(corpo, H(d.cor)); var t = Texto("", 14, Ouro); t.style.marginTop = 4; t.style.marginBottom = 4; corpo.Add(t); _vivos.Add(() => { double w = a.fim - _e.Agora; cheia.style.width = Length.Percent((float)Math.Max(0, Math.Min(1, 1 - w / a.dura)) * 100); t.text = "Fica pronto em " + Falta(w); }); }
                 if (faz && n == 0) continue; var l = Fila(corpo); l.style.justifyContent = Justify.FlexEnd; if (n > 0) Botao2(l, () => "Beber", () => true, Ouro, () => AoBeberElixir?.Invoke(k)).style.marginRight = faz ? 0 : 8; if (faz) continue;
-                if (a.prepara != "") Botao2(l, () => "Caldeirão ocupado", () => false, Botao, () => { }); else if (n >= max) Botao2(l, () => "Prateleira cheia", () => false, Botao, () => { }); else Compra(l, "i_r1", () => "Preparar 1", () => _e.RunasLivres >= 1, () => AoPrepararElixir?.Invoke(k));
+                if (a.prepara != "") Botao2(l, () => "Caldeirão ocupado", () => false, Botao, () => { }); else if (n >= max) Botao2(l, () => "Prateleira cheia", () => false, Botao, () => { }); else Compra(l, "i_rune", () => "Preparar 1", () => _e.RunasLivres >= 1, () => AoPrepararElixir?.Invoke(k));
             }
         }
 

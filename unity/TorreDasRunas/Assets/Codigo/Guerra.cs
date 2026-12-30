@@ -81,7 +81,7 @@ namespace TorreDasRunas
         /// <summary>A magia que leva a muralha até o lugar novo.</summary>
         public void AneisDoCastelo(float r) { Anel(Vector3.zero, r, H("#b59cff")); Depois(0.35f, () => Anel(Vector3.zero, r + 2, H("#7fe3d4"))); Depois(0.7f, () => Anel(Vector3.zero, r + 4, H("#ffd36a"))); }
         public void Onda() { Anel(Vector3.zero, SR, H("#7fe3d4")); }
-        public Action<int, DadoRaridade> AoAcharReliquia;
+        public Action<int, DadoRaridade> AoAcharReliquia; public int HordaPerdida;
         public override void Reliquia(Inimigo e, int qual, DadoRaridade rar) { var c = H(rar.cor); _ef.Estoura(Em(e, 1.5f), 26, c); Anel(Em(e), 4, c); Fala?.Invoke("Relíquia " + rar.nome + "!", Em(e, 4), c); AoAcharReliquia?.Invoke(qual, rar); }
         public override void Bestiario(Inimigo e, bool nova, int estrelas) { Fala?.Invoke(nova ? "Nova criatura no Bestiário" : "Estrela no Bestiário", Em(e, 5), H("#ffd36a")); }
         public override void Invoca(Inimigo e) { Anel(Em(e), 6, H("#7fe3ff")); _ef.Estoura(Em(e, 1.5f), 24, H("#bff4ff")); Fala?.Invoke("O Lich ergue os mortos!", Em(e, 5), H("#7fe3ff")); }

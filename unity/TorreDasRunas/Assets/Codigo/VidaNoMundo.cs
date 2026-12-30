@@ -36,13 +36,14 @@ namespace TorreDasRunas
             var mapa = new Dictionary<int, Transform>(); _dragao = c.Monta(c.Raiz["dragao_longe"], _raiz, mapa); foreach (var t in mapa.Values) { if (t.name == "asa0") _da0 = t; if (t.name == "asa1") _da1 = t; }
             _somb = new Quadros(c, _raiz, "sombras", 120, c.Luz); _somb.M.renderQueue = 2985; _luz = new Quadros(c, _raiz, "janelas ao longe", Mathf.Max(1, a.luzes.Length / 3), c.Luz, true); _poeira = new Quadros(c, _raiz, "poeira de magia", 70, Resources.Load<Texture2D>("Efeitos/estrela"), true);
             _coroa = new Quadros(c, _raiz, "coroa da série", 20, c.Luz);
+            for (int i = 0; i < _vis.Length; i++) { _vis[i] = new Visita { B = Asas("passaro", 0.13f, 0.08f, 0.08f), T = 1.5f + i * 1.3f }; _vis[i].B.T.localScale = Vector3.one * 1.45f; Ve(_vis[i].B.T, false); } _cad = new Quadros(c, _raiz, "estrelas cadentes", 90, c.Luz, true); _enx = new Quadros(c, _raiz, "enxames de vagalumes", 220, c.Luz, true);
             foreach (var h in _cham) { var q = System.Array.Find(a.chamines, x => x.id == h.Id); h.P = new Vector3(q.x, q.y, q.z); }
         }
 
         /// <summary>fervor = toques seguidos dividido por 50; focado = a câmera está olhando um lugar do reino.</summary>
         public void Passo(float dt, float t, bool guerra, float fervor, bool focado = false)
         {
-            float n = _m.Noite; _c1 += (fervor - _c1) * Mathf.Min(1, dt * 5); fervor = _c1; Passaros(dt, t, !guerra && n < 0.6f); Borboletas(t, !guerra && n < 0.5f); Fumaca(dt, guerra); Longe(t, n, guerra, focado); Chao(); Poeira(dt, t, n, guerra);
+            float n = _m.Noite; _c1 += (fervor - _c1) * Mathf.Min(1, dt * 5); fervor = _c1; Passaros(dt, t, !guerra && n < 0.6f); Borboletas(t, !guerra && n < 0.5f); Fumaca(dt, guerra); Visitas(dt, t, !guerra && n < 0.55f); Noite(dt, t, n, guerra, focado); Longe(t, n, guerra, focado); Chao(); Poeira(dt, t, n, guerra);
         }
         void Passaros(float dt, float t, bool ve)
         {
@@ -50,9 +51,52 @@ namespace TorreDasRunas
             {
                 _ba[f] += Bs[f] * dt; float dir = Mathf.Sign(Bs[f]); for (int k = 0; k < 7; k++, i++)
                 {
-                    var b = _pas[i]; Ve(b.T, ve); if (!ve) continue; int fila = (k + 1) / 2; float lado = k % 2 == 1 ? 1 : -1, a = _ba[f] - dir * fila * 0.1f, r = Br[f] + lado * fila * 4.6f; b.T.localPosition = Eixo.P(Mathf.Cos(a) * r, Bh[f] + Mathf.Sin(t * 0.7f + _ba[f] * 3) * 1.2f - fila * 0.2f, Mathf.Sin(a) * r); b.T.localRotation = Eixo.XYZ(0, -a + (dir > 0 ? 0 : Mathf.PI), 0); Bate(b, 0.12f + Mathf.Sin(t * 9 + k * 1.7f + Br[f]) * 0.6f);
+                    var b = _pas[i]; Ve(b.T, ve); if (!ve) continue; int fila = (k + 1) / 2; float lado = k % 2 == 1 ? 1 : -1, a = _ba[f] - dir * fila * 0.1f, r = Br[f] + lado * fila * 4.6f; b.T.localPosition = Eixo.P(Mathf.Cos(a) * r, Bh[f] + Mathf.Sin(t * 0.7f + _ba[f] * 3) * 1.2f - fila * 0.2f, Mathf.Sin(a) * r); b.T.localRotation = Eixo.XYZ(0, -a + (dir > 0 ? 0 : Mathf.PI), 0); float bate = Mathf.Clamp01(Mathf.Sin(t * 0.9f + _ba[f] * 4 - fila * 0.35f) * 3 + 1.4f); Bate(b, Mathf.Lerp(0.16f + 0.05f * Mathf.Sin(t * 2 + k), 0.12f + Mathf.Sin(t * 10 + k * 1.7f + Br[f]) * 0.75f, bate));
                 }
             }
+        }
+        // ---------- passarinhos que pousam na torre ----------
+        class Visita { public Bicho B; public int St; public float T, Dur, A, Olha, Pula = 9; public Vector3 De, Para; } readonly Visita[] _vis = new Visita[5];
+        Vector3 Poleiro(float a) { float r = Poleiros * _c.A.medidas.TS; return new Vector3(Mathf.Sin(a) * r, _m.TH + AltoDoPoleiro, Mathf.Cos(a) * r); }
+        public static float Poleiros = 4.2f, AltoDoPoleiro = 2.5f;
+        void Visitas(float dt, float t, bool dia)
+        {
+            // 0 longe, 1 chegando, 2 pousado, 3 indo embora. Toques seguidos assustam os passarinhos
+            for (int i = 0; i < _vis.Length; i++)
+            {
+                var v = _vis[i]; v.T -= dt; if (v.St == 0) { if (v.T > 0 || !dia || _c1 > 0.12f) continue; v.A = (36 + 72 * i + (Random.value - 0.5f) * 14) * Mathf.Deg2Rad; v.Para = Poleiro(v.A); float d = v.A + (Random.value - 0.5f) * 1.6f; v.De = new Vector3(Mathf.Sin(d) * 60, _m.TH + 16 + Random.value * 10, Mathf.Cos(d) * 60); v.St = 1; v.T = v.Dur = 3.4f + Random.value; Ve(v.B.T, true); }
+                if (v.St == 2 && (v.T <= 0 || !dia || _c1 > 0.12f)) { float d = v.A + (Random.value - 0.5f) * 1.4f; v.De = v.Para; v.Para = new Vector3(Mathf.Sin(d) * 65, _m.TH + 20 + Random.value * 12, Mathf.Cos(d) * 65); v.St = 3; v.T = v.Dur = 2.6f + Random.value * 0.8f; }
+                Vector3 p; float yaw, asa, pende = 0; if (v.St == 2)
+                {
+                    v.Pula += dt; if (v.Pula > 9) { v.Pula = 0; v.Olha = (Random.value - 0.5f) * 2.4f; } if (v.Pula > 0.9f + i * 0.25f && v.Pula < 5) v.Pula = 9 - Random.value * 1.6f - 0.01f; float s = Mathf.Clamp01(v.Pula / 0.28f); p = Poleiro(v.A) + Vector3.up * (Mathf.Sin(s * Mathf.PI) * 0.35f); yaw = v.A + v.Olha; asa = -0.9f + Mathf.Sin(s * Mathf.PI) * 1.2f; pende = Mathf.Max(0, Mathf.Sin(t * 1.3f + i * 2)) > 0.8f ? 0.5f * Mathf.Abs(Mathf.Sin(t * 9)) : 0;
+                }
+                else
+                {
+                    float k = 1 - Mathf.Max(0, v.T) / v.Dur, e = v.St == 1 ? 1 - (1 - k) * (1 - k) : k * k, k2 = Mathf.Min(1, k + 0.02f), e2 = v.St == 1 ? 1 - (1 - k2) * (1 - k2) : k2 * k2; Vector3 F(float x) { var q = Vector3.Lerp(v.De, v.Para, x); q.y += Mathf.Sin(x * Mathf.PI) * (v.St == 1 ? -4 : 3); var l = Vector3.Cross(v.Para - v.De, Vector3.up).normalized; return q + l * (Mathf.Sin(x * Mathf.PI) * 9 * (i % 2 == 0 ? 1 : -1)); }
+                    p = F(e); var dir = F(e2) - p; yaw = dir.sqrMagnitude > 1e-6f ? Mathf.Atan2(dir.x, dir.z) : v.A; asa = 0.1f + Mathf.Sin(t * 17 + i) * 0.85f; if (v.T <= 0) { if (v.St == 1) { v.St = 2; v.T = 9 + Random.value * 16; v.Pula = 0; } else { v.St = 0; v.T = 4 + Random.value * 14; Ve(v.B.T, false); continue; } }
+                }
+                v.B.T.localPosition = p; v.B.T.localRotation = Quaternion.Euler(pende * 57, yaw * Mathf.Rad2Deg, 0); Bate(v.B, asa); var dobra = v.St == 2 && v.Pula > 0.28f ? new Vector3(0.5f, 1, 0.8f) : Vector3.one; v.B.A0.localScale = v.B.A1.localScale = dobra;
+            }
+        }
+        // ---------- noite: estrelas cadentes e enxames de vagalumes ----------
+        struct Cadente { public Vector3 P, V; public float T, L; } readonly Cadente[] _cs = new Cadente[8]; float _csT = 4; readonly Quadros _cad, _enx;
+        void Noite(float dt, float t, float n, bool guerra, bool focado)
+        {
+            float k = guerra ? 0 : Mathf.Clamp01((n - 0.5f) * 3); _cad.Comeca(_m.Cam); if (k > 0)
+            {
+                var c = _m.Cam.transform; float tg = Mathf.Tan(_m.Cam.fieldOfView * 0.5f * Mathf.Deg2Rad); if ((_csT -= dt) <= 0) { bool chuva = Random.value < 0.25f; int q = chuva ? 6 : 1; _csT = 3.5f + Random.value * 5; for (int j = 0; j < _cs.Length && q > 0; j++) if (_cs[j].L <= 0) { float lado = Random.value < 0.5f ? 1 : -1; var d = c.forward + c.right * ((Random.value - 0.5f) * 1.7f * tg) + c.up * (tg * (0.86f + Random.value * 0.16f)); _cs[j] = new Cadente { P = c.position + d.normalized * 165, V = c.right * lado * (62 + Random.value * 28) - c.up * (14 + Random.value * 12), L = 1.1f + Random.value * 0.5f, T = chuva ? -q * 0.28f : 0 }; q--; } }
+                for (int j = 0; j < _cs.Length; j++)
+                {
+                    var s = _cs[j]; if (s.L <= 0) continue; s.T += dt; if (s.T > s.L) { s.L = 0; _cs[j] = s; continue; } if (s.T > 0) { s.P += s.V * dt; float f = Mathf.Sin(s.T / s.L * Mathf.PI) * k; for (int g = 0; g < 7; g++) _cad.Risco(s.P - s.V * (0.075f * g), s.P - s.V * (0.075f * (g + 1)), 2.6f * (1 - g / 7f), new Color(0.75f, 0.93f, 1, f * (1 - g / 7f))); _cad.Poe(s.P, 8, 8, new Color(0.7f, 0.9f, 1, f)); _cad.Poe(s.P, 3.8f, 3.8f, new Color(1, 1, 1, f)); } _cs[j] = s;
+                }
+            }
+            _cad.Fim(); _enx.Comeca(_m.Cam); k = guerra ? 0 : Mathf.Clamp01((n - 0.35f) * 3); if (k > 0) for (int e = 0; e < 4; e++)
+                {
+                    // cada enxame passeia devagar e pisca em onda, como se conversasse
+                    float a = e * 1.57f + t * 0.035f * (e % 2 == 0 ? 1 : -1), r = 13 + e * 5 + Mathf.Sin(t * 0.21f + e) * 3; var o = Eixo.P(Mathf.Sin(a) * r, 2.6f + Mathf.Sin(t * 0.4f + e * 2) * 0.8f, Mathf.Cos(a) * r);
+                    for (int j = 0; j < 14; j++) for (int g = 0; g < 3; g++) { float u = t - g * 0.13f, w = j * 2.4f, q = 1.2f + 2.6f * ((j * 7) % 14) / 14f; var p = o + new Vector3(Mathf.Sin(u * (0.7f + j % 3 * 0.2f) + w) * q, Mathf.Sin(u * 1.1f + w * 1.7f) * 1.5f, Mathf.Cos(u * (0.6f + j % 4 * 0.15f) + w * 1.3f) * q); float b = 0.25f + 0.75f * Mathf.Pow(0.5f + 0.5f * Mathf.Sin(t * 2.2f - j * 0.45f + e), 2), s = (0.75f + 0.5f * b) * (1 - g * 0.28f); _enx.Poe(p, s, s, new Color(0.8f, 1, 0.4f, b * k * (g == 0 ? 0.95f : 0.35f / g))); }
+                }
+            _enx.Fim();
         }
         static void Bate(Bicho b, float a) { b.A0.localRotation = Eixo.XYZ(0, 0, -a); b.A1.localRotation = Eixo.XYZ(0, 0, a); }
         void Borboletas(float t, bool ve)

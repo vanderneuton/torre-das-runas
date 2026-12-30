@@ -27,7 +27,7 @@ namespace TorreDasRunas
         public Action<string, DadoContrato, double> AoContrato; // chegou, cumpriu ou perdeu
         public DadoContrato ContratoAtual { get { return E.contrato.id == "" ? null : Array.Find(D.contratos, x => x.id == E.contrato.id); } }
         public DadoContrato ContratoOferta { get { return E.contrato.id == "" && E.contrato.oferta >= 0 ? D.contratos[E.contrato.oferta] : null; } }
-        double Conta(DadoContrato c) { switch (c.id) { case "toques": return E.toques; case "cometas": return E.cometas; case "mana": return E.manaTorre; case "erupcoes": return E.erupcoes; case "compassos": return E.compassos; default: return E.rajadas; } }
+        double Conta(DadoContrato c) { switch (c.id) { case "toques": return E.toques; case "cometas": return E.cometas; case "mana": return E.manaTorre; case "erupcoes": return E.erupcoes; case "compassos": return E.grandes; default: return E.rajadas; } }
         public double MetaContrato(DadoContrato c) { return c.id == "mana" ? Math.Max(1000, ManaPorSegundo * 900) : c.meta; }
         public double PrazoContrato(DadoContrato c) { return c.minutos * 60 * (Tem("lacre") ? 1.5 : 1); }
         public double PremioContrato(DadoContrato c) { return ManaDeAgora * c.premio * (Tem("conselheiro") ? 2 : 1); }

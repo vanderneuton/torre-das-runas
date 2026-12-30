@@ -7,10 +7,11 @@ namespace TorreDasRunas
     /// <summary>A muralha, o gramado e os lugares que a Expansão do Castelo abre. Quando o castelo cresce, a muralha desliza até o lugar novo soltando faíscas, e o escudo vai junto.</summary>
     public class CasteloNoMundo
     {
-        readonly Cena _c; readonly Mundo _m; readonly Efeitos _ef; readonly Economia _e; readonly Transform _raiz, _jardim, _poco, _lago; Transform _muro, _grama; int _nivel; float _de, _para, _k = 1;
+        readonly Cena _c; readonly Mundo _m; readonly Efeitos _ef; readonly Economia _e; readonly Transform _raiz, _jardim, _poco, _lago; Transform _muro, _grama; int _nivel; float _de, _para, _k = 1, _ergue = -1, _pousa;
         static readonly Color[] Cores = { H("#b59cff"), H("#7fe3d4"), H("#ffd36a") }; static Color H(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
         /// <summary>A muralha começou a crescer (ou a encolher) até este raio.</summary>
-        public Action<float> AoMexer; public bool Mexendo { get { return _k < 1; } }
+        public Action<float> AoMexer; /// <summary>A muralha assentou no chão pela primeira vez.</summary>
+        public Action AoErguer; public bool Mexendo { get { return _k < 1; } }
 
         public CasteloNoMundo(Cena c, Transform raiz, Mundo m, Efeitos ef, Economia e) { _c = c; _m = m; _ef = ef; _e = e; _raiz = raiz; _jardim = Lugar("jardim"); _poco = Lugar("poco"); _lago = Lugar("lago"); Troca(false); }
         Transform Lugar(string grupo) { var t = Novo(grupo + " do castelo"); _c.MontaGrupo(grupo, t); return t; }
@@ -26,9 +27,17 @@ namespace TorreDasRunas
             Liga(_jardim, _e.JardimAberto); Liga(_poco, _e.PocoAberto); Liga(_lago, _e.LagoAberto); Shader.SetGlobalVector("_Trilhas", new Vector4(_e.JardimAberto ? 1 : 0, _e.PocoAberto ? 1 : 0, _e.LagoAberto ? 1 : 0, 0)); Estica();
             if (magia) AoMexer?.Invoke(_para);
         }
-        void Estica() { float e = _k * _k * (3 - 2 * _k), r = _de + (_para - _de) * e; _m.Muro = r; _muro.localScale = new Vector3(r / _para, 1, r / _para); }
+        void Estica() { float e = _k * _k * (3 - 2 * _k), r = _de + (_para - _de) * e; _m.Muro = r; PoeMuro(); }
+        // sem hordas não há muralha. Quando elas despertam, a muralha desce do céu feita de luz e assenta em volta da torre
+        void PoeMuro() { float g = Mathf.Max(0, _ergue), c = 1 - g, s = _m.Muro / _para * (1 + 0.14f * c * c), q = _pousa > 0 ? 0.1f * Mathf.Sin(_pousa * 18) * _pousa : 0; Liga(_muro, g > 0.01f); _muro.localScale = new Vector3(s, (0.4f + 0.6f * g) * (1 - q), s); _muro.localPosition = new Vector3(0, 26 * c * c, 0); }
+        void Faisca(float a, float y, int n) { float r = _m.Muro; _ef.Estoura(new Vector3(Mathf.Sin(a) * r, y, Mathf.Cos(a) * r), n, Cores[UnityEngine.Random.Range(0, 3)]); }
         public void Passo(float dt)
         {
+            float quer = _e.HordasAbertas ? 1 : 0; if (_ergue < 0) { _ergue = quer; PoeMuro(); } _pousa = Mathf.Max(0, _pousa - dt * 1.6f);
+            if (_ergue != quer || _pousa > 0)
+            {
+                bool vem = quer > _ergue; _ergue = Mathf.MoveTowards(_ergue, quer, dt / (vem ? 1.9f : 0.8f)); if (vem && _ergue >= 1) { _pousa = 1; _m.Treme(0.45f); for (int i = 0; i < 16; i++) Faisca(i * Mathf.PI / 8, 1, 10); AoErguer?.Invoke(); } else if (_ergue != quer) for (float n = dt * 60; n > 0; n--) if (UnityEngine.Random.value < n) Faisca(UnityEngine.Random.value * 6.28f, 2 + 24 * (1 - _ergue) * (1 - _ergue), 3); PoeMuro();
+            }
             if (_nivel != _e.Castelo) Troca(true); if (_k >= 1) return; _k = Mathf.Min(1, _k + dt / 2.6f);
             if (UnityEngine.Random.value < dt * 30) { float a = UnityEngine.Random.value * 6.28f, r = _m.Muro; _ef.Estoura(new Vector3(Mathf.Sin(a) * r, 5, Mathf.Cos(a) * r), 4, Cores[UnityEngine.Random.Range(0, 3)]); } Estica();
         }

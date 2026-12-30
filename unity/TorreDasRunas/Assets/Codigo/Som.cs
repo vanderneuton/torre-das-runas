@@ -74,6 +74,45 @@ namespace TorreDasRunas
         }
         /// <summary>Trovão: longe (0,5) ou em cima da torre (1).</summary>
         public void Trovao(float k) { string nome = k > 0.8f ? "trovao" : "trovao longe"; if (!_c.TryGetValue(nome, out var clip)) { var b = new float[(int)(2.4f * Taxa)]; Chiado(b, 0, k > 0.8f ? 5000 : 900, 90, 0.35f * k, 1.6f); Tom(b, 0.05f, 85, 32, 0.32f * k, 1.4f, 0); Chiado(b, 0.5f, 500, 60, 0.3f * k, 1.8f); for (int i = 0; i < Taxa / 50; i++) b[b.Length - 1 - i] *= i / (Taxa / 50f); clip = AudioClip.Create(nome, b.Length, 1, Taxa, false); clip.SetData(Forte(b), 0); _c[nome] = clip; } _s.PlayOneShot(clip); }
+        // ---------- combo e duelo ----------
+        void Faz(string nome, float dur, System.Action<float[]> como) { if (!_c.TryGetValue(nome, out var clip)) { var b = new float[(int)(dur * Taxa)]; como(b); for (int i = 0; i < Taxa / 50; i++) b[b.Length - 1 - i] *= i / (Taxa / 50f); clip = AudioClip.Create(nome, b.Length, 1, Taxa, false); clip.SetData(Forte(b), 0); _c[nome] = clip; } _s.PlayOneShot(clip); }
+        /// <summary>A cada 10 toques seguidos, um acorde um degrau mais alto.</summary>
+        public void Combo(int n) { int k = Mathf.Clamp(n - 1, 0, 9), m = 67 + Penta[k % 5] + 12 * (k / 5); Toca("combo" + k, 0.13f, 0.6f, 0.05f, m, m + 7); }
+        public void ComboCompleto() { Toca("combo completo", 0.13f, 1.4f, 0.07f, 67, 72, 76, 79, 84, 88, 91); }
+        // estalo elétrico: faíscas curtas e soltas em cima de um chiado agudo
+        static void Estalos(float[] b, float em, float dur, float vol, float porSeg, int semente)
+        {
+            var r = new System.Random(semente); int o = (int)(em * Taxa), n = (int)(dur * Taxa); float v = 0, y = 0; for (int i = 0; i < n && o + i < b.Length; i++) { if (r.NextDouble() < porSeg / Taxa) v = 0.5f + 0.5f * (float)r.NextDouble(); v *= 0.9965f; float x = (float)r.NextDouble() * 2 - 1, alto = x - y; y = x * 0.6f + y * 0.4f; b[o + i] += alto * v * vol * (1 - i / (float)n * 0.7f); }
+        }
+        public void DueloCarga() { Faz("duelo carga", 1.5f, b => { Tom(b, 0, 70, 620, 0.09f, 1.2f, 2); Tom(b, 0, 140, 1240, 0.05f, 1.2f, 1); Chiado(b, 0, 300, 5200, 0.13f, 1.2f); Estalos(b, 0.3f, 0.9f, 0.13f, 26, 3); }); }
+        public void DueloChoque() { Faz("duelo choque", 1.9f, b => { Tom(b, 0, 120, 30, 0.42f, 0.8f, 0); Chiado(b, 0, 7500, 160, 0.34f, 0.9f); Tom(b, 0, 1900, 120, 0.1f, 0.3f, 2); Estalos(b, 0, 1.2f, 0.26f, 60, 5); Sino(b, 0.03f, 79, 0.06f, 1.2f); Sino(b, 0.03f, 86, 0.05f, 1.2f); }); }
+        /// <summary>Descarga a cada toque: o tom sobe quando o choque se aproxima do rival.</summary>
+        public void DueloToque(float pos)
+        {
+            int k = Mathf.Clamp((int)(pos * 10), 0, 9); Faz("duelo toque" + k, 0.34f, b => { float f = 520 * Mathf.Pow(2, k / 7f); Tom(b, 0, f * 2.6f, f * 0.55f, 0.13f, 0.13f, 2); Tom(b, 0, 170, 60, 0.2f, 0.12f, 0); Estalos(b, 0, 0.26f, 0.2f, 90, 11 + k); Sino(b, 0.01f, 76 + k, 0.05f, 0.3f); });
+        }
+        public void DueloFim(bool venceu)
+        {
+            if (venceu) Faz("duelo vencido", 2.8f, b => { Tom(b, 0, 150, 28, 0.42f, 1, 0); Chiado(b, 0, 8000, 140, 0.34f, 1.1f); Estalos(b, 0, 0.9f, 0.2f, 70, 21); int[] n = { 67, 72, 76, 79, 84 }; for (int i = 0; i < 5; i++) Sino(b, 0.22f + i * 0.09f, n[i], 0.13f, 1.6f); });
+            else Faz("duelo perdido", 1.8f, b => { Tom(b, 0, 420, 50, 0.16f, 0.9f, 2); Chiado(b, 0, 3200, 120, 0.22f, 0.8f); int[] n = { 64, 60, 57 }; for (int i = 0; i < 3; i++) Sino(b, 0.12f + i * 0.2f, n[i], 0.11f, 1); });
+        }
+        // o zumbido dos raios enquanto o duelo dura: 2 segundos em laço, sem emenda
+        AudioSource _zum; float _zv;
+        public void DueloRaio(bool ligado, float pos, float dt)
+        {
+            if (!ligado && _zv <= 0) return; if (_zum == null)
+            {
+                _zum = _s.gameObject.AddComponent<AudioSource>(); _zum.playOnAwake = false; _zum.spatialBlend = 0; _zum.loop = true; int n = Taxa * 2; var b = new float[n]; var r = new System.Random(9); float v = 0, y = 0;
+                for (int i = 0; i < n; i++)
+                {
+                    // graves em voltas inteiras fecham o laço; os estalos somem antes da emenda
+                    double t = i / (double)Taxa * 2 * System.Math.PI; float x = 0.11f * Mathf.Sin((float)(t * 55 % (2 * System.Math.PI))) + 0.08f * Mathf.Sin((float)(t * 110.5 % (2 * System.Math.PI))) + 0.05f * Mathf.Sin((float)(t * 220 % (2 * System.Math.PI))); x = Mathf.Clamp(x * 2.4f, -0.2f, 0.2f) * (0.8f + 0.2f * Mathf.Sin((float)(t * 13 % (2 * System.Math.PI))));
+                    if (i < n - 6000 && r.NextDouble() < 34.0 / Taxa) v = 0.4f + 0.6f * (float)r.NextDouble(); v *= 0.9968f; float a = (float)r.NextDouble() * 2 - 1; x += (a - y) * v * 0.16f * Mathf.Min(1, (n - i) / 3000f); y = y * 0.5f + a * 0.5f; b[i] = x;
+                }
+                var clip = AudioClip.Create("raios do duelo", n, 1, Taxa, false); clip.SetData(Forte(b), 0); _zum.clip = clip;
+            }
+            _zv = Mathf.MoveTowards(_zv, ligado ? 1 : 0, dt * (ligado ? 6 : 3)); if (_zv > 0 && !_zum.isPlaying) _zum.Play(); if (_zv <= 0) { _zum.Stop(); return; } _zum.volume = Volume * _zv * 0.55f; _zum.pitch = 0.85f + 0.45f * pos;
+        }
         public void Despertar() { Toca("despertar", 0.14f, 2.4f, 0.16f, 48, 55, 60, 64, 67, 72, 79, 84); }
     }
 }

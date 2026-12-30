@@ -18,19 +18,19 @@ namespace TorreDasRunas
         }
         void MontaReino()
         {
-            var bar = Linha(_lista.contentContainer); bar.style.flexShrink = 0; bar.style.marginBottom = 10; for (int i = 0; i < 3; i++) { int k = i; bool on = i == _reino; var b = Meio(Caixa(new VisualElement(), on ? H("#7fe3a0") : H("#24503a"), 11)); b.style.flexGrow = 1; b.style.flexBasis = 0; b.style.marginLeft = b.style.marginRight = 2; b.style.height = 38; b.Add(Titulo(ReinoNome[i], 15, on ? Tinta : Creme)); Clica(b, () => { _reino = k; _assina = ""; _lista.scrollOffset = Vector2.zero; Atualiza(); }); bar.Add(b); }
+            var bar = Linha(_lista.contentContainer); bar.style.flexShrink = 0; bar.style.marginBottom = 7; for (int i = 0; i < 3; i++) { int k = i; bool on = i == _reino; var b = Meio(Caixa(new VisualElement(), on ? H("#7fe3a0") : H("#24503a"), 11)); b.style.flexGrow = 1; b.style.flexBasis = 0; b.style.marginLeft = b.style.marginRight = 2; b.style.height = AltoBotao; b.Add(Titulo(ReinoNome[i], 15, on ? Tinta : Creme)); Clica(b, () => { _reino = k; _assina = ""; _lista.scrollOffset = Vector2.zero; Atualiza(); }); bar.Add(b); }
             if (_reino == 0) Vilarejos(); else if (_reino == 1) Reinos(); else Fortaleza();
         }
         // cartão grande: foto do lugar como ele está no mapa, nome e medidor
         VisualElement CartaoLugar(string id, string foto, Color cor, string nome, int n, int max, bool coracao, bool apagado)
         {
-            var c = Caixa(new VisualElement(), Cartao, 14); c.style.flexShrink = 0; c.style.overflow = Overflow.Hidden; c.style.marginBottom = 11; if (LugarVisto == id) c.style.borderLeftColor = c.style.borderRightColor = c.style.borderTopColor = c.style.borderBottomColor = Ouro; _lista.Add(c);
-            var q = Meio(new VisualElement()); q.style.height = 186; q.style.flexShrink = 0; q.style.overflow = Overflow.Hidden; q.style.backgroundColor = cor; q.style.borderBottomWidth = 2; q.style.borderBottomColor = Tinta; Raios(q, Color.Lerp(cor, Color.white, 0.16f)); var im = Imagem(foto, 280, 175); if (apagado) im.style.opacity = 0.6f; q.Add(im); c.Add(q); { var b = Folga(Meio(Caixa(Solto(q, Livre, Livre, 8, 8), Azul, 11)), 12, 0); b.style.height = 34; b.Add(Titulo(LugarVisto == id ? "Voltar" : "Ver no mapa", 14, Creme)); Clica(b, () => AoVerLugar?.Invoke(id)); }
-            var p = Folga(new VisualElement(), 12, 10); c.Add(p); var l = Linha(p); l.style.justifyContent = Justify.SpaceBetween; l.style.marginBottom = 5; var t = Titulo(nome, 20, Creme); t.style.flexShrink = 1; l.Add(t); var m = Linha(l); for (int i = 0; i < max; i++) { if (coracao) { var x = Icone("i_heart", 21, 0); if (i >= n) x.style.opacity = 0.22f; m.Add(x); } else { var x = Caixa(new VisualElement(), i < n ? Ouro : Tinta, 7); x.style.width = x.style.height = 15; x.style.marginLeft = 3; m.Add(x); } } return p;
+            var c = Caixa(new VisualElement(), Cartao, 14); c.style.flexShrink = 0; c.style.overflow = Overflow.Hidden; c.style.marginBottom = 7; if (LugarVisto == id) c.style.borderLeftColor = c.style.borderRightColor = c.style.borderTopColor = c.style.borderBottomColor = Ouro; _lista.Add(c);
+            var q = Meio(new VisualElement()); q.style.height = 124; q.style.flexShrink = 0; q.style.overflow = Overflow.Hidden; q.style.backgroundColor = cor; q.style.borderBottomWidth = 2; q.style.borderBottomColor = Tinta; Raios(q, Color.Lerp(cor, Color.white, 0.16f)); var im = Imagem(foto, 190, 119); if (apagado) im.style.opacity = 0.6f; q.Add(im); c.Add(q); { var b = Folga(Meio(Caixa(Solto(q, Livre, Livre, 8, 8), Azul, 11)), 12, 0); b.style.height = AltoBotao; b.Add(Titulo(LugarVisto == id ? "Voltar" : "Ver no mapa", 14, Creme)); Clica(b, () => AoVerLugar?.Invoke(id)); }
+            var p = Folga(new VisualElement(), 10, 6); c.Add(p); var l = Linha(p); l.style.justifyContent = Justify.SpaceBetween; l.style.marginBottom = 5; var t = Titulo(nome, 18, Creme); t.style.flexShrink = 1; l.Add(t); var m = Linha(l); for (int i = 0; i < max; i++) { if (coracao) { var x = Icone("i_heart", 21, 0); if (i >= n) x.style.opacity = 0.22f; m.Add(x); } else { var x = Caixa(new VisualElement(), i < n ? Ouro : Tinta, 7); x.style.width = x.style.height = 15; x.style.marginLeft = 3; m.Add(x); } } return p;
         }
         VisualElement Faixinha(VisualElement p, bool ok, string titulo, string sub, out Label menor)
         {
-            var f = Caixa(new VisualElement(), ok ? H("#24603f") : Escura, 11); f.style.flexDirection = FlexDirection.Row; f.style.alignItems = Align.Center; f.style.justifyContent = Justify.SpaceBetween; f.style.marginTop = 7; f.style.paddingLeft = 10; f.style.paddingRight = 7; f.style.paddingTop = 6; f.style.paddingBottom = 6; f.style.minHeight = 48; p.Add(f);
+            var f = Caixa(new VisualElement(), ok ? H("#24603f") : Escura, 11); f.style.flexDirection = FlexDirection.Row; f.style.alignItems = Align.Center; f.style.justifyContent = Justify.SpaceBetween; f.style.marginTop = 5; f.style.paddingLeft = 10; f.style.paddingRight = 6; f.style.paddingTop = f.style.paddingBottom = 3; f.style.minHeight = 38; p.Add(f);
             var t = new VisualElement(); t.style.flexShrink = 1; t.style.flexGrow = 1; t.style.flexBasis = 0; t.style.marginRight = 8; f.Add(t); if (titulo != "") t.Add(Texto(titulo, 14, Creme)); menor = Texto(sub, 13, Claro); if (sub != null) t.Add(menor); return f;
         }
         void Vilarejos()
@@ -75,7 +75,7 @@ namespace TorreDasRunas
         bool _emCerco;
         void MontaPlacasDoReino()
         {
-            _sairReino = Meio(Caixa(new VisualElement(), Botao, 12)); _sairReino.style.position = Position.Absolute; _sairReino.style.width = 220; _sairReino.style.height = 46; _sairReino.Add(Titulo("Voltar para a torre", 18, Tinta)); Clica(_sairReino, () => AoVerLugar?.Invoke("")); Ve(_sairReino, false); _raiz.Insert(_raiz.IndexOf(_livro), _sairReino);
+            _sairReino = BotaoDaTorre(() => AoVerLugar?.Invoke("")); _raiz.Insert(_raiz.IndexOf(_livro), _sairReino);
             _cerco = Ignora(Caixa(new VisualElement(), Barra, 14)); _cerco.style.position = Position.Absolute; _cerco.style.width = 330; _cerco.style.paddingLeft = _cerco.style.paddingRight = 12; _cerco.style.paddingTop = 7; _cerco.style.paddingBottom = 9; var l = Linha(_cerco); l.style.justifyContent = Justify.SpaceBetween; l.Add(_cercoT = Titulo("", 19, Creme)); _cercoVidas = Linha(l); var f = Caixa(new VisualElement(), Tinta, 9); f.style.height = 20; f.style.marginTop = 5; f.style.overflow = Overflow.Hidden; _cercoCheio = new VisualElement(); _cercoCheio.style.height = Length.Percent(100); _cercoCheio.style.backgroundColor = H("#a04aff"); f.Add(_cercoCheio); _cerco.Add(f); var d = Centro(Texto("Toque nos orbes antes que disparem", 13, Claro)); d.style.marginTop = 5; _cerco.Add(d); Ve(_cerco, false); _raiz.Insert(_raiz.IndexOf(_livro), _cerco);
         }
         public void Cerco(bool on, int torre, int vidas, int max, float feito)
@@ -84,7 +84,7 @@ namespace TorreDasRunas
         }
         void PassoDoReino()
         {
-            bool esconde = LugarVisto != ""; _cartaoCirculo.style.visibility = esconde ? Visibility.Hidden : Visibility.Visible; if (LugarVisto == "") return; _sairReino.style.left = LivreL / 2 - 110; _sairReino.style.top = LivreA - (_empe ? 64 : 66); _cerco.style.left = LivreL / 2 - 165; _cerco.style.top = _empe ? LivreA - 104 : 84;
+            bool esconde = LugarVisto != "" || _noLago; _cartaoCirculo.style.visibility = esconde ? Visibility.Hidden : Visibility.Visible; if (LugarVisto == "") return; LugarDoBotaoDaTorre(_sairReino); _cerco.style.left = LivreL / 2 - 165; _cerco.style.top = _empe ? LivreA - 104 : LinhaDoMeio;
         }
     }
 }

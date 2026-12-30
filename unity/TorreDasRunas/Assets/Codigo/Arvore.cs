@@ -178,7 +178,7 @@ namespace TorreDasRunas
         // ---------- magia do cajado: onda e descarga ----------
         public double Onda { get; private set; } int _seguidos; double _folegoAte = -99;
         double SomaOnda() { int l = Nivel("onda"); if (l < 1 || _seguidos < 1 || _seguidos % (Tem("maremoto") ? 20 : 25) != 0) return 0; double v = ManaPorSegundo * 5 * l * (1 + Reliquia("wave")) * _onda * M("maremoto", 0.5); Ganhar(v); E.ondas++; E.fragmentos += Nivel("mare"); return v; }
-        public double JanelaDoCombo { get { return (Tem("transe") ? 0.8 : 0.6) + 0.15 * Nivel("pulso") + FxA("combo") / 1000; } }
+        public double JanelaDoCombo { get { return (Tem("transe") ? 0.8 : 0.6) + 0.15 * Nivel("pulso") + FxA("combo") / 1000 + (Tem("metronomo") ? 0.3 : 0); } }
         public int ComboMax { get { return Tem("transe") ? 100 : Tem("ritmo") ? 75 : 50; } }
         public bool ComFolego(double agora) { return agora < _folegoAte && Nivel("folego") > 0; }
         /// <summary>Quando o combo acaba, o cajado solta a mana guardada. Chamar sempre; devolve a mana solta.</summary>

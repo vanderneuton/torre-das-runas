@@ -65,7 +65,7 @@ namespace TorreDasRunas
         }
         void PassoDosDesafios()
         {
-            var a = _e.E.desafio.agora; bool v = a != "" && LugarVisto == "" && (B == null || !B.Ativa); Ve(_etiqueta, v); if (v) { _etiqueta.style.left = 16; _etiqueta.style.top = _empe ? 134 : 84; _etiquetaT.text = _e.DesafioDe(a).nome + " " + _e.FeitoNoDesafio + "/" + _e.E.desafio.meta; }
+            var a = _e.E.desafio.agora; bool v = a != "" && LugarVisto == "" && (B == null || !B.Ativa); Ve(_etiqueta, v); if (v) { _etiqueta.style.left = 16; _etiqueta.style.top = _empe ? 134 : 82; _etiquetaT.text = _e.DesafioDe(a).nome + " " + _e.FeitoNoDesafio + "/" + _e.E.desafio.meta; }
         }
         /// <summary>Dedos parados há mais de 0,4 s, para o Toque Contínuo. Ao soltar, eles não contam mais um toque.</summary>
         public void Segurados(System.Collections.Generic.List<Vector2> onde) { onde.Clear(); if (_dedos.Count == 1) foreach (var d in _dedos.Values) if (!d.Mexeu && Time.unscaledTime - d.T > 0.4f) { d.Seguro = true; onde.Add(d.P); } }

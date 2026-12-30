@@ -39,8 +39,10 @@ namespace TorreDasRunas
         public bool Lago; float _lago; public Vector3 LugarDoLago { get { return new Vector3(C.A.medidas.lago[0], 0, C.A.medidas.lago[1]); } }
         /// <summary>A câmera chega perto de um lugar do Reino Vivo; quando se afasta, volta para onde estava.</summary>
         public float PertoDoLugar { get; private set; } public bool Preso; bool _foca, _alto; Vector3 _fp; float _fa, _fm, _fe, _fy, _yaw0, _pit0, _zoom0; Vector3 _fOlho, _fOlha;
-        public void Aproxima(Vector3 lugar, float angulo, float metade, float inclina, float altura, bool alto) { if (!_foca) { _yaw0 = Yaw; _pit0 = Pitch; _zoom0 = ZoomAlvo; } else { Yaw = _yaw0; Pitch = _pit0; ZoomAlvo = _zoom0; } _foca = true; _fp = lugar; _fa = angulo; _fm = metade; _fe = inclina; _fy = altura; _alto = alto; }
-        public void Afasta() { if (!_foca) return; _foca = Preso = false; Yaw = _yaw0; Pitch = _pit0; ZoomAlvo = _zoom0; }
+        public void Aproxima(Vector3 lugar, float angulo, float metade, float inclina, float altura, bool alto) { if (!_foca) { _yaw0 = Yaw; _pit0 = Pitch; _zoom0 = ZoomAlvo; } else { Yaw = _yaw0; Pitch = _pit0; ZoomAlvo = _zoom0; } _foca = true; _fCasa = 0; _fp = lugar; _fa = angulo; _fm = metade; _fe = inclina; _fy = altura; _alto = alto; }
+        /// <summary>Chega perto de uma casa, vendo de lado a frente dela. "meia": metros da metade da vista; "lado": 1 ou -1.</summary>
+        public void AproximaCasa(Vector3 lugar, float angulo, float meia, float altura, float lado) { Aproxima(lugar, angulo, meia, 0.5f, altura, false); _fCasa = lado; }
+        float _fCasa; public void Afasta() { if (!_foca) return; _foca = Preso = false; Yaw = _yaw0; Pitch = _pit0; ZoomAlvo = _zoom0; }
         Vector3 NoLugar(float x, float y, float z) { float s = Mathf.Sin(_fa), c = Mathf.Cos(_fa); return Eixo.P(_fp.x + x * c + z * s, _fp.y + y, _fp.z - x * s + z * c); }
         /// <summary>Onde está a muralha do castelo agora (ela desliza quando o castelo cresce); o escudo fica 6 metros para fora.</summary>
         public float Muro = 46;
@@ -120,7 +122,8 @@ namespace TorreDasRunas
             PertoDoLugar += ((_foca && !Guerra ? 1 : 0) - PertoDoLugar) * Mathf.Min(1, dt * 2.6f); if (!_foca && PertoDoLugar < 0.002f) PertoDoLugar = 0;
             if (PertoDoLugar > 0)
             {
-                if (_foca) { float dy = Preso ? 0 : Mathf.Clamp(Yaw - _yaw0, -1, 1), tg = Mathf.Tan(Cam.fieldOfView * 0.5f * Mathf.Deg2Rad), dd = Mathf.Max(Mathf.Max(47, _alto ? 36 / tg : 0), Mathf.Min(_alto ? 150 : 92, _fm / (tg * asp))) * Mathf.Clamp(_zoom / _zoom0, 0.6f, 1.25f), el = _fe + Mathf.Clamp(Pitch - _pit0, -0.25f, 0.4f); _fOlho = NoLugar(-Mathf.Sin(dy) * dd * Mathf.Cos(el), 5 + dd * Mathf.Sin(el), -Mathf.Cos(dy) * dd * Mathf.Cos(el) + 1); _fOlha = NoLugar(0, _fy, 1); }
+                if (_foca && _fCasa != 0) { float dy = Mathf.Clamp(Yaw - _yaw0, -0.9f, 0.9f), tg = Mathf.Tan(Cam.fieldOfView * 0.5f * Mathf.Deg2Rad), dd = _fm / tg * Mathf.Max(1, 1.4f / asp) * Mathf.Clamp(_zoom / _zoom0, 0.7f, 1.4f), el = _fe + Mathf.Clamp(Pitch - _pit0, -0.3f, 0.5f), th = _fCasa * 0.95f + dy; _fOlho = NoLugar(Mathf.Sin(th) * dd * Mathf.Cos(el), _fy + dd * Mathf.Sin(el), -4.6f - Mathf.Cos(th) * dd * Mathf.Cos(el)); _fOlha = NoLugar(0, _fy, -4.6f); }
+                else if (_foca) { float dy = Preso ? 0 : Mathf.Clamp(Yaw - _yaw0, -1, 1), tg = Mathf.Tan(Cam.fieldOfView * 0.5f * Mathf.Deg2Rad), dd = Mathf.Max(Mathf.Max(47, _alto ? 36 / tg : 0), Mathf.Min(_alto ? 150 : 92, _fm / (tg * asp))) * Mathf.Clamp(_zoom / _zoom0, 0.6f, 1.25f), el = _fe + Mathf.Clamp(Pitch - _pit0, -0.25f, 0.4f); _fOlho = NoLugar(-Mathf.Sin(dy) * dd * Mathf.Cos(el), 5 + dd * Mathf.Sin(el), -Mathf.Cos(dy) * dd * Mathf.Cos(el) + 1); _fOlha = NoLugar(0, _fy, 1); }
                 float k = PertoDoLugar * PertoDoLugar * (3 - 2 * PertoDoLugar); olho = Vector3.Lerp(olho, _fOlho, k); olha = Vector3.Lerp(olha, _fOlha, k);
             }
             _treme = Mathf.Max(0, _treme - dt * 2.2f); if (_treme > 0) olho += new Vector3((Random.value - 0.5f) * _treme * 0.35f, (Random.value - 0.5f) * _treme * 0.35f, 0);

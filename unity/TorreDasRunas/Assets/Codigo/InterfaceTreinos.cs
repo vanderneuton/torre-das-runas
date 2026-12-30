@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 
 namespace TorreDasRunas
 {
-    /// <summary>A aba Treinos, a janela dos minijogos (com o desenho de cada um) e a barra do Toque no Compasso.</summary>
+    /// <summary>A aba Treinos, a janela dos minijogos (com o desenho de cada um) e o Combo do Cajado.</summary>
     public partial class Interface
     {
         public Action<string> AoTreinar; public Action AoPararTreino; public Action<int> AoMelhorarTreino, AoMelhorarCompasso;
@@ -23,35 +23,36 @@ namespace TorreDasRunas
         }
         void MontaTreinos()
         {
-            var q = Quadro(_lista.contentContainer, "", Cartao); var ql = Linha(q); ql.Add(Icone("i_ab_tre", 56, 0)); var qt = new VisualElement(); qt.style.flexGrow = qt.style.flexShrink = 1; qt.style.flexBasis = 0; qt.style.marginLeft = 10; ql.Add(qt); qt.Add(Titulo("+" + Math.Round((_e.MultTreinos - 1) * 100) + "% de produção", 20, H("#8ff0b0"))); qt.Add(Texto("Cada nível de treino dá mais 2% de produção e aumenta o prêmio dele em 20%. Os níveis voltam ao começo quando você desperta.", 14, Creme));
-            Opcoes(2, 96, "cps", "mem", "selo", "esf", "equ", "alqr", "esp", "up");
+            var q = Quadro(_lista.contentContainer, "", Cartao); var ql = Linha(q); ql.Add(Icone("i_ab_tre", 42, 0)); var qt = new VisualElement(); qt.style.flexGrow = qt.style.flexShrink = 1; qt.style.flexBasis = 0; qt.style.marginLeft = 10; ql.Add(qt); qt.Add(Titulo("+" + Math.Round((_e.MultTreinos - 1) * 100) + "% de produção", 20, H("#8ff0b0"))); qt.Add(Texto("Cada nível dá +2% de produção e +20% no prêmio do treino. Os níveis zeram no Despertar.", 14, Creme));
+            Opcoes(3, 62, "cps", "mem", "selo", "esf", "equ", "alqr", "esp", "up");
         }
         void MontaMelhoriasDeTreino()
         {
             for (int i = 0; i < _e.D.treinoMelhorias.Length; i++) { int k = i; MelhoriaDeTreino(_e.D.treinoMelhorias[i], _e.E.treinoMelhorias[i], () => _e.CustoMelTreino(k), () => AoMelhorarTreino?.Invoke(k)); }
         }
-        void MontaTelaDoCompasso()
+        void MontaTelaDoCombo()
         {
-            var corpo = Retrato("b_cv_tre_cps", 168, 168, H("#a8503a"), "Recorde " + _e.E.maiorRitmo); int max = _e.MaxSeguidas; corpo.Add(Texto("Toque no cristal quando a barra embaixo do mago acender. Cada batida seguida dá +10% no toque, até +" + max * 10 + "% com " + max + " batidas. Se errar ou pular uma, a sequência volta ao zero.", 14, Claro));
-            var g = Titulo("Grande Compasso", 17, Ouro); g.style.marginTop = 8; corpo.Add(g); corpo.Add(Texto("Chegue a " + max + " batidas seguidas para ganhar:", 14, Claro)); Ganho(corpo, "i_mana", () => "+" + Numeros.Fmt(_e.ManaPorSegundo * _e.SegundosDoGrande + _e.ManaPorToque * 60) + " de mana"); if (_e.HordasAbertas) Ganho(corpo, "i_shard", () => "+" + Numeros.Fmt(_e.FragmentosDoGrande) + " Fragmentos");
-            var r = Texto("Maior sequência: " + _e.E.maiorRitmo + "\nGrandes Compassos feitos: " + _e.E.grandes, 14, H("#a9e8ff")); r.style.marginTop = 6; corpo.Add(r);
+            var corpo = Retrato("b_opc_combo", 118, 118, H("#a8503a"), "Recorde " + _e.E.maiorRitmo); int max = _e.MaxSeguidas; corpo.Add(Texto("Toque no cristal sem parar. Com " + max + " toques seguidos o combo se completa e o cajado solta um prêmio. Se você parar, ele volta ao zero.", 14, Claro));
+            var g = Titulo("Combo Completo", 17, Ouro); g.style.marginTop = 8; corpo.Add(g); Ganho(corpo, "i_mana", () => "+" + Numeros.Fmt(_e.ManaDoGrande) + " de mana"); if (_e.HordasAbertas) Ganho(corpo, "i_shard", () => "+" + Numeros.Fmt(_e.FragmentosDoGrande) + " Fragmentos");
+            var r = Texto("Combos completos: " + _e.E.grandes + "\nDescanso do cajado: " + _e.DescansoDoCombo + " s", 14, H("#a9e8ff")); r.style.marginTop = 6; corpo.Add(r);
+            if (max < 100) { var q = Texto(max < 75 ? "O Ritmo Arcano, nos Poderes Arcanos, leva o combo a 75 toques." : "O Transe Rúnico, nos Poderes Arcanos, leva o combo a 100 toques.", 13, Creme); q.style.marginTop = 6; corpo.Add(q); }
             for (int i = 0; i < _e.D.compassoMelhorias.Length; i++) { int k = i; MelhoriaDeTreino(_e.D.compassoMelhorias[i], _e.E.compassoMelhorias[i], () => _e.CustoMelCompasso(k), () => AoMelhorarCompasso?.Invoke(k)); }
         }
         void Ganho(VisualElement pai, string icone, Func<string> s) { var l = Linha(pai); l.style.marginTop = 4; l.Add(Icone(icone, 24, 0)); var t = Titulo("", 16, Creme); t.style.marginLeft = 6; t.style.flexShrink = 1; l.Add(t); _vivos.Add(() => t.text = s()); }
         void CartaoDoTreino(DadoTreino d)
         {
-            var t = _e.TreinoDe(d.id); bool cheio = t.nivel >= Economia.NivelMaxTreino; var corpo = Retrato("b_cv_tre_" + d.id, 168, 168, _corSala, "Nível " + t.nivel + " de " + Economia.NivelMaxTreino); corpo.Add(Texto(d.texto, 14, Claro));
+            var t = _e.TreinoDe(d.id); bool cheio = t.nivel >= Economia.NivelMaxTreino; var corpo = Retrato("b_cv_tre_" + d.id, 118, 118, _corSala, "Nível " + t.nivel + " de " + Economia.NivelMaxTreino); corpo.Add(Texto(d.texto, 14, Claro));
             var lx = Linha(corpo); lx.style.justifyContent = Justify.SpaceBetween; lx.style.marginTop = 6; lx.style.marginBottom = 3; lx.Add(Texto("Experiência", 14, Creme)); lx.Add(Texto(cheio ? "Nível máximo" : t.xp + " de " + Economia.XpDoTreino(t.nivel) + " xp", 13, Creme)); Trilho(corpo, Xp).style.width = Length.Percent(cheio ? 100 : t.xp * 100f / Economia.XpDoTreino(t.nivel));
             Premio(d, out string vale, out string oque); var lp = Linha(corpo); lp.style.marginTop = 7; lp.Add(Icone(d.icone, 28, 0)); var tp = new VisualElement(); tp.style.marginLeft = 7; tp.style.flexGrow = tp.style.flexShrink = 1; tp.style.flexBasis = 0; lp.Add(tp); tp.Add(Titulo(vale, 16, H("#8ff0b0"))); tp.Add(Texto(oque, 13, Creme));
             int rec = d.id == "mem" ? _e.E.memoria.recorde : t.recorde; if (rec > 0) { var re = Texto("Recorde: " + (d.id == "mem" ? rec + (rec == 1 ? " sequência" : " sequências") : rec + "%"), 13, H("#a9e8ff")); re.style.marginTop = 4; corpo.Add(re); }
             bool mem = d.id == "mem"; if (mem ? _e.MultMemoria > 1 : _e.BonusTreino(d.id) > 0) { var on = Texto("", 14, Ouro); on.style.marginTop = 4; corpo.Add(on); _vivos.Add(() => { double b = mem ? (_e.MultMemoria - 1) * 100 : _e.BonusTreino(d.id), f = (mem ? _e.E.memoria.ate : t.ate) - _e.Agora; on.text = "Bônus ativo: +" + Math.Round(b) + "% por mais " + Numeros.Tempo(Math.Max(1, f)); }); }
-            Func<bool> pode = () => !EmHorda && _e.FaltaDescanso(d.id) <= 0; var bt = Botao2(corpo, () => EmHorda ? "Termine a horda" : _e.FaltaDescanso(d.id) > 0 ? "Descansa " + Numeros.Tempo(Math.Ceiling(_e.FaltaDescanso(d.id))) : "Começar treino", pode, Botao, () => { if (pode()) AoTreinar?.Invoke(d.id); }); bt.style.marginTop = 10; bt.style.minHeight = 46; bt.style.alignSelf = Align.Stretch;
+            Func<bool> pode = () => !EmHorda && _e.FaltaDescanso(d.id) <= 0; var bt = Botao2(corpo, () => EmHorda ? "Termine a horda" : _e.FaltaDescanso(d.id) > 0 ? "Descansa " + Numeros.Tempo(Math.Ceiling(_e.FaltaDescanso(d.id))) : "Começar treino", pode, Botao, () => { if (pode()) AoTreinar?.Invoke(d.id); }); bt.style.marginTop = 7; bt.style.minHeight = 40; bt.style.alignSelf = Align.Stretch;
         }
         void MelhoriaDeTreino(DadoMelTreino u, int l, Func<double> custo, Action compra)
         {
             var c = CartaoDe(u.icone, H(u.cor), out var corpo); _lista.Add(c); var a = Linha(corpo); a.style.justifyContent = Justify.SpaceBetween; var n = Titulo(u.nome, 16, Creme); n.style.flexShrink = 1; a.Add(n); var ni = Texto(l + " de " + u.max, 13, H("#a9e8ff")); ni.style.flexShrink = 0; ni.style.marginLeft = 8; a.Add(ni); corpo.Add(Texto(u.texto, 14, Claro)); bool cheio = l >= u.max;
-            var v = Texto(u.mostra + ": " + u.vale[l] + (cheio ? "" : ", depois " + u.vale[l + 1]), 14, Ouro); v.style.marginBottom = 6; corpo.Add(v);
-            if (cheio) { var m = Caixa(new VisualElement(), H("#2c6b52"), 12); m.style.alignSelf = Align.FlexEnd; m.style.paddingLeft = m.style.paddingRight = 14; m.style.height = 36; m.style.justifyContent = Justify.Center; m.Add(Titulo("Máximo", 16, Creme)); corpo.Add(m); }
+            var v = Texto(u.mostra + ": " + u.vale[l] + (cheio ? "" : ", depois " + u.vale[l + 1]), 14, Ouro); v.style.marginBottom = 4; corpo.Add(v);
+            if (cheio) { var m = Caixa(new VisualElement(), H("#2c6b52"), 12); m.style.alignSelf = Align.FlexEnd; m.style.paddingLeft = m.style.paddingRight = 14; m.style.height = AltoBotao; m.style.justifyContent = Justify.Center; m.Add(Titulo("Máximo", 16, Creme)); corpo.Add(m); }
             else Compra(corpo, u.moeda, () => "Melhorar " + Numeros.Fmt(custo()), () => (u.moeda == "i_mana" ? _e.E.mana : _e.E.fragmentos) >= custo(), compra).style.alignSelf = Align.FlexEnd;
         }
 
@@ -169,22 +170,23 @@ namespace TorreDasRunas
         }
         static void Tudo(Painter2D p, Color c) { p.fillColor = c; p.BeginPath(); p.MoveTo(V(0, 0)); p.LineTo(V(360, 0)); p.LineTo(V(360, 360)); p.LineTo(V(0, 360)); p.ClosePath(); p.Fill(); }
 
-        // ---------- barra do compasso, embaixo do mago ----------
-        VisualElement _ritmo, _ritmoBarra, _ritmoZona, _ritmoCheia, _gema; Label _ritmoN, _ritmoPct; float _ritmoBate; int _ritmoTinha;
-        void MontaCompasso()
+        // ---------- o combo, embaixo do mago: quantos toques já foram, quanto falta e quanto tempo resta para tocar de novo ----------
+        VisualElement _cmb, _cmbCheia, _cmbTempo, _cmbCaixa; Label _cmbN, _cmbDe; float _cmbBate, _cmbSome, _cmbT; int _cmbTinha; static readonly Color[] CmbCor = { H("#5fdcff"), H("#7fe37a"), H("#ffc83a"), H("#ff7a3a"), H("#ff5fa2") };
+        public static Color CorDoToque(float k) { return CorDoCombo(k); }
+        static Color CorDoCombo(float k) { float q = Mathf.Clamp01(k) * (CmbCor.Length - 1); int i = Mathf.Min(CmbCor.Length - 2, (int)q); return Color.Lerp(CmbCor[i], CmbCor[i + 1], q - i); }
+        void MontaCombo()
         {
-            _gema = Ignora(new VisualElement()); _gema.style.position = Position.Absolute; _gema.style.width = _gema.style.height = 44; _gema.generateVisualContent += c => { var p = c.painter2D; Bola(p, 22, 22, 21, new Color(0.5f, 1, 0.94f, 0.35f), 0); Bola(p, 22, 22, 13, H("#7ffff0"), 3); Bola(p, 22, 22, 6, Color.white, 0); }; Ve(_gema, false); _flutua.Add(_gema);
-            _ritmo = Ignora(new VisualElement()); _ritmo.style.position = Position.Absolute; _ritmo.style.flexDirection = FlexDirection.Row; _ritmo.style.alignItems = Align.Center; Ve(_ritmo, false); _flutua.Add(_ritmo); _ritmoBarra = Ignora(Caixa(new VisualElement(), H("#1d2a3f"), 7)); _ritmoBarra.style.borderBottomWidth = 2; _ritmoBarra.style.height = 14; _ritmoBarra.style.overflow = Overflow.Hidden; _ritmo.Add(_ritmoBarra);
-            _ritmoZona = Ignora(Solto(_ritmoBarra, Livre, 0, 0, 0)); _ritmoZona.style.backgroundColor = H("#3d8a83"); _ritmoZona.style.borderLeftWidth = 2; _ritmoZona.style.borderLeftColor = Tinta; _ritmoCheia = Ignora(Solto(_ritmoBarra, 0, 0, Livre, 0)); _ritmoCheia.style.backgroundColor = H("#6fe8d8");
-            var t = Ignora(new VisualElement()); t.style.marginLeft = 6; t.Add(_ritmoN = Contorno(Titulo("0", 15, Color.white))); t.Add(_ritmoPct = Contorno(Texto("compasso", 12, H("#9ff3e6")))); _ritmoN.style.unityTextOutlineWidth = 0.7f; _ritmoPct.style.unityTextOutlineWidth = 0.35f; _ritmo.Add(t);
+            _cmb = Ignora(new VisualElement()); _cmb.style.position = Position.Absolute; _cmb.style.width = 168; _cmb.style.alignItems = Align.Center; Ve(_cmb, false); _flutua.Add(_cmb); var l = Ignora(new VisualElement()); l.style.flexDirection = FlexDirection.Row; l.style.alignItems = Align.FlexEnd; l.style.marginBottom = -7; _cmb.Add(l);
+            _cmbN = Contorno(Titulo("", 34, Color.white)); _cmbN.style.unityTextOutlineWidth = 1.4f; l.Add(_cmbN); _cmbDe = Contorno(Titulo("", 16, CremeClaro)); _cmbDe.style.marginLeft = 4; _cmbDe.style.marginBottom = 5; l.Add(_cmbDe);
+            _cmbCaixa = Ignora(Caixa(new VisualElement(), H("#1b1a3a"), 9)); _cmbCaixa.style.width = 150; _cmbCaixa.style.height = 18; _cmbCaixa.style.overflow = Overflow.Hidden; _cmb.Add(_cmbCaixa); _cmbCheia = Ignora(Solto(_cmbCaixa, 0, 0, Livre, 0)); var luz = Ignora(Solto(_cmbCaixa, 0, 0, 0, Livre)); luz.style.height = 5; luz.style.backgroundColor = new Color(1, 1, 1, 0.3f); _cmbTempo = Ignora(Solto(_cmbCaixa, 0, Livre, Livre, 0)); _cmbTempo.style.height = 4; _cmbTempo.style.backgroundColor = Color.white;
         }
-        /// <summary>A barra enche até a batida; pe e topo são o mago na tela, gema é a ponta do cajado.</summary>
-        public void Compasso(bool mostra, Vector3 pe, Vector3 topo, Vector3 gema, double agora, float dt)
+        /// <summary>pe = os pés do mago na tela.</summary>
+        public void Combo(bool mostra, Vector3 pe, double agora, float dt)
         {
-            if (_ritmo == null) MontaCompasso(); if (pe.z < 0 || pe.x < 0 || pe.x > LivreL || pe.y < 0 || pe.y > LivreA) mostra = false; Ve(_ritmo, mostra); Ve(_gema, mostra); if (!mostra) return; float w = Mathf.Clamp(Mathf.Abs(pe.y - topo.y) * 0.9f, 64, 100); bool on = Economia.LongeDaBatida(agora) <= _e.JanelaCompasso; double f = agora % Economia.Batida / Economia.Batida;
-            _ritmoBarra.style.width = w; _ritmo.style.left = Mathf.Clamp(pe.x - w / 2, 6, LivreL - w - 76); _ritmo.style.top = pe.y + 10; _ritmoZona.style.width = Length.Percent((float)(_e.JanelaCompasso / Economia.Batida * 100)); _ritmoCheia.style.width = Length.Percent((float)f * 100); _ritmoCheia.style.backgroundColor = on ? Color.white : H("#6fe8d8"); _ritmoBarra.style.backgroundColor = on ? H("#7ffff0") : H("#1d2a3f");
-            int n = _e.Seguidas, max = _e.MaxSeguidas; if (n != _ritmoTinha) { if (n > _ritmoTinha) _ritmoBate = 1; _ritmoTinha = n; } _ritmoBate = Mathf.Max(0, _ritmoBate - dt * 4); _ritmoN.text = n > 0 ? n + "/" + max : "0"; _ritmoN.style.color = n >= max - 3 ? H("#ffd36a") : Color.white; _ritmoN.style.fontSize = 15 + 4 * _ritmoBate; _ritmoPct.text = n > 0 ? "+" + Math.Round(_e.BonusCompasso * 100) + "%" : "compasso";
-            float b = Mathf.Max(0, 1 - (float)Economia.LongeDaBatida(agora) / 0.17f), k = 0.45f + b * 0.75f; _gema.style.left = gema.x - 22; _gema.style.top = gema.y - 22; _gema.style.opacity = b; _gema.style.scale = new Scale(new Vector3(k, k, 1));
+            if (_cmb == null) MontaCombo(); int n = _e.Seguidas, max = _e.MaxSeguidas; if (n >= 3) _cmbSome = 1; else _cmbSome = Mathf.Max(0, _cmbSome - dt * 3); if (pe.z < 0 || pe.x < 0 || pe.x > LivreL || pe.y < 0 || pe.y > LivreA) mostra = false; mostra &= _cmbSome > 0; Ve(_cmb, mostra); if (!mostra) { _cmbTinha = n; return; }
+            _cmbT += dt; if (n > _cmbTinha) _cmbBate = n % 10 == 0 ? 1.7f : 1; if (n > 0) _cmbTinha = n; _cmbBate = Mathf.Max(0, _cmbBate - dt * 7); float k = (float)Mathf.Min(max, _cmbTinha) / max, g = 1 + 0.16f * _cmbBate + 0.25f * k; var cor = CorDoCombo(k); float treme = Opc.calmo || k < 0.7f ? 0 : (k - 0.7f) * 9;
+            _cmb.style.left = Mathf.Clamp(pe.x - 84, 6, LivreL - 174) + Mathf.Sin(_cmbT * 61) * treme; _cmb.style.top = Mathf.Min(LivreA - 70, pe.y + 6) + Mathf.Cos(_cmbT * 53) * treme * 0.6f; _cmb.style.opacity = _cmbSome; _cmbN.text = _cmbTinha.ToString(); _cmbN.style.color = Color.Lerp(cor, Color.white, 0.35f + 0.5f * Mathf.Min(1, _cmbBate)); _cmbN.style.scale = new Scale(new Vector3(g, g, 1)); _cmbDe.text = "de " + max;
+            _cmbCheia.style.width = Length.Percent(k * 100); _cmbCheia.style.backgroundColor = cor; _cmbTempo.style.width = Length.Percent((float)_e.RestoDoCombo(agora) * 100); _cmbCaixa.style.scale = new Scale(new Vector3(1 + 0.04f * _cmbBate, 1 + 0.12f * _cmbBate, 1));
         }
     }
 }

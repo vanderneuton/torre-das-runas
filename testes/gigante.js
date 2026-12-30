@@ -10,6 +10,7 @@ async function roda(tela, { abrir, foto, ok }) {
   ok(await sim('() => { S.gig.fim = Date.now() - 100; __anda(40); return GIG.st === "espera" && /chegou/.test(GIG.bar.textContent); }'), tela + ': não chegou'); await foto(p, tela + '-chegou');
   ok(await sim('() => { gigTroca(); return GIG.tela.querySelectorAll("[data-of]:not([disabled])").length === 2; }'), tela + ': ofertas erradas'); await foto(p, tela + '-troca');
   ok(await sim('() => { const s = S.shards; gigAceita(3); const a = gigVivo(); gigAceita(1); __anda(2); return a && !gigVivo() && S.shards > s && S.gigantes === 1; }'), tela + ': troca errada');
-  ok(await sim('() => { __anda(110); return !GIG.st && !GIG.g.visible && GIG.bar.hidden; }'), tela + ': não foi embora');
+  ok(await sim('() => { __anda(260); return !GIG.st && !GIG.g.visible && GIG.bar.hidden; }'), tela + ': não foi embora');
+  ok(await sim('() => { gigChama(); gigOlha(600); const vistos = new Set(); for (let i = 0; i < 700; i++) { __anda(1); vistos.add(GIG_ROTEIRO[GIG.i % GIG_ROTEIRO.length]); } return vistos.size === new Set(GIG_ROTEIRO).size; }'), tela + ': não fez todos os movimentos');
   ok(!m.erros.length, tela + ': erro no jogo: ' + m.erros[0]); await m.ctx.close();
 }

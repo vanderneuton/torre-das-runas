@@ -91,17 +91,19 @@ def montanha():
     h = parte('g_montanha_cabeca')
     pedra(h, (0, 0.32, 0.05), (1.12, 0.98, 0.95), 0, 1, 41, (4, 0, 0), afina=0.9, borda=0.055, torto=0.05)
     pedra(h, (0, 0.34, 0.53), (0.92, 0.32, 0.1), 11, 11, 2, borda=0, torto=0.02)
-    pedra(h, (0, 0.6, 0.45), (1.24, 0.26, 0.5), 2, 3, 44, (12, 0, 0), borda=0.045, torto=0.05)
+    pedra(h, (0, -0.02, 0.5), (0.62, 0.36, 0.12), 11, 11, 3, borda=0, torto=0.02)  # boca, atrás da barba
+    pedra(parte('g_montanha_testa'), (0, 0, 0), (1.24, 0.26, 0.5), 2, 3, 44, (12, 0, 0), borda=0.045, torto=0.05)
     pedra(h, (0, 0.22, 0.68), (0.28, 0.44, 0.3), 0, 1, 48, (-10, 0, 0), afina=1.45, borda=0.035, torto=0.04)
     for s in (-1, 1):
         pedra(h, (s * 0.36, 0.1, 0.5), (0.4, 0.26, 0.3), 0, 1, 50 + s, (0, s * 16, s * 12), borda=0.035, torto=0.05)
         pedra(h, (s * 0.62, 0.3, 0.0), (0.2, 0.42, 0.36), 2, 3, 54 + s, borda=0.03)
         pena(h, (s * 0.04, 0.09, 0.74), 0.62, 0.15, 5, (-6, 0, s * 58), 0.1)  # bigode
-    # barba de musgo em três camadas
+    # barba de musgo em três camadas: balança e abre quando ele ruge (origem no queixo)
+    ba = parte('g_montanha_barba')
     for n, y, z, l, k, cor in ((7, 0.02, 0.5, 0.56, 1.0, 4), (5, 0.03, 0.6, 0.4, 0.88, 5), (3, 0.0, 0.67, 0.2, 0.7, 4)):
         for i in range(n):
             u = (i / (n - 1) - 0.5) * 2
-            pena(h, (u * l, y + 0.1 * u * u, z - 0.22 * u * u), (1.12 - 0.5 * abs(u)) * k, 0.17, cor, (-12, u * 30, u * 9), 0.1)
+            pena(ba, (u * l, y - 0.08 + 0.1 * u * u, z - 0.4 - 0.22 * u * u), (1.12 - 0.5 * abs(u)) * k, 0.17, cor, (-12, u * 30, u * 9), 0.1)
     bola(h, (0, 0.8, 0.02), (0.58, 0.15, 0.5), 4, seg=16, aneis=7)
     bola(h, (0.08, 0.88, 0.0), (0.36, 0.11, 0.32), 5, seg=12, aneis=6)
     for x in (-0.42, -0.16, 0.14, 0.4):
@@ -113,26 +115,47 @@ def montanha():
 
     a = parte('g_montanha_braco')
     pedra(a, (0, -0.42, 0), (0.66, 0.95, 0.7), 2, 3, 91, borda=0.05)
-    b = parte('g_montanha_antebraco')
-    pedra(b, (0.03, -0.42, 0.03), (1.0, 1.1, 1.0), 0, 1, 93, afina=1.05, borda=0.065)
-    pedra(b, (0.06, -0.3, 0.05), (1.06, 0.3, 1.06), 2, 3, 95, (0, 0, 8), borda=0.045, torto=0.05)
-    pedra(b, (0.0, -1.1, 0.08), (0.86, 0.5, 0.84), 2, 3, 97, borda=0.05)
-    for i in range(3):
-        pedra(b, (-0.24 + i * 0.27, -1.2, 0.48), (0.27, 0.44, 0.3), 0, 1, 100 + i, (14, 0, 0), borda=0.032, torto=0.06)
-    pedra(b, (-0.42, -1.05, 0.28), (0.26, 0.36, 0.42), 0, 1, 104, (0, 20, -14), borda=0.032)
+    b = parte('g_montanha_antebraco')  # origem no cotovelo; o punho fica em y = -0,92
+    pedra(b, (0.03, -0.42, 0.03), (0.98, 1.06, 0.98), 0, 1, 93, afina=0.92, borda=0.065)
+    pedra(b, (0.05, -0.3, 0.04), (1.05, 0.3, 1.05), 2, 3, 95, (0, 0, 8), borda=0.045, torto=0.05)
     bola(b, (0.3, 0.1, 0.0), (0.36, 0.14, 0.42), 4, (0, 0, -24), 12, 6)
     for z, comp in ((0.2, 0.4), (-0.05, 0.52), (-0.28, 0.34)):
         pena(b, (0.55, 0.05, z), comp, 0.13, 4, (0, 90, 0), 0.06)
+    # mão aberta: a palma olha para +z e os dedos descem em -y; dobrar é girar x para o lado negativo
+    m = parte('g_montanha_mao')
+    pedra(m, (0, -0.24, -0.02), (0.92, 0.52, 0.5), 2, 3, 97, borda=0.05, torto=0.05)
+    pedra(m, (0, -0.2, -0.24), (0.7, 0.36, 0.2), 0, 1, 98, borda=0.035, torto=0.05)
+    d = parte('g_montanha_dedos')  # origem na raiz dos dedos (y = -0,46 da mão)
+    e = parte('g_montanha_pontas')  # origem no meio dos dedos (y = -0,3 dos dedos)
+    for i in range(3):
+        pedra(d, (-0.3 + i * 0.3, -0.14, 0), (0.29, 0.38, 0.34), 0, 1, 100 + i, borda=0.032, torto=0.05)
+        pedra(e, (-0.29 + i * 0.29, -0.13, 0), (0.26, 0.34, 0.3), 2, 3, 105 + i, borda=0.03, torto=0.05)
+    t = parte('g_montanha_polegar')  # origem na base do polegar
+    pedra(t, (0.08, -0.13, 0.02), (0.28, 0.42, 0.32), 0, 1, 104, (0, 0, 14), borda=0.032, torto=0.05)
 
     q = parte('g_montanha_coxa')
     pedra(q, (0, -0.32, 0), (0.78, 0.9, 0.84), 0, 1, 111, borda=0.05)
-    k = parte('g_montanha_canela')
-    pedra(k, (0, -0.28, -0.02), (0.86, 0.74, 0.88), 2, 3, 113, afina=1.12, borda=0.05)
+    k = parte('g_montanha_canela')  # o tornozelo fica em y = -0,5
+    pedra(k, (0, -0.26, -0.02), (0.84, 0.72, 0.86), 2, 3, 113, afina=1.05, borda=0.05)
     pedra(k, (0, 0.0, 0.32), (0.5, 0.4, 0.34), 0, 1, 118, borda=0.035)
-    pedra(k, (0.02, -0.68, 0.16), (1.02, 0.36, 1.25), 0, 1, 114, afina=1.08, borda=0.05, torto=0.05)
+    n = parte('g_montanha_pe')
+    pedra(n, (0.02, -0.18, 0.16), (1.02, 0.36, 1.25), 0, 1, 114, afina=1.08, borda=0.05, torto=0.05)
     for i in range(3):
-        pedra(k, (-0.3 + i * 0.31, -0.7, 0.78), (0.31, 0.28, 0.3), 2, 3, 115 + i, borda=0.035)
-    bola(k, (0.3, -0.52, 0.3), (0.26, 0.08, 0.3), 4, (0, 0, -8), 10, 5)
+        pedra(n, (-0.3 + i * 0.31, -0.2, 0.78), (0.31, 0.28, 0.3), 2, 3, 115 + i, borda=0.035)
+    bola(n, (0.3, -0.02, 0.3), (0.26, 0.08, 0.3), 4, (0, 0, -8), 10, 5)
+
+    # o que ele agarra: uma árvore com raiz (a origem é onde a mão segura) e uma rocha
+    v = parte('g_montanha_arvore')
+    tubo(v, [(0, -0.75, 0), (0, 0, 0), (0.03, 0.9, 0)], [0.2, 0.17, 0.15], 8, 9, 6)
+    for g in range(6):
+        w = g / 6 * TAU
+        x, y = math.cos(w), math.sin(w)
+        tubo(v, [(x * 0.08, -0.7, y * 0.08), (x * 0.28, -0.88, y * 0.28), (x * 0.4, -1.15, y * 0.4)], [0.1, 0.07, 0.006], 8, 5, 5)
+    rocha(v, (0, -0.86, 0), (0.5, 0.34, 0.5), 8, 8, 8, 14)
+    for i, (r_, y, h_) in enumerate(((0.8, 1.05, 0.95), (0.64, 1.6, 0.9), (0.45, 2.12, 0.9))):
+        cone(v, (0, y, 0), r_, 0.01, h_, 10 if i == 2 else 9, (0, i * 25, 0), 9)
+    rocha(parte('g_montanha_rocha'), (0, 0, 0), (1.75, 1.45, 1.6), 2, 3, 307, 22)
+    bola(parte('g_montanha_rocha'), (-0.1, 0.66, 0.02), (0.5, 0.12, 0.45), 4, (0, 0, 6), 12, 5)
 
 
 # ---------- 2. Ciclope: 0 pele · 1 pele escura · 2 barriga · 3 pelo · 4 pelo claro · 5 osso · 6 osso escuro · 7 preto · 8 branco

@@ -1,6 +1,6 @@
 // Gigantes de modelos/gigantes.py: cores, juntas e o andar. Só arte: ainda NÃO entra no jogo (a escolha do Vander foi 'montanha').
 // Uso no escopo do jogo: const g = GIG('montanha'); g.userData.anda(fase). O pé no y = 0, frente em +z.
-// Tamanho aprovado para teste: escala 17 (uns 95 de altura; a torre tem uns 40), de r = 262 até r = 72 no azimute 3,72, y = terrY(x, z) - 1.
+// Tamanho sugerido (falta o Vander aprovar): escala 17 (uns 95 de altura; a torre tem uns 40), de r = 262 até r = 72 no azimute 3,72, y = terrY(x, z) - 1.
 // De longe, usar só 40% da névoa no material (como em buildMountains), senão ele some. A câmera precisa recuar e subir para caber a cabeça.
 (() => {
 const COR = {

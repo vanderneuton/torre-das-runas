@@ -23,7 +23,7 @@ namespace TorreDasRunas
             { "arvore", new Tela("Árvore Rúnica", "b_aw_arvore", "#2b4fa0") }, { "des", new Tela("Desafios do Despertar", "b_trofeu", "#9a3a78") }, { "ceu", new Tela("Céu do Arquimago", "b_tj_estrela", "#3346a8") },
             { "pexp", new Tela("Expedições", "b_cv_lib_exp", "#3f8a4a") }, { "evo", new Tela("Evoluções da raposa", "b_cv_cos_pet", "#b0662a") },
             { "cps", new Tela("Toque no Compasso", "b_cv_tre_cps", "#a8503a") }, { "mem", new Tela("Runas de Memória", "b_cv_tre_mem", "#4350b8") }, { "selo", new Tela("Desenhar o Selo", "b_cv_tre_selo", "#7a3a94") }, { "esf", new Tela("Esferas de Mana", "b_cv_tre_esf", "#2377a8") }, { "equ", new Tela("Equilíbrio do Cajado", "b_cv_tre_equ", "#2f8a5a") }, { "alqr", new Tela("Alquimia Rápida", "b_cv_tre_alqr", "#a03a78") }, { "esp", new Tela("Duelo de Espelho", "b_cv_tre_esp", "#4d549c") }, { "up", new Tela("Melhorias dos Treinos", "b_cv_tre_up", "#9a5a34") },
-            { "daily", new Tela("Tarefas do Dia", "b_cv_lib_daily", "#a8842a") }, { "contr", new Tela("Contrato do Conselho", "b_cv_lib_contr", "#93343a") }, { "exp", new Tela("Expedições", "b_cv_lib_exp", "#3f8a4a") }, { "gar", new Tela("Jardim e Poço", "b_cv_lib_gar", "#5a8a2a") }, { "lib", new Tela("Biblioteca Arcana", "b_cv_lib_lib", "#8a5628") }, { "alq", new Tela("Caldeirão de Elixires", "b_cv_lib_alq", "#4f8038") }, { "reino", new Tela("Reino Vivo", "b_cv_lib_reino", "#4f8f3a") }, { "fest", new Tela("Festas do Ano", "b_cv_lib_fest", "#8f3a8a") },
+            { "daily", new Tela("Tarefas do Dia", "b_cv_lib_daily", "#a8842a") }, { "contr", new Tela("Contrato do Conselho", "b_cv_lib_contr", "#93343a") }, { "gar", new Tela("Jardim e Poço", "b_cv_lib_gar", "#5a8a2a") }, { "lib", new Tela("Biblioteca Arcana", "b_cv_lib_lib", "#8a5628") }, { "alq", new Tela("Caldeirão de Elixires", "b_cv_lib_alq", "#4f8038") }, { "reino", new Tela("Reino Vivo", "b_cv_lib_reino", "#4f8f3a") }, { "fest", new Tela("Festas do Ano", "b_cv_lib_fest", "#8f3a8a") },
             { "mage", new Tela("Mantos do Arquimago", "b_cv_cos_mage", "#4a48b8") }, { "ppet", new Tela("Pelagens da Raposa", "b_cv_cos_pet", "#a8622a") }, { "hat", new Tela("Acessórios da Raposa", "b_cv_cos_hat", "#a8343f") },
         };
         /// <summary>A tela aberta dentro da aba ("" = a entrada, com os cartões de opção).</summary>
@@ -96,7 +96,7 @@ namespace TorreDasRunas
                 case 0: for (int i = 0; i < _e.D.familiares.Length; i++) s += !_e.Aberto(i) ? "0" : _e.Cabe(i) ? "1" : "2"; return s;
                 case 1: if (_dentro == "list") foreach (var m in Abertas()) s += m.id + ","; return s + AssinaDaSala() + "|" + _e.E.melhorias.Count + _e.E.caminho + _e.CaminhoAparece + _e.CaminhoAberto;
                 case 2: return s + AssinaDaBatalha(); case 3: return s + AssinaDaColecao(); case 4: return s + AssinaDoDespertar(); case 5: return s + AssinaDaRaposa(); case 6: return s + AssinaDosTreinos();
-                case 7: return s + (_dentro == "reino" ? AssinaDoReino() : _dentro == "fest" ? AssinaDasFestas() : _dentro == "exp" ? AssinaDaRaposa() : AssinaDasAtividades()); default: return s + AssinaDasRoupas();
+                case 7: return s + (_dentro == "reino" ? AssinaDoReino() : _dentro == "fest" ? AssinaDasFestas() : AssinaDasAtividades()); default: return s + AssinaDasRoupas();
             }
         }
         void MontaAba()
@@ -111,7 +111,7 @@ namespace TorreDasRunas
                 case 5: if (_dentro == "pexp") MontaExpedicoes(); else if (_dentro == "evo") MontaEvolucoes(); else MontaRaposa(); return;
                 case 6: if (_dentro == "cps") MontaTelaDoCompasso(); else if (_dentro == "up") MontaMelhoriasDeTreino(); else if (_dentro != "") CartaoDoTreino(Array.Find(_e.D.treinos, t => t.id == _dentro)); else MontaTreinos(); return;
                 case 7:
-                    switch (_dentro) { case "daily": MontaTarefas(); break; case "contr": MontaContrato(); break; case "exp": MontaExpedicoes(); break; case "gar": MontaJardimEPoco(); break; case "lib": MontaBiblioteca(); break; case "alq": MontaCaldeirao(); break; case "reino": MontaReino(); break; case "fest": MontaFestas(); break; default: Opcoes(2, 96, "daily", "contr", "exp", "gar", "lib", "alq", "reino", "fest"); break; } return;
+                    switch (_dentro) { case "daily": MontaTarefas(); break; case "contr": MontaContrato(); break; case "gar": MontaJardimEPoco(); break; case "lib": MontaBiblioteca(); break; case "alq": MontaCaldeirao(); break; case "reino": MontaReino(); break; case "fest": MontaFestas(); break; default: Opcoes(2, 96, "daily", "contr", "gar", "lib", "alq", "reino", "fest"); break; } return;
                 default: if (_dentro != "") MontaRoupas(); else EntradaDosCosmeticos(); return;
             }
         }
@@ -132,7 +132,7 @@ namespace TorreDasRunas
         {
             switch (id)
             {
-                case "fus": return _pedraNova; case "relic": return _e.E.reliquiaNova; case "arvore": return _e.ParaAprender > 0; case "ceu": return _e.PodeAcender; case "pexp": case "exp": return _e.Voltou(Relogio()); case "daily": return _e.TarefaPronta;
+                case "fus": return _pedraNova; case "relic": return _e.E.reliquiaNova; case "arvore": return _e.ParaAprender > 0; case "ceu": return _e.PodeAcender; case "pexp": return _e.Voltou(Relogio()); case "daily": return _e.TarefaPronta;
                 case "contr": return _e.ContratoOferta != null; case "gar": return _e.JardimAberto && _e.Prontas > 0; case "reino": return _e.ReinoAvisa; default: return false;
             }
         }
@@ -148,7 +148,7 @@ namespace TorreDasRunas
                 case "pact": return _e.PactoSaque > 1 ? "Recompensa ×" + Numeros.Fmt2(_e.PactoSaque) : "Normal"; case "relic": return _e.ReliquiasAchadas + " de " + _e.D.reliquias.Length + " encontradas"; case "achs": return _e.Conquistas + " de " + _e.D.conquistas.Length + (_dentro == id ? ": +" + Pct1(_e.PorConquista * _e.Conquistas) + " de produção" : "");
                 case "atlas": return _e.ConstelacoesAchadas + " de " + _e.D.constelacoes.Length + " descobertas"; case "fish": { int n = 0; foreach (int q in _e.E.peixes) if (q > 0) n++; return n + " de " + _e.D.peixes.Length + " espécies"; }
                 case "arvore": { int n = _e.ParaAprender; return n > 0 ? Quantas(n, "nó liberado", "nós liberados") : Runas(_e.RunasLivres); } case "des": return _e.DesafiosAbertos ? _e.E.desafio.vencidos.Count + " de " + _e.D.desafios.Length + " vencidos" : "Abrem no " + Economia.DesafiosAbrem + "º Despertar"; case "ceu": return _e.CeuAberto ? Quantas(_e.E.estrelas, "estrela acesa", "estrelas acesas") : "Abre no Marco 10";
-                case "pexp": case "exp": return _e.Estagio == 0 ? "Depois que o ovo chocar" : _e.Voltou(Relogio()) ? "A raposa voltou!" : _e.EmViagem ? "Volta em " + Numeros.Tempo(Math.Max(1, _e.Raposa.viagemFim - Relogio())) : "Pronta para explorar"; case "evo": return _e.Estagio + 1 + " de " + _e.D.raposas.Length + " formas";
+                case "pexp": return _e.Estagio == 0 ? "Depois que o ovo chocar" : _e.Voltou(Relogio()) ? "A raposa voltou!" : _e.EmViagem ? "Volta em " + Numeros.Tempo(Math.Max(1, _e.Raposa.viagemFim - Relogio())) : "Pronta para explorar"; case "evo": return _e.Estagio + 1 + " de " + _e.D.raposas.Length + " formas";
                 case "cps": return "Máximo " + _e.MaxSeguidas + " · recorde " + _e.E.maiorRitmo; case "up": return "Treinos mais fáceis";
                 case "mem": case "selo": case "esf": case "equ": case "alqr": case "esp": { double f = _e.FaltaDescanso(id); return "Nível " + _e.TreinoDe(id).nivel + " · " + (f > 0 ? "descansa " + Minutos(f) : "Pronto!"); }
                 case "daily": { int n = 0; foreach (var t in _e.Tarefas) if (t.pego) n++; return n + " de " + _e.Tarefas.Count + " feitas"; } case "contr": return _e.ContratoAtual != null ? "Em andamento" : _e.ContratoOferta != null ? "Proposta nova!" : "Nenhum agora";

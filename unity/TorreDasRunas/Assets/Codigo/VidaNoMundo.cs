@@ -51,7 +51,7 @@ namespace TorreDasRunas
             {
                 _ba[f] += Bs[f] * dt; float dir = Mathf.Sign(Bs[f]); for (int k = 0; k < 7; k++, i++)
                 {
-                    var b = _pas[i]; Ve(b.T, ve); if (!ve) continue; int fila = (k + 1) / 2; float lado = k % 2 == 1 ? 1 : -1, a = _ba[f] - dir * fila * 0.1f, r = Br[f] + lado * fila * 4.6f; b.T.localPosition = Eixo.P(Mathf.Cos(a) * r, Bh[f] + Mathf.Sin(t * 0.7f + _ba[f] * 3) * 1.2f - fila * 0.2f, Mathf.Sin(a) * r); b.T.localRotation = Eixo.XYZ(0, -a + (dir > 0 ? 0 : Mathf.PI), 0); float bate = Mathf.Clamp01(Mathf.Sin(t * 0.9f + _ba[f] * 4 - fila * 0.35f) * 3 + 1.4f); Bate(b, Mathf.Lerp(0.16f + 0.05f * Mathf.Sin(t * 2 + k), 0.12f + Mathf.Sin(t * 10 + k * 1.7f + Br[f]) * 0.75f, bate));
+                    var b = _pas[i]; Ve(b.T, ve); if (!ve) continue; int fila = (k + 1) / 2; float lado = k % 2 == 1 ? 1 : -1, a = _ba[f] - dir * fila * 0.1f, r = Br[f] + lado * fila * 4.6f; b.T.localPosition = Eixo.P(Mathf.Cos(a) * r, Bh[f] + Mathf.Sin(t * 0.7f + _ba[f] * 3) * 1.2f - fila * 0.2f, Mathf.Sin(a) * r); if ((b.T.localPosition - _m.Cam.transform.position).sqrMagnitude < 260) { Ve(b.T, false); continue; } b.T.localRotation = Eixo.XYZ(0, -a + (dir > 0 ? 0 : Mathf.PI), 0); float bate = Mathf.Clamp01(Mathf.Sin(t * 0.9f + _ba[f] * 4 - fila * 0.35f) * 3 + 1.4f); Bate(b, Mathf.Lerp(0.16f + 0.05f * Mathf.Sin(t * 2 + k), 0.12f + Mathf.Sin(t * 10 + k * 1.7f + Br[f]) * 0.75f, bate));
                 }
             }
         }
@@ -75,7 +75,7 @@ namespace TorreDasRunas
                     float k = 1 - Mathf.Max(0, v.T) / v.Dur, e = v.St == 1 ? 1 - (1 - k) * (1 - k) : k * k, k2 = Mathf.Min(1, k + 0.02f), e2 = v.St == 1 ? 1 - (1 - k2) * (1 - k2) : k2 * k2; Vector3 F(float x) { var q = Vector3.Lerp(v.De, v.Para, x); q.y += Mathf.Sin(x * Mathf.PI) * (v.St == 1 ? -4 : 3); var l = Vector3.Cross(v.Para - v.De, Vector3.up).normalized; return q + l * (Mathf.Sin(x * Mathf.PI) * 9 * (i % 2 == 0 ? 1 : -1)); }
                     p = F(e); var dir = F(e2) - p; yaw = dir.sqrMagnitude > 1e-6f ? Mathf.Atan2(dir.x, dir.z) : v.A; asa = 0.1f + Mathf.Sin(t * 17 + i) * 0.85f; if (v.T <= 0) { if (v.St == 1) { v.St = 2; v.T = 9 + Random.value * 16; v.Pula = 0; } else { v.St = 0; v.T = 4 + Random.value * 14; Ve(v.B.T, false); continue; } }
                 }
-                v.B.T.localPosition = p; v.B.T.localRotation = Quaternion.Euler(pende * 57, yaw * Mathf.Rad2Deg, 0); Bate(v.B, asa); var dobra = v.St == 2 && v.Pula > 0.28f ? new Vector3(0.5f, 1, 0.8f) : Vector3.one; v.B.A0.localScale = v.B.A1.localScale = dobra;
+                Ve(v.B.T, (p - _m.Cam.transform.position).sqrMagnitude > 60); v.B.T.localPosition = p; v.B.T.localRotation = Quaternion.Euler(pende * 57, yaw * Mathf.Rad2Deg, 0); Bate(v.B, asa); var dobra = v.St == 2 && v.Pula > 0.28f ? new Vector3(0.5f, 1, 0.8f) : Vector3.one; v.B.A0.localScale = v.B.A1.localScale = dobra;
             }
         }
         // ---------- noite: estrelas cadentes e enxames de vagalumes ----------

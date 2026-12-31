@@ -54,7 +54,7 @@ namespace TorreDasRunas
         // ---------- o que acontece ----------
         public void Clarao(Color c, float a) { if (Opc.calmo) return; _claraoCor = c; _claraoA = Mathf.Max(_claraoA, a); }
         float _faixaL = 400; // no começo da horda a faixa fica ao lado da placa e do escudo, sem tampar
-        void ArrumaFaixa() { float x = _lutando && !_empe ? 292 : TemPlaca && !_empe ? 236 : 16, f = Mathf.Min(360, _faixaL - x - 16); _faixa.style.width = f; _faixa.style.left = Mathf.Max(x, (_faixaL - f) / 2); _faixa.style.top = _empe ? (TemPlaca || TemEtiqueta ? 204 : 126) : _dueloVisto ? LinhaDoMeio + 132 : LinhaDoMeio + 6; }
+        void ArrumaFaixa() { float x = _lutando && !_empe ? 292 : _gigVe && !_empe ? 290 : TemPlaca && !_empe ? 236 : 16, f = Mathf.Min(360, _faixaL - x - 16); _faixa.style.width = f; _faixa.style.left = Mathf.Max(x, (_faixaL - f) / 2); _faixa.style.top = _empe ? (TemPlaca || TemEtiqueta ? 204 : 126) + EspacoDoGigante : _dueloVisto ? LinhaDoMeio + 132 : LinhaDoMeio + 6; }
         public void Faixa(string titulo, string texto, Color cor) { _faixaTitulo.text = titulo; _faixaTitulo.style.color = cor; _faixaTexto.text = texto; _faixaT = _faixaDe = 5; ArrumaFaixa(); Ve(_faixa, true); }
         public void ComecaHorda(bool lua) { FechaVitoria(); Troca(_placa, lua ? "b_sangue" : "b_placa"); _placaTexto.text = "Horda " + _e.E.horda; _faixaT = 0; Ve(_faixa, false); if (lua) { Faixa("Lua de Sangue!", "Inimigos com mais vida e o dobro de Fragmentos.", DoChefe); _faixaT = 4; } }
         // posição presa à parte livre da tela, sempre ao alcance do dedo

@@ -53,7 +53,7 @@ namespace TorreDasRunas
             _cab = new VisualElement(); _cab.style.flexShrink = 0; _cab.style.height = _altoCab; _cab.style.overflow = Overflow.Hidden; _cab.style.borderTopWidth = 3; _cab.style.borderBottomWidth = 3; _cab.style.borderTopColor = _cab.style.borderBottomColor = Tinta; _livro.Add(_cab); _resumo = Texto("", 14, Creme);
             _qtds = new VisualElement(); _qtds.style.flexDirection = FlexDirection.Row; _qtds.style.justifyContent = Justify.FlexEnd; _qtds.style.alignItems = Align.Center; _qtds.style.paddingTop = 7; _qtds.style.paddingRight = 12; _qtds.style.flexShrink = 0; _livro.Add(_qtds);
             _lista = new ScrollView(ScrollViewMode.Vertical); _lista.style.flexGrow = 1; _lista.verticalScrollerVisibility = ScrollerVisibility.Hidden; _lista.horizontalScrollerVisibility = ScrollerVisibility.Hidden; _lista.mouseWheelScrollSize = 220; _lista.contentContainer.style.paddingLeft = 10; _lista.contentContainer.style.paddingRight = 4; _lista.contentContainer.style.paddingTop = _lista.contentContainer.style.paddingBottom = 8; _livro.Add(ComBarra(_lista));
-            MontaPlacaMer(); MontaDuelo(); MontaPlacasDoReino(); MontaEtiqueta(); MontaToque(); MontaVitoria(); MontaCasas(); Tamanho(); Aba(0);
+            MontaPlacaMer(); MontaDuelo(); MontaPlacasDoReino(); MontaEtiqueta(); MontaGigante(); MontaToque(); MontaVitoria(); MontaCasas(); Tamanho(); Aba(0);
         }
 
         // ---------- peças ----------

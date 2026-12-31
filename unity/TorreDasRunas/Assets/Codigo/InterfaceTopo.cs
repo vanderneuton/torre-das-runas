@@ -14,7 +14,7 @@ namespace TorreDasRunas
         bool TemPlaca { get { return _pFuria != null && (_pFuria.Ve || _pPocao.Ve || _pChuva.Ve); } }
         bool TemEtiqueta { get { return _e.E.desafio.agora != "" && LugarVisto == "" && (B == null || !B.Ativa); } }
         /// <summary>Lugar da placa de bônus: na coluna da esquerda no computador; lado a lado, abaixo dos botões do alto, no celular.</summary>
-        Vector2 LugarDaPlaca(int qual, float s) { float w = 260 * s, h = 96 * s; if (_empe) return new Vector2(8 + w / 2 + qual * (w + 2), (TemEtiqueta ? 164 : 120) + h / 2); return new Vector2(10 + w / 2, (TemEtiqueta ? 114 : 68) + h / 2 + qual * (h + 2)); }
+        Vector2 LugarDaPlaca(int qual, float s) { float w = 260 * s, h = 96 * s; if (_empe) return new Vector2(8 + w / 2 + qual * (w + 2), (TemEtiqueta ? 164 : 120) + EspacoDoGigante + h / 2); return new Vector2(10 + w / 2, (TemEtiqueta ? 114 : 68) + EspacoDoGigante + h / 2 + qual * (h + 2)); }
 
         // ---------- o relógio do dia ----------
         VisualElement _relogio, _viraNoite, _mostrador; Label _horaSub, _viraNoiteT, _circuloN; Func<bool> _podeNoite; bool _circuloAberto; float _horaK, _horaMax = 1, _horaPintada = -1; int _horaTipo = -1;

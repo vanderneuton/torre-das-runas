@@ -46,6 +46,8 @@ namespace TorreDasRunas
         Vector3 NoLugar(float x, float y, float z) { float s = Mathf.Sin(_fa), c = Mathf.Cos(_fa); return Eixo.P(_fp.x + x * c + z * s, _fp.y + y, _fp.z - x * s + z * c); }
         /// <summary>Onde está a muralha do castelo agora (ela desliza quando o castelo cresce); o escudo fica 6 metros para fora.</summary>
         public float Muro = 46;
+        /// <summary>A câmera vira para o gigante e se afasta, para ele caber inteiro na tela.</summary>
+        public bool OlhaGigante; public float AltoDoGigante = 100, LongeDoGigante = 100, LadoDoGigante; float _gk;
         public void FimDaHorda() { Guerra = false; Falta = 8; }
 
         static Color H(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
@@ -128,8 +130,11 @@ namespace TorreDasRunas
                 else if (_foca) { float dy = Preso ? 0 : Mathf.Clamp(Yaw - _yaw0, -1, 1), tg = Mathf.Tan(Cam.fieldOfView * 0.5f * Mathf.Deg2Rad), dd = Mathf.Max(Mathf.Max(47, _alto ? 36 / tg : 0), Mathf.Min(_alto ? 150 : 92, _fm / (tg * asp))) * Mathf.Clamp(_zoom / _zoom0, 0.6f, 1.25f), el = _fe + Mathf.Clamp(Pitch - _pit0, -0.25f, 0.4f); _fOlho = NoLugar(-Mathf.Sin(dy) * dd * Mathf.Cos(el), 5 + dd * Mathf.Sin(el), -Mathf.Cos(dy) * dd * Mathf.Cos(el) + 1); _fOlha = NoLugar(0, _fy, 1); }
                 float k = PertoDoLugar * PertoDoLugar * (3 - 2 * PertoDoLugar); olho = Vector3.Lerp(olho, _fOlho, k); olha = Vector3.Lerp(olha, _fOlha, k);
             }
+            // o gigante: gira até ele ficar atrás da torre, recua e sobe
+            bool vg = OlhaGigante && !Guerra && !Lago && !_foca && !Duelo && !Arrastando; if (vg) { Yaw += Eixo.Volta(LadoDoGigante + Mathf.PI + (asp < 1 ? 0 : 0.05f) - Yaw) * Mathf.Min(1, dt * 2.5f); ParadoHa = 0; }
+            _gk += ((vg ? 1 : 0) - _gk) * Mathf.Min(1, dt * 2.2f); if (!vg && _gk < 0.002f) _gk = 0; float gg = _gk * _gk * (3 - 2 * _gk); if (gg > 0) { float f = 1 + (asp < 1 ? 2.1f : 0.75f) * gg; olho.x *= f; olho.z *= f; olho.y += 14 * gg; float dh = new Vector2(olho.x, olho.z).magnitude, mira = (Mathf.Atan2(AltoDoGigante + (asp < 1 ? 0.45f * LongeDoGigante : 0) - olho.y, dh + LongeDoGigante) + Mathf.Atan2(TH - 4 - olho.y, dh)) * 0.5f; olha.x *= 1 - gg; olha.z *= 1 - gg; olha.y += (olho.y + Mathf.Tan(mira) * dh - olha.y) * gg; } Cam.nearClipPlane = 0.5f + 40 * _gk * _gk;
             _treme = Mathf.Max(0, _treme - dt * 2.2f); if (_treme > 0) olho += new Vector3((Random.value - 0.5f) * _treme * 0.35f, (Random.value - 0.5f) * _treme * 0.35f, 0);
-            float ve = _ergue * (1 - PertoDoLugar) * (1 - _lago) * (1 - Alto) * Mathf.Clamp01((0.6f - Pitch) / 0.2f); olha.y += ve * 0.13f * dist; Cam.transform.position = olho; Cam.transform.LookAt(olha); Shader.SetGlobalVector("_Nevoa", new Vector4(150 + recuo + longe, 430 + recuo * 1.3f + longe, n, 0));
+            float ve = _ergue * (1 - gg) * (1 - PertoDoLugar) * (1 - _lago) * (1 - Alto) * Mathf.Clamp01((0.6f - Pitch) / 0.2f); olha.y += ve * 0.13f * dist; Cam.transform.position = olho; Cam.transform.LookAt(olha); Shader.SetGlobalVector("_Nevoa", new Vector4(150 + recuo + longe, 430 + recuo * 1.3f + longe, n, 0));
             Cam.ResetProjectionMatrix(); var p = Cam.projectionMatrix; p.m02 += larguraPainel; p.m12 -= alturaPainel; Cam.projectionMatrix = p;
         }
         void Emi(string papel, Color c, float k) { if (C.Papel.TryGetValue(papel, out var m)) m.SetColor("_Emi", c * k); }

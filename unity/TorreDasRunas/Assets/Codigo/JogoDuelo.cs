@@ -9,7 +9,7 @@ namespace TorreDasRunas
         void LigaDuelo(Transform mundo)
         {
             _due = new DueloNaTorre(_c, mundo, _m, _ef, _e, _mago); _due.AoAtacar = _som.DueloCarga; _due.AoChocar = () => { _som.DueloChoque(); _m.Treme(0.35f); }; _due.AoPerder = () => { _som.DueloFim(false); Salva(); };
-            _due.AoVencer = (v, p) => { _som.DueloFim(true); _m.Treme(0.6f); Explode(p, Amarelo, 1.25f); var q = Tela(p); _i.Premio("Duelo vencido! +" + Numeros.Fmt(v), q.z > 0 ? (Vector2)q : new Vector2(300, 300)); Salva(); _i.Atualiza(); };
+            _due.AoVencer = (v, p) => { _som.DueloFim(true); _m.Treme(0.6f); Explode(p, Amarelo, 1.25f); var q = Tela(p); _i.Premio("Duelo vencido! +" + Numeros.Fmt(v), q.z > 0 ? (Vector2)q : new Vector2(300, 300)); FezParaOGigante("duelo"); Salva(); _i.Atualiza(); };
         }
         void PassoDoDuelo(float dt)
         {

@@ -30,5 +30,5 @@ float4 Pinta(passa i, float lado)
     if (_Balanca > 0.5 && _Balanca < 1.5 && i.uv.x > 0.5) c.rgb = Folhas(c.rgb, i.uv, i.w);
     if (_Balanca > 0.5 && _Balanca < 1.5) c.rgb = lerp(c.rgb, float3(0.9, 0.95, 1.0), _Neve * lerp(0.12, 0.92, smoothstep(0.3, 0.55, n.y)));
     float3 r = c.rgb * Luz(n, i.w) + _Emi.rgb;
-    return float4(Bruma(r, i.fundo, i.w.y, _Montanha > 0.5 ? 0.5 : 1.0), c.a);
+    return float4(Bruma(r, i.fundo, i.w.y, _Montanha > 1.5 ? 0.28 : _Montanha > 0.5 ? 0.5 : 1.0), c.a);
 }

@@ -32,7 +32,7 @@ namespace TorreDasRunas
         public Guerra(Cena c, Transform raiz, Mundo m, Mago mago, Efeitos ef, Batalha b, Economia e)
         {
             _c = c; _m = m; _mago = mago; _ef = ef; _b = b; _e = e; var g = new GameObject("Batalha"); _raiz = g.transform; _raiz.SetParent(raiz, false); _raiz.localScale = Vector3.one * E; MontaEscudo(); MontaRaio(); b.P = this;
-            _fumo = new Chapa(c, _raiz, 60, 118, 96); _fumoM = c.Simples("Fumaca"); _fumoM.renderQueue = 3001; _fumo.T.GetComponent<MeshRenderer>().sharedMaterial = _fumoM; _fumo.T.localPosition = new Vector3(0, 11, 0); _fumo.Some();
+            _fumo = new Chapa(c, _raiz, 52, 420, 96); _fumoM = c.Simples("Fumaca"); _fumoM.renderQueue = 3001; _fumo.T.GetComponent<MeshRenderer>().sharedMaterial = _fumoM; _fumo.T.localPosition = new Vector3(0, 11, 0); _fumo.Some();
         }
 
         // ---------- monstros: cada um volta para a reserva quando some ----------
@@ -142,7 +142,7 @@ namespace TorreDasRunas
         {
             float quer = _e.HordasAbertas ? 1 : 0; if (_k < 0) _k = quer; if (quer > 0 && _k <= 0) Anel(Vector3.zero, SR, Verde); _k += (quer - _k) * Mathf.Min(1, dt * 1.4f); if (Mathf.Abs(_k - quer) < 0.002f) _k = quer; bool vis = _k > 0.01f; if (_parede.gameObject.activeSelf != vis) { _parede.gameObject.SetActive(vis); _postes.gameObject.SetActive(vis); } if (!vis) return;
             _bate = Mathf.Max(0, _bate - dt * 3); for (int i = 0; i < 4; i++) _batidas[i].z += dt; float k = _k, w = _m.Alto, R = SR * (0.6f + 0.4f * k), v = _b.Ativa ? Mathf.Clamp01((float)(_b.Escudo / _e.EscudoMax)) : 1; w = w * w * (3 - 2 * w); _vida += (v - _vida) * Mathf.Min(1, dt * (v < _vida ? 6 : 1.2f)); if (Mathf.Abs(v - _vida) < 0.001f) _vida = v;
-            float n = Mathf.Round((float)_e.RaioDoEscudo * 6.2831853f / 4.2f); _forca += ((_b.Ativa ? 1 : 0.5f + _m.Noite * 0.1f) - _forca) * Mathf.Min(1, dt * 2); var cor = CorDoEscudo(_vida);
+            float n = Mathf.Round((float)_e.RaioDoEscudo * 6.2831853f / 4.2f); _forca += ((_b.Ativa ? 1 : 0.5f + _m.Noite * 0.1f) - _forca) * Mathf.Min(1, dt * 2); var cor = CorDoEscudo(_vida); { float luz = _b.Ativa ? w * _m.Noite * (0.34f + 0.2f * _bate) * k : 0; _brilhoNoCampo += (luz - _brilhoNoCampo) * Mathf.Min(1, dt * 3); Shader.SetGlobalVector("_LuzEsc", cor * _brilhoNoCampo); }
             _mEsc.SetVector("_EscA", new Vector4(_t % 1000, _bate, _forca, SR)); _mEsc.SetVector("_EscB", new Vector4(k, _vida, n, 1 + 0.75f * w)); _mEsc.SetVector("_EscC", new Vector4(w, Mathf.Round(n * (w > 0.5f ? 0.46f : 0.75f)), 0, 0)); _mEsc.SetColor("_Cor", cor); _mAura.SetColor("_Cor", A(cor, (0.05f + 0.1f * _m.Noite + 0.1f * w) * k)); _aura.localScale = Vector3.one * R; for (int i = 0; i < 4; i++) _mEsc.SetVector("_Bate" + i, _batidas[i]);
             float cheios = _vida * Pilares; // cristais acesos conforme a vida; o último pisca quando está para apagar
             for (int i = 0; i < Pilares; i++)
@@ -272,7 +272,7 @@ namespace TorreDasRunas
         public override void Perde(double mana) { Fim(); Toca?.Invoke("derrota"); _m.Treme(1); Anel(Vector3.zero, SR + 1, Fraco, 0.6f); AoPerder?.Invoke(mana); }
 
         // ---------- a fumaça na beira da mata, de onde os bichos saem ----------
-        readonly Chapa _fumo; readonly Material _fumoM; float _fk;
+        readonly Chapa _fumo; readonly Material _fumoM; float _fk, _brilhoNoCampo;
         void Fumaca(float dt)
         {
             bool vem = _b.Ativa && _m.Guerra; float alvo = !vem ? 0 : _b.Faltam > _b.Inimigos.Count || _b.Inimigos.Exists(x => x.Nasceu < 1.5f) ? 1 : 0.7f; // cheia enquanto eles saem, mais rala no resto da horda

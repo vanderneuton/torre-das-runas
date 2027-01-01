@@ -6,7 +6,8 @@ float4 _SolDir, _SolCor, _CeuCor, _ChaoCor, _NevoaCor, _LuzPos, _LuzCor;
 float4 _Nevoa;  // x começo, y fim, z noite (0 a 1)
 float4 _Vento;  // x tempo, y rajada, z pulso do cristal
 float _Neve;    // quanto a neve já cobriu o chão (0 a 1)
-float _Luta;    // 0 a 1: câmera da batalha. Ali a luz é bem mais forte, então o chão escurece para os inimigos aparecerem
+float _Luta;    // 0 a 1: câmera da batalha
+float4 _LuzEsc; // luz que o escudo joga no campo escuro durante a horda (cor dele, já com a força)
 
 // três faixas de luz: sombra arroxeada, meio-tom e luz morna
 float3 Faixa(float d)
@@ -19,6 +20,7 @@ float3 Luz(float3 n, float3 p)
     float3 l = lerp(_ChaoCor.rgb, _CeuCor.rgb, 0.5 * n.y + 0.5) + Faixa(dot(n, _SolDir.xyz)) * _SolCor.rgb;
     float3 v = _LuzPos.xyz - p; float d = length(v);
     float q = pow(saturate(1.0 - d / _LuzPos.w), 1.6);
+    float foraDoMuro = max(length(p.xz) - 74.0, 0.0) / 64.0; l += _LuzEsc.rgb * (foraDoMuro > 0.0 ? pow(saturate(1.0 - foraDoMuro), 1.5) : 1.0) * (0.75 + 0.25 * n.y);
     return l + Faixa(dot(n, v / max(d, 0.001))) * _LuzCor.rgb * q;
 }
 float3 Paleta(float3 c)

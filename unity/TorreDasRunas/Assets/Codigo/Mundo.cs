@@ -105,8 +105,8 @@ namespace TorreDasRunas
 
             // luz
             var pl = n > 0.5f ? pLua * 0.4f : new Vector3(Mathf.Cos(sa) * 30, 34 + Mathf.Sin(sa) * 16, 22); var d = (pl - new Vector3(0, TH / 2, 0)).normalized;
-            Shader.SetGlobalVector("_SolDir", new Vector4(d.x, d.y, -d.z, 0)); var cs = Color.Lerp(Color.Lerp(Cai(Color.Lerp(SolDia, SolNoite, Mathf.SmoothStep(0, 1, (n - 0.4f) / 0.3f)), SolOuro, SolRosa, 0.75f), LuaLuz, 0.6f * _lua), GSol, 0.5f * gn); Shader.SetGlobalVector("_SolCor", cs * ((Mathf.Lerp(1.2f, 0.45f, n) + Alto * (0.5f + 0.35f * n)) * (1 - 0.35f * Cinza) * (1 - 0.3f * Temporal) + 0.4f * Clarao));
-            float hemi = Mathf.Lerp(0.5f, 0.42f, n) + Alto * (0.45f + 0.3f * n) + 0.7f * Clarao; Shader.SetGlobalVector("_CeuCor", Color.Lerp(Color.Lerp(Color.Lerp(Cai(Color.Lerp(HemiDia, HemiNoite, n), HemiOuro, HemiRosa, 0.7f), RoxoLuz, 0.45f * n * Roxo), LuaLuz, 0.5f * _lua), GHemi, 0.5f * gn) * hemi); Shader.SetGlobalVector("_ChaoCor", Color.Lerp(Color.Lerp(ChaoDia, ChaoNoite, n), GChao, 0.6f * gn) * hemi);
+            Shader.SetGlobalVector("_SolDir", new Vector4(d.x, d.y, -d.z, 0)); var cs = Color.Lerp(Color.Lerp(Cai(Color.Lerp(SolDia, SolNoite, Mathf.SmoothStep(0, 1, (n - 0.4f) / 0.3f)), SolOuro, SolRosa, 0.75f), LuaLuz, 0.6f * _lua), GSol, 0.15f * gn); Shader.SetGlobalVector("_SolCor", cs * ((Mathf.Lerp(1.2f, 0.45f, n) + Alto * (0.5f * (1 - n) + 0.06f * n)) * (1 - 0.35f * Cinza) * (1 - 0.3f * Temporal) + 0.4f * Clarao));
+            float hemi = Mathf.Lerp(0.5f, 0.42f, n) + Alto * (0.45f * (1 - n) + 0.08f * n) + 0.7f * Clarao; Shader.SetGlobalVector("_CeuCor", Color.Lerp(Color.Lerp(Color.Lerp(Cai(Color.Lerp(HemiDia, HemiNoite, n), HemiOuro, HemiRosa, 0.7f), RoxoLuz, 0.45f * n * Roxo), LuaLuz, 0.5f * _lua), GHemi, 0.1f * gn) * hemi); Shader.SetGlobalVector("_ChaoCor", Color.Lerp(Color.Lerp(ChaoDia, ChaoNoite, n), GChao, 0.25f * gn) * hemi);
             Shader.SetGlobalColor("_NevoaCor", ceu); Cam.backgroundColor = ceu;
 
             // cristal

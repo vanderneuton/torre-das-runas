@@ -29,6 +29,7 @@ float4 Pinta(passa i, float lado)
     float3 n = normalize(i.n) * lado;
     if (_Balanca > 0.5 && _Balanca < 1.5 && i.uv.x > 0.5) c.rgb = Folhas(c.rgb, i.uv, i.w);
     if (_Balanca > 0.5 && _Balanca < 1.5) c.rgb = lerp(c.rgb, float3(0.9, 0.95, 1.0), _Neve * lerp(0.12, 0.92, smoothstep(0.3, 0.55, n.y)));
-    float3 r = c.rgb * Luz(n, i.w) + _Emi.rgb;
+    float raio = length(i.w.xz), campo = _Luta * _Nevoa.z * smoothstep(75.0, 77.0, raio) * (1.0 - smoothstep(128.0, 136.0, raio)); // no campo escuro da horda os bichos ficam bem acesos
+    float3 r = c.rgb * Luz(n, i.w) * (1.0 + 1.5 * campo) + c.rgb * 0.22 * campo + _Emi.rgb;
     return float4(Bruma(r, i.fundo, i.w.y, _Montanha > 1.5 ? 0.28 : _Montanha > 0.5 ? 0.5 : 1.0), c.a);
 }

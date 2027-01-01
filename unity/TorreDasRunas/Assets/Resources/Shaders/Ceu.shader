@@ -16,7 +16,7 @@ Shader "Torre/Ceu"
             struct passa { float4 pos : SV_POSITION; float3 d : TEXCOORD0; };
             passa vert(float4 vertex : POSITION)
             {
-                passa o; o.d = vertex.xyz; o.pos = mul(UNITY_MATRIX_VP, float4(_WorldSpaceCameraPos + vertex.xyz * 40.0, 1.0)); return o;
+                passa o; o.d = vertex.xyz; o.pos = mul(UNITY_MATRIX_VP, float4(_WorldSpaceCameraPos + vertex.xyz * 400.0, 1.0)); return o;
             }
             float3 Tres(float3 a, float3 b, float3 c, float k) { return k < 0.45 ? lerp(a, b, k / 0.45) : lerp(b, c, saturate((k - 0.45) / 0.4)); } // três cores, do horizonte para cima
             float Volta(float i, float n) { return i - n * floor(i / n); }

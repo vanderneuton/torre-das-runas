@@ -26,7 +26,7 @@ namespace TorreDasRunas
             var q = Quadro(_lista.contentContainer, "", Cartao); var ql = Linha(q); ql.Add(Icone("i_ab_tre", 42, 0)); var qt = new VisualElement(); qt.style.flexGrow = qt.style.flexShrink = 1; qt.style.flexBasis = 0; qt.style.marginLeft = 10; ql.Add(qt); qt.Add(Titulo("+" + Math.Round((_e.MultTreinos - 1) * 100) + "% de produção", 20, H("#8ff0b0"))); qt.Add(Texto("Cada nível dá +2% de produção e +20% no prêmio do treino. Os níveis zeram no Despertar.", 14, Creme));
             // o botão das melhorias fica aqui no alto, junto da produção
             var bm = new VisualElement(); bm.style.flexDirection = FlexDirection.Row; bm.style.alignItems = Align.Center; bm.style.justifyContent = Justify.Center; Caixa(bm, H("#c9772f"), 12); bm.style.borderBottomWidth = 5; bm.style.marginTop = 9; bm.style.paddingTop = 5; bm.style.paddingBottom = 5; bm.style.paddingLeft = bm.style.paddingRight = 8; q.Add(bm);
-            var gm = ComGesto(Icone(Telas["up"].Foto, 38, 0), 38, 38, "up"); gm.Q.style.marginLeft = gm.Q.style.marginRight = 8; bm.Add(gm.Q); bm.Add(Titulo("Melhorar os treinos", 18, CremeClaro)); Clica(bm, () => Entra("up"), EsperaDoGesto, () => Mexe(gm)); Relevo(bm, 10);
+            var gm = ComGesto(Icone(Telas["up"].Foto, 38, 0), 38, 38, "up"); gm.Q.style.marginLeft = gm.Q.style.marginRight = 8; bm.Add(gm.Q); bm.Add(Titulo("Melhorar os treinos", 18, CremeClaro)); Clica(bm, () => Entra("up"), 0, () => Mexe(gm)); Relevo(bm, 10);
             Opcoes(3, 62, "cps", "mem", "selo", "equ", "alqr", "esp");
         }
         void MontaMelhoriasDeTreino()

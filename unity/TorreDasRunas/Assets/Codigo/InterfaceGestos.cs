@@ -5,12 +5,11 @@ using UnityEngine.UIElements;
 
 namespace TorreDasRunas
 {
-    /// <summary>A animação rápida de cada botão das abas: ao tocar, o desenho faz o que ele é (o martelo bate, o livro folheia, a raposa pula...) e termina igual ao ícone parado.</summary>
+    /// <summary>A animação rápida de cada botão das abas: quando o mouse passa por cima, o desenho faz o que ele é (o martelo bate, o livro folheia, a raposa pula...) e termina igual ao ícone parado.</summary>
     public partial class Interface
     {
         class Gesto { public VisualElement Q, Foto, Luz; public string Id; public float T = -1, L, A, Dura; }
         readonly List<Gesto> _gestos = new List<Gesto>(); int _abaTocada = -1;
-        const float EsperaDoGesto = 0.34f;
 
         /// <summary>Põe o ícone numa caixinha que sabe se mexer.</summary>
         Gesto ComGesto(VisualElement foto, float larg, float alto, string id)
@@ -19,7 +18,7 @@ namespace TorreDasRunas
         }
         void Mexe(Gesto g)
         {
-            if (Opc.calmo) return; g.T = 0; g.Dura = DuraDoGesto(g.Id); if (!_gestos.Contains(g)) _gestos.Add(g); Posa(g);
+            if (Opc.calmo || g.T >= 0) return; g.T = 0; g.Dura = DuraDoGesto(g.Id); if (!_gestos.Contains(g)) _gestos.Add(g); Posa(g);
         }
         static float DuraDoGesto(string id) { switch (id) { case "fus": case "atlas": case "path": case "reino": case "mage": case "selo": case "mem": return 0.55f; case "fest": case "alqr": case "alq": case "fish": return 0.6f; default: return 0.48f; } }
         void PassoDosGestos(float dt)

@@ -92,8 +92,8 @@ namespace TorreDasRunas
         {
             var M = _c.A.medidas; p = Vector3.zero; for (int k = 0; k < 40; k++)
             {
-                float an = a + (Rand - 0.5f) * (0.5f + k * 0.05f), r = ra + Rand * (Mathf.Min(rb, _m.Muro - 4.5f) - ra); var q = Eixo.P(Mathf.Sin(an) * r, 0, Mathf.Cos(an) * r); bool Perto(float x, float z, float d) { return new Vector2(q.x - x, q.z - z).magnitude < d; }
-                if (Perto(M.lago[0], M.lago[1], M.lagoR + 2.5f) || Perto(M.jardimP[0], M.jardimP[2], 5.5f) || Perto(M.poco[0], M.poco[2], 4) || Perto(_g.localPosition.x, _g.localPosition.z, 6)) continue; if (Array.Exists(_c.A.casas, h => Perto(h.x, h.z, 4.6f))) continue; p = q; return true;
+                float an = a + (Rand - 0.5f) * (0.5f + k * 0.05f), r = ra + Rand * (Mathf.Min(rb, _m.Muro - 6) - ra); var q = Eixo.P(Mathf.Sin(an) * r, 0, Mathf.Cos(an) * r); bool Perto(float x, float z, float d) { return new Vector2(q.x - x, q.z - z).magnitude < d; }
+                if (Perto(M.lago[0], M.lago[1], M.lagoR + 2.5f) || Perto(M.jardimP[0], M.jardimP[2], 9) || Perto(M.poco[0], M.poco[2], 6) || Perto(_g.localPosition.x, _g.localPosition.z, 6)) continue; if (Array.Exists(_c.A.casas, h => Perto(h.x, h.z, 7))) continue; p = q; return true;
             } return false;
         }
 

@@ -5,7 +5,7 @@ using UnityEngine;
 namespace TorreDasRunas
 {
     [Serializable] public class CParte { public string vila, nome, tipo; public int nivel; public float x, y, z, k, sp; }
-    [Serializable] public class CLugar { public string id; public float a, x, y, z; }
+    [Serializable] public class CLugar { public string id; public float a, x, y, z, s = 1; }
 
     /// <summary>O Reino Vivo em volta da torre: vilarejos e a névoa, carroças, praças dos reinos, cavaleiros, flechas e a batalha da Fortaleza Sombria.</summary>
     public class ReinoNoMundo
@@ -20,7 +20,7 @@ namespace TorreDasRunas
         readonly Cena _c; readonly Transform _raiz, _fixo; readonly Mundo _m; readonly Efeitos _ef; readonly Economia _e; readonly Batalha _b; readonly Mago _mago; readonly Dictionary<string, CLugar> _lugar = new Dictionary<string, CLugar>();
         readonly Vilarejo[] _v; readonly Praca[] _p; readonly List<Transform> _nevoa = new List<Transform>(); float _t;
         static Color H(string h) { return ColorUtility.TryParseHtmlString(h, out var c) ? c : Color.white; }
-        static readonly Color Roxo = H("#c98aff"), Ouro = H("#ffd36a"), Verde = H("#7fe3d4"), Rubro = H("#ff8a9a"), Alarme = H("#ff3a5a"); const float Mata = 82;
+        static readonly Color Roxo = H("#c98aff"), Ouro = H("#ffd36a"), Verde = H("#7fe3d4"), Rubro = H("#ff8a9a"), Alarme = H("#ff3a5a"); const float Mata = Mundo.Mata, E = Mundo.E;
         public Action<string> Toca; public Action AoCercoMudar; public Action<bool> AoCercoAcabar; public Action<int> AoVencerTorre; public Action AoCavaleiros; public Action<Color, float> Clarao;
 
         public ReinoNoMundo(Cena c, Transform raiz, Mundo m, Efeitos ef, Economia e, Batalha b, Mago mago)
@@ -30,9 +30,9 @@ namespace TorreDasRunas
             _p = new Praca[e.D.reinos.Length]; for (int i = 0; i < _p.Length; i++) { _p[i] = new Praca { L = _lugar[e.D.reinos[i].id] }; _p[i].T = Ponto(_p[i].L); }
             _fort = Ponto(_lugar["fortaleza"]);
         }
-        Transform Ponto(CLugar l) { var t = new GameObject(l.id).transform; t.SetParent(_fixo, false); t.localPosition = Eixo.P(l.x, l.y, l.z); t.localRotation = Eixo.XYZ(0, l.a, 0); return t; }
+        Transform Ponto(CLugar l) { var t = new GameObject(l.id).transform; t.SetParent(_fixo, false); t.localPosition = Eixo.P(l.x, l.y, l.z); t.localRotation = Eixo.XYZ(0, l.a, 0); t.localScale = Vector3.one * l.s; return t; }
         /// <summary>Um ponto do lugar, nos eixos do original (x para o lado, y para cima, z para longe da torre).</summary>
-        public Vector3 Em(string id, float x, float y, float z) { var l = _lugar[id]; float s = Mathf.Sin(l.a), c = Mathf.Cos(l.a); return Eixo.P(l.x + x * c + z * s, l.y + y, l.z - x * s + z * c); }
+        public Vector3 Em(string id, float x, float y, float z) { var l = _lugar[id]; float s = Mathf.Sin(l.a), c = Mathf.Cos(l.a); x *= l.s; y *= l.s; z *= l.s; return Eixo.P(l.x + x * c + z * s, l.y + y, l.z - x * s + z * c); }
         int Qual(string id) { return Array.FindIndex(_v, v => v.Id == id); }
 
         // ---------- a câmera de perto ----------
@@ -40,7 +40,7 @@ namespace TorreDasRunas
         public void Foca(string id)
         {
             if (_b.Ativa) return; Foco = id; int i = Qual(id), n = i >= 0 ? _e.R.vilas[i].nivel : 0; bool fort = id == "fortaleza"; var l = _lugar[id];
-            _m.Aproxima(new Vector3(l.x, l.y, l.z), l.a, fort ? 44 : i < 0 ? 24 : n >= 5 ? 33 : 28, fort ? 0.24f : i < 0 ? 0.36f : 0.5f, fort ? 21 : i < 0 ? 8 : n >= 5 ? 6.5f : 3, fort);
+            _m.Aproxima(new Vector3(l.x, l.y, l.z), l.a, (fort ? 44 : i < 0 ? 24 : n >= 5 ? 33 : 28) * l.s, fort ? 0.24f : i < 0 ? 0.36f : 0.5f, (fort ? 21 : i < 0 ? 8 : n >= 5 ? 6.5f : 3) * l.s, fort);
         }
         public void Solta() { if (Foco == "") return; Foco = ""; _m.Afasta(); if (Cerco) LimpaCerco(false); }
 
@@ -76,7 +76,7 @@ namespace TorreDasRunas
             }
             if (_raioDe >= 0)
             {
-                _raioT += dt; var v = _v[_raioDe]; Vector3 a = _mago.PontaDoCajado, b = Em(v.Id, 0, 3, 0); Raio(a, Vector3.Lerp(a, b, Mathf.Min(1, _raioT / 0.35f)), 1.1f * (1 + Mathf.Sin(_t * 40) * 0.2f) * (_raioT > 1.1f ? Mathf.Max(0.01f, 1 - (_raioT - 1.1f) / 0.4f) : 1));
+                _raioT += dt; var v = _v[_raioDe]; Vector3 a = _mago.PontaDoCajado, b = Em(v.Id, 0, 3, 0); Raio(a, Vector3.Lerp(a, b, Mathf.Min(1, _raioT / 0.35f)), 1.6f * (1 + Mathf.Sin(_t * 40) * 0.2f) * (_raioT > 1.1f ? Mathf.Max(0.01f, 1 - (_raioT - 1.1f) / 0.4f) : 1));
                 if (_raioT > 0.35f && !_raioOk) { _raioOk = true; int n = _e.R.vilas[_raioDe].nivel; Mostra(v, n); v.Sobe = v.Camada[n]; v.TS = 0; v.Sobe.localScale = new Vector3(1, 0.01f, 1); _ef.Estoura(Em(v.Id, 0, 2, 0), 60, H(_e.D.vilas[_raioDe].brilho)); Toca?.Invoke("surge"); }
                 if (_raioT > 1.5f) { _raioDe = -1; Poe(_raio, false); }
             }
@@ -88,7 +88,7 @@ namespace TorreDasRunas
                 float alvo = v.Nivel == 0 ? 1 : 0; v.Nevoa = v.Nevoa < 0 ? alvo : v.Nevoa + (alvo - v.Nevoa) * Mathf.Min(1, dt * 2.2f); if (v.Nevoa <= 0.02f) continue;
                 for (int j = 0; j < 14; j++)
                 {
-                    if (q >= _nevoa.Count) _nevoa.Add(_c.Monta(_c.Raiz["nevoa"], _fixo)); var t = _nevoa[q++]; Poe(t, true); float a = j * 2.399f + _t * 0.03f, r = 5 + j * 3.7f % 15, s = (1.7f + j % 4 * 0.7f) * v.Nevoa;
+                    if (q >= _nevoa.Count) _nevoa.Add(_c.Monta(_c.Raiz["nevoa"], _fixo)); var t = _nevoa[q++]; Poe(t, true); float a = j * 2.399f + _t * 0.03f, r = 5 + j * 3.7f % 15, s = (1.7f + j % 4 * 0.7f) * v.Nevoa * v.L.s;
                     t.localPosition = Em(v.Id, Mathf.Sin(a) * r, 1.4f + j % 3 * 1.5f + Mathf.Sin(_t * 0.5f + j) * 0.5f, Mathf.Cos(a) * r); t.localRotation = Eixo.XYZ(0, j, 0); t.localScale = new Vector3(s * 1.7f, s * 1.3f, s * 1.7f);
                 }
             }
@@ -97,7 +97,7 @@ namespace TorreDasRunas
 
         // ---------- moradores: só existem quando a câmera está perto ----------
         readonly List<Transform> _gente = new List<Transform>(); string _genteDe = "";
-        void Gente(string id) { if (_genteDe == id) return; _genteDe = id; foreach (var t in _gente) UnityEngine.Object.Destroy(t.gameObject); _gente.Clear(); int i = Qual(id); if (i < 0 || _e.R.vilas[i].nivel < 1) return; for (int k = 0; k < 2 + _e.R.vilas[i].nivel * 2; k++) { var t = _c.Monta(_c.Raiz["morador_" + id], _fixo); t.localScale = Vector3.one * 0.95f; _gente.Add(t); } }
+        void Gente(string id) { if (_genteDe == id) return; _genteDe = id; foreach (var t in _gente) UnityEngine.Object.Destroy(t.gameObject); _gente.Clear(); int i = Qual(id); if (i < 0 || _e.R.vilas[i].nivel < 1) return; for (int k = 0; k < 2 + _e.R.vilas[i].nivel * 2; k++) { var t = _c.Monta(_c.Raiz["morador_" + id], _fixo); t.localScale = Vector3.one * 0.95f * _lugar[id].s; _gente.Add(t); } }
         void Andam()
         {
             Gente(Foco != "" && Qual(Foco) >= 0 && !(_raioDe >= 0 && _v[_raioDe].Id == Foco) ? Foco : _m.PertoDoLugar > 0.05f && Foco == "" ? _genteDe : ""); if (_gente.Count == 0) return; float la = _lugar[_genteDe].a;
@@ -108,7 +108,7 @@ namespace TorreDasRunas
         // entre as duas torres da muralha mais perto da estrada, para nenhuma tampar o cavalo
         float Vaga(float a)
         {
-            float R = Mathf.Max(20, _m.Muro), meia = 3.5f / R, volta = Mathf.PI * 2 - 2 * meia, dir = 9, esq = -9; int n = Mathf.Max(4, Mathf.RoundToInt(volta * R / 34));
+            float R = Mathf.Max(20, _m.Muro / E), meia = 3.5f / R, volta = Mathf.PI * 2 - 2 * meia, dir = 9, esq = -9; int n = Mathf.Max(4, Mathf.RoundToInt(volta * R / 34));
             for (int t = 0; t <= n; t++) { float d = Eixo.Volta((t == 0 ? meia + 2.6f / R : t == n ? -meia - 2.6f / R : meia + t / (float)n * volta) - a); if (d > 0) dir = Mathf.Min(dir, d); else esq = Mathf.Max(esq, d); } return dir < 9 && esq > -9 ? (dir + esq) / 2 : 0;
         }
         void Carrocas(float dt)
@@ -116,11 +116,11 @@ namespace TorreDasRunas
             for (int i = 0; i < _v.Length; i++)
             {
                 var v = _v[i]; var C = v.C; int n = _e.R.vilas[i].carrocas; float a = v.L.a; if (C.St == "fora") { if (n < 1 || Obra) { Poe(C.T, false); Poe(C.Icone, false); continue; } if (C.T == null) FazCarroca(v); C.St = "vem"; C.Tempo = 0; C.Vira = 0; C.R = Mata - 1; }
-                C.Tempo += dt; if (n < 1 && C.St != "sai") { C.St = "sai"; C.Tempo = 0; } float r0 = Mata - 1, r1 = _m.Muro + 11.5f, k = C.St == "vem" ? Mathf.Min(1, C.Tempo / 11) : C.St == "sai" ? 1 - Mathf.Min(1, C.Tempo / 11) : 1; if (C.St == "vem" && k >= 1) C.St = "para"; if (C.St == "sai" && k <= 0) { C.St = "fora"; Poe(C.T, false); Poe(C.Icone, false); continue; }
+                C.Tempo += dt; if (n < 1 && C.St != "sai") { C.St = "sai"; C.Tempo = 0; } float r0 = Mata - 1, r1 = _m.Muro + 12, k = C.St == "vem" ? Mathf.Min(1, C.Tempo / 11) : C.St == "sai" ? 1 - Mathf.Min(1, C.Tempo / 11) : 1; if (C.St == "vem" && k >= 1) C.St = "para"; if (C.St == "sai" && k <= 0) { C.St = "fora"; Poe(C.T, false); Poe(C.Icone, false); continue; }
                 float e = k * k * (3 - 2 * k), r = r0 + (r1 - r0) * e, w = a + Mathf.Sin(e * 5) * 0.05f * (1 - e) + Vaga(a) * e; bool anda = C.St != "para"; Poe(C.T, true); C.V += ((anda ? 1 : 0) - C.V) * Mathf.Min(1, dt * 5); if (anda) C.Andou += Mathf.Abs(r - C.R) / 1.8f; C.R = r; float d = C.Andou, z = C.V;
                 C.Rodas.localRotation = Eixo.XYZ(d / 0.99f, 0, 0); for (int p = 0; p < 4; p++) C.Perna[p].localRotation = Eixo.XYZ(Mathf.Sin(d * 2.1f + (p == 0 || p == 3 ? 0 : Mathf.PI)) * 0.5f * z, 0, 0); C.Cabeca.localRotation = Eixo.XYZ(z * Mathf.Sin(d * 4.2f) * 0.07f + (1 - z) * (0.05f + Mathf.Pow(Mathf.Max(0, Mathf.Sin(_t * 0.7f)), 6) * 0.35f), (1 - z) * Mathf.Sin(_t * 0.43f) * 0.22f, 0); C.Rabo.localRotation = Eixo.XYZ(-0.12f - z * 0.25f, 0, Mathf.Sin(_t * (2 + z * 3)) * 0.22f);
-                C.P = Eixo.P(Mathf.Sin(w) * r, 0.1f + z * Mathf.Abs(Mathf.Sin(d * 2.1f)) * 0.1f, Mathf.Cos(w) * r); float alvo = C.St == "sai" ? Mathf.PI : C.St == "para" ? 1.05f : 0; C.Vira += Mathf.Clamp(alvo - C.Vira, -dt * 2, dt * 2); C.T.localPosition = C.P; C.T.localRotation = Eixo.XYZ(0, w + C.Vira, z * Mathf.Sin(d * 2.1f) * 0.02f); C.T.localScale = Vector3.one * (1.8f * Mathf.Min(1, 0.05f + k * 12));
-                Poe(C.Icone, C.St != "sai"); C.Icone.position = C.P + Vector3.up * (1.8f * (5.9f + Mathf.Sin(_t * 2.6f) * 0.3f)); C.Icone.rotation = _m.Cam.transform.rotation;
+                C.P = Eixo.P(Mathf.Sin(w) * r, 0.1f + z * Mathf.Abs(Mathf.Sin(d * 2.1f)) * 0.1f, Mathf.Cos(w) * r); float alvo = C.St == "sai" ? Mathf.PI : C.St == "para" ? 1.05f : 0; C.Vira += Mathf.Clamp(alvo - C.Vira, -dt * 2, dt * 2); C.T.localPosition = C.P; C.T.localRotation = Eixo.XYZ(0, w + C.Vira, z * Mathf.Sin(d * 2.1f) * 0.02f); C.T.localScale = Vector3.one * (2.2f * Mathf.Min(1, 0.05f + k * 12));
+                Poe(C.Icone, C.St != "sai"); C.Icone.position = C.P + Vector3.up * (2.2f * (5.9f + Mathf.Sin(_t * 2.6f) * 0.3f)); C.Icone.rotation = _m.Cam.transform.rotation;
             }
         }
         void FazCarroca(Vilarejo v)
@@ -158,26 +158,26 @@ namespace TorreDasRunas
 
         // ---------- na horda: rajadas dos arqueiros e a volta dos cavaleiros ----------
         readonly List<Flecha> _fl = new List<Flecha>(); float _flT = 2; readonly List<Transform> _cav = new List<Transform>(); readonly HashSet<Inimigo> _cavFeito = new HashSet<Inimigo>(); float _cavT; int _cavN; bool _cavOk, _cavVem;
-        static Vector3 No(Inimigo e, float y) { return Eixo.P((float)e.X, y, (float)e.Z); }
+        static Vector3 No(Inimigo e, float y) { return Eixo.P((float)e.X, y, (float)e.Z) * E; }
         void Flechas(float dt)
         {
             if (!_b.Ativa) { foreach (var f in _fl) if (!f.Livre) { f.Livre = true; Poe(f.T, false); } _flT = 2; return; }
             if (_b.Inimigos.Count > 0 && _e.R.flechas > 0 && (_flT -= dt) <= 0)
             {
                 _flT = (float)Economia.FlechaCada; var L = _b.Inimigos.FindAll(e => e.Vivo); L.Sort((x, y) => x.Dist.CompareTo(y.Dist)); double dano = 0; int q = L.Count == 0 ? 0 : _e.Rajada(out dano); for (int i = 0; i < q; i++)
-                { var f = _fl.Find(x => x.Livre); if (f == null) _fl.Add(f = new Flecha { T = _c.Monta(_c.Raiz["tiro_flecha"], _raiz) }); float a = _lugar["arqueiros"].a + (i - q / 2f) * 0.06f; f.Livre = false; f.E = L[i % L.Count]; f.Dano = dano; f.Tempo = -0.09f * i; f.De = Eixo.P(Mathf.Sin(a) * 88, 16, Mathf.Cos(a) * 88); f.T.localScale = Vector3.one * 2.1f; Poe(f.T, false); }
+                { var f = _fl.Find(x => x.Livre); if (f == null) _fl.Add(f = new Flecha { T = _c.Monta(_c.Raiz["tiro_flecha"], _raiz) }); float a = _lugar["arqueiros"].a + (i - q / 2f) * 0.06f; f.Livre = false; f.E = L[i % L.Count]; f.Dano = dano; f.Tempo = -0.09f * i; f.De = Eixo.P(Mathf.Sin(a) * 88, 16, Mathf.Cos(a) * 88) * E; f.T.localScale = Vector3.one * 2.1f * E; Poe(f.T, false); }
             }
             foreach (var f in _fl)
             {
-                if (f.Livre) continue; f.Tempo += dt; float k = Mathf.Clamp01(f.Tempo / 1.1f); if (!f.E.Vivo && k < 0.8f) { var o = _b.Inimigos.Find(e => e.Vivo); if (o != null) f.E = o; } Poe(f.T, f.Tempo > 0); var p = No(f.E, 1.2f); Vector3 Voo(float u) { return Vector3.Lerp(f.De, p, u) + Vector3.up * (Mathf.Sin(u * Mathf.PI) * 14); }
+                if (f.Livre) continue; f.Tempo += dt; float k = Mathf.Clamp01(f.Tempo / 1.1f); if (!f.E.Vivo && k < 0.8f) { var o = _b.Inimigos.Find(e => e.Vivo); if (o != null) f.E = o; } Poe(f.T, f.Tempo > 0); var p = No(f.E, 1.2f); Vector3 Voo(float u) { return Vector3.Lerp(f.De, p, u) + Vector3.up * (Mathf.Sin(u * Mathf.PI) * 14 * E); }
                 f.T.localPosition = Voo(k); if (k < 0.97f) { var d = Voo(k + 0.03f) - f.T.localPosition; if (d.sqrMagnitude > 1e-6f) f.T.localRotation = Quaternion.FromToRotation(new Vector3(0, 0, -1), d.normalized); } if (k < 1) continue; f.Livre = true; Poe(f.T, false); _ef.Estoura(p, 6, H("#d8ff9a")); _b.Ajuda(f.E, f.Dano);
             }
         }
         void Cavaleiros(float dt)
         {
-            if (!_b.Ativa) { _cavOk = false; if (_cavVem) { _cavVem = false; foreach (var t in _cav) Poe(t, false); } return; } int c = _e.Coracoes("rubro"); float SR = _m.Muro + 6, a0 = _lugar["rubro"].a;
-            if (c > 0 && !_cavOk && !_cavVem && _b.Escudo > 0 && _b.Escudo < _e.EscudoMax * 0.4 && _b.Inimigos.Count > 0) { _cavOk = _cavVem = true; _cavT = 0; _cavN = 2 + c; _cavFeito.Clear(); while (_cav.Count < _cavN) { var t = _c.Monta(_c.Raiz["cavaleiro"], _raiz); t.localScale = Vector3.one * 1.9f; _cav.Add(t); } AoCavaleiros?.Invoke(); }
-            if (!_cavVem) return; _cavT += dt; float ang = _cavT * 1.25f; for (int i = 0; i < _cav.Count; i++) { Poe(_cav[i], i < _cavN); if (i >= _cavN) continue; float a = a0 + ang - i * 0.13f, r = SR + 5 + i % 2 * 3 + Mathf.Max(0, 1 - _cavT / 0.8f) * 26 + Mathf.Max(0, _cavT - 5.2f) * 14; _cav[i].localPosition = Eixo.P(Mathf.Sin(a) * r, Mathf.Abs(Mathf.Sin(_t * 11 + i)) * 0.5f, Mathf.Cos(a) * r); _cav[i].localRotation = Eixo.XYZ(Mathf.Sin(_t * 11 + i) * 0.08f, a - Mathf.PI / 2, 0); }
+            if (!_b.Ativa) { _cavOk = false; if (_cavVem) { _cavVem = false; foreach (var t in _cav) Poe(t, false); } return; } int c = _e.Coracoes("rubro"); float SR = _m.Muro / E + 6, a0 = _lugar["rubro"].a;
+            if (c > 0 && !_cavOk && !_cavVem && _b.Escudo > 0 && _b.Escudo < _e.EscudoMax * 0.4 && _b.Inimigos.Count > 0) { _cavOk = _cavVem = true; _cavT = 0; _cavN = 2 + c; _cavFeito.Clear(); while (_cav.Count < _cavN) { var t = _c.Monta(_c.Raiz["cavaleiro"], _raiz); t.localScale = Vector3.one * 1.9f * E; _cav.Add(t); } AoCavaleiros?.Invoke(); }
+            if (!_cavVem) return; _cavT += dt; float ang = _cavT * 1.25f; for (int i = 0; i < _cav.Count; i++) { Poe(_cav[i], i < _cavN); if (i >= _cavN) continue; float a = a0 + ang - i * 0.13f, r = SR + 5 + i % 2 * 3 + Mathf.Max(0, 1 - _cavT / 0.8f) * 26 + Mathf.Max(0, _cavT - 5.2f) * 14; _cav[i].localPosition = Eixo.P(Mathf.Sin(a) * r, Mathf.Abs(Mathf.Sin(_t * 11 + i)) * 0.5f, Mathf.Cos(a) * r) * E; _cav[i].localRotation = Eixo.XYZ(Mathf.Sin(_t * 11 + i) * 0.08f, a - Mathf.PI / 2, 0); }
             foreach (var e in _b.Inimigos.ToArray()) { if (_cavFeito.Contains(e) || !e.Vivo || Mathf.Repeat((float)e.Ang - a0, 6.2832f) > ang) continue; _cavFeito.Add(e); if (new Vector2((float)e.X, (float)e.Z).magnitude >= SR + 24) continue; _ef.Estoura(No(e, 1.5f), 8, Rubro); _b.Ajuda(e, _e.DanoDoRaio * 0.2 * c); }
             if (_cavT > 6.6f) { _cavVem = false; foreach (var t in _cav) Poe(t, false); }
         }

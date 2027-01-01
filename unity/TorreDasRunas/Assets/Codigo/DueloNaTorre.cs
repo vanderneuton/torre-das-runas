@@ -7,7 +7,7 @@ namespace TorreDasRunas
     /// <summary>Duelo Arcano: o mago rival sai da mata, para do lado de fora da muralha e os dois raios se chocam. Cada toque empurra o choque até ele.</summary>
     public class DueloNaTorre
     {
-        const float Mata = 82; float _s = 2.6f, _sq = 2.6f; static readonly Color Ouro = new Color(1, 0.83f, 0.42f), Vermelho = new Color(1, 0.35f, 0.29f), Po = new Color(0.85f, 0.82f, 0.91f);
+        const float Mata = Mundo.Mata; float _s = 2.6f, _sq = 2.6f; static readonly Color Ouro = new Color(1, 0.83f, 0.42f), Vermelho = new Color(1, 0.35f, 0.29f), Po = new Color(0.85f, 0.82f, 0.91f);
         readonly Mundo _m; readonly Efeitos _ef; readonly Economia _e; readonly Mago _mago; readonly Transform _t, _cabeca, _capa, _braco, _gema, _chama; readonly RaioDoDuelo _raio;
         string _st = ""; float _tempo, _pos = 0.5f, _k, _toque, _erg, _gy; bool _venceu, _puf; Vector3 _de, _para, _b0, _c0, _a0, _f0; double _prox = 60;
         public Action AoAtacar, AoPerder, AoChocar; public Action<double, Vector3> AoVencer; public bool Forca;
@@ -45,10 +45,10 @@ namespace TorreDasRunas
         // a torre, a muralha ou um torreão está entre os dois pontos? (eixos do original)
         bool Tapa(Vector3 a, Vector3 b)
         {
-            float R = _m.Muro, meia = 3.5f / R, volta = Mathf.PI * 2 - 2 * meia; int n = Mathf.Max(4, Mathf.RoundToInt(volta * R / 34));
+            const float E = Mundo.E; float R = _m.Muro / E, meia = 3.5f / R, volta = Mathf.PI * 2 - 2 * meia; int n = Mathf.Max(4, Mathf.RoundToInt(volta * R / 34));
             for (int i = 1; i < 90; i++)
             {
-                var p = Vector3.Lerp(a, b, i / 90f); float r = Mathf.Sqrt(p.x * p.x + p.z * p.z); if (r < 6 && p.y < _m.TH + 1.5f) return true; if (Mathf.Abs(r - R + 0.8f) < 1 && p.y < 5.4f) return true; if (p.y > 14 || Mathf.Abs(r - R + 0.8f) > 3.6f) continue;
+                var p = Vector3.Lerp(a, b, i / 90f); float r = Mathf.Sqrt(p.x * p.x + p.z * p.z); if (r < 6 && p.y < _m.TH + 1.5f) return true; r /= E; if (Mathf.Abs(r - R + 0.8f) < 1 && p.y < 7.6f) return true; if (p.y > 20 || Mathf.Abs(r - R + 0.8f) > 3.6f) continue;
                 float an = Mathf.Atan2(p.x, p.z); for (int t = 0; t <= n; t++) { float at = t == 0 ? meia + 2.6f / R : t == n ? -meia - 2.6f / R : meia + t / (float)n * volta; if (Mathf.Abs(Eixo.Volta(an - at)) * R < 3.6f) return true; }
             }
             return false;

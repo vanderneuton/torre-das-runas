@@ -25,7 +25,7 @@ Shader "Torre/Escudo"
             {
                 passa o; o.q = v.vertex.xy; float a = v.vertex.x * 6.2831853, s = v.vertex.y; const float k = 0.0814487;
                 float r = _EscA.w * (0.6 + 0.4 * _EscB.x) + (s < 0.0 ? -s * _EscB.w : -(1.0 - cos(s * k)) / k * (1.0 + 0.7 * _EscC.x) - s * 0.12 * _EscC.x), y = s <= 0.0 ? 0.09 : sin(s * k) / k * _EscB.x + 0.05;
-                o.pos = mul(UNITY_MATRIX_VP, float4(sin(a) * r, y, -cos(a) * r, 1.0)); return o;
+                o.pos = mul(UNITY_MATRIX_VP, mul(unity_ObjectToWorld, float4(sin(a) * r, y, -cos(a) * r, 1.0))); return o;
             }
             float Sorte(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
             float Risco(float2 p, float2 a, float2 b) { float2 d = b - a; return length(p - a - d * saturate(dot(p - a, d) / dot(d, d))); }

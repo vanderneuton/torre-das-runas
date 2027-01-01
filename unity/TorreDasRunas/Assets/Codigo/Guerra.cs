@@ -18,7 +18,11 @@ namespace TorreDasRunas
         readonly List<Caido> _caidos = new List<Caido>(); readonly List<Fx> _fx = new List<Fx>(); readonly List<Espera> _depois = new List<Espera>(); readonly MaterialPropertyBlock _bloco = new MaterialPropertyBlock(); float _t; Vector3 _camP; Quaternion _camQ = Quaternion.identity;
 
         /// <summary>Texto que sobe na tela a partir de um ponto do mundo.</summary>
-        public Action<string, Vector3, Color> Fala; public Action<string> Toca; public Action<Color, float> Clarao; public Action<bool> AoComecar; public Action<int, double, int, bool> AoVencer; public Action<double> AoPerder; public Action<double> AoGolpeAcertar; public Action<Inimigo, bool, bool> AoGolpeAcabar;
+        Action<string, Vector3, Color> _fala; public Action<string, Vector3, Color> Fala { get { return _fala; } set { _fala = value == null ? null : (s, p, c) => value(s, p * E, c); } } public Action<string> Toca; public Action<Color, float> Clarao; public Action<bool> AoComecar; public Action<int, double, int, bool> AoVencer; public Action<double> AoPerder; public Action<double> AoGolpeAcertar; public Action<Inimigo, bool, bool> AoGolpeAcabar;
+
+        // as contas da batalha usam as medidas antigas; aqui tudo fica dentro de _raiz, E vezes maior. Só o que vem do mundo ou vai para ele é convertido
+        const float E = Mundo.E; Vector3 Cristal { get { return _m.Cristal.position / E; } } Vector3 Ponta { get { return _mago.PontaDoCajado / E; } } float TH { get { return _m.TH / E; } }
+        void Estoura(Vector3 p, int n, Color c) { _ef.Estoura(p * E, n, c); } void VoaMagia(Vector3 a, Vector3 b, Color c, float dur, Action fim) { _ef.Voa(a * E, b * E, c, dur, fim); } void Sombra(float x, float y, float z, float raio) { _m.Sombra(x * E, 0.17f, z * E, raio * E); }
 
         static Color H(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
         static Color A(Color c, float a) { return new Color(c.r, c.g, c.b, a); }
@@ -27,7 +31,7 @@ namespace TorreDasRunas
 
         public Guerra(Cena c, Transform raiz, Mundo m, Mago mago, Efeitos ef, Batalha b, Economia e)
         {
-            _c = c; _m = m; _mago = mago; _ef = ef; _b = b; _e = e; var g = new GameObject("Batalha"); _raiz = g.transform; _raiz.SetParent(raiz, false); MontaEscudo(); MontaRaio(); b.P = this;
+            _c = c; _m = m; _mago = mago; _ef = ef; _b = b; _e = e; var g = new GameObject("Batalha"); _raiz = g.transform; _raiz.SetParent(raiz, false); _raiz.localScale = Vector3.one * E; MontaEscudo(); MontaRaio(); b.P = this;
         }
 
         // ---------- monstros: cada um volta para a reserva quando some ----------
@@ -57,13 +61,13 @@ namespace TorreDasRunas
             // esticar e amassar: nasce esticando, encolhe antes do golpe e se joga para a frente, amassa ao pisar
             if (o.Dono != e) { o.Dono = e; o.Mo.Q = -0.2f; o.Mo.V = 5; o.UltAtira = 0; } if (e.Bateu > o.UltBateu + 0.04f && _t > o.EmMola) { o.EmMola = _t + 0.3f; o.Mo.V -= f.chefe ? 1.6f : 4.2f; if (f.chefe) _m.Treme(0.12f); } if (e.Atira > o.UltAtira + 0.1f) o.Mo.V += 3.4f; o.UltAtira = (float)e.Atira; float mk;
             if (e.Dist <= 0 && !(e.Tonto > 0) && !golpeia) { float q = 1 - Mathf.Clamp01((float)e.Espera), junta = q > 0.72f ? Mathf.Sin((q - 0.72f) / 0.28f * Mathf.PI / 2) : 0, bote = q < 0.3f ? Mathf.Sin(q / 0.3f * Mathf.PI) : 0; mk = -0.13f * junta + 0.17f * bote; float av = (bote * 0.9f - junta * 0.35f) * (f.chefe ? 1.5f : 1); o.T.localPosition -= Eixo.P(Mathf.Sin((float)e.Ang) * av, 0, Mathf.Cos((float)e.Ang) * av); }
-            else if (!f.voa) { mk = (s - 0.5f) * (f.chefe ? 0.08f : 0.17f); if (f.chefe && s < 0.2f && o.UltPe > 0.5f && _t > o.EmPe) { o.EmPe = _t + 0.75f; _m.Treme(0.1f); _ef.Estoura(Em(e, 0.5f), 5, H("#cdb892")); } o.UltPe = s; } else mk = Mathf.Sin(bob * 0.5f + 1.2f) * 0.07f;
-            o.Mo.Passo(dt); o.T.localScale = Mola.Amassa(Mathf.Max(0.001f, Tamanho(e) * (1 + (float)e.Bateu * 0.8f) * (golpeia ? 1.1f + 0.05f * Mathf.Sin(_t * 14) : 1) * cresce), mk + o.Mo.Q); { var p = o.T.localPosition; _m.Sombra(p.x, 0.17f, p.z, _c.Largura(o.Raiz) * Tamanho(e) * cresce * (f.voa ? 1.4f : 1.75f)); }
+            else if (!f.voa) { mk = (s - 0.5f) * (f.chefe ? 0.08f : 0.17f); if (f.chefe && s < 0.2f && o.UltPe > 0.5f && _t > o.EmPe) { o.EmPe = _t + 0.75f; _m.Treme(0.1f); Estoura(Em(e, 0.5f), 5, H("#cdb892")); } o.UltPe = s; } else mk = Mathf.Sin(bob * 0.5f + 1.2f) * 0.07f;
+            o.Mo.Passo(dt); o.T.localScale = Mola.Amassa(Mathf.Max(0.001f, Tamanho(e) * (1 + (float)e.Bateu * 0.8f) * (golpeia ? 1.1f + 0.05f * Mathf.Sin(_t * 14) : 1) * cresce), mk + o.Mo.Q); { var p = o.T.localPosition; Sombra(p.x, 0.17f, p.z, _c.Largura(o.Raiz) * Tamanho(e) * cresce * (f.voa ? 1.4f : 1.75f)); }
             float bt = (float)e.Bateu; if (bt > o.UltBateu + 0.02f && _t - o.UltPisca > 0.3f) { o.Pisca = 1; o.UltPisca = _t; } o.UltBateu = bt; Pinta(o, dt);
         }
         void Pinta(Corpo o, float dt) { if (o.Pisca < 0) return; _bloco.SetFloat("_Pisca", o.Pisca); foreach (var r in o.R) r.SetPropertyBlock(_bloco); o.Pisca = o.Pisca <= 0 ? -1 : Mathf.Max(0, o.Pisca - dt * 8); }
 
-        public override void Nasce(Inimigo e) { e.Corpo = Pega(e.F); Veste(e, 0); _ef.Estoura(Em(e, 0.6f), 5, H("#b9a88a")); }
+        public override void Nasce(Inimigo e) { e.Corpo = Pega(e.F); Veste(e, 0); Estoura(Em(e, 0.6f), 5, H("#b9a88a")); }
         public override void Some(Inimigo e) { if (e.Corpo != null) { Larga((Corpo)e.Corpo); e.Corpo = null; } }
         public override void Morre(Inimigo e, double fragmentos)
         {
@@ -74,19 +78,19 @@ namespace TorreDasRunas
         {
             for (int i = _caidos.Count - 1; i >= 0; i--)
             {
-                var d = _caidos[i]; d.T += dt; float k = Mathf.Min(1, d.T / (d.Chefe ? 1.1f : 0.55f)); d.C.T.localRotation = Eixo.XYZ(-k * 1.5f * d.Vira, d.Yaw, k * 0.6f * d.Vira); d.C.T.localScale = Mola.Amassa(d.S0 * (1 - k * k) + 0.001f, k < 0.28f ? -0.3f * Mathf.Sin(k / 0.28f * Mathf.PI) : 0.3f * (k - 0.28f)); _m.Sombra(d.P.x, 0.17f, d.P.z, _c.Largura(d.C.Raiz) * d.S0 * (1 - k * k) * 1.3f); d.C.T.localPosition = new Vector3(d.P.x, d.Y0 + Mathf.Sin(k * Mathf.PI) * 0.8f - k * 0.6f, d.P.z);
-                if (k >= 1) { _ef.Estoura(new Vector3(d.P.x, 1.2f, d.P.z), d.Chefe ? 30 : 10, Osso); Larga(d.C); _caidos.RemoveAt(i); }
+                var d = _caidos[i]; d.T += dt; float k = Mathf.Min(1, d.T / (d.Chefe ? 1.1f : 0.55f)); d.C.T.localRotation = Eixo.XYZ(-k * 1.5f * d.Vira, d.Yaw, k * 0.6f * d.Vira); d.C.T.localScale = Mola.Amassa(d.S0 * (1 - k * k) + 0.001f, k < 0.28f ? -0.3f * Mathf.Sin(k / 0.28f * Mathf.PI) : 0.3f * (k - 0.28f)); Sombra(d.P.x, 0.17f, d.P.z, _c.Largura(d.C.Raiz) * d.S0 * (1 - k * k) * 1.3f); d.C.T.localPosition = new Vector3(d.P.x, d.Y0 + Mathf.Sin(k * Mathf.PI) * 0.8f - k * 0.6f, d.P.z);
+                if (k >= 1) { Estoura(new Vector3(d.P.x, 1.2f, d.P.z), d.Chefe ? 30 : 10, Osso); Larga(d.C); _caidos.RemoveAt(i); }
             }
         }
         /// <summary>A magia que leva a muralha até o lugar novo.</summary>
-        public void AneisDoCastelo(float r) { Anel(Vector3.zero, r, H("#b59cff")); Depois(0.35f, () => Anel(Vector3.zero, r + 2, H("#7fe3d4"))); Depois(0.7f, () => Anel(Vector3.zero, r + 4, H("#ffd36a"))); }
+        public void AneisDoCastelo(float r) { r /= E; Anel(Vector3.zero, r, H("#b59cff")); Depois(0.35f, () => Anel(Vector3.zero, r + 2, H("#7fe3d4"))); Depois(0.7f, () => Anel(Vector3.zero, r + 4, H("#ffd36a"))); }
         public void Onda() { Anel(Vector3.zero, SR, H("#7fe3d4")); }
         public Action<int, DadoRaridade> AoAcharReliquia; public int HordaPerdida;
-        public override void Reliquia(Inimigo e, int qual, DadoRaridade rar) { var c = H(rar.cor); _ef.Estoura(Em(e, 1.5f), 26, c); Anel(Em(e), 4, c); Fala?.Invoke("Relíquia " + rar.nome + "!", Em(e, 4), c); AoAcharReliquia?.Invoke(qual, rar); }
+        public override void Reliquia(Inimigo e, int qual, DadoRaridade rar) { var c = H(rar.cor); Estoura(Em(e, 1.5f), 26, c); Anel(Em(e), 4, c); Fala?.Invoke("Relíquia " + rar.nome + "!", Em(e, 4), c); AoAcharReliquia?.Invoke(qual, rar); }
         public override void Bestiario(Inimigo e, bool nova, int estrelas) { Fala?.Invoke(nova ? "Nova criatura no Bestiário" : "Estrela no Bestiário", Em(e, 5), H("#ffd36a")); }
-        public override void Invoca(Inimigo e) { Anel(Em(e), 6, H("#7fe3ff")); _ef.Estoura(Em(e, 1.5f), 24, H("#bff4ff")); Fala?.Invoke("O Lich ergue os mortos!", Em(e, 5), H("#7fe3ff")); }
-        public override void CuraVizinhos(Inimigo e) { Anel(Em(e), 7, H("#5fe0a0")); _ef.Estoura(Em(e, 1.5f), 8, H("#7fffc0")); }
-        public override void Divide(Inimigo e) { _ef.Estoura(Em(e, 1), 16, H("#a8e05f")); }
+        public override void Invoca(Inimigo e) { Anel(Em(e), 6, H("#7fe3ff")); Estoura(Em(e, 1.5f), 24, H("#bff4ff")); Fala?.Invoke("O Lich ergue os mortos!", Em(e, 5), H("#7fe3ff")); }
+        public override void CuraVizinhos(Inimigo e) { Anel(Em(e), 7, H("#5fe0a0")); Estoura(Em(e, 1.5f), 8, H("#7fffc0")); }
+        public override void Divide(Inimigo e) { Estoura(Em(e, 1), 16, H("#a8e05f")); }
 
         // ---------- tiros dos monstros ----------
         static readonly Dictionary<string, string> CorRastro = new Dictionary<string, string> { { "flecha", "#e6ffa0" }, { "orbe", "#c878ff" }, { "pedra", "#d2c8b4" } };
@@ -106,13 +110,13 @@ namespace TorreDasRunas
         public override void TiroSome(Tiro s) { var o = (Bala)s.Corpo; if (o == null) return; s.Corpo = null; Mostra(o, false); if (!_balas.TryGetValue(o.Tipo, out var l)) _balas[o.Tipo] = l = new Stack<Bala>(); l.Push(o); }
         public override void TiroBate(Tiro s)
         {
-            TiroSome(s); string id = s.F.tiro; bool pedra = id == "pedra"; _bate = Mathf.Max(_bate, pedra ? 1 : 0.6f); Toca?.Invoke("escudo"); var p = Eixo.P((float)s.X1, (float)s.Y1, (float)s.Z1); Fala?.Invoke("-" + Numeros.Fmt(s.Dano), p, Dano); _ef.Estoura(p, pedra ? 18 : 8, pedra ? H("#b8ae98") : H(s.F.cor)); Batida(s.X1, s.Y1, s.Z1, pedra ? 1 : 0.8f);
+            TiroSome(s); string id = s.F.tiro; bool pedra = id == "pedra"; _bate = Mathf.Max(_bate, pedra ? 1 : 0.6f); Toca?.Invoke("escudo"); var p = Eixo.P((float)s.X1, (float)s.Y1, (float)s.Z1); Fala?.Invoke("-" + Numeros.Fmt(s.Dano), p, Dano); Estoura(p, pedra ? 18 : 8, pedra ? H("#b8ae98") : H(s.F.cor)); Batida(s.X1, s.Y1, s.Z1, pedra ? 1 : 0.8f);
             var f = Novo("onda", Aro(0.75f, 32, true), id == "orbe" ? H("#c06aff") : H("#bff8ff"), 0.5f, pedra ? 6.5f : id == "orbe" ? 5 : 3.2f, true); f.T.localPosition = p; f.T.localRotation = Eixo.YXZ(0, Mathf.Atan2((float)s.X1, (float)s.Z1), 0);
         }
         public override void Bate(Inimigo e, double dano) { _bate = 1; Toca?.Invoke("escudo"); Fala?.Invoke("-" + Numeros.Fmt(dano), Em(e, 1.6f), Dano); Batida(e.X, 1.5, e.Z, 0.7f); _m.Treme(e.F.chefe ? 0.3f : 0.12f); }
 
         // ---------- escudo ----------
-        static readonly Color Cheio = H("#3fdccb"), Meio = H("#ffc23d"), Fraco = H("#ff4560"), Apagado = H("#2c2f45"); const int Pilares = 12; float SR { get { return _m.Muro + 6; } } const float Molde = 52;
+        static readonly Color Cheio = H("#3fdccb"), Meio = H("#ffc23d"), Fraco = H("#ff4560"), Apagado = H("#2c2f45"); const int Pilares = 12; float SR { get { return _m.Muro / E + 6; } } const float Molde = 52;
         Transform _parede, _postes, _aura; Material _mEsc, _mAura; readonly Transform[] _pilar = new Transform[Pilares], _crist = new Transform[Pilares]; readonly Material[] _mCrist = new Material[Pilares]; readonly float[] _aceso = new float[Pilares]; readonly Vector4[] _batidas = new Vector4[4]; int _ib; float _bate, _k = -1, _vida = 1, _forca = 0.35f;
         public static Color CorDoEscudo(float v)
         {
@@ -142,7 +146,7 @@ namespace TorreDasRunas
             float cheios = _vida * Pilares; // cristais acesos conforme a vida; o último pisca quando está para apagar
             for (int i = 0; i < Pilares; i++)
             {
-                float a = (i + 0.5f) / Pilares * Mathf.PI * 2, l0 = _aceso[i], l = _aceso[i] += ((i < cheios - 0.02f ? 1 : 0) - l0) * Mathf.Min(1, dt * 7), pisca = i == Mathf.CeilToInt(cheios) - 1 && _b.Ativa && _vida < 0.999f ? 0.75f + 0.25f * Mathf.Sin(_t * 9) : 1, r = R - (3.35f + 2.4f * w) * k; if (l0 > 0.5f && l <= 0.5f && _b.Ativa) _ef.Estoura(Eixo.P(Mathf.Sin(a) * (R - 3), 10, Mathf.Cos(a) * (R - 3)), 12, Fraco);
+                float a = (i + 0.5f) / Pilares * Mathf.PI * 2, l0 = _aceso[i], l = _aceso[i] += ((i < cheios - 0.02f ? 1 : 0) - l0) * Mathf.Min(1, dt * 7), pisca = i == Mathf.CeilToInt(cheios) - 1 && _b.Ativa && _vida < 0.999f ? 0.75f + 0.25f * Mathf.Sin(_t * 9) : 1, r = R - (3.35f + 2.4f * w) * k; if (l0 > 0.5f && l <= 0.5f && _b.Ativa) Estoura(Eixo.P(Mathf.Sin(a) * (R - 3), 10, Mathf.Cos(a) * (R - 3)), 12, Fraco);
                 var c = Color.Lerp(Apagado, cor, l * pisca); _mCrist[i].SetColor("_Cor", c); _mCrist[i].SetColor("_Emi", c * 0.55f); _crist[i].localPosition = Eixo.P(Mathf.Sin(a) * r, (9.35f + 0.12f * Mathf.Sin(_t * 1.6f + i * 1.7f) * l - 0.35f * (1 - l)) * k, Mathf.Cos(a) * r); _crist[i].localRotation = Eixo.YXZ(0, a + _t * 0.5f * l, 0); _crist[i].localScale = Vector3.one * Mathf.Max(0.001f, k * (0.6f + 0.4f * l) * (1 + _bate * 0.08f * l) * (1 + 0.7f * w));
                 _pilar[i].localPosition = Eixo.P(Mathf.Sin(a) * R, 0, Mathf.Cos(a) * R); _pilar[i].localRotation = Eixo.YXZ(-0.24f * w, a, 0); _pilar[i].localScale = Vector3.one * Mathf.Max(0.001f, k);
             }
@@ -165,7 +169,7 @@ namespace TorreDasRunas
                 float b0 = Tamanho(e) / 2.3f; _alto = (e.F.voa ? 2.4f : 0) + 2 * b0; float ang = (float)e.Ang, rr = (float)e.Raio; if (!_temPonta) { _temPonta = true; _pa = _pm = ang; _pr = rr; _py = _alto; _pz = b0; }
                 float q = 1 - Mathf.Exp(-dt * Mathf.Clamp(11 * (float)_e.PulosPorSegundo, 16, 34)); _pa += Eixo.Volta(ang - _pa) * q; _pr += (rr - _pr) * q; _py += (_alto - _py) * q; _pz += (b0 - _pz) * q; _pm += Eixo.Volta(_pa - _pm) * (1 - Mathf.Exp(-dt * 9)); _mago.Mira = ang;
             }
-            if (!_temPonta) return; float ab = 1 - (1 - _rk) * (1 - _rk), T = _rt; Vector3 a = _m.Cristal.position, alvo = Eixo.P(Mathf.Sin(_pa) * _pr, _py, Mathf.Cos(_pa) * _pr), b = e != null ? Vector3.Lerp(a, alvo, ab) : alvo, c = Eixo.P(Mathf.Sin(_pm) * _pr * 0.55f, a.y * 0.55f + b.y * 0.45f + 3, Mathf.Cos(_pm) * _pr * 0.55f);
+            if (!_temPonta) return; float ab = 1 - (1 - _rk) * (1 - _rk), T = _rt; Vector3 a = Cristal, alvo = Eixo.P(Mathf.Sin(_pa) * _pr, _py, Mathf.Cos(_pa) * _pr), b = e != null ? Vector3.Lerp(a, alvo, ab) : alvo, c = Eixo.P(Mathf.Sin(_pm) * _pr * 0.55f, a.y * 0.55f + b.y * 0.45f + 3, Mathf.Cos(_pm) * _pr * 0.55f);
             float w = Mathf.Clamp(Vector3.Distance(_camP, Vector3.Lerp(a, b, 0.5f)) / 120, 0.5f, 1.5f) * (0.85f + 0.35f * Mathf.Min(1, _e.E.arsenal[0] / 25f)) * (e != null ? 1 : _rk), s = 0;
             for (int i = 0; i <= Seg; i++) { float u = i / (float)Seg; _pt[i] = a * ((1 - u) * (1 - u)) + c * (2 * u * (1 - u)) + b * (u * u); }
             for (int i = 0; i <= Seg; i++) { Vector3 d = _pt[Mathf.Min(Seg, i + 1)] - _pt[Mathf.Max(0, i - 1)], l = Vector3.Cross(_pt[i] - _camP, d).normalized * (w * 2.6f); if (i > 0) s += Vector3.Distance(_pt[i], _pt[i - 1]) / Mathf.Max(0.01f, w); _fp[i * 2] = _pt[i] - l; _fp[i * 2 + 1] = _pt[i] + l; _fu[i * 2] = new Vector2(s, -2.6f); _fu[i * 2 + 1] = new Vector2(s, 2.6f); }
@@ -174,7 +178,7 @@ namespace TorreDasRunas
             var p2 = a + dir * (11 * gr); _c2.localPosition = p2; _c2.localRotation = Quaternion.FromToRotation(Vector3.forward, ((_camP - p2).normalized * 0.8f + dir).normalized) * Quaternion.AngleAxis(-T * 149, Vector3.forward); _c2.localScale = Vector3.one * 9.5f * ab * pu * gr; _m2.SetColor("_Cor", branco);
             _chao.localPosition = new Vector3(alvo.x, 0.36f, alvo.z); _chao.localRotation = Deitado * Quaternion.AngleAxis(-T * 103, Vector3.forward); _chao.localScale = Vector3.one * 13 * _pz * ab * pu; _m3.SetColor("_Cor", A(branco, 0.9f * op));
             _acerta.localPosition = b; _acerta.localRotation = _camQ * Quaternion.AngleAxis(T * 286, Vector3.forward); _acerta.localScale = Vector3.one * (6 + 1.1f * Mathf.Sin(T * 23)) * Mathf.Min(1.7f, _pz) * gr * ab; _mAcerta.SetColor("_Cor", branco);
-            _solta -= dt; if (e != null && _solta <= 0) { _solta = 0.09f; _ef.Estoura(b, 3, e.F.casca < 1 ? H("#b8c2d4") : Faisca); }
+            _solta -= dt; if (e != null && _solta <= 0) { _solta = 0.09f; Estoura(b, 3, e.F.casca < 1 ? H("#b8c2d4") : Faisca); }
         }
 
         // ---------- efeitos: anéis, colunas, relâmpagos, clarões e redemoinho ----------
@@ -229,46 +233,46 @@ namespace TorreDasRunas
         Transform _anel; Material _mAnel;
         public override void Lanca(int i, double x, double y, double z, bool cristal)
         {
-            var f = _e.D.feiticos[i]; var cor = H(f.cor); _mago.Magia(); _m.Pulso = Mathf.Max(_m.Pulso, 1.8f); Toca?.Invoke("f_" + f.id); _ef.Estoura(_mago.PontaDoCajado, 16, cor);
-            var p = f.id == "gelo" || f.id == "vento" ? new Vector3(0, _m.TH + 10, 0) : f.id == "cura" || cristal ? _m.Cristal.position : Eixo.P((float)x, Mathf.Max(0.8f, (float)y), (float)z); _ef.Voa(_mago.PontaDoCajado, p, cor, 0.38f, null);
+            var f = _e.D.feiticos[i]; var cor = H(f.cor); _mago.Magia(); _m.Pulso = Mathf.Max(_m.Pulso, 1.8f); Toca?.Invoke("f_" + f.id); Estoura(Ponta, 16, cor);
+            var p = f.id == "gelo" || f.id == "vento" ? new Vector3(0, TH + 10, 0) : f.id == "cura" || cristal ? Cristal : Eixo.P((float)x, Mathf.Max(0.8f, (float)y), (float)z); VoaMagia(Ponta, p, cor, 0.38f, null);
         }
-        void Cai(Vector3 p, Color cor) { Relampago(_mago.PontaDoCajado, new Vector3(p.x, 0.8f, p.z), cor, 0.8f, 0.6f); Estrela(new Vector3(p.x, 1.4f, p.z), 10, cor, 0.45f); }
+        void Cai(Vector3 p, Color cor) { Relampago(Ponta, new Vector3(p.x, 0.8f, p.z), cor, 0.8f, 0.6f); Estrela(new Vector3(p.x, 1.4f, p.z), 10, cor, 0.45f); }
         public override void FeiticoBate(int i, double x, double z, List<Inimigo> quem)
         {
             string id = _e.D.feiticos[i].id; float FR = (float)Batalha.Mata; Vector3 o = Vector3.zero;
-            if (id == "fogo") { float R = _e.Tem("fogo2") ? 9 : 6; var p = Eixo.P((float)x, 0, (float)z); Anel(p, R * 1.3f, H("#ff8a5b"), 0.6f); Anel(p, R * 0.7f, H("#f2d35a"), 0.6f); _ef.Estoura(p + Vector3.up * 0.6f, 50, H("#ff8a5b")); _ef.Estoura(p + Vector3.up * 0.6f, 26, H("#f2d35a")); Estrela(p + Vector3.up * 1.5f, R * 5, H("#ff9a5b"), 0.7f); Estrela(p + Vector3.up * 1.8f, R * 2.8f, H("#ffe08a"), 0.45f); Coluna(p, H("#ff8a5b"), 7); _m.Treme(0.7f); Clarao?.Invoke(H("#dfeaff"), 0.28f); }
-            else if (id == "raio") { bool um = true; foreach (var e in quem) { var p = Em(e); Cai(p, H("#d9ccff")); _ef.Estoura(p + Vector3.up, um ? 36 : 20, H("#d9ccff")); if (um) Anel(p, 5, H("#b59cff"), 0.6f); um = false; } _m.Treme(0.6f); Clarao?.Invoke(H("#dfeaff"), 0.24f); }
-            else if (id == "gelo") { int n = 0; foreach (var e in quem) { var p = Em(e, 1); _ef.Estoura(p, 8, H("#bfeaff")); if (n++ < 14) Estrela(p, 6, H("#9fe2ff"), 0.6f); } Anel(o, FR + 2, H("#5fd0ff"), 0.75f); Anel(o, (SR + FR) / 2, H("#bfeaff"), 0.75f); Anel(o, SR + 1, H("#5fd0ff"), 0.6f); Coluna(o, H("#9fe2ff"), _m.TH + 14); _m.Treme(0.35f); }
-            else if (id == "cadeia") { Vector3 antes = o; int n = 0; foreach (var e in quem) { var p = Em(e); if (n++ == 0) Cai(p, H("#f2d35a")); else { Relampago(antes + Vector3.up * 1.2f, p + Vector3.up * 1.2f, H("#f2d35a"), 0.5f, 0.45f + n * 0.04f); Estrela(p + Vector3.up * 1.2f, 6, H("#fff0a0")); } _ef.Estoura(p + Vector3.up, 12, H("#f2d35a")); antes = p; } _m.Treme(0.45f); }
-            else if (id == "vento") { foreach (var e in quem) _ef.Estoura(Em(e, 1), 6, H("#bff7e3")); Vento(FR + 4, H("#8ff0cf"), 1.1f, 1); Vento((FR + 4) * 0.6f, Color.white, 0.8f, -1); Anel(o, SR + 2, H("#8ff0cf"), 0.75f); Anel(o, FR, H("#bff7e3"), 0.75f); _m.Treme(0.4f); }
-            else if (id == "cura") { _bate = 0.6f; Anel(o, SR, Verde, 0.7f); Coluna(o, Verde, _m.TH + 16); _ef.Estoura(_m.Cristal.position, 40, Verde); Depois(0.25f, () => Anel(o, SR * 0.55f, Verde, 0.7f)); Depois(0.5f, () => Anel(o, SR * 0.8f, H("#bff7ef"), 0.7f)); }
+            if (id == "fogo") { float R = _e.Tem("fogo2") ? 9 : 6; var p = Eixo.P((float)x, 0, (float)z); Anel(p, R * 1.3f, H("#ff8a5b"), 0.6f); Anel(p, R * 0.7f, H("#f2d35a"), 0.6f); Estoura(p + Vector3.up * 0.6f, 50, H("#ff8a5b")); Estoura(p + Vector3.up * 0.6f, 26, H("#f2d35a")); Estrela(p + Vector3.up * 1.5f, R * 5, H("#ff9a5b"), 0.7f); Estrela(p + Vector3.up * 1.8f, R * 2.8f, H("#ffe08a"), 0.45f); Coluna(p, H("#ff8a5b"), 7); _m.Treme(0.7f); Clarao?.Invoke(H("#dfeaff"), 0.28f); }
+            else if (id == "raio") { bool um = true; foreach (var e in quem) { var p = Em(e); Cai(p, H("#d9ccff")); Estoura(p + Vector3.up, um ? 36 : 20, H("#d9ccff")); if (um) Anel(p, 5, H("#b59cff"), 0.6f); um = false; } _m.Treme(0.6f); Clarao?.Invoke(H("#dfeaff"), 0.24f); }
+            else if (id == "gelo") { int n = 0; foreach (var e in quem) { var p = Em(e, 1); Estoura(p, 8, H("#bfeaff")); if (n++ < 14) Estrela(p, 6, H("#9fe2ff"), 0.6f); } Anel(o, FR + 2, H("#5fd0ff"), 0.75f); Anel(o, (SR + FR) / 2, H("#bfeaff"), 0.75f); Anel(o, SR + 1, H("#5fd0ff"), 0.6f); Coluna(o, H("#9fe2ff"), TH + 14); _m.Treme(0.35f); }
+            else if (id == "cadeia") { Vector3 antes = o; int n = 0; foreach (var e in quem) { var p = Em(e); if (n++ == 0) Cai(p, H("#f2d35a")); else { Relampago(antes + Vector3.up * 1.2f, p + Vector3.up * 1.2f, H("#f2d35a"), 0.5f, 0.45f + n * 0.04f); Estrela(p + Vector3.up * 1.2f, 6, H("#fff0a0")); } Estoura(p + Vector3.up, 12, H("#f2d35a")); antes = p; } _m.Treme(0.45f); }
+            else if (id == "vento") { foreach (var e in quem) Estoura(Em(e, 1), 6, H("#bff7e3")); Vento(FR + 4, H("#8ff0cf"), 1.1f, 1); Vento((FR + 4) * 0.6f, Color.white, 0.8f, -1); Anel(o, SR + 2, H("#8ff0cf"), 0.75f); Anel(o, FR, H("#bff7e3"), 0.75f); _m.Treme(0.4f); }
+            else if (id == "cura") { _bate = 0.6f; Anel(o, SR, Verde, 0.7f); Coluna(o, Verde, TH + 16); Estoura(Cristal, 40, Verde); Depois(0.25f, () => Anel(o, SR * 0.55f, Verde, 0.7f)); Depois(0.5f, () => Anel(o, SR * 0.8f, H("#bff7ef"), 0.7f)); }
         }
         public override void Sinfonia(string[] trio)
         {
             Anel(Vector3.zero, SR + 1, H("#f2b45a")); Anel(Vector3.zero, (float)Batalha.Mata - 4, H("#b59cff")); Coluna(Vector3.zero, H("#f2b45a"), 14); _m.Pulso = 2.2f; Toca?.Invoke("sinfonia"); float r = (SR + (float)Batalha.Mata) / 2;
-            for (int i = 0; i < 12; i++) { float a = i / 12f * Mathf.PI * 2; var c = H(Array.Find(_e.D.feiticos, f => f.id == trio[i % 3]).cor); var p = Eixo.P(Mathf.Sin(a) * r, 0.8f, Mathf.Cos(a) * r); _ef.Voa(_mago.PontaDoCajado, p, c, 0.6f + 0.04f * i, () => _ef.Estoura(p, 8, c)); }
+            for (int i = 0; i < 12; i++) { float a = i / 12f * Mathf.PI * 2; var c = H(Array.Find(_e.D.feiticos, f => f.id == trio[i % 3]).cor); var p = Eixo.P(Mathf.Sin(a) * r, 0.8f, Mathf.Cos(a) * r); VoaMagia(Ponta, p, c, 0.6f + 0.04f * i, () => Estoura(p, 8, c)); }
         }
         /// <summary>O anel que mostra onde o feitiço vai cair.</summary>
-        public void Mira(bool sim, Vector3 p) { if (_anel == null) { if (!sim) return; _anel = Peca("mira", Aro(0.8f, 48, false), _mAnel = Magia(null, 3029), _raiz); _mAnel.SetColor("_Cor", A(H("#ff8a5b"), 0.9f)); } if (_anel.gameObject.activeSelf != sim) _anel.gameObject.SetActive(sim); if (sim) { _anel.localPosition = new Vector3(p.x, 0.35f, p.z); _anel.localScale = Vector3.one * (_e.Tem("fogo2") ? 9 : 6) * (1 + 0.05f * Mathf.Sin(_t * 8)); } }
+        public void Mira(bool sim, Vector3 p) { p /= E; if (_anel == null) { if (!sim) return; _anel = Peca("mira", Aro(0.8f, 48, false), _mAnel = Magia(null, 3029), _raiz); _mAnel.SetColor("_Cor", A(H("#ff8a5b"), 0.9f)); } if (_anel.gameObject.activeSelf != sim) _anel.gameObject.SetActive(sim); if (sim) { _anel.localPosition = new Vector3(p.x, 0.35f, p.z); _anel.localScale = Vector3.one * (_e.Tem("fogo2") ? 9 : 6) * (1 + 0.05f * Mathf.Sin(_t * 8)); } }
 
         // ---------- golpes dos chefes, começo e fim ----------
         public override void GolpeComeca(Inimigo e, DadoGolpe g) { Toca?.Invoke("chefe"); Anel(Em(e), 6, H(e.F.cor), 0.8f); }
         public override void GolpeAcerta(double dano) { _bate = 1; Toca?.Invoke("escudo"); Clarao?.Invoke(H("#ff5a6a"), 0.26f); _m.Treme(0.6f); Anel(Vector3.zero, SR + 1, H("#ff4f6d"), 0.6f); foreach (var e in _b.Inimigos) if (e.F.chefe) { Batida(e.X, 3, e.Z, 1); break; } AoGolpeAcertar?.Invoke(dano); }
-        public override void GolpeAcaba(Inimigo e, bool defendeu, bool curou) { if (defendeu) { Toca?.Invoke("escudo"); _ef.Estoura(Em(e, 4), 26, H("#ffd36a")); Anel(Em(e), 5, Verde); } if (curou) Coluna(Em(e), H("#7fe3ff"), 9); AoGolpeAcabar?.Invoke(e, defendeu, curou); }
+        public override void GolpeAcaba(Inimigo e, bool defendeu, bool curou) { if (defendeu) { Toca?.Invoke("escudo"); Estoura(Em(e, 4), 26, H("#ffd36a")); Anel(Em(e), 5, Verde); } if (curou) Coluna(Em(e), H("#7fe3ff"), 9); AoGolpeAcabar?.Invoke(e, defendeu, curou); }
         public override void Comeca(bool lua) { _m.Guerra = true; _m.Lua = lua; _mago.Luta = true; Toca?.Invoke("horda"); AoComecar?.Invoke(lua); }
         void Fim() { _m.FimDaHorda(); _mago.Luta = false; Mira(false, Vector3.zero); }
         public void Cancela() { _m.Guerra = false; _mago.Luta = false; Mira(false, Vector3.zero); }
         public override void Vence(int horda, double bonus, int proxima, bool lua)
         {
             Fim(); Toca?.Invoke("vitoria"); string[] cs = { "#ffd36a", "#ff7ab0", "#7fe3d4", "#b59cff", "#8fe39a" };
-            for (int i = 0; i < 6; i++) { var c = H(cs[i % 5]); Depois(i * 0.26f, () => { float a = UnityEngine.Random.value * 6.28f, r = 3 + UnityEngine.Random.value * 6; var p = Eixo.P(Mathf.Sin(a) * r, _m.TH + 3 + UnityEngine.Random.value * 4, Mathf.Cos(a) * r); _ef.Voa(_m.Cristal.position, p, c, 0.5f, () => { _ef.Estoura(p, 34, c); }); }); } AoVencer?.Invoke(horda, bonus, proxima, lua);
+            for (int i = 0; i < 6; i++) { var c = H(cs[i % 5]); Depois(i * 0.26f, () => { float a = UnityEngine.Random.value * 6.28f, r = 3 + UnityEngine.Random.value * 6; var p = Eixo.P(Mathf.Sin(a) * r, TH + 3 + UnityEngine.Random.value * 4, Mathf.Cos(a) * r); VoaMagia(Cristal, p, c, 0.5f, () => { Estoura(p, 34, c); }); }); } AoVencer?.Invoke(horda, bonus, proxima, lua);
         }
-        public override void Folego() { var c = H("#a8e4ff"); Toca?.Invoke("escudo"); _m.Treme(0.5f); Anel(Vector3.zero, SR + 2, c, 0.8f); Anel(Vector3.zero, SR + 16, Verde, 0.8f); Coluna(Vector3.zero, c, _m.TH + 12); Fala?.Invoke("Segundo Fôlego!", new Vector3(0, _m.TH * 0.6f, 0), c); }
+        public override void Folego() { var c = H("#a8e4ff"); Toca?.Invoke("escudo"); _m.Treme(0.5f); Anel(Vector3.zero, SR + 2, c, 0.8f); Anel(Vector3.zero, SR + 16, Verde, 0.8f); Coluna(Vector3.zero, c, TH + 12); Fala?.Invoke("Segundo Fôlego!", new Vector3(0, TH * 0.6f, 0), c); }
         public override void Perde(double mana) { Fim(); Toca?.Invoke("derrota"); _m.Treme(1); Anel(Vector3.zero, SR + 1, Fraco, 0.6f); AoPerder?.Invoke(mana); }
 
         public void Passo(float dt)
         {
-            _t += dt; _camP = _m.Cam.transform.position; _camQ = _m.Cam.transform.rotation; for (int i = _depois.Count - 1; i >= 0; i--) { var d = _depois[i]; d.T -= dt; if (d.T <= 0) { _depois.RemoveAt(i); d.A(); } }
+            _t += dt; _camP = _m.Cam.transform.position / E; _camQ = _m.Cam.transform.rotation; for (int i = _depois.Count - 1; i >= 0; i--) { var d = _depois[i]; d.T -= dt; if (d.T <= 0) { _depois.RemoveAt(i); d.A(); } }
             foreach (var e in _b.Inimigos) Veste(e, dt); foreach (var s in _b.Tiros) Voa(s); Caem(dt); Escudo(dt); Raio(dt); Efeito(dt);
         }
     }

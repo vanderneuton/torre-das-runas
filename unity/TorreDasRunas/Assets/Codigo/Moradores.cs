@@ -93,14 +93,14 @@ namespace TorreDasRunas
         public void CameraDaCasa(int i)
         {
             var c = _t[i].Casa; float dir = 9, esq = 9, R = Mathf.Sqrt(c.x * c.x + c.z * c.z), alto = 0, soma = 0; int q = 0; foreach (var t in _t) { if (t.Casa == null || t == _t[i] || t.C == null) continue; float d = Eixo.Volta(t.Casa.a - c.a), r = Mathf.Sqrt(t.Casa.x * t.Casa.x + t.Casa.z * t.Casa.z); if (Mathf.Abs(r - R) > 9) continue; if (d > 0) dir = Mathf.Min(dir, d); else esq = Mathf.Min(esq, -d); }
-            foreach (var s in _t[i].R.seqs) foreach (var p in s.passos) { alto = Mathf.Max(alto, p.y); soma += Mathf.Max(0, p.y); q++; } Vista = i; _m.AproximaCasa(new Vector3(c.x, 0, -c.z), c.a, 6.6f + alto * 0.24f + (R > 30 ? 1.5f : 0), Mathf.Clamp(soma / q * 0.85f, 2.2f, 7), dir >= esq ? 1 : -1);
+            foreach (var s in _t[i].R.seqs) foreach (var p in s.passos) { alto = Mathf.Max(alto, p.y); soma += Mathf.Max(0, p.y); q++; } Vista = i; _m.AproximaCasa(new Vector3(c.x, 0, -c.z), c.a, (6.6f + alto * 0.24f + (R > 45 ? 1.5f : 0)) * Mundo.Casa, Mathf.Clamp(soma / q * 0.85f, 2.2f, 7) * Mundo.Casa, dir >= esq ? 1 : -1);
         }
         /// <summary>A casa (ou o familiar) embaixo do dedo; -1 se não houver.</summary>
         public int Perto(Vector2 p, System.Func<Vector3, Vector3> tela, System.Func<Vector3, bool> tapado)
         {
             int qual = -1; float perto = 1; for (int i = 0; i < _t.Count; i++)
             {
-                if (!TemCasa(i)) continue; var c = _t[i].Casa; var m = new Vector3(c.x, 2.6f, c.z); var s = tela(m); if (s.z > 0 && !tapado(m)) { float r = Mathf.Max(26, Mathf.Abs(tela(m + Vector3.up * 3.2f).y - s.y)), d = Vector2.Distance(s, p) / r; if (d < perto) { perto = d; qual = i; } }
+                if (!TemCasa(i)) continue; var c = _t[i].Casa; var m = new Vector3(c.x, 3.9f, c.z); var s = tela(m); if (s.z > 0 && !tapado(m)) { float r = Mathf.Max(26, Mathf.Abs(tela(m + Vector3.up * 4.8f).y - s.y)), d = Vector2.Distance(s, p) / r; if (d < perto) { perto = d; qual = i; } }
                 foreach (var u in _t[i].L) { var o = u.T.position + Vector3.up; s = tela(o); if (s.z <= 0 || tapado(o)) continue; float d = Vector2.Distance(s, p) / 30; if (d < perto) { perto = d; qual = i; } }
             }
             return qual;
@@ -114,9 +114,9 @@ namespace TorreDasRunas
         public bool Abrigo; float _abriga;
         public static Color Cor(DadoFamiliar f) { return ColorUtility.TryParseHtmlString(f.cor, out var c) ? c : new Color(0.5f, 0.89f, 0.83f); }
         /// <summary>Onde o orbe da invocação deve chegar.</summary>
-        public Vector3 Lugar(int i) { var t = _t[i]; return t.Casa == null ? _m.Cristal.position : new Vector3(t.Casa.x, 2.5f, t.Casa.z); }
+        public Vector3 Lugar(int i) { var t = _t[i]; return t.Casa == null ? _m.Cristal.position : new Vector3(t.Casa.x, 3.7f, t.Casa.z); }
         // ponto da rotina: f metros da casa em direção à torre, s para o lado, y de altura (eixos do original)
-        static Vector3 Ponto(CCasa h, CPasso p) { float ca = Mathf.Cos(h.a), sa = Mathf.Sin(h.a); return new Vector3(h.x - sa * p.f + ca * p.s, p.y, -h.z - ca * p.f - sa * p.s); }
+        static Vector3 Ponto(CCasa h, CPasso p) { float ca = Mathf.Cos(h.a), sa = Mathf.Sin(h.a), f = p.f * Mundo.Casa, s = p.s * Mundo.Casa; return new Vector3(h.x - sa * f + ca * s, p.y * (p.y > 0.6f ? Mundo.Casa : 1), -h.z - ca * f - sa * s); }
 
         /// <summary>Deixa à vista os familiares que o jogador tem. Com "magia", a casa e o familiar surgem do feitiço; sem ela, já aparecem prontos.</summary>
         public void Mostra(int[] quantos, bool magia)
@@ -125,10 +125,10 @@ namespace TorreDasRunas
             {
                 var t = _t[i]; int n = Cabe != null && !Cabe(i) ? 0 : Mathf.Min(Max, quantos[i]);
                 if (n == 0) { if (t.C != null) { Object.Destroy(t.C.gameObject); t.C = null; } foreach (var u in t.L) Object.Destroy(u.T.gameObject); t.L.Clear(); continue; }
-                if (t.C == null && t.Casa != null) { t.C = _c.Monta(_c.Raiz["casa_" + t.D.id], _raiz); t.Surge = magia ? 0 : -1; t.C.localScale = Vector3.one * (magia ? 0.001f : 1); if (magia) _ef.Estoura(new Vector3(t.Casa.x, 2, t.Casa.z), 26, Cor(t.D)); }
+                if (t.C == null && t.Casa != null) { t.C = _c.Monta(_c.Raiz["casa_" + t.D.id], _raiz); t.Surge = magia ? 0 : -1; t.C.localScale = Vector3.one * (magia ? 0.001f : Mundo.Casa); if (magia) _ef.Estoura(new Vector3(t.Casa.x, 2, t.Casa.z), 26, Cor(t.D)); }
                 while (t.L.Count < n)
                 {
-                    int raiz = _c.Raiz["fam_" + t.D.id]; var mapa = new Dictionary<int, Transform>(); var u = new Um { J = t.L.Count, T = _c.Monta(raiz, _raiz, mapa), Espera = 0.5f }; u.A = _c.Animes(raiz, mapa); u.Escala = _c.A.nos[raiz].s[0]; u.Larg = _c.Largura(raiz); u.Nasce = magia ? 0 : -1;
+                    int raiz = _c.Raiz["fam_" + t.D.id]; var mapa = new Dictionary<int, Transform>(); var u = new Um { J = t.L.Count, T = _c.Monta(raiz, _raiz, mapa), Espera = 0.5f }; u.A = _c.Animes(raiz, mapa); u.Escala = _c.A.nos[raiz].s[0] * (t.Casa != null ? Mundo.Bicho : 1); u.Larg = _c.Largura(raiz); u.Nasce = magia ? 0 : -1;
                     if (t.Casa != null) { u.Yaw = t.Casa.a + Mathf.PI; var p = t.R.seqs[u.J % t.R.seqs.Length].passos[0]; p = Passo0(t.R, u, 0); u.De = u.Para = Ponto(t.Casa, p); u.Falta = p.seg * (0.35f + 0.3f * u.J); } else { u.P = u.De = u.Para = new Vector3(0, _m.TH + _c.A.medidas.CRY_Y, 2); u.K = 1; }
                     t.L.Add(u); if (magia) _ef.Estoura(t.Casa != null ? Eixo.P(u.De.x, u.De.y + 1, u.De.z) : Lugar(i), 14, Cor(t.D));
                 }
@@ -139,7 +139,7 @@ namespace TorreDasRunas
             dt = Mathf.Min(0.1f, dt); _abriga += ((Abrigo ? 1 : 0) - _abriga) * Mathf.Min(1, dt * (Abrigo ? 3 : 1.5f)); if (!Abrigo && _abriga < 0.004f) _abriga = 0; bool some = _abriga > 0.97f;
             for (int i = 0; i < _t.Count; i++)
             {
-                var g = _t[i]; if (g.Surge >= 0) { g.Surge += dt / 0.9f; float x = Mathf.Min(1, g.Surge); g.C.localScale = Vector3.one * Mathf.Max(0.001f, Molinha(x)); if (x >= 1) { g.C.localScale = Vector3.one; g.Surge = -1; } }
+                var g = _t[i]; if (g.Surge >= 0) { g.Surge += dt / 0.9f; float x = Mathf.Min(1, g.Surge); g.C.localScale = Vector3.one * Mathf.Max(0.001f, Molinha(x) * Mundo.Casa); if (x >= 1) { g.C.localScale = Vector3.one * Mundo.Casa; g.Surge = -1; } }
                 if (g.Casa != null && !some) Separa(g, dt);
                 foreach (var u in g.L)
                 {
@@ -171,7 +171,7 @@ namespace TorreDasRunas
             var h = g.Casa; var r = g.R; var seq = r.seqs[b.J % r.seqs.Length].passos; var st = Passo0(r, b, b.I); float x, y, z, yawT = b.Yaw, pitch = 0, roll = 0, sc = 1;
             if (b.Anda)
             {
-                b.K = Mathf.Min(1, b.K + dt * r.v / b.Dist); float e = r.voa ? b.K * b.K * (3 - 2 * b.K) : b.K; x = b.De.x + (b.Para.x - b.De.x) * e; z = b.De.z + (b.Para.z - b.De.z) * e; y = b.De.y + (b.Para.y - b.De.y) * e + Mathf.Sin(b.K * Mathf.PI) * r.pulo * Mathf.Min(1, b.Dist / 4);
+                b.K = Mathf.Min(1, b.K + dt * r.v * 1.35f / b.Dist); float e = r.voa ? b.K * b.K * (3 - 2 * b.K) : b.K; x = b.De.x + (b.Para.x - b.De.x) * e; z = b.De.z + (b.Para.z - b.De.z) * e; y = b.De.y + (b.Para.y - b.De.y) * e + Mathf.Sin(b.K * Mathf.PI) * r.pulo * Mathf.Min(1, b.Dist / 4);
                 float dx = b.Para.x - b.De.x, dz = b.Para.z - b.De.z; if (dx * dx + dz * dz > 0.04f) yawT = Mathf.Atan2(dx, dz);
                 if (r.voa) pitch = 0.12f; else { y += Mathf.Abs(Mathf.Sin(t * r.passo)) * r.bob; roll = Mathf.Sin(t * r.passo) * 0.07f; }
                 if (b.K >= 1) { b.Anda = false; b.Falta = st.seg; b.Tau = 0; b.Soltou = false; }

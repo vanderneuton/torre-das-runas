@@ -17,6 +17,10 @@ namespace TorreDasRunas
     /// <summary>Paisagem, torre, cristal, dia e noite, luz e câmera.</summary>
     public class Mundo
     {
+        /// <summary>Quantas vezes o castelo é maior que as medidas das contas da batalha (muralha, escudo e mata continuam iguais nas contas).</summary>
+        public const float E = 1.6f; /// <summary>Onde começa a mata, em metros do mundo.</summary>
+        public const float Mata = 82 * E; /// <summary>Quantas vezes as construções e os familiares cresceram.</summary>
+        public const float Casa = 1.5f, Bicho = 1.25f;
         public readonly Cena C; public readonly Camera Cam; public readonly Transform Raiz;
         public float TH { get; private set; } // altura do terraço da torre
         public float Yaw = 0.35f, Pitch = 0.26f, ZoomAlvo = 0.62f, Noite; public float Pulso; public bool Arrastando; public float ParadoHa = 99;
@@ -29,7 +33,7 @@ namespace TorreDasRunas
 
         /// <summary>A horda está lutando: a noite espera, a câmera sobe e a luz clareia o campo.</summary>
         public float Roxo; static readonly Color RoxoCeu = H("#4a1a86"), RoxoLuz = H("#c08aff"); // noite do Dia das Bruxas
-        public bool Guerra, Lua; public float Alto { get; private set; } float _lua, _treme; const float Mata = 82;
+        public bool Guerra, Lua; public float Alto { get; private set; } float _lua, _treme;
         float Escuro { get { float k = Alto; return k * k * (3 - 2 * k); } }
         public void Treme(float k) { _treme = Mathf.Max(_treme, k); }
         /// <summary>No duelo a câmera se afasta (vezes) e sobe (radianos) o bastante para o rival caber na tela, e volta sozinha depois.</summary>
@@ -44,10 +48,10 @@ namespace TorreDasRunas
         public void AproximaCasa(Vector3 lugar, float angulo, float meia, float altura, float lado) { Aproxima(lugar, angulo, meia, 0.5f, altura, false); _fCasa = lado; }
         float _fCasa; public void Afasta() { if (!_foca) return; _foca = Preso = false; Yaw = _yaw0; Pitch = _pit0; ZoomAlvo = _zoom0; }
         Vector3 NoLugar(float x, float y, float z) { float s = Mathf.Sin(_fa), c = Mathf.Cos(_fa); return Eixo.P(_fp.x + x * c + z * s, _fp.y + y, _fp.z - x * s + z * c); }
-        /// <summary>Onde está a muralha do castelo agora (ela desliza quando o castelo cresce); o escudo fica 6 metros para fora.</summary>
-        public float Muro = 46;
+        /// <summary>Onde está a muralha do castelo agora (ela desliza quando o castelo cresce); o escudo fica 6 metros (vezes E) para fora.</summary>
+        public float Muro = 46 * E;
         /// <summary>A câmera vira para o gigante e se afasta, para ele caber inteiro na tela.</summary>
-        public bool OlhaGigante; public float AltoDoGigante = 100, LongeDoGigante = 100, LadoDoGigante; float _gk;
+        public bool OlhaGigante; public float AltoDoGigante = 100, LongeDoGigante = 100, LadoDoGigante; float _gk; public float VendoGigante { get { return _gk; } }
         public void FimDaHorda() { Guerra = false; Falta = 8; }
 
         static Color H(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
@@ -63,7 +67,7 @@ namespace TorreDasRunas
             C.MontaGrupo("mundo", raiz); C.MontaPatio(raiz);
             var mapa = new Dictionary<int, Transform>(); Cristal = C.Monta(C.Raiz["cristal"], raiz, mapa); Cristal.localScale = Vector3.one * TamCristal; foreach (var t in mapa.Values) { if (t.name == "nucleo") _nucleo = t; if (t.name == "halo") _halo = t; }
             var g = new GameObject("Câmera"); g.transform.SetParent(raiz, false); g.tag = "MainCamera"; Cam = g.AddComponent<Camera>(); g.AddComponent<AudioListener>();
-            Cam.fieldOfView = 42; Cam.nearClipPlane = 0.5f; Cam.farClipPlane = 900; Cam.clearFlags = CameraClearFlags.SolidColor; Cam.backgroundColor = CeuDia; Cam.allowHDR = false; Cam.allowMSAA = true; Cam.renderingPath = RenderingPath.Forward;
+            Cam.fieldOfView = 42; Cam.nearClipPlane = 0.5f; Cam.farClipPlane = 1400; Cam.clearFlags = CameraClearFlags.SolidColor; Cam.backgroundColor = CeuDia; Cam.allowHDR = false; Cam.allowMSAA = true; Cam.renderingPath = RenderingPath.Forward;
             // o céu é uma caixa que acompanha a câmera
             var ceu = GameObject.CreatePrimitive(PrimitiveType.Cube); ceu.name = "Céu"; Object.Destroy(ceu.GetComponent<Collider>()); ceu.transform.SetParent(raiz, false);
             var mf = ceu.GetComponent<MeshFilter>(); var malha = Object.Instantiate(mf.sharedMesh); malha.bounds = new Bounds(Vector3.zero, Vector3.one * 5000); mf.sharedMesh = malha; var r = ceu.GetComponent<MeshRenderer>(); r.sharedMaterial = C.Simples("Ceu"); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
@@ -114,7 +118,7 @@ namespace TorreDasRunas
             _rajT -= dt; if (_rajT <= 0 && !Guerra) { _rajT = 11 + Random.value * 12; _rajK = 0; } _rajK += dt; float sopra = _rajK < 7 ? Mathf.Min(1, Mathf.Sin(_rajK / 7 * Mathf.PI) * 1.6f) : 0; _raj += (sopra - _raj) * Mathf.Min(1, dt * 2); Shader.SetGlobalVector("_Vento", new Vector4(t % 5000, _raj, Mathf.Min(1.5f, Pulso), 0));
 
             // câmera: sempre em volta do mago; larguraPainel e alturaPainel são a parte da tela coberta (0 a 1)
-            float asp = Mathf.Max(0.2f, Cam.pixelWidth * (1 - larguraPainel) / Mathf.Max(1f, Cam.pixelHeight * (1 - alturaPainel))), h = TH + 7, dist = Mathf.Max(40, h * 1.8f + 18); if (asp < 1) dist /= Mathf.Max(0.55f, asp);
+            float asp = Mathf.Max(0.2f, Cam.pixelWidth * (1 - larguraPainel) / Mathf.Max(1f, Cam.pixelHeight * (1 - alturaPainel))), h = TH + 7, dist = Mathf.Max(40, h * 1.8f + 18) + Muro * 0.42f; if (asp < 1) dist /= Mathf.Max(0.55f, asp);
             _zoom += (ZoomAlvo - _zoom) * Mathf.Min(1, dt * 6); if (jaPronta) _zoom = ZoomAlvo; ParadoHa = Arrastando ? 0 : ParadoHa + dt; if (ParadoHa > 6 && !Guerra && !Lago && !Duelo && !_foca) Yaw += dt * 0.02f;
             _dl += ((Duelo && !Guerra ? DueloLonge : 1) - _dl) * Mathf.Min(1, dt * 1.5f); _ds += ((Duelo && !Guerra ? DueloSobe : 0) - _ds) * Mathf.Min(1, dt * 1.5f); Base = dist * _zoom; float dia0 = Pitch * (1 - 0.6f * _ergue * Mathf.Clamp01((0.6f - Pitch) / 0.2f)), pit = _ds > 0.001f ? Mathf.Max(Pitch, Mathf.Min(DueloTeto, Pitch + _ds)) : dia0;
             float recuo = dist * Mathf.Max(0, _zoom * _dl - 0.62f), meio = TH + 0.4f * _ts + 1.6f; Meio = meio; dist *= _zoom * _dl; float cp = Mathf.Cos(pit), sp = Mathf.Sin(pit); var olha = new Vector3(0, meio, 0);
@@ -126,15 +130,15 @@ namespace TorreDasRunas
             PertoDoLugar += ((_foca && !Guerra ? 1 : 0) - PertoDoLugar) * Mathf.Min(1, dt * 2.6f); if (!_foca && PertoDoLugar < 0.002f) PertoDoLugar = 0;
             if (PertoDoLugar > 0)
             {
-                if (_foca && _fCasa != 0) { float dy = Mathf.Clamp(Yaw - _yaw0, -0.9f, 0.9f), tg = Mathf.Tan(Cam.fieldOfView * 0.5f * Mathf.Deg2Rad), dd = _fm / tg * Mathf.Max(1, 1.4f / asp) * Mathf.Clamp(_zoom / _zoom0, 0.7f, 1.4f), el = _fe + Mathf.Clamp(Pitch - _pit0, -0.3f, 0.5f), th = _fCasa * 0.95f + dy; _fOlho = NoLugar(Mathf.Sin(th) * dd * Mathf.Cos(el), _fy + dd * Mathf.Sin(el), -4.6f - Mathf.Cos(th) * dd * Mathf.Cos(el)); _fOlha = NoLugar(0, _fy, -4.6f); }
-                else if (_foca) { float dy = Preso ? 0 : Mathf.Clamp(Yaw - _yaw0, -1, 1), tg = Mathf.Tan(Cam.fieldOfView * 0.5f * Mathf.Deg2Rad), dd = Mathf.Max(Mathf.Max(47, _alto ? 36 / tg : 0), Mathf.Min(_alto ? 150 : 92, _fm / (tg * asp))) * Mathf.Clamp(_zoom / _zoom0, 0.6f, 1.25f), el = _fe + Mathf.Clamp(Pitch - _pit0, -0.25f, 0.4f); _fOlho = NoLugar(-Mathf.Sin(dy) * dd * Mathf.Cos(el), 5 + dd * Mathf.Sin(el), -Mathf.Cos(dy) * dd * Mathf.Cos(el) + 1); _fOlha = NoLugar(0, _fy, 1); }
+                if (_foca && _fCasa != 0) { float dy = Mathf.Clamp(Yaw - _yaw0, -0.9f, 0.9f), tg = Mathf.Tan(Cam.fieldOfView * 0.5f * Mathf.Deg2Rad), dd = _fm / tg * Mathf.Max(1, 1.4f / asp) * Mathf.Clamp(_zoom / _zoom0, 0.7f, 1.4f), el = _fe + Mathf.Clamp(Pitch - _pit0, -0.3f, 0.5f), th = _fCasa * 0.95f + dy; _fOlho = NoLugar(Mathf.Sin(th) * dd * Mathf.Cos(el), _fy + dd * Mathf.Sin(el), -4.6f * Casa - Mathf.Cos(th) * dd * Mathf.Cos(el)); _fOlha = NoLugar(0, _fy, -4.6f * Casa); }
+                else if (_foca) { float dy = Preso ? 0 : Mathf.Clamp(Yaw - _yaw0, -1, 1), tg = Mathf.Tan(Cam.fieldOfView * 0.5f * Mathf.Deg2Rad), dd = Mathf.Max(Mathf.Max(70, _alto ? 54 / tg : 0), Mathf.Min(_alto ? 225 : 138, _fm / (tg * asp))) * Mathf.Clamp(_zoom / _zoom0, 0.6f, 1.25f), el = _fe + Mathf.Clamp(Pitch - _pit0, -0.25f, 0.4f); _fOlho = NoLugar(-Mathf.Sin(dy) * dd * Mathf.Cos(el), 7.5f + dd * Mathf.Sin(el), -Mathf.Cos(dy) * dd * Mathf.Cos(el) + 1); _fOlha = NoLugar(0, _fy, 1); }
                 float k = PertoDoLugar * PertoDoLugar * (3 - 2 * PertoDoLugar); olho = Vector3.Lerp(olho, _fOlho, k); olha = Vector3.Lerp(olha, _fOlha, k);
             }
             // o gigante: gira até ele ficar atrás da torre, recua e sobe
             bool vg = OlhaGigante && !Guerra && !Lago && !_foca && !Duelo && !Arrastando; if (vg) { Yaw += Eixo.Volta(LadoDoGigante + Mathf.PI + (asp < 1 ? 0 : 0.05f) - Yaw) * Mathf.Min(1, dt * 2.5f); ParadoHa = 0; }
-            _gk += ((vg ? 1 : 0) - _gk) * Mathf.Min(1, dt * 2.2f); if (!vg && _gk < 0.002f) _gk = 0; float gg = _gk * _gk * (3 - 2 * _gk); if (gg > 0) { float f = 1 + (asp < 1 ? 2.1f : 0.75f) * gg; olho.x *= f; olho.z *= f; olho.y += 14 * gg; float dh = new Vector2(olho.x, olho.z).magnitude, mira = (Mathf.Atan2(AltoDoGigante + (asp < 1 ? 0.45f * LongeDoGigante : 0) - olho.y, dh + LongeDoGigante) + Mathf.Atan2(TH - 4 - olho.y, dh)) * 0.5f; olha.x *= 1 - gg; olha.z *= 1 - gg; olha.y += (olho.y + Mathf.Tan(mira) * dh - olha.y) * gg; } Cam.nearClipPlane = 0.5f + 40 * _gk * _gk;
+            _gk += ((vg ? 1 : 0) - _gk) * Mathf.Min(1, dt * 2.2f); if (!vg && _gk < 0.002f) _gk = 0; float gg = _gk * _gk * (3 - 2 * _gk); if (gg > 0) { float f = 1 + (asp < 1 ? 1.5f : 0.3f) * gg; olho.x *= f; olho.z *= f; olho.y += 14 * gg; float dh = new Vector2(olho.x, olho.z).magnitude, mira = (Mathf.Atan2(AltoDoGigante + (asp < 1 ? 0.45f * LongeDoGigante : 0) - olho.y, dh + LongeDoGigante) * 0.8f + Mathf.Atan2(TH - 4 - olho.y, dh) * 1.2f) * 0.5f; olha.x *= 1 - gg; olha.z *= 1 - gg; olha.y += (olho.y + Mathf.Tan(mira) * dh - olha.y) * gg; } Cam.nearClipPlane = 0.5f + 40 * _gk * _gk;
             _treme = Mathf.Max(0, _treme - dt * 2.2f); if (_treme > 0) olho += new Vector3((Random.value - 0.5f) * _treme * 0.35f, (Random.value - 0.5f) * _treme * 0.35f, 0);
-            float ve = _ergue * (1 - gg) * (1 - PertoDoLugar) * (1 - _lago) * (1 - Alto) * Mathf.Clamp01((0.6f - Pitch) / 0.2f); olha.y += ve * 0.13f * dist; Cam.transform.position = olho; Cam.transform.LookAt(olha); Shader.SetGlobalVector("_Nevoa", new Vector4(150 + recuo + longe, 430 + recuo * 1.3f + longe, n, 0));
+            float ve = _ergue * (1 - gg) * (1 - PertoDoLugar) * (1 - _lago) * (1 - Alto) * Mathf.Clamp01((0.6f - Pitch) / 0.2f); olha.y += ve * 0.13f * dist; Cam.transform.position = olho; Cam.transform.LookAt(olha); Shader.SetGlobalVector("_Nevoa", new Vector4(330 + recuo + longe, 1050 + recuo * 1.3f + longe, n, 0));
             Cam.ResetProjectionMatrix(); var p = Cam.projectionMatrix; p.m02 += larguraPainel; p.m12 -= alturaPainel; Cam.projectionMatrix = p;
         }
         void Emi(string papel, Color c, float k) { if (C.Papel.TryGetValue(papel, out var m)) m.SetColor("_Emi", c * k); }

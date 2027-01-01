@@ -98,14 +98,14 @@ namespace TorreDasRunas
             _i.AoViajar = v => { if (!_e.Viaja(v, Hora, Batalha.FragmentosPorAbate(_b.Nivel))) return; _rap.Parte(); _som.Invocacao(); Salva(); _i.Atualiza(); };
             _i.AoPerderCometa = p => { if (_e.Estagio < 2 || _b.Ativa) return; double v = _e.RaposaPegaCometa(); _som.Cometa(); _rap.Pula(); _i.Flutua("+" + Numeros.Fmt(v), p, Fogo, 22); };
             _rap.AoDormir = () => { var q = Tela(_rap.Cabeca); if (q.z > 0 && !_b.Ativa) _i.Flutua("z", q, new Color(0.79f, 0.83f, 1), 20); }; _rap.AoVoltar = () => _i.Faixa(_e.NomeRaposa + " voltou da expedição!", "Toque nela para ver o que trouxe.", Amarelo); _rap.AoEvoluir = () => { _som.Circulo(); Explode(_rap.Meio, Amarelo, 0.9f); };
-            _rap.AoFogo = () => { var e = _b.MaisPerto; if (e == null) return; var q = Eixo.P((float)e.X, 1, (float)e.Z); _ef.Voa(_rap.Cabeca, q, Fogo, 0.55f, () => { _b.FogoRaposa(e); _ef.Estoura(q, 12, Fogo); }); };
+            _rap.AoFogo = () => { var e = _b.MaisPerto; if (e == null) return; var q = Eixo.P((float)e.X, 1, (float)e.Z) * Mundo.E; _ef.Voa(_rap.Cabeca, q, Fogo, 0.55f, () => { _b.FogoRaposa(e); _ef.Estoura(q, 12, Fogo); }); };
             _e.AoSubirRaposa = (l, evoluiu) =>
             {
                 if (evoluiu) { int s = _e.Estagio; if (s == 1) _i.Faixa("O Ovo Rúnico chocou!", "Nasceu um filhote de raposa. Dê um nome para ela na aba Mascote.", Amarelo); else _i.Faixa(_e.NomeRaposa + " evoluiu: " + _e.D.raposas[s].nome + "!", _e.D.raposas[s].texto, Amarelo); }
                 else if (_rap.AVista) { var q = Tela(_rap.Cabeca); if (q.z > 0) _i.Flutua("Mascote nível " + l, q, Amarelo, 18); }
             };
         }
-        void PassoDaRaposa(float dt) { var e = _b.Ativa ? _b.Alvo ?? _b.MaisPerto : null; _rap.Passo(dt, _t, Hora, _b.Ativa, e != null, e != null ? (float)e.X : 0, e != null ? (float)e.Z : 0); }
+        void PassoDaRaposa(float dt) { var e = _b.Ativa ? _b.Alvo ?? _b.MaisPerto : null; _rap.Passo(dt, _t, Hora, _b.Ativa, e != null, e != null ? (float)e.X * Mundo.E : 0, e != null ? (float)e.Z * Mundo.E : 0); }
         void MexeNaRaposa()
         {
             if (_e.EmViagem)
@@ -247,7 +247,7 @@ namespace TorreDasRunas
         }
         void TocaNaBatalha(Vector2 p)
         {
-            if (_b.Mirando >= 0) { if (Chao(p, out var q)) _b.Lanca(_b.Mirando, q.x, -q.z); return; }
+            if (_b.Mirando >= 0) { if (Chao(p, out var q)) _b.Lanca(_b.Mirando, q.x / Mundo.E, -q.z / Mundo.E); return; }
             if (_i.TocaGolpe(p)) { _som.Batalha("golpe"); return; } var e = _i.InimigoEm(p); if (e == null) { _i.Flutua("Sem mana durante a horda", p, new Color(0.78f, 0.81f, 0.9f), 16); return; }
             double d = _b.Toca(e); _som.Batalha("golpe"); _i.Flutua("-" + Numeros.Fmt(d), p, new Color(1, 0.88f, 0.5f), 20);
         }

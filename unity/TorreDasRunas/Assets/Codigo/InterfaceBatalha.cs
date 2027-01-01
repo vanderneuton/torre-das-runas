@@ -58,7 +58,9 @@ namespace TorreDasRunas
         public void Faixa(string titulo, string texto, Color cor) { _faixaTitulo.text = titulo; _faixaTitulo.style.color = cor; _faixaTexto.text = texto; _faixaT = _faixaDe = 5; ArrumaFaixa(); Ve(_faixa, true); }
         public void ComecaHorda(bool lua) { FechaVitoria(); Troca(_placa, lua ? "b_sangue" : "b_placa"); _placaTexto.text = "Horda " + _e.E.horda; _faixaT = 0; Ve(_faixa, false); if (lua) { Faixa("Lua de Sangue!", "Inimigos com mais vida e o dobro de Fragmentos.", DoChefe); _faixaT = 4; } }
         // posição presa à parte livre da tela, sempre ao alcance do dedo
-        Vector2 Preso(float x, float y, float z) { var p = Projeta(x, y, z); if (p.z < 0) { p.x = LivreL - p.x; p.y = LivreA; } return new Vector2(Mathf.Clamp(p.x, 46, LivreL - 46), Mathf.Clamp(p.y, _empe ? 262 : 215, Mathf.Max(263, LivreA - 112))); }
+        // as medidas da batalha são E vezes menores que o mundo
+        Vector3 NoCampo(float x, float y, float z) { return Projeta(x * Mundo.E, y * Mundo.E, z * Mundo.E); }
+        Vector2 Preso(float x, float y, float z) { var p = NoCampo(x, y, z); if (p.z < 0) { p.x = LivreL - p.x; p.y = LivreA; } return new Vector2(Mathf.Clamp(p.x, 46, LivreL - 46), Mathf.Clamp(p.y, _empe ? 262 : 215, Mathf.Max(263, LivreA - 112))); }
         public Vector2 LugarDoGolpe(Inimigo e) { return Preso((float)e.X, 5, (float)e.Z); }
         /// <summary>Toque durante o golpe de um chefe. Devolve se acertou o aviso ou uma peça no ar.</summary>
         public bool TocaGolpe(Vector2 p)
@@ -69,7 +71,7 @@ namespace TorreDasRunas
         /// <summary>O inimigo mais perto do dedo, se houver algum ao alcance.</summary>
         public Inimigo InimigoEm(Vector2 p)
         {
-            Inimigo m = null; float md = 1e9f; foreach (var e in B.Inimigos) { if (!e.Vivo) continue; var q = Projeta((float)e.X, e.F.voa ? 2.4f : 1.2f, (float)e.Z); float d = Vector2.Distance(p, new Vector2(q.x, q.y)), cabe = e.F.chefe ? 70 : 46; if (q.z > 0 && d < cabe && d < md) { md = d; m = e; } } return m;
+            Inimigo m = null; float md = 1e9f; foreach (var e in B.Inimigos) { if (!e.Vivo) continue; var q = NoCampo((float)e.X, e.F.voa ? 2.4f : 1.2f, (float)e.Z); float d = Vector2.Distance(p, new Vector2(q.x, q.y)), cabe = e.F.chefe ? 70 : 46; if (q.z > 0 && d < cabe && d < md) { md = d; m = e; } } return m;
         }
 
         // ---------- a cada quadro ----------
@@ -83,7 +85,7 @@ namespace TorreDasRunas
             int n = 0; bool mini = _empe;
             foreach (var e in B.Inimigos)
             {
-                var p = Projeta((float)e.X, e.F.chefe ? 9 : e.F.voa ? 6.6f : e.F.grande > 1 ? 4.5f * (float)e.F.grande * 1.45f : 4.5f, (float)e.Z); if (p.z < 0) continue; var v = n < _vidas.Count ? _vidas[n] : NovaVida(); n++; int tipo = e.F.chefe ? 2 : mini ? 1 : 0; float w = tipo == 2 ? 100 : tipo == 1 ? 30 : 44, h = tipo == 2 ? 12 : tipo == 1 ? 7 : 8;
+                var p = NoCampo((float)e.X, e.F.chefe ? 9 : e.F.voa ? 6.6f : e.F.grande > 1 ? 4.5f * (float)e.F.grande * 1.45f : 4.5f, (float)e.Z); if (p.z < 0) continue; var v = n < _vidas.Count ? _vidas[n] : NovaVida(); n++; int tipo = e.F.chefe ? 2 : mini ? 1 : 0; float w = tipo == 2 ? 100 : tipo == 1 ? 30 : 44, h = tipo == 2 ? 12 : tipo == 1 ? 7 : 8;
                 if (v.Tipo != tipo) { v.Tipo = tipo; v.R.style.width = w; v.R.style.height = h; var b = tipo == 2 ? H("#ffd27a") : Tinta; v.R.style.borderLeftColor = v.R.style.borderRightColor = v.R.style.borderTopColor = v.R.style.borderBottomColor = b; } if (!v.Usada) { v.Usada = true; Ve(v.R, true); }
                 float k = Mathf.Clamp01((float)(e.Vida / e.Max)); v.R.style.left = p.x - w / 2; v.R.style.top = p.y - h / 2; v.Cheia.style.width = Length.Percent(k * 100); v.Cheia.style.backgroundColor = e.F.chefe ? DoChefe : e.Frio > 0 ? H("#5fd0ff") : k > 0.6f ? Cheia : k > 0.3f ? Media : Pouca;
             }

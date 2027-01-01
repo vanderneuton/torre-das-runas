@@ -106,6 +106,12 @@ namespace TorreDasRunas
             _juntas.AddRange(new[] { _corpo, _cab, _testa, _barba }); foreach (var l in _l) _juntas.AddRange(new[] { l.A, l.B, l.M, l.D, l.T, l.P, l.Coxa, l.Canela, l.Pe }); _fq = new Quaternion[_juntas.Count]; _fp = new Vector3[_juntas.Count];
             // onde a árvore e a rocha esperam no chão e por onde a rocha voa: tirado das próprias poses
             Faz("arvore", 2.1f, 0); _pega = _arvore.localPosition; Faz("rocha", 1.3f, 0); _pedra = _rocha.localPosition; Faz("rocha", 3.3f, 0); _sobe = _rocha.localPosition; Faz("rocha", 4.75f, 0); _desce = _rocha.localPosition; Faz("rocha", 6.4f, 0); _devolve = _rocha.localPosition; _pronto = true; Faz("andar", 0, 0); _ultimo = ""; Ve(_g, false);
+            // as árvores já plantadas: cada uma fica onde a mão dele alcança na parada
+            for (int i = 0; i < 6; i++)
+            {
+                var t = _mata[i] = Peca("arvore", raiz); t.localScale = Vector3.one * Tam; float l = i < 3 ? 1 : -1, ar = Longe - Trecho * (i % 3); Poe(ar, -Passeio / 2, 0); var q = _g.localPosition + _g.localRotation * (_pega * Tam); float y = q.y;
+                float s = Mathf.Sin(Az), c0 = Mathf.Cos(Az), ra = q.x * s - q.z * c0, oa = q.x * c0 + q.z * s; if (l < 0) y += Chao(ra, -oa) - Chao(ra, oa); t.localPosition = Eixo.P(s * ra + c0 * oa * l, y, c0 * ra - s * oa * l); t.localRotation = l > 0 ? _g.localRotation : Eixo.XYZ(0, Az + i * 1.7f, 0);
+            }
         }
         readonly bool _pronto;
         static Dictionary<string, Mesh> Le(byte[] b, out float[] chao)
@@ -165,7 +171,7 @@ namespace TorreDasRunas
             if (_emenda < 1) { _emenda = Mathf.Min(1, _emenda + dt / 0.45f); float k = Suave(_emenda); for (int i = 0; i < _juntas.Count; i++) { _juntas[i].localRotation = Quaternion.Slerp(_fq[i], _juntas[i].localRotation, k); _juntas[i].localPosition = Vector3.Lerp(_fp[i], _juntas[i].localPosition, k); } }
             // o que ele carrega: cresce do chão em vez de brotar de uma vez
             bool arv = ato == "arvore" || ato == "andarArvore", roc = ato == "rocha"; Ve(_arvore, arv); Ve(_rocha, roc);
-            if (arv) { bool a = ato == "arvore"; var q = Palma(_l[0]); float k = a ? Suave((t - 3) / 0.4f) : 1, fim = a ? Suave((t - 4.9f) / 1.3f) : 1; if (_pronto && a && t < 2.1f) q = _pega; _arvore.localPosition = q; _arvore.localRotation = Eixo.XYZ(0.12f * k - 0.6f * fim + tr * 3, 0, -0.12f * k - 0.3f * fim); _arvore.localScale = Vector3.one * (a ? Mathf.Max(0.01f, Suave(t / 0.8f)) : 1); }
+            if (arv) { bool a = ato == "arvore"; var q = Palma(_l[0]); float k = a ? Suave((t - 3) / 0.4f) : 1, fim = a ? Suave((t - 4.9f) / 1.3f) : 1; if (_pronto && a && t < 2.1f) q = _pega; _arvore.localPosition = q; _arvore.localRotation = Eixo.XYZ(0.12f * k - 0.6f * fim + tr * 3, 0, -0.12f * k - 0.3f * fim); }
             if (roc)
             {
                 var q = (Palma(_l[0]) + Palma(_l[1])) * 0.5f; float g = 0; if (_pronto) { if (t < 1.3f) q = _pedra; if (t > 6.4f) q = _devolve; if (t > 3.3f && t < 4.75f) { float k = (t - 3.3f) / 1.45f; q = Vector3.Lerp(_sobe, _desce, k) + Vector3.up * (7.5f * k * (1 - k)); g = -Suave(k) * Mathf.PI * 2; } }
@@ -177,10 +183,11 @@ namespace TorreDasRunas
         static void Ve(Transform t, bool sim) { if (t.gameObject.activeSelf != sim) t.gameObject.SetActive(sim); }
 
         // ---------- o caminho ----------
-        const float Az = 3.72f, Longe = 262, Perto = 72, Tam = 17, Passeio = 22, Vel = 2 * S / Pisa / Passada * Tam;
+        const float Az = 3.72f, Longe = 295, Perto = 115, Trecho = 60, Tam = 17, Passeio = 64, Vel = 2 * S / Pisa / Passada * Tam;
         // o que ele faz pelo caminho, em roda: "andar" é um passeio de lado, sem escorregar; o resto é parado, de frente para a torre
-        static readonly string[] Roteiro = { "andar", "arvore", "andarArvore", "plantar", "andar", "rocha", "andar", "espreguicar", "andar", "acenar" };
-        int _i; float _ta, _d = 11, _sentido = 1, _giro, _te, _tv = -1, _olha, _relogio; bool _acena, _esperava;
+        static readonly string[] Roteiro = { "andar", "arvore", "andarArvore", "andarArvore", "plantar", "andar", "rocha", "andar", "espreguicar", "andar", "acenar" }; // arranca a árvore da beira da trilha, passeia com ela e planta de volta no mesmo buraco
+        readonly Transform[] _mata = new Transform[6]; float _rv = -1; // as árvores gigantes dos dois lados da trilha, uma dupla por parada; _rv: onde ele está
+        int _i; float _ta, _d = Passeio / 2, _sentido = -1, _giro, _te, _tv = -1, _olha, _relogio; bool _acena, _esperava;
         public Action AoChegar, AoPisar;
         public bool AVista { get { return _g.gameObject.activeSelf; } }
         /// <summary>A câmera vira para ele e se afasta por alguns segundos.</summary>
@@ -188,22 +195,32 @@ namespace TorreDasRunas
         public void Acena() { _acena = true; } public void VaiEmbora() { _tv = 0; }
         /// <summary>Onde fica a cabeça dele, para o toque.</summary>
         public Vector3 Cabeca { get { return _g.position + Vector3.up * 3.6f * Tam; } } public Vector3 Peito { get { return _g.position + Vector3.up * 2.2f * Tam; } }
-        float Chao(float r, float o) { float i = Mathf.Clamp((r - 60) / 3, 0, 69.99f), j = Mathf.Clamp((o + 15) / 5, 0, 5.99f); int a = (int)i, b = (int)j; float u = i - a, w = j - b; return Mathf.Lerp(Mathf.Lerp(_chao[a * 7 + b], _chao[a * 7 + b + 1], w), Mathf.Lerp(_chao[a * 7 + 7 + b], _chao[a * 7 + 8 + b], w), u); }
+        float Chao(float r, float o) { float i = Mathf.Clamp((r - 60) / 6, 0, 69.99f), j = Mathf.Clamp((o + 45) / 15, 0, 5.99f); int a = (int)i, b = (int)j; float u = i - a, w = j - b; return Mathf.Lerp(Mathf.Lerp(_chao[a * 7 + b], _chao[a * 7 + b + 1], w), Mathf.Lerp(_chao[a * 7 + 7 + b], _chao[a * 7 + 8 + b], w), u); }
+
+        void Poe(float r, float o, float giro) { float s = Mathf.Sin(Az), c = Mathf.Cos(Az); _g.localPosition = Eixo.P(s * r + c * o, Chao(r, o) - 1, c * r - s * o); _g.localRotation = Eixo.XYZ(0, Az + Mathf.PI - 0.1f + giro, 0); }
 
         public void Passo(float dt, bool podeOlhar)
         {
-            _relogio += dt; float esc = Mathf.Clamp01(_m.Noite); _pele.SetColor("_Emi", new Color(0.07f * esc, 0.08f * esc, 0.15f * esc)); bool vem = _e.TemGigante, chegou = _e.GiganteChegou; _olha = Mathf.Max(0, _olha - dt); if (vem) _tv = -1; if (!vem && _tv < 0) { Ve(_g, false); _m.OlhaGigante = false; _esperava = false; return; } Ve(_g, true);
-            float r = Perto, giro = 0, ta; string ato = "andar", n;
-            if (!vem) { _tv += dt; r = Perto + Vel * _tv; giro = Mathf.PI; ta = _tv; if (r >= Perto + 150) { _tv = -1; return; } }
-            else if (chegou) { if (!_esperava) { _esperava = true; _te = 0; AoChegar?.Invoke(); } _te += dt; ato = "troca"; ta = Mathf.Min(Dura("troca"), _te); }
+            _relogio += dt; float esc = Mathf.Clamp01(_m.Noite); _pele.SetColor("_Emi", new Color(0.07f * esc, 0.08f * esc, 0.15f * esc)); bool vem = _e.TemGigante, chegou = _e.GiganteChegou; _olha = Mathf.Max(0, _olha - dt); if (vem) _tv = -1; if (!vem && _tv < 0) { Ve(_g, false); _rv = -1; for (int i = 0; i < 3; i++) Ve(_mata[i], true); _m.OlhaGigante = false; _esperava = false; return; } Ve(_g, true);
+            float giro = 0, ta, alvo = chegou ? Perto : Longe - Trecho * Mathf.Min(2, Mathf.Floor((float)_e.CaminhoDoGigante * 3)); if (_rv < 0) _rv = vem ? alvo : Perto; if (vem && _rv < alvo - 1) _rv = alvo; string ato = "andar", n;
+            bool mao = Roteiro[_i].EndsWith("Arvore") || Roteiro[_i] == "arvore" || Roteiro[_i] == "plantar";
+            if (!vem) { _tv += dt; giro = Mathf.PI; ta = _tv; _i = 0; if (_tv > 1) _rv += Vel * dt; if (_rv >= Longe) { _tv = -1; _rv = -1; return; } }
+            else if (_rv > alvo + 0.01f && !mao)
+            {
+                // muda de parada: vai para o meio da trilha e anda em direção à torre
+                _i = 0; _ta += dt; ta = _ta; float falta = Passeio / 2 - _d; if (Mathf.Abs(falta) > 0.5f) { giro = -Mathf.Sign(falta) * Mathf.PI / 2; if (Mathf.Abs(giro - _giro) < 0.5f) _d += Mathf.Sign(falta) * Mathf.Min(Mathf.Abs(falta), Vel * dt); } else if (Mathf.Abs(_giro) < 0.4f) { _rv = Mathf.Max(alvo, _rv - Vel * dt); if (_rv <= alvo) { _ta = 0; _sentido = -1; } }
+            }
+            else if (chegou && !mao) { if (!_esperava) { _esperava = true; _te = 0; AoChegar?.Invoke(); } _te += dt; ato = "troca"; ta = Mathf.Min(Dura("troca"), _te); }
             else
             {
-                _esperava = false; _ta += dt; n = Roteiro[_i]; if (_acena && n != "acenar" && !n.EndsWith("Arvore") && n != "arvore" && n != "plantar") { _i = 9; _ta = 0; n = "acenar"; } // pedido pronto: ele acena (se não estiver com a árvore na mão)
+                _esperava = false; _ta += dt; if (_i == 0) _sentido = -1; n = Roteiro[_i]; if (_acena && n != "acenar" && !n.EndsWith("Arvore") && n != "arvore" && n != "plantar") { _i = 10; _ta = 0; n = "acenar"; } // pedido pronto: ele acena (se não estiver com a árvore na mão)
                 bool anda = n.StartsWith("andar"), acabou = anda ? (_sentido > 0 ? _d >= Passeio : _d <= 0) : _ta >= Dura(n) * 1.15f; if (acabou) { if (anda) _sentido *= -1; if (n == "acenar") _acena = false; _ta = 0; _i = (_i + 1) % Roteiro.Length; n = Roteiro[_i]; }
-                ato = n; ta = _ta; r = Longe + (Perto - Longe) * (float)_e.CaminhoDoGigante; if (n.StartsWith("andar")) { giro = -_sentido * Mathf.PI / 2 + 0.1f; if (Mathf.Abs(giro - _giro) < 0.5f) _d = Mathf.Clamp(_d + Vel * dt * _sentido, 0, Passeio); } else ta = Mathf.Min(ta, Dura(n)); // só sai do lugar depois de virar
+                ato = n; ta = _ta; if (n.StartsWith("andar")) { giro = -_sentido * Mathf.PI / 2 + 0.1f; if (Mathf.Abs(giro - _giro) < 0.5f) _d = Mathf.Clamp(_d + Vel * dt * _sentido, 0, Passeio); } else ta = Mathf.Min(ta, Dura(n)); // só sai do lugar depois de virar
             }
-            _giro += (giro - _giro) * Mathf.Min(1, dt * 2.5f); float o = _d - Passeio / 2, x = Mathf.Sin(Az) * r + Mathf.Cos(Az) * o, z = Mathf.Cos(Az) * r - Mathf.Sin(Az) * o; _g.localPosition = Eixo.P(x, Chao(r, o) - 1, z); _g.localRotation = Eixo.XYZ(0, Az + Mathf.PI - 0.1f + _giro, 0);
-            if (Faz(ato, ta, dt)) AoPisar?.Invoke(); bool olha = _olha > 0 && podeOlhar; _m.OlhaGigante = olha; _m.AltoDoGigante = _g.localPosition.y + (chegou ? 94 : 112); _m.LongeDoGigante = r; _m.LadoDoGigante = Az;
+            _giro += (giro - _giro) * Mathf.Min(1, dt * 2.5f); float r = _rv; Poe(r, _d - Passeio / 2, _giro);
+            if (Faz(ato, ta, dt)) AoPisar?.Invoke();
+            // a árvore da parada some do chão só quando está na mão dele
+            float ea = ato == "plantar" ? Dura("arvore") - ta : ta; bool naMao = ato == "andarArvore" || (ato == "arvore" || ato == "plantar") && ea >= 2.1f; Ve(_arvore, naMao); int pa = Mathf.RoundToInt((Longe - r) / Trecho); for (int i = 0; i < 3; i++) Ve(_mata[i], !(naMao && i == pa)); bool olha = _olha > 0 && podeOlhar; _m.OlhaGigante = olha; _m.AltoDoGigante = _g.localPosition.y + (chegou ? 94 : 112); _m.LongeDoGigante = r; _m.LadoDoGigante = Az;
         }
     }
 }

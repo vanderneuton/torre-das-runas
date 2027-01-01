@@ -38,7 +38,7 @@ class Peca:
         u, i = np.unique(np.c_[p.round(3), n.round(2), c], axis=0, return_inverse=True); i = i.ravel(); k = np.zeros(len(u), int); k[i] = np.arange(len(i)); p, n, c, t = p[k], n[k], c[k], i.reshape(-1, 3)
         _, w = np.unique(p.round(2), axis=0, return_inverse=True); w = w.ravel(); o = np.zeros((w.max() + 1, 3)); np.add.at(o, w, n); o = o[w]; o /= np.linalg.norm(o, axis=1, keepdims=True) + 1e-9
         q = lambda v: np.c_[np.round(v * 127), np.zeros(len(v))].astype('i1')
-        return dict(p=p.astype('<f4'), n=q(n), c=np.c_[c, np.full(len(c), 255)].astype('u1'), uv=None, o=q(o), t=t[:, [0, 2, 1]])
+        return dict(p=p.astype('<f4'), n=q(n), c=np.c_[c, np.full(len(c), 255)].astype('u1'), uv=None, o=q(o), t=t)
 
 
 def rgb(h): return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))

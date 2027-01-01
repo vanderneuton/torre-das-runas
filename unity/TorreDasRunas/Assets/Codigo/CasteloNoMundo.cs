@@ -20,16 +20,16 @@ namespace TorreDasRunas
 
         void Troca(bool magia)
         {
-            _nivel = _e.Castelo; _de = magia ? _m.Muro : (float)_e.RaioDoMuro; _para = (float)_e.RaioDoMuro; _k = magia ? 0 : 1;
+            _nivel = _e.Castelo; _para = (float)_e.RaioDoMuro * Mundo.E; _de = magia ? _m.Muro : _para; _k = magia ? 0 : 1;
             if (_muro != null) UnityEngine.Object.Destroy(_muro.gameObject); _muro = _c.Monta(_c.Raiz["castelo_" + _nivel], _raiz);
             // cada tamanho de castelo tem o seu gramado: as malhas do antigo saem da memória
             if (_grama != null) { foreach (var f in _grama.GetComponentsInChildren<MeshFilter>()) UnityEngine.Object.Destroy(f.sharedMesh); UnityEngine.Object.Destroy(_grama.gameObject); } _grama = Novo("gramado"); _c.MontaGrupo("grama_" + _nivel, _grama);
-            Liga(_jardim, _e.JardimAberto); Liga(_poco, _e.PocoAberto); Liga(_lago, _e.LagoAberto); Shader.SetGlobalVector("_Trilhas", new Vector4(_e.JardimAberto ? 1 : 0, _e.PocoAberto ? 1 : 0, _e.LagoAberto ? 1 : 0, 0)); Estica();
+            Liga(_jardim, _e.JardimAberto); Liga(_poco, _e.PocoAberto); Liga(_lago, _e.LagoAberto); Estica();
             if (magia) AoMexer?.Invoke(_para);
         }
-        void Estica() { float e = _k * _k * (3 - 2 * _k), r = _de + (_para - _de) * e; _m.Muro = r; PoeMuro(); }
+        void Estica() { float e = _k * _k * (3 - 2 * _k), r = _de + (_para - _de) * e; _m.Muro = r; Shader.SetGlobalVector("_Trilhas", new Vector4(0, 0, 0, r)); PoeMuro(); }
         // sem hordas não há muralha. Quando elas despertam, a muralha desce do céu feita de luz e assenta em volta da torre
-        void PoeMuro() { float g = Mathf.Max(0, _ergue), c = 1 - g, s = _m.Muro / _para * (1 + 0.14f * c * c), q = _pousa > 0 ? 0.1f * Mathf.Sin(_pousa * 18) * _pousa : 0; Liga(_muro, g > 0.01f); _muro.localScale = new Vector3(s, (0.4f + 0.6f * g) * (1 - q), s); _muro.localPosition = new Vector3(0, 26 * c * c, 0); }
+        void PoeMuro() { float g = Mathf.Max(0, _ergue), c = 1 - g, s = _m.Muro / _para * Mundo.E * (1 + 0.14f * c * c), q = _pousa > 0 ? 0.1f * Mathf.Sin(_pousa * 18) * _pousa : 0; Liga(_muro, g > 0.01f); _muro.localScale = new Vector3(s, 1.4f * (0.4f + 0.6f * g) * (1 - q), s); _muro.localPosition = new Vector3(0, 26 * c * c, 0); }
         void Faisca(float a, float y, int n) { float r = _m.Muro; _ef.Estoura(new Vector3(Mathf.Sin(a) * r, y, Mathf.Cos(a) * r), n, Cores[UnityEngine.Random.Range(0, 3)]); }
         public void Passo(float dt)
         {
@@ -39,7 +39,7 @@ namespace TorreDasRunas
                 bool vem = quer > _ergue; _ergue = Mathf.MoveTowards(_ergue, quer, dt / (vem ? 1.9f : 0.8f)); if (vem && _ergue >= 1) { _pousa = 1; _m.Treme(0.45f); for (int i = 0; i < 16; i++) Faisca(i * Mathf.PI / 8, 1, 10); AoErguer?.Invoke(); } else if (_ergue != quer) for (float n = dt * 60; n > 0; n--) if (UnityEngine.Random.value < n) Faisca(UnityEngine.Random.value * 6.28f, 2 + 24 * (1 - _ergue) * (1 - _ergue), 3); PoeMuro();
             }
             if (_nivel != _e.Castelo) Troca(true); if (_k >= 1) return; _k = Mathf.Min(1, _k + dt / 2.6f);
-            if (UnityEngine.Random.value < dt * 30) { float a = UnityEngine.Random.value * 6.28f, r = _m.Muro; _ef.Estoura(new Vector3(Mathf.Sin(a) * r, 5, Mathf.Cos(a) * r), 4, Cores[UnityEngine.Random.Range(0, 3)]); } Estica();
+            if (UnityEngine.Random.value < dt * 30) { float a = UnityEngine.Random.value * 6.28f, r = _m.Muro; _ef.Estoura(new Vector3(Mathf.Sin(a) * r, 7, Mathf.Cos(a) * r), 4, Cores[UnityEngine.Random.Range(0, 3)]); } Estica();
         }
     }
 

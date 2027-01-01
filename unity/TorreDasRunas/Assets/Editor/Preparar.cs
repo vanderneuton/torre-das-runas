@@ -35,11 +35,11 @@ namespace TorreDasRunas.Editor
     /// <summary>Desenhos sem compressão, para o jogo ficar nítido.</summary>
     public class Desenhos : AssetPostprocessor
     {
-        public override uint GetVersion() { return 1; }
+        public override uint GetVersion() { return 2; }
         void OnPreprocessTexture()
         {
             var t = (TextureImporter)assetImporter; if (!assetPath.StartsWith("Assets/Resources/")) return; bool icone = assetPath.Contains("/Icones/");
-            t.textureCompression = TextureImporterCompression.Uncompressed; t.npotScale = TextureImporterNPOTScale.None; t.alphaIsTransparency = true; t.mipmapEnabled = true; t.filterMode = FilterMode.Trilinear; t.anisoLevel = icone ? 1 : 8; t.wrapMode = icone ? TextureWrapMode.Clamp : TextureWrapMode.Repeat; t.maxTextureSize = 4096;
+            t.textureCompression = TextureImporterCompression.Uncompressed; t.npotScale = TextureImporterNPOTScale.None; t.alphaIsTransparency = true; t.mipmapEnabled = true; t.filterMode = FilterMode.Trilinear; t.anisoLevel = icone ? 1 : 8; t.wrapMode = icone ? TextureWrapMode.Clamp : TextureWrapMode.Repeat; t.maxTextureSize = 4096; if (assetPath.Contains("/Mapa/")) { t.alphaIsTransparency = false; t.wrapMode = TextureWrapMode.Clamp; }
         }
     }
 }

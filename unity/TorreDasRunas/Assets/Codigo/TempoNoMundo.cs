@@ -12,7 +12,7 @@ namespace TorreDasRunas
         public Action<double> AoCairRaio; public float Neva { get; private set; } public float Neve { get; private set; }
         const float WX = 0.94f, WZ = 0.34f; static Color H(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
         /// <summary>Altura do vale longe do castelo.</summary>
-        public static float Morro(float r) { return r < 92 ? 0 : Mathf.Min(42, Mathf.Pow(r - 92, 1.15f) * 0.17f); }
+        public static float Morro(float r) { return Mathf.Max(0, r - 165) * 0.072f * Mathf.SmoothStep(0, 1, (r - 150) / 80); }
 
         class Nuvem { public Transform T; public float U, V, Y, Sp, Sc, Vira; }
         readonly List<Nuvem> _nuv = new List<Nuvem>(); readonly List<Material> _tinta = new List<Material>(); readonly Quadros _somb, _chuva, _neve, _folhas, _raio; readonly Transform _arco, _guarda; readonly Material _marco, _mguarda; readonly Transform _homem, _corpo;
@@ -30,7 +30,7 @@ namespace TorreDasRunas
             // arco-íris: sete faixas encostadas, em meia volta
             string[] cores = { "#ff5a6a", "#ff9a4a", "#ffe066", "#6ee07a", "#5fd0ff", "#5a7bff", "#a066f0" }; const int N = 48; var v = new Vector3[7 * (N + 1) * 2]; var k = new Color32[v.Length]; var ix = new int[7 * N * 6]; int q = 0;
             for (int f = 0; f < 7; f++) { float R = 58 - f * 2.55f; Color32 co = H(cores[f]); for (int i = 0; i <= N; i++) { float a = (float)i / N * Mathf.PI; int b = (f * (N + 1) + i) * 2; v[b] = new Vector3(Mathf.Cos(a) * (R - 1.275f), Mathf.Sin(a) * (R - 1.275f), 0); v[b + 1] = new Vector3(Mathf.Cos(a) * (R + 1.275f), Mathf.Sin(a) * (R + 1.275f), 0); k[b] = k[b + 1] = co; if (i < N) { ix[q++] = b; ix[q++] = b + 1; ix[q++] = b + 2; ix[q++] = b + 1; ix[q++] = b + 3; ix[q++] = b + 2; } } }
-            _arco = Peca("arco-íris", v, k, ix, _marco = c.Simples("Magia")); float ar = 3.7f; _arco.localPosition = Eixo.P(Mathf.Sin(ar) * 232, Morro(232) - 6, Mathf.Cos(ar) * 232); _arco.localRotation = Quaternion.LookRotation(new Vector3(_arco.localPosition.x, 0, _arco.localPosition.z)); _marco.renderQueue = 2970;
+            _arco = Peca("arco-íris", v, k, ix, _marco = c.Simples("Magia")); float ar = 3.7f; _arco.localPosition = Eixo.P(Mathf.Sin(ar) * 430, Morro(430) - 10, Mathf.Cos(ar) * 430); _arco.localRotation = Quaternion.LookRotation(new Vector3(_arco.localPosition.x, 0, _arco.localPosition.z)); _marco.renderQueue = 2970;
             // guarda-chuva de mana: uma cúpula
             var gv = new Vector3[25 * 11]; var gx = new int[24 * 10 * 6]; q = 0; for (int j = 0; j <= 10; j++) for (int i = 0; i <= 24; i++) { float th = j / 10f * Mathf.PI * 0.45f, ph = i / 24f * Mathf.PI * 2; gv[j * 25 + i] = new Vector3(Mathf.Cos(ph) * Mathf.Sin(th), Mathf.Cos(th), Mathf.Sin(ph) * Mathf.Sin(th)); if (i < 24 && j < 10) { int b = j * 25 + i; gx[q++] = b; gx[q++] = b + 1; gx[q++] = b + 25; gx[q++] = b + 1; gx[q++] = b + 26; gx[q++] = b + 25; } }
             _guarda = Peca("guarda-chuva de mana", gv, null, gx, _mguarda = c.Simples("GuardaChuva"));
@@ -54,12 +54,12 @@ namespace TorreDasRunas
             var ao = new Vector3(WX, 0, -WZ); var de = new Vector3(-WZ, 0, -WX); float muro = _m.Muro + 6;
             foreach (var c in _nuv)
             {
-                c.U += c.Sp * dt; if (c.U > 250) c.U -= 500; if (!vis) { Ve(c.T, false); continue; }
+                c.U += c.Sp * dt; if (c.U > 380) c.U -= 760; if (!vis) { Ve(c.T, false); continue; }
                 // cada nuvem anda em linha reta e nunca passa por cima do castelo
-                float vm = muro + c.Sc * 3.5f, v = Mathf.Abs(c.V) < vm ? c.V < 0 ? -vm : vm : c.V, x = c.U * WX - v * WZ, z = c.U * WZ + v * WX, r = Mathf.Sqrt(x * x + z * z), y = Mathf.Max(c.Y, Morro(r) + 12), fr = -((x - cx) * cx + (z - cc) * cc) / cd, la = Mathf.Abs((x - cx) * cc - (z - cc) * cx) / cd, livre = fr > 0 && fr < cd ? Mathf.Clamp01((la / fr * cd - 50) / 18) : 1;
-                var p = Eixo.P(x, y, z); float some = Mathf.Clamp01((262 - r) / 25) * Mathf.Clamp01((Vector3.Distance(p, cam) - 38) / 22) * livre * (_m.Duelo && fr > 0 && fr < cd * 2.2f && la < 70 ? 0 : 1); Ve(c.T, some > 0.01f);
+                float vm = muro + c.Sc * 3.5f, v = Mathf.Abs(c.V) < vm ? c.V < 0 ? -vm : vm : c.V, x = c.U * WX - v * WZ, z = c.U * WZ + v * WX, r = Mathf.Sqrt(x * x + z * z), y = Mathf.Max(c.Y + 30, Morro(r) + 44), fr = -((x - cx) * cx + (z - cc) * cc) / cd, la = Mathf.Abs((x - cx) * cc - (z - cc) * cx) / cd, livre = fr > 0 && fr < cd ? Mathf.Clamp01((la / fr * cd - 50) / 18) : 1;
+                var p = Eixo.P(x, y, z); float some = Mathf.Clamp01((380 - r) / 40) * Mathf.Clamp01((Vector3.Distance(p, cam) - 75) / 30) * (1 - _m.VendoGigante) * livre * (_m.Duelo && fr > 0 && fr < cd * 2.2f && la < 70 ? 0 : 1); Ve(c.T, some > 0.01f);
                 if (some > 0.01f) { c.T.localPosition = p; c.T.localRotation = Eixo.XYZ(0, Mathf.Atan2(-WZ, WX) + c.Vira, 0); c.T.localScale = Vector3.one * (c.Sc * 2.5f * some); }
-                float k = r < 98 ? some * Mathf.Min(1, (98 - r) / 12) : 0; if (k > 0.01f && esc > 0.005f) _somb.Deita(Eixo.P(x, 0.12f + Mathf.Max(0, Morro(r)), z), de * (1.9f * c.Sc * k), ao * (3.7f * c.Sc * k), new Color(0.031f, 0.094f, 0.059f, esc * 1.25f));
+                float k = r < 150 ? some * Mathf.Min(1, (150 - r) / 16) : 0; if (k > 0.01f && esc > 0.005f) _somb.Deita(Eixo.P(x, 0.12f + Mathf.Max(0, Morro(r)), z), de * (1.9f * c.Sc * k), ao * (3.7f * c.Sc * k), new Color(0.031f, 0.094f, 0.059f, esc * 1.25f));
             }
             _somb.Fim();
         }

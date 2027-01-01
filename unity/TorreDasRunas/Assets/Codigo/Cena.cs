@@ -97,7 +97,7 @@ namespace TorreDasRunas
             if (c.tex >= 0 && sh != "Chao") { m.SetTexture("_MainTex", _texs[c.tex]); _texs[c.tex].wrapMode = sh == "Brilho" ? TextureWrapMode.Clamp : TextureWrapMode.Repeat; _texs[c.tex].anisoLevel = 8; }
             if (sh == "Desenho") { m.SetColor("_Emi", Cor(c.emi)); m.SetFloat("_Corte", c.corte > 0 ? c.corte : -1); m.SetFloat("_Lados", c.dois ? 0 : 2); m.SetFloat("_Balanca", c.tipo == "arvore" ? 1 : c.tipo == "bandeira" ? 2 : 0); m.SetFloat("_Montanha", c.tipo == "montanha" ? 1 : 0); }
             if (sh == "Desenho" || sh == "Chao" || sh == "Agua" || sh == "Chapado") { m.SetFloat("_OF", c.of); m.SetFloat("_OU", c.ou); }
-            if (sh == "Chao") m.SetFloat("_Campo", c.tipo == "campo" ? 1 : 0);
+            if (sh == "Chao") { bool campo = c.tipo == "campo"; m.SetFloat("_Campo", campo ? 1 : 0); var mapa = Resources.Load<Texture2D>(campo ? "Mapa/fora" : "Mapa/castelo"); mapa.wrapMode = TextureWrapMode.Clamp; m.SetTexture("_MainTex", mapa); }
             if (sh == "Agua") { m.SetFloat("_Tipo", c.tipo == "lago" ? 0 : c.tipo == "queda" ? 1 : 2); m.SetFloat("_R", A.medidas.lagoR); }
             if (sh == "Chapado") { m.SetFloat("_Lados", c.dois ? 0 : 2); if (c.transp) { m.SetFloat("_ZW", 0); m.SetFloat("_De", (float)BlendMode.SrcAlpha); m.SetFloat("_Para", (float)(c.soma ? BlendMode.One : BlendMode.OneMinusSrcAlpha)); m.renderQueue = 3000; } }
             if (!string.IsNullOrEmpty(c.papel)) Papel[c.papel] = m; return _mats[i] = m;
@@ -192,7 +192,7 @@ namespace TorreDasRunas
                         Vector3 v = P[i], w = N[i]; int d = b + i; p[d] = new Vector3(m0 * v.x + m1 * v.y + m2 * v.z + m3, m4 * v.x + m5 * v.y + m6 * v.z + m7, m8 * v.x + m9 * v.y + m10 * v.z + m11);
                         w = new Vector3(w.x / ex, w.y / ey, w.z / ez); no[d] = new Vector3(m0 * w.x + m1 * w.y + m2 * w.z, m4 * w.x + m5 * w.y + m6 * w.z, m8 * w.x + m9 * w.y + m10 * w.z).normalized;
                         if (O != null) { w = O[i]; ta[d] = new Vector3(m0 * w.x + m1 * w.y + m2 * w.z, m4 * w.x + m5 * w.y + m6 * w.z, m8 * w.x + m9 * w.y + m10 * w.z).normalized; }
-                        Color z = K[i]; k[d] = arvore && z.r > z.g * 1.15f ? z : new Color(z.r * cor.r, z.g * cor.g, z.b * cor.b, 1); if (U != null) uv[d] = U[i]; if (arvore) pe.Add(new Vector3(m3, m11, 1));
+                        Color z = K[i]; k[d] = arvore && z.r > z.g * 1.15f ? z : new Color(z.r * cor.r, z.g * cor.g, z.b * cor.b, 1); if (U != null) uv[d] = U[i]; if (arvore) pe.Add(new Vector3(m3, m11, m7));
                     }
                     for (int i = 0; i < X.Length; i += 3) { int d = j * X.Length + i; ix[d] = X[i] + b; ix[d + 1] = X[vira ? i + 2 : i + 1] + b; ix[d + 2] = X[vira ? i + 1 : i + 2] + b; }
                 }
@@ -205,7 +205,7 @@ namespace TorreDasRunas
         void Grama(CNo n, Transform pai)
         {
             var f = A.formas[n.forma]; var P = V3(f.pos, f.nv); var K = C8(f.cor, f.nv); var X = Ix(f); var T = Fl(n.inst, n.ninst * 4); const float lado = 34f; var casas = new Dictionary<int, List<int>>();
-            for (int i = 0; i < n.ninst; i++) { int k = Mathf.FloorToInt((T[i * 4] + 102f) / lado) * 100 + Mathf.FloorToInt((T[i * 4 + 1] + 102f) / lado); if (!casas.TryGetValue(k, out var l)) casas[k] = l = new List<int>(); l.Add(i); }
+            for (int i = 0; i < n.ninst; i++) { int k = Mathf.FloorToInt((T[i * 4] + 170f) / lado) * 100 + Mathf.FloorToInt((T[i * 4 + 1] + 170f) / lado); if (!casas.TryGetValue(k, out var l)) casas[k] = l = new List<int>(); l.Add(i); }
             foreach (var l in casas.Values)
             {
                 int nv = l.Count * f.nv; var p = new Vector3[nv]; var c = new Color32[nv]; var pe = new List<Vector4>(nv); var ix = new int[l.Count * X.Length];

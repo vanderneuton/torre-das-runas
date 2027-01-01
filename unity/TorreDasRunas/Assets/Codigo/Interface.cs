@@ -71,7 +71,7 @@ namespace TorreDasRunas
         /// <summary>Botão de compra: sempre com o ícone da moeda.</summary>
         VisualElement Compra(VisualElement pai, string moeda, Func<string> texto, Func<bool> pode, Action a)
         {
-            var b = Caixa(new VisualElement(), CorMoeda(moeda), 12); b.style.flexDirection = FlexDirection.Row; b.style.alignItems = Align.Center; b.style.justifyContent = Justify.Center; b.style.minHeight = AltoBotao; b.style.paddingRight = 10; b.style.paddingLeft = 3; b.style.flexShrink = 0; var gd = ComGesto(Disco(moeda, 23), 23, 23, "moeda"); gd.Q.style.marginLeft = 1; gd.Q.style.marginRight = 5; b.Add(gd.Q); var l = Titulo("", 15, Tinta); l.style.whiteSpace = WhiteSpace.NoWrap; b.Add(l); Relevo(b); pai.Add(b); Clica(b, a, 0, () => { gd.Id = pode() ? "moeda" : "nao"; Mexe(gd); }); var cor = CorMoeda(moeda);
+            var b = Caixa(new VisualElement(), CorMoeda(moeda), 12); b.style.flexDirection = FlexDirection.Row; b.style.alignItems = Align.Center; b.style.justifyContent = Justify.Center; b.style.minHeight = AltoBotao; b.style.paddingRight = 10; b.style.paddingLeft = 3; b.style.flexShrink = 0; var gd = ComGesto(Disco(moeda, 23), 23, 23, "moeda"); gd.Q.style.marginLeft = 1; gd.Q.style.marginRight = 5; b.Add(gd.Q); var l = Titulo("", 15, Tinta); l.style.whiteSpace = WhiteSpace.NoWrap; b.Add(l); Relevo(b); pai.Add(b); Clica(b, a, 0, () => { gd.Id = pode() ? "moeda" : "nao"; return Mexe(gd); }); var cor = CorMoeda(moeda);
             _vivos.Add(() => { l.text = texto(); b.style.backgroundColor = pode() ? cor : Apagado; }); return b;
         }
 

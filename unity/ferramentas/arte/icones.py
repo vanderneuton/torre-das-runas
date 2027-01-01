@@ -8,6 +8,10 @@ SAI = Path(os.environ.get('SAIDA') or Path(__file__).resolve().parents[2] / 'Tor
 OURO, OURO2, ROXO, ROXO2, PEDRA, PEDRA2, CREME = '#ffc02e', '#ffdf7a', '#6d3fe0', '#a987ff', '#a4abc4', '#7b83a3', '#fff1d2'
 AZUL, CIANO, ROSA, VERM, FOGO, MADEIRA, BREU, MANA = '#3f7ff0', '#6fe8ff', '#ff5fa2', '#e23a4e', '#ff7a1e', '#94572b', '#241a40', '#38dcc0'
 I = {}
+# ícones com partes que se mexem sozinhas no jogo: cada parte vira uma imagem, do mesmo tamanho e no mesmo lugar do desenho inteiro
+CAMADAS = {'b_opc_forja': ('base', 'martelo'), 'b_opc_fus': ('arcos', 'verde', 'rosa', 'azul', 'roxa'), 'b_opc_spells': ('base', 'fogo', 'raio', 'gelo')}
+SO = None
+def faz(nome): return SO is None or SO == nome
 def icone(meia=1.12, **k):
     def d(f): I[f.__name__] = (f, dict(meia=meia, **k)); return f
     return d
@@ -50,19 +54,27 @@ def b_opc_list():
     tubo([(.5, -.3, -1.0), (.52, -.4, -1.24)], .07, cor(ROSA)); brilhos((.98, .92, .24, '#fff0a0'), (-1.0, .86, .16, CIANO), (1.0, -.62, .17, CIANO))
 @icone(1.2)
 def b_opc_forja():
+    if faz('base'): _bigorna()
+    if faz('martelo'): _martelo()
+def _bigorna():
     with grupo((-.06, 0, -.42), (0, 0, 14)):
         caixa((0, 0, -.62), (1.15, .8, .2), cor(PEDRA2)); caixa((0, 0, -.38), (.62, .5, .34), cor('#69708f')); caixa((.02, 0, 0), (1.3, .72, .44), cor(PEDRA, 1), chanfro=.06); torno((-.62, 0, .02), [(.23, 0), (.02, .62)], cor(PEDRA, 1), 16, (0, -90, 0)); caixa((.0, 0, .25), (1.36, .76, .1), cor('#d3d8ea', 1), chanfro=.03)
     gema((-.12, -.2, .3), .3, .5, cor(CIANO, 1), 6, (0, 62, 0))
+    brilhos((-.86, .5, .22, '#fff0a0'), (-.42, .86, .15, '#ffd34e'), (-1.0, .02, .13, FOGO), (.98, -.14, .15, '#ffd34e'))
+def _martelo():
     with grupo((.42, -.1, .62), (0, -36, 0)):
         tubo([(0, 0, -.72), (0, 0, .62)], .085, cor(MADEIRA)); torno((0, 0, -.8), [(.1, 0), (.12, .16)], cor(OURO, 1), 14); caixa((-.02, 0, .58), (.92, .46, .46), cor('#8a5ae8', 1), chanfro=.07)
         for x in (-.36, .32): caixa((x, 0, .58), (.13, .52, .52), cor(OURO, 1), chanfro=.03)
-    brilhos((-.86, .5, .22, '#fff0a0'), (-.42, .86, .15, '#ffd34e'), (-1.0, .02, .13, FOGO), (.98, -.14, .15, '#ffd34e'))
 @icone(1.2)
 def b_opc_fus():
-    for a0, a1 in ((100, 192), (220, 312), (340, 432)):
+    if faz('arcos'):
+      for a0, a1 in ((100, 192), (220, 312), (340, 432)):
         P = [(x * 1.0, .3, z * .98) for x, _, z in arco(.92, a0, a1, 16)]; tubo(P, [.02 + .11 * i / 16 for i in range(17)], cor('#ff9ad0', aceso=True))
-    pedra_runa((-.7, 0, -.56), .42, '#2fc4a6', '#127a6a', '#eafffb', (0, -8, 14)); pedra_runa((.72, 0, -.5), .42, '#ff6aa0', '#a82a5c', '#fff0f6', (0, 10, -14)); pedra_runa((0, .05, .72), .4, '#4a8cff', '#1f4aa8', '#eef6ff', (8, 0, 0)); pedra_runa((0, -.7, -.06), .6, '#9a6cff', '#4e2ab0', '#fff6ff')
-    brilhos((.82, .74, .2, '#fff0a0'), (-.86, .62, .14, CIANO))
+    if faz('verde'): pedra_runa((-.7, 0, -.56), .42, '#2fc4a6', '#127a6a', '#eafffb', (0, -8, 14))
+    if faz('rosa'): pedra_runa((.72, 0, -.5), .42, '#ff6aa0', '#a82a5c', '#fff0f6', (0, 10, -14))
+    if faz('azul'): pedra_runa((0, .05, .72), .4, '#4a8cff', '#1f4aa8', '#eef6ff', (8, 0, 0))
+    if faz('roxa'): pedra_runa((0, -.7, -.06), .6, '#9a6cff', '#4e2ab0', '#fff6ff')
+    if faz('arcos'): brilhos((.82, .74, .2, '#fff0a0'), (-.86, .62, .14, CIANO))
 @icone(1.22, cima=20)
 def b_opc_castelo():
     torno((0, 0, -1.02), [(1.16, 0), (1.12, .14), (.98, .2)], cor('#5fc24e'), 32); torre((0, .2, -.86), .36, 1.2, teto='#7a48e8', bandeira=VERM); 
@@ -70,7 +82,6 @@ def b_opc_castelo():
     caixa((0, -.18, -.6), (1.24, .24, .52), cor(PEDRA), chanfro=.03)
     for i in range(5): caixa((-.5 + i * .25, -.18, -.28), (.15, .28, .16), cor(PEDRA), chanfro=.015)
     placa((0, -.34, -.62), redondo([(-.19, -.24), (.19, -.24), (.19, .1), (0, .26), (-.19, .1)], .25, 4), .1, cor('#7a4320'), chanfro=0); caixa((0, -.42, -.62), (.03, .02, .36), cor(BREU), linha=0, chanfro=0)
-    seta((.84, .62), .5, '#7be05a', -1.4)
 @icone(1.18)
 def b_opc_path():
     with grupo((0, 0, .02)):
@@ -80,16 +91,20 @@ def b_opc_path():
         for x, z, r in ((.3, .36, .1), (.5, -.1, .07), (.24, -.34, .12)): estrelinha((x, -.24, z), r * 1.7, cor('#fff3b0', aceso=True), )
         bola((-.34, -.12, .1), (.1, .1, .14), cor(BREU), linha=0); tubo(curva([(-.52, -.2, -.2), (-.36, -.22, -.34), (-.16, -.22, -.36)], 5), .045, cor(BREU), linha=0)
     gema((0, -.3, 0), .17, .92, cor(CIANO, 1), 6)
-@icone(1.2)
-def b_opc_spells():
+def _livro():
     with grupo((0, 0, -.6), (24, 0, 0)):
         for s in (-1, 1):
             caixa((s * .54, 0, 0), (1.08, .16, .92), cor(ROXO), (0, 0, s * 13), .04); caixa((s * .51, -.12, .03), (.98, .16, .8), cor(CREME), (0, 0, s * 13), .03)
             for k in range(3): caixa((s * .56, -.27 - .0, .2 - k * .2), (.58 - .14 * (k == 2), .03, .05), cor('#a98fe0'), (0, 0, s * 13), 0, linha=0)
             caixa((s * .98, -.12, .36), (.18, .24, .18), cor(OURO, 1), (0, 0, s * 13)); caixa((s * .98, -.12, -.36), (.18, .24, .18), cor(OURO, 1), (0, 0, s * 13))
-    chama((0, .34), .86, -.6)
-    with grupo((-.8, -.5, .5), (0, -14, 0)): placa((0, 0, 0), [(.12, .42), (-.2, -.04), (.0, -.04), (-.12, -.42), (.24, .08), (.04, .08), (.24, .42)], .16, cor('#ffe04a', aceso=True), chanfro=.015)
-    with grupo((.82, -.5, .48)):
+@icone(1.2)
+def b_opc_spells():
+    if faz('base'): _livro()
+    if faz('fogo'): chama((0, .34), .86, -.6)
+    if faz('raio'):
+      with grupo((-.8, -.5, .5), (0, -14, 0)): placa((0, 0, 0), [(.12, .42), (-.2, -.04), (.0, -.04), (-.12, -.42), (.24, .08), (.04, .08), (.24, .42)], .16, cor('#ffe04a', aceso=True), chanfro=.015)
+    if faz('gelo'):
+      with grupo((.82, -.5, .48)):
         for a in (0, 60, 120): caixa((0, 0, 0), (.6, .1, .1), cor(CIANO, aceso=True), (0, a, 0), .02)
         bola((0, -.06, 0), .11, cor('#ffffff', aceso=True), linha=0)
 @icone(1.2, cima=18)
@@ -194,11 +209,15 @@ def b_derrota():
     brilhos((.86, .7, .16, '#ff8a6b'), (-.9, -.5, .13, '#ff8a6b'))
 
 
-def apara(p, px=256, folga=5):
-    """Corta o vazio em volta e deixa o desenho do tamanho do quadro."""
+def apara(p, px=256, folga=5, iguais=()):
+    """Corta o vazio em volta e deixa o desenho do tamanho do quadro. "iguais": partes que levam o mesmo corte."""
     from PIL import Image
-    i = Image.open(p).convert('RGBA'); i = i.crop(i.getchannel('A').point(lambda a: 255 * (a > 8)).getbbox()); t = px - 2 * folga; e = t / max(i.size); i = i.convert('RGBa').resize((round(i.width * e), round(i.height * e)), Image.LANCZOS).convert('RGBA'); q = Image.new('RGBA', (px, px)); q.paste(i, ((px - i.width) // 2, (px - i.height) // 2)); q.save(p, optimize=True)
+    i = Image.open(p).convert('RGBA'); cx = i.getchannel('A').point(lambda a: 255 * (a > 8)).getbbox(); t = px - 2 * folga; e = t / max(cx[2] - cx[0], cx[3] - cx[1])
+    for o in (p, *iguais): i = Image.open(o).convert('RGBA').crop(cx).convert('RGBa'); i = i.resize((round(i.width * e), round(i.height * e)), Image.LANCZOS).convert('RGBA'); q = Image.new('RGBA', (px, px)); q.paste(i, ((px - i.width) // 2, (px - i.height) // 2)); q.save(o, optimize=True)
 
 
 if __name__ == '__main__':
-    for k in (sys.argv[1:] or I): novo(); f, a = I[k]; f(); a['meia'] *= 1.3; foto(SAI / (k + '.png'), 420, **a); apara(SAI / (k + '.png'))
+    for k in (sys.argv[1:] or I):
+        f, a = I[k]; a['meia'] *= 1.3; L = []
+        for SO in (None, *CAMADAS.get(k, ())): novo(); f(); p = SAI / (k + (f'_{SO}' if SO else '') + '.png'); foto(p, 420, **a); L.append(p)
+        apara(L[0], iguais=L[1:])

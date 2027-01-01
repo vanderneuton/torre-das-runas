@@ -47,7 +47,7 @@ namespace TorreDasRunas
             {
                 int k = i; bool on = i == _aba; var a = new VisualElement(); a.style.flexDirection = FlexDirection.Row; a.style.alignItems = Align.Center; a.style.justifyContent = Justify.Center; a.style.borderTopLeftRadius = a.style.borderTopRightRadius = 11; a.style.minWidth = 0; if (on) { a.style.flexShrink = 0; a.style.paddingLeft = 5; a.style.paddingRight = 9; a.style.backgroundColor = _corSala; } else { a.style.flexGrow = 1; a.style.flexShrink = 1; a.style.flexBasis = 0; }
                 float ti = on ? 32 : 28; var gi = ComGesto(Icone(AbaIcone[i], ti, 0), ti, ti, AbaGesto[i]); a.Add(gi.Q); if (on) { var n = Titulo(AbaNome[i], 16, CremeClaro); n.style.marginLeft = 4; n.style.whiteSpace = WhiteSpace.NoWrap; a.Add(n); }
-                if (i == 1) _pontoMel = Ponto(a); if (i == 3) _pontoRel = Ponto(a); if (i == 5) _pontoPet = Ponto(a); if (i == 7) _pontoAti = Ponto(a); if (i == 8) _pontoCos = Ponto(a); Clica(a, () => { _abaTocada = k; Aba(k); }, 0, () => { if (k != _abaTocada) Mexe(gi); _abaTocada = -1; }); _abas.Add(a);
+                if (i == 1) _pontoMel = Ponto(a); if (i == 3) _pontoRel = Ponto(a); if (i == 5) _pontoPet = Ponto(a); if (i == 7) _pontoAti = Ponto(a); if (i == 8) _pontoCos = Ponto(a); Clica(a, () => { _abaTocada = k; Aba(k); }, 0, () => { bool nova = k != _abaTocada; _abaTocada = -1; return nova ? Mexe(gi) : gi; }); _abas.Add(a);
             }
         }
 

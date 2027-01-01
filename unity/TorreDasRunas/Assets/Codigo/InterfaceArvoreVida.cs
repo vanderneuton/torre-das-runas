@@ -63,9 +63,10 @@ namespace TorreDasRunas
         // ---------- a cara de cada ponto ----------
         void Veste(NoTela n)
         {
-            var e = n.E; int l = _e.Nivel(e.id); bool cheio = l >= e.max, aberto = !n.Espera && _e.Aberto(e), fora = e.escolha != "" && l > 0 && _e.Escolhido(e.escolha) != e.id; n.Pode = !n.Espera && _e.PodeAprender(e); var cor = H(e.cor); string t = cheio ? "r_ouro" : l > 0 ? "r_meio" : aberto ? "r_aberto" : "r_pedra"; if (e.grande || e.id == "raiz") t += "_g";
-            if (n.Traje != t) { n.Traje = t; Troca(n.Moldura, t); } Tinge(n.Gema, l > 0 ? Color.Lerp(cor, Color.white, 0.12f) : aberto ? Color.Lerp(cor, H("#4a55a0"), 0.6f) : H("#464c6c")); n.Ic.style.opacity = l > 0 ? 1 : aberto ? 0.95f : 0.45f; Ve(n.Halo, n.Pode); if (n.Pode) Tinge(n.Halo, H("#8dffb0"));
-            n.R.style.opacity = _ramoSel != "" && e.ramo != _ramoSel ? 0.22f : fora ? 0.5f : 1; n.Num.text = l + "/" + e.max; n.Num.style.color = cheio ? Ouro : n.Pode ? Verde : l > 0 || aberto ? Creme : H("#8088ae");
+            var e = n.E; int l = _e.Nivel(e.id); bool raiz = e.id == "raiz", cheio = l >= e.max && !raiz, aberto = !n.Espera && _e.Aberto(e), fora = e.escolha != "" && l > 0 && _e.Escolhido(e.escolha) != e.id; n.Pode = !n.Espera && _e.PodeAprender(e); var cor = H(e.cor); string t = cheio ? "r_pedra" : raiz && l >= e.max ? "r_ouro" : l > 0 ? "r_meio" : aberto ? "r_aberto" : "r_pedra"; if (e.grande || e.id == "raiz") t += "_g";
+            if (n.Traje != t) { n.Traje = t; Troca(n.Moldura, t); } // o que já acabou some no fundo: cinza, sem cor nem brilho. O que ainda não dá para aprender continua com a cor do ramo, só mais escura
+            Tinge(n.Gema, cheio ? H("#343a58") : l > 0 ? Color.Lerp(cor, Color.white, 0.12f) : aberto ? Color.Lerp(cor, H("#3a4590"), 0.35f) : Color.Lerp(cor, H("#1c2148"), 0.36f)); Tinge(n.Moldura, cheio ? H("#4d5474") : Color.white); Tinge(n.Ic, cheio ? H("#8a90ac") : Color.white); n.Ic.style.opacity = cheio ? 0.42f : l > 0 ? 1 : aberto ? 0.95f : 0.75f; n.Moldura.style.opacity = cheio ? 0.55f : 1; n.Gema.style.opacity = cheio ? 0.6f : 1; n.Partes = e.max; n.Feitas = l; n.Anel.MarkDirtyRepaint(); Ve(n.Halo, n.Pode); if (n.Pode) Tinge(n.Halo, H("#8dffb0"));
+            n.R.style.opacity = _ramoSel != "" && e.ramo != _ramoSel ? 0.22f : fora ? 0.5f : 1; n.Num.text = l + "/" + e.max; Ve(n.Num, NumVisivel(n)); n.Num.style.color = n.Pode ? Verde : l > 0 || aberto ? Creme : H("#8088ae");
         }
         void CabecaDoNo(DadoNo e, int l)
         {

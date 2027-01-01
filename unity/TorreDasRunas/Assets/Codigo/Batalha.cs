@@ -34,7 +34,8 @@ namespace TorreDasRunas
         readonly Economia _e; public Palco P = new Palco(); public Func<double> Sorte;
         public bool Ativa { get; private set; } public bool Lua { get; private set; } public bool Perdeu; public double Escudo; public int Total { get; private set; }
         public readonly List<Inimigo> Inimigos = new List<Inimigo>(); readonly Queue<DadoInimigo> _fila = new Queue<DadoInimigo>(); public readonly List<Tiro> Tiros = new List<Tiro>();
-        double _dura, _a0, _soma, _somaT, _segura, _t; public int Faltam { get { return Inimigos.Count + _fila.Count; } }
+        /// <summary>A horda sai da fumaça em duas levas: metade 1 segundo depois que ela aparece, o resto 2 segundos depois. Desligado, todos nascem juntos, como no jogo do navegador.</summary>
+        public bool EmLevas; int _vem, _saiu; double _leva; double _dura, _a0, _soma, _somaT, _segura, _t; public int Faltam { get { return Inimigos.Count + _fila.Count; } }
 
         public Batalha(Economia e) { _e = e; var r = new Random(); Sorte = r.NextDouble; Escudo = e.EscudoMax; Pronto = new double[e.D.feiticos.Length]; Desde = new double[Pronto.Length]; }
 
@@ -65,7 +66,7 @@ namespace TorreDasRunas
         {
             if (Ativa || !_e.HordasAbertas) return false; int n = _e.E.horda, q = QuantosVem(n); _dura = 0; var tipos = Tipos(n); _fila.Clear(); Inimigos.Clear(); Tiros.Clear();
             for (int i = 0; i < q; i++) _fila.Enqueue(_e.D.inimigos[tipos[(int)Math.Floor(Sorte() * tipos.Count)]]); if (n % 5 == 0) _fila.Enqueue(ChefeDa(n));
-            Ativa = true; Total = _fila.Count; _a0 = Sorte() * 6.28; _soma = _somaT = 0; _segura = Carga; _folego = false; RaioPara(); GolpeLimpa(); Escudo = _e.EscudoMax;
+            Ativa = true; Total = _vem = _fila.Count; _saiu = 0; _leva = 0; _a0 = Sorte() * 6.28; _soma = _somaT = 0; _segura = Carga; _folego = false; RaioPara(); GolpeLimpa(); Escudo = _e.EscudoMax;
             // Lua de Sangue: inimigos com 30% mais vida e o dobro de Fragmentos
             Lua = false; if (_e.E.recorde >= 4) { if (Sorte() < 0.15 || _e.E.luaEspera >= 8) { Lua = true; _e.E.luaEspera = 0; _e.E.luas++; } else _e.E.luaEspera++; }
             P.Comeca(Lua); return true;
@@ -118,7 +119,12 @@ namespace TorreDasRunas
         public void Passo(double dt)
         {
             _t += dt; for (int i = 0; i < Pronto.Length; i++) { Pronto[i] = Math.Max(0, Pronto[i] - dt); Desde[i] += dt; } Orbes(dt); if (!Ativa) return; _dura += dt; { double g = _e.Regenera; if (g > 0 && Escudo > 0) Escudo = Math.Min(_e.EscudoMax, Escudo + _e.EscudoMax * g * dt); }
-            for (int k = 0; k < PorQuadro && _fila.Count > 0; k++) { int i = Total - _fila.Count; double passo = Math.PI * 2 / Total; var f = _fila.Dequeue(); double a = _a0 + (i + (Sorte() - 0.5) * 0.7) * passo; Nasce(f, a, 1 + Sorte() * 0.08); }
+            _leva += dt; int meia = (_vem + 1) / 2, podem = !EmLevas || _leva >= 3 ? _vem : _leva >= 1 ? meia : 0;
+            for (int k = 0; k < PorQuadro && _fila.Count > 0 && _saiu < podem; k++)
+            {
+                // em levas, cada metade já cerca a torre inteira: a segunda entra nos vãos da primeira
+                int i = _saiu++, v = !EmLevas ? i : i < meia ? i * 2 : (i - meia) * 2 + 1; double passo = Math.PI * 2 / _vem; var f = _fila.Dequeue(); double a = _a0 + (v + (Sorte() - 0.5) * 0.7) * passo; Nasce(f, a, 1 + Sorte() * 0.08);
+            }
             double lento = _e.Lentidao, veloz = _e.InimigoAnda; _somaT -= dt;
             for (int i = 0; i < Inimigos.Count; i++)
             {

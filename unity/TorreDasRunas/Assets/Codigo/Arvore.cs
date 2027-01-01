@@ -114,7 +114,7 @@ namespace TorreDasRunas
             }
             if (!E.escriba || Nivel("escriba") < 1) return; _tEsc += dt; if (_tEsc < (Nivel("pressa") > 0 ? 1.2 : 2.4) / (Nivel("escriba2") > 0 ? 2 : 1)) return; _tEsc = 0; var e = DoEscriba(); if (e != null && Aprender(e)) no?.Invoke(e);
         }
-        DadoMelhoria MaisBarata() { DadoMelhoria b = null; double bc = E.mana; foreach (var m in D.melhorias) if (!Tem(m.id) && Liberada(m)) { double c = Custo(m); if (c <= bc) { bc = c; b = m; } } return b; }
+        DadoMelhoria MaisBarata() { DadoMelhoria b = null; double bc = E.mana; foreach (var m in D.melhorias) if (!Tem(m.id) && !Saiu(m) && Liberada(m)) { double c = Custo(m); if (c <= bc) { bc = c; b = m; } } return b; }
         int RendeMais() { int b = -1; double bv = 0; for (int i = 0; i < D.familiares.Length; i++) { if (!Aberto(i) || !Cabe(i) || E.familiares[i] >= LimiteDeFamiliares) continue; double c = Custo(i, 1); if (c > E.mana) continue; double v = ManaDe(i) / c; if (v > bv) { bv = v; b = i; } } return b; }
         // o nó aberto mais barato, terminando antes o que já começou; o que ainda não vale nesta versão fica para o fim
         DadoNo DoEscriba() { DadoNo b = null; foreach (var foco in E.focoEscriba != "" ? new[] { E.focoEscriba, "" } : new[] { "" }) { double bc = double.PositiveInfinity; foreach (var e in D.nos) if ((foco == "" || e.ramo == foco) && PodeAprender(e)) { double c = Custo(e) * (e.espera != "" ? 1e30 : 1) / (Nivel(e.id) > 0 ? 1e9 : 1); if (c < bc) { bc = c; b = e; } } if (b != null) return b; } return b; }

@@ -13,6 +13,7 @@ namespace TorreDasRunas
     public partial class Interface
     {
         class Tela { public string Nome, Foto; public Color Cor; public Tela(string n, string f, string c) { Nome = n; Foto = f; Cor = H(c); } }
+        static readonly string[] AbaGesto = { "fam", "upg", "war", "rel", "awk", "pet", "tre", "ati", "cos" };
         static readonly string[] SalaId = { "fam", "upg", "war", "rel", "awk", "pet", "tre", "lib", "cos" };
         static readonly Color[] SalaCor = { H("#2b6f9e"), H("#5b44a8"), H("#9a3442"), H("#9a6a24"), H("#6b4fc0"), H("#b0662a"), H("#2f8060"), H("#3a7f86"), H("#a03a6a") };
         static readonly Dictionary<string, Tela> Telas = new Dictionary<string, Tela>
@@ -45,8 +46,8 @@ namespace TorreDasRunas
             for (int i = 0; i < AbaNome.Length; i++)
             {
                 int k = i; bool on = i == _aba; var a = new VisualElement(); a.style.flexDirection = FlexDirection.Row; a.style.alignItems = Align.Center; a.style.justifyContent = Justify.Center; a.style.borderTopLeftRadius = a.style.borderTopRightRadius = 11; a.style.minWidth = 0; if (on) { a.style.flexShrink = 0; a.style.paddingLeft = 5; a.style.paddingRight = 9; a.style.backgroundColor = _corSala; } else { a.style.flexGrow = 1; a.style.flexShrink = 1; a.style.flexBasis = 0; }
-                a.Add(Icone(AbaIcone[i], on ? 32 : 28, 0)); if (on) { var n = Titulo(AbaNome[i], 16, CremeClaro); n.style.marginLeft = 4; n.style.whiteSpace = WhiteSpace.NoWrap; a.Add(n); }
-                if (i == 1) _pontoMel = Ponto(a); if (i == 3) _pontoRel = Ponto(a); if (i == 5) _pontoPet = Ponto(a); if (i == 7) _pontoAti = Ponto(a); if (i == 8) _pontoCos = Ponto(a); Clica(a, () => Aba(k), 0.05f); _abas.Add(a);
+                float ti = on ? 32 : 28; var gi = ComGesto(Icone(AbaIcone[i], ti, 0), ti, ti, AbaGesto[i]); a.Add(gi.Q); if (i == _abaTocada) { _abaTocada = -1; Mexe(gi); } if (on) { var n = Titulo(AbaNome[i], 16, CremeClaro); n.style.marginLeft = 4; n.style.whiteSpace = WhiteSpace.NoWrap; a.Add(n); }
+                if (i == 1) _pontoMel = Ponto(a); if (i == 3) _pontoRel = Ponto(a); if (i == 5) _pontoPet = Ponto(a); if (i == 7) _pontoAti = Ponto(a); if (i == 8) _pontoCos = Ponto(a); Clica(a, () => { _abaTocada = k; Aba(k); }, 0.05f); _abas.Add(a);
             }
         }
 
@@ -57,7 +58,7 @@ namespace TorreDasRunas
             if (_dentro == "") { var t = Grosso(_aba == 7 ? "Atividades" : AbaNome[_aba], 26); t.style.position = Position.Absolute; t.style.left = 12; t.style.top = 12; _cab.Add(t); }
             else
             {
-                var l = Linha(_cab); l.style.paddingLeft = 10; l.style.paddingTop = 9; l.style.paddingRight = 10; var v = Meio(Caixa(new VisualElement(), H("#1a2040"), 19)); v.style.width = v.style.height = 38; v.style.flexShrink = 0; v.Add(Volta()); Clica(v, () => Entra(""), 0.09f); l.Add(v);
+                var l = Linha(_cab); l.style.paddingLeft = 10; l.style.paddingTop = 9; l.style.paddingRight = 10; var v = Meio(Caixa(new VisualElement(), H("#1a2040"), 19)); v.style.width = v.style.height = 38; v.style.flexShrink = 0; var gv = ComGesto(Volta(), 38, 38, "volta"); gv.Q.style.alignItems = Align.Center; gv.Q.style.justifyContent = Justify.Center; v.Add(gv.Q); Clica(v, () => Entra(""), 0.16f, () => Mexe(gv)); l.Add(v);
                 var p = Folga(new VisualElement(), 12, 6); p.style.backgroundColor = new Color(0.02f, 0.024f, 0.047f, 0.88f); Raio(p, 12); p.style.marginLeft = 8; p.style.flexShrink = 1; p.Add(Titulo(Telas[_dentro].Nome, 19, CremeClaro)); l.Add(p);
             }
             _placaResumo = Ignora(Folga(Solto(_cab, 8, Livre, Livre, 7), 10, 3)); _placaResumo.style.backgroundColor = new Color(0.02f, 0.024f, 0.047f, 0.88f); Raio(_placaResumo, 9); _placaResumo.style.maxWidth = Length.Percent(94); _placaResumo.Add(_resumo); Cena();
@@ -121,7 +122,7 @@ namespace TorreDasRunas
         VisualElement Opcao(VisualElement pai, string id, float foto, float largura, string outra = null)
         {
             var t = Telas[id]; bool pequeno = largura < 40; var c = Caixa(new VisualElement(), t.Cor, 14); c.style.borderBottomWidth = 5; c.style.width = Length.Percent(largura); c.style.marginBottom = 7; c.style.paddingTop = 6; c.style.paddingBottom = 6; c.style.paddingLeft = c.style.paddingRight = 5; c.style.alignItems = Align.Center; c.style.flexShrink = 0; pai.Add(c);
-            var ft = outra != null ? Imagem(outra, foto * 0.89f, foto) : Icone(t.Foto, foto, 0); if (t.Foto.StartsWith("b_opc_")) { c.generateVisualContent += m => { Vector2 o = new Vector2(c.contentRect.center.x, 6 + foto * 0.5f); var pt = m.painter2D; Color luz = Color.Lerp(t.Cor, Color.white, 0.18f); pt.fillColor = luz; float R = foto * 0.74f; for (int i = 0; i < 12; i++) { float b = i * Mathf.PI / 6, l = i % 2 == 0 ? R : R * 0.84f; pt.BeginPath(); pt.MoveTo(o); pt.LineTo(o + new Vector2(Mathf.Cos(b), Mathf.Sin(b)) * l); pt.LineTo(o + new Vector2(Mathf.Cos(b + 0.3f), Mathf.Sin(b + 0.3f)) * l); pt.ClosePath(); pt.Fill(); } Disco(pt, o, foto * 0.5f, Color.Lerp(t.Cor, Color.white, 0.28f)); }; } c.Add(ft); var n = Centro(Titulo(t.Nome, pequeno ? 15 : 17, CremeClaro)); n.style.marginTop = 3; c.Add(n); var s = Centro(Texto("", 13, Creme)); s.style.marginTop = 1; c.Add(s); var a = Ponto(c); a.style.top = 7; a.style.right = 7; _vivos.Add(() => { s.text = Conta(id); Ve(a, Avisa(id)); }); Clica(c, () => Entra(id), 0.11f); Relevo(c, 11);
+            var ft = outra != null ? Imagem(outra, foto * 0.89f, foto) : Icone(t.Foto, foto, 0); if (t.Foto.StartsWith("b_opc_")) { c.generateVisualContent += m => { Vector2 o = new Vector2(c.contentRect.center.x, 6 + foto * 0.5f); var pt = m.painter2D; Color luz = Color.Lerp(t.Cor, Color.white, 0.18f); pt.fillColor = luz; float R = foto * 0.74f; for (int i = 0; i < 12; i++) { float b = i * Mathf.PI / 6, l = i % 2 == 0 ? R : R * 0.84f; pt.BeginPath(); pt.MoveTo(o); pt.LineTo(o + new Vector2(Mathf.Cos(b), Mathf.Sin(b)) * l); pt.LineTo(o + new Vector2(Mathf.Cos(b + 0.3f), Mathf.Sin(b + 0.3f)) * l); pt.ClosePath(); pt.Fill(); } Disco(pt, o, foto * 0.5f, Color.Lerp(t.Cor, Color.white, 0.28f)); }; } var ge = ComGesto(ft, outra != null ? foto * 0.89f : foto, foto, id); c.Add(ge.Q); var n = Centro(Titulo(t.Nome, pequeno ? 15 : 17, CremeClaro)); n.style.marginTop = 3; c.Add(n); var s = Centro(Texto("", 13, Creme)); s.style.marginTop = 1; c.Add(s); var a = Ponto(c); a.style.top = 7; a.style.right = 7; _vivos.Add(() => { s.text = Conta(id); Ve(a, Avisa(id)); }); Clica(c, () => Entra(id), EsperaDoGesto, () => Mexe(ge)); Relevo(c, 11);
             c.RegisterCallback<PointerEnterEvent>(e => c.style.backgroundColor = Color.Lerp(t.Cor, Color.white, 0.12f)); c.RegisterCallback<PointerLeaveEvent>(e => c.style.backgroundColor = t.Cor); return c;
         }
         void EntradaDasMelhorias() { if (_e.CaminhoAparece) Opcoes(3, 62, "list", "forja", "fus", "castelo", "path"); else Opcoes(2, 74, "list", "forja", "fus", "castelo"); }
@@ -165,7 +166,7 @@ namespace TorreDasRunas
             if (_dentro != "") return Conta(_dentro); switch (_aba)
             {
                 case 0: return total + (total == 1 ? " familiar" : " familiares") + " · " + Numeros.Fmt2(mps) + " mana/s"; case 1: return Quantas(_e.E.melhorias.Count, "melhoria feita", "melhorias feitas") + " · toque " + Numeros.Fmt2(_e.ManaPorToque); case 2: return _e.HordasAbertas ? "Horda " + _e.E.horda + " · recorde " + _e.E.recorde : "As hordas ainda não chegaram"; case 3: return "O museu da torre";
-                case 4: return "Marco " + _e.Marco + " · " + Runas(_e.E.runas); case 5: return _e.D.raposas[_e.Estagio].nome + " · nível " + _e.NivelRaposa; case 6: return _e.D.treinos.Length + 1 + " treinos do mago"; case 7: return "Tarefas do dia: " + Conta("daily"); default: return "Roupas do mago e da raposa";
+                case 4: return "Marco " + _e.Marco + " · " + Runas(_e.E.runas); case 5: return _e.D.raposas[_e.Estagio].nome + " · nível " + _e.NivelRaposa; case 6: return _e.D.treinos.Length + " treinos do mago"; case 7: return "Tarefas do dia: " + Conta("daily"); default: return "Roupas do mago e da raposa";
             }
         }
 

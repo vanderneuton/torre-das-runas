@@ -20,7 +20,7 @@ namespace TorreDasRunas
         VisualElement _relogio, _viraNoite, _mostrador; Label _horaSub, _viraNoiteT, _circuloN; Func<bool> _podeNoite; bool _circuloAberto; float _horaK, _horaMax = 1, _horaPintada = -1; int _horaTipo = -1;
         /// <summary>Fundo leve das peças do alto: escuro, meio transparente e com um fio claro, para o mundo aparecer por trás.</summary>
         static T Vidro<T>(T e, float raio) where T : VisualElement { Caixa(e, new Color(0.075f, 0.08f, 0.2f, 0.82f), raio); e.style.borderBottomWidth = 3; return e; }
-        VisualElement Redondo(string icone, float t, Action a) { var b = Meio(Vidro(new VisualElement(), 23)); b.style.width = b.style.height = 46; b.style.marginLeft = 7; b.Add(Icone(icone, t, 0)); Clica(b, a); return b; }
+        VisualElement Redondo(string icone, float t, Action a) { var b = Meio(Vidro(new VisualElement(), 23)); b.style.width = b.style.height = 46; b.style.marginLeft = 7; var g = ComGesto(Icone(icone, t, 0), t, t, icone == "i_gear" ? "engrenagem" : "achs"); b.Add(g.Q); Clica(b, a, icone == "i_gear" ? 0.25f : 0, () => Mexe(g)); return b; }
         void PintaMostrador(MeshGenerationContext c)
         {
             var p = c.painter2D; var m = new Vector2(23, 23); p.lineCap = LineCap.Round; p.lineWidth = 5; p.strokeColor = Tinta; p.BeginPath(); p.Arc(m, 19.5f, Angle.Degrees(0), Angle.Degrees(360)); p.Stroke(); if (_horaK <= 0.01f) return;

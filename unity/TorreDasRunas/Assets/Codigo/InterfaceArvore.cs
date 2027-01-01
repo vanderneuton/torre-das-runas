@@ -10,7 +10,7 @@ namespace TorreDasRunas
     {
         public Action<DadoNo, int> AoAprender; public Action<DadoNo> AoEscolher; public Action AoReembolsar;
 
-        class NoTela { public DadoNo E; public Vector2 P; public VisualElement R, Bola, Halo, Moldura, Gema, Ic; public Label Num; public bool Ve, Espera, Pode; public NoTela Pai; public float A = 1, Demora, Pulo = 9; public string Traje = ""; }
+        class NoTela { public DadoNo E; public Vector2 P; public VisualElement R, Bola, Anel, Halo, Moldura, Gema, Ic; public Label Num; public bool Ve, Espera, Pode; public NoTela Pai; public float A = 1, Demora, Pulo = 9; public string Traje = ""; public int Partes, Feitas; }
         static readonly Color Roxo = H("#30265c"), Noite = H("#1b2145"), Lavanda = H("#b59cff"), Trancado = H("#23263c"), Fio = H("#3b4266");
         VisualElement _arv, _mapa, _ceu, _fundoArv, _cartaoNo, _botoesArv, _trilhaArv, _ramosArv, _paraAprender; Label _runasArv, _nomeNo, _somaNo; readonly List<NoTela> _nos = new List<NoTela>(); readonly Dictionary<string, NoTela> _noDe = new Dictionary<string, NoTela>(); Desenho _desenho;
         string _noSel = "raiz", _ramoSel = "", _assinaArv = ""; int _marcoSel, _vezAprender = -1; bool _verSoma, _arvEmpe; float _zArv = 1, _zFeito, _somaT = 9; Vector2 _oArv, _oAlvo; readonly Dictionary<int, Dedo> _dedosArv = new Dictionary<int, Dedo>(); float _pincaArv, _pincaArvZ;
@@ -29,7 +29,7 @@ namespace TorreDasRunas
             _botoesArv = Fila(lado); _trilhaArv = Linha(lado); _trilhaArv.style.justifyContent = Justify.Center; _trilhaArv.style.marginTop = 8; _ramosArv = Fila(lado);
             var ir = Linha(lado); ir.style.marginTop = 8; ir.style.marginBottom = 8; _paraAprender = Caixa(new VisualElement(), Lavanda, 12); _paraAprender.style.height = 40; _paraAprender.style.flexGrow = 1; _paraAprender.style.alignItems = Align.Center; _paraAprender.style.justifyContent = Justify.Center; _paraAprender.Add(Titulo("", 16, Tinta)); Clica(_paraAprender, ProximoParaAprender); ir.Add(_paraAprender);
             Quadradinho(ir, "–", () => ZoomDaArvore(_zArv / 1.25f, Vector2.zero)); Quadradinho(ir, "Tudo", VeTudo); Quadradinho(ir, "+", () => ZoomDaArvore(_zArv * 1.25f, Vector2.zero));
-            var rola = new ScrollView(ScrollViewMode.Vertical); rola.verticalScrollerVisibility = rola.horizontalScrollerVisibility = ScrollerVisibility.Hidden; rola.mouseWheelScrollSize = 160; _cartaoNo = Caixa(new VisualElement(), H("#232a46"), 12); _cartaoNo.style.paddingLeft = _cartaoNo.style.paddingRight = 12; _cartaoNo.style.paddingTop = _cartaoNo.style.paddingBottom = 10; _cartaoNo.style.flexShrink = 0; rola.Add(_cartaoNo);
+            var rola = new ScrollView(ScrollViewMode.Vertical); rola.verticalScrollerVisibility = rola.horizontalScrollerVisibility = ScrollerVisibility.Hidden; _cartaoNo = Caixa(new VisualElement(), H("#232a46"), 12); _cartaoNo.style.paddingLeft = _cartaoNo.style.paddingRight = 12; _cartaoNo.style.paddingTop = _cartaoNo.style.paddingBottom = 10; _cartaoNo.style.flexShrink = 0; rola.Add(_cartaoNo);
             if (_empe) { _arv.Add(lado); _arv.Add(_mapa); var pe = new VisualElement(); pe.style.height = 214; pe.style.flexShrink = 0; pe.style.paddingLeft = pe.style.paddingRight = pe.style.paddingTop = pe.style.paddingBottom = 8; rola.style.flexGrow = 1; pe.Add(ComBarra(rola)); _arv.Add(pe); } else { rola.style.flexGrow = 1; rola.style.marginBottom = 10; lado.Add(ComBarra(rola)); _arv.Add(_mapa); _arv.Add(lado); }
             // o céu da árvore anda inteiro; os nós só mudam de lugar entre si com o zoom
             _ceu = Ignora(new VisualElement()); _ceu.style.position = Position.Absolute; _ceu.style.left = Length.Percent(50); _ceu.style.top = Length.Percent(50); _ceu.style.width = _ceu.style.height = 1; _mapa.Add(_ceu); _fundoArv = Ignora(new VisualElement()); _fundoArv.style.position = Position.Absolute; _fundoArv.generateVisualContent += PintaArvore; _ceu.Add(_fundoArv); MontaVidaDaArvore();
@@ -51,8 +51,8 @@ namespace TorreDasRunas
             foreach (var l in _desenho.lugares)
             {
                 var e = _e.No(l.id); var n = new NoTela { E = e, P = new Vector2(l.x, l.y) }; n.R = Ignora(new VisualElement()); n.R.style.position = Position.Absolute; n.R.style.alignItems = Align.Center; n.Bola = Ignora(new VisualElement()); n.Bola.style.alignItems = Align.Center; n.Bola.style.justifyContent = Justify.Center;
-                n.Halo = Cobre(n.Bola, "r_halo", 2.5f); n.Moldura = Cobre(n.Bola, "r_pedra", 1.28f); n.Gema = Cobre(n.Bola, "r_gema", 1.34f); n.Ic = Icone(e.icone, 10, 0); n.Ic.style.width = n.Ic.style.height = Length.Percent(47); n.Bola.Add(n.Ic); n.R.Add(n.Bola); Ve(n.Halo, false);
-                n.Num = Ignora(Titulo("", 12, Creme)); Raio(n.Num, 8); n.Num.style.backgroundColor = H("#120f2c"); n.Num.style.paddingLeft = n.Num.style.paddingRight = 6; n.Num.style.marginTop = -7; n.Num.style.whiteSpace = WhiteSpace.NoWrap; n.R.Add(n.Num); _ceu.Add(n.R); _nos.Add(n); _noDe[e.id] = n;
+                n.Halo = Cobre(n.Bola, "r_halo", 2.5f); n.Anel = Ignora(Solto(n.Bola, 0, 0, 0, 0)); n.Anel.generateVisualContent += c => PintaPartes(c, n); n.Moldura = Cobre(n.Bola, "r_pedra", 1.28f); n.Gema = Cobre(n.Bola, "r_gema", 1.34f); n.Ic = Icone(e.icone, 10, 0); n.Ic.style.width = n.Ic.style.height = Length.Percent(47); n.Bola.Add(n.Ic); n.R.Add(n.Bola); Ve(n.Halo, false);
+                n.Num = Ignora(Titulo("", 12, Creme)); Raio(n.Num, 8); n.Num.style.backgroundColor = H("#120f2c"); n.Num.style.paddingLeft = n.Num.style.paddingRight = 6; n.Num.style.marginTop = 5; n.Num.style.whiteSpace = WhiteSpace.NoWrap; n.R.Add(n.Num); _ceu.Add(n.R); _nos.Add(n); _noDe[e.id] = n;
             }
             foreach (var n in _nos) foreach (var q in n.E.req) if (_noDe.TryGetValue(q, out var o) && (n.Pai == null || o.E.anel > n.Pai.E.anel)) n.Pai = o;
             _nomeNo = Ignora(Titulo("", 15, Creme)); _nomeNo.style.position = Position.Absolute; _nomeNo.style.backgroundColor = new Color(0.04f, 0.05f, 0.1f, 0.88f); Raio(_nomeNo, 9); _nomeNo.style.paddingLeft = _nomeNo.style.paddingRight = 9; _nomeNo.style.paddingTop = _nomeNo.style.paddingBottom = 3; _nomeNo.style.width = 190; _nomeNo.style.unityTextAlign = TextAnchor.MiddleCenter; _ceu.Add(_nomeNo);
@@ -84,7 +84,7 @@ namespace TorreDasRunas
         void PoeNos()
         {
             float z = _zArv, meio = (RaioDoAnel(AnelVisivel) + 80) * z; _zFeito = z; _fundoArv.style.left = _fundoArv.style.top = -meio; _fundoArv.style.width = _fundoArv.style.height = meio * 2; _fundoArv.MarkDirtyRepaint(); bool num = z >= 0.62f;
-            PoeVida(); foreach (var n in _nos) { float t = Tam(n.E), w = Mathf.Max(t, 60); var p = Onde(n); n.R.style.width = w; n.R.style.left = p.x * z - w / 2; n.R.style.top = p.y * z - t / 2; n.Bola.style.width = n.Bola.style.height = t; Ve(n.Num, num && n.A >= 1); } if (_noDe.TryGetValue(_noSel, out var s)) { float nw = 24 + 9.2f * s.E.nome.Length; _nomeNo.style.width = nw; _nomeNo.style.left = s.P.x * z - nw / 2; _nomeNo.style.top = s.P.y * z + Tam(s.E) / 2 + (num ? 14 : 4); } Anda();
+            PoeVida(); foreach (var n in _nos) { float t = Tam(n.E), w = Mathf.Max(t, 60); var p = Onde(n); n.R.style.width = w; n.R.style.left = p.x * z - w / 2; n.R.style.top = p.y * z - t / 2; n.Bola.style.width = n.Bola.style.height = t; n.Anel.MarkDirtyRepaint(); Ve(n.Num, NumVisivel(n)); } if (_noDe.TryGetValue(_noSel, out var s)) { float nw = 24 + 9.2f * s.E.nome.Length; _nomeNo.style.width = nw; _nomeNo.style.left = s.P.x * z - nw / 2; _nomeNo.style.top = s.P.y * z + Tam(s.E) / 2 + (num ? 24 : 12); } Anda();
         }
         void TocaNo(Vector2 p) { var q = NoMeio(p) - _oArv; NoTela m = null; float md = 1e9f; foreach (var n in _nos) { if (!n.Ve) continue; float d = Vector2.Distance(q, n.P * _zArv); if (d < Mathf.Max(24, Tam(n.E) / 2 + 8) && d < md) { md = d; m = n; } } if (m == null) return; if (_ramoSel != "" && m.E.ramo != _ramoSel) _ramoSel = ""; Seleciona(m.E.id, false); }
         void Seleciona(string id, bool vai) { _noSel = id; _marcoSel = 0; _verSoma = false; if (vai) { if (_zArv < 0.8f) { _zArv = 1; PoeNos(); } _oAlvo = Cerca(-Lugar(id) * _zArv); } _assinaArv = ""; AtualizaArvore(); }
@@ -105,9 +105,22 @@ namespace TorreDasRunas
             {
                 if (!n.Ve || n.A <= 0.02f) continue; foreach (var q in n.E.req)
                 {
-                    if (!_noDe.TryGetValue(q, out var o) || !o.Ve) continue; bool on = _e.Completo(q); if (on != (volta == 1)) continue; float a = _ramoSel != "" && n.E.ramo != _ramoSel ? 0.25f : 1, w = Mathf.Min(1, z + 0.12f); bool cheio = on && _e.Nivel(n.E.id) > 0, novo = on && !cheio && !n.Espera && _e.Aberto(n.E);
-                    Vector2 A = m + Onde(o) * z, B = m + Onde(n) * z, C = m + Dobra(o, n) * z; Galho(p, A, C, B, (cheio ? 10 : 7) * w, Tinta, a); Galho(p, A, C, B, (cheio ? 6.4f : 3.6f) * w, cheio ? H("#d98a2b") : novo ? H("#3f7ff0") : H("#474d74"), a); if (on) Galho(p, A, C, B, (cheio ? 2.6f : 1.4f) * w, cheio ? H("#ffe9a0") : H("#a8f2ff"), novo || cheio ? a : a * 0.3f);
+                    if (!_noDe.TryGetValue(q, out var o) || !o.Ve) continue; bool on = _e.Completo(q); if (on != (volta == 1)) continue; float a = _ramoSel != "" && n.E.ramo != _ramoSel ? 0.25f : 1, w = Mathf.Min(1, z + 0.12f); bool fim = on && _e.Completo(n.E.id), cheio = on && _e.Nivel(n.E.id) > 0, novo = on && !cheio && !n.Espera && _e.Aberto(n.E);
+                    Vector2 A = m + Onde(o) * z, B = m + Onde(n) * z, C = m + Dobra(o, n) * z; if (fim) { Galho(p, A, C, B, 6 * w, Tinta, a * 0.6f); Galho(p, A, C, B, 3 * w, H("#3d4362"), a); continue; } Galho(p, A, C, B, (cheio ? 10 : 7) * w, Tinta, a); Galho(p, A, C, B, (cheio ? 6.4f : 3.6f) * w, cheio ? H("#d98a2b") : novo ? H("#3f7ff0") : H("#474d74"), a); if (on) Galho(p, A, C, B, (cheio ? 2.6f : 1.4f) * w, cheio ? H("#ffe9a0") : H("#a8f2ff"), novo || cheio ? a : a * 0.3f);
                 }
+            }
+        }
+        bool NumVisivel(NoTela n) { return _zArv >= 0.62f && n.A >= 1 && n.Feitas < n.Partes; }
+        /// <summary>O anel em volta do nó: um pedaço para cada vez que dá para comprar, e cada compra enche um.</summary>
+        void PintaPartes(MeshGenerationContext c, NoTela n)
+        {
+            int q = n.Partes; if (q < 1 || n.Feitas >= q) return; // o que acabou não tem anel: quase some no fundo
+            var p = c.painter2D; float t = Tam(n.E), r = t * 0.715f, g = Mathf.Max(3.2f, t * 0.085f), vao = q == 1 ? 0 : Mathf.Min(13, 360f / q * 0.3f); var m = new Vector2(t / 2, t / 2); p.lineCap = LineCap.Butt;
+            for (int i = 0; i < q; i++)
+            {
+                float a = -90 + 360f * i / q + vao / 2, b = -90 + 360f * (i + 1) / q - vao / 2, f = q == 1 ? 0 : Mathf.Rad2Deg * 1.6f / r; bool tem = i < n.Feitas;
+                p.strokeColor = Tinta; p.lineWidth = g + 4; p.BeginPath(); p.Arc(m, r, Angle.Degrees(a - f), Angle.Degrees(b + f)); p.Stroke();
+                p.strokeColor = tem ? H("#ffcf4a") : H("#39407a"); p.lineWidth = g; p.BeginPath(); p.Arc(m, r, Angle.Degrees(a), Angle.Degrees(b)); p.Stroke();
             }
         }
         static void Galho(Painter2D p, Vector2 a, Vector2 c, Vector2 b, float w, Color cor, float op) { cor.a = op; p.lineCap = LineCap.Round; p.lineWidth = w; p.strokeColor = cor; p.BeginPath(); p.MoveTo(a); p.QuadraticCurveTo(c, b); p.Stroke(); }

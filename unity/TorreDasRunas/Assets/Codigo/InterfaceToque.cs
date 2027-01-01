@@ -13,10 +13,10 @@ namespace TorreDasRunas
         readonly List<Aperto> _apertos = new List<Aperto>(); readonly List<Estalo> _estalos = new List<Estalo>(); readonly List<KeyValuePair<float, Action>> _depois = new List<KeyValuePair<float, Action>>(); VisualElement _faiscas; float _entraT = 1; bool _entraVolta;
 
         /// <summary>Toque com efeito de apertar. "espera": segundos até agir, para dar tempo de ver o botão descer antes de trocar de tela.</summary>
-        void Clica(VisualElement e, Action a, float espera = 0)
+        void Clica(VisualElement e, Action a, float espera = 0, Action gesto = null)
         {
             e.RegisterCallback<PointerDownEvent>(ev => { if (ev.button <= 0) Afunda(e); }); e.RegisterCallback<PointerUpEvent>(ev => Solta(e)); e.RegisterCallback<PointerLeaveEvent>(ev => Solta(e)); e.RegisterCallback<PointerCancelEvent>(ev => Solta(e));
-            e.RegisterCallback<ClickEvent>(ev => { ev.StopPropagation(); Estala(ev.position); if (espera > 0 && !Opc.calmo) { if (_depois.Count == 0) _depois.Add(new KeyValuePair<float, Action>(espera, a)); } else a(); });
+            e.RegisterCallback<ClickEvent>(ev => { ev.StopPropagation(); Estala(ev.position); gesto?.Invoke(); if (espera > 0 && !Opc.calmo) { if (_depois.Count == 0) _depois.Add(new KeyValuePair<float, Action>(espera, a)); } else a(); });
         }
         /// <summary>Toque sem efeito, para fundos de tela inteira.</summary>
         static void ClicaFundo(VisualElement e, Action a) { e.RegisterCallback<ClickEvent>(ev => { ev.StopPropagation(); a(); }); }

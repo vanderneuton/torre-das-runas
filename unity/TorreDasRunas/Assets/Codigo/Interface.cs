@@ -52,7 +52,7 @@ namespace TorreDasRunas
             _abas = new VisualElement(); _abas.style.flexDirection = FlexDirection.Row; _abas.style.backgroundColor = Barra; _abas.style.height = 46; _abas.style.flexShrink = 0; _livro.Add(_abas);
             _cab = new VisualElement(); _cab.style.flexShrink = 0; _cab.style.height = _altoCab; _cab.style.overflow = Overflow.Hidden; _cab.style.borderTopWidth = 3; _cab.style.borderBottomWidth = 3; _cab.style.borderTopColor = _cab.style.borderBottomColor = Tinta; _livro.Add(_cab); _resumo = Texto("", 14, Creme);
             _qtds = new VisualElement(); _qtds.style.flexDirection = FlexDirection.Row; _qtds.style.justifyContent = Justify.FlexEnd; _qtds.style.alignItems = Align.Center; _qtds.style.paddingTop = 7; _qtds.style.paddingRight = 12; _qtds.style.flexShrink = 0; _livro.Add(_qtds);
-            _lista = new ScrollView(ScrollViewMode.Vertical); _lista.style.flexGrow = 1; _lista.verticalScrollerVisibility = ScrollerVisibility.Hidden; _lista.horizontalScrollerVisibility = ScrollerVisibility.Hidden; _lista.mouseWheelScrollSize = 220; _lista.contentContainer.style.paddingLeft = 10; _lista.contentContainer.style.paddingRight = 4; _lista.contentContainer.style.paddingTop = _lista.contentContainer.style.paddingBottom = 8; _livro.Add(ComBarra(_lista));
+            _lista = new ScrollView(ScrollViewMode.Vertical); _lista.style.flexGrow = 1; _lista.verticalScrollerVisibility = ScrollerVisibility.Hidden; _lista.horizontalScrollerVisibility = ScrollerVisibility.Hidden; _lista.contentContainer.style.paddingLeft = 10; _lista.contentContainer.style.paddingRight = 4; _lista.contentContainer.style.paddingTop = _lista.contentContainer.style.paddingBottom = 8; _livro.Add(ComBarra(_lista));
             MontaPlacaMer(); MontaDuelo(); MontaPlacasDoReino(); MontaEtiqueta(); MontaGigante(); MontaToque(); MontaVitoria(); MontaCasas(); Tamanho(); Aba(0);
         }
 
@@ -71,21 +71,43 @@ namespace TorreDasRunas
         /// <summary>Botão de compra: sempre com o ícone da moeda.</summary>
         VisualElement Compra(VisualElement pai, string moeda, Func<string> texto, Func<bool> pode, Action a)
         {
-            var b = Caixa(new VisualElement(), CorMoeda(moeda), 12); b.style.flexDirection = FlexDirection.Row; b.style.alignItems = Align.Center; b.style.justifyContent = Justify.Center; b.style.minHeight = AltoBotao; b.style.paddingRight = 10; b.style.paddingLeft = 3; b.style.flexShrink = 0; var di = Disco(moeda, 23); di.style.marginLeft = 1; di.style.marginRight = 5; b.Add(di); var l = Titulo("", 15, Tinta); l.style.whiteSpace = WhiteSpace.NoWrap; b.Add(l); Relevo(b); pai.Add(b); Clica(b, a); var cor = CorMoeda(moeda);
+            var b = Caixa(new VisualElement(), CorMoeda(moeda), 12); b.style.flexDirection = FlexDirection.Row; b.style.alignItems = Align.Center; b.style.justifyContent = Justify.Center; b.style.minHeight = AltoBotao; b.style.paddingRight = 10; b.style.paddingLeft = 3; b.style.flexShrink = 0; var gd = ComGesto(Disco(moeda, 23), 23, 23, "moeda"); gd.Q.style.marginLeft = 1; gd.Q.style.marginRight = 5; b.Add(gd.Q); var l = Titulo("", 15, Tinta); l.style.whiteSpace = WhiteSpace.NoWrap; b.Add(l); Relevo(b); pai.Add(b); Clica(b, a, 0, () => { gd.Id = pode() ? "moeda" : "nao"; Mexe(gd); }); var cor = CorMoeda(moeda);
             _vivos.Add(() => { l.text = texto(); b.style.backgroundColor = pode() ? cor : Apagado; }); return b;
         }
 
         /// <summary>Altura dos botões: baixa no computador, um pouco maior no celular, para o dedo.</summary>
         float AltoBotao { get { return _empe ? 36 : 31; } }
 
+        // ---------- roda do mouse: cada clique da roda anda sempre o mesmo tanto, deslizando até lá ----------
+        class Rolo { public ScrollView S; public float Alvo = -1, Pos; } readonly List<Rolo> _rolos = new List<Rolo>();
+        static float Sobra(ScrollView s) { float r = s.contentContainer.layout.height - s.contentViewport.layout.height; return float.IsNaN(r) ? 0 : Mathf.Max(0, r); }
+        void Roda(ScrollView s)
+        {
+            const float Passo = 110; var o = new Rolo { S = s }; _rolos.RemoveAll(x => x.S.panel == null && x.S != _lista); _rolos.Add(o);
+            s.RegisterCallback<WheelEvent>(e =>
+            {
+                e.StopImmediatePropagation(); if (Mathf.Abs(e.delta.y) < 0.001f) return; if (o.Alvo < 0 || Mathf.Abs(s.scrollOffset.y - o.Pos) > 2) o.Alvo = o.Pos = s.scrollOffset.y;
+                o.Alvo = Mathf.Clamp(o.Alvo + Mathf.Clamp(e.delta.y, -1, 1) * Passo, 0, Sobra(s));
+            }, TrickleDown.TrickleDown);
+            s.RegisterCallback<PointerDownEvent>(e => o.Alvo = -1, TrickleDown.TrickleDown);
+        }
+        void PassoDaRoda(float dt)
+        {
+            foreach (var o in _rolos)
+            {
+                if (o.Alvo < 0) continue; if (o.S.panel == null || Mathf.Abs(o.S.scrollOffset.y - o.Pos) > 2) { o.Alvo = -1; continue; } // outra coisa mexeu na lista: ela manda
+                o.Alvo = Mathf.Min(o.Alvo, Sobra(o.S)); float y = o.Pos + (o.Alvo - o.Pos) * (1 - Mathf.Exp(-dt * 15)); if (Mathf.Abs(o.Alvo - y) < 0.5f) y = o.Alvo; o.S.scrollOffset = new Vector2(0, y); o.Pos = y; if (y == o.Alvo) o.Alvo = -1;
+            }
+        }
+
         // ---------- barra de rolagem ----------
         /// <summary>Põe a barra de rolagem do lado da lista: dá para arrastar o pegador ou tocar no trilho.</summary>
         VisualElement ComBarra(ScrollView s)
         {
-            var q = new VisualElement(); q.style.flexDirection = FlexDirection.Row; q.style.flexGrow = q.style.flexShrink = 1; q.style.flexBasis = 0; q.style.minHeight = 0; s.style.flexGrow = 1; q.Add(s);
+            Roda(s);             var q = new VisualElement(); q.style.flexDirection = FlexDirection.Row; q.style.flexGrow = q.style.flexShrink = 1; q.style.flexBasis = 0; q.style.minHeight = 0; s.style.flexGrow = 1; q.Add(s);
             var lado = new VisualElement(); lado.name = "barra"; lado.style.width = 20; lado.style.flexShrink = 0; lado.style.marginTop = lado.style.marginBottom = 8; q.Add(lado); var trilho = Ignora(Solto(lado, 5, 0, 4, 0)); trilho.style.backgroundColor = new Color(0.02f, 0.024f, 0.047f, 0.6f); Raio(trilho, 6);
             var peg = Ignora(Caixa(new VisualElement(), Creme, 6)); peg.name = "pegador"; peg.style.position = Position.Absolute; peg.style.left = 4; peg.style.right = 3; peg.style.top = 0; peg.style.height = 40; peg.style.borderBottomWidth = 3; lado.Add(peg); float pega = -1;
-            float Alto() { return lado.layout.height; } float Sobra() { return Mathf.Max(0, s.contentContainer.layout.height - s.contentViewport.layout.height); } float Pega() { return Mathf.Clamp(Alto() * s.contentViewport.layout.height / Mathf.Max(1, s.contentContainer.layout.height), 34, Mathf.Max(34, Alto())); }
+            float Alto() { return lado.layout.height; } float Sobra() { return Interface.Sobra(s); } float Pega() { return Mathf.Clamp(Alto() * s.contentViewport.layout.height / Mathf.Max(1, s.contentContainer.layout.height), 34, Mathf.Max(34, Alto())); }
             void Arruma() { float r = Sobra(), a = Alto(); if (float.IsNaN(r) || float.IsNaN(a)) return; bool tem = r > 2; lado.style.width = tem ? 20 : 6; lado.style.visibility = tem ? Visibility.Visible : Visibility.Hidden; if (!tem) return; float p = Pega(); peg.style.height = p; peg.style.top = Mathf.Clamp01(s.scrollOffset.y / r) * (a - p); }
             void Leva(float y) { float vao = Alto() - Pega(); s.scrollOffset = new Vector2(0, vao < 1 ? 0 : Mathf.Clamp01((y - pega) / vao) * Sobra()); Arruma(); }
             lado.RegisterCallback<PointerDownEvent>(e => { e.StopPropagation(); if (e.button > 0) return; float p = Pega(), topo = Sobra() < 1 ? 0 : Mathf.Clamp01(s.scrollOffset.y / Sobra()) * (Alto() - p), y = e.localPosition.y; pega = y >= topo && y <= topo + p ? y - topo : p / 2; lado.CapturePointer(e.pointerId); peg.style.backgroundColor = Ouro; Leva(y); });
@@ -140,7 +162,7 @@ namespace TorreDasRunas
 
         string IconeDe(DadoMelhoria m) { return m.id.StartsWith("selo", StringComparison.Ordinal) ? "b_trofeu" : m.gens != null && m.gens.Length > 0 ? "fam_" + m.gens[0] : m.id.StartsWith("pf_", StringComparison.Ordinal) ? "b_peixe_" + m.id.Substring(3, m.id.Length - 4) : m.tipo == "click" ? "i_hand" : m.tipo == "reso" ? "i_orb" : m.tipo == "swarm" ? "fam_faisca" : IconeDeBatalha(m.tipo); }
         // melhoria de outro caminho não aparece
-        bool Falta(DadoMelhoria m) { return !_e.Tem(m.id) && (m.caminho == "" || m.caminho == _e.E.caminho); }
+        bool Falta(DadoMelhoria m) { return !_e.Tem(m.id) && !Economia.Saiu(m) && (m.caminho == "" || m.caminho == _e.E.caminho); }
         List<DadoMelhoria> Abertas() { var l = new List<DadoMelhoria>(); foreach (var m in _e.D.melhorias) if (Falta(m) && _e.Liberada(m)) l.Add(m); l.Sort((a, b) => _e.Custo(a).CompareTo(_e.Custo(b))); return l; }
         VisualElement CartaoDe(string icone, Color cor, out VisualElement corpo)
         {
@@ -205,7 +227,7 @@ namespace TorreDasRunas
         public void Volta(double ganho, double seg, Batalha.Vigia v) { string h = v.Vencidas > 0 ? "\nA torre venceu " + v.Vencidas + (v.Vencidas == 1 ? " horda" : " hordas") + " sozinha, até a horda " + v.Ultima + ", e juntou " + Numeros.Fmt(v.Fragmentos) + " Fragmentos." : ""; if (h != "" && v.Parou == "forte") h += " A horda " + _e.E.horda + " é forte demais para ela sozinha."; var j = Janela("A torre trabalhou!", "Você ficou fora por " + Numeros.Tempo(seg) + ". Os familiares juntaram " + Numeros.Fmt(ganho) + " de mana." + h); Escolha(j, "Continuar", Botao, Fecha); }
 
         // ---------- atualização ----------
-        public void Passo(float dt) { Tamanho(); PassoDaGuerra(dt); PassoDoCeu(dt); PassoDaArvore(dt); PassoDaRaposa(dt); PassoDoPresente(dt); PassoDoReino(); PassoDosDesafios(); PassoDosAjustes(); PassoDoToque(dt); PassoDaVitoria(dt); PassoDasCasas(); foreach (var f in _fl) if (f.T < 1) { f.T += dt / 0.9f; if (f.T >= 1) { f.L.style.display = DisplayStyle.None; continue; } f.L.style.left = f.P.x - 20; f.L.style.top = f.P.y - 60 * f.T; f.L.style.opacity = Mathf.Min(1, (1 - f.T) * 2.5f); } }
+        public void Passo(float dt) { Tamanho(); PassoDaRoda(dt); PassoDaGuerra(dt); PassoDoCeu(dt); PassoDaArvore(dt); PassoDaRaposa(dt); PassoDoPresente(dt); PassoDoReino(); PassoDosDesafios(); PassoDosAjustes(); PassoDoToque(dt); PassoDosGestos(dt); PassoDaVitoria(dt); PassoDasCasas(); foreach (var f in _fl) if (f.T < 1) { f.T += dt / 0.9f; if (f.T >= 1) { f.L.style.display = DisplayStyle.None; continue; } f.L.style.left = f.P.x - 20; f.L.style.top = f.P.y - 60 * f.T; f.L.style.opacity = Mathf.Min(1, (1 - f.T) * 2.5f); } }
         public void Atualiza()
         {
             // só refaz os cartões quando muda o que está à venda; os números mudam no lugar

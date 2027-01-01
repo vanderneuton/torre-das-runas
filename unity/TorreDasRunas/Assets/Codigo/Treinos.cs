@@ -16,6 +16,8 @@ namespace TorreDasRunas
         public const int NivelMaxTreino = 6; double _esferas = 1;
         /// <summary>A hora de agora, em segundos desde 1970: os bônus dos treinos acabam por ela.</summary>
         public double Agora;
+        /// <summary>O treino Esferas de Mana saiu do jogo: as melhorias dele não aparecem mais (o que já foi comprado e os níveis ganhos continuam valendo até o Despertar).</summary>
+        public static bool Saiu(DadoMelhoria m) { return m.id.StartsWith("tr_esf", StringComparison.Ordinal); }
         static double Arredonda(double x) { return Math.Floor(x + 0.5); }
         void AjeitaTreinos()
         {

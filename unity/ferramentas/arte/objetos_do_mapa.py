@@ -160,9 +160,55 @@ def pedrona():
     s.bola((0.4, 2.15, 0.1), 0.9, '#4e9a45', '#68b954', 0.35); return s.malha()
 
 
+def telhado(s, c, larg, alto, fundo, cor):
+    """Telhado de duas águas, com a cumeeira no x; c é o meio da base."""
+    bm = bmesh.new(); x, y, z = c; v = [bm.verts.new((x + i * larg / 2, y + (alto if k == 0 else 0), z + k * fundo / 2)) for i in (-1, 1) for k in (-1, 0, 1)]
+    for q in ((0, 1, 4, 3), (1, 2, 5, 4), (0, 3, 5, 2)): bm.faces.new([v[i] for i in q])
+    bm.faces.new([v[i] for i in (0, 2, 1)]); bm.faces.new([v[i] for i in (3, 4, 5)]); s.poe(bm, cor, cor, False)
+
+
+def casinha(telha, parede, anexo):
+    """Casa das aldeias de longe: 9 m de frente, chaminé, porta e janelas acesas."""
+    s = Peca(31); s.caixa((0, 0.4, 0), (8.6, 0.8, 6.6), PEDRA2, PEDRA); s.caixa((0, 2.9, 0), (8, 4.6, 6), parede, chanfro=0.1); telhado(s, (0, 5.0, 0), 9.6, 4.4, 8.2, telha)
+    for x in (-3.9, 3.9): s.caixa((x, 2.9, 3.0), (0.4, 4.6, 0.3), MAD2, chanfro=0)
+    s.caixa((0, 4.9, 3.02), (8, 0.4, 0.25), MAD2, chanfro=0); s.caixa((0, 1.9, 3.05), (1.7, 3.0, 0.3), MAD); s.caixa((2.4, 7.6, -1), (1.1, 3.4, 1.1), PEDRA2, PEDRA)
+    for x in (-2.5, 2.5): s.caixa((x, 2.9, 3.05), (1.5, 1.5, 0.2), LUZ, chanfro=0); s.caixa((x, 2.05, 3.15), (1.9, 0.25, 0.4), MAD2, chanfro=0)
+    if anexo: s.caixa((5.6, 1.9, -0.4), (4, 3.4, 4.4), parede, chanfro=0.1); telhado(s, (5.9, 3.5, -0.4), 4.8, 2.8, 5.8, telha)
+    return s.malha()
+
+
+def moinho():
+    s = Peca(33); s.cone((0, 0, 0), 4.3, 3.0, 11, CREME, 10, chao=True); s.cone((0, 0, 0), 4.6, 4.5, 1.2, PEDRA2, 10, PEDRA); s.cone((0, 10.8, 0), 3.7, 0.2, 4.2, TELHA, 10, chao=False); s.caixa((0, 1.7, 4.1), (1.8, 3.2, 0.5), MAD)
+    for y in (5, 8): s.caixa((0, y, 3.8 - 0.12 * y + 0.35), (1.1, 1.3, 0.4), LUZ, chanfro=0)
+    s.caixa((0, 10.2, 3.6), (0.7, 0.7, 2.2), MAD2)
+    for k in range(4):
+        a = k * TAU / 4 + 0.5; u = Vector((math.cos(a), math.sin(a), 0)); w = Vector((-u.y, u.x, 0)); c = Vector((0, 10.2, 4.7)); s.caixa(c + u * 4.2, (8.4, 0.35, 0.25), MAD2, gira=(0, 0, a), chanfro=0); s.caixa(c + u * 4.9 + w * 0.95, (6.4, 1.6, 0.12), CREME, '#fff6dd', gira=(0, 0, a), chanfro=0)
+    return s.malha()
+
+
+def vigia():
+    """Torre de vigia velha, para o alto das colinas."""
+    s = Peca(35); s.cone((0, 0, 0), 3.6, 3.0, 13, PEDRA2, 8, PEDRA); s.cone((0, 12.6, 0), 3.9, 3.9, 1.4, PEDRA, 8, chao=False); s.cone((0, 16.2, 0), 4.6, 0.15, 4.6, '#4d7fb8', 8, chao=False)
+    for k in range(4): a = k * TAU / 4 + 0.4; s.caixa((math.cos(a) * 3, 15.1, math.sin(a) * 3), (0.5, 2.6, 0.5), MAD2, chanfro=0)
+    s.caixa((0, 1.7, 3.3), (1.8, 3.2, 0.6), MAD); s.caixa((0, 7.5, 3.15), (0.9, 1.8, 0.5), LUZ, chanfro=0); s.cone((0, 20.5, 0), 0.12, 0.08, 2.4, MAD2, 5, chao=False); s.caixa((0.9, 22.2, 0), (1.7, 1.0, 0.1), TELHA, chanfro=0); return s.malha()
+
+
+def longe_pinheiro(a, b):
+    """Árvores simples para os bosques perto das montanhas, onde o detalhe não aparece."""
+    s = Peca(41); s.cone((0, 0, 0), 0.34, 0.3, 1.2, MAD2, 5)
+    for y, r, h in ((0.9, 1.75, 2.6), (2.5, 1.35, 2.3), (4.0, 0.95, 2.1)): s.cone((0, y, 0), r, 0.02, h, a if y > 2 else b, 7, chao=False)
+    return s.malha()
+
+
+def longe_copa(a, b):
+    s = Peca(43); s.cone((0, 0, 0), 0.4, 0.3, 1.8, MAD, 5); s.bola((0, 3.1, 0), 1.8, b, a, 0.9, 1, 0.1); s.bola((0.9, 2.6, 0.5), 1.1, b, a, 0.9, 1, 0.1); return s.malha()
+
+
 def todos():
     a, b = lampiao(); return dict(lampiao=a, lampiao_luz=b, banco=banco(), barris=barris(), barraca0=barraca('#d8483e', CREME, ('#e8503a', '#8fd04a', '#f2a23a')), barraca1=barraca('#3f7fc8', CREME, ('#b48cff', '#7fe3d4', '#ffd24a')), canteiro=canteiro(), sebe=sebe(), estandarte=estandarte(),
-                                  ponte=ponte(), cerca=cerca(), feno=feno(), toco=toco(), cogumelos=cogumelos(), ruina=ruina(), acampamento=acampamento(), placa=placa(), pedrona=pedrona())
+                                  ponte=ponte(), cerca=cerca(), feno=feno(), toco=toco(), cogumelos=cogumelos(), ruina=ruina(), acampamento=acampamento(), placa=placa(), pedrona=pedrona(),
+                                  casa0=casinha('#c2533c', CREME, True), casa1=casinha('#3f74b8', '#e9e2d2', False), casa2=casinha('#c08a3a', '#f0dcb4', True), moinho=moinho(), vigia=vigia(),
+                                  lp0=longe_pinheiro('#2f8f55', '#237a4b'), lp1=longe_pinheiro('#3a9a4c', '#2c8040'), lc0=longe_copa('#6cc24a', '#4b9f3c'), lc1=longe_copa('#a8c83c', '#7da534'), lc2=longe_copa('#f0a23a', '#cf7c28'))
 
 
 if __name__ == '__main__':

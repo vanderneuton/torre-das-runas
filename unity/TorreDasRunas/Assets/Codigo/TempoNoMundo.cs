@@ -12,7 +12,7 @@ namespace TorreDasRunas
         public Action<double> AoCairRaio; public float Neva { get; private set; } public float Neve { get; private set; }
         const float WX = 0.94f, WZ = 0.34f; static Color H(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
         /// <summary>Altura do vale longe do castelo.</summary>
-        public static float Morro(float r) { return Mathf.Max(0, r - 165) * 0.072f * Mathf.SmoothStep(0, 1, (r - 150) / 80); }
+        public static float Morro(float r) { return (Mathf.Max(0, Mathf.Min(r, 430) - 165) * 0.072f + Mathf.Max(0, r - 430) * 0.045f) * Mathf.SmoothStep(0, 1, (r - 150) / 80); }
 
         class Nuvem { public Transform T; public float U, V, Y, Sp, Sc, Vira; }
         readonly List<Nuvem> _nuv = new List<Nuvem>(); readonly List<Material> _tinta = new List<Material>(); readonly Quadros _somb, _chuva, _neve, _folhas, _raio; readonly Transform _arco, _guarda; readonly Material _marco, _mguarda; readonly Transform _homem, _corpo;

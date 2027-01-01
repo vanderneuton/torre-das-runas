@@ -153,7 +153,7 @@ namespace TorreDasRunas
         }
 
         // ---------- Meteoro Rúnico ----------
-        readonly Transform _met; readonly List<Material> _tMet; readonly Chapa _alvo; string _me = ""; float _mt, _mprox = 420, _mtreme, _mrx, _mrz; int _mv, _mmax; const float TamMet = 2.3f; Vector3 _mp, _ma;
+        readonly Transform _met; readonly List<Material> _tMet; readonly Chapa _alvo; string _me = ""; float _mt, _mprox = 420, _mtreme, _mrx, _mrz; int _mv, _mmax; const float TamMet = 3.4f; Vector3 _mp, _ma;
         public bool SoltaMeteoro() { if (!Lugar(out _mp)) { _mprox = 30; return false; } var d = _m.Cam.transform.right; d.y = 0; d = d.normalized; float lado = Tela(_mp).x < Tela(Vector3.zero).x ? -1 : 1; _ma = _mp + d * (20 * lado) + Vector3.up * 34; _me = "cai"; _mt = 0; _mtreme = 0; _mv = _mmax = _e.VidaDoMeteoro; Ve(_met, true); Som?.Invoke("invocacao"); Aviso?.Invoke("Um Meteoro Rúnico está caindo!", "Toque nele várias vezes para quebrá-lo antes que chegue ao chão.", H("#ffb04a")); return true; }
         void EscondeMeteoro() { _me = ""; Ve(_met, false); _alvo.Some(); }
         void Meteoro(float dt, float t, bool guerra, bool para)

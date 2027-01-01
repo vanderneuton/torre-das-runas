@@ -32,6 +32,7 @@ namespace TorreDasRunas
         public Guerra(Cena c, Transform raiz, Mundo m, Mago mago, Efeitos ef, Batalha b, Economia e)
         {
             _c = c; _m = m; _mago = mago; _ef = ef; _b = b; _e = e; var g = new GameObject("Batalha"); _raiz = g.transform; _raiz.SetParent(raiz, false); _raiz.localScale = Vector3.one * E; MontaEscudo(); MontaRaio(); b.P = this;
+            _fumo = new Chapa(c, _raiz, 60, 118, 96); _fumoM = c.Simples("Fumaca"); _fumoM.renderQueue = 3001; _fumo.T.GetComponent<MeshRenderer>().sharedMaterial = _fumoM; _fumo.T.localPosition = new Vector3(0, 11, 0); _fumo.Some();
         }
 
         // ---------- monstros: cada um volta para a reserva quando some ----------
@@ -50,7 +51,7 @@ namespace TorreDasRunas
         }
         void Larga(Corpo o) { o.T.gameObject.SetActive(false); if (!_livres.TryGetValue(o.Id, out var l)) _livres[o.Id] = l = new Stack<Corpo>(); l.Push(o); }
         void Clipe(Corpo o, int n) { if (o.Clipe == n) return; o.Clipe = n; _c.Descansa(o.Mexe, o.Mapa); }
-        public static float Tamanho(Inimigo e) { return (e.F.chefe ? 3.2f : 2.3f) * (float)e.F.grande * (e.Pequeno ? 0.65f : 1); }
+        public static float Tamanho(Inimigo e) { return (e.F.chefe ? 4.2f : 3.9f) * (float)e.F.grande * (e.Pequeno ? 0.65f : 1); }
         void Veste(Inimigo e, float dt)
         {
             var o = (Corpo)e.Corpo; if (o == null) return; var f = e.F; float bob = (float)e.Passo, s = Mathf.Abs(Mathf.Sin(bob)); bool deLonge = f.dura > 0, anda = e.Dist > f.para && !(f.chefe && (e.Tonto > 0 || (_b.Golpe != null && _b.Golpeador == e))), golpeia = _b.Golpe != null && _b.Golpeador == e;
@@ -270,10 +271,18 @@ namespace TorreDasRunas
         public override void Folego() { var c = H("#a8e4ff"); Toca?.Invoke("escudo"); _m.Treme(0.5f); Anel(Vector3.zero, SR + 2, c, 0.8f); Anel(Vector3.zero, SR + 16, Verde, 0.8f); Coluna(Vector3.zero, c, TH + 12); Fala?.Invoke("Segundo Fôlego!", new Vector3(0, TH * 0.6f, 0), c); }
         public override void Perde(double mana) { Fim(); Toca?.Invoke("derrota"); _m.Treme(1); Anel(Vector3.zero, SR + 1, Fraco, 0.6f); AoPerder?.Invoke(mana); }
 
+        // ---------- a fumaça na beira da mata, de onde os bichos saem ----------
+        readonly Chapa _fumo; readonly Material _fumoM; float _fk;
+        void Fumaca(float dt)
+        {
+            bool vem = _b.Ativa && _m.Guerra; float alvo = !vem ? 0 : _b.Faltam > _b.Inimigos.Count || _b.Inimigos.Exists(x => x.Nasceu < 1.5f) ? 1 : 0.7f; // cheia enquanto eles saem, mais rala no resto da horda
+            _fk = Mathf.MoveTowards(_fk, alvo, dt * (_fk < alvo ? 1.1f : 0.4f)); if (_fk <= 0) { _fumo.Some(); return; } if (!_fumo.T.gameObject.activeSelf) _fumo.T.gameObject.SetActive(true); _fumoM.SetFloat("_K", _fk); _fumoM.SetFloat("_T", _t % 3600); _fumoM.SetFloat("_Beira", Mundo.Mata);
+        }
+
         public void Passo(float dt)
         {
             _t += dt; _camP = _m.Cam.transform.position / E; _camQ = _m.Cam.transform.rotation; for (int i = _depois.Count - 1; i >= 0; i--) { var d = _depois[i]; d.T -= dt; if (d.T <= 0) { _depois.RemoveAt(i); d.A(); } }
-            foreach (var e in _b.Inimigos) Veste(e, dt); foreach (var s in _b.Tiros) Voa(s); Caem(dt); Escudo(dt); Raio(dt); Efeito(dt);
+            foreach (var e in _b.Inimigos) Veste(e, dt); foreach (var s in _b.Tiros) Voa(s); Caem(dt); Fumaca(dt); Escudo(dt); Raio(dt); Efeito(dt);
         }
     }
 }

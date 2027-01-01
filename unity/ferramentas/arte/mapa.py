@@ -12,7 +12,7 @@ sys.path.insert(0, str(__import__('pathlib').Path(__file__).parent))
 from cena_lib import *
 import objetos_do_mapa
 
-BASE = '8e3e890'; E = 1.6; CASA = 1.5; R1, RC, R2 = 21.0, 33.5, 45.0; MATA = 82 * E; FIM = 620.0; AZ = 3.72
+BASE = '8e3e890'; E = 1.6; CASA = 1.5; R1, RC, R2 = 21.0, 33.5, 45.0; MATA = 82 * E; FIM = 1000.0; AZ = 3.72
 TAU = math.tau; rng = np.random.default_rng(7); W = lambda a: (a + math.pi) % TAU - math.pi
 atual = Arquivo((RES / 'cena.bytes').read_bytes()); S = atual if 'mapa' not in atual.A else Arquivo(subprocess.run(['git', '-C', str(RES), 'show', BASE + ':./cena.bytes'], capture_output=True, check=True).stdout)
 A = S.A; N = A['nos']; A['mapa'] = 1
@@ -71,13 +71,16 @@ cod = lambda d: np.clip(127.5 - d * 16, 0, 255).astype('u1')
 # ---------- o mundo de fora ----------
 NOVO = {'moinho': (1.35, 262), 'forja': (2.75, 262), 'arqueiros': (5.05, 262), 'rubro': (.70, 322), 'azul': (2.05, 322), 'elfica': (4.45, 322), 'fortaleza': (5.66, 372)}; TAM = 1.5
 ondas = [(rng.uniform(0, TAU), TAU / rng.uniform(60, 190), rng.uniform(0, TAU)) for _ in range(9)]
+# aldeias mais longe, entre as vilas e os reinos e depois deles: cada uma com casas, moinho ou torre de vigia, plantações e estrada
+ALDEIAS = [(.28, 452), (1.02, 440), (1.68, 470), (2.42, 448), (2.92, 520), (4.12, 462), (4.80, 446), (5.34, 470), (6.02, 462), (.52, 640), (1.34, 655), (2.18, 660), (3.30, 655), (4.42, 660), (5.05, 640), (5.95, 668)]
 def solo(X, Z):
     """Altura do chão: plano perto do castelo, subindo devagar até as montanhas, com ondulações leves."""
-    R = np.hypot(X, Z); h = .072 * np.maximum(R - 165, 0) * suave(R, 150, 230); w = sum(np.sin((X * math.cos(a) + Z * math.sin(a)) * f + p) for a, f, p in ondas) / 3; return h + w * (1.1 * suave(R, 160, 260) + 2.2 * suave(R, 300, 460)) + 26 * suave(R, 480, 620)
+    R = np.hypot(X, Z); h = (.072 * np.maximum(np.minimum(R, 430) - 165, 0) + .045 * np.maximum(R - 430, 0)) * suave(R, 150, 230); w = sum(np.sin((X * math.cos(a) + Z * math.sin(a)) * f + p) for a, f, p in ondas) / 3; return h + w * (1.1 * suave(R, 160, 260) + 2.2 * suave(R, 300, 460)) + 5 * suave(R, 470, 700) * np.sin(X * .011 + 1) * np.sin(Z * .013 + 2) + 34 * suave(R, 800, 985)
 PAD = []
 for k, (a, r) in NOVO.items():
     for dr, raio in ((8, 30),) if k in ('moinho', 'forja', 'arqueiros') else ((0, 30), (55, 62)) if k != 'fortaleza' else ((0, 52),): p = U(a, r + dr); PAD.append((p[0], p[1], float(solo(*U(a, r))) + 1, raio))
-LAGOS = [(*U(3.17, 292), 24), (*U(3.05, 160), 15), (*U(.28, 158), 13), (*U(5.15, 205), 15)]
+for a, r in ALDEIAS: p = U(a, r); PAD.append((p[0], p[1], float(solo(*p)) + .6, 34))
+LAGOS = [(*U(.76, 520), 34), (*U(2.0, 560), 30), (*U(4.62, 555), 36), (*U(5.66, 560), 26), (*U(1.52, 560), 20), (*U(3.17, 292), 24), (*U(3.05, 160), 15), (*U(.28, 158), 13), (*U(5.15, 205), 15)]
 RIO = [U(3.17, 292), U(3.13, 262), U(3.02, 236), U(3.08, 210), U(3.0, 188), U(3.05, 160)]
 def alt(X, Z):
     h = solo(X, Z)
@@ -88,6 +91,13 @@ ESTR = []  # estradas (pontos, meia largura)
 ESTR.append(([U(a, 196 + 5 * math.sin(a * 3 + 1)) for a in np.linspace(0, TAU, 121)], 3.0)); ESTR.append(([U(0, 60), U(0, 130), U(.02, 196)], 3.6))
 for k, (a, r) in NOVO.items(): s = rng.choice([-1, 1]) * .045; v = k in ('moinho', 'forja', 'arqueiros'); ESTR.append(([U(a, 44 if v else 128), U(a, 140), U(a + s * .5, 168), U(a - s * .6, 205), U(a + s * .5, 235), U(a, r - (10 if v else 16))], 2.7 if v else 3.0))
 ESTR.append(([U(AZ, r) for r in (128, 180, 240, 300, 360, 420)], 10.0))  # a trilha do gigante
+ESTR.append(([U(a, 428 + 14 * math.sin(a * 5 + 1) + 8 * math.sin(a * 3)) for a in np.linspace(0, TAU, 181)], 3.0))  # a segunda volta, que junta as aldeias
+for k, (a, r) in NOVO.items():
+    if k in ('moinho', 'forja', 'arqueiros'): ESTR.append(([U(a + .07, r + 2), U(a + .09, r + 50), U(a + .02, r + 110), U(a + .03, 430)], 2.6))
+for a, r in ALDEIAS:
+    s = rng.choice([-1, 1]) * .03
+    if r < 600: ESTR.append(([U(a, 425), U(a, r + 12)], 3.0))
+    else: ESTR.append(([U(a + s, 428), U(a - s, 500), U(a + s, 570), U(a, r + 14), U(a - s, r + 70), U(a, r + 150)], 3.0))
 def curva(L, n=10):
     L = [np.array(p, float) for p in L]; o = []
     for i in range(len(L) - 1):
@@ -97,7 +107,7 @@ def curva(L, n=10):
 CAM = [(curva(L), w) for L, w in ESTR]; RIOC = curva(RIO, 14)
 def perto(X, Z, C):
     from scipy.spatial import cKDTree
-    f = np.concatenate([np.linspace(C[i], C[i + 1], max(2, int(np.hypot(*(C[i + 1] - C[i])) / .8))) for i in range(len(C) - 1)]); return cKDTree(f).query(np.c_[np.ravel(X), np.ravel(Z)])[0].reshape(np.shape(X))
+    f = np.concatenate([np.linspace(C[i], C[i + 1], max(2, int(np.hypot(*(C[i + 1] - C[i])) / .8))) for i in range(len(C) - 1)]); q = cKDTree(f).query(np.c_[np.ravel(X), np.ravel(Z)], distance_upper_bound=40, workers=-1)[0]; return np.minimum(q, 40).reshape(np.shape(X))
 def estrada(X, Z): return np.minimum.reduce([perto(X, Z, C) - w for C, w in CAM])
 def agua(X, Z): return np.minimum.reduce([perto(X, Z, RIOC) - 4.2] + [np.hypot(X - x, Z - z) - r * (1 + .09 * np.sin(3 * np.arctan2(Z - z, X - x) + x)) for x, z, r in LAGOS])
 def gig(X, Z): a = np.arctan2(X, -Z) - AZ; R = np.hypot(X, Z); return np.where(np.cos(a) > 0, np.minimum(np.abs(np.sin(a) * R) - 32, np.min([np.hypot(np.abs(np.sin(a) * R) - 40, np.cos(a) * R - r) - 11 for r in (158, 218, 278)], axis=0)), 99.0) + 99 * (R < 108)  # o corredor do gigante
@@ -105,19 +115,23 @@ ROCA = []  # plantações: centro, giro, meias medidas
 for k in ('moinho', 'forja', 'arqueiros'):
     a, r = NOVO[k]
     for da, dr in ((-.2, -14), (.2, -18), (-.23, 30), (.23, 26), (.13, 62), (-.12, 66)): ROCA.append((*U(a + da, r + dr), a + rng.uniform(-.2, .2), rng.uniform(13, 19), rng.uniform(10, 14)))
+for a, r in ALDEIAS:
+    for da, dr in ((-58, -6), (58, 4), (-44, 46), (40, 52)):
+        if rng.random() < .8: ROCA.append((*U(a + da / r, r + dr), a + rng.uniform(-.25, .25), rng.uniform(14, 21), rng.uniform(11, 16)))
 def roca(X, Z):
     d = np.full(np.shape(X), 99.0)
-    for x, z, a, m, n in ROCA: d = np.minimum(d, np.maximum(np.abs((X - x) * math.cos(a) + (Z - z) * math.sin(a)) - m, np.abs(-(X - x) * math.sin(a) + (Z - z) * math.cos(a)) - n))
+    for x, z, a, m, n in ROCA:  # só faz a conta perto de cada uma
+        k = (np.abs(X - x) < 48) & (np.abs(Z - z) < 48); u, v = X[k] - x, Z[k] - z; d[k] = np.minimum(d[k], np.maximum(np.abs(u * math.cos(a) + v * math.sin(a)) - m, np.abs(-u * math.sin(a) + v * math.cos(a)) - n))
     return d
 CLAR = [(*U(a, r), q) for a, r, q in ((.38, 152, 16), (1.02, 158, 17), (1.72, 156, 18), (2.4, 158, 16), (4.1, 157, 17), (4.78, 154, 16), (5.35, 160, 17), (6.0, 156, 15))]  # clareiras no meio da mata
 def claro(X, Z): return np.minimum.reduce([np.hypot(X - x, Z - z) - q for x, z, q in CLAR])
-LF, PF = 640.0, 1536; g = (np.arange(PF) + .5) / PF * 2 * LF - LF; X, Z = np.meshgrid(g, g); ro = roca(X, Z); listra = np.zeros_like(X)
-for x, z, a, m, n in ROCA: u = -(X - x) * math.sin(a) + (Z - z) * math.cos(a); dentro = (np.abs((X - x) * math.cos(a) + (Z - z) * math.sin(a)) < m + 3) & (np.abs(u) < n + 3); listra[dentro] = (.5 + .5 * np.sin(u[dentro] * TAU / 3.4)) * 100
+LF, PF = 1000.0, 2048; g = (np.arange(PF) + .5) / PF * 2 * LF - LF; X, Z = np.meshgrid(g, g); ro = roca(X, Z); listra = np.zeros_like(X)
+for x, z, a, m, n in ROCA: k = (np.abs(X - x) < 34) & (np.abs(Z - z) < 34); u = -(X[k] - x) * math.sin(a) + (Z[k] - z) * math.cos(a); dentro = (np.abs((X[k] - x) * math.cos(a) + (Z[k] - z) * math.sin(a)) < m + 3) & (np.abs(u) < n + 3); listra[k] = np.where(dentro, (.5 + .5 * np.sin(u * TAU / 3.4)) * 100, listra[k])
 cf = lambda d: np.clip(127.5 - d * 12, 0, 255)
-Image.fromarray(np.dstack([cf(estrada(X, Z) + torto(X, Z) * .8), cf(agua(X, Z)), np.where(ro < 0, 130 + listra, np.clip(110 - np.maximum(ro, 0) * 30, 0, 110))]).astype('u1')[::-1]).save(RES / 'Mapa/fora.png', optimize=True)
+Image.fromarray(np.dstack([cf(estrada(X, Z) + torto(X, Z) * .8), cf(agua(X, Z)), np.where(ro < 0, 130 + listra, np.clip(110 - np.maximum(ro, 0) * 30, 0, 110))]).astype('u1')[::-1]).save(RES / 'Mapa/fora.png')
 
 # terreno
-aneis = np.r_[np.arange(122, 250, 6.0), np.arange(250, 420, 8.5), np.arange(420, FIM + 1, 14)]; na = 240; P = []; T = []
+aneis = np.r_[np.arange(122, 250, 6.0), np.arange(250, 420, 8.5), np.arange(420, FIM + 1, 16)]; na = 240; P = []; T = []
 for i, r in enumerate(aneis): a = (np.arange(na) + .5 * (i % 2)) * TAU / na; P.append(np.c_[np.sin(a) * r, np.zeros(na), -np.cos(a) * r])
 P = np.concatenate(P); P[:, 1] = alt(P[:, 0], P[:, 2]) - .12 * (np.hypot(P[:, 0], P[:, 2]) < 130)
 for i in range(len(aneis) - 1):
@@ -128,8 +142,8 @@ if v[:, 1].mean() < 0: T = T[:, [0, 2, 1]]; v = -v
 nn = np.zeros_like(P)
 for j in range(3): np.add.at(nn, T[:, j], v)
 nn /= np.linalg.norm(nn, axis=1, keepdims=True); q = lambda v: np.c_[np.round(v * 127), np.zeros(len(v))].astype('i1')
-r = np.hypot(P[:, 0], P[:, 2]); base = np.array([30, 62, 36.0]); longe = np.array([52, 108, 54.0]); k = suave(r, 170, 330)[:, None]; cor = base + (longe - base) * k; s = suave(r, 430, 560)[:, None]; cor += (np.array([58, 66, 72.0]) - cor) * s * .8
-N[115]['forma'] = S.nova(dict(p=P, n=q(nn), c=np.c_[cor, np.full(len(P), 255)].astype('u1'), uv=None, o=None, t=T)); N[105]['s'] = [1.5] * 3
+r = np.hypot(P[:, 0], P[:, 2]); base = np.array([47, 106, 49.0]); longe = np.array([38, 88, 46.0]); k = suave(r, 150, 420)[:, None]; cor = base + (longe - base) * k; s = suave(r, 830, 960)[:, None]; cor += (np.array([58, 66, 72.0]) - cor) * s * .8
+N[115]['forma'] = S.nova(dict(p=P, n=q(nn), c=np.c_[cor, np.full(len(P), 255)].astype('u1'), uv=None, o=None, t=T)); N[105]['grupo'] = 'velho'  # a grama de fora é a mesma do castelo e escurece devagar com a distância
 N[64]["s"] = [.3, .3, 1]
 for i in (113, 114, 118, 119, 120, *range(66, 105)): N[i]['grupo'] = 'velho'
 
@@ -184,10 +198,10 @@ o = quedas([0, 0, 0]); N[123].update(p=[float(v) for v in o], q=[0, round(math.s
 
 # montanhas
 for i in (128, 129, 130):
-    n = N[i]; I = S.f32(n['inst'], n['ninst'] * 12).reshape(-1, 3, 4); r = np.hypot(I[:, 0, 3], I[:, 2, 3]); f = (r - 300) / 64 * 50 + 500; f /= r; I[:, 0, 3] *= f; I[:, 2, 3] *= f; I[:, :, :3] *= 1.6; I[:, 1, 3] = alt(I[:, 0, 3], I[:, 2, 3]) - 6; ok = np.abs(W(np.arctan2(I[:, 0, 3], -I[:, 2, 3]) - AZ)) > .07; I = I[ok]
+    n = N[i]; I = S.f32(n['inst'], n['ninst'] * 12).reshape(-1, 3, 4); r = np.hypot(I[:, 0, 3], I[:, 2, 3]); f = (r - 300) / 64 * 75 + 855; f /= r; I[:, 0, 3] *= f; I[:, 2, 3] *= f; I[:, :, :3] *= 1.95; I[:, 1, 3] = alt(I[:, 0, 3], I[:, 2, 3]) - 6; ok = np.abs(W(np.arctan2(I[:, 0, 3], -I[:, 2, 3]) - AZ)) > .07; I = I[ok]
     if n['icor'] >= 0: n['icor'] = S.junta(S.f32(n['icor'], n['ninst'] * 3).reshape(-1, 3)[ok].astype('<f4'))
     n['ninst'] = len(I); n['inst'] = S.junta(I.reshape(-1, 12).astype('<f4'))
-n = N[121]; I = S.f32(n['inst'], n['ninst'] * 12).reshape(-1, 3, 4); I[:, 0, 3] *= 1.55; I[:, 2, 3] *= 1.55; I[:, 1, 3] += 14; I[:, :, :3] *= 1.3; I = I[::2]; n['ninst'] = len(I); n['inst'] = S.junta(I.reshape(-1, 12).astype('<f4'))
+n = N[121]; I = S.f32(n['inst'], n['ninst'] * 12).reshape(-1, 3, 4); I[:, 0, 3] *= 2.5; I[:, 2, 3] *= 2.5; I[:, 1, 3] = I[:, 1, 3] * 1.6 + 40; I[:, :, :3] *= 2; I = I[::2]; n['ninst'] = len(I); n['inst'] = S.junta(I.reshape(-1, 12).astype('<f4'))
 
 # ---------- árvores ----------
 ESP = [N[i]['forma'] for i in range(66, 71)]; CORES = [np.concatenate([S.f32(N[i]['icor'], N[i]['ninst'] * 3).reshape(-1, 3) for i in range(66, 105) if N[i]['forma'] == f]) for f in ESP]
@@ -202,6 +216,7 @@ def livre(X, Z, f=3.5): return (estrada(X, Z) > f) & (agua(X, Z) > f - 1) & (roc
 def boque(X, Z): return sum(np.sin((X * math.cos(a) + Z * math.sin(a)) * f * 2.1 + p) for a, f, p in ondas) / 3
 mata = espalha(134, 178, 6.9, lambda x, z: livre(x, z, 4.5) * (claro(x, z) > 0) * (1 - .85 * suave(np.hypot(x, z), 158, 178)))
 fora = espalha(182, 470, 8.6, lambda x, z: livre(x, z, 8) * np.where(boque(x, z) > .78, .45, .01) * (1 - .5 * suave(np.hypot(x, z), 380, 470)))
+confim = espalha(470, 850, 13, lambda x, z: livre(x, z, 8) * np.where(boque(x, z) > .62, .75, .02), 16000)  # bosques grandes até o pé das montanhas
 moita = np.concatenate([espalha(132, 190, 7.5, lambda x, z: livre(x, z, 1.5) * .22, 9000), espalha(190, 380, 18, lambda x, z: livre(x, z, 2) * .16, 9000)])
 def planta(pts, esp, e0, e1, alto=1.0):
     k = rng.choice(len(ESP), len(pts), p=esp); s = rng.uniform(e0, e1, len(pts)); y = alt(pts[:, 0], pts[:, 1]); return [(f, pts[k == f], s[k == f], y[k == f], alto) for f in range(len(ESP))]
@@ -230,6 +245,16 @@ for x, z, a, m, n_ in ROCA:
 for px, pz in espalha(190, 430, 34, lambda x, z: livre(x, z, 6) * .5, 4000): coisas['pedrona'].append((px, float(alt(px, pz)), pz, rng.uniform(0, TAU), rng.uniform(.9, 2.2)))
 C, w = CAM[0]; i = int(np.argmin(perto(C[:, 0], C[:, 1], RIOC))); d = C[i + 1] - C[i - 1]; coisas['ponte'].append((C[i][0], float(alt(*C[i])) - .1, C[i][1], math.atan2(d[0], d[1]), 1.15))
 for k, (a, r) in NOVO.items(): px, pz = U(a + .035, 190); coisas['placa'].append((px, float(alt(px, pz)), pz, rng.uniform(0, TAU), 1.6))
+k_ = rng.choice(5, len(confim), p=[.34, .3, .2, .12, .04])
+for j, (px, pz) in enumerate(confim): coisas[('lp0', 'lp1', 'lc0', 'lc1', 'lc2')[k_[j]]].append((px, float(alt(px, pz)) - .3, pz, rng.uniform(0, TAU), rng.uniform(1.9, 3.1)))
+for i, (a, r) in enumerate(ALDEIAS):  # as aldeias: casas em volta de um largo, com a porta para ele
+    cx, cz = U(a, r); n_ = 7 + i % 3
+    for j in range(n_):
+        t = a + TAU * (j + .5) / n_; d = rng.uniform(17, 20) + (9 if j % 3 == 2 else 0); px, pz = cx + math.sin(t) * d, cz - math.cos(t) * d
+        if float(estrada(np.array([px]), np.array([pz]))[0]) < 5: continue
+        coisas['casa%d' % ((i + (j % 4 == 0)) % 3)].append((px, float(alt(px, pz)), pz, math.atan2(cx - px, cz - pz) + rng.uniform(-.2, .2), rng.uniform(.95, 1.25)))
+    k = 'moinho' if i % 2 == 0 else 'vigia'; px, pz = U(a + 40 / r, r + 22); coisas[k].append((px, float(alt(px, pz)), pz, math.atan2(-px, -pz) + rng.uniform(-.4, .4), rng.uniform(1.15, 1.45))); coisas['barris'].append((cx + 5, float(alt(cx + 5, cz + 4)), cz + 4, i, 1.5))
+for px, pz in espalha(455, 820, 85, lambda x, z: livre(x, z, 9) * .6, 2500): coisas['pedrona'].append((px, float(alt(px, pz)), pz, rng.uniform(0, TAU), rng.uniform(1.6, 3.4)))
 for k, L in coisas.items(): poe(k, L)
 
 def longe_das_estradas(x, z, muro):

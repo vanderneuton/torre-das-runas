@@ -87,7 +87,7 @@ namespace TorreDasRunas
             {
                 var p = NoCampo((float)e.X, e.F.chefe ? 9 : e.F.voa ? 6.6f : e.F.grande > 1 ? 4.5f * (float)e.F.grande * 1.45f : 4.5f, (float)e.Z); if (p.z < 0) continue; var v = n < _vidas.Count ? _vidas[n] : NovaVida(); n++; int tipo = e.F.chefe ? 2 : mini ? 1 : 0; float w = tipo == 2 ? 100 : tipo == 1 ? 30 : 44, h = tipo == 2 ? 12 : tipo == 1 ? 7 : 8;
                 if (v.Tipo != tipo) { v.Tipo = tipo; v.R.style.width = w; v.R.style.height = h; var b = tipo == 2 ? H("#ffd27a") : Tinta; v.R.style.borderLeftColor = v.R.style.borderRightColor = v.R.style.borderTopColor = v.R.style.borderBottomColor = b; } if (!v.Usada) { v.Usada = true; Ve(v.R, true); }
-                float k = Mathf.Clamp01((float)(e.Vida / e.Max)); v.R.style.left = p.x - w / 2; v.R.style.top = p.y - h / 2; v.Cheia.style.width = Length.Percent(k * 100); v.Cheia.style.backgroundColor = e.F.chefe ? DoChefe : e.Frio > 0 ? H("#5fd0ff") : k > 0.6f ? Cheia : k > 0.3f ? Media : Pouca;
+                float k = Mathf.Clamp01((float)(e.Vida / e.Max)); v.R.style.left = p.x - w / 2; v.R.style.top = p.y - h / 2 - (tipo == 2 ? 30 : tipo == 1 ? 11 : 17); v.Cheia.style.width = Length.Percent(k * 100); v.Cheia.style.backgroundColor = e.F.chefe ? DoChefe : e.Frio > 0 ? H("#5fd0ff") : k > 0.6f ? Cheia : k > 0.3f ? Media : Pouca;
             }
             for (; n < _vidas.Count; n++) if (_vidas[n].Usada) { _vidas[n].Usada = false; Ve(_vidas[n].R, false); }
             // escudo

@@ -113,6 +113,8 @@ namespace TorreDasRunas
             }
             _zv = Mathf.MoveTowards(_zv, ligado ? 1 : 0, dt * (ligado ? 6 : 3)); if (_zv > 0 && !_zum.isPlaying) _zum.Play(); if (_zv <= 0) { _zum.Stop(); return; } _zum.volume = Volume * _zv * 0.55f; _zum.pitch = 0.85f + 0.45f * pos;
         }
+        /// <summary>Folha do livro virando: um sopro de papel que sobe e assenta.</summary>
+        public void Folha() { Faz("folha", 0.5f, b => { Chiado(b, 0, 900, 4200, 0.1f, 0.26f); Chiado(b, 0.2f, 3800, 700, 0.13f, 0.24f); }); }
         public void Despertar() { Toca("despertar", 0.14f, 2.4f, 0.16f, 48, 55, 60, 64, 67, 72, 79, 84); }
     }
 }

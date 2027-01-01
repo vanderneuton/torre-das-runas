@@ -17,4 +17,6 @@ poe('melhorias', 'ritmo', desc='O combo de toques vai até 75 toques seguidos (a
 poe('melhorias', 'transe', desc='O combo vai até 100 toques (até ×3), o prêmio cresce junto e ele espera um pouco mais entre um toque e outro.')
 # sem a Fenda das Sombras e os Nós de Ley restam 148 conquistas: o último selo pede todas
 poe('melhorias', 'selo30', req='Ganhe todas as 148 conquistas', cond=[{'t': 'conquistas', 'id': '', 'n': 148}])
+# o Manto de Aldren, prêmio de quem lê o livro História da Torre inteiro
+if not any(c['id'] == 'aldren' for c in D['cosmeticos']): D['cosmeticos'].insert(max(i for i, c in enumerate(D['cosmeticos']) if c['tipo'] == 0) + 1, {'id': 'aldren', 'tipo': 0, 'nome': 'Manto de Aldren', 'meta': 'Leia o livro inteiro da História da Torre', 'conta': 'historia', 'n': 21, 'festa': False, 'placa': '#4a5470', 'cores': ['#4a5470', '#343c54', '#8a2230', '#c9d0e2']})
 F.write_text(json.dumps(D, ensure_ascii=False, indent=1), encoding='utf8'); print('dados ajustados')

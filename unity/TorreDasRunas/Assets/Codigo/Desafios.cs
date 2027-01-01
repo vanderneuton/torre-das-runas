@@ -31,7 +31,7 @@ namespace TorreDasRunas
         public void Escolhe(string id) { if (!DesafiosAbertos || Venceu(id) || Des.agora == id) return; Des.proximo = Des.proximo == id ? "" : id; }
         public void Desiste() { Des.agora = ""; }
         public void LigaPremio(string id) { if (!Des.desligados.Remove(id)) Des.desligados.Add(id); }
-        public void VenceuHorda(int n) { if (n > Des.horda) Des.horda = n; }
+        public void VenceuHorda(int n) { if (n > Des.horda) Des.horda = n; VoltaPagina(); }
         /// <summary>Se a meta foi cumprida, a regra some e o prêmio fica. Devolve o desafio vencido agora.</summary>
         public DadoDesafio ConfereDesafio() { if (Des.agora == "") return null; var d = DesafioDe(Des.agora); if (Des.horda < AlvoDe(d)) return null; Des.agora = ""; Des.vencidos.Add(d.id); return d; }
         /// <summary>Mestre de Armas: compra o mais barato entre feitiços e Melhorias da Torre.</summary>

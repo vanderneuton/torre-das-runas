@@ -1,0 +1,160 @@
+{
+ "capitulos": [
+  {
+   "titulo": "A Primeira Torre",
+   "quem": "Ilvara",
+   "paginas": [
+    {
+     "horda": 1,
+     "marco": 0,
+     "texto": "Meu nome é Ilvara. Cheguei a este morro com um cristal do tamanho de uma noz e nenhum juízo. Plantei o cristal na terra, e de manhã havia uma torre em volta dele, com uma porta, três degraus e uma goteira. Escrevo para o caso de alguém, um dia, achar esta torre e querer saber de onde ela veio.",
+     "quem": "Ilvara"
+    },
+    {
+     "horda": 3,
+     "marco": 0,
+     "texto": "Não vim sozinha. Meu irmão Morvan sabe mais feitiços do que eu e lembra disso em toda conversa. {N} não sabe nenhum. Ele carrega a espada, conserta a goteira e dá metade do jantar para uma raposinha que apareceu na porta. Somos três e meio. Acho que basta para fundar um reino.",
+     "quem": "Ilvara"
+    },
+    {
+     "horda": 5,
+     "marco": 0,
+     "texto": "O cristal cresce quando tocamos nele. Morvan quer saber quanto ele aguenta. Eu quero saber o que ele é. Ontem encostei o ouvido e escutei a voz da minha mãe, que morreu há anos, cantando uma música que eu tinha esquecido. O cristal não guarda só mana. Guarda lembranças.",
+     "quem": "Ilvara"
+    },
+    {
+     "horda": 8,
+     "marco": 0,
+     "texto": "Contei a Morvan sobre as lembranças. Ele ficou quieto, e Morvan nunca fica quieto. Depois perguntou: “Se ele guarda o que foi esquecido, será que devolve quem foi perdido?” {N} riu, achando que era brincadeira. Eu conheço meu irmão. Não era.",
+     "quem": "Ilvara"
+    }
+   ]
+  },
+  {
+   "titulo": "O Guarda da Porta",
+   "quem": "Ilvara",
+   "paginas": [
+    {
+     "horda": 0,
+     "marco": 2,
+     "texto": "Morvan abriu o cristal numa noite sem lua. Queria trazer nossa mãe de volta. O que saiu foi uma fumaça fria, sem forma, com fome. Passou pela sala, e a vela esqueceu como se acende. Passou pelo jardim, e as flores esqueceram a cor. Nós a chamamos de Névoa, porque ninguém achou um nome pior.",
+     "quem": "Ilvara"
+    },
+    {
+     "horda": 12,
+     "marco": 0,
+     "texto": "A Névoa come lembranças. Os lobos que ela tocou não sabem mais que são lobos, só que têm fome. Os soldados que mandamos à floresta voltaram à noite, puro osso, e atacaram a torre em que moravam. Agora eu sei o que são os monstros. São todos os que se esqueceram.",
+     "quem": "Ilvara"
+    },
+    {
+     "horda": 15,
+     "marco": 0,
+     "texto": "Só há um jeito de fechar o cristal: dar a ele uma lembrança grande o bastante para tapar o buraco. A maior que alguém tem é a de si mesmo, o rosto e o nome. Eu ia dar a minha. {N} segurou minha mão. “Você sabe consertar o mundo”, ele disse. “Eu só sei guardar a porta.”",
+     "quem": "Ilvara"
+    },
+    {
+     "horda": 0,
+     "marco": 3,
+     "texto": "Ele encostou a testa no cristal, e a luz levou tudo: o rosto, o riso, o nome. O buraco fechou. O homem que se levantou não me conhecia. Pegou a espada e foi andando para dentro da Névoa. A raposinha chorou até de manhã. Tento escrever como ele se chamava, e no papel só aparece um borrão.",
+     "quem": "Ilvara"
+    }
+   ]
+  },
+  {
+   "titulo": "O Rei da Névoa",
+   "quem": "Morvan",
+   "paginas": [
+    {
+     "horda": 20,
+     "marco": 0,
+     "texto": "Esta página é minha, irmã. Você me mandou embora, e com razão. Entrei na Névoa para desfazer o que fiz. Já são três dias andando dentro dela. Para não esquecer quem sou, escrevo meu nome na manga. Morvan. Morvan. Morvan.",
+     "quem": "Morvan"
+    },
+    {
+     "horda": 25,
+     "marco": 0,
+     "texto": "Descobri um segredo: a Névoa obedece a quem não tem mais nada que ela queira comer. Dei a ela o medo, depois o sono, depois o calor das mãos. Meus dedos ficaram só osso. Escrevem até melhor assim. Não me lembro por que comecei a escrever.",
+     "quem": "Morvan"
+    },
+    {
+     "horda": 0,
+     "marco": 4,
+     "texto": "Há aqui um cavaleiro sem rosto. Ele anda em círculos e sempre para virado para a torre. A cada cinco noites tenta voltar para lá, e os monstros vão atrás. Da muralha, devem achar que é um ataque. Deixo que achem.",
+     "quem": "Morvan"
+    },
+    {
+     "horda": 30,
+     "marco": 0,
+     "texto": "Há uma coroa na minha cabeça. Não sei quem a pôs. Os mortos me chamam de Lich, e a palavra serve. Na manga da minha roupa há um nome escrito muitas vezes. Deve ser de alguém que eu venci.",
+     "quem": "Morvan"
+    }
+   ]
+  },
+  {
+   "titulo": "O Que o Cristal Lembra",
+   "quem": "Ilvara",
+   "paginas": [
+    {
+     "horda": 0,
+     "marco": 5,
+     "texto": "Estou velha, e a torre também. Quando ela não aguenta mais, o cristal a desfaz e começa outra, do primeiro degrau. Chamei isso de Despertar. Da torre que some ficam umas pedrinhas gravadas, as Runas Ancestrais. Elas são tudo o que a torre viveu e não quis esquecer.",
+     "quem": "Ilvara"
+    },
+    {
+     "horda": 40,
+     "marco": 0,
+     "texto": "Vou deixar o cristal dormindo até que chegue alguém de mão leve e muita paciência. Você, que está lendo: se a torre acordou com o seu toque, ela escolheu você. Perdoe a goteira. Ela volta em toda torre, e nunca descobri por quê.",
+     "quem": "Ilvara"
+    },
+    {
+     "horda": 0,
+     "marco": 6,
+     "texto": "Agora quem escreve sou eu, o mago que acordou a torre. Achei o livro de Ilvara com a tinta apagada, e ela volta um pouco a cada horda que a torre vence. Esta noite o Cavaleiro Sem Rosto chegou perto da muralha, e a minha raposa correu até ele, abanando o rabo. Ele baixou a espada, só por um instante. Quantos anos tem esta raposa?",
+     "quem": "O mago"
+    },
+    {
+     "horda": 42,
+     "marco": 0,
+     "texto": "Não sei quem sou. A moça deste livro parece que me conhecia. Guardo a porta porque a minha mão lembra. Quando a raposa chega, me dá vontade de dividir o jantar, e eu nem janto. Se alguém ler isto, me diga o meu nome.",
+     "quem": "O cavaleiro"
+    },
+    {
+     "horda": 45,
+     "marco": 0,
+     "texto": "Encostei o ouvido no cristal, como Ilvara ensinou, e esperei a noite inteira. Perto do amanhecer escutei alguém rindo e martelando uma goteira. Depois a voz dela, longe, chamando todo mundo para jantar. Chamando pelo nome. Aldren. O nome dele é Aldren.",
+     "quem": "O mago"
+    }
+   ]
+  },
+  {
+   "titulo": "A Porta Aberta",
+   "quem": "O mago",
+   "paginas": [
+    {
+     "horda": 50,
+     "marco": 0,
+     "texto": "Folheei o livro desde o começo. Os borrões sumiram, e em cada mancha agora está escrito Aldren. A Névoa só consegue guardar o que ninguém lembra. Tanto fogo, tanto raio, e o que ela mais teme é que alguém diga um nome.",
+     "quem": "O mago"
+    },
+    {
+     "horda": 0,
+     "marco": 7,
+     "texto": "Ele veio com a horda, e desci até a porta com a raposa na frente. O Cavaleiro ergueu a espada. Eu disse: “Aldren, o jantar está na mesa.” A espada caiu no chão. Dentro do elmo vazio apareceram, devagar, dois olhos muito cansados. “Ilvara?”, ele perguntou.",
+     "quem": "O mago"
+    },
+    {
+     "horda": 55,
+     "marco": 0,
+     "texto": "Contei tudo a ele no terceiro degrau, com a raposa no colo. A Névoa perdeu o homem, mas ficou com a armadura, e vai mandá-la de volta noite após noite. Agora ela vem vazia, então pode bater sem dó. Aldren diz que ela sempre apertou nos ombros.",
+     "quem": "O mago"
+    },
+    {
+     "horda": 60,
+     "marco": 0,
+     "texto": "Falta Morvan. Aldren acha que ainda dá tempo: no fundo da Névoa, numa manga rasgada, há um nome escrito muitas vezes. Até lá, a torre fica acesa. Aldren consertou a goteira, e ela já voltou. Deixo o resto do livro em branco, porque daqui em diante a história é nossa.",
+     "quem": "O mago"
+    }
+   ]
+  }
+ ]
+}

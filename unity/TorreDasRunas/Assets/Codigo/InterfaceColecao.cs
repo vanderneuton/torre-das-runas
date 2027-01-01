@@ -10,7 +10,7 @@ namespace TorreDasRunas
         public Action<string> AoCaminho; public Action AoMudarTregua;
 
         // ---------- Colecionáveis ----------
-        string AssinaDaColecao() { string s = ""; foreach (int l in _e.E.reliquias) s += "," + l; foreach (int l in _e.E.bestiario) s += "," + l; return s + AssinaDoAtlas() + "C" + _e.Conquistas + string.Join(",", _gruposAbertos); }
+        string AssinaDaColecao() { string s = ""; foreach (int l in _e.E.reliquias) s += "," + l; foreach (int l in _e.E.bestiario) s += "," + l; return s + "H" + _e.PaginasAchadas + "." + _e.PorLer + AssinaDoAtlas() + "C" + _e.Conquistas + string.Join(",", _gruposAbertos); }
         static string Pct1(double v) { v *= 100; return (Math.Abs(v - Math.Round(v)) < 0.05 ? Math.Round(v).ToString() : v.ToString("0.0").Replace('.', ',')) + "%"; }
         VisualElement Carta(VisualElement pai, string icone, Color fundo, string cima, string nome, bool tem)
         {

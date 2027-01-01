@@ -5,7 +5,7 @@ from icones import *
 PELE, BRANCO, TINTA = '#ff8a2e', '#fff8ee', '#241a40'
 C = {'b_opc_atlas': ('base', *[f'g{i}' for i in range(30)]), 'b_opc_fish': ('livro', 'rabo', 'peixe'), 'b_opc_des': ('base', 'fogo'), 'b_opc_ceu': ('lua', 'estrela'), 'b_opc_evo': ('caudas', 'cabeca'), 'b_opc_ppet': ('cabeca', 'pincel'), 'b_opc_hat': ('cabeca', 'chapeu'),
      'b_opc_mem': ('base', 'cristal', 'm0', 'm1', 'm2', 'm3', 'm4'), 'b_opc_selo': ('base', 'pena'), 'b_opc_equ': ('base', 'cajado'), 'b_opc_esp': ('espelho', 'vulto'), 'b_opc_up': ('alvo', 'flecha'), 'b_opc_daily': ('base', 'v0', 'v1', 'v2', 'lapis'), 'b_opc_contr': ('papel', 'assina', 'carimbo', 'pena'),
-     'b_opc_gar': ('base', 'f0', 'f1', 'f2'), 'b_opc_alq': ('fogo', 'base'), 'b_opc_reino': ('base', 'pas'), 'b_opc_alqr': ('base', 'liquido', 'relogio')}
+     'b_opc_hist': ('base', 'pena'), 'b_opc_gar': ('base', 'f0', 'f1', 'f2'), 'b_opc_alq': ('fogo', 'base'), 'b_opc_reino': ('base', 'pas'), 'b_opc_alqr': ('base', 'liquido', 'relogio')}
 def disco(p, r, g, c, lados=40, **k): torno(p, [(r, -g / 2), (r, g / 2)], c, lados, (90, 0, 0), **k)
 def aro(p, r, g, c, n=40, **k): tubo([(p[0] + r * math.cos(R(a)), p[1], p[2] + r * math.sin(R(a))) for a in (360 * i / n for i in range(n + 1))], g, c, **k)
 def oval(p, x, z, g, c, **k): placa(p, [(x * math.cos(R(a)), z * math.sin(R(a))) for a in range(0, 360, 12)], g, c, **k)
@@ -53,6 +53,21 @@ def b_opc_atlas():
     elif icones.SO[0] == 'g': _globo(int(icones.SO[1:]) * 4)
     marca('meio', -.04, -.7, .2)
 
+# o livro História da Torre: fechado, com o cristal na capa e a pena de Ilvara
+@icone(1.2, cima=8)
+def b_opc_hist():
+    if faz('base'):
+        with grupo((-.06, .1, -.04), (0, 0, 15)):
+            caixa((.05, 0, 0), (1.42, .34, 1.84), cor(CREME), chanfro=.03); tubo([(-.74, 0, -.98), (-.74, 0, .98)], .25, cor('#6a2416', 1), 16)
+            for k in (-.06, .06): caixa((.78, k, 0), (.03, .02, 1.78), cor('#c9ad7a'), linha=0)
+            for s in (-1, 1): caixa((.02, s * .22, 0), (1.56, .11, 2.0), cor('#a8392a', 1), chanfro=.05)
+            for z in (-.62, .62): tubo([(-.74, 0, z - .05), (-.74, 0, z + .05)], .285, cor(OURO, 1), 18)
+            for x, z in ((.68, .86), (.68, -.86)): caixa((x, -.24, z), (.26, .14, .3), cor(OURO, 1), chanfro=.03)
+            placa((.06, -.29, 0), redondo([(-.5, -.72), (.5, -.72), (.5, .72), (-.5, .72)], .12, 4), .03, cor(OURO2, 1), chanfro=.01, linha=0); placa((.06, -.31, 0), redondo([(-.44, -.66), (.44, -.66), (.44, .66), (-.44, .66)], .1, 4), .04, cor('#8a2a1e', 1), chanfro=.01, linha=0)
+            placa((.06, -.38, 0), [(0, -.56), (.32, .16), (0, .54), (-.32, .16)], .14, cor(MANA, 1), chanfro=.05); placa((-.05, -.47, .2), [(0, -.1), (.1, .02), (.02, .2), (-.09, .0)], .02, cor('#e6fffa', aceso=True), chanfro=0, linha=0)
+    if faz('pena'):
+        with grupo((.5, -.62, -.9), (0, 24, 0), 1.06): torno((0, 0, -.02), [(0, 0), (.07, .2)], cor(OURO, 1), 12); placa((0, 0, .2), curva([(0, 0), (-.2, .28), (-.24, .74), (.02, 1.2), (.22, .8), (.2, .3)], 5, True), .08, cor('#f4f0ff', 1), chanfro=.02); tubo([(0, -.05, .16), (0, -.05, 1.3)], .024, cor('#9a8fd0'), 8, linha=0)
+    marca('ponta', .5, -.62, -.9)
 @icone(1.2, cima=6)
 def b_opc_fish():
     if faz('livro'):

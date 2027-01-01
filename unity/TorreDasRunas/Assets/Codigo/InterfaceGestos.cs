@@ -11,7 +11,7 @@ namespace TorreDasRunas
         class Gesto { public VisualElement Q, Foto, Luz; public VisualElement[] Pecas; public string[] Nomes; public int Usa; public string Id; public float T = -1, L, A, Dura; public bool Sob; public VisualElement[] Partes; }
         // desenhos com partes que se mexem sozinhas (ferramentas/arte/icones.py); juntas e paradas, são iguais ao desenho inteiro
         static readonly Dictionary<string, string[]> PartesDe = new Dictionary<string, string[]> { { "forja", new[] { "base", "martelo" } }, { "fus", new[] { "arcos", "verde", "rosa", "azul", "roxa" } }, { "spells", new[] { "base", "fogo", "raio", "gelo" } }, { "cps", new[] { "sol", "cristal", "dez" } },
-            { "atlas", new[] { "base", "g0" } }, { "fish", new[] { "livro", "rabo", "peixe" } }, { "des", new[] { "base", "fogo" } }, { "ceu", new[] { "lua", "estrela" } }, { "evo", new[] { "caudas", "cabeca" } }, { "ppet", new[] { "cabeca", "pincel" } }, { "hat", new[] { "cabeca", "chapeu" } },
+            { "atlas", new[] { "base", "g0" } }, { "fish", new[] { "livro", "rabo", "peixe" } }, { "hist", new[] { "base", "pena" } }, { "des", new[] { "base", "fogo" } }, { "ceu", new[] { "lua", "estrela" } }, { "evo", new[] { "caudas", "cabeca" } }, { "ppet", new[] { "cabeca", "pincel" } }, { "hat", new[] { "cabeca", "chapeu" } },
             { "mem", new[] { "base", "cristal", "m0", "m1", "m2", "m3", "m4" } }, { "selo", new[] { "base", "pena" } }, { "equ", new[] { "base", "cajado" } }, { "esp", new[] { "espelho", "vulto" } }, { "up", new[] { "alvo", "flecha" } }, { "daily", new[] { "base", "v0", "v1", "v2", "lapis" } }, { "contr", new[] { "papel", "assina", "carimbo", "pena" } },
             { "gar", new[] { "base", "f0", "f1", "f2" } }, { "alq", new[] { "fogo", "base" } }, { "reino", new[] { "base", "pas" } }, { "alqr", new[] { "base", "liquido", "relogio" } } };
         // em que altura da pilha de partes entra o desenho de luz (linhas, raios): embaixo da pena e do lápis, por exemplo
@@ -79,6 +79,7 @@ namespace TorreDasRunas
                 case "esp": { float q = Seno(Trecho(k, 0, 0.9f)), z = 1 + 0.2f * q; Estica(v[1], s, 0, 0.2f, z, z); break; } // o vulto vem para a frente do vidro
                 case "up": { float a = Macio(Trecho(k, 0, 0.42f)), b = Trecho(k, 0.46f, 0.56f), d = 0.3f * a * (1 - b * b); Anda(v[1], s, 0.743f * d, -0.669f * d); float q = Trecho(k, 0.56f, 1), z = 1 - 0.08f * Mathf.Sin(q * 14) * (1 - q); Estica(v[0], s, -0.05f, 0.04f, z, z); if (q > 0) Gira(v[1], s, -0.075f, 0.013f, 7 * Mathf.Sin(q * 30) * (1 - q)); break; } // a flecha sai, volta voando e fica tremendo no alvo
                 case "daily": { var o = Lapis(k, out int q, out float f) - PVisto[2] - new Vector2(0, 0.4186f); Anda(v[4], s, o.x, o.y); for (int i = 0; i < 3; i++) v[1 + i].style.opacity = k < 0.1f ? 1 - k / 0.1f : i < q || i == q && f >= 1 ? 1 : 0; break; } // o lápis faz os três vistos
+                case "hist": { float a = Mathf.Sin(k * Mathf.PI); Roda(v[1], s, 0, 0, 7 * Mathf.Sin(k * Mathf.PI * 6) * a, true); Anda(v[1], s, -0.3f * a + 0.05f * Mathf.Sin(k * Mathf.PI * 14) * a, -0.3f * a); break; } // a pena escreve na capa
                 case "contr":
                 {
                     float n = Trecho(k, 0.1f, 0.6f) * 6; var o = k < 0.1f ? Vector2.Lerp(PNome[6], PNome[0], Macio(k / 0.1f)) : NoNome(n); o -= PNome[6]; Anda(v[3], s, o.x, o.y); v[1].style.opacity = k < 0.1f ? 1 - k / 0.1f : n >= 6 ? 1 : 0;
@@ -94,7 +95,7 @@ namespace TorreDasRunas
         {
             switch (id)
             {
-                case "forja": return 0.62f; case "list": case "spells": return 1.1f; case "castelo": case "des": case "cps": return 1.2f; case "fus": return 1.9f; case "path": return 0.7f; case "atlas": return 2.4f; case "fish": case "gar": case "arvore": case "lib": case "equ": return 2.2f; case "mem": return 2.8f; case "selo": return 3; case "daily": return 2.6f; case "contr": return 2.6f;
+                case "forja": return 0.62f; case "list": case "spells": return 1.1f; case "castelo": case "des": case "cps": return 1.2f; case "fus": return 1.9f; case "path": return 0.7f; case "atlas": return 2.4f; case "fish": case "hist": case "gar": case "arvore": case "lib": case "equ": return 2.2f; case "mem": return 2.8f; case "selo": return 3; case "daily": return 2.6f; case "contr": return 2.6f;
                 case "reino": return 3.2f; case "alq": case "alqr": case "mage": case "evo": case "ppet": case "esp": case "hat": return 1.9f; case "relic": case "achs": case "ceu": case "up": case "fest": case "pexp": return 1.6f; case "fam": case "upg": case "war": case "rel": case "awk": case "pet": case "tre": case "ati": case "cos": case "arm": case "pact": return 0.8f; default: return 0.48f;
             }
         }

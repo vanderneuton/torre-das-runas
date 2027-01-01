@@ -9019,6 +9019,22 @@
    ]
   },
   {
+   "id": "aldren",
+   "tipo": 0,
+   "nome": "Manto de Aldren",
+   "meta": "Leia o livro inteiro da História da Torre",
+   "conta": "historia",
+   "n": 21,
+   "festa": false,
+   "placa": "#4a5470",
+   "cores": [
+    "#4a5470",
+    "#343c54",
+    "#8a2230",
+    "#c9d0e2"
+   ]
+  },
+  {
    "id": "natural",
    "tipo": 1,
    "nome": "Pelagem Natural",

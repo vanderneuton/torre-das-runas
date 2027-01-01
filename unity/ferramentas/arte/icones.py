@@ -9,7 +9,7 @@ OURO, OURO2, ROXO, ROXO2, PEDRA, PEDRA2, CREME = '#ffc02e', '#ffdf7a', '#6d3fe0'
 AZUL, CIANO, ROSA, VERM, FOGO, MADEIRA, BREU, MANA = '#3f7ff0', '#6fe8ff', '#ff5fa2', '#e23a4e', '#ff7a1e', '#94572b', '#241a40', '#38dcc0'
 I = {}
 # ícones com partes que se mexem sozinhas no jogo: cada parte vira uma imagem, do mesmo tamanho e no mesmo lugar do desenho inteiro
-CAMADAS = {'b_opc_forja': ('base', 'martelo'), 'b_opc_fus': ('arcos', 'verde', 'rosa', 'azul', 'roxa'), 'b_opc_spells': ('base', 'fogo', 'raio', 'gelo')}
+CAMADAS = {'b_opc_forja': ('base', 'martelo'), 'b_opc_fus': ('arcos', 'verde', 'rosa', 'azul', 'roxa'), 'b_opc_spells': ('base', 'fogo', 'raio', 'gelo'), 'b_opc_combo': ('sol', 'cristal', 'dez')}
 SO = None
 def faz(nome): return SO is None or SO == nome
 def icone(meia=1.12, **k):
@@ -147,7 +147,7 @@ def b_bencao():
         for x in (-.42, .42): torno((x, -.1, .72), [(.09, 0), (.09, .32)], cor(OURO, 1), 14)
         estrela3d((0, -.4, -.2), .54, cor(OURO, 1))
     brilhos((.86, .8, .18, '#ffffff'), (-.86, -.66, .14, CIANO))
-@icone(1.2, cima=16)
+@icone(1.6, cima=16)
 def b_volta_torre():
     torno((0, 0, -1.0), [(.98, 0), (.94, .14), (.8, .2)], cor('#5fc24e'), 32); torre((0, 0, -.84), .46, 1.16, teto=None, ameias=7); gema((0, 0, .72), .2, .4, cor(CIANO, 1), 6)
     P = [(x * 1.08, -1.5, z * .5 - .78) for x, _, z in arco(1, 176, 332, 24)]; tubo(P, [.05, .15], cor(OURO, 1)); placa((1.02, -1.5, -.84), [(-.32, -.2), (.32, -.2), (0, .34)], .24, cor(OURO, 1), (0, 14, 0), chanfro=.03)
@@ -170,10 +170,14 @@ def b_pet_almofada():
 
 @icone(1.2, cima=0)
 def b_opc_combo():
+  if faz('sol'):
     placa((0, .5, 0), estrela(1.12, .72, 14, 97), .1, cor(FOGO, aceso=True), chanfro=0); placa((0, .4, 0), estrela(.86, .74, 14, 84), .1, cor('#ffd23e', aceso=True), chanfro=0, linha=0)
     for i, (r, c) in enumerate(((.62, ROXO), (.44, '#a987ff'))): torno((0, -.1 - i * .12, 0), [(r, -.05), (r, .05)], cor(c), 40, (90, 0, 0), linha=.03 if i == 0 else 0)
+  if faz('cristal'):
     gema((0, -.75, .02), .34, .66, cor(CIANO, 1), 6, (0, 14, 0))
+  if faz('sol'):
     for x, z, a in ((-.84, .1, 78), (-.62, .66, 40), (.84, .1, -78), (.62, .66, -40)): placa((x * 1.02, -.9, z * 1.02), [(-.07, -.16), (.07, -.16), (.11, .16), (-.11, .16)], .1, cor('#ffffff', aceso=True), (0, -a if False else (-a if a else 0), 0), chanfro=.02)
+  if faz('dez'):
     with grupo((.5, -1.0, -.66), (0, 0, 0), .9):
         for a in (45, -45): caixa((-.36, 0, 0), (.44, .14, .13), cor(OURO, 1), (0, a, 0), .03)
         tubo([(.02, 0, .12), (.14, 0, .23), (.14, 0, -.24)], .06, cor(OURO, 1))
@@ -216,8 +220,20 @@ def apara(p, px=256, folga=5, iguais=()):
     for o in (p, *iguais): i = Image.open(o).convert('RGBA').crop(cx).convert('RGBa'); i = i.resize((round(i.width * e), round(i.height * e)), Image.LANCZOS).convert('RGBA'); q = Image.new('RGBA', (px, px)); q.paste(i, ((px - i.width) // 2, (px - i.height) // 2)); q.save(o, optimize=True)
 
 
-if __name__ == '__main__':
-    for k in (sys.argv[1:] or I):
-        f, a = I[k]; a['meia'] *= 1.3; L = []
-        for SO in (None, *CAMADAS.get(k, ())): novo(); f(); p = SAI / (k + (f'_{SO}' if SO else '') + '.png'); foto(p, 420, **a); L.append(p)
-        apara(L[0], iguais=L[1:])
+PONTOS = {}  # pontos do desenho que a animação precisa saber (onde o raio chega, onde a pena encosta...), em fração do tamanho a partir do meio
+_marcas = {}
+def marca(nome, x, y, z): _marcas[nome] = (x, y, z)
+
+
+def gera(nomes, camadas=CAMADAS, px=256):
+    from PIL import Image
+    global SO
+    for k in nomes:
+        f, a = I[k]; a = dict(a); a['meia'] *= 1.3; n = a.pop('px', px); L = []; _marcas.clear()
+        for SO in (None, *camadas.get(k, ())): novo(); f(); p = SAI / (k + (f'_{SO}' if SO else '') + '.png'); foto(p, 420, **a); L.append(p)
+        c = R(a.get('cima', 14)); cx = Image.open(L[0]).convert('RGBA').getchannel('A').point(lambda v: 255 * (v > 8)).getbbox(); e = (n - 10) / max(cx[2] - cx[0], cx[3] - cx[1]) / n; PONTOS[k] = {m: (round((210 + x / a['meia'] * 210 - (cx[0] + cx[2]) / 2) * e, 3), round((210 - (y * math.sin(c) + z * math.cos(c)) / a['meia'] * 210 - (cx[1] + cx[3]) / 2) * e, 3)) for m, (x, y, z) in _marcas.items()}
+        SO = None; apara(L[0], n, iguais=L[1:])
+        if PONTOS[k]: print(k, PONTOS[k])
+
+
+if __name__ == '__main__': gera(sys.argv[1:] or I)

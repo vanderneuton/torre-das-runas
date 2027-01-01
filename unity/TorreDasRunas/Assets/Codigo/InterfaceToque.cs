@@ -55,6 +55,6 @@ namespace TorreDasRunas
         }
 
         /// <summary>Relevo de botão: a parte de cima clara e a de baixo escura, como uma peça de verdade.</summary>
-        static void Relevo(VisualElement e, float raio = 9) { var l = Ignora(new VisualElement()); l.style.position = Position.Absolute; l.style.left = l.style.right = 2; l.style.top = 1; l.style.height = Length.Percent(42); l.style.backgroundColor = new Color(1, 1, 1, 0.2f); Raio(l, raio - 1); var b = Ignora(new VisualElement()); b.style.position = Position.Absolute; b.style.left = b.style.right = 0; b.style.bottom = 0; b.style.height = 4; b.style.backgroundColor = new Color(0.03f, 0.02f, 0.12f, 0.24f); b.style.borderBottomLeftRadius = b.style.borderBottomRightRadius = raio; e.Insert(0, b); e.Insert(0, l); }
+        static void Relevo(VisualElement e, float raio = 9) { var l = Ignora(new VisualElement()); l.style.position = Position.Absolute; l.style.left = l.style.right = 2; l.style.top = 1; l.style.height = Length.Percent(42); l.style.backgroundColor = new Color(1, 1, 1, 0.2f); Raio(l, raio - 1); var b = Ignora(new VisualElement()); b.style.position = Position.Absolute; b.style.left = b.style.right = b.style.top = b.style.bottom = 0; b.style.borderBottomWidth = 4; b.style.borderBottomColor = new Color(0.03f, 0.02f, 0.12f, 0.24f); Raio(b, raio); /* beira inteira, e não uma tira: a tira deixava os cantos de baixo falhados */ e.Insert(0, b); e.Insert(0, l); }
     }
 }

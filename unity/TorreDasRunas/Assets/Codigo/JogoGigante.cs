@@ -11,7 +11,8 @@ namespace TorreDasRunas
         {
             _gig = new GiganteNoMundo(_c, mundo, _m, _e); _gig.AoPisar = () => { if (_m.OlhaGigante) _m.Treme(0.25f); };
             _gig.AoChegar = () => { if (_b.Ativa) return; _viuTroca = false; _som.Circulo(); _gig.Olha(6); _i.Faixa("O gigante chegou!", "Ele se ajoelhou na frente da torre. Toque nele para trocar.", Pedra); };
-            _i.AoVerGigante = () => { SaiDaCasa(); SaiDoLago(); SaiDoReino(); _som.Toque(); _gig.Olha(6); if (_e.GiganteChegou) { _viuTroca = true; _i.VeTroca(Frag); } };
+            _i.AoVerGigante = () => { SaiDaCasa(); SaiDoLago(); SaiDoReino(); _som.Toque(); if (_e.GiganteChegou) { _gig.Olha(6); _viuTroca = true; _i.VeTroca(Frag); } else _i.VeMissoes(Frag); };
+            _i.AoOlharGigante = () => _gig.Olha(6);
             _i.AoTrocar = i =>
             {
                 double v = _e.Troca(i, Frag); if (v <= 0) return; _gig.VaiEmbora(); _gig.Olha(6); _som.Circulo(); _m.Pulso = 1.5f; _ef.Estoura(_m.Cristal.position, 50, Pedra); var q = Tela(_m.Cristal.position); _i.Premio("+" + Numeros.Fmt(v) + (i == 1 ? " Fragmentos" : i == 3 ? " runas" : ""), q.z > 0 ? (Vector2)q : new Vector2(300, 300));

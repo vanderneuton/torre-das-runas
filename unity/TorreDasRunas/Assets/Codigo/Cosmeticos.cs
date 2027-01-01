@@ -21,7 +21,7 @@ namespace TorreDasRunas
             {
                 case "despertares": return E.despertares; case "afinidade": return Afinidade; case "erupcoes": return E.erupcoes; case "recorde": return E.recorde; case "abates": return E.abates; case "luz": case "trevas": return E.caminho == c.conta ? 1 : 0; case "refeicoes": return E.raposa.alimentada; case "bolhas": return E.raposa.achados; case "raposa": return NivelRaposa; case "colheitas": return E.jardim.colheitas; case "peixes": return Pescados; case "neve": return Mes == 12 ? 1 : 0;
                 case "coroa": if (E.despertares / 3.0 > E.recorde / 25.0) { de = 3; return E.despertares; } return E.recorde;
-                case "conquistas": return Conquistas; case "desafios": return Des.vencidos.Count; case "estrelas": return E.estrelas; case "fortaleza": return R.torres; case "carnaval": case "pascoa": case "saojoao": case "bruxas": case "natal": return E.festas[QualFesta(c.conta)].max;
+                case "conquistas": return E.conquistas.Count; case "desafios": return Des.vencidos.Count; case "estrelas": return E.estrelas; case "fortaleza": return R.torres; case "carnaval": case "pascoa": case "saojoao": case "bruxas": case "natal": return E.festas[QualFesta(c.conta)].max;
                 default: return 0;
             }
         }

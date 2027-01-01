@@ -22226,7 +22226,7 @@
    "id": "selo30",
    "nome": "Selo das Conquistas XXX",
    "desc": "Toques +10%.",
-   "req": "Ganhe 150 conquistas",
+   "req": "Ganhe todas as 148 conquistas",
    "tipo": "click",
    "mult": 1.1,
    "soma": 0,
@@ -22239,7 +22239,7 @@
     {
      "t": "conquistas",
      "id": "",
-     "n": 150
+     "n": 148
     }
    ]
   },

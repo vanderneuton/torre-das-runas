@@ -1,7 +1,7 @@
 // Faz no C# do Unity as mesmas contas que conferir-contas.js tirou do jogo original e compara uma por uma.
 using System; using System.Collections.Generic; using System.IO; using System.Text.Json; using TorreDasRunas;
 var op = new JsonSerializerOptions { IncludeFields = true, NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals }; var dados = JsonSerializer.Deserialize<Dados>(File.ReadAllText(args[0]), op); using var doc = JsonDocument.Parse(File.ReadAllText(args[1])); int n = 0, ruins = 0;
-bool Muda(string o) => o.EndsWith(" conselho 16") || o.EndsWith(" conquista rit1") || o.EndsWith(" conquista rit2") || o.EndsWith(" conquista rit3") || o.EndsWith(" janela do combo"); // o combo de toques do Unity é diferente de propósito
+bool Muda(string o) => o.EndsWith(" conselho 16") || o.EndsWith(" conquista rit1") || o.EndsWith(" conquista rit2") || o.EndsWith(" conquista rit3") || o.EndsWith(" janela do combo") || o.EndsWith(" selo30 liberada"); // o combo de toques do Unity é diferente de propósito
 void V(string o, double a, double b) { if (Muda(o)) return; n++; if (Math.Abs(a - b) > (o[0] == 'b' ? 1e-6 : 1e-9) * Math.Max(1, Math.Abs(b))) { if (ruins++ < 25) Console.WriteLine($"DIFERENTE {o}: Unity {a:R}, jogo {b:R}"); } }
 void T(string o, string a, string b) { n++; if (a != b) { if (ruins++ < 25) Console.WriteLine($"DIFERENTE {o}: Unity \"{a}\", jogo \"{b}\""); } }
 int k = 0; foreach (var c in doc.RootElement.GetProperty("casos").EnumerateArray())

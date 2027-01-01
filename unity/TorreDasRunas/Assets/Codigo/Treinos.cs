@@ -17,7 +17,9 @@ namespace TorreDasRunas
         /// <summary>A hora de agora, em segundos desde 1970: os bônus dos treinos acabam por ela.</summary>
         public double Agora;
         /// <summary>O treino Esferas de Mana saiu do jogo: as melhorias dele não aparecem mais (o que já foi comprado e os níveis ganhos continuam valendo até o Despertar).</summary>
-        public static bool Saiu(DadoMelhoria m) { return m.id.StartsWith("tr_esf", StringComparison.Ordinal); }
+        public static bool Saiu(DadoMelhoria m) { return m.id.StartsWith("tr_esf", StringComparison.Ordinal) || m.tipo == "rift" || m.tipo == "ley"; }
+        /// <summary>Conquistas da Fenda das Sombras e dos Nós de Ley, que saíram do jogo. O bônus de quem já tinha ganho continua valendo.</summary>
+        public static bool Saiu(DadoConquista c) { return c.meta.t == "rifts" || c.meta.t == "wisps" || c.meta.t == "leys" || c.meta.t == "leyMax"; }
         static double Arredonda(double x) { return Math.Floor(x + 0.5); }
         void AjeitaTreinos()
         {

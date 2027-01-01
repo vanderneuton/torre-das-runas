@@ -15,4 +15,6 @@ poe('melhorias', 'metronomo', desc='O combo de toques espera +0,3 s antes de zer
 poe('melhorias', 'batuta', desc='O Combo Completo dá o dobro de mana.', req='Complete 20 combos do cajado', tipo='combo', cond=meta(20))
 poe('melhorias', 'ritmo', desc='O combo de toques vai até 75 toques seguidos (até ×2,5 por toque) e o prêmio cresce junto.')
 poe('melhorias', 'transe', desc='O combo vai até 100 toques (até ×3), o prêmio cresce junto e ele espera um pouco mais entre um toque e outro.')
+# sem a Fenda das Sombras e os Nós de Ley restam 148 conquistas: o último selo pede todas
+poe('melhorias', 'selo30', req='Ganhe todas as 148 conquistas', cond=[{'t': 'conquistas', 'id': '', 'n': 148}])
 F.write_text(json.dumps(D, ensure_ascii=False, indent=1), encoding='utf8'); print('dados ajustados')

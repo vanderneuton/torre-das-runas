@@ -10,7 +10,7 @@ namespace TorreDasRunas
     {
         static Color H(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
         static readonly Color Tinta = H("#0b0d18"), Painel = H("#14283f"), CartaoAzul = H("#1f4c72"), Creme = H("#f6ecd2"), Verde = H("#7fe3d4"), Ouro = H("#f7c23e"), Azul = H("#2f6d96"), Rosa = H("#ff8fa8"), Botao = H("#8f5cf5"), Apagado = H("#8288a6"), Barra = H("#12152a");
-        static readonly string[] AbaNome = { "Familiares", "Melhorias", "Batalha", "Colecionáveis", "Despertar", "Mascote", "Treinos", "Atividades", "Cosméticos" }, AbaIcone = { "i_ab_fam", "i_ab_upg", "i_ab_war", "i_ab_rel", "i_ab_awk", "i_ab_pet", "i_ab_tre", "i_ab_lib", "i_ab_cos" };
+        static readonly string[] AbaNome = { "Familiares", "Melhorias", "Batalha", "Colecionáveis", "Despertar", "Mascote", "Treinos", "Atividades", "Cosméticos" }, AbaIcone = { "b_aba_fam", "b_aba_upg", "b_aba_war", "b_aba_rel", "b_aba_awk", "b_aba_pet", "b_aba_tre", "b_aba_lib", "b_aba_cos" };
 
         public Action<Vector2> AoTocar; public Action<float, float> AoArrastar; public Action<float> AoZoom; public Action<int, int> AoComprarFamiliar; public Action<DadoMelhoria> AoComprarMelhoria; public Action AoDespertar, AoSom, AoRecomecar, AoSair;
         public float Largura { get; private set; } public float Altura { get; private set; } // parte da tela coberta pelo painel

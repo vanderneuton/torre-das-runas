@@ -46,7 +46,7 @@ def aberto(s, x, y, z, w, d, g=0.0, capa='#8a3040'):
     with Lugar(s, x, y, z, g):
         s.caixa((0, .025, 0), (w * 1.06, .05, d * 1.08), capa, chanfro=0)
         for l in (-1, 1):
-            for q, (x0, x1, h0, h1) in enumerate(((0, .2, .05, .15), (.2, .45, .15, .15), (.45, 1, .15, .07))): s.poe(prisma([(l * x0 * w / 2, .04), (l * x1 * w / 2, .04), (l * x1 * w / 2, h1 * 1.1), (l * x0 * w / 2, h0 * 1.1)], -d / 2, d / 2), '#f0e2c2', '#fff8e4', chao=False)
+            f = [(l * a * w / 2, h) for a, h in ((0, .04), (1, .04), (1, .077), (.45, .165), (.2, .165), (0, .055))]; s.poe(prisma(f, -d / 2, d / 2), '#f0e2c2', '#fff8e4', chao=False)  # uma peça só: em pedaços, o contorno riscava a folha de preto
             for k in range(5): s.caixa((l * w * .27, .175 + 0 * k, -d * .33 + k * d * .15), (w * (.3 if k % 3 else .22), .012, .03), '#a08a78', chanfro=0)
 def estrela(r, x, y, k2=.45, n=5): return [(x + (r if k % 2 == 0 else r * k2) * math.sin(k * math.pi / n), y + (r if k % 2 == 0 else r * k2) * math.cos(k * math.pi / n)) for k in range(2 * n)]
 def gira8(bm): bm.transform(Matrix.Rotation(math.pi / 8, 4, 'Y')); return bm

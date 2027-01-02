@@ -437,7 +437,8 @@ pasto = [p for p in espalha(185, 300, 62, lambda x, z: livre(x, z, 12) * 1.0, 60
 
 # onde o povo trabalha: plantações perto do castelo e três consertos de estrada
 A['rotas'] += [dict(id='roca', p=[round(float(v), 2) for v in (x, alt(x, z), z, a, m, n_)]) for x, z, a, m, n_ in sorted(ROCA, key=lambda q: math.hypot(q[0], q[1]))[:22]]
-for q_, i in ((0, .13), (0, .47), (0, .8), (2, .6), (5, .55)): C, w = CAM[q_]; j = int(len(C) * i); d = C[j + 1] - C[j]; d /= np.hypot(*d); x, z = C[j] + np.array([d[1], -d[0]]) * (w + .4); A['rotas'].append(dict(id='conserto', p=[round(float(v), 2) for v in (x, alt(x, z), z, math.atan2(d[0], d[1]), 0, 0)]))
+# longe dos cruzamentos, onde passam as carroças
+for q_, i in ((0, .13), (0, .47), (0, .8), (8, .3), (8, .55)): C, w = CAM[q_]; longe = lambda j: min(np.hypot(*(CAM[k][0] - C[j]).T).min() for k in range(len(CAM)) if k != q_); j = int(len(C) * i); j = next((v for f in range(90) for v in (j + f, j - f) if 2 < v < len(C) - 3 and longe(v) > 15), j); d = C[j + 1] - C[j]; d /= np.hypot(*d); x, z = C[j] + np.array([d[1], -d[0]]) * (w + 1.6); A['rotas'].append(dict(id='conserto', p=[round(float(v), 2) for v in (x, alt(x, z), z, math.atan2(d[0], d[1]), 0, 0)]))
 
 # torres da muralha: ocas, com a porta aberta no chão, a escada por dentro e um vão para cada lado do caminho de cima
 TORRE = torre_do_muro.torre(); S.A['mats'].append({**S.A['mats'][83], 'linha': 1}); DENTRO = len(S.A['mats']) - 1; TORRE = [S.nova(m) for m in TORRE]; TORRES = {}

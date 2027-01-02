@@ -23,7 +23,7 @@ namespace TorreDasRunas
     /// <summary>O mundo que anda sozinho: viajantes, carroças e cavaleiros nas estradas, aldeões na roça e no conserto da estrada, barcos, ovelhas e cervos, fogos nas aldeias e raios na Fortaleza Sombria.</summary>
     public class MundoVivo
     {
-        class Anda { public Transform T; public Transform[] Perna; public Transform Rodas, Cabeca, Rabo; public Trilho R; public float S, V, Lado, Alto, Fase; public int Sentido, Tipo; } // 0 a pé, 1 carroça, 2 a cavalo
+        class Anda { public Transform T; public Transform[] Perna; public Transform Rodas, Cabeca, Rabo; public Trilho R; public float S, V, Lado, Alto, Fase, Abre; public int Sentido, Tipo; } // 0 a pé, 1 carroça, 2 a cavalo
         class Lavra { public Transform T, F; public Vector3 P; public float Yaw, Fase, Vem; public float[] Q; }
         class Bicho { public bool Perto; public Transform T; public Vector3 C, P, Alvo; public float Espera, V, Pulo, Fase; }
         class Fogo { public Vector3 P; public float T; public Color C; }
@@ -67,7 +67,10 @@ namespace TorreDasRunas
             foreach (var a in _anda)
             {
                 a.S += a.V * a.Sentido * dt; if (!a.R.Roda) { float de = a.R.NoRaio(128), ate = a.R.L - 16; if (a.S > ate) { a.S = ate; a.Sentido = -1; } if (a.S < de) { a.S = de; a.Sentido = 1; } }
-                var p = a.R.Em(a.S, a.Sentido, out var d); var lado = Vector3.Cross(Vector3.up, d).normalized; float f = t * a.V * (a.Tipo == 0 ? 2.2f : 1.3f) + a.Fase; p += lado * a.Lado; float pulo = a.Tipo == 0 ? Mathf.Abs(Mathf.Sin(f)) * 0.3f : a.Tipo == 1 ? Mathf.Abs(Mathf.Sin(f)) * 0.08f : Mathf.Abs(Mathf.Sin(f)) * 0.7f;
+                var p = a.R.Em(a.S, a.Sentido, out var d); var lado = Vector3.Cross(Vector3.up, d).normalized; float f = t * a.V * (a.Tipo == 0 ? 2.2f : 1.3f) + a.Fase; p += lado * a.Lado;
+                float abre = 0; foreach (var q in ReinoNoMundo.NaEstrada) { var r = p - q; r.y = 0; float u = Vector3.Dot(r, lado), falta = 4.6f - Mathf.Abs(u), perto = Mathf.Clamp01((15 - r.magnitude) / 6); if (falta > 0 && perto > 0) abre = (a.Abre != 0 ? Mathf.Sign(a.Abre) : u < 0 ? -1 : 1) * falta * perto; }
+                a.Abre = Mathf.MoveTowards(a.Abre, abre, dt * 4); p += lado * a.Abre; // abre passagem para a carroça do vilarejo
+                float pulo = a.Tipo == 0 ? Mathf.Abs(Mathf.Sin(f)) * 0.3f : a.Tipo == 1 ? Mathf.Abs(Mathf.Sin(f)) * 0.08f : Mathf.Abs(Mathf.Sin(f)) * 0.7f;
                 a.T.localPosition = p + Vector3.up * (0.12f + pulo); a.T.localRotation = Quaternion.Slerp(a.T.localRotation, Quaternion.LookRotation(a.Tipo == 0 ? d : d * -1), a.Alto == 0 ? 1 : Mathf.Min(1, dt * 5)) * (a.Tipo == 0 ? Quaternion.Euler(0, 0, 0) : Quaternion.identity); a.Alto = 1;
                 if (a.Tipo != 1) continue; if (a.Rodas != null) a.Rodas.localRotation = Eixo.XYZ(f * 0.8f, 0, 0); for (int i = 0; i < 4; i++) if (a.Perna[i] != null) a.Perna[i].localRotation = Eixo.XYZ(Mathf.Sin(f + (i == 0 || i == 3 ? 0 : Mathf.PI)) * 0.5f, 0, 0); if (a.Cabeca != null) a.Cabeca.localRotation = Eixo.XYZ(Mathf.Sin(f * 2) * 0.07f, 0, 0); if (a.Rabo != null) a.Rabo.localRotation = Eixo.XYZ(-0.35f, 0, Mathf.Sin(t * 5 + a.Fase) * 0.22f);
             }

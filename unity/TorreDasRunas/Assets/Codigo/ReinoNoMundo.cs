@@ -13,6 +13,8 @@ namespace TorreDasRunas
         class Parte { public CParte D; public Transform T; public float Fase; public bool Bateu; }
         class Vilarejo { public string Id; public CLugar L; public Transform T; public readonly Transform[] Camada = new Transform[6]; public readonly List<Parte> Partes = new List<Parte>(); public int Nivel = -1; public Transform Sobe; public float TS, Nevoa = -1; public Carroca C = new Carroca(); }
         class Carroca { public Transform T, Cabeca, Rodas, Rabo, Icone; public readonly Transform[] Perna = new Transform[4]; public string St = "fora"; public float Tempo, Andou, V, Vira, R; public Vector3 P; }
+        /// <summary>Onde estão agora as carroças dos vilarejos: quem anda na estrada abre passagem para elas.</summary>
+        public static readonly List<Vector3> NaEstrada = new List<Vector3>();
         class Praca { public CLugar L; public Transform T; public readonly Transform[] Camada = new Transform[6]; public int N = -1; }
         class Flecha { public Transform T; public Inimigo E; public double Dano; public float Tempo; public Vector3 De; public float Arco; public bool Livre = true; }
         class Orbe { public Transform T, Bola, Anel, Miolo; public Material M; public bool On, Ouro; public float Tempo, Vida, X, Y, Anda; public int Duro; public Vector3 P; }
@@ -115,6 +117,7 @@ namespace TorreDasRunas
         }
         void Carrocas(float dt)
         {
+            NaEstrada.Clear();
             for (int i = 0; i < _v.Length; i++)
             {
                 var v = _v[i]; var C = v.C; int n = _e.R.vilas[i].carrocas; float a = v.L.a; if (C.St == "fora") { if (n < 1 || Obra) { Poe(C.T, false); Poe(C.Icone, false); continue; } if (C.T == null) FazCarroca(v); C.St = "vem"; C.Tempo = 0; C.Vira = 0; C.R = Mata - 1; }
@@ -127,7 +130,7 @@ namespace TorreDasRunas
                 // perto da muralha desvia para o meio de duas torres, para nenhuma tampar o cavalo
                 Vector3 Chao(float q) { var p = tr.Em(q); float k = Mathf.Clamp01(1 - (q - perto) / 38); return Quaternion.Euler(0, -Vaga(a) * k * k * (3 - 2 * k) * Mathf.Rad2Deg, 0) * p; }
                 var aqui = Chao(C.R); var frente = Chao(C.R + 3) - Chao(Mathf.Max(perto, C.R - 3)); if (C.St != "sai") frente *= -1; C.Vira += Mathf.Clamp((C.St == "para" ? 1.05f : 0) - C.Vira, -dt * 2, dt * 2); var giro = Quaternion.LookRotation(frente.normalized * -1); if (C.Tempo <= dt && C.St == "vem") C.T.localRotation = giro;
-                C.P = aqui + Vector3.up * (0.12f + z * Mathf.Abs(Mathf.Sin(d * 2.1f)) * 0.1f); C.T.localPosition = C.P; C.T.localRotation = Quaternion.Slerp(C.T.localRotation, giro * Quaternion.Euler(0, -C.Vira * Mathf.Rad2Deg, 0), Mathf.Min(1, dt * 3.5f)); C.T.localScale = Vector3.one * (2.1f * Mathf.Clamp01(0.05f + (longe - C.R) / 6));
+                C.P = aqui + Vector3.up * (0.12f + z * Mathf.Abs(Mathf.Sin(d * 2.1f)) * 0.1f); C.T.localPosition = C.P; NaEstrada.Add(C.P); C.T.localRotation = Quaternion.Slerp(C.T.localRotation, giro * Quaternion.Euler(0, -C.Vira * Mathf.Rad2Deg, 0), Mathf.Min(1, dt * 3.5f)); C.T.localScale = Vector3.one * (2.1f * Mathf.Clamp01(0.05f + (longe - C.R) / 6));
                 Poe(C.Icone, C.St != "sai"); C.Icone.position = C.P + Vector3.up * (2.2f * (5.9f + Mathf.Sin(_t * 2.6f) * 0.3f)); C.Icone.rotation = _m.Cam.transform.rotation;
             }
         }

@@ -10,7 +10,7 @@ from PIL import Image
 from scipy.ndimage import distance_transform_edt
 sys.path.insert(0, str(__import__('pathlib').Path(__file__).parent))
 from cena_lib import *
-import objetos_do_mapa
+import torre_do_muro, objetos_do_mapa
 
 BASE = '8e3e890'; E = 1.6; CASA = 1.5; R1, RC, R2 = 21.0, 33.5, 45.0; MATA = 82 * E; FIM = 1000.0; AZ = 3.72
 TAU = math.tau; rng = np.random.default_rng(7); W = lambda a: (a + math.pi) % TAU - math.pi
@@ -438,19 +438,31 @@ pasto = [p for p in espalha(185, 300, 62, lambda x, z: livre(x, z, 12) * 1.0, 60
 A['rotas'] += [dict(id='roca', p=[round(float(v), 2) for v in (x, alt(x, z), z, a, m, n_)]) for x, z, a, m, n_ in sorted(ROCA, key=lambda q: math.hypot(q[0], q[1]))[:22]]
 for q_, i in ((0, .13), (0, .47), (0, .8), (2, .6), (5, .55)): C, w = CAM[q_]; j = int(len(C) * i); d = C[j + 1] - C[j]; d /= np.hypot(*d); x, z = C[j] + np.array([d[1], -d[0]]) * (w + .4); A['rotas'].append(dict(id='conserto', p=[round(float(v), 2) for v in (x, alt(x, z), z, math.atan2(d[0], d[1]), 0, 0)]))
 
-# portas nas torres da muralha: uma para cada lado do caminho de cima e uma no chão, para dentro
+# torres da muralha: ocas, com a porta aberta no chão, a escada por dentro e um vão para cada lado do caminho de cima
+TORRE = torre_do_muro.torre(); S.A['mats'].append({**S.A['mats'][83], 'linha': 1}); DENTRO = len(S.A['mats']) - 1; TORRE = [S.nova(m) for m in TORRE]; TORRES = {}
 for nv_ in range(1, 6):
-    pai = next(i for i, n in enumerate(N) if n['nome'] == f'castelo_{nv_}'); v = S.malha(next(n for n in N if n['pai'] == pai)['forma'])['p']; C = []
-    for q in v[(v[:, 1] > 5.9) & (v[:, 1] < 7.6)]:
+    pai = next(i for i, n in enumerate(N) if n['nome'] == f'castelo_{nv_}'); filhos = [n for n in N if n['pai'] == pai and n['forma'] >= 0 and n['inst'] < 0]; m0 = S.malha(filhos[0]['forma']); l = partes(m0); C = []
+    for k in np.unique(l):
+        w = m0['p'][np.unique(m0['t'][l == k])]
+        if w[:, 1].min() < .1 and np.ptp(w[:, 0]) < 6 and w[:, 1].max() > 7: C.append(((w[:, 0].min() + w[:, 0].max()) / 2, (w[:, 2].min() + w[:, 2].max()) / 2))
+    C.sort(key=lambda c: math.atan2(*c)); netos = [n for n in N if n['pai'] >= 0 and N[n['pai']]['pai'] == pai and n['forma'] >= 0]
+    for n in filhos + netos:
+        m = S.malha(n['forma']); m['p'] = m['p'].copy()
         for c in C:
-            if np.hypot(*(np.mean(c, 0)[[0, 2]] - q[[0, 2]])) < 4: c.append(q); break
-        else: C.append([q])
-    T_, J = [], []
-    for c in C:
-        if len(c) < 200: continue
-        cx, cz = np.mean(c, 0)[[0, 2]]; a = math.atan2(cx, cz); T_.append(a); m = np.hypot(v[:, 0] - cx, v[:, 2] - cz); k = m[(v[:, 1] > 4.3) & (v[:, 1] < 7.2) & (m < 4)]; rr = float(np.percentile(k, 60)); f = 1.0
-        for g, y in ((a + math.pi / 2, 4.15), (a - math.pi / 2, 4.15), (a + math.pi, 0)): J.append((cx + math.sin(g) * (rr - .12), y, cz + math.cos(g) * (rr - .12), g, 1.0 if y else 1.25))
-    J = np.array(J); no(OB['porta_muro'], 19, '', inst(*J[J[:, 1] < 1].T), pai=pai); no(OB['vao_muro'], 19, '', inst(*J[J[:, 1] > 1].T), pai=pai); A['rotas'].append(dict(id=f'muro_{nv_}', p=[round(a, 4) for a in sorted(T_)])); print('muro', nv_, len(T_), 'torres, raio', round(rr, 2))
+            a = math.atan2(*c); l = partes(m); ce = m['p'][m['t']]; d = np.hypot(ce[:, :, 0] - c[0], ce[:, :, 2] - c[1]); fo = (ce[:, :, 0] - c[0]) * math.sin(a) + (ce[:, :, 2] - c[1]) * math.cos(a); sai = np.zeros(len(l), bool); q = np.bincount(l, d.max(1) > 4.3) == 0; q = q[l]  # q: peças só da torre
+            if n['forma'] == filhos[0]['forma'] or n in filhos:
+                for k in np.unique(l[q]):
+                    e = l == k; y0, y1 = ce[e][:, :, 1].min(), ce[e][:, :, 1].max(); r1, f1 = d[e].max(), fo[e].max()
+                    if (y0 < .1 and y1 > 7) or (y0 > 3.1 and y1 < 5.5 and f1 < 0 and r1 < 2.9) or r1 < 2.1 and y1 < 5.6 or (y0 > 4.3 and y1 < 5.6 and d[e].mean() < 2.0): sai |= e  # corpo, janela de dentro e o que ficava escondido
+                    elif r1 < 3 and y1 < 4.2:  # tijolo atrás da porta
+                        la = np.abs((ce[e][:, :, 0] - c[0]) * math.cos(a) - (ce[e][:, :, 2] - c[1]) * math.sin(a)).min()
+                        if f1 < 0 and la < 1.75: sai |= e
+            m['t'] = m['t'][~sai]; alto = (np.hypot(m['p'][:, 0] - c[0], m['p'][:, 2] - c[1]) < 4.3) & (m['p'][:, 1] > 5.65); m['p'][alto, 1] += torre_do_muro.SOBE
+            if n in filhos[:2]: m, fora_ = torre_do_muro.corta(m, c, a, 2.08); m['t'] = m['t'][~fora_]
+        n['forma'] = S.nova(escolhe(m, np.ones(len(m['t']), bool))) if len(m['t']) else -1
+    TORRES[nv_] = [(c[0] * E, c[1] * E) for c in C]; J = np.array([(c[0], 0, c[1], math.atan2(*c) + math.pi, 1.0) for c in C])
+    for f_, mt in zip(TORRE, (19, 19, 83, DENTRO, 4)): no(f_, mt, '', inst(*J.T), pai=pai)
+    A['rotas'].append(dict(id=f'muro_{nv_}', p=[round(math.atan2(*c), 4) for c in C])); print('muro', nv_, len(C), 'torres')
 
 def longe_das_estradas(x, z, muro):
     d = np.abs(np.hypot(x, z) - muro - 11) - 2.2; d = np.minimum(d, np.where(z < 0, np.abs(x) - 3.6, 99.0))
@@ -480,6 +492,10 @@ p5 = espalha(40, MUROS[4], 6.5, lambda x, z: ((ruas(x, z) > 2.2) & (lotes(x, z) 
 SOM_C += [(x, z, 1.9 * s * 1.25) for f, a_, s_, _, _ in e5 for (x, z), s in zip(a_, s_)] + [(*U(a, r), 5.4 if r < 40 else 6.2) for k, (a, r) in LOTE.items() if k not in ('lago', 'jardim')]
 for nivel, muro in enumerate(MUROS, 1):
     g = f'grama_{nivel}'; D = {k: [] for k in OB}; cabe = lambda r: r < muro - 5
+    def na_torre(x, z):  # dentro da torre da muralha ou na frente da porta dela
+        o = np.zeros(np.shape(x), bool)
+        for cx, cz in TORRES[nivel]: o |= (np.hypot(x - cx, z - cz) < 4.9) | (reta(x, z, np.array([cx, cz]), np.array([cx, cz]) * (1 - 9 / math.hypot(cx, cz))) < 2.3)
+        return o
     def por(k, a, r, gi=0.0, e=1.0):
         if cabe(r): x, z = U(a, r); D[k].append((x, 0, z, math.pi - a + gi, e))
     for s in (-1, 1):
@@ -502,13 +518,14 @@ for nivel, muro in enumerate(MUROS, 1):
     for a in (.42, .76, 1.46, 1.78, 2.55, 3.7, 4.6, 5.0, 5.75): por('lampiao', a, 42.6)
     for a in (.6, 1.36, 2.1, 2.9, 3.45, 4.22, 5.1, 5.84): por('lampiao', a, 62.5, 0, 1.15)
     for k, L in D.items(): poe(k, L, g)
+    LUZ_C += [(x * (1 - 5.5 / math.hypot(x, z)), 3, z * (1 - 5.5 / math.hypot(x, z)), 6) for x, z in TORRES[nivel]] if nivel == 5 else []
     if nivel == 5: LUZ_C += [(x, 3.8 * e, z, 8.6) for x, y, z, _, e in D['lampiao']]; SOM_C += [(x, z, {'fonte': 3.2, 'estatua': 1.9, 'barraca0': 2.9, 'barraca1': 2.9, 'carrinho': 1.7, 'mesa': 1.9, 'canteiro': 1.9, 'sebe': 1.8, 'barris': 1.6, 'vaso': .8, 'banco': 1.4, 'feno': 1.5}[k] * e) for k, L in D.items() if k in ('fonte', 'estatua', 'barraca0', 'barraca1', 'carrinho', 'mesa', 'canteiro', 'sebe', 'barris', 'vaso', 'banco', 'feno') for x, y, z, _, e in L]
     poe('lampiao_luz', D['lampiao'], g, 4)
-    cabem = [(f, a_[m], s_[m], y_[m], h_) for f, a_, s_, y_, h_ in e5 for m in (np.array([math.hypot(x, z) < muro - 8 and all(math.hypot(x - v[0], z - v[2]) > 3.2 for L in D.values() for v in L) for x, z in a_], bool),)] if muro > 50 else []
+    cabem = [(f, a_[m], s_[m], y_[m], h_) for f, a_, s_, y_, h_ in e5 for m in (np.array([math.hypot(x, z) < muro - 8 and min(math.hypot(x - cx * .88, z - cz * .88) for cx, cz in TORRES[nivel]) > 6.5 and all(math.hypot(x - v[0], z - v[2]) > 3.2 for L in D.values() for v in L) for x, z in a_], bool),)] if muro > 50 else []
     if sum(len(q[1]) for q in cabem): poe_arvores(cabem, g, 1)
     # grama: cheia dentro da muralha, em tufos no campo de batalha
     q_ = np.concatenate([espalha(13.5, 80, .62, lambda x, z: ((ruas(x, z) > .5) & (lotes(x, z) > .4) & (np.hypot(x, z) < muro - 2.5)) * np.clip(.5 + .8 * boque(x * 3, z * 3), .12, 1), 46000), espalha(muro + 4, 130, 1.0, lambda x, z: longe_das_estradas(x, z, muro) * np.clip(.8 * boque(x * 2, z * 2) - .1, .02, 1), 30000)])
-    tipo = rng.choice(3, len(q_), p=[.895, .055, .05])
+    q_ = q_[~na_torre(q_[:, 0], q_[:, 1])]; tipo = rng.choice(3, len(q_), p=[.895, .055, .05])
     for t in range(3):
         m = tipo == t; i = (nivel - 1) * 3 + t; e = ((.9, 1.4), (.8, 1.3), (1.15, 1.65))[t]; G = np.c_[q_[m], rng.random(m.sum()), rng.uniform(*e, m.sum())]; N[i]['inst'] = S.junta(G.astype('<f4')); N[i]['ninst'] = len(G)
 

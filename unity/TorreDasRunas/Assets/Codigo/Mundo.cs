@@ -146,7 +146,8 @@ namespace TorreDasRunas
             float ve = _ergue * (1 - gg) * (1 - PertoDoLugar) * (1 - _lago) * (1 - Alto) * Mathf.Clamp01((0.6f - Pitch) / 0.2f); olha.y += ve * 0.13f * dist; Cam.transform.position = olho; Cam.transform.LookAt(olha); Shader.SetGlobalVector("_Nevoa", new Vector4(430 + recuo + longe, 1700 + recuo * 1.3f + longe, n, 0));
             Cam.ResetProjectionMatrix(); var p = Cam.projectionMatrix; p.m02 += larguraPainel; p.m12 -= alturaPainel; Cam.projectionMatrix = p;
         }
-        void Emi(string papel, Color c, float k) { if (C.Papel.TryGetValue(papel, out var m)) m.SetColor("_Emi", c * k); }
+        readonly Dictionary<string, List<Material>> _papel = new Dictionary<string, List<Material>>();
+        void Emi(string papel, Color c, float k) { if (!_papel.TryGetValue(papel, out var l)) _papel[papel] = l = C.MateriaisDoPapel(papel); foreach (var m in l) m.SetColor("_Emi", c * k); }
         /// <summary>O zoom que os dedos ou a roda do mouse estão mudando: o da torre ou o do lugar visto de perto.</summary>
         public float ZoomDeAgora { get { return _foca ? _pertoAlvo : ZoomAlvo; } }
         public void Gira(float dx, float dy) { if (Lago) return; Yaw -= dx * 0.006f; Pitch = _foca ? Mathf.Clamp(Pitch + dy * 0.004f, _pit0 - _fe + 0.1f, _pit0 - _fe + 1.35f) : Mathf.Clamp(Pitch + dy * 0.004f, 0.04f, 0.95f); ParadoHa = 0; }

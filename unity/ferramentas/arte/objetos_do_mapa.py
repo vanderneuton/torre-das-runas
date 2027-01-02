@@ -598,10 +598,10 @@ def arqueiro():
     for x in (-.2, .2): s.caixa((x, .2, .04), (.26, .4, .42), '#5c3a20')
     s.cone((0, .32, 0), .52, .32, 1.05, V, 8, '#58b268'); s.cone((0, .68, 0), .48, .45, .13, '#5c3a20', 8, chao=False); s.caixa((0, .75, .44), (.2, .18, .08), OURO, chanfro=.02); s.cone((0, 1.2, 0), .42, .26, .28, V2, 8, chao=False)
     s.bola((0, 1.72, .04), .4, PELE, torto=0); s.cone((0, 1.66, -.06), .47, .1, .72, V2, 8, gira=(-.2, 0, 0), chao=False); s.cone((0, 2.2, -.2), .2, 0, .5, V2, 6, gira=(-1.0, 0, 0), chao=False); s.cone((.3, 2.0, -.05), .06, .02, .6, '#e8503a', 4, gira=(-.5, 0, -.3), chao=False)
-    for x in (-.15, .15): s.caixa((x, 1.72, .41), (.08, .14, .04), '#1a1630', chanfro=0)
+    for x in (-.155, .155): s.bola((x, 1.72, .36), .1, '#fffdf7', torto=0); s.bola((x * .94, 1.715, .425), .058, '#1a1631', torto=0); s.caixa((x * .9 + .02, 1.745, .475), (.025, .025, .02), '#fffdf7', chanfro=0); s.caixa((x, 1.86, .4), (.13, .035, .05), '#8a5a2c', gira=(0, 0, -.25 if x > 0 else .25), chanfro=0)
     s.cone((-.18, .85, -.38), .17, .2, .8, '#7a4a2a', 7, gira=(-.15, 0, .25), chao=False)
     for k in range(4): s.caixa((-.38 + .07 * k, 1.78, -.5 + .05 * (k % 2)), (.05, .34, .05), '#f4f0e0', '#e8503a', chanfro=0)
-    return s.malha()
+    m = s.malha(); m['o'][np.isin((m['c'][:, :3] * [65536, 256, 1]).sum(1), [int(h, 16) for h in ('fffdf7', '1a1631', '8a5a2c')])] = 0; return m  # olhos sem contorno: nesse tamanho ele vira uns óculos escuros
 def arco_do_arqueiro():
     """Braços e arco, com o eixo no ombro; apontando para a frente."""
     s = Peca(155); V2, PELE = '#2c7340', '#f2c79a'; s.caixa((-.3, 0, .42), (.2, .2, .85), V2); s.bola((-.3, 0, .9), .13, PELE, torto=0); s.caixa((.3, 0, .2), (.2, .2, .5), V2); s.caixa((.08, 0, .42), (.5, .18, .18), V2); s.bola((-.14, 0, .44), .12, PELE, torto=0)

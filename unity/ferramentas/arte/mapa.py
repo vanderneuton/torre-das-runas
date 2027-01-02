@@ -73,27 +73,38 @@ NOVO = {'moinho': (1.35, 262), 'forja': (2.75, 262), 'arqueiros': (5.05, 262), '
 ondas = [(rng.uniform(0, TAU), TAU / rng.uniform(60, 190), rng.uniform(0, TAU)) for _ in range(9)]
 # aldeias mais longe, entre as vilas e os reinos e depois deles: cada uma com casas, moinho ou torre de vigia, plantações e estrada
 ALDEIAS = [(.28, 452), (1.02, 440), (1.68, 470), (2.42, 448), (2.92, 520), (4.12, 462), (4.80, 446), (5.34, 470), (6.02, 462), (.52, 640), (1.34, 655), (2.18, 660), (3.30, 655), (4.42, 660), (5.05, 640), (5.95, 668)]
+FS = (5.66, 382); FX, FZ = U(*FS); MONTE = 62.0  # a montanha sombria, com a Fortaleza no alto
+LAGOA = (3.17, 300); QR, QK, QH = 334.0, 1.1, 44.0  # a cachoeira: lago, distância do paredão, tamanho e altura
 def solo(X, Z):
     """Altura do chão: plano perto do castelo, subindo devagar até as montanhas, com ondulações leves."""
-    R = np.hypot(X, Z); h = (.072 * np.maximum(np.minimum(R, 430) - 165, 0) + .045 * np.maximum(R - 430, 0)) * suave(R, 150, 230); w = sum(np.sin((X * math.cos(a) + Z * math.sin(a)) * f + p) for a, f, p in ondas) / 3; return h + w * (1.1 * suave(R, 160, 260) + 2.2 * suave(R, 300, 460)) + 5 * suave(R, 470, 700) * np.sin(X * .011 + 1) * np.sin(Z * .013 + 2) + 34 * suave(R, 800, 985)
-PAD = []
-for k, (a, r) in NOVO.items():
-    for dr, raio in ((8, 30),) if k in ('moinho', 'forja', 'arqueiros') else ((0, 30), (55, 62)) if k != 'fortaleza' else ((0, 52),): p = U(a, r + dr); PAD.append((p[0], p[1], float(solo(*U(a, r))) + 1, raio))
+    R = np.hypot(X, Z); h = (.072 * np.maximum(np.minimum(R, 430) - 165, 0) + .045 * np.maximum(R - 430, 0)) * suave(R, 150, 230); w = sum(np.sin((X * math.cos(a) + Z * math.sin(a)) * f + p) for a, f, p in ondas) / 3; return h + w * (1.9 * suave(R, 150, 250) + 2.6 * suave(R, 300, 460)) + 5 * suave(R, 470, 700) * np.sin(X * .011 + 1) * np.sin(Z * .013 + 2) + 34 * suave(R, 800, 985)
+PAD = []; VILAS = ('moinho', 'forja', 'arqueiros')
+for k, (a, r) in NOVO.items():  # vilas em colinas largas, reinos em montes, a terra sombria num campo plano
+    for dr, raio in ((6, 52),) if k in VILAS else ((0, 32), (55, 62)) if k != 'fortaleza' else ((10, 120),): p = U(a, r + dr); PAD.append((p[0], p[1], float(solo(*U(a, r))) + (9 if k in VILAS else 17 if k != 'fortaleza' else 0), raio))
 for a, r in ALDEIAS: p = U(a, r); PAD.append((p[0], p[1], float(solo(*p)) + .6, 34))
-LAGOS = [(*U(.76, 520), 34), (*U(2.0, 560), 30), (*U(4.62, 555), 36), (*U(5.66, 560), 26), (*U(1.52, 560), 20), (*U(3.17, 292), 24), (*U(3.05, 160), 15), (*U(.28, 158), 13), (*U(5.15, 205), 15)]
-RIO = [U(3.17, 292), U(3.13, 262), U(3.02, 236), U(3.08, 210), U(3.0, 188), U(3.05, 160)]
-def alt(X, Z):
+LAGOS = [(*U(.76, 520), 34), (*U(2.0, 560), 30), (*U(4.62, 555), 36), (*U(5.66, 592), 26), (*U(1.52, 560), 20), (*U(*LAGOA), 30), (*U(3.05, 160), 15), (*U(.28, 158), 13), (*U(5.15, 205), 15)]
+RIO = [U(3.17, 300), U(3.13, 262), U(3.02, 236), U(3.08, 210), U(3.0, 188), U(3.05, 160)]
+RIO2 = [U(3.17, 342), U(3.172, 356), U(3.155, 372), U(3.17, 386)]  # o riacho em cima do paredão
+def frente(X, Z, a, r): return (X - math.sin(a) * r) * math.cos(a) + (Z + math.cos(a) * r) * math.sin(a), X * math.sin(a) - Z * math.cos(a) - r  # de lado e para longe da torre
+def monte(X, Z):
+    """A montanha sombria: platô, encosta em degraus com cristas e uma subida larga virada para a torre."""
+    d = np.hypot(X - FX, Z - FZ); a = np.arctan2(X - FX, Z - FZ); cr = np.abs(np.sin(a * 5.5 + 1.1 * np.sin(a * 3))); foi = 122 + 9 * np.sin(a * 4 + 1) + 7 * np.sin(a * 9); t = np.clip((d - 65 - 5 * cr) / (foi - 70), 0, 1); q = t * 4 + .35 * np.sin(a * 13 + 2) * (t > .02) * (t < .98); f = np.floor(q); h = MONTE * np.clip(1 - (f + suave(q - f, .42, .96)) / 4, 0, 1) + 5 * cr * np.sin(np.clip(t, 0, 1) * math.pi)
+    l, _ = frente(X, Z, *FS); _, lo = frente(X, Z, *FS); ram = MONTE * np.clip(1 - (-lo - 60) / 92, 0, 1); k = suave(np.abs(l), 15, 7.5) * (lo < -50); return h * (1 - k) + ram * k
+def penhasco(X, Z):
+    l, lo = frente(X, Z, LAGOA[0], QR); ax = np.abs(l) / QK; return QK * QH * (1 - .74 * (np.maximum(0, ax - 9) / 54) ** 1.25).clip(0) * suave(ax, 92, 58) * suave(lo, 0, 9) * suave(lo, 92, 62)
+def alt(X, Z, tudo=True):
     h = solo(X, Z)
     for x, z, y, raio in PAD: k = suave(np.hypot(X - x, Z - z), raio + 34, raio); h = h + (y - h) * k
     for x, z, raio in LAGOS: k = suave(np.hypot(X - x, Z - z), raio + 14, raio + 1); h = h + (float(solo(x, z)) - h) * k
-    return h
+    return h + penhasco(X, Z) + (monte(X, Z) if tudo else 0)
 ESTR = []  # estradas (pontos, meia largura)
 ESTR.append(([U(a, 196 + 5 * math.sin(a * 3 + 1)) for a in np.linspace(0, TAU, 121)], 3.0)); ESTR.append(([U(0, 60), U(0, 130), U(.02, 196)], 3.6))
-for k, (a, r) in NOVO.items(): s = rng.choice([-1, 1]) * .045; v = k in ('moinho', 'forja', 'arqueiros'); ESTR.append(([U(a, 44 if v else 128), U(a, 140), U(a + s * .5, 168), U(a - s * .6, 205), U(a + s * .5, 235), U(a, r - (10 if v else 16))], 2.7 if v else 3.0))
+for k, (a, r) in NOVO.items(): s = rng.choice([-1, 1]) * .045; v = k in ('moinho', 'forja', 'arqueiros'); ESTR.append(([U(a, 44 if v else 128), U(a, 140), U(a + s * .5, 168), U(a - s * .6, 200), U(a + s * .35, 222), U(a, 240 if k == 'fortaleza' else r - (8 if v else 16))], 3.4 if v else 3.4))
 ESTR.append(([U(AZ, r) for r in (128, 180, 240, 300, 360, 420)], 10.0))  # a trilha do gigante
-ESTR.append(([U(a, 428 + 14 * math.sin(a * 5 + 1) + 8 * math.sin(a * 3)) for a in np.linspace(0, TAU, 181)], 3.0))  # a segunda volta, que junta as aldeias
+ESTR.append(([U(a, 428 + 14 * math.sin(a * 5 + 1) + 8 * math.sin(a * 3) + 92 * math.exp(-(W(a - FS[0]) / .27) ** 2)) for a in np.linspace(0, TAU, 181)], 3.0))  # a segunda volta, que junta as aldeias
 for k, (a, r) in NOVO.items():
     if k in ('moinho', 'forja', 'arqueiros'): ESTR.append(([U(a + .07, r + 2), U(a + .09, r + 50), U(a + .02, r + 110), U(a + .03, 430)], 2.6))
+for k in VILAS: a, r = NOVO[k]; ESTR.append(([U(a, r) + 28 * np.array([math.sin(t), math.cos(t)]) for t in np.linspace(0, TAU, 25)], 1.9))  # a rua em volta do largo
 for a, r in ALDEIAS:
     s = rng.choice([-1, 1]) * .03
     if r < 600: ESTR.append(([U(a, 425), U(a, r + 12)], 3.0))
@@ -104,12 +115,15 @@ def curva(L, n=10):
         a, b, c, d = L[max(0, i - 1)], L[i], L[i + 1], L[min(len(L) - 1, i + 2)]
         for t in np.arange(n) / n: o.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
     return np.array(o + [L[-1]])
-CAM = [(curva(L), w) for L, w in ESTR]; RIOC = curva(RIO, 14)
+CAM = [(curva(L), w) for L, w in ESTR]; RIOC = curva(RIO, 14); RIOD = curva(RIO2, 14)
 def perto(X, Z, C):
     from scipy.spatial import cKDTree
     f = np.concatenate([np.linspace(C[i], C[i + 1], max(2, int(np.hypot(*(C[i + 1] - C[i])) / .8))) for i in range(len(C) - 1)]); q = cKDTree(f).query(np.c_[np.ravel(X), np.ravel(Z)], distance_upper_bound=40, workers=-1)[0]; return np.minimum(q, 40).reshape(np.shape(X))
-def estrada(X, Z): return np.minimum.reduce([perto(X, Z, C) - w for C, w in CAM])
-def agua(X, Z): return np.minimum.reduce([perto(X, Z, RIOC) - 4.2] + [np.hypot(X - x, Z - z) - r * (1 + .09 * np.sin(3 * np.arctan2(Z - z, X - x) + x)) for x, z, r in LAGOS])
+def juntos(w): return np.concatenate([np.concatenate([np.linspace(C[i], C[i + 1], max(2, int(np.hypot(*(C[i + 1] - C[i])) / .8))) for i in range(len(C) - 1)]) for C, v in CAM if v == w])
+from scipy.spatial import cKDTree
+ARV = [(cKDTree(juntos(w)), w) for w in sorted({w for _, w in CAM})]
+def estrada(X, Z): p = np.c_[np.ravel(X), np.ravel(Z)]; return np.minimum.reduce([np.minimum(k.query(p, distance_upper_bound=40, workers=-1)[0], 40) - w for k, w in ARV]).reshape(np.shape(X))
+def agua(X, Z): return np.minimum.reduce([perto(X, Z, RIOC) - 4.6, perto(X, Z, RIOD) - 6.4, np.hypot(X - U(3.17, 392)[0], Z - U(3.17, 392)[1]) - 13] + [np.hypot(X - x, Z - z) - r * (1 + .09 * np.sin(3 * np.arctan2(Z - z, X - x) + x)) for x, z, r in LAGOS])
 def gig(X, Z): a = np.arctan2(X, -Z) - AZ; R = np.hypot(X, Z); return np.where(np.cos(a) > 0, np.minimum(np.abs(np.sin(a) * R) - 32, np.min([np.hypot(np.abs(np.sin(a) * R) - 40, np.cos(a) * R - r) - 11 for r in (158, 218, 278)], axis=0)), 99.0) + 99 * (R < 108)  # o corredor do gigante
 ROCA = []  # plantações: centro, giro, meias medidas
 for k in ('moinho', 'forja', 'arqueiros'):
@@ -128,12 +142,13 @@ def claro(X, Z): return np.minimum.reduce([np.hypot(X - x, Z - z) - q for x, z, 
 LF, PF = 1000.0, 2048; g = (np.arange(PF) + .5) / PF * 2 * LF - LF; X, Z = np.meshgrid(g, g); ro = roca(X, Z); listra = np.zeros_like(X)
 for x, z, a, m, n in ROCA: k = (np.abs(X - x) < 34) & (np.abs(Z - z) < 34); u = -(X[k] - x) * math.sin(a) + (Z[k] - z) * math.cos(a); dentro = (np.abs((X[k] - x) * math.cos(a) + (Z[k] - z) * math.sin(a)) < m + 3) & (np.abs(u) < n + 3); listra[k] = np.where(dentro, (.5 + .5 * np.sin(u * TAU / 3.4)) * 100, listra[k])
 cf = lambda d: np.clip(127.5 - d * 12, 0, 255)
-Image.fromarray(np.dstack([cf(estrada(X, Z) + torto(X, Z) * .8), cf(agua(X, Z)), np.where(ro < 0, 130 + listra, np.clip(110 - np.maximum(ro, 0) * 30, 0, 110))]).astype('u1')[::-1]).save(RES / 'Mapa/fora.png')
+largo = np.minimum.reduce([np.hypot(X - U(*NOVO[k])[0], Z - U(*NOVO[k])[1]) - 16.5 for k in VILAS] + [np.hypot(X - U(a, r)[0], Z - U(a, r)[1]) - 9 for a, r in ALDEIAS])
+Image.fromarray(np.dstack([cf(estrada(X, Z) + torto(X, Z) * .8), cf(agua(X, Z)), np.where(ro < 0, 130 + listra, np.clip(110 - np.maximum(ro, 0) * 30, 0, 110)), np.maximum(cf(largo + torto(X, Z) * .6), 8)]).astype('u1')[::-1]).save(RES / 'Mapa/fora.png')
 
 # terreno
-aneis = np.r_[np.arange(122, 250, 6.0), np.arange(250, 420, 8.5), np.arange(420, FIM + 1, 16)]; na = 240; P = []; T = []
+aneis = np.r_[np.arange(122, 300, 5.0), np.arange(300, 470, 6.0), np.arange(470, FIM + 1, 12)]; na = 330; P = []; T = []
 for i, r in enumerate(aneis): a = (np.arange(na) + .5 * (i % 2)) * TAU / na; P.append(np.c_[np.sin(a) * r, np.zeros(na), -np.cos(a) * r])
-P = np.concatenate(P); P[:, 1] = alt(P[:, 0], P[:, 2]) - .12 * (np.hypot(P[:, 0], P[:, 2]) < 130)
+P = np.concatenate(P); P[:, 1] = alt(P[:, 0], P[:, 2], False) - .12 * (np.hypot(P[:, 0], P[:, 2]) < 130)
 for i in range(len(aneis) - 1):
     for j in range(na):
         a, b, c, d = i * na + j, i * na + (j + 1) % na, (i + 1) * na + j, (i + 1) * na + (j + 1) % na; T += [(a, c, d), (a, d, b)] if i % 2 else [(a, c, b), (b, c, d)]
@@ -149,7 +164,7 @@ for i in (113, 114, 118, 119, 120, *range(66, 105)): N[i]['grupo'] = 'velho'
 
 # castelos dos reinos: cada peça vai junto com as que encostam nela
 VEL = {l['id']: (l['a'], l['x'], l['y'], -l['z']) for l in A['lugares']}
-for l in A['lugares']: a, r = NOVO[l['id']]; x, z = U(a, r); l.update(a=a, x=x, y=float(alt(x, z)), z=-z, s=TAM)
+for l in A['lugares']: a, r = NOVO[l['id']]; x, z = U(a, r); l.update(a=a, x=x, y=float(alt(x, z, False)) + (MONTE if l['id'] == 'fortaleza' else 0), z=-z, s=TAM)
 LUG = {l['id']: l for l in A['lugares']}
 def leva(k, p):
     """Ponto (N×3) do lugar velho para o novo, mais o giro."""
@@ -191,16 +206,29 @@ n = N[122]; I = S.f32(n['inst'], n['ninst'] * 12).reshape(-1, 3, 4)
 for m in I: p = m[:, 3].copy(); k = qual(p); m[:, 3] = leva(k, p[None])[0]; m[:, :3] = vira(k, m[:, :3].T).T * TAM
 n['inst'] = S.junta(I.reshape(-1, 12).astype('<f4'))
 
-# cachoeira: o morro dela vai para o fim do vale, com o lago embaixo
-a0, r0, a1, r1 = math.pi, 146.7, 3.17, 312; d = a1 - a0; KQ = 1.45; y1 = float(alt(*U(a1, 290))); p0 = np.array([-10, 18.83, r0]); c, s = math.cos(d), math.sin(d); p1 = U(a1, r1)
-def quedas(p): v = (np.asarray(p, float) - p0) * KQ; return np.stack([p1[0] + v[..., 0] * c - v[..., 2] * s, y1 + v[..., 1], p1[1] + v[..., 2] * c + v[..., 0] * s], -1)
-o = quedas([0, 0, 0]); N[123].update(p=[float(v) for v in o], q=[0, round(math.sin(-d / 2), 6), 0, round(math.cos(-d / 2), 6)], s=[KQ] * 3); e = np.array(A['espuma']).reshape(-1, 5); e[:, :3] = quedas(e[:, :3]); e[:, 3] *= KQ; A['espuma'] = [round(float(v), 3) for v in e.ravel()]
+# cachoeira: paredão com a queda em dois degraus, caindo dentro do lago, da cor dele
+for i in (123, 124, 125, 126, 127): N[i].update(grupo='velho', forma=-1, mat=-1)
+pq = U(LAGOA[0], QR); yq = float(alt(*U(*LAGOA))); cq = dict(p=[float(pq[0]), yq, float(pq[1])], q=giro(LAGOA[0]), s=[QK] * 3); pedra, queda, esp = objetos_do_mapa.cachoeira(QH); no(S.nova(pedra), 19, **cq); no(S.nova(queda), 26, **cq)
+A['espuma'] = [round(float(v), 3) for i, (x, y, z, e) in enumerate(esp) for v in (pq[0] + QK * (x * math.cos(LAGOA[0]) + z * math.sin(LAGOA[0])), yq + QK * y, pq[1] + QK * (x * math.sin(LAGOA[0]) - z * math.cos(LAGOA[0])), e * QK * .8, i * 1.7)]
 
-# montanhas
-for i in (128, 129, 130):
-    n = N[i]; I = S.f32(n['inst'], n['ninst'] * 12).reshape(-1, 3, 4); r = np.hypot(I[:, 0, 3], I[:, 2, 3]); f = (r - 300) / 64 * 75 + 855; f /= r; I[:, 0, 3] *= f; I[:, 2, 3] *= f; I[:, :, :3] *= 1.95; I[:, 1, 3] = alt(I[:, 0, 3], I[:, 2, 3]) - 6; ok = np.abs(W(np.arctan2(I[:, 0, 3], -I[:, 2, 3]) - AZ)) > .07; I = I[ok]
-    if n['icor'] >= 0: n['icor'] = S.junta(S.f32(n['icor'], n['ninst'] * 3).reshape(-1, 3)[ok].astype('<f4'))
-    n['ninst'] = len(I); n['inst'] = S.junta(I.reshape(-1, 12).astype('<f4'))
+# a montanha sombria
+ra = np.r_[0, 30, np.arange(56, 140, 2.6)]; n_ = 168; P = np.array([[FX + math.sin((j + .5 * (i % 2)) / n_ * TAU) * r, 0, FZ + math.cos((j + .5 * (i % 2)) / n_ * TAU) * r] for i, r in enumerate(ra) for j in range(n_)]); d = np.hypot(P[:, 0] - FX, P[:, 2] - FZ)
+y0 = float(alt(FX, FZ, False)); P[:, 1] = alt(P[:, 0], P[:, 2], False) + monte(P[:, 0], P[:, 2]) - .35 * (d < 62); h = monte(P[:, 0], P[:, 2]); P[:, 1] -= 1.6 * suave(d, 126, 138) * (h < 2); T = []
+for i in range(len(ra) - 1):
+    for j in range(n_): a, b, c, e = i * n_ + j, i * n_ + (j + 1) % n_, (i + 1) * n_ + j, (i + 1) * n_ + (j + 1) % n_; T += [(a, c, e), (a, e, b)] if i % 2 else [(a, c, b), (b, c, e)]
+T = np.array(T); T = T[(h[T].max(1) > .6)]; v = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); m = v[:, 1] < 0; T[m] = T[m][:, [0, 2, 1]]; v[m] *= -1; L = np.linalg.norm(v, axis=1); T, v = T[L > 1e-6], (v[L > 1e-6].T / L[L > 1e-6]).T
+g = P[T].mean(1); l, lo = frente(g[:, 0], g[:, 2], *FS); ram = (np.abs(l) < 8) & (lo < -52); hg = monte(g[:, 0], g[:, 2]); H_ = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
+cor = np.where((v[:, 1] > .82)[:, None], H_('#5d5078'), np.where((v[:, 1] > .6)[:, None], H_('#4b4066'), H_('#3a3152'))) * (1 + .1 * np.sin(g[:, 0] * .31) * np.sin(g[:, 2] * .27 + 1))[:, None] * (1 + .1 * (rng.random(len(T)) - .5))[:, None]; veio = (v[:, 1] < .6) & (np.sin(g[:, 0] * .19 + g[:, 1] * .3) * np.sin(g[:, 2] * .17) > .8); cor[veio] = H_('#a24af0')
+cor[ram] = np.where((np.floor(-lo[ram] / 2.6) % 2 == 0)[:, None], H_('#7d6f96'), H_('#6c5f86')); k = len(T); no(S.nova(dict(p=P[T].reshape(-1, 3), n=np.repeat(np.c_[np.round(v * 127), np.zeros(len(v))].astype("i1"), 3, 0), c=np.repeat(np.c_[cor.clip(0, 255), np.full(k, 255)], 3, 0).astype('u1'), uv=None, o=None, t=np.arange(k * 3).reshape(-1, 3))), 127)
+
+# montanhas: duas cordilheiras vestidas, com mata, neve, aldeias e castelos
+for i in (128, 129, 130): N[i]['grupo'] = 'velho'
+SERRA = []
+for n_, r0, l0, l1, h0, h1, gg in ((15, 842, 100, 138, 105, 160, .09), (22, 965, 150, 205, 190, 285, 0)):
+    for j in range(n_):
+        a = TAU * (j + rng.uniform(-.22, .22)) / n_; r = r0 + rng.uniform(-14, 22)
+        if abs(W(a - AZ)) < gg: continue
+        x, z = U(a, r); SERRA.append((x, z, rng.uniform(l0, l1), rng.uniform(h0, h1), rng.uniform(0, TAU), (len(SERRA) * 3 + n_) % 4))
 n = N[121]; I = S.f32(n['inst'], n['ninst'] * 12).reshape(-1, 3, 4); I[:, 0, 3] *= 2.5; I[:, 2, 3] *= 2.5; I[:, 1, 3] = I[:, 1, 3] * 1.6 + 40; I[:, :, :3] *= 2; I = I[::2]; n['ninst'] = len(I); n['inst'] = S.junta(I.reshape(-1, 12).astype('<f4'))
 
 # ---------- árvores ----------
@@ -212,14 +240,22 @@ def espalha(r0, r1, passo, quer, n=60000):
         i, j = int(x // passo), int(z // passo)
         if all((x - u) ** 2 + (z - w) ** 2 > passo * passo for di in (-1, 0, 1) for dj in (-1, 0, 1) for u, w in cel.get((i + di, j + dj), ())): cel.setdefault((i, j), []).append((x, z)); o.append((x, z))
     return np.array(o).reshape(-1, 2)
-def livre(X, Z, f=3.5): return (estrada(X, Z) > f) & (agua(X, Z) > f - 1) & (roca(X, Z) > f - 1) & (gig(X, Z) > 1) & np.logical_and.reduce([np.hypot(X - x, Z - z) > r + 6 for x, z, _, r in PAD])
+def fora_da_queda(X, Z): l, lo = frente(X, Z, LAGOA[0], QR); return ~((np.abs(l) < 76) & (lo > -26) & (lo < 13)) & ~((np.abs(l) < 30) & (lo > -140) & (lo < 0))
+def vista(X, Z):
+    """Nada alto entre a torre e as vilas, os reinos e a Fortaleza: eles têm que aparecer."""
+    o = np.ones(np.shape(X), bool)
+    for k, (a, r) in NOVO.items(): l, lo = frente(X, Z, a, 0); o &= ~((np.abs(l) < (30 if k in VILAS else 34)) & (lo > (150 if k in VILAS else 172)) & (lo < r))
+    return o
+def livre(X, Z, f=3.5): return (estrada(X, Z) > f) & (agua(X, Z) > f - 1) & (roca(X, Z) > f - 1) & (gig(X, Z) > 1) & (np.hypot(X - FX, Z - FZ) > 172) & fora_da_queda(X, Z) & vista(X, Z) & np.logical_and.reduce([np.hypot(X - x, Z - z) > .8 * l for x, z, l, *_ in SERRA]) & np.logical_and.reduce([np.hypot(X - x, Z - z) > r + 6 for x, z, _, r in PAD])
+def livre2(X, Z): return (estrada(X, Z) > 1.2) & (agua(X, Z) > 1.5) & (roca(X, Z) > 1) & (np.hypot(X - FX, Z - FZ) > 165) & fora_da_queda(X, Z) & np.logical_and.reduce([np.hypot(X - U(*NOVO[k])[0], Z - U(*NOVO[k])[1]) > 50 for k in VILAS])
 def boque(X, Z): return sum(np.sin((X * math.cos(a) + Z * math.sin(a)) * f * 2.1 + p) for a, f, p in ondas) / 3
-mata = espalha(134, 178, 6.9, lambda x, z: livre(x, z, 4.5) * (claro(x, z) > 0) * (1 - .85 * suave(np.hypot(x, z), 158, 178)))
-fora = espalha(182, 470, 8.6, lambda x, z: livre(x, z, 8) * np.where(boque(x, z) > .78, .45, .01) * (1 - .5 * suave(np.hypot(x, z), 380, 470)))
-confim = espalha(470, 850, 13, lambda x, z: livre(x, z, 8) * np.where(boque(x, z) > .62, .75, .02), 16000)  # bosques grandes até o pé das montanhas
+mata = espalha(135, 178, 9.2, lambda x, z: livre(x, z, 4.5) * (claro(x, z) > 0) * (1 - .85 * suave(np.hypot(x, z), 158, 178)))
+fora = espalha(182, 470, 11.0, lambda x, z: livre(x, z, 9) * np.where(boque(x, z) > .5, .6, .03) * (1 - .5 * suave(np.hypot(x, z), 380, 470)))
+confim = espalha(470, 850, 17, lambda x, z: livre(x, z, 9) * np.where(boque(x, z) > .25, .8, .05), 20000)  # bosques grandes até o pé das montanhas
 moita = np.concatenate([espalha(132, 190, 7.5, lambda x, z: livre(x, z, 1.5) * .22, 9000), espalha(190, 380, 18, lambda x, z: livre(x, z, 2) * .16, 9000)])
+SOMBRAS = []
 def planta(pts, esp, e0, e1, alto=1.0):
-    k = rng.choice(len(ESP), len(pts), p=esp); s = rng.uniform(e0, e1, len(pts)); y = alt(pts[:, 0], pts[:, 1]); return [(f, pts[k == f], s[k == f], y[k == f], alto) for f in range(len(ESP))]
+    k = rng.choice(len(ESP), len(pts), p=esp); s = rng.uniform(e0, e1, len(pts)); SOMBRAS.append((pts, s)); y = alt(pts[:, 0], pts[:, 1]); return [(f, pts[k == f], s[k == f], y[k == f], alto) for f in range(len(ESP))]
 def poe_arvores(L, grupo='mundo', fatias=8):
     for f in range(len(ESP)):
         p = np.concatenate([q[1] for q in L if q[0] == f]); s = np.concatenate([q[2] for q in L if q[0] == f]); y = np.concatenate([q[3] for q in L if q[0] == f]); h = np.concatenate([np.full(len(q[1]), q[4]) for q in L if q[0] == f]); se = ((np.arctan2(p[:, 0], -p[:, 1]) % TAU) / TAU * fatias).astype(int) if len(p) else np.zeros(0, int)
@@ -227,12 +263,12 @@ def poe_arvores(L, grupo='mundo', fatias=8):
             m = se == w
             if not m.any(): continue
             e = s[m]; no(ESP[f], 15, grupo, inst(p[m, 0], y[m] - (.15 if f < 4 else 1.35) * e, p[m, 1], rng.uniform(0, TAU, m.sum()), e * rng.uniform(.9, 1.08, m.sum()), e * h[m]), CORES[f][rng.integers(0, len(CORES[f]), m.sum())])
-perfil = [.28, .24, .1, .38, 0]; r = np.hypot(*mata.T); beira = r < 141; poe_arvores(planta(mata[beira], perfil, 1.45, 1.95) + planta(mata[~beira], perfil, 2.0, 2.75, 1.06) + planta(fora, perfil, 1.3, 2.15) + planta(moita, [0, 0, 0, 0, 1], .9, 1.5))
+perfil = [.28, .24, .1, .38, 0]; r = np.hypot(*mata.T); beira = r < 141; poe_arvores(planta(mata[beira], perfil, 2.15, 2.8) + planta(mata[~beira], perfil, 2.9, 3.9, 1.06) + planta(fora, perfil, 2.1, 3.4) + planta(moita, [0, 0, 0, 0, 1], 1.3, 2.1))
 
 # ---------- objetos ----------
 OB = {k: S.nova(m) for k, m in objetos_do_mapa.todos().items()}
 def poe(nome, L, grupo='mundo', mat=19):
-    if len(L): L = np.array(L, float); no(OB[nome], mat, grupo, inst(L[:, 0], L[:, 1], L[:, 2], L[:, 3], L[:, 4]))
+    if len(L): L = np.array(L, float); no(OB[nome], 28 if nome[:4] == 'mont' else 127 if nome[:4] in ('tufa', 'flor') else mat, grupo, inst(L[:, 0], L[:, 1], L[:, 2], L[:, 3], L[:, 4]))
 coisas = {k: [] for k in OB}
 for i, (x, z, q_) in enumerate(CLAR):
     def em(a, d, k, e=1.0, gi=None): px, pz = x + math.cos(a) * d, z + math.sin(a) * d; coisas[k].append((px, float(alt(px, pz)), pz, rng.uniform(0, TAU) if gi is None else gi, e))
@@ -246,7 +282,7 @@ for px, pz in espalha(190, 430, 34, lambda x, z: livre(x, z, 6) * .5, 4000): coi
 C, w = CAM[0]; i = int(np.argmin(perto(C[:, 0], C[:, 1], RIOC))); d = C[i + 1] - C[i - 1]; coisas['ponte'].append((C[i][0], float(alt(*C[i])) - .1, C[i][1], math.atan2(d[0], d[1]), 1.15))
 for k, (a, r) in NOVO.items(): px, pz = U(a + .035, 190); coisas['placa'].append((px, float(alt(px, pz)), pz, rng.uniform(0, TAU), 1.6))
 k_ = rng.choice(5, len(confim), p=[.34, .3, .2, .12, .04])
-for j, (px, pz) in enumerate(confim): coisas[('lp0', 'lp1', 'lc0', 'lc1', 'lc2')[k_[j]]].append((px, float(alt(px, pz)) - .3, pz, rng.uniform(0, TAU), rng.uniform(1.9, 3.1)))
+for j, (px, pz) in enumerate(confim): coisas[('lp0', 'lp1', 'lc0', 'lc1', 'lc2')[k_[j]]].append((px, float(alt(px, pz)) - .3, pz, rng.uniform(0, TAU), rng.uniform(2.9, 4.5)))
 for i, (a, r) in enumerate(ALDEIAS):  # as aldeias: casas em volta de um largo, com a porta para ele
     cx, cz = U(a, r); n_ = 7 + i % 3
     for j in range(n_):
@@ -255,14 +291,107 @@ for i, (a, r) in enumerate(ALDEIAS):  # as aldeias: casas em volta de um largo, 
         coisas['casa%d' % ((i + (j % 4 == 0)) % 3)].append((px, float(alt(px, pz)), pz, math.atan2(cx - px, cz - pz) + rng.uniform(-.2, .2), rng.uniform(.95, 1.25)))
     k = 'moinho' if i % 2 == 0 else 'vigia'; px, pz = U(a + 40 / r, r + 22); coisas[k].append((px, float(alt(px, pz)), pz, math.atan2(-px, -pz) + rng.uniform(-.4, .4), rng.uniform(1.15, 1.45))); coisas['barris'].append((cx + 5, float(alt(cx + 5, cz + 4)), cz + 4, i, 1.5))
 for px, pz in espalha(455, 820, 85, lambda x, z: livre(x, z, 9) * .6, 2500): coisas['pedrona'].append((px, float(alt(px, pz)), pz, rng.uniform(0, TAU), rng.uniform(1.6, 3.4)))
+# ---- o que enche o mapa ----
+def bota(k, x, z, e=1.0, gi=None, dy=0.0): coisas[k].append((x, float(alt(x, z)) + dy, z, rng.uniform(0, TAU) if gi is None else gi, e))
+for j, (x, z, l, h, g, i) in enumerate(SERRA): no(OB[f'mont{i}'], 28, inst=inst([x], [float(alt(x, z)) - 5], [z], [g], [l], [h]))
+for x, z in espalha(136, 330, 5.2, lambda x, z: livre2(x, z) * np.clip(boque(x * 1.7, z * 1.7) + .25, .04, .8), 30000)[:2300]: bota('tufao', x, z, rng.uniform(1.0, 1.9))
+for x, z in espalha(138, 340, 20, lambda x, z: livre2(x, z) * .8, 9000):
+    f = 'flor%d' % rng.integers(0, 3)
+    for _ in range(rng.integers(3, 6)):
+        u, w = x + rng.normal(0, 2.6), z + rng.normal(0, 2.6)
+        if livre2(np.array([u]), np.array([w]))[0]: bota(f, u, w, rng.uniform(1.0, 1.6))
+for i, (x, z) in enumerate(espalha(505, 740, 205, lambda x, z: livre(x, z, 26) * 1.0, 5000)): bota('castelo%d' % (i % 2), x, z, rng.uniform(1.15, 1.5), math.atan2(-x, -z))
+for x, z, raio in (LAGOS[0], LAGOS[2], LAGOS[1]): d = math.hypot(x, z); bota('farol', x * (1 + (raio + 7) / d), z * (1 + (raio + 7) / d), 1.5)
+bota('ossada', *U(3.98, 300), 1.5); bota('ossada', *U(1.02, 505), 1.9)
+# a terra sombria: mata morta, espinhos, cristais, acampamentos e o portal no pé da subida
+def breu(X, Z, f=5): l, lo = frente(X, Z, *FS); d = np.hypot(X - FX, Z - FZ); return (d > 112) & (d < 172) & (estrada(X, Z) > f) & ~((np.abs(l) < 17) & (lo < 0)) & (np.hypot(X, Z) > 190)
+def sorteia(passo, p, f=5): r = math.hypot(FX, FZ); return espalha(r - 172, r + 172, passo, lambda x, z: breu(x, z, f) * p, 60000)
+for i, (x, z) in enumerate(sorteia(13, .8)): bota('morta%d' % (i % 2), x, z, rng.uniform(1.5, 2.5), dy=-.3)
+for x, z in sorteia(19, .7): bota('espinho', x, z, rng.uniform(.9, 1.9), dy=-.4)
+for x, z in sorteia(22, .7): bota('cristal', x, z, rng.uniform(.9, 1.7), dy=-.2)
+for x, z in sorteia(40, 1, 10): bota('tenda', x, z, 1.25, math.atan2(-x, -z))
+for d, e in ((158, 1.7), (72, 1.35)): x, z = U(FS[0], FS[1] - d); bota('portal', x, z, e, math.atan2(-x, -z))
+for d in range(84, 152, 16):
+    for s_ in (-1, 1): x, z = U(FS[0], FS[1] - d) + s_ * 10.5 * np.array([math.cos(FS[0]), math.sin(FS[0])]); bota('cristal', x, z, .8)
+# as vilas: casas novas em volta da rua, conforme o nível, e cerca no fim do terreno
+for v_ in VILAS:
+    l = LUG[v_]; a, r = NOVO[v_]; cx, cz = U(a, r); pos = [t for t in np.arange(16) / 16 * TAU + TAU / 32 if abs(W(t)) > .62 and abs(W(t - math.pi)) > .3]; pos = [pos[i] for i in np.argsort([(i * 5) % len(pos) for i in range(len(pos))])]; nivel = [1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 5, 5]
+    for nv in range(1, 6):
+        pai = next(i for i, n in enumerate(N) if n['nome'] == f'vila_{v_}_{nv}')
+        for tp in range(3):
+            J = [(math.sin(t) * d / TAM, math.cos(t) * d / TAM, t + math.pi, e) for i, t in enumerate(pos) if nivel[min(i, 13)] == nv and i % 3 == tp for d, e in ((37 + 2.5 * (i % 2), 1.0 + .08 * (i % 3)),)]
+            if J: J = np.array(J); no(OB[f'{v_}{tp}'], 19, '', inst(J[:, 0], 0 * J[:, 0], J[:, 1], J[:, 2], J[:, 3]), pai=pai)
+    for t in np.arange(0, TAU, 5.3 / 50):
+        x, z = cx + math.sin(t) * 50 + math.sin(a) * 4, cz + math.cos(t) * 50 - math.cos(a) * 4
+        if float(estrada(np.array([x]), np.array([z]))[0]) > 2.5 and float(roca(np.array([x]), np.array([z]))[0]) > 2: bota('cerca', x, z, 1.05, t)
+    for t in (.5, 2.3, 3.9, 5.2): bota(('barris', 'feno')[int(t) % 2], cx + math.sin(t) * 23, cz + math.cos(t) * 23, 1.3)
+    for t in np.arange(12) / 12 * TAU + .15: bota('flor%d' % (int(t * 7) % 3), cx + math.sin(t) * 32.5, cz + math.cos(t) * 32.5, 1.3)
+    L = [(cx + math.sin(t) * 20, float(alt(cx, cz)), cz + math.cos(t) * 20, t, 1.25) for t in np.arange(6) / 6 * TAU + .5]; poe('lampiao', L); poe('lampiao_luz', L, mat=4)
 for k, L in coisas.items(): poe(k, L)
+
+# tira a chapa de chão que vinha colada em cada vila e reino: quem faz o chão agora é o mapa
+def limpa(nome, cores, teto=.3):
+    cs = {tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in cores}; fila = [next(i for i, n in enumerate(N) if n['nome'] == nome)]; tirou = 0
+    while fila:
+        i = fila.pop(); fila += [j for j, n in enumerate(N) if n['pai'] == i]; n = N[i]
+        if n['forma'] < 0 or n['inst'] >= 0: continue
+        m = S.malha(n['forma'])
+        if m['c'] is None: continue
+        f = m['t'][:, 0]; sai = np.array([tuple(c[:3]) in cs for c in m['c']])[m['t']].all(1) & (m['p'][m['t']][:, :, 1].max(1) < teto)
+        if sai.any(): tirou += int(sai.sum()); n['forma'] = S.nova(escolhe(m, ~sai))
+    print(nome, 'chapa fora:', tirou)
+for v_, pr in (('moinho', ('#a37a45', '#d9b878')), ('forja', ('#5f5b72', '#8f8aa0')), ('arqueiros', ('#84653c', '#c4a56c'))): limpa(f'vila_{v_}_1', ('#4a8237', '#5c9438', '#37672f') + pr); limpa(f'vila_{v_}_0', ('#55604f', '#3d463e'))
+for v_ in REI: limpa(f'praca_{v_}_0', ('#4a8242',))
+
+# modelos soltos que andam pelo mapa, e por onde eles andam (pontos x, y, z nos eixos do Unity)
+for k in ('barco', 'ovelha', 'ovelha_preta', 'cervo', 'arqueiro', 'arco_do_arqueiro', 'enxada', 'obra'): no(OB[k], 19, 'vivo', nome=k)
+def rota(C): C = np.asarray(C); d = np.r_[0, np.cumsum(np.hypot(*np.diff(C, axis=0).T))]; t = np.linspace(0, d[-1], max(2, int(d[-1] / 4))); x, z = np.interp(t, d, C[:, 0]), np.interp(t, d, C[:, 1]); return [round(float(v), 2) for p in zip(x, alt(x, z), z) for v in p]
+idx = list(NOVO); A['rotas'] = [dict(id=k, p=rota(CAM[2 + idx.index(k)][0])) for k in idx if k != 'fortaleza'] + [dict(id='volta1', p=rota(CAM[0][0])), dict(id='volta2', p=rota(CAM[2 + len(idx) + 1][0]))]; A['rotas'] += [dict(id='lago', p=[round(float(x), 2), round(float(solo(x, z)) + .15, 2), round(float(z), 2), raio, 0, 0]) for x, z, raio in LAGOS[:3]]
+pasto = [p for p in espalha(185, 300, 62, lambda x, z: livre(x, z, 12) * 1.0, 6000)][:9]; A['rotas'] += [dict(id='pasto', p=[round(float(x), 2), round(float(alt(x, z)), 2), round(float(z), 2)]) for x, z in pasto]
+
+# onde o povo trabalha: plantações perto do castelo e três consertos de estrada
+A['rotas'] += [dict(id='roca', p=[round(float(v), 2) for v in (x, alt(x, z), z, a, m, n_)]) for x, z, a, m, n_ in sorted(ROCA, key=lambda q: math.hypot(q[0], q[1]))[:22]]
+for q_, i in ((0, .13), (0, .47), (0, .8), (2, .6), (5, .55)): C, w = CAM[q_]; j = int(len(C) * i); d = C[j + 1] - C[j]; d /= np.hypot(*d); x, z = C[j] + np.array([d[1], -d[0]]) * (w + .4); A['rotas'].append(dict(id='conserto', p=[round(float(v), 2) for v in (x, alt(x, z), z, math.atan2(d[0], d[1]), 0, 0)]))
+
+# portas nas torres da muralha: uma para cada lado do caminho de cima e uma no chão, para dentro
+for nv_ in range(1, 6):
+    pai = next(i for i, n in enumerate(N) if n['nome'] == f'castelo_{nv_}'); v = S.malha(next(n for n in N if n['pai'] == pai)['forma'])['p']; C = []
+    for q in v[(v[:, 1] > 5.9) & (v[:, 1] < 7.6)]:
+        for c in C:
+            if np.hypot(*(np.mean(c, 0)[[0, 2]] - q[[0, 2]])) < 4: c.append(q); break
+        else: C.append([q])
+    T_, J = [], []
+    for c in C:
+        if len(c) < 200: continue
+        cx, cz = np.mean(c, 0)[[0, 2]]; a = math.atan2(cx, cz); T_.append(a); m = np.hypot(v[:, 0] - cx, v[:, 2] - cz); k = m[(v[:, 1] > 4.3) & (v[:, 1] < 7.2) & (m < 4)]; rr = float(np.percentile(k, 60)); f = 1.0
+        for g, y in ((a + math.pi / 2, 4.15), (a - math.pi / 2, 4.15), (a + math.pi, 0)): J.append((cx + math.sin(g) * (rr - .12), y, cz + math.cos(g) * (rr - .12), g, 1.0 if y else 1.25))
+    J = np.array(J); no(OB['porta_muro'], 19, '', inst(*J.T), pai=pai); A['rotas'].append(dict(id=f'muro_{nv_}', p=[round(a, 4) for a in sorted(T_)])); print('muro', nv_, len(T_), 'torres, raio', round(rr, 2))
 
 def longe_das_estradas(x, z, muro):
     d = np.abs(np.hypot(x, z) - muro - 11) - 2.2; d = np.minimum(d, np.where(z < 0, np.abs(x) - 3.6, 99.0))
     for a, w in [(v[0], 2.7) for v in NOVO.values()] + [(AZ, 10)]: d = np.minimum(d, np.where((np.hypot(x, z) > muro + 9) & (x * math.sin(a) - z * math.cos(a) > 0), np.abs(x * math.cos(a) + z * math.sin(a)) - w, 99.0))
     return d > .6
 
+LUZ_C, LUZ_F, ROXA, SOM_C, SOM_F = [], [], [], [], []  # postes do castelo e de fora (x, y, z, alcance), luz roxa, e sombras no chão (x, z, raio)
+# postes ao longo das estradas das vilas e dos reinos, e nas aldeias
+POSTES = []
+for k in NOVO:
+    if k == 'fortaleza': continue
+    C = CAM[2 + idx.index(k)][0]; w = CAM[2 + idx.index(k)][1]; d = np.r_[0, np.cumsum(np.hypot(*np.diff(C, axis=0).T))]; r_ = np.hypot(*C.T); lado = 1
+    for m in np.arange(d[np.argmax(r_ > 138)], d[np.argmax(r_ > NOVO[k][1] - 44)] if (r_ > NOVO[k][1] - 44).any() else d[-1], 23):
+        i = min(np.searchsorted(d, m), len(C) - 2); t_ = C[i + 1] - C[i]; t_ /= np.hypot(*t_); x, z = C[i] + np.array([-t_[1], t_[0]]) * lado * (w + 1.5); lado = -lado
+        if float(agua(np.array([x]), np.array([z]))[0]) > 1: POSTES.append((x, z, 1.55))
+for a, r in ALDEIAS:
+    for t_ in (.8, 2.4, 3.9, 5.5): x, z = U(a, r) + 10.5 * np.array([math.sin(t_), math.cos(t_)]); POSTES.append((x, z, 1.6))
+L = [(x, float(alt(x, z)), z, 0, e) for x, z, e in POSTES]; poe('lampiao', L); poe('lampiao_luz', L, mat=4); LUZ_F += [(x, y + 3.8 * e, z, 15) for x, y, z, _, e in L]
+for v_ in VILAS: LUZ_F += [(U(*NOVO[v_])[0] + math.sin(t) * 20, LUG[v_]['y'] + 4.7, U(*NOVO[v_])[1] + math.cos(t) * 20, 17) for t in np.arange(6) / 6 * TAU + .5]
+ROXA += [(x, z, 11 * e) for k in ('cristal', 'portal', 'tenda') for x, y, z, _, e in coisas[k]]
+TAMS = dict(pedrona=2.6, castelo0=15, castelo1=15, farol=5, tenda=4, portal=0, espinho=2.6, moinho=5, vigia=5, ponte=0, feno=1.1, toco=1.2, lp0=1.7, lp1=1.7, lc0=1.8, lc1=1.8, lc2=1.8, casa0=5.4, casa1=5, casa2=5.4, acampamento=4.5, ruina=4)
+SOM_F += [(x, z, TAMS[k] * e * 1.25) for k, L in coisas.items() if k in TAMS and TAMS[k] for x, y, z, _, e in L] + [(x, z, 1.9 * s * 1.3) for pts, s in SOMBRAS for (x, z), s in zip(pts, s)]
+
 # dentro do castelo, conforme o tamanho da muralha
+p5 = espalha(40, MUROS[4], 6.5, lambda x, z: ((ruas(x, z) > 2.2) & (lotes(x, z) > 2.4) & (np.hypot(x, z) < MUROS[4] - 8)).astype(float), 5000)[:64]; e5 = [(f, a_, s_, y_ * 0, h_) for f, a_, s_, y_, h_ in planta(p5, [.3, .2, .2, .1, .2], .95, 1.4)]
+SOM_C += [(x, z, 1.9 * s * 1.25) for f, a_, s_, _, _ in e5 for (x, z), s in zip(a_, s_)] + [(*U(a, r), 5.4 if r < 40 else 6.2) for k, (a, r) in LOTE.items() if k not in ('lago', 'jardim')]
 for nivel, muro in enumerate(MUROS, 1):
     g = f'grama_{nivel}'; D = {k: [] for k in OB}; cabe = lambda r: r < muro - 5
     def por(k, a, r, gi=0.0, e=1.0):
@@ -276,11 +405,21 @@ for nivel, muro in enumerate(MUROS, 1):
         for s in (-1, 1): por('lampiao', a + s * .3, 48.6); por('sebe', a + s * .09, 30.5, math.pi / 2, 1.1); por('sebe', a + s * .075, 36.5, math.pi / 2, 1.1)
     por('barraca0', .33, 50.5, math.pi, 1.35); por('barraca1', .2, 51.5, math.pi, 1.35); por('barraca1', -.2, 51.5, math.pi, 1.35); por('barris', -.33, 50.5, 0, 1.3)
     por('barris', .30, 27.5, .4, 1.1); por('barris', 4.3, 38.5, 1, 1.1); por('feno', 2.1, 39, .5, 1); por('barris', 2.15, 50.5, .3, 1.3); por('canteiro', 3.14, 52, 0, 1.6); por('feno', 5.1, 51, .7, 1.2)
+    # mais vida pelas ruas: fonte, estátuas, arcos de flores, mesas, carrinhos, vasos e bandeirinhas
+    por('fonte', 4.855, 27.4, 0, .95); 
+    for a in (.3, 1.428, 2.57, 3.71, 5.98): por('estatua', a, 27.6, math.pi, 1.05)
+    for a in (.857, 1.999, 3.142, 4.284, 5.426): por('arco', a, 41.2, 0, .62); por('vaso', a + .11, 23.9, 0, 1.15); por('vaso', a - .16, 23.9, 0, 1.15)
+    for a in (.5, 1.2, 2.66, 3.62, 4.95): por('mesa', a, 49.6, a * 3, 1.15); por('vaso', a + .05, 48.3, 0, 1.3); por('vaso', a - .05, 48.3, 0, 1.3)
+    por('carrinho', .62, 24.6, .6, 1.05); por('carrinho', 2.86, 24.4, -.5, 1.05); por('carrinho', 5.0, 49.2, .3, 1.2); por('carrinho', 1.9, 49.4, 2.6, 1.2)
+    for r in (19.5, 31, 43.5, 57): por('varal', 0, r, 0, 1.0 + .06 * (r > 30)) if r < muro - 9 else None
+    for a in (.9, 2.3, 3.9, 5.5): por('lampiao', a, 17.2)
+    for a in (.42, .76, 1.46, 1.78, 2.55, 3.7, 4.6, 5.0, 5.75): por('lampiao', a, 42.6)
+    for a in (.6, 1.36, 2.1, 2.9, 3.45, 4.22, 5.1, 5.84): por('lampiao', a, 62.5, 0, 1.15)
     for k, L in D.items(): poe(k, L, g)
+    if nivel == 5: LUZ_C += [(x, 3.8 * e, z, 8.6) for x, y, z, _, e in D['lampiao']]; SOM_C += [(x, z, {'fonte': 3.2, 'estatua': 1.9, 'barraca0': 2.9, 'barraca1': 2.9, 'carrinho': 1.7, 'mesa': 1.9, 'canteiro': 1.9, 'sebe': 1.8, 'barris': 1.6, 'vaso': .8, 'banco': 1.4, 'feno': 1.5}[k] * e) for k, L in D.items() if k in ('fonte', 'estatua', 'barraca0', 'barraca1', 'carrinho', 'mesa', 'canteiro', 'sebe', 'barris', 'vaso', 'banco', 'feno') for x, y, z, _, e in L]
     poe('lampiao_luz', D['lampiao'], g, 4)
-    def dentro(x, z): r = np.hypot(x, z); return ((ruas(x, z) > 2.2) & (lotes(x, z) > 2.4) & (r < muro - 8) & (r > 40)).astype(float)
-    p = espalha(40, muro, 6.5, dentro, 5000) if muro > 50 else np.zeros((0, 2)); k_ = [i for i in range(len(p)) if all(math.hypot(p[i][0] - v[0], p[i][1] - v[2]) > 3.5 for L in D.values() for v in L)]; p = p[k_][:46]
-    if len(p): poe_arvores([(f, a_, s_, y_ * 0, h_) for f, a_, s_, y_, h_ in planta(p, [.3, .2, .2, .1, .2], .75, 1.1)], g, 1)
+    cabem = [(f, a_[m], s_[m], y_[m], h_) for f, a_, s_, y_, h_ in e5 for m in (np.array([math.hypot(x, z) < muro - 8 and all(math.hypot(x - v[0], z - v[2]) > 3.2 for L in D.values() for v in L) for x, z in a_], bool),)] if muro > 50 else []
+    if sum(len(q[1]) for q in cabem): poe_arvores(cabem, g, 1)
     # grama: cheia dentro da muralha, em tufos no campo de batalha
     q_ = np.concatenate([espalha(13.5, 80, .62, lambda x, z: ((ruas(x, z) > .5) & (lotes(x, z) > .4) & (np.hypot(x, z) < muro - 2.5)) * np.clip(.5 + .8 * boque(x * 3, z * 3), .12, 1), 46000), espalha(muro + 4, 130, 1.0, lambda x, z: longe_das_estradas(x, z, muro) * np.clip(.8 * boque(x * 2, z * 2) - .1, .02, 1), 30000)])
     tipo = rng.choice(3, len(q_), p=[.895, .055, .05])
@@ -290,6 +429,21 @@ for nivel, muro in enumerate(MUROS, 1):
 # ---------- o caminho do gigante (71 distâncias de 6 em 6 m, a partir de 60, por 7 lados) ----------
 gb = bytearray((RES / 'gigante.bytes').read_bytes()); nf = struct.unpack('<i', gb[4:8])[0]; assert nf == 497
 rs = 60 + np.arange(71) * 6.0; of = np.arange(-45, 46, 15.0); ch = np.array([[float(alt(math.sin(AZ) * r + math.cos(AZ) * o, -(math.cos(AZ) * r - math.sin(AZ) * o))) for o in of] for r in rs]); gb[8:8 + 497 * 4] = ch.astype('<f4').tobytes(); (RES / 'gigante.bytes').write_bytes(gb)
+
+# ---------- luz dos postes e sombras desenhadas: R luz quente, G luz roxa, B sombra (255 = nenhuma) ----------
+def mancha(M, lado, x, z, raio, forca, modo):
+    n = len(M); px = 2 * lado / n; i, j = (x + lado) / px, (z + lado) / px; q = raio / px + 1; a0, a1, b0, b1 = int(max(0, j - q)), int(min(n, j + q + 2)), int(max(0, i - q)), int(min(n, i + q + 2))
+    if a1 <= a0 or b1 <= b0: return
+    zz, xx = np.mgrid[a0:a1, b0:b1]; d = np.hypot((xx + .5) * px - lado - x, (zz + .5) * px - lado - z) / raio; f = np.clip(1 - d, 0, 1)
+    if modo == 'luz': M[a0:a1, b0:b1] = 1 - (1 - M[a0:a1, b0:b1]) * (1 - forca * f ** 1.5)
+    else: M[a0:a1, b0:b1] = np.maximum(M[a0:a1, b0:b1], forca * suave(d, 1, .45))
+for nome, lado, n_, luz, roxa, som in (('luz', 80.0, 640, LUZ_C, [], SOM_C), ('luzfora', 1000.0, 2048, LUZ_F, ROXA, SOM_F)):
+    A_, B_, C_ = (np.zeros((n_, n_), 'f4') for _ in range(3))
+    for x, y, z, r in luz: mancha(A_, lado, x, z, r, .95, 'luz')
+    for x, z, r in roxa: mancha(B_, lado, x, z, r, .8, 'luz')
+    for x, z, r in som: mancha(C_, lado, x, z, r, 1, 'som')
+    Image.fromarray(np.dstack([A_ * 255, B_ * 255, 255 - C_ * 255]).astype('u1')[::-1]).save(RES / f'Mapa/{nome}.png', optimize=True)
+A['postes'] = [round(float(v), 2) for L in (LUZ_C, LUZ_F) for p in L for v in p]
 
 # limpa o que não é mais usado e grava
 vel = [i for i, n in enumerate(N) if n['grupo'] == 'velho']

@@ -17,7 +17,7 @@ namespace TorreDasRunas
         class Bicho { public Transform T, A0, A1; public float X, Z, Ph, Sp; }
         class Bola { public Transform T; public Vector3 P; public float Vida, Dx, S; }
         class Chamine { public string Id; public Vector3 P; public float T; }
-        readonly Cena _c; readonly Mundo _m; readonly Transform _raiz, _dragao, _da0, _da1; readonly Bicho[] _pas = new Bicho[21], _bor = new Bicho[18]; readonly Bola[] _fum = new Bola[32]; readonly List<Chamine> _cham = new List<Chamine>(); readonly Transform[] _espuma, _bal = new Transform[4]; readonly Quadros _somb, _luz, _poeira, _vila, _coroa; float _gr, _c1; public System.Func<Vector3> Cabeca;
+        readonly Cena _c; readonly Mundo _m; readonly Transform _raiz, _dragao, _da0, _da1; readonly Bicho[] _pas = new Bicho[21], _bor = new Bicho[18]; readonly Bola[] _fum = new Bola[32]; readonly List<Chamine> _cham = new List<Chamine>(); readonly Transform[] _espuma, _bal = new Transform[4]; readonly Quadros _somb, _luz, _poeira, _vila, _coroa, _post; float _gr, _c1; public System.Func<Vector3> Cabeca;
         static readonly float[] Br = { 44, 62, 50 }, Bh = { 13, 16, 14 }, Bs = { 0.12f, -0.09f, 0.11f }; readonly float[] _ba = { 0, 2.1f, 4.2f }; static readonly float[] La = { 0.3f, 2, 3.9f, 5 }, Lr = { 228, 260, 210, 290 }, Lh = { 56, 70, 50, 78 }, Ls = { 0.010f, 0.007f, -0.009f, 0.006f }; const float DR = 38;
         static Color H(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
         static void Ve(Transform t, bool v) { if (t.gameObject.activeSelf != v) t.gameObject.SetActive(v); }
@@ -35,7 +35,7 @@ namespace TorreDasRunas
             _vila = new Quadros(c, _raiz, "fumaça das vilas", Mathf.Max(1, a.fumos.Length * 2), c.Luz); _espuma = new Transform[a.espuma.Length / 5]; for (int i = 0; i < _espuma.Length; i++) _espuma[i] = Novo("espuma"); for (int i = 0; i < 4; i++) { _bal[i] = Novo("balao_longe_" + i); _bal[i].localScale = Vector3.one * (6.5f + 0.6f * i); }
             var mapa = new Dictionary<int, Transform>(); _dragao = c.Monta(c.Raiz["dragao_longe"], _raiz, mapa); foreach (var t in mapa.Values) { if (t.name == "asa0") _da0 = t; if (t.name == "asa1") _da1 = t; }
             _somb = new Quadros(c, _raiz, "sombras", 120, c.Luz); _somb.M.renderQueue = 2985; _luz = new Quadros(c, _raiz, "janelas ao longe", Mathf.Max(1, a.luzes.Length / 3), c.Luz, true); _poeira = new Quadros(c, _raiz, "poeira de magia", 70, Resources.Load<Texture2D>("Efeitos/estrela"), true);
-            _coroa = new Quadros(c, _raiz, "coroa da série", 20, c.Luz);
+            _coroa = new Quadros(c, _raiz, "coroa da série", 20, c.Luz); _post = new Quadros(c, _raiz, "clarão dos postes", Mathf.Max(1, a.postes.Length / 2), c.Luz, true);
             for (int i = 0; i < _vis.Length; i++) { _vis[i] = new Visita { B = Asas("passaro", 0.13f, 0.08f, 0.08f), T = 1.5f + i * 1.3f }; _vis[i].B.T.localScale = Vector3.one * 1.45f; Ve(_vis[i].B.T, false); } _cad = new Quadros(c, _raiz, "estrelas cadentes", 90, c.Luz, true); _enx = new Quadros(c, _raiz, "enxames de vagalumes", 220, c.Luz, true); _sopro = new Quadros(c, _raiz, "riscos de vento", Sopros * Pts, null);
             foreach (var h in _cham) { var q = System.Array.Find(a.chamines, x => x.id == h.Id); h.P = new Vector3(q.x, q.y, q.z); }
         }
@@ -139,7 +139,13 @@ namespace TorreDasRunas
             _vila.Fim(); for (int i = 0; i < _espuma.Length; i++) { Ve(_espuma[i], ve); if (!ve) continue; int j = i * 5; float ph = a.espuma[j + 4], k = Mathf.Repeat(t * 1.6f + ph, 1); _espuma[i].localPosition = new Vector3(a.espuma[j], a.espuma[j + 1] + k * 1.2f, a.espuma[j + 2]); _espuma[i].localRotation = Eixo.XYZ(ph, t * 0.5f + ph, 0); _espuma[i].localScale = Vector3.one * (a.espuma[j + 3] * (0.6f + Mathf.Sin(k * Mathf.PI) * 0.6f)); }
             for (int i = 0; i < 4; i++) { Ve(_bal[i], ve && !focado); if (!ve || focado) continue; float b = La[i] + t * Ls[i]; _bal[i].localScale = Vector3.one * (6.5f + 0.6f * i) * Mathf.Max(0.001f, 1 - _m.VendoGigante); _bal[i].localPosition = Eixo.P(Mathf.Sin(b) * Lr[i], Lh[i] + TempoNoMundo.Morro(Lr[i]) + Mathf.Sin(t * 0.5f + i) * 2.5f, Mathf.Cos(b) * Lr[i]); _bal[i].localRotation = Eixo.XYZ(Mathf.Sin(t * 0.6f + i) * 0.04f, t * 0.1f + i, 0); }
             Ve(_dragao, ve); if (ve) { float d = t * 0.12f, b = Mathf.Sin(t * 3.2f) * 0.7f; _dragao.localPosition = new Vector3(a.dragao[0], a.dragao[1] + Mathf.Sin(t * 0.6f) * 4, a.dragao[2]) + Eixo.P(Mathf.Cos(d) * DR, 0, Mathf.Sin(d) * DR); _dragao.localRotation = Eixo.XYZ(Mathf.Sin(t * 0.6f + 1) * 0.12f, Mathf.Atan2(-Mathf.Sin(d), Mathf.Cos(d)), -0.35f); if (_da0 != null) _da0.localRotation = Eixo.XYZ(0, 0, -b); if (_da1 != null) _da1.localRotation = Eixo.XYZ(0, 0, b); }
-            _luz.Comeca(_m.Cam); float o = Mathf.Min(1, 2.2f * n); if (ve && o > 0.02f) { Color32 k = new Color(1, 0.8f, 0.42f, o); for (int i = 0; i + 2 < a.luzes.Length; i += 3) _luz.Poe(new Vector3(a.luzes[i], a.luzes[i + 1], a.luzes[i + 2]), 3.2f, 3.2f, k); } _luz.Fim();
+            // os postes acendem um a um quando escurece
+            _post.Comeca(_m.Cam); if (n > 0.3f) for (int i = 0; i + 3 < a.postes.Length; i += 4)
+                {
+                    float px = a.postes[i], pz = a.postes[i + 2], r = px * px + pz * pz; if (r < 6400 && r > (_m.Muro - 2) * (_m.Muro - 2)) continue; float h = Mathf.Repeat(px * 0.37f + pz * 0.71f, 1), k = Mathf.Clamp01((n - 0.32f - 0.3f * h) * 8); if (k <= 0) continue;
+                    k *= (0.93f + 0.07f * Mathf.Sin(t * (2 + 3 * h) + h * 40)) * (guerra ? 0.6f : 1); var p = new Vector3(px, a.postes[i + 1], pz); p += (_m.Cam.transform.position - p).normalized * 0.8f; float s = a.postes[i + 3] * 0.55f; _post.Poe(p, s, s, new Color(1, 0.62f, 0.2f, 0.34f * k)); _post.Poe(p, s * 0.3f, s * 0.3f, new Color(1, 0.9f, 0.6f, 0.8f * k));
+                }
+            _post.Fim(); _luz.Comeca(_m.Cam); float o = Mathf.Min(1, 2.2f * n); if (ve && o > 0.02f) { Color32 k = new Color(1, 0.8f, 0.42f, o); for (int i = 0; i + 2 < a.luzes.Length; i += 3) _luz.Poe(new Vector3(a.luzes[i], a.luzes[i + 1], a.luzes[i + 2]), 3.2f, 3.2f, k); } _luz.Fim();
         }
         void Chao()
         {

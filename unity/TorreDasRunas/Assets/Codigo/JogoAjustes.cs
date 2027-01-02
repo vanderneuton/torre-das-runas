@@ -16,7 +16,7 @@ namespace TorreDasRunas
             Aplica(); _i.AoOpcoes = () => { _baixou = 0; _lento = 0; Aplica(); GuardaOpcoes(); }; _i.AoCopiar = Copia; _i.AoRestaurar = Restaura; _i.AoTestar = Ferramenta;
         }
         void GuardaOpcoes() { PlayerPrefs.SetString("opcoes", JsonUtility.ToJson(_i.Opc)); PlayerPrefs.Save(); }
-        void Aplica() { var o = _i.Opc; int n = Mathf.Clamp(o.qualidade + _baixou, 0, 2); QualitySettings.antiAliasing = n == 0 ? 4 : n == 1 ? 2 : 0; QualitySettings.vSyncCount = o.trinta ? 0 : 1; Application.targetFrameRate = o.trinta ? 30 : -1; }
+        void Aplica() { var o = _i.Opc; int n = Mathf.Clamp(o.qualidade + _baixou, 0, 2); QualitySettings.antiAliasing = n == 0 ? 4 : n == 1 ? 2 : 0; Brilhos.Ligado = n < 2; QualitySettings.vSyncCount = o.trinta ? 0 : 1; Application.targetFrameRate = o.trinta ? 30 : -1; }
         // nitidez automática: se ficar uns segundos abaixo de 40 quadros, baixa um degrau
         void PassoDosAjustes(float dt)
         {

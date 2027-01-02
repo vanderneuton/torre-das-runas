@@ -9,7 +9,7 @@ namespace TorreDasRunas
         ReinoNoMundo _rei; float _tReino, _toqueReino = -9;
         void LigaReino(Transform mundo)
         {
-            _rei = new ReinoNoMundo(_c, mundo, _m, _ef, _e, _b, _mago); _rei.Clarao = _i.Clarao; _rei.Toca = s => { if (s == "surge") _som.Invocacao(); else if (s == "orbe") _som.Toque(); else _som.Batalha("escudo"); };
+            _rei = new ReinoNoMundo(_c, mundo, _m, _ef, _e, _b, _mago); _rei.Clarao = _i.Clarao; _rei.MuroPronto = () => _cas == null || _cas.Firme; _rei.Toca = s => { if (s == "surge") _som.Invocacao(); else if (s == "orbe") _som.Toque(); else _som.Batalha("escudo"); };
             _i.AoVerLugar = VeLugar; _i.AoVerCasa = VeCasa; _i.AoTrocarPedido = i => { if (_e.TrocaPedido(i, Dado())) { _som.Toque(); _i.Atualiza(); } }; _i.AoReceberCarga = i => RecebeCarga(i, null);
             _i.AoCrescerVila = i =>
             {

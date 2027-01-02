@@ -64,9 +64,10 @@ namespace TorreDasRunas
         void Veste(NoTela n)
         {
             var e = n.E; int l = _e.Nivel(e.id); bool raiz = e.id == "raiz", cheio = l >= e.max && !raiz, aberto = !n.Espera && _e.Aberto(e), fora = e.escolha != "" && l > 0 && _e.Escolhido(e.escolha) != e.id; n.Pode = !n.Espera && _e.PodeAprender(e); var cor = H(e.cor); n.Aberto = aberto || l > 0;
-            // o que já acabou some no fundo: cinza, sem cor nem brilho. O que ainda não dá para aprender continua com a cor do ramo, só mais escura
-            Tinge(n.Gema, cheio ? H("#343a58") : l > 0 ? Color.Lerp(cor, Color.white, 0.12f) : aberto ? Color.Lerp(cor, H("#3a4590"), 0.35f) : Color.Lerp(cor, H("#1c2148"), 0.36f)); Tinge(n.Ic, cheio ? H("#8a90ac") : Color.white); n.Ic.style.opacity = cheio ? 0.42f : l > 0 ? 1 : aberto ? 0.95f : 0.75f; n.Gema.style.opacity = cheio ? 0.6f : 1; n.Partes = e.max; n.Feitas = l; n.Anel.MarkDirtyRepaint(); Ve(n.Halo, n.Pode); if (n.Pode) Tinge(n.Halo, H("#8dffb0"));
-            n.R.style.opacity = _ramoSel != "" && e.ramo != _ramoSel ? 0.22f : fora ? 0.5f : 1; n.Num.text = l + "/" + e.max; Ve(n.Num, NumVisivel(n)); n.Num.style.color = n.Pode ? Verde : l > 0 || aberto ? Creme : H("#8088ae");
+            // comprado até o fim: pequeno e cinza. Ainda fechado: grande e cinza. Dá para comprar ou está a caminho: grande e com a cor dele. Do próximo marco: cinza, com cadeado e o número do marco
+            n.Fim = cheio; n.Marco = e.anel > _e.Marco; n.Cinza = cheio || n.Marco || !aberto && l < 1 && !raiz; Troca(n.Ic, (n.Cinza ? "z_" : "") + e.icone); Ve(n.Cadeado, n.Marco);
+            Tinge(n.Gema, cheio ? H("#474d6b") : n.Marco ? H("#3a3f5c") : n.Cinza ? H("#6a7092") : l > 0 ? Color.Lerp(cor, Color.white, 0.12f) : Color.Lerp(cor, Color.white, 0.04f)); Tinge(n.Ic, Color.white); n.Ic.style.opacity = cheio ? 0.75f : n.Marco ? 0.6f : 1; n.Gema.style.opacity = cheio ? 0.8f : 1; n.Partes = e.max; n.Feitas = l; n.Anel.MarkDirtyRepaint(); Ve(n.Halo, n.Pode); if (n.Pode) Tinge(n.Halo, H("#8dffb0"));
+            n.R.style.opacity = _ramoSel != "" && e.ramo != _ramoSel ? 0.22f : fora ? 0.5f : 1; n.Num.text = n.Marco ? "Marco " + e.anel : l + "/" + e.max; Ve(n.Num, NumVisivel(n)); n.Num.style.color = n.Marco ? H("#ffc636") : n.Pode ? Verde : n.Cinza ? H("#a7aecb") : Creme;
         }
         void CabecaDoNo(DadoNo e, int l)
         {
@@ -99,7 +100,7 @@ namespace TorreDasRunas
             _tArv += dt; float t = _tArv, z = _zArv; dt = Mathf.Min(dt, 0.05f);
             for (int i = 0; i < _piscam.Count; i++) { float k = 0.5f + 0.5f * Mathf.Sin(t * (0.9f + 1.4f * Sorte(i + 60)) + i * 2); _piscam[i].style.opacity = 0.15f + 0.85f * k * k; float s = 0.6f + 0.5f * k; _piscam[i].style.scale = new Scale(new Vector3(s, s, 1)); }
             for (int i = 0; i < _aneis.Count && i < AnelVisivel; i++) _aneis[i].style.rotate = new Rotate(Angle.Degrees(t * (i % 2 == 0 ? 1 : -1) * 3f / (1 + i * 0.35f)));
-            if (_expT >= 0) PassoDoMarco(dt); if (_brota) { bool anda = false; foreach (var n in _nos) { if (n.A >= 1) continue; anda = true; if (n.Demora > 0) { n.Demora -= dt; continue; } n.A = Mathf.Min(1, n.A + dt * (_expDe < _e.Marco ? 1.7f : 3.2f)); if (n.A >= 1 && _expDe < _e.Marco) Lanca("r_onda", n.P, Vector2.zero, 0.4f, Tam(n.E) * 0.7f, Tam(n.E) * 1.9f, Color.white); } PoeNos(); if (!anda && _expT < 0) _brota = false; }
+            if (_expT >= 0) PassoDoMarco(dt); if (_brota) { bool anda = false; foreach (var n in _nos) { if (n.A >= 1) continue; anda = true; if (n.Demora > 0) { n.Demora -= dt; continue; } n.A = Mathf.Min(1, n.A + dt * (_expDe < _e.Marco ? 1.7f : 3.2f)); if (n.A >= 1 && _expDe < _e.Marco) Lanca("r_onda", n.P, Vector2.zero, 0.4f, Tam(n) * 0.7f, Tam(n) * 1.9f, Color.white); } PoeNos(); if (!anda && _expT < 0) _brota = false; }
             // cada ponto: o coração bate, os que dá para aprender chamam e os recém-comprados pulam
             foreach (var n in _nos)
             {
@@ -111,7 +112,7 @@ namespace TorreDasRunas
             {
                 var m = _motes[i]; if (m.Para == null || m.T >= 1)
                 {
-                    var de = m.Para; if (m.Festa) { m.Festa = false; de.Pulo = 0; Lanca("r_onda", de.P, Vector2.zero, 0.4f, Tam(de.E) * 0.7f, Tam(de.E) * 1.8f, H("#a8f2ff")); } m.De = m.Para = null; if (_brota) { Ve(m.E, false); continue; } _acesos.Clear();
+                    var de = m.Para; if (m.Festa) { m.Festa = false; de.Pulo = 0; Lanca("r_onda", de.P, Vector2.zero, 0.4f, Tam(de) * 0.7f, Tam(de) * 1.8f, H("#a8f2ff")); } m.De = m.Para = null; if (_brota) { Ve(m.E, false); continue; } _acesos.Clear();
                     foreach (var n in _nos) if (n.Ve && _e.Nivel(n.E.id) > 0) foreach (var q in n.E.req) if (_noDe.TryGetValue(q, out var o) && (de == null || o == de) && _e.Completo(q)) _acesos.Add(new[] { o, n }); if (_acesos.Count == 0) { Ve(m.E, false); m.T = 1; continue; } var l = _acesos[(int)(Sorte(i * 7 + (int)(t * 13)) * _acesos.Count) % _acesos.Count]; m.De = l[0]; m.Para = l[1]; m.T = de == null ? Sorte(i + 3) : 0; m.V = 60 / Mathf.Max(30, Vector2.Distance(m.De.P, m.Para.P)) * (0.8f + 0.6f * Sorte(i)); Tinge(m.E, Color.Lerp(H(m.Para.E.cor), H("#ffe9a0"), 0.35f)); Ve(m.E, true);
                 }
                 m.T += dt * m.V; float k = Mathf.Clamp01(m.T); Vector2 a = Onde(m.De), b = Onde(m.Para), c = Dobra(m.De, m.Para), p = (a * ((1 - k) * (1 - k)) + c * (2 * k * (1 - k)) + b * (k * k)) * z; float w = (m.Festa ? 44 : 24) * Mathf.Min(1, z + 0.2f); m.E.style.width = m.E.style.height = w; m.E.style.translate = new Translate(p.x - w / 2, p.y - w / 2); m.E.style.opacity = _ramoSel != "" && m.Para.E.ramo != _ramoSel ? 0.15f : 1;
@@ -120,7 +121,7 @@ namespace TorreDasRunas
             {
                 if (b.T >= b.Dura) continue; b.T += dt; float k = Mathf.Clamp01(b.T / b.Dura), f = 1 - (1 - k) * (1 - k), s = Mathf.Lerp(b.De, b.Ate, f) / 100; if (b.T >= b.Dura) { Ve(b.E, false); continue; } var p = b.P * z + b.V * (f * b.Dura); b.E.style.translate = new Translate(p.x, p.y); b.E.style.scale = new Scale(new Vector3(s, s, 1)); b.E.style.rotate = new Rotate(Angle.Degrees(b.Gira * k)); b.E.style.opacity = b.Op * Mathf.Clamp01((1 - k) * 1.8f);
             }
-            bool sel = _marcoSel == 0 && _noDe.TryGetValue(_noSel, out _); Ve(_selNo, sel); if (sel) { var n = _noDe[_noSel]; float w = Tam(n.E) * (1.3f + 0.05f * Mathf.Sin(t * 4)); var p = Onde(n) * z; _selNo.style.width = _selNo.style.height = w; _selNo.style.translate = new Translate(p.x - w / 2, p.y - w / 2); _selNo.style.rotate = new Rotate(Angle.Degrees(t * 26)); }
+            bool sel = _marcoSel == 0 && _noDe.TryGetValue(_noSel, out _); Ve(_selNo, sel); if (sel) { var n = _noDe[_noSel]; float w = Tam(n) * (1.3f + 0.05f * Mathf.Sin(t * 4)); var p = Onde(n) * z; _selNo.style.width = _selNo.style.height = w; _selNo.style.translate = new Translate(p.x - w / 2, p.y - w / 2); _selNo.style.rotate = new Rotate(Angle.Degrees(t * 26)); }
             if (_medalha != null) { float s = _medalhaPronta ? 1.08f + 0.12f * Mathf.Sin(t * 5) : 1 + 0.05f * Mathf.Sin(t * 2.4f); _medalha.style.scale = new Scale(new Vector3(s, s, 1)); }
             if (_placaMT < 5) { _placaMT += dt; float k = Mathf.Clamp01((_placaMT - 1.1f) * 3), f = Mathf.Clamp01((4.9f - _placaMT) * 3), s = Mathf.Max(0.01f, Volta(k)); _placaM.style.opacity = Mathf.Min(k, f); _placaM.style.scale = new Scale(new Vector3(s, s, 1)); if (_placaMT >= 5) { _placaM.RemoveFromHierarchy(); _placaM = null; } }
         }

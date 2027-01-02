@@ -121,10 +121,22 @@ def alta():
     a = Arvore(7.7, 12); a.tronco(0.26, 0.2, 1.7, 5, 0.1); a.tufo((0, 2.75, 0), (1.22, 1.5, 1.2), 7, 3, 1.2, 0.97); a.tufo((0.1, 4.6, 0), (1.02, 1.45, 1.0), 7, 3, 1.2); a.tufo((0, 6.3, 0.05), (0.7, 1.38, 0.7), 6, 3, 1.2, 1.04); return a
 
 
-TROCA = ((131, pinheiro), (124, copa), (83, alta), (76, pinheiro_longe), (35, copa_longe), (80, copa_bosque))
+def do_gigante():
+    """O pinheiro que o gigante arranca: da mesma família da mata, com muito mais galhos, raízes e tronco cheio. Id -7; sai na medida da mão dele (Tam 17)."""
+    a = Arvore(15, 31); a.tronco(1.0, .62, 5.5, 11, .55, .1)
+    for k in range(7): t = k * TAU / 7 + .2; a.galho(polar(t, .55, .75), polar(t + .25, 2.1, -.75 - .25 * (k % 2)), .42)
+    for k in range(6): t = k * 1.05; a.galho(polar(t, .4, 2.3 + .25 * k), polar(t + .1, 1.9, 2.9 + .25 * k), .2)
+    L = ((5.0, 1.7, 2.3, 4.15, 17), (6.3, 1.5, 3.7, 3.85, 16), (7.6, 1.25, 5.1, 3.45, 15), (8.9, 1.05, 6.5, 3.05, 14), (10.2, .85, 7.9, 2.6, 13), (11.5, .62, 9.3, 2.15, 11), (12.8, .4, 10.7, 1.65, 9), (15.0, 0, 12.0, 1.15, 8))
+    for i, (topo, r0, base, r1, n) in enumerate(L):
+        a.saia(topo, r0, base, r1, n, i * .37, 2.2, .62, .24)
+        if i < 7: a.saia(topo - .55, r0 * .9, base - .42, r1 * .84, n - 2, i * .37 + .22, 1.2, .5, .22)
+    k = 1 / 4.36; a.t = [[((v[0] * k) - Vector((0, 1.15, 0)), *v[1:]) for v in t] for t in a.t]; return a
+
+
+TROCA = ((-7, do_gigante), (131, pinheiro), (124, copa), (83, alta), (76, pinheiro_longe), (35, copa_longe), (80, copa_bosque))
 s8 = lambda n: struct.pack('<4b', *(max(-127, min(127, round(c * 127))) for c in n), 0); saida = struct.pack('<i', len(TROCA))
 for nv, faz in TROCA:
-    a = faz(); junta = {}; P, N, C, U, I = [], [], [], [], []; soma = {}; ch = lambda v: tuple(round(c, 3) for c in v)
+    a = faz(); junta = {}; P, N, C, U, I = [], [], [], [], []; soma = {}; ch = lambda v: tuple(round(c, 4) for c in v)
     for t in a.t:
         n = (t[1][0] - t[0][0]).cross(t[2][0] - t[0][0])
         for v in t: soma[ch(v[0])] = soma.get(ch(v[0]), Vector()) + n.normalized() * 0.3 + v[1]

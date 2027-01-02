@@ -10,12 +10,13 @@ namespace TorreDasRunas
     {
         public Action<DadoNo, int> AoAprender; public Action<DadoNo> AoEscolher; public Action AoReembolsar;
 
-        class NoTela { public DadoNo E; public Vector2 P; public VisualElement R, Bola, Anel, Halo, Gema, Ic; public Label Num; public bool Ve, Espera, Pode; public NoTela Pai; public float A = 1, Demora, Pulo = 9; public int Partes, Feitas; public bool Aberto; }
+        class NoTela { public DadoNo E; public Vector2 P; public VisualElement R, Bola, Anel, Halo, Gema, Ic, Cadeado; public Label Num; public bool Cinza, Fim, Marco; public bool Ve, Espera, Pode; public NoTela Pai; public float A = 1, Demora, Pulo = 9; public int Partes, Feitas; public bool Aberto; }
         static readonly Color Roxo = H("#30265c"), Noite = H("#1b2145"), Lavanda = H("#b59cff"), Trancado = H("#23263c"), Fio = H("#3b4266");
         VisualElement _arv, _mapa, _ceu, _fundoArv, _cartaoNo, _botoesArv, _trilhaArv, _ramosArv, _paraAprender; Label _runasArv, _nomeNo, _somaNo; readonly List<NoTela> _nos = new List<NoTela>(); readonly Dictionary<string, NoTela> _noDe = new Dictionary<string, NoTela>(); Desenho _desenho;
         string _noSel = "raiz", _ramoSel = "", _assinaArv = ""; int _marcoSel, _vezAprender = -1; bool _verSoma, _arvEmpe; float _zArv = 1, _zFeito, _somaT = 9; Vector2 _oArv, _oAlvo; readonly Dictionary<int, Dedo> _dedosArv = new Dictionary<int, Dedo>(); float _pincaArv, _pincaArvZ;
         public bool ArvoreAberta { get { return _arv != null; } }
-        static float RaioDoAnel(int d) { return d > 0 ? 200 + 85 * (d - 1) : 0; }
+        static float RaioDoAnel(int d) { return d > 0 ? (200 + 85 * (d - 1)) * Abre_ : 0; }
+        const float Abre_ = 1.5f; // quanto a árvore se abriu em relação ao desenho original
         int AnelVisivel { get { return Math.Min(_e.D.marcos.Length - 1, _e.Marco + 1); } }
 
         public void AbreArvore()
@@ -45,13 +46,26 @@ namespace TorreDasRunas
             var b = Caixa(new VisualElement(), cor, 14); b.style.flexDirection = FlexDirection.Row; b.style.alignItems = Align.Center; b.style.height = 32; b.style.paddingLeft = b.style.paddingRight = 9; b.style.marginRight = 5; b.style.marginTop = 6; b.style.flexShrink = 0; b.Add(Titulo(s, 14, letra)); if (icone != null) { var i = Icone(icone, 16, 0); i.style.marginLeft = 4; b.Add(i); } if (a != null) Clica(b, a); pai.Add(b); return b;
         }
         Vector2 Lugar(string id) { return _noDe.TryGetValue(id, out var n) ? n.P : Vector2.zero; }
+        /// <summary>Abre os ramos em leque, com um vão entre eles; entre a Aurora e o Eclipse (e dos lados deles) o vão é bem maior.</summary>
+        static Desenho Espalha(Desenho d)
+        {
+            var o = new Desenho { caminho = d.caminho, lugares = new LugarDoNo[d.lugares.Length], setores = new Setor[d.setores.Length] }; int n = d.setores.Length; var vao = new float[n]; float soma = 0; bool Cam(string r) { return r == "luz" || r == "trevas"; }
+            for (int i = 0; i < n; i++) { bool a = Cam(d.setores[i].ramo), b = Cam(d.setores[(i + 1) % n].ramo); soma += vao[i] = a && b ? 0.5f : a || b ? 0.26f : 0.1f; }
+            float k = (Mathf.PI * 2 - soma) / (Mathf.PI * 2), x = d.setores[0].a0; for (int i = 0; i < n; i++) { var s = d.setores[i]; float l = (s.a1 - s.a0) * k; o.setores[i] = new Setor { ramo = s.ramo, a0 = x, a1 = x + l }; x += l + vao[i]; }
+            for (int i = 0; i < d.lugares.Length; i++)
+            {
+                var l = d.lugares[i]; float r = Mathf.Sqrt(l.x * l.x + l.y * l.y) * Abre_, a = Mathf.Atan2(l.y, l.x); int q = -1; float melhor = 9; for (int j = 0; j < n; j++) { var s = d.setores[j]; float m = (s.a0 + s.a1) / 2, f = Mathf.Abs(Eixo.Volta(a - m)) - (s.a1 - s.a0) / 2; if (f < melhor) { melhor = f; q = j; } }
+                if (q >= 0 && r > 1) { var s = d.setores[q]; var w = o.setores[q]; a = (w.a0 + w.a1) / 2 + Eixo.Volta(a - (s.a0 + s.a1) / 2) * k; } o.lugares[i] = new LugarDoNo { id = l.id, x = Mathf.Cos(a) * r, y = Mathf.Sin(a) * r };
+            }
+            return o;
+        }
         void MontaNos()
         {
-            foreach (var n in _nos) n.R.RemoveFromHierarchy(); _nos.Clear(); _noDe.Clear(); _desenho = Array.Find(_e.D.desenhos, d => d.caminho == _e.E.caminho) ?? _e.D.desenhos[0];
+            foreach (var n in _nos) n.R.RemoveFromHierarchy(); _nos.Clear(); _noDe.Clear(); _desenho = Array.Find(_e.D.desenhos, d => d.caminho == _e.E.caminho) ?? _e.D.desenhos[0]; _desenho = Espalha(_desenho);
             foreach (var l in _desenho.lugares)
             {
                 var e = _e.No(l.id); var n = new NoTela { E = e, P = new Vector2(l.x, l.y) }; n.R = Ignora(new VisualElement()); n.R.style.position = Position.Absolute; n.R.style.alignItems = Align.Center; n.Bola = Ignora(new VisualElement()); n.Bola.style.alignItems = Align.Center; n.Bola.style.justifyContent = Justify.Center;
-                n.Halo = Cobre(n.Bola, "r_halo", 2.2f); n.Anel = Ignora(Solto(n.Bola, 0, 0, 0, 0)); n.Anel.generateVisualContent += c => PintaPartes(c.painter2D, Tam(n.E), n.Partes, n.Feitas, n.Aberto, n.E.id == "raiz"); n.Gema = Cobre(n.Bola, "r_gema", 1.34f); n.Ic = Icone(e.icone, 10, 0); n.Ic.style.width = n.Ic.style.height = Length.Percent(47); n.Bola.Add(n.Ic); n.R.Add(n.Bola); Ve(n.Halo, false);
+                n.Halo = Cobre(n.Bola, "r_halo", 2.2f); n.Anel = Ignora(Solto(n.Bola, 0, 0, 0, 0)); n.Anel.generateVisualContent += c => PintaPartes(c.painter2D, Tam(n), n.Partes, n.Feitas, n.Aberto, n.E.id == "raiz"); n.Gema = Cobre(n.Bola, "r_gema", 1.34f); n.Ic = Icone(e.icone, 10, 0); n.Ic.style.width = n.Ic.style.height = Length.Percent(47); n.Bola.Add(n.Ic); n.Cadeado = Figura(n.Bola, "r_cadeado"); n.Cadeado.style.width = n.Cadeado.style.height = Length.Percent(56); n.Cadeado.style.left = Length.Percent(60); n.Cadeado.style.top = Length.Percent(50); Ve(n.Cadeado, false); n.R.Add(n.Bola); Ve(n.Halo, false);
                 n.Num = Ignora(Titulo("", 12, Creme)); Raio(n.Num, 8); n.Num.style.backgroundColor = H("#120f2c"); n.Num.style.paddingLeft = n.Num.style.paddingRight = 6; n.Num.style.marginTop = 5; n.Num.style.whiteSpace = WhiteSpace.NoWrap; n.R.Add(n.Num); _ceu.Add(n.R); _nos.Add(n); _noDe[e.id] = n;
             }
             foreach (var n in _nos) foreach (var q in n.E.req) if (_noDe.TryGetValue(q, out var o) && (n.Pai == null || o.E.anel > n.Pai.E.anel)) n.Pai = o;
@@ -60,7 +74,7 @@ namespace TorreDasRunas
         }
 
         // ---------- mexer no mapa ----------
-        const float ZMin = 0.26f, ZMax = 1.7f;
+        const float ZMin = 0.17f, ZMax = 1.7f;
         void GestosDaArvore()
         {
             var m = _mapa; m.RegisterCallback<PointerDownEvent>(e => { if (e.button > 0) return; _dedosArv[e.pointerId] = new Dedo { P = e.localPosition, Ini = e.localPosition }; m.CapturePointer(e.pointerId); if (_dedosArv.Count == 2) { _pincaArv = Abre(out _); _pincaArvZ = _zArv; } });
@@ -81,12 +95,13 @@ namespace TorreDasRunas
         void VeTudo() { float r = RaioDoAnel(AnelVisivel) + 60, l = Mathf.Min(_mapa.layout.width, _mapa.layout.height); _zArv = Mathf.Clamp((l > 0 ? l : 600) / 2 / r, ZMin, 1); _oArv = _oAlvo = Vector2.zero; PoeNos(); }
         void Anda() { _ceu.style.translate = new Translate(_oArv.x, _oArv.y); _ceuLonge.style.translate = new Translate(Mathf.Clamp(_oArv.x * 0.07f, -100, 100), Mathf.Clamp(_oArv.y * 0.07f, -100, 100)); }
         float Tam(DadoNo e) { return Mathf.Max(24, (e.id == "raiz" ? 88 : e.grande ? 74 : 58) * Mathf.Min(1.25f, _zArv)); }
+        float Tam(NoTela n) { return n.Fim ? Tam(n.E) * 0.6f : Tam(n.E); } // o que já acabou fica pequeno
         void PoeNos()
         {
             float z = _zArv, meio = (RaioDoAnel(AnelVisivel) + 80) * z; _zFeito = z; _fundoArv.style.left = _fundoArv.style.top = -meio; _fundoArv.style.width = _fundoArv.style.height = meio * 2; _fundoArv.MarkDirtyRepaint(); bool num = z >= 0.62f;
-            PoeVida(); foreach (var n in _nos) { float t = Tam(n.E), w = Mathf.Max(t, 60); var p = Onde(n); n.R.style.width = w; n.R.style.left = p.x * z - w / 2; n.R.style.top = p.y * z - t / 2; n.Bola.style.width = n.Bola.style.height = t; n.Anel.MarkDirtyRepaint(); Ve(n.Num, NumVisivel(n)); } if (_noDe.TryGetValue(_noSel, out var s)) { float nw = 24 + 9.2f * s.E.nome.Length; _nomeNo.style.width = nw; _nomeNo.style.left = s.P.x * z - nw / 2; _nomeNo.style.top = s.P.y * z + Tam(s.E) / 2 + (num ? 24 : 12); } Anda();
+            PoeVida(); foreach (var n in _nos) { float t = Tam(n), w = Mathf.Max(t, n.Marco ? 76 : 60); var p = Onde(n); n.R.style.width = w; n.R.style.left = p.x * z - w / 2; n.R.style.top = p.y * z - t / 2; n.Bola.style.width = n.Bola.style.height = t; n.Anel.MarkDirtyRepaint(); Ve(n.Num, NumVisivel(n)); } if (_noDe.TryGetValue(_noSel, out var s)) { float nw = 24 + 9.2f * s.E.nome.Length; _nomeNo.style.width = nw; _nomeNo.style.left = s.P.x * z - nw / 2; _nomeNo.style.top = s.P.y * z + Tam(s) / 2 + (num ? 24 : 12); } Anda();
         }
-        void TocaNo(Vector2 p) { var q = NoMeio(p) - _oArv; NoTela m = null; float md = 1e9f; foreach (var n in _nos) { if (!n.Ve) continue; float d = Vector2.Distance(q, n.P * _zArv); if (d < Mathf.Max(24, Tam(n.E) / 2 + 8) && d < md) { md = d; m = n; } } if (m == null) return; if (_ramoSel != "" && m.E.ramo != _ramoSel) _ramoSel = ""; Seleciona(m.E.id, false); }
+        void TocaNo(Vector2 p) { var q = NoMeio(p) - _oArv; NoTela m = null; float md = 1e9f; foreach (var n in _nos) { if (!n.Ve) continue; float d = Vector2.Distance(q, n.P * _zArv); if (d < Mathf.Max(24, Tam(n) / 2 + 8) && d < md) { md = d; m = n; } } if (m == null) return; if (_ramoSel != "" && m.E.ramo != _ramoSel) _ramoSel = ""; Seleciona(m.E.id, false); }
         void Seleciona(string id, bool vai) { _noSel = id; _marcoSel = 0; _verSoma = false; if (vai) { if (_zArv < 0.8f) { _zArv = 1; PoeNos(); } _oAlvo = Cerca(-Lugar(id) * _zArv); } _assinaArv = ""; AtualizaArvore(); }
         void ProximoParaAprender() { var l = new List<DadoNo>(); foreach (var n in _nos) if (_e.PodeAprender(n.E)) l.Add(n.E); if (l.Count == 0) return; l.Sort((a, b) => _e.Custo(a).CompareTo(_e.Custo(b))); _vezAprender = (_vezAprender + 1) % l.Count; if (_ramoSel != "" && l[_vezAprender].ramo != _ramoSel) _ramoSel = ""; Seleciona(l[_vezAprender].id, true); }
         void PassoDaArvore(float dt)
@@ -100,6 +115,12 @@ namespace TorreDasRunas
         {
             var p = c.painter2D; float z = _zArv, R = RaioDoAnel(AnelVisivel) + 60, meio = (R + 20) * z; var m = new Vector2(meio, meio);
             foreach (var s in _desenho.setores) { var r = Array.Find(_e.D.ramos, x => x.id == s.ramo); if (r == null) continue; var cor = H(r.cor); cor.a = (_e.AneisDoRamo(r.id) > 0 ? 0.1f : 0.05f) * (_ramoSel != "" && _ramoSel != r.id ? 0.4f : 1); p.fillColor = cor; p.BeginPath(); p.MoveTo(m); p.LineTo(m + new Vector2(Mathf.Cos(s.a0), Mathf.Sin(s.a0)) * R * z); p.Arc(m, R * z, Angle.Radians(s.a0), Angle.Radians(s.a1)); p.ClosePath(); p.Fill(); }
+            // a faixa do próximo marco: mais escura e com a beirada tracejada, para ficar claro que ainda não abriu
+            int pm = _e.Marco + 1; if (pm < _e.D.marcos.Length && pm <= AnelVisivel)
+            {
+                float a = (RaioDoAnel(pm - 1) + RaioDoAnel(pm)) / 2 * z, b = (RaioDoAnel(pm) + 62) * z; p.strokeColor = new Color(0.04f, 0.03f, 0.12f, 0.5f); p.lineCap = LineCap.Butt; p.lineWidth = b - a; p.BeginPath(); p.Arc(m, (a + b) / 2, Angle.Degrees(0), Angle.Degrees(360)); p.Stroke();
+                p.strokeColor = H("#ffc636"); p.lineWidth = Mathf.Max(2, 4 * z); int q = 24 + pm * 10; for (int i = 0; i < q; i++) { p.BeginPath(); p.Arc(m, a, Angle.Degrees(360f * i / q), Angle.Degrees(360f * (i + 0.55f) / q)); p.Stroke(); }
+            }
             // os galhos: de ouro os que já dão energia, azuis os que levam a um ponto novo, de pedra os fechados
             for (int volta = 0; volta < 2; volta++) foreach (var n in _nos)
             {
@@ -110,7 +131,7 @@ namespace TorreDasRunas
                 }
             }
         }
-        bool NumVisivel(NoTela n) { return _zArv >= 0.62f && n.A >= 1 && n.Feitas < n.Partes; }
+        bool NumVisivel(NoTela n) { return n.A >= 1 && (n.Marco ? _zArv >= 0.5f : _zArv >= 0.62f && n.Feitas < n.Partes); }
         /// <summary>O anel colado na gema: um pedaço para cada vez que dá para comprar, e cada compra enche um de ouro. O que acabou vira um aro fino e cinza.</summary>
         static void PintaPartes(Painter2D p, float t, int q, int feitas, bool aberto, bool raiz)
         {
@@ -183,9 +204,9 @@ namespace TorreDasRunas
                 DadoNo par = null; foreach (var o in _e.D.nos) if (o.escolha == e.escolha && o.id != e.id) par = o; string on = _e.Escolhido(e.escolha); if (on == e.id) Frase("Este é o seu escolhido" + (par != null ? ". " + par.nome + " fica desligado." : "."), Ouro);
                 else if (on == "") Frase("Escolha um: só este ou " + (par != null ? par.nome : "o outro") + " pode valer.", Ouro); else if (l > 0) { bool ok = _e.PodeTrocar(e.escolha); Frase(ok ? "Desligado: agora vale " + _e.No(on).nome + ". Dá para trocar uma vez a cada Despertar." : "Desligado. A troca deste Despertar já foi usada.", Ouro); if (ok) Botao2("", "Usar este", true, () => AoEscolher?.Invoke(e)); } else Frase("Hoje vale " + _e.No(on).nome + ". Aprender este permite trocar.", Ouro);
             }
-            if (l >= e.max) { var ab = new List<string>(); foreach (var n in _nos) if (Array.IndexOf(n.E.req, e.id) >= 0 && _e.Nivel(n.E.id) < 1 && n.Ve) ab.Add(n.E.nome); Frase(ab.Count > 0 ? "Nível máximo. Depois dele: " + string.Join(", ", ab) + "." : "Nível máximo.", Ouro); return; }
+            if (l >= e.max) { var ab = new List<string>(); foreach (var n in _nos) if (Array.IndexOf(n.E.req, e.id) >= 0 && n.Ve && n.E.anel <= _e.Marco && (n.E.caminho == "" || n.E.caminho == _e.E.caminho)) ab.Add(n.E.nome); if (e.id == "raiz") Frase("Completo! É dele que saem todos os ramos da árvore" + (_e.E.caminho == "" ? ", e também os caminhos da Aurora e do Eclipse." : _e.E.caminho == "luz" ? ", e também o caminho da Aurora." : ", e também o caminho do Eclipse."), Ouro); else Frase(ab.Count > 0 ? "Completo! Ele abriu: " + string.Join(", ", ab) + "." : "Completo!", Ouro); return; }
             if (e.caminho != "" && _e.E.caminho != e.caminho) { Frase("Só para quem segue o caminho " + (e.caminho == "luz" ? "da Aurora." : "do Eclipse."), H("#ffb5a0")); return; }
-            if (e.anel > _e.Marco) { Frase("Abre no Marco " + e.anel + ".", H("#ffb5a0")); return; } var falta = new List<string>(); foreach (var r in e.req) if (!_e.Completo(r)) falta.Add(_e.No(r).nome); if (falta.Count > 0) { Frase("Complete antes: " + string.Join(", ", falta) + ".", H("#ffb5a0")); return; }
+            if (e.anel > _e.Marco) { Frase(e.anel == _e.Marco + 1 ? "Ainda não dá para aprender: abre no próximo marco, o Marco " + e.anel + ", com " + Numeros.Fmt(_e.D.marcos[e.anel].runas) + " runas ganhas no total e um Despertar." : "Abre no Marco " + e.anel + ".", H("#ffb5a0")); return; } var falta = new List<string>(); foreach (var r in e.req) if (!_e.Completo(r)) falta.Add(_e.No(r).nome); if (falta.Count > 0) { Frase("Complete antes: " + string.Join(", ", falta) + ".", H("#ffb5a0")); return; }
             double c = _e.Custo(e); Botao2("i_rune", (l > 0 ? "Melhorar por " : "Aprender por ") + Runas(c), _e.RunasLivres >= c, () => Aprende(e, 1)); int q = _e.NiveisDaVez(e, out double tudo); if (q > 1) Botao2("i_rune", "Subir " + q + " níveis por " + Runas(tudo), true, () => Aprende(e, q)); if (_e.RunasLivres < c) Frase((c - _e.RunasLivres == 1 ? "Falta " : "Faltam ") + Runas(c - _e.RunasLivres) + ". As runas vêm do Despertar.", H("#c6cfe4"));
         }
         void Aprende(DadoNo e, int n) { AoAprender?.Invoke(e, n); Festeja(e); _somaT = 0; _somaNo.text = _e.Completo(e.id) ? "Completo!" : "+" + n; _somaNo.style.color = _e.Completo(e.id) ? Ouro : Verde; Ve(_somaNo, true); }

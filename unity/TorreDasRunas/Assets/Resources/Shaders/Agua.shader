@@ -14,12 +14,12 @@ Shader "Torre/Agua"
             #pragma target 3.0
             #include "Torre.cginc"
             float _Tipo, _R;
-            struct entra { float4 vertex : POSITION; float2 uv : TEXCOORD0; };
-            struct passa { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float2 p : TEXCOORD1; float2 f : TEXCOORD2; };
+            struct entra { float4 vertex : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
+            struct passa { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float2 p : TEXCOORD1; float2 f : TEXCOORD2; float3 w : TEXCOORD3; float4 cor : COLOR; };
             passa vert(entra v)
             {
                 passa o; float3 w = mul(unity_ObjectToWorld, float4(v.vertex.xyz, 1.0)).xyz; o.pos = mul(UNITY_MATRIX_VP, float4(w, 1.0));
-                o.f = float2(-mul(UNITY_MATRIX_V, float4(w, 1.0)).z, w.y); o.uv = v.uv; o.p = float2(v.vertex.x, -v.vertex.z); return o;
+                o.f = float2(-mul(UNITY_MATRIX_V, float4(w, 1.0)).z, w.y); o.uv = v.uv; o.w = w; o.cor = v.color; o.p = float2(v.vertex.x, -v.vertex.z); return o;
             }
             float Sorte(float x) { return frac(sin(x * 91.7) * 437.5); }
             float4 Lago(passa i)
@@ -35,11 +35,14 @@ Shader "Torre/Agua"
                 c = lerp(c, float3(0.05, 0.17, 0.32), smoothstep(0.978, 0.988, d)); c *= lerp(float3(1.0, 1.0, 1.0), float3(0.28, 0.34, 0.6), _Nevoa.z);
                 return float4(Bruma(c, i.f.x, i.f.y, 1.0), 1.0);
             }
+            // a água que cai é a mesma do lago do mapa: u atravessado, v em metros descendo; cor.r espuma, cor.g quanto cai
             float4 Queda(passa i)
             {
-                float2 u = i.uv; float k = floor(u.x * 9.0), v = 0.9 + Sorte(k) * 0.6, y = u.y * 5.0 + _Vento.x * v * 1.6 + Sorte(k + 3.0) * 4.0, s = smoothstep(0.55, 0.8, frac(y)) * (0.5 + 0.5 * Sorte(k + 7.0));
-                float3 c = lerp(float3(0.32, 0.62, 0.95), float3(0.55, 0.85, 1.0), u.x * 0.4 + 0.3); c = lerp(c, float3(1.0, 1.0, 1.0), saturate(s * 0.8 + smoothstep(0.12, 0.0, u.y) * 0.7));
-                return float4(c * lerp(1.0, 0.45, _Nevoa.z), (0.82 + 0.18 * s) * smoothstep(0.0, 0.12, u.x) * smoothstep(1.0, 0.88, u.x));
+                float2 u = i.uv; float t = _Vento.x, cai = i.cor.g, esp = i.cor.r, x = u.x * 11.0 + 0.5 * sin(u.y * 0.32 + u.x * 6.0), k = floor(x), fx = frac(x) - 0.5, vel = lerp(3.0, 11.0, cai) * (0.85 + 0.3 * Sorte(k)), y = u.y - t * vel;
+                float3 c = lerp(float3(0.2, 0.6, 0.82), float3(0.1, 0.4, 0.72), step(0.45, RuidoN(float2(u.x * 5.0, y * 0.11))) * 0.75); c = lerp(c, float3(0.34, 0.74, 0.9), step(0.62, RuidoN(float2(u.x * 14.0 + 5.0, y * 0.14 + 9.0))) * 0.8);
+                float comp = frac(y / (9.0 + 6.0 * Sorte(k + 9.0)) + Sorte(k + 3.0)), fio = step(0.35, Sorte(k + 7.0)) * step(abs(fx), 0.26 * sin(saturate(comp / 0.55) * 3.1416)); c = lerp(c, float3(0.92, 0.98, 1.0), fio * lerp(0.35, 0.95, cai));
+                float beira = min(u.x, 1.0 - u.x) * 2.0, onda = RuidoN(float2(u.x * 16.0, u.y * 0.9 - t * 3.0)); c = lerp(c, float3(0.92, 0.98, 1.0), saturate(step(beira, 0.05 + 0.05 * onda) * step(0.05, cai) + step(1.02, esp + onda * 0.72)));
+                c = lerp(c, float3(0.8, 0.9, 1.0), _Neve * 0.35); return float4(Bruma(c * Luz(float3(0.0, 1.0, 0.0), i.w), i.f.x, i.f.y, 1.0), lerp(1.0, smoothstep(0.0, 0.12, beira), step(cai, 0.04) * step(20.0, u.y)) * (1.0 - smoothstep(0.0, 1.0, step(cai, 0.04) * step(20.0, u.y) * step(onda, 0.42) * (1.0 - step(0.35, esp)))));
             }
             float4 Rio(passa i)
             {

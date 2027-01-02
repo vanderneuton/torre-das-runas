@@ -80,7 +80,7 @@ namespace TorreDasRunas
 
         // ---------- peças ----------
         class Lado { public float S; public Transform A, B, M, D, T, P, Coxa, Canela, Pe; }
-        readonly Cena _c; readonly Mundo _m; readonly Economia _e; readonly Dictionary<string, Mesh> _malhas; readonly float[] _chao; readonly Material _pele, _luz, _linha;
+        readonly Cena _c; readonly Mundo _m; readonly Economia _e; readonly Dictionary<string, Mesh> _malhas; readonly float[] _chao; readonly Material _pele, _luz, _linha, _folha;
         readonly Transform _g, _corpo, _cab, _testa, _barba, _olhos, _arvore, _rocha, _cristal; readonly Lado[] _l = new Lado[2]; readonly List<Transform> _juntas = new List<Transform>(); readonly Quaternion[] _fq; readonly Vector3[] _fp;
         string _ultimo = ""; float _emenda = 1; readonly float[] _antes = new float[2]; Vector3 _pega, _pedra, _sobe, _desce, _devolve;
 
@@ -88,13 +88,14 @@ namespace TorreDasRunas
         {
             var g = new GameObject(nome == "" ? "junta" : nome); var t = g.transform; t.SetParent(pai, false); t.localPosition = Eixo.P(x, y, z); if (!_malhas.TryGetValue(nome, out var m)) return t;
             g.AddComponent<MeshFilter>().sharedMesh = m; var r = g.AddComponent<MeshRenderer>(); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false; r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off; r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
-            r.sharedMaterials = nome == "luz" ? new[] { _luz } : new[] { _pele, _linha }; return t;
+            r.sharedMaterials = nome == "luz" ? new[] { _luz } : new[] { nome == "arvore" ? _folha : _pele, _linha }; return t;
         }
         public GiganteNoMundo(Cena c, Transform raiz, Mundo m, Economia e)
         {
             _c = c; _m = m; _e = e; _malhas = Le(Resources.Load<TextAsset>("gigante").bytes, out _chao);
             _pele = c.Simples("Desenho"); _pele.name = "gigante"; _pele.SetColor("_Cor", Color.white); _pele.SetFloat("_Corte", -1); _pele.SetFloat("_Lados", 2); _pele.SetFloat("_Montanha", 2); // bem menos névoa, senão ele some de longe
             _luz = c.Simples("Chapado"); _luz.name = "olhos do gigante"; _luz.SetColor("_Cor", Color.white); _linha = c.Simples("Contorno"); _linha.name = "contorno do gigante"; _linha.SetFloat("_Teto", 60);
+            { _malhas["arvore"] = c.Arvore(-7, new Color(0.1f, 0.35f, 0.285f)); _folha = c.Simples("Desenho"); _folha.name = "árvore do gigante"; _folha.SetColor("_Cor", Color.white); _folha.SetFloat("_Corte", -1); _folha.SetFloat("_Lados", 2); _folha.SetFloat("_Balanca", 1); } // pintada igual às árvores da mata: folhinhas, neve e névoa
             _g = new GameObject("Colosso da Montanha").transform; _g.SetParent(raiz, false); _g.localScale = Vector3.one * Tam;
             _corpo = Peca("", _g, 0, Quadril, 0); Peca("corpo", _corpo, 0, -Quadril, 0); _cab = Peca("cabeca", _corpo, 0, 1.7f, 0.52f); _testa = Peca("testa", _cab, 0, 0.6f, 0.45f); _barba = Peca("barba", _cab, 0, 0.08f, 0.4f); _olhos = Peca("", _cab, 0, 0.36f, 0); Peca("luz", _olhos, 0, -0.36f, 0);
             for (int i = 0; i < 2; i++)

@@ -25,6 +25,8 @@ namespace TorreDasRunas
         public float TH { get; private set; } // altura do terraço da torre
         public float Yaw = 0.35f, Pitch = 0.26f, ZoomAlvo = 0.62f, Noite; public float Pulso; public bool Arrastando; public float ParadoHa = 99;
         public bool EhNoite { get; private set; } public float Falta { get; private set; }
+        /// <summary>Força dos raios de sol na tela: mais fortes no fim da tarde; somem à noite, na horda e com o céu fechado.</summary>
+        public float RaiosDeSol { get { float n = Noite; return (0.16f + 0.2f * Mathf.Clamp01(1 - Mathf.Abs(n - 0.25f) / 0.2f)) * Mathf.Clamp01(1 - (n - 0.3f) / 0.25f) * (1 - Cinza) * (1 - Temporal) * (1 - Alto); } }
         public Transform Cristal; Transform _nucleo, _halo, _torre; int _estagio = -1; float _cresce = 1, _zoom = 0.62f; readonly float _ts, _fh;
         float _raj, _rajT = 12, _rajK = 9, _ergue; const float Poente = 14; // _ergue: a câmera desce um pouco para mostrar o céu do fim da tarde e as estrelas
         /// <summary>O tempo (quem manda é o TempoNoMundo): céu nublado, tempestade e o clarão de um raio, de 0 a 1.</summary>
@@ -43,9 +45,10 @@ namespace TorreDasRunas
         public bool Lago; float _lago; public Vector3 LugarDoLago { get { return new Vector3(C.A.medidas.lago[0], 0, C.A.medidas.lago[1]); } }
         /// <summary>A câmera chega perto de um lugar do Reino Vivo; quando se afasta, volta para onde estava.</summary>
         public float PertoDoLugar { get; private set; } public bool Preso; bool _foca, _alto; Vector3 _fp; float _fa, _fm, _fe, _fy, _yaw0, _pit0, _zoom0; Vector3 _fOlho, _fOlha;
-        public void Aproxima(Vector3 lugar, float angulo, float metade, float inclina, float altura, bool alto) { if (!_foca) { _yaw0 = Yaw; _pit0 = Pitch; _zoom0 = ZoomAlvo; } else { Yaw = _yaw0; Pitch = _pit0; ZoomAlvo = _zoom0; } _foca = true; _fCasa = 0; _fp = lugar; _fa = angulo; _fm = metade; _fe = inclina; _fy = altura; _alto = alto; }
+        public void Aproxima(Vector3 lugar, float angulo, float metade, float inclina, float altura, bool alto) { _volta = _volta && _foca && (_fp - lugar).sqrMagnitude < 1; if (!_volta) _pertoZ = _pertoAlvo = 1; _volta = true; if (!_foca) { _yaw0 = Yaw; _pit0 = Pitch; _zoom0 = ZoomAlvo; } else { Yaw = _yaw0; Pitch = _pit0; ZoomAlvo = _zoom0; } _foca = true; _fCasa = 0; _fp = lugar; _fa = angulo; _fm = metade; _fe = inclina; _fy = altura; _alto = alto; }
         /// <summary>Chega perto de uma casa, vendo de lado a frente dela. "meia": metros da metade da vista; "lado": 1 ou -1.</summary>
         public void AproximaCasa(Vector3 lugar, float angulo, float meia, float altura, float lado) { Aproxima(lugar, angulo, meia, 0.5f, altura, false); _fCasa = lado; }
+        bool _volta; float _pertoZ = 1, _pertoAlvo = 1; // o zoom de quem está olhando um lugar de perto: não mexe no da torre
         float _fCasa; public void Afasta() { if (!_foca) return; _foca = Preso = false; Yaw = _yaw0; Pitch = _pit0; ZoomAlvo = _zoom0; }
         Vector3 NoLugar(float x, float y, float z) { float s = Mathf.Sin(_fa), c = Mathf.Cos(_fa); return Eixo.P(_fp.x + x * c + z * s, _fp.y + y, _fp.z - x * s + z * c); }
         /// <summary>Onde está a muralha do castelo agora (ela desliza quando o castelo cresce); o escudo fica 6 metros (vezes E) para fora.</summary>
@@ -66,7 +69,7 @@ namespace TorreDasRunas
             C = c; Raiz = raiz; _ts = c.A.medidas.TS; _fh = c.A.medidas.FH; Falta = 60;
             C.MontaGrupo("mundo", raiz); C.MontaPatio(raiz);
             var mapa = new Dictionary<int, Transform>(); Cristal = C.Monta(C.Raiz["cristal"], raiz, mapa); Cristal.localScale = Vector3.one * TamCristal; foreach (var t in mapa.Values) { if (t.name == "nucleo") _nucleo = t; if (t.name == "halo") _halo = t; }
-            var g = new GameObject("Câmera"); g.transform.SetParent(raiz, false); g.tag = "MainCamera"; Cam = g.AddComponent<Camera>(); g.AddComponent<AudioListener>();
+            var g = new GameObject("Câmera"); g.transform.SetParent(raiz, false); g.tag = "MainCamera"; Cam = g.AddComponent<Camera>(); g.AddComponent<AudioListener>(); foreach (var q in new[] { new[] { "_MapaLuz", "Mapa/luz" }, new[] { "_MapaLuzFora", "Mapa/luzfora" } }) { var tx = Resources.Load<Texture2D>(q[1]); tx.wrapMode = TextureWrapMode.Clamp; Shader.SetGlobalTexture(q[0], tx); }
             Cam.fieldOfView = 42; Cam.nearClipPlane = 0.5f; Cam.farClipPlane = 2000; Cam.clearFlags = CameraClearFlags.SolidColor; Cam.backgroundColor = CeuDia; Cam.allowHDR = false; Cam.allowMSAA = true; Cam.renderingPath = RenderingPath.Forward;
             // o céu é uma caixa que acompanha a câmera
             var ceu = GameObject.CreatePrimitive(PrimitiveType.Cube); ceu.name = "Céu"; Object.Destroy(ceu.GetComponent<Collider>()); ceu.transform.SetParent(raiz, false);
@@ -130,8 +133,10 @@ namespace TorreDasRunas
             PertoDoLugar += ((_foca && !Guerra ? 1 : 0) - PertoDoLugar) * Mathf.Min(1, dt * 2.6f); if (!_foca && PertoDoLugar < 0.002f) PertoDoLugar = 0;
             if (PertoDoLugar > 0)
             {
-                if (_foca && _fCasa != 0) { float dy = Mathf.Clamp(Yaw - _yaw0, -0.9f, 0.9f), tg = Mathf.Tan(Cam.fieldOfView * 0.5f * Mathf.Deg2Rad), dd = _fm / tg * Mathf.Max(1, 1.4f / asp) * Mathf.Clamp(_zoom / _zoom0, 0.7f, 1.4f), el = _fe + Mathf.Clamp(Pitch - _pit0, -0.3f, 0.5f), th = _fCasa * 0.95f + dy; _fOlho = NoLugar(Mathf.Sin(th) * dd * Mathf.Cos(el), _fy + dd * Mathf.Sin(el), -4.6f * Casa - Mathf.Cos(th) * dd * Mathf.Cos(el)); _fOlha = NoLugar(0, _fy, -4.6f * Casa); }
-                else if (_foca) { float dy = Preso ? 0 : Mathf.Clamp(Yaw - _yaw0, -1, 1), tg = Mathf.Tan(Cam.fieldOfView * 0.5f * Mathf.Deg2Rad), dd = Mathf.Max(Mathf.Max(70, _alto ? 54 / tg : 0), Mathf.Min(_alto ? 225 : 138, _fm / (tg * asp))) * Mathf.Clamp(_zoom / _zoom0, 0.6f, 1.25f), el = _fe + Mathf.Clamp(Pitch - _pit0, -0.25f, 0.4f); _fOlho = NoLugar(-Mathf.Sin(dy) * dd * Mathf.Cos(el), 7.5f + dd * Mathf.Sin(el), -Mathf.Cos(dy) * dd * Mathf.Cos(el) + 1); _fOlha = NoLugar(0, _fy, 1); }
+                // gira em volta do lugar sem parar, sobe, desce e chega perto ou longe, como na torre
+                _pertoZ += (_pertoAlvo - _pertoZ) * Mathf.Min(1, dt * 6); float tg = Mathf.Tan(Cam.fieldOfView * 0.5f * Mathf.Deg2Rad), dy = Preso ? 0 : Yaw - _yaw0, sobe = Preso ? 0 : Pitch - _pit0;
+                if (_foca && _fCasa != 0) { float dd = _fm / tg * Mathf.Max(1, 1.4f / asp) * _pertoZ, el = Mathf.Clamp(_fe + sobe, 0.1f, 1.35f), th = _fCasa * 0.95f + dy, zc = -4.6f * Casa * (0.5f + 0.5f * Mathf.Cos(Eixo.Volta(dy))); _fOlho = NoLugar(Mathf.Sin(th) * dd * Mathf.Cos(el), _fy + dd * Mathf.Sin(el), zc - Mathf.Cos(th) * dd * Mathf.Cos(el)); _fOlha = NoLugar(0, _fy, zc); }
+                else if (_foca) { float dd = Mathf.Max(Mathf.Max(70, _alto ? 54 / tg : 0), Mathf.Min(_alto ? 225 : 150, _fm / (tg * asp))) * _pertoZ, el = Mathf.Clamp(_fe + sobe, _alto ? 0.1f : 0.2f, 1.35f); _fOlho = NoLugar(-Mathf.Sin(dy) * dd * Mathf.Cos(el), 7.5f + dd * Mathf.Sin(el), -Mathf.Cos(dy) * dd * Mathf.Cos(el) + 1); _fOlha = NoLugar(0, _fy, 1); }
                 float k = PertoDoLugar * PertoDoLugar * (3 - 2 * PertoDoLugar); olho = Vector3.Lerp(olho, _fOlho, k); olha = Vector3.Lerp(olha, _fOlha, k);
             }
             // o gigante: gira até ele ficar atrás da torre, recua e sobe
@@ -142,7 +147,9 @@ namespace TorreDasRunas
             Cam.ResetProjectionMatrix(); var p = Cam.projectionMatrix; p.m02 += larguraPainel; p.m12 -= alturaPainel; Cam.projectionMatrix = p;
         }
         void Emi(string papel, Color c, float k) { if (C.Papel.TryGetValue(papel, out var m)) m.SetColor("_Emi", c * k); }
-        public void Gira(float dx, float dy) { if (Lago) return; Yaw -= dx * 0.006f; Pitch = Mathf.Clamp(Pitch + dy * 0.004f, 0.04f, 0.95f); ParadoHa = 0; }
-        public void Zoom(float z) { if (Lago) return; ZoomAlvo = Mathf.Clamp(z, 0.45f, 1.45f); ParadoHa = 0; }
+        /// <summary>O zoom que os dedos ou a roda do mouse estão mudando: o da torre ou o do lugar visto de perto.</summary>
+        public float ZoomDeAgora { get { return _foca ? _pertoAlvo : ZoomAlvo; } }
+        public void Gira(float dx, float dy) { if (Lago) return; Yaw -= dx * 0.006f; Pitch = _foca ? Mathf.Clamp(Pitch + dy * 0.004f, _pit0 - _fe + 0.1f, _pit0 - _fe + 1.35f) : Mathf.Clamp(Pitch + dy * 0.004f, 0.04f, 0.95f); ParadoHa = 0; }
+        public void Zoom(float z) { if (Lago) return; if (_foca) { if (!Preso) _pertoAlvo = Mathf.Clamp(z, 0.4f, 2.2f); return; } ZoomAlvo = Mathf.Clamp(z, 0.45f, 1.45f); ParadoHa = 0; }
     }
 }

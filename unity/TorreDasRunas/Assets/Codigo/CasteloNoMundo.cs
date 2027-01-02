@@ -11,7 +11,8 @@ namespace TorreDasRunas
         static readonly Color[] Cores = { H("#b59cff"), H("#7fe3d4"), H("#ffd36a") }; static Color H(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
         /// <summary>A muralha começou a crescer (ou a encolher) até este raio.</summary>
         public Action<float> AoMexer; /// <summary>A muralha assentou no chão pela primeira vez.</summary>
-        public Action AoErguer; public bool Mexendo { get { return _k < 1; } }
+        public Action AoErguer; public bool Mexendo { get { return _k < 1; } } /// <summary>A muralha está de pé, no lugar e parada.</summary>
+        public bool Firme { get { return _k >= 1 && _ergue >= 1; } }
 
         public CasteloNoMundo(Cena c, Transform raiz, Mundo m, Efeitos ef, Economia e) { _c = c; _m = m; _ef = ef; _e = e; _raiz = raiz; _jardim = Lugar("jardim"); _poco = Lugar("poco"); _lago = Lugar("lago"); Troca(false); }
         Transform Lugar(string grupo) { var t = Novo(grupo + " do castelo"); _c.MontaGrupo(grupo, t); return t; }

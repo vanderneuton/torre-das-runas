@@ -33,7 +33,7 @@ namespace TorreDasRunas
             LeArte(); MontaEstrelas();
             // moedas: barra fixa, os números não empurram nada
             var moedas = Vidro(new VisualElement(), 23); moedas.style.position = Position.Absolute; moedas.style.left = 16; moedas.style.top = 14; moedas.style.height = 46; moedas.style.width = 378; moedas.style.flexDirection = FlexDirection.Row; moedas.style.alignItems = Align.Center; moedas.pickingMode = PickingMode.Ignore; _raiz.Add(moedas);
-            moedas.Add(Icone("i_mana", 40, 6)); var cm = new VisualElement(); cm.style.width = 134; moedas.Add(cm); cm.Add(_mana = Titulo("0", 20, Verde)); cm.Add(_porSeg = Texto("", 12, Creme)); _runas = Moeda(moedas, "i_rune", Rosa); _frag = Moeda(moedas, "i_shard", H("#c79bff"));
+            moedas.Add(Icone("i_mana", 40, 6)); var cm = new VisualElement(); cm.style.width = 134; moedas.Add(cm); cm.Add(_mana = Titulo("0", 20, Verde)); cm.Add(_porSeg = Texto("", 12, Creme)); _frag = Moeda(moedas, "i_shard", H("#c79bff")); _runas = Moeda(moedas, "i_rune", Rosa); // os Fragmentos vêm primeiro no jogo
 
             // hora do dia e ajustes
             _topo = new VisualElement(); _topo.style.position = Position.Absolute; _topo.style.flexDirection = FlexDirection.Row; _topo.pickingMode = PickingMode.Ignore; _raiz.Add(_topo); _topo.Add(MontaRelogio(out _horaIcone, out _hora));
@@ -171,16 +171,18 @@ namespace TorreDasRunas
         }
         static readonly Color[] Fundos = { H("#c98a2b"), H("#8a56b8"), H("#3f7fbf"), H("#8088b0"), H("#c4522e"), H("#4f8f8a"), H("#4a62b8"), H("#3b3f86"), H("#b8562a"), H("#8f7a3a"), H("#4f8a3a"), H("#8a7060"), H("#7a3f8f"), H("#a03838") };
 
+        /// <summary>Todo cartão de familiar tem esta altura, e a quantidade e o botão têm largura fixa: nada muda de tamanho com os números.</summary>
+        const float AltoDoFamiliar = 66, BotaoDoFamiliar = 118;
         void MontaFamiliares()
         {
             for (int i = 0; i < _e.D.familiares.Length; i++)
             {
-                int k = i; var f = _e.D.familiares[i]; if (!_e.Aberto(i)) { var x = CartaoDe("fam_" + f.id, Escura, out var cx); x.style.opacity = 0.75f; cx.style.justifyContent = Justify.Center; cx.Add(Titulo("Próximo familiar", 16, Creme)); cx.Add(Texto("Invoque " + _e.D.familiares[i - 1].nome + " para abrir.", 14, Creme)); _lista.Add(x); break; }
+                int k = i; var f = _e.D.familiares[i]; if (!_e.Aberto(i)) { var x = CartaoDe("fam_" + f.id, Escura, out var cx); x.style.height = AltoDoFamiliar; x.style.opacity = 0.75f; cx.style.justifyContent = Justify.Center; cx.Add(Titulo("Próximo familiar", 16, Creme)); cx.Add(Texto("Invoque " + _e.D.familiares[i - 1].nome + " para abrir.", 14, Creme)); _lista.Add(x); break; }
                 // tudo numa linha só: foto, nome com a mana, quantidade e botão
-                var c = CartaoDe("fam_" + f.id, Fundos[i % Fundos.Length], out var corpo); _lista.Add(c); if (i > 0 && _e.E.familiares[i] > 0 && _e.Cabe(i)) { var lupa = Ignora(Icone("i_eye", 20, 0)); lupa.style.position = Position.Absolute; lupa.style.right = 1; lupa.style.bottom = 1; c[0].Add(lupa); c[0].pickingMode = PickingMode.Position; Clica(c[0], () => AoVerCasa?.Invoke(k)); } corpo.style.flexDirection = FlexDirection.Row; corpo.style.alignItems = Align.Center; var t = new VisualElement(); t.style.flexGrow = t.style.flexShrink = 1; t.style.flexBasis = 0; corpo.Add(t);
-                var nome = Titulo(f.nome, 16, Creme); t.Add(nome); var cada = Texto("", 13, H("#a9e8ff")); t.Add(cada); var n = Titulo("", 19, Creme); n.style.marginLeft = 6; n.style.marginRight = 8; n.style.flexShrink = 0; corpo.Add(n); _vivos.Add(() => { n.text = _e.E.familiares[k].ToString(); cada.text = "Cada: " + Numeros.Fmt2(_e.ManaDe(k)) + "/s"; });
-                if (!_e.Cabe(k)) { t.Add(Texto("Precisa da expansão " + _e.Expansao(f.castelo).nome + ".", 13, Ouro)); Botao2(corpo, () => "Ver o castelo", () => true, Ouro, () => { Aba(1); Entra("castelo"); }).style.alignSelf = Align.Center; continue; }
-                Compra(corpo, "i_mana", () => _e.E.familiares[k] >= _e.LimiteDeFamiliares ? "Cheio" : (Quantos(k) > 1 ? "×" + Quantos(k) + " por " : "") + Numeros.Fmt(_e.Custo(k, Quantos(k))), () => _e.E.familiares[k] < _e.LimiteDeFamiliares && _e.E.mana >= _e.Custo(k, Quantos(k)), () => AoComprarFamiliar?.Invoke(k, Quantos(k))).style.minWidth = 92;
+                var c = CartaoDe("fam_" + f.id, Fundos[i % Fundos.Length], out var corpo); c.style.height = AltoDoFamiliar; _lista.Add(c); if (i > 0 && _e.E.familiares[i] > 0 && _e.Cabe(i)) { var lupa = Ignora(Icone("i_eye", 20, 0)); lupa.style.position = Position.Absolute; lupa.style.right = 1; lupa.style.bottom = 1; c[0].Add(lupa); c[0].pickingMode = PickingMode.Position; Clica(c[0], () => AoVerCasa?.Invoke(k)); } corpo.style.flexDirection = FlexDirection.Row; corpo.style.alignItems = Align.Center; var t = new VisualElement(); t.style.flexGrow = t.style.flexShrink = 1; t.style.flexBasis = 0; corpo.Add(t);
+                var nome = Titulo(f.nome, 16, Creme); t.Add(nome); var cada = Texto("", 13, H("#a9e8ff")); t.Add(cada); var n = Titulo("", 19, Creme); n.style.marginLeft = 6; n.style.marginRight = 8; n.style.flexShrink = 0; n.style.width = 36; n.style.unityTextAlign = TextAnchor.MiddleRight; corpo.Add(n); _vivos.Add(() => { n.text = _e.E.familiares[k].ToString(); cada.text = "Cada: " + Numeros.Fmt2(_e.ManaDe(k)) + "/s"; });
+                if (!_e.Cabe(k)) { t.Add(Texto("Precisa da expansão " + _e.Expansao(f.castelo).nome + ".", 13, Ouro)); Botao2(corpo, () => "Ver o castelo", () => true, Ouro, () => { Aba(1); Entra("castelo"); }); var vc = corpo[corpo.childCount - 1]; vc.style.alignSelf = Align.Center; vc.style.width = BotaoDoFamiliar; vc.style.paddingLeft = vc.style.paddingRight = 2; continue; }
+                Compra(corpo, "i_mana", () => _e.E.familiares[k] >= _e.LimiteDeFamiliares ? "Cheio" : (Quantos(k) > 1 ? "×" + Quantos(k) + " por " : "") + Numeros.Fmt(_e.Custo(k, Quantos(k))), () => _e.E.familiares[k] < _e.LimiteDeFamiliares && _e.E.mana >= _e.Custo(k, Quantos(k)), () => AoComprarFamiliar?.Invoke(k, Quantos(k))).style.width = BotaoDoFamiliar;
             }
         }
         void MontaDespertar()

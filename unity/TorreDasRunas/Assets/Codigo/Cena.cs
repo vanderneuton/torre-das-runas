@@ -15,7 +15,9 @@ namespace TorreDasRunas
     [Serializable] public class CRotina { public string id; public float v, passo, bob, pulo; public bool voa; public CSeq[] seqs; }
     [Serializable] public class CMedidas { public float TS, FH, CRY_Y, lagoR, dia, noite; public int estagio; public float[] jardimP, jardimQ, canteiros, poco, lago; public float jardimS; }
     [Serializable] public class CManto { public string id, festa, olhos, tecido; public bool liso; }
-    [Serializable] public class CArquivo { public CForma[] formas; public CMat[] mats; public string[] texs; public CNo[] nos; public CAnime[] animes; public int[] andares; public CCasa[] casas; public CRotina[] rotinas; public CMedidas medidas; public CParte[] partes; public CLugar[] lugares; public float[] torres, festaP, bolas; public CManto[] mantos; public float[] luzes, fumos, espuma, dragao; public CChamine[] chamines; }
+    [Serializable] public class CArquivo { public CForma[] formas; public CMat[] mats; public string[] texs; public CNo[] nos; public CAnime[] animes; public int[] andares; public CCasa[] casas; public CRotina[] rotinas; public CMedidas medidas; public CParte[] partes; public CLugar[] lugares; public float[] torres, festaP, bolas; public CManto[] mantos; public float[] luzes, fumos, espuma, dragao; public CChamine[] chamines; public CRota[] rotas; public float[] postes; }
+    /// <summary>Um caminho do mapa em pontos x, y, z nos eixos do Unity (estrada, lago ou pasto), feito por ferramentas/arte/mapa.py.</summary>
+    [Serializable] public class CRota { public string id; public float[] p; }
     [Serializable] public class CChamine { public string id; public float x, y, z; }
 
     /// <summary>Lê Resources/cena.bytes (os modelos do jogo original) e monta as peças no Unity.</summary>
@@ -170,6 +172,13 @@ namespace TorreDasRunas
                 }
                 return _mudas;
             }
+        }
+
+        /// <summary>Uma árvore sozinha de arvores.bytes, já com a cor das folhas e sem balançar: a que o gigante arranca é da mesma família da mata.</summary>
+        public Mesh Arvore(int id, Color folha)
+        {
+            var u = Mudas[id]; int n = u.P.Length; var k = new Color[n]; var ta = new Vector4[n]; var pe = new List<Vector3>(n); for (int i = 0; i < n; i++) { Color z = u.K[i]; k[i] = z.r > z.g * 1.15f ? z : new Color(z.r * folha.r, z.g * folha.g, z.b * folha.b, 1); ta[i] = u.O[i]; pe.Add(new Vector3(0, 0, 1e4f)); }
+            var m = new Mesh { name = "árvore " + id }; m.vertices = u.P; m.normals = u.N; m.colors = k; m.tangents = ta; m.uv = u.U; m.SetUVs(1, pe); m.triangles = u.X; m.RecalculateBounds(); m.UploadMeshData(true); return m;
         }
 
         // peças repetidas (árvores, montanhas, nuvens...) entram juntas em poucas malhas

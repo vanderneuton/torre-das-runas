@@ -31,7 +31,7 @@ Shader "Torre/Grama"
             }
             float4 frag(passa i) : SV_Target
             {
-                float3 c = i.cor.rgb; if (i.f.y < 0.5) c *= (i.cor.a < 0.16 ? 0.88 : 1.0) * (1.0 - 0.3 * _Luta); if (i.f.y < 0.5) c = lerp(c, float3(0.86, 0.92, 1.0), _Neve * (i.cor.a > 0.3 ? 0.9 : 0.6));
+                float3 c = i.cor.rgb; if (i.f.y < 0.5) c *= (i.cor.a < 0.16 ? 0.88 : 1.0) * (1.0 - 0.3 * _Luta); if (i.f.y < 0.5) c *= lerp(Sombreia(i.w.xz), float3(1.0, 1.0, 1.0), 0.25); if (i.f.y < 0.5) c = lerp(c, float3(0.86, 0.92, 1.0), _Neve * (i.cor.a > 0.3 ? 0.9 : 0.6));
                 return float4(Bruma(c * Luz(float3(0.0, 1.0, 0.0), i.w), i.f.x, i.w.y, 1.0), 1.0);
             }
             ENDCG

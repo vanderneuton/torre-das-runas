@@ -81,7 +81,7 @@ Shader "Torre/Chao"
                 float3 k = h < 0.88 ? float3(1.0, 0.82, 0.22) : (h < 0.94 ? float3(1.0, 0.93, 0.96) : float3(0.95, 0.42, 0.62)); c = lerp(c, k, flor * perto);
                 // plantações em listras, estradas de terra e a água com espuma na beira
                 float roca = m.b * 255.0, da = (0.5 - m.g) * 21.25, de = (0.5 - m.r) * 21.25, rr = Borda(roca, 120.0);
-                if (rr > 0.0) { float z = RuidoN(floor(p / 46.0) * 3.1 + 5.0); float3 planta = z < 0.42 ? float3(0.86, 0.66, 0.2) : (z < 0.66 ? float3(0.42, 0.62, 0.2) : float3(0.72, 0.5, 0.62)); c = lerp(c, lerp(float3(0.42, 0.29, 0.17), planta, Borda(roca, 178.0)), rr); }
+                if (rr > 0.0) c = lerp(c, lerp(float3(0.45, 0.29, 0.17), length(p) < 432.0 ? float3(0.55, 0.37, 0.22) : float3(0.62, 0.66, 0.22), Borda(roca, 178.0)), rr); // terra arada; as plantas são modelos
                 float t = Corta(de, 0.0); c = lerp(c, c * 0.55, saturate(Corta(de, 0.38) - t)); if (t > 0.0) c = lerp(c, lerp(Terra(p), float3(0.36, 0.29, 0.44) * (0.9 + 0.2 * RuidoN(p * 0.5)), es2), t);
                 // o largo das vilas e aldeias, de pedra
                 float dl = (0.5 - m.a) * 21.25, lg = Corta(dl, 0.0); c = lerp(c, float3(0.2, 0.18, 0.24), saturate(Corta(dl, 0.45) - lg)); if (lg > 0.0) c = lerp(c, Pedras(p), lg); solido = max(t, lg);

@@ -118,6 +118,45 @@ def feno():
     s = Peca(15); s.cone((-0.9, 1.0, 0), 1.0, 1.0, 1.8, '#d9a83a', 12, '#f0c95c', gira=(0, 0, -math.pi / 2)); s.cone((-0.45, 1.0, 0), 1.04, 1.04, 0.16, MAD2, 12, gira=(0, 0, -math.pi / 2)); s.cone((0.35, 1.0, 0), 1.04, 1.04, 0.16, MAD2, 12, gira=(0, 0, -math.pi / 2)); return s.malha()
 
 
+# fileiras das plantações: cada peça tem 2,6 m ao longo do x, com a terra amontoada embaixo
+def leira(s): s.caixa((0, .08, 0), (2.7, .3, .95), '#6b4427', '#85593a', chanfro=.12)
+def trigo():
+    s = Peca(171); leira(s)
+    for k in range(7):
+        x = -1.15 + k * .38; z = .17 * (1 if k % 2 else -1); g = s.r.uniform(-.14, .14); s.cone((x, .15, z), .1, .16, 1.15, '#d9a52e', 4, gira=(z * .6, k, g), chao=False); s.cone((x - g * 1.1, 1.2, z * 1.5), .2, .02, .62, '#f2c84a', 5, '#ffe07a', gira=(z * .8, k, g * 1.6), chao=False)
+    return s.malha()
+def couve():
+    s = Peca(173); leira(s)
+    for x in (-.87, 0, .87):
+        for k in range(5): a = k * 1.257 + x; s.bola((x + math.cos(a) * .27, .42, math.sin(a) * .27), .24, '#4c9c3c', '#78c653', .7, 1, .1)
+        s.bola((x, .56, 0), .27, '#9bd66a', '#c2ea8e', .85, 1, .06)
+    return s.malha()
+def milho():
+    s = Peca(175); leira(s)
+    for x in (-.87, 0, .87):
+        h = s.r.uniform(1.75, 2.1); s.cone((x, .1, 0), .09, .06, h, '#5da83c', 5, chao=False); s.cone((x, h, 0), .12, .01, .5, '#e9c65a', 4, chao=False); s.cone((x + .12, h * .48, .08), .13, .07, .48, '#ffd23f', 6, gira=(.2, 0, -.35), chao=False)
+        for k in range(4): a = k * 1.7 + x; s.cone((x, .35 + .33 * k, 0), .15, .01, .85, ('#4e9a3a', '#6cbf4a')[k % 2], 3, gira=(math.cos(a) * .95, 0, math.sin(a) * .95), chao=False)
+    return s.malha()
+def lavanda():
+    s = Peca(177); leira(s)
+    for x in (-.87, 0, .87):
+        s.bola((x, .38, 0), .38, '#5f9a4c', '#7db863', .7)
+        for k in range(6): a = k * 1.05; s.cone((x + math.cos(a) * .2, .45, math.sin(a) * .2), .1, .05, .72, ('#9a6be0', '#b58cf2')[k % 2], 4, gira=(math.sin(a) * .35, 0, -math.cos(a) * .35), chao=False)
+    return s.malha()
+def abobora():
+    s = Peca(179); leira(s)
+    for x, r in ((-.8, .36), (.1, .44), (.95, .34)):
+        s.bola((x, .22 + r * .75, 0), r, '#e8792b', '#ff9c45', .8, 1, .05); s.cone((x, .22 + r * 1.35, 0), .07, .04, .2, '#4c7a30', 5, gira=(.2, 0, .3), chao=False); s.bola((x + .42, .36, .25 * (1 if r > .35 else -1)), .25, '#3f8f3a', '#5fb34c', .5)
+    return s.malha()
+def espantalho():
+    s = Peca(181); s.caixa((0, 1.1, 0), (.16, 2.2, .16), MAD2); s.caixa((0, 1.5, 0), (2.1, .13, .13), MAD2); s.cone((0, .85, 0), .46, .34, .85, '#3f6fb8', 8, chao=False); s.caixa((-.62, 1.5, 0), (.8, .28, .3), '#3f6fb8', '#5a8ad0'); s.caixa((.62, 1.5, 0), (.8, .28, .3), '#3f6fb8', '#5a8ad0')
+    for x in (-1.1, 1.1):
+        for k in range(3): s.cone((x, 1.5, 0), .05, .01, .32, '#f0c95c', 4, gira=(k - 1, 0, -math.copysign(1.5, x)), chao=False)
+    s.caixa((.1, 1.2, .36), (.24, .24, .06), '#e8503a'); s.bola((0, 2.05, 0), .36, '#e9cf96', torto=.03); s.cone((0, 2.24, 0), .72, .68, .08, '#c98f35', 10, chao=False); s.cone((0, 2.3, 0), .36, .14, .46, '#dba544', 8, chao=False); s.cone((0, 2.3, 0), .38, .37, .1, '#c2453c', 8, chao=False)
+    for x in (-.13, .13): s.caixa((x, 2.08, .33), (.08, .1, .05), '#2a1c14', chanfro=0)
+    return s.malha()
+
+
 def toco():
     s = Peca(17); s.cone((0, 0, 0), 0.95, 0.7, 0.9, MAD2, 9, '#d9ad74')
     for k in range(4): a = k * 1.6; s.bola((math.cos(a) * 0.9, 0.05, math.sin(a) * 0.9), 0.36, MAD2, MAD2, 0.6)
@@ -280,6 +319,126 @@ def casa_vila(telha, telha2, parede, mad, tipo):
     return s.malha()
 
 
+# ---- o que cada vila tem, conforme o ofício dela ----
+def trilhos(s, z0, z1):
+    for x in (-.62, .62): s.caixa((x, .3, (z0 + z1) / 2), (.16, .16, z1 - z0), '#8f97b4', '#c3cae0', chanfro=0)
+    for z in np.arange(z0 + .5, z1, 1.15): s.caixa((s.r.uniform(-.06, .06), .12, z), (2.1, .2, .42), MAD2, MAD, gira=(0, s.r.uniform(-.05, .05), 0), chanfro=0)
+def cristais(s, x, y, z, cor, cor2, n=5, t=1.0):
+    for k in range(n): a = k * 2.4; d = .32 * t * (k > 0); s.cone((x + math.cos(a) * d, y, z + math.sin(a) * d), .24 * t, .2 * t, (1.5 - .2 * k) * t, cor, 5, gira=(math.sin(a) * .5 * (k > 0), k, -math.cos(a) * .5 * (k > 0)), chao=False); q = (1.5 - .2 * k) * t; g = .5 * (k > 0); s.cone((x + math.cos(a) * (d + math.sin(g) * q), y + q * math.cos(g), z + math.sin(a) * (d + math.sin(g) * q)), .2 * t, 0, .4 * t, cor2, 5, gira=(math.sin(a) * g, k, -math.cos(a) * g), chao=False)
+def mina():
+    """Morro de pedra com a boca da mina para z positivo; o trilho sai dela e termina num batente, 13 m à frente."""
+    s = Peca(201); r = s.r; V = ('#5aa83c', '#6cbc46', '#4c9640')
+    for x, y, z, a, b, c in ((-5.2, 2.4, -2, 6, 7.5, 7), (5.4, 2.0, -2.4, 6.5, 6.8, 7.5), (0, 4.6, -5, 9, 12, 7), (-2.6, 6.6, -1.6, 5.5, 4.2, 5), (3.0, 6.2, -1.4, 5.5, 3.8, 5), (-8.2, 1.2, 1.2, 4, 4.6, 4.5), (8.6, 1, .8, 4, 4.2, 4.5), (-4.6, 2.4, -7.5, 7, 7, 5), (5, 2.2, -7.8, 7, 6.6, 5)): rocha(s, (x, y, z), (a, b, c), TONS_R[r.randrange(5)], V[r.randrange(3)], r.uniform(-.3, .3), bico=.12)
+    s.caixa((0, 1.9, .55), (3.4, 4.4, 1.2), '#140f22', '#140f22', chanfro=0); rocha(s, (-3.3, 1.8, 1.2), (2.4, 5, 3), TONS_R[1], V[0], .2); rocha(s, (3.4, 1.7, 1.2), (2.4, 4.8, 3), TONS_R[3], V[1], -.2)
+    for x in (-1.85, 1.85): s.caixa((x, 2.1, 1.9), (.5, 4.4, .5), MAD, '#a87546', gira=(0, 0, x * .035)); s.caixa((x * .72, 3.75, 1.9), (.26, 1.3, .3), MAD2, gira=(0, 0, x * .42))
+    s.caixa((0, 4.35, 1.95), (5.0, .6, .62), MAD, '#a87546'); s.caixa((0, 4.95, 1.9), (3.0, .9, .2), '#a87546', '#c48f58'); s.caixa((-.35, 4.95, 2.05), (1.3, .13, .1), '#9aa0b8', gira=(0, 0, .7), chanfro=0); s.caixa((.35, 4.95, 2.07), (1.3, .13, .1), '#9aa0b8', gira=(0, 0, -.7), chanfro=0)  # a placa com as picaretas
+    for x in (-2.5, 2.5): s.caixa((x, 3.55, 2.3), (.1, .1, .7), FERRO, chanfro=0); s.caixa((x, 3.1, 2.55), (.42, .6, .42), LUZ, LUZ, chanfro=0); s.caixa((x, 3.5, 2.55), (.56, .16, .56), FERRO)
+    trilhos(s, .6, 13.6); s.caixa((0, .75, 13.9), (2.4, 1.1, .5), MAD2, MAD); s.caixa((0, .95, 13.6), (2.0, .36, .2), '#c2453c')
+    cristais(s, -6.6, 5.2, .6, '#b45cff', '#d28cff', 5, 1.25); cristais(s, 6.6, 4.6, .4, '#4fd0c8', '#8ceade', 5, 1.2); cristais(s, -9.4, 2.9, 2.6, '#4fd0c8', '#8ceade', 4, .9); cristais(s, 2.2, 8.0, -1.0, '#b45cff', '#d28cff', 4, 1.0); cristais(s, 9.3, 2.6, 2.2, '#ff9f3a', '#ffe0a0', 4, .85)
+    for x, z, t in ((-4.4, 4.2, .5), (-5.3, 5.0, .36), (4.2, 4.0, .45), (5.0, 5.3, .55), (3.6, 5.2, .3)): s.bola((x, t * .5, z), t, '#8d93b4', '#b4b9d2', torto=.2)
+    return s.malha()
+def vagonete():
+    """Carrinho da mina cheio de cristais; anda no z."""
+    s = Peca(203); s.caixa((0, .62, 0), (1.5, .2, 2.0), FERRO)
+    for sx in (-1, 1): s.caixa((sx * .78, 1.25, 0), (.14, 1.15, 2.2), MAD, '#a87546', gira=(0, 0, -sx * .14)); s.caixa((0, 1.25, sx * 1.05), (1.6, 1.15, .14), MAD, '#a87546', gira=(sx * .1, 0, 0))
+    s.caixa((0, 1.84, 0), (1.95, .12, 2.5), FERRO, '#5d6488', chanfro=0); s.caixa((0, 1.72, 0), (1.5, .3, 2.0), '#4a4658', chanfro=0)
+    for x in (-.62, .62):
+        for z in (-.65, .65): s.cone((x - .09, .38, z), .36, .36, .18, '#5d6488', 10, '#8f97b4', gira=(0, 0, -math.pi / 2), chao=False)
+    for x, z, c, d in ((-.35, -.5, '#4fd0c8', '#8ceade'), (.35, .45, '#b45cff', '#d28cff'), (.1, -.05, '#ffb03a', '#ffe7a8'), (-.4, .6, '#b45cff', '#d28cff'), (.45, -.6, '#4fd0c8', '#8ceade')): cristais(s, x, 1.7, z, c, d, 2, .62)
+    return s.malha()
+def caixa_minerio(cor, cor2):
+    s = Peca(205)
+    for sx in (-1, 1): s.caixa((sx * .95, .55, 0), (.16, 1.1, 1.9), MAD, '#a87546'); s.caixa((0, .55, sx * .95), (1.9, 1.1, .16), MAD, '#a87546')
+    s.caixa((0, .8, 0), (1.8, .2, 1.8), '#4a4658', chanfro=0)
+    for x, z in ((-.45, -.35), (.4, .3), (.35, -.5), (-.35, .5)): cristais(s, x, .8, z, cor, cor2, 2, .7)
+    return s.malha()
+def carvao():
+    s = Peca(207)
+    for k in range(20): a, d = k * 2.4, 1.5 * (k / 20) ** .5; s.bola((math.cos(a) * d, .25 + .8 * (1 - d / 1.5), math.sin(a) * d), s.r.uniform(.34, .5), '#2c2a3c', '#47455c', torto=.2)
+    s.caixa((1.6, .9, .9), (.1, 1.7, .1), MAD, gira=(.3, 0, .2), chanfro=0); s.caixa((1.42, .3, .68), (.5, .6, .08), '#9aa0b8', gira=(.3, 0, .2), chanfro=.02); return s.malha()
+def oficina():
+    """Telheiro do ferreiro: bancada, armas penduradas, escudo e barril de água."""
+    s = Peca(209)
+    for x in (-2.9, 2.9):
+        for z in (-1.7, 1.7): s.caixa((x, 1.6, z), (.34, 3.2, .34), MAD2); s.caixa((x, .15, z), (.6, .3, .6), PEDRA2)
+    telhado(s, (0, 3.1, 0), 7.4, 1.9, 5.2, '#4a74bd'); s.caixa((0, 5.05, 0), (7.6, .24, .4), '#2c4884', chanfro=0); s.caixa((0, 1.5, -1.75), (5.8, 2.6, .18), MAD, '#a87546')
+    for k in range(4): x = -2.1 + k * 1.0; s.caixa((x, 1.9, -1.58), (.16, 1.3, .08), '#c3cae0', chanfro=0); s.caixa((x, 1.28, -1.55), (.6, .13, .14), OURO, chanfro=0); s.caixa((x, 1.0, -1.55), (.12, .45, .12), MAD2, chanfro=0)
+    s.cone((2.05, 1.95, -1.6), .62, .62, .14, '#c2453c', 10, gira=(math.pi / 2, 0, 0), chao=False); s.cone((2.05, 1.95, -1.48), .2, .1, .14, OURO, 8, gira=(math.pi / 2, 0, 0), chao=False)
+    s.caixa((-1.3, .95, .1), (2.8, .2, 1.2), '#a87546', '#c48f58')
+    for x in (-2.5, -.1): s.caixa((x, .45, .1), (.24, .9, 1.0), MAD2)
+    s.caixa((-1.8, 1.14, .1), (.9, .18, .4), '#9aa0b8', '#c9cee0'); s.caixa((-.7, 1.16, .2), (.14, .14, .9), MAD, gira=(0, .6, 0)); s.caixa((-.5, 1.2, .5), (.4, .3, .3), FERRO, gira=(0, .6, 0))
+    s.cone((1.9, 0, .7), .55, .62, 1.0, MAD, 10); s.cone((1.9, .96, .7), .54, .54, .06, '#5fc0f0', 10, chao=False); return s.malha()
+def entrada(cor, cor2):
+    """Portal de entrada da vila: dois pilares de pedra, travessa, bandeiras da cor da vila e lampiões."""
+    s = Peca(211)
+    for x in (-4.9, 4.9):
+        s.caixa((x, .7, 0), (1.6, 1.4, 1.6), PEDRA2, PEDRA); s.caixa((x, 1.5, 0), (1.9, .3, 1.9), PEDRA, '#b4b9d2'); s.caixa((x, 3.9, 0), (.7, 4.8, .7), MAD, '#a87546'); s.caixa((x * .84, 5.4, 0), (.34, 1.9, .34), MAD2, gira=(0, 0, math.copysign(.75, x)))
+        s.caixa((x, 3.7, .5), (1.15, 2.3, .1), cor, cor, chanfro=0); s.caixa((x, 2.6, .5), (.58, .58, .1), cor, cor, gira=(0, 0, math.pi / 4), chanfro=0); s.cone((x, 3.9, .54), .34, .34, .08, cor2, 8, gira=(math.pi / 2, 0, 0), chao=False)
+    s.caixa((0, 6.3, 0), (12.2, .6, .8), MAD, '#a87546'); s.caixa((0, 6.95, 0), (11.2, .3, 1.5), cor, cor); s.caixa((0, 5.35, .06), (4.4, 1.15, .24), '#a87546', '#c48f58'); s.cone((0, 5.35, .2), .42, .42, .1, cor2, 8, gira=(math.pi / 2, 0, 0), chao=False)
+    for x in (-1.7, 1.7): s.caixa((x, 6.0, .06), (.1, .5, .1), FERRO, chanfro=0); s.caixa((x * .72, 5.35, .2), (.9, .16, .08), MAD2, chanfro=0)
+    for x in (-3.3, 3.3): s.caixa((x, 5.8, 0), (.08, .6, .08), FERRO, chanfro=0); s.caixa((x, 5.3, 0), (.5, .7, .5), LUZ, LUZ, chanfro=0); s.caixa((x, 5.72, 0), (.66, .18, .66), FERRO)
+    return s.malha()
+def macieira():
+    s = Peca(213); s.cone((0, 0, 0), .42, .28, 2.0, MAD2, 7, gira=(0, 0, .06)); s.cone((0, 1.4, 0), .2, .12, 1.4, MAD2, 5, gira=(0, 0, .8), chao=False)
+    for x, y, z, r in ((0, 3.5, 0, 1.55), (1.1, 3.0, .3, 1.1), (-1.1, 3.1, -.2, 1.15), (.1, 3.0, 1.0, 1.1), (0, 3.1, -1.0, 1.05)): s.bola((x, y, z), r, '#4ea443', '#78c653', .9, 1, .1)
+    for k in range(14): a = k * 2.4; y = 2.5 + .14 * k; d = 1.95 * math.sqrt(max(.1, 1 - ((y - 3.2) / 1.9) ** 2)); s.bola((math.cos(a) * d, y, math.sin(a) * d), .2, '#e8382f', '#ff6a55', torto=.03)
+    return s.malha()
+def cesto():
+    s = Peca(215); s.cone((0, 0, 0), .5, .68, .7, '#c48f58', 9, '#a87546'); s.cone((0, .62, 0), .74, .74, .14, '#a87546', 9, chao=False)
+    for k in range(8): a = k * 2.4; d = .42 * (k / 8) ** .5; s.bola((math.cos(a) * d, .9 - d * .3, math.sin(a) * d), .2, '#e8382f', '#ff6a55', torto=.03)
+    return s.malha()
+def escada_pomar():
+    s = Peca(217)
+    for x in (-.4, .4): s.caixa((x, 1.5, 0), (.12, 3.2, .12), MAD, gira=(.3, 0, -x * .12), chanfro=0)
+    for k in range(6): s.caixa((0, .35 + .46 * k, -.36 + .142 * k), (.8, .1, .12), '#c48f58', chanfro=0)
+    return s.malha()
+def colmeia():
+    s = Peca(219); s.caixa((0, .5, 0), (1.3, .16, 1.3), MAD)
+    for x in (-.5, .5):
+        for z in (-.5, .5): s.caixa((x, .22, z), (.14, .46, .14), MAD2, chanfro=0)
+    for k in range(5): r = (.62, .66, .58, .44, .24)[k]; s.cone((0, .58 + .27 * k, 0), r, r * .9, .29, ('#e9b63c', '#f2cb5e')[k % 2], 10, chao=False)
+    s.cone((0, .78, .6), .14, .14, .1, '#4a2c12', 8, gira=(math.pi / 2, 0, 0), chao=False); return s.malha()
+def lenha():
+    s = Peca(221)
+    for y, n in ((0, 5), (1, 4), (2, 3)):
+        for k in range(n): x = (k - (n - 1) / 2) * .62; s.cone((x, .32 + .54 * y, -1.0), .31, .31, 2.0, MAD, 7, MAD, gira=(math.pi / 2, 0, 0), chao=False); s.cone((x, .32 + .54 * y, .99), .24, .24, .04, '#e0b27a', 7, gira=(math.pi / 2, 0, 0), chao=False)
+    for x in (-1.75, 1.75): s.caixa((x, .8, 0), (.16, 1.7, .16), MAD2, chanfro=0)
+    return s.malha()
+def toras():
+    """Cavalete com uma tora meio serrada, cepo com machado e cavacos."""
+    s = Peca(223)
+    for x in (-1.0, 1.0):
+        for z in (-1, 1): s.caixa((x, .7, 0), (.16, 1.9, .16), MAD2, gira=(z * .65, 0, 0), chanfro=0)
+    s.cone((-1.9, 1.15, 0), .36, .36, 3.8, MAD, 8, gira=(0, 0, -math.pi / 2), chao=False); s.cone((1.88, 1.15, 0), .28, .28, .05, '#e0b27a', 8, gira=(0, 0, -math.pi / 2), chao=False); s.caixa((.2, 1.65, 0), (.05, .5, 1.9), '#c9cee0', chanfro=0); s.caixa((.2, 1.95, 0), (.1, .1, 2.1), '#c2453c', chanfro=0)
+    s.cone((3.4, 0, .8), .62, .55, .75, MAD2, 9, '#e0b27a'); s.caixa((3.55, 1.25, .8), (.1, 1.1, .1), '#c48f58', gira=(0, 0, -.5), chanfro=0); s.caixa((3.28, .86, .8), (.5, .32, .12), '#9aa0b8', gira=(0, 0, -.5), chanfro=0)
+    for k in range(6): s.caixa((3.2 + math.cos(k * 1.3) * 1.1, .07, .8 + math.sin(k * 1.3) * 1.0), (.5, .1, .16), '#e0b27a', gira=(0, k, 0), chanfro=0)
+    return s.malha()
+def alvo():
+    """Alvo de palha num cavalete, virado para z positivo, com flechas fincadas."""
+    s = Peca(225)
+    for x in (-.8, .8): s.caixa((x, 1.2, -.25), (.16, 2.6, .16), MAD2, gira=(-.18, 0, -x * .16), chanfro=0)
+    s.caixa((0, 1.0, -.9), (.16, 2.3, .16), MAD2, gira=(.5, 0, 0), chanfro=0)
+    for r, c, z in ((1.3, '#d9a83a', -.2), (1.1, '#f6f0e4', .12), (.82, '#e8503a', .17), (.55, '#f6f0e4', .22), (.28, '#e8503a', .27)): s.cone((0, 1.85, z), r, r, .32 if r > 1.2 else .06, c, 12, gira=(math.pi / 2 - .12, 0, 0), chao=False)
+    for x, y in ((.18, 2.0), (-.3, 1.6), (.5, 1.55)): s.caixa((x, y, .85), (.06, .06, 1.1), '#c48f58', gira=(.1, x * .3, 0), chanfro=0); s.caixa((x * 1.1, y - .05, 1.35), (.05, .26, .28), '#4c9a48', chanfro=0); s.caixa((x * 1.1, y - .05, 1.35), (.26, .05, .28), '#4c9a48', chanfro=0)
+    return s.malha()
+def arcos_suporte():
+    s = Peca(227)
+    for x in (-1.3, 1.3): s.caixa((x, .9, 0), (.16, 1.8, .16), MAD2); s.caixa((x, .1, 0), (.3, .2, 1.1), MAD2)
+    for y in (.6, 1.6): s.caixa((0, y, 0), (2.8, .14, .18), MAD, '#a87546')
+    for k in range(4):
+        x = -.95 + k * .62
+        for j in range(5): a = -1 + j * .5; s.caixa((x + .32 * math.cos(a) - .2, 1.1 + .85 * math.sin(a), .18), (.1, .48, .1), ('#8a5a34', '#a8431f')[k % 2], gira=(0, 0, a), chanfro=0)
+        s.caixa((x - .02, 1.1, .18), (.03, 1.45, .03), '#f4f0e0', chanfro=0)
+    s.cone((1.9, 0, .2), .34, .4, .85, '#7a4a2a', 8)
+    for k in range(6): a = k * 1.05; s.caixa((1.9 + .18 * math.cos(a), 1.15, .2 + .18 * math.sin(a)), (.05, .9, .05), '#c48f58', chanfro=0); s.caixa((1.9 + .18 * math.cos(a), 1.5, .2 + .18 * math.sin(a)), (.16, .26, .05), ('#4c9a48', '#f4f0e0')[k % 2], chanfro=0)
+    return s.malha()
+def galinha():
+    """Frente para +z."""
+    s = Peca(229); B = '#fff6e6'; s.bola((0, .55, 0), .42, B, '#ffffff', .95, 1, .05); s.cone((0, .6, -.3), .26, .05, .55, B, 5, gira=(-.9, 0, 0), chao=False); s.bola((0, 1.0, .3), .24, B, '#ffffff', torto=.02); s.cone((0, .98, .48), .1, 0, .24, '#ffab2e', 4, gira=(math.pi / 2, 0, 0), chao=False); s.caixa((0, 1.26, .28), (.08, .18, .3), '#e8382f', chanfro=0); s.caixa((0, .84, .5), (.08, .14, .08), '#e8382f', chanfro=0)
+    for x in (-.14, .14): s.caixa((x, .12, 0), (.06, .28, .06), '#ffab2e', chanfro=0); s.caixa((x * 1.45, 1.05, .42), (.05, .08, .06), '#1a1630', chanfro=0); s.bola((x * 2.9, .58, -.02), .24, '#f0dfc4', '#ffffff', .7, 1, .05)
+    return s.malha()
+
+
 def arbusto_alto(): s = Peca(81); [s.cone((math.cos(k * 2.4) * .16 * k ** .5, 0, math.sin(k * 2.4) * .16 * k ** .5), .13, .0, s.r.uniform(.8, 1.7), ('#3f9238', '#57ae40', '#2f7d38')[k % 3], 3, ('#3f9238', '#57ae40', '#2f7d38')[k % 3], gira=(math.sin(k * 2.4) * .38, 0, -math.cos(k * 2.4) * .38), chao=False) for k in range(8)]; return s.malha()
 def flores(c1, c2):
     s = Peca(83)
@@ -419,13 +578,18 @@ def mesa():
 
 
 # gente da muralha e do campo (frente para z positivo)
-def porta_muro():
+def porta_muro(vao=False):
     """Porta em arco das torres da muralha: moldura de pedra, folha de madeira aberta e luz lá dentro."""
-    s = Peca(151); s.caixa((0, 1.05, .0), (1.5, 2.1, .5), '#241a38', chanfro=0); s.cone((0, 2.05, .25), .75, .75, .5, '#241a38', 12, gira=(-math.pi / 2, 0, 0), chao=False); s.caixa((0, .72, .262), (.95, 1.44, .02), '#6a3f2a', chanfro=0); s.caixa((0, .5, .275), (.6, 1.0, .02), '#ffb04a', chanfro=0)
+    s = Peca(151); s.caixa((0, 1.05, .0), (1.5, 2.1, .5), '#241a38', chanfro=0); s.cone((0, 2.05, .25), .75, .75, .5, '#241a38', 12, gira=(-math.pi / 2, 0, 0), chao=False); 
+    if vao:  # em cima da muralha: só o vão aberto, com o fundo escuro, um arco lá dentro e o chão entrando
+        s.caixa((0, .95, .262), (1.0, 1.9, .02), '#171029', chanfro=0); s.cone((0, 1.9, .252), .5, .5, .022, '#171029', 12, gira=(-math.pi / 2, 0, 0), chao=False); s.caixa((0, .16, .3), (1.1, .2, .06), '#5d5478', chanfro=0); s.caixa((0, .09, .36), (1.4, .1, .1), '#8f87ab', chanfro=0)
+    else: s.caixa((0, .72, .262), (.95, 1.44, .02), '#6a3f2a', chanfro=0); s.caixa((0, .5, .275), (.6, 1.0, .02), '#ffb04a', chanfro=0)
     for x in (-.88, .88):
         for k in range(4): s.caixa((x, .27 + .54 * k, .2), (.36 + .05 * (k % 2), .5, .62), ('#cfc8e0', '#b9b2d0')[k % 2])
     for k in range(5): a = math.pi * (k + .5) / 5; s.caixa((-math.cos(a) * .92, 2.1 + math.sin(a) * .9, .2), (.36, .52, .64), ('#cfc8e0', '#b9b2d0')[k % 2], gira=(0, 0, a - math.pi / 2))
-    s.caixa((0, 3.05, .24), (.36, .5, .72), OURO); s.caixa((0, .04, .5), (1.9, .14, .9), '#b9b2d0'); s.caixa((1.25, 1.1, .75), (.14, 2.0, 1.15), MAD, MAD2, gira=(0, .5, 0))
+    s.caixa((0, 3.05, .24), (.36, .5, .72), OURO); s.caixa((0, .04, .5), (1.9, .14, .9), '#b9b2d0')
+    if vao: return s.malha()
+    s.caixa((1.25, 1.1, .75), (.14, 2.0, 1.15), MAD, MAD2, gira=(0, .5, 0))
     for y in (.5, 1.6): s.caixa((1.33, y, .78), (.06, .16, 1.0), '#3a3550', gira=(0, .5, 0), chanfro=0)
     return s.malha()
 def arqueiro():
@@ -492,7 +656,7 @@ def todos():
                                   casa0=casinha('#c2533c', CREME, True), casa1=casinha('#3f74b8', '#e9e2d2', False), casa2=casinha('#c08a3a', '#f0dcb4', True), moinho=moinho(), vigia=vigia(),
                                   lp0=longe_pinheiro('#2f8f55', '#237a4b'), lp1=longe_pinheiro('#3a9a4c', '#2c8040'), lc0=longe_copa('#6cc24a', '#4b9f3c'), lc1=longe_copa('#a8c83c', '#7da534'), lc2=longe_copa('#f0a23a', '#cf7c28'),
                                   **{f'{v}{t}': casa_vila(*c, t) for v, c in VILAS.items() for t in range(3)}, mont0=montanha(0, 0), mont1=montanha(1, 1), mont2=montanha(2, 2), mont3=montanha(3, 3), tufao=arbusto_alto(), flor0=flores('#ffd24a', '#ffffff'), flor1=flores('#ff7aa8', '#ffd0e0'), flor2=flores('#8aa8ff', '#ffffff'),
-                                  castelo0=castelinho('#cfc6d8', '#c2453c'), castelo1=castelinho('#d9d4c4', '#3f8a5a'), porta_muro=porta_muro(), arqueiro=arqueiro(), arco_do_arqueiro=arco_do_arqueiro(), enxada=enxada(), obra=obra(), farol=farol(), fonte=fonte(), estatua=estatua(), vaso=vaso(), arco=arco(), carrinho=carrinho(), varal=varal(), mesa=mesa(), ovelha=ovelha(), ovelha_preta=ovelha(1), cervo=cervo(), barco=barco(), ossada=ossada(), morta0=arvore_morta(0), morta1=arvore_morta(1), espinho=espinho(), cristal=cristal_sombrio(), portal=portal_sombrio(), tenda=tenda_inimiga())
+                                  castelo0=castelinho('#cfc6d8', '#c2453c'), castelo1=castelinho('#d9d4c4', '#3f8a5a'), porta_muro=porta_muro(), vao_muro=porta_muro(True), **{f.__name__: f() for f in (trigo, couve, milho, lavanda, abobora, espantalho, mina, vagonete, carvao, oficina, macieira, cesto, escada_pomar, colmeia, lenha, toras, alvo, arcos_suporte, galinha)}, minerio0=caixa_minerio('#b45cff', '#d28cff'), minerio1=caixa_minerio('#4fd0c8', '#8ceade'), **{f'entrada_{v}': entrada(c[0], '#ffd24a') for v, c in VILAS.items()}, arqueiro=arqueiro(), arco_do_arqueiro=arco_do_arqueiro(), enxada=enxada(), obra=obra(), farol=farol(), fonte=fonte(), estatua=estatua(), vaso=vaso(), arco=arco(), carrinho=carrinho(), varal=varal(), mesa=mesa(), ovelha=ovelha(), ovelha_preta=ovelha(1), cervo=cervo(), barco=barco(), ossada=ossada(), morta0=arvore_morta(0), morta1=arvore_morta(1), espinho=espinho(), cristal=cristal_sombrio(), portal=portal_sombrio(), tenda=tenda_inimiga())
 
 
 if __name__ == '__main__':

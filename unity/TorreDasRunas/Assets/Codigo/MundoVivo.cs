@@ -25,7 +25,7 @@ namespace TorreDasRunas
     {
         class Anda { public Transform T; public Transform[] Perna; public Transform Rodas, Cabeca, Rabo; public Trilho R; public float S, V, Lado, Alto, Fase; public int Sentido, Tipo; } // 0 a pé, 1 carroça, 2 a cavalo
         class Lavra { public Transform T, F; public Vector3 P; public float Yaw, Fase, Vem; public float[] Q; }
-        class Bicho { public Transform T; public Vector3 C, P, Alvo; public float Espera, V, Pulo, Fase; }
+        class Bicho { public bool Perto; public Transform T; public Vector3 C, P, Alvo; public float Espera, V, Pulo, Fase; }
         class Fogo { public Vector3 P; public float T; public Color C; }
         readonly Cena _c; readonly Mundo _m; readonly Efeitos _ef; readonly Transform _raiz; readonly List<Anda> _anda = new List<Anda>(); readonly List<Lavra> _lavra = new List<Lavra>(); readonly List<Bicho> _bichos = new List<Bicho>(); readonly List<KeyValuePair<Transform, float[]>> _barcos = new List<KeyValuePair<Transform, float[]>>(); readonly List<Fogo> _fogos = new List<Fogo>();
         readonly Quadros _luz; readonly Vector3 _fort; float _tFogo = 4, _tRaio = 3, _raio = 9; readonly Vector3[] _zig = new Vector3[9]; static readonly Color[] Cores = { new Color(1, 0.75f, 0.3f), new Color(1, 0.4f, 0.65f), new Color(0.45f, 0.95f, 0.85f), new Color(0.65f, 0.75f, 1) };
@@ -48,6 +48,8 @@ namespace TorreDasRunas
                 if (r.id == "roca") for (int i = 0; i < (q < 14 ? 2 : 1); i++) { var l = new Lavra { Q = r.p, Fase = q * 1.3f + i * 2.1f }; Faz(l, gente[(q + i) % 3]); Muda(l); l.P = l.P + Vector3.zero; q++; }
                 if (r.id == "conserto") { var o = c.Monta(c.Raiz["obra"], _raiz); o.localPosition = new Vector3(r.p[0], r.p[1], r.p[2]); o.localRotation = Quaternion.Euler(0, r.p[3] * Mathf.Rad2Deg, 0); o.localScale = Vector3.one * 1.4f; for (int i = 0; i < 2; i++) { var l = new Lavra { Fase = q++ * 1.3f, Yaw = r.p[3] + (i == 0 ? 0.5f : 2.6f) }; Faz(l, gente[q % 3]); l.P = o.localPosition - Quaternion.Euler(0, l.Yaw * Mathf.Rad2Deg, 0) * Vector3.forward * 3.4f; } }
                 if (r.id == "lago") { var b = c.Monta(c.Raiz["barco"], _raiz); b.localScale = Vector3.one * 1.5f; _barcos.Add(new KeyValuePair<Transform, float[]>(b, r.p)); }
+                if (r.id == "vagonete") { _vag = c.Monta(c.Raiz["vagonete"], _raiz); _vagR = r.p; _mineiro = c.Monta(c.Raiz["morador_forja"], _raiz); _mineiro.localScale = Vector3.one * 1.6f; }
+                if (r.id == "galinhas") for (int i = 0; i < 4; i++) { var b = new Bicho { C = new Vector3(r.p[0], r.p[1], r.p[2]), Fase = i * 1.9f + q, V = 1.5f, Espera = Random.value * 4, Pulo = 0.16f, Perto = true }; b.T = c.Monta(c.Raiz["galinha"], _raiz); b.T.localScale = Vector3.one * 1.25f; b.P = b.Alvo = b.C + new Vector3(Mathf.Cos(i * 1.6f) * 1.6f, 0, Mathf.Sin(i * 1.6f) * 1.6f); b.T.localPosition = b.P; _bichos.Add(b); }
                 if (r.id == "pasto") { var o = new Vector3(r.p[0], r.p[1], r.p[2]); bool cervo = q++ % 3 == 2; for (int i = 0; i < (cervo ? 3 : 5); i++) { var b = new Bicho { C = o, Fase = i * 1.9f, V = cervo ? 3.4f : 1.4f, Espera = Random.value * 5, Pulo = cervo ? 0.5f : 0.22f }; b.T = c.Monta(c.Raiz[cervo ? "cervo" : i == 4 ? "ovelha_preta" : "ovelha"], _raiz); b.T.localScale = Vector3.one * (cervo ? 1.7f : 1.6f); b.P = b.Alvo = o + new Vector3(Random.value - 0.5f, 0, Random.value - 0.5f) * 14; _bichos.Add(b); } }
             }
             _luz = new Quadros(c, raiz, "fogos e raios ao longe", 320, c.Luz, true);
@@ -58,7 +60,7 @@ namespace TorreDasRunas
 
         public void Passo(float dt, float t, bool guerra)
         {
-            Ve(_raiz, !guerra); _luz.Comeca(_m.Cam); if (!guerra) { Viajantes(dt, t); Roca(dt, t); Bichos(dt, t); Fogos(dt); Raios(dt); } _luz.Fim();
+            Ve(_raiz, !guerra); _luz.Comeca(_m.Cam); if (!guerra) { Viajantes(dt, t); Roca(dt, t); Mina(t); Bichos(dt, t); Fogos(dt); Raios(dt); } _luz.Fim();
         }
         void Viajantes(float dt, float t)
         {
@@ -69,6 +71,15 @@ namespace TorreDasRunas
                 a.T.localPosition = p + Vector3.up * (0.12f + pulo); a.T.localRotation = Quaternion.Slerp(a.T.localRotation, Quaternion.LookRotation(a.Tipo == 0 ? d : d * -1), a.Alto == 0 ? 1 : Mathf.Min(1, dt * 5)) * (a.Tipo == 0 ? Quaternion.Euler(0, 0, 0) : Quaternion.identity); a.Alto = 1;
                 if (a.Tipo != 1) continue; if (a.Rodas != null) a.Rodas.localRotation = Eixo.XYZ(f * 0.8f, 0, 0); for (int i = 0; i < 4; i++) if (a.Perna[i] != null) a.Perna[i].localRotation = Eixo.XYZ(Mathf.Sin(f + (i == 0 || i == 3 ? 0 : Mathf.PI)) * 0.5f, 0, 0); if (a.Cabeca != null) a.Cabeca.localRotation = Eixo.XYZ(Mathf.Sin(f * 2) * 0.07f, 0, 0); if (a.Rabo != null) a.Rabo.localRotation = Eixo.XYZ(-0.35f, 0, Mathf.Sin(t * 5 + a.Fase) * 0.22f);
             }
+        }
+        // o carrinho da mina: o mineiro empurra até perto do forno, descarrega e volta para dentro do morro
+        Transform _vag, _mineiro; float[] _vagR; bool _soltou;
+        void Mina(float t)
+        {
+            if (_vag == null) return; float u = Mathf.Repeat(t, 24), de = _vagR[4], ate = _vagR[5], g = _vagR[3], k, pe = -2.6f; bool indo = u < 9, anda = true; if (indo) k = Mathf.SmoothStep(0, 1, u / 9); else if (u < 12.5f) { k = 1; anda = false; } else if (u < 21) { k = 1 - Mathf.SmoothStep(0, 1, (u - 12.5f) / 8.5f); pe = 2.6f; } else { k = 0; anda = false; pe = 2.6f; }
+            var d = new Vector3(Mathf.Sin(g), 0, Mathf.Cos(g)); var o = new Vector3(_vagR[0], _vagR[1], _vagR[2]); float z = Mathf.Lerp(de, ate, k); var p = o + d * z; float treme = anda ? Mathf.Sin(t * 23) * 0.9f : 0, tomba = u > 9.6f && u < 11.8f ? Mathf.Sin((u - 9.6f) / 2.2f * Mathf.PI) * 24 : 0;
+            _vag.localPosition = p + Vector3.up * 0.34f; _vag.localRotation = Quaternion.Euler(0, g * Mathf.Rad2Deg, 0) * Quaternion.Euler(treme * 0.4f, 0, treme + tomba); if (tomba > 20 && !_soltou) { _soltou = true; _ef.Estoura(p + Vector3.up * 2.2f, 14, new Color(0.72f, 0.4f, 1)); } if (u < 1) _soltou = false;
+            bool fora = z + pe > 0.4f; Ve(_mineiro, fora); _mineiro.localPosition = p + d * pe + Vector3.up * (0.1f + (anda ? Mathf.Abs(Mathf.Sin(t * 7)) * 0.16f : 0)); _mineiro.localRotation = Quaternion.Euler(0, g * Mathf.Rad2Deg + (pe > 0 ? 180 : 0), 0) * Quaternion.Euler(anda ? 14 : 4, 0, anda ? Mathf.Sin(t * 7) * 4 : 0);
         }
         void Roca(float dt, float t)
         {
@@ -85,7 +96,7 @@ namespace TorreDasRunas
         {
             foreach (var b in _bichos)
             {
-                var f = b.Alvo - b.P; f.y = 0; bool anda = f.sqrMagnitude > 0.2f; if (anda) { var d = f.normalized; b.P += d * (b.V * dt); b.T.localRotation = Quaternion.Slerp(b.T.localRotation, Quaternion.LookRotation(d), Mathf.Min(1, dt * 4)); } else if ((b.Espera -= dt) < 0) { b.Espera = 2 + Random.value * 7; float a = Random.value * 6.283f, r = 3 + Random.value * 8; b.Alvo = b.C + new Vector3(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r); }
+                var f = b.Alvo - b.P; f.y = 0; bool anda = f.sqrMagnitude > 0.2f; if (anda) { var d = f.normalized; b.P += d * (b.V * dt); b.T.localRotation = Quaternion.Slerp(b.T.localRotation, Quaternion.LookRotation(d), Mathf.Min(1, dt * 4)); } else if ((b.Espera -= dt) < 0) { b.Espera = 2 + Random.value * 7; float a = Random.value * 6.283f, r = b.Perto ? 0.8f + Random.value * 2.2f : 3 + Random.value * 8; b.Alvo = b.C + new Vector3(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r); }
                 b.T.localPosition = b.P + Vector3.up * (anda ? Mathf.Abs(Mathf.Sin(t * 6 + b.Fase)) * b.Pulo : 0);
             }
             foreach (var k in _barcos) { var q = k.Value; float a = t * 0.05f + q[3], r = q[3] * 0.55f; k.Key.localPosition = new Vector3(q[0] + Mathf.Cos(a) * r, q[1] + 0.1f + Mathf.Sin(t * 1.3f) * 0.12f, q[2] + Mathf.Sin(a) * r * 0.8f); k.Key.localRotation = Quaternion.LookRotation(new Vector3(-Mathf.Sin(a), 0, Mathf.Cos(a) * 0.8f)) * Quaternion.Euler(Mathf.Sin(t * 1.1f) * 2, 0, Mathf.Sin(t * 0.9f + 1) * 3.5f); }

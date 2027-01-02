@@ -82,7 +82,7 @@ PAD = []; VILAS = ('moinho', 'forja', 'arqueiros')
 for k, (a, r) in NOVO.items():  # vilas em colinas largas, reinos em montes, a terra sombria num campo plano
     for dr, raio in ((6, 52),) if k in VILAS else ((0, 32), (55, 62)) if k != 'fortaleza' else ((10, 120),): p = U(a, r + dr); PAD.append((p[0], p[1], float(solo(*U(a, r))) + (9 if k in VILAS else 17 if k != 'fortaleza' else 0), raio))
 for a, r in ALDEIAS: p = U(a, r); PAD.append((p[0], p[1], float(solo(*p)) + .6, 34))
-LAGOS = [(*U(.76, 520), 34), (*U(2.0, 560), 30), (*U(4.62, 555), 36), (*U(5.66, 592), 26), (*U(1.52, 560), 20), (*U(*LAGOA), 30), (*U(3.05, 160), 15), (*U(.28, 158), 13), (*U(5.15, 205), 15)]
+LAGOS = [(*U(.76, 520), 34), (*U(2.0, 560), 30), (*U(4.62, 555), 36), (*U(5.66, 592), 26), (*U(1.52, 560), 20), (*U(*LAGOA), 30), (*U(3.05, 160), 15), (*U(.28, 158), 13), (*U(5.36, 200), 15)]
 RIO = [U(3.17, 300), U(3.13, 262), U(3.02, 236), U(3.08, 210), U(3.0, 188), U(3.05, 160)]
 RIO2 = [U(3.17, 342), U(3.172, 356), U(3.155, 372), U(3.17, 386)]  # o riacho em cima do paredão
 def frente(X, Z, a, r): return (X - math.sin(a) * r) * math.cos(a) + (Z + math.cos(a) * r) * math.sin(a), X * math.sin(a) - Z * math.cos(a) - r  # de lado e para longe da torre
@@ -105,6 +105,13 @@ ESTR.append(([U(a, 428 + 14 * math.sin(a * 5 + 1) + 8 * math.sin(a * 3) + 92 * m
 for k, (a, r) in NOVO.items():
     if k in ('moinho', 'forja', 'arqueiros'): ESTR.append(([U(a + .07, r + 2), U(a + .09, r + 50), U(a + .02, r + 110), U(a + .03, 430)], 2.6))
 for k in VILAS: a, r = NOVO[k]; ESTR.append(([U(a, r) + 28 * np.array([math.sin(t), math.cos(t)]) for t in np.linspace(0, TAU, 25)], 1.9))  # a rua em volta do largo
+def portas(v):
+    """Ângulos das casas em volta da rua da vila; na Forja sobra o lugar da mina."""
+    L = [t for t in np.arange(12) / 12 * TAU + TAU / 24 if abs(W(t)) > .62 and abs(W(t - math.pi)) > .3]; return [t for t in L if v != 'forja' or np.hypot(*(37 * np.array([math.sin(t), math.cos(t)]) - MINA)) > 13.5]
+def local(v, esq, frente_): a = NOVO[v][0]; return np.array([math.cos(a), math.sin(a)]) * esq + np.array([-math.sin(a), math.cos(a)]) * frente_  # metros para a esquerda e para a frente de quem olha do castelo
+MINA = local('forja', -19, -44)
+for k in VILAS:
+    for t in portas(k): ESTR.append(([U(*NOVO[k]) + d * np.array([math.sin(t), math.cos(t)]) for d in (28.5, 30.5, 33)], .95))
 for a, r in ALDEIAS:
     s = rng.choice([-1, 1]) * .03
     if r < 600: ESTR.append(([U(a, 425), U(a, r + 12)], 3.0))
@@ -126,21 +133,33 @@ def estrada(X, Z): p = np.c_[np.ravel(X), np.ravel(Z)]; return np.minimum.reduce
 def agua(X, Z): return np.minimum.reduce([perto(X, Z, RIOC) - 4.6, perto(X, Z, RIOD) - 6.4, np.hypot(X - U(3.17, 392)[0], Z - U(3.17, 392)[1]) - 13] + [np.hypot(X - x, Z - z) - r * (1 + .09 * np.sin(3 * np.arctan2(Z - z, X - x) + x)) for x, z, r in LAGOS])
 def gig(X, Z): a = np.arctan2(X, -Z) - AZ; R = np.hypot(X, Z); return np.where(np.cos(a) > 0, np.minimum(np.abs(np.sin(a) * R) - 32, np.min([np.hypot(np.abs(np.sin(a) * R) - 40, np.cos(a) * R - r) - 11 for r in (158, 218, 278)], axis=0)), 99.0) + 99 * (R < 108)  # o corredor do gigante
 ROCA = []  # plantações: centro, giro, meias medidas
-for k in ('moinho', 'forja', 'arqueiros'):
-    a, r = NOVO[k]
-    for da, dr in ((-.2, -14), (.2, -18), (-.23, 30), (.23, 26), (.13, 62), (-.12, 66)): ROCA.append((*U(a + da, r + dr), a + rng.uniform(-.2, .2), rng.uniform(13, 19), rng.uniform(10, 14)))
-for a, r in ALDEIAS:
-    for da, dr in ((-58, -6), (58, 4), (-44, 46), (40, 52)):
-        if rng.random() < .8: ROCA.append((*U(a + da / r, r + dr), a + rng.uniform(-.25, .25), rng.uniform(14, 21), rng.uniform(11, 16)))
+def cabe_roca(x, z, a, m, n):
+    """A plantação inteira (com a cerca) cai em chão livre: longe de casas, ruas, água, trilha do gigante e das outras."""
+    u, v = np.meshgrid(np.linspace(-m - 3, m + 3, 9), np.linspace(-n - 3, n + 3, 7)); X = x + u * math.cos(a) - v * math.sin(a); Z = z + u * math.sin(a) + v * math.cos(a); R = np.hypot(X, Z)
+    if R.min() < 148 or np.ptp(alt(X, Z)) > 7 or estrada(X, Z).min() < 2.5 or agua(X, Z).min() < 4 or gig(X, Z).min() < 2 or np.hypot(X - FX, Z - FZ).min() < 176: return False
+    l, lo = frente(X, Z, LAGOA[0], QR)
+    if (np.abs(l) < 100).any() and ((lo > -45) & (lo < 95) & (np.abs(l) < 100)).any(): return False
+    if min(np.hypot(X - U(*NOVO[k])[0], Z - U(*NOVO[k])[1]).min() - (54 if k in VILAS else 46) for k in NOVO) < 0: return False
+    if min(np.hypot(X - U(*q)[0], Z - U(*q)[1]).min() for q in ALDEIAS) < 37: return False
+    return not ROCA or roca(X, Z).min() > 7
+def planta_roca(cx, cz, a, perto_, longe_, quantas, m0, m1, n0, n1):
+    achei = 0
+    for _ in range(500):
+        t, d = rng.uniform(0, TAU), rng.uniform(perto_, longe_); m, n = rng.uniform(m0, m1), rng.uniform(n0, n1); x, z = cx + math.sin(t) * d, cz + math.cos(t) * d; g = round(rng.uniform(-.2, .2) + a, 3)
+        if cabe_roca(x, z, g, m, n):
+            ROCA.append((float(x), float(z), g, m, n)); achei += 1
+            if achei == quantas: break
+    return achei
 def roca(X, Z):
     d = np.full(np.shape(X), 99.0)
     for x, z, a, m, n in ROCA:  # só faz a conta perto de cada uma
         k = (np.abs(X - x) < 48) & (np.abs(Z - z) < 48); u, v = X[k] - x, Z[k] - z; d[k] = np.minimum(d[k], np.maximum(np.abs(u * math.cos(a) + v * math.sin(a)) - m, np.abs(-u * math.sin(a) + v * math.cos(a)) - n))
     return d
+print('plantações nas vilas', [planta_roca(*U(*NOVO[k]), NOVO[k][0], 66, 92, 5, 13, 18, 9, 12) for k in VILAS], 'nas aldeias', [planta_roca(*U(a, r), a, 50, 76, 3, 13, 19, 9, 13) for a, r in ALDEIAS])
 CLAR = [(*U(a, r), q) for a, r, q in ((.38, 152, 16), (1.02, 158, 17), (1.72, 156, 18), (2.4, 158, 16), (4.1, 157, 17), (4.78, 154, 16), (5.35, 160, 17), (6.0, 156, 15))]  # clareiras no meio da mata
 def claro(X, Z): return np.minimum.reduce([np.hypot(X - x, Z - z) - q for x, z, q in CLAR])
 LF, PF = 1000.0, 2048; g = (np.arange(PF) + .5) / PF * 2 * LF - LF; X, Z = np.meshgrid(g, g); ro = roca(X, Z); listra = np.zeros_like(X)
-for x, z, a, m, n in ROCA: k = (np.abs(X - x) < 34) & (np.abs(Z - z) < 34); u = -(X[k] - x) * math.sin(a) + (Z[k] - z) * math.cos(a); dentro = (np.abs((X[k] - x) * math.cos(a) + (Z[k] - z) * math.sin(a)) < m + 3) & (np.abs(u) < n + 3); listra[k] = np.where(dentro, (.5 + .5 * np.sin(u * TAU / 3.4)) * 100, listra[k])
+for x, z, a, m, n in ROCA: k = (np.abs(X - x) < 34) & (np.abs(Z - z) < 34); u = -(X[k] - x) * math.sin(a) + (Z[k] - z) * math.cos(a); dentro = (np.abs((X[k] - x) * math.cos(a) + (Z[k] - z) * math.sin(a)) < m + 3) & (np.abs(u) < n + 3); listra[k] = np.where(dentro, (.5 + .5 * np.sin(u * TAU / 1.7 + math.pi / 2)) * 100, listra[k])
 cf = lambda d: np.clip(127.5 - d * 12, 0, 255)
 largo = np.minimum.reduce([np.hypot(X - U(*NOVO[k])[0], Z - U(*NOVO[k])[1]) - 16.5 for k in VILAS] + [np.hypot(X - U(a, r)[0], Z - U(a, r)[1]) - 9 for a, r in ALDEIAS])
 Image.fromarray(np.dstack([cf(estrada(X, Z) + torto(X, Z) * .8), cf(agua(X, Z)), np.where(ro < 0, 130 + listra, np.clip(110 - np.maximum(ro, 0) * 30, 0, 110)), np.maximum(cf(largo + torto(X, Z) * .6), 8)]).astype('u1')[::-1]).save(RES / 'Mapa/fora.png')
@@ -266,18 +285,40 @@ def poe_arvores(L, grupo='mundo', fatias=8):
 perfil = [.28, .24, .1, .38, 0]; r = np.hypot(*mata.T); beira = r < 141; poe_arvores(planta(mata[beira], perfil, 2.15, 2.8) + planta(mata[~beira], perfil, 2.9, 3.9, 1.06) + planta(fora, perfil, 2.1, 3.4) + planta(moita, [0, 0, 0, 0, 1], 1.3, 2.1))
 
 # ---------- objetos ----------
-OB = {k: S.nova(m) for k, m in objetos_do_mapa.todos().items()}
+OB, ACESO = {}, {}  # ACESO: as janelas e lampiões de cada peça, à parte, para ficarem acesos à noite
+COM_LUZ = {f'{v}{t}' for v in VILAS for t in range(3)} | {f'entrada_{v}' for v in VILAS} | {'mina', 'casa0', 'casa1', 'casa2', 'castelo0', 'castelo1'}
+def parte(m, q):
+    t = m['t'][q]; u, i = np.unique(t, return_inverse=True); return {k: (v[u] if v is not None and k != 't' else v) for k, v in m.items()} | {'t': i.reshape(-1, 3)}
+for k, m in objetos_do_mapa.todos().items():
+    if k in COM_LUZ:
+        q = (m['c'][m['t'][:, 0], :3] == objetos_do_mapa.rgb(objetos_do_mapa.LUZ)).all(1)
+        if q.any(): ACESO[k] = S.nova(parte(m, q)); m = parte(m, ~q)
+    OB[k] = S.nova(m)
+PLANTAS = ('trigo', 'couve', 'milho', 'lavanda', 'abobora')
 def poe(nome, L, grupo='mundo', mat=19):
+    if nome in PLANTAS and mat == 19: mat = 130
+    if len(L) and nome in ACESO: Q = np.array(L, float); no(ACESO[nome], 4, grupo, inst(Q[:, 0], Q[:, 1], Q[:, 2], Q[:, 3], Q[:, 4]))
     if len(L): L = np.array(L, float); no(OB[nome], 28 if nome[:4] == 'mont' else 127 if nome[:4] in ('tufa', 'flor') else mat, grupo, inst(L[:, 0], L[:, 1], L[:, 2], L[:, 3], L[:, 4]))
 coisas = {k: [] for k in OB}
 for i, (x, z, q_) in enumerate(CLAR):
     def em(a, d, k, e=1.0, gi=None): px, pz = x + math.cos(a) * d, z + math.sin(a) * d; coisas[k].append((px, float(alt(px, pz)), pz, rng.uniform(0, TAU) if gi is None else gi, e))
     em(0, 0, ('ruina', 'acampamento', 'ruina', 'acampamento')[i % 4], 1.35)
     for j in range(3): em(rng.uniform(0, TAU), q_ * .78, ('toco', 'cogumelos', 'pedrona')[(i + j) % 3], rng.uniform(1.1, 1.7))
-for x, z, a, m, n_ in ROCA:
+for q_, (x, z, a, m, n_) in enumerate(ROCA):  # cerca em volta com uma porteira, fileiras de plantas, espantalho e fardos do lado de fora
+    ca, sa = math.cos(a), math.sin(a)
+    def la(k, t, u, e=1.0, gi=0.0, dy=0.0): px, pz = x + ca * t - sa * u, z + sa * t + ca * u; coisas[k].append((px, float(alt(px, pz)) + dy, pz, gi - a, e))
     for s in (-1, 1):
-        for t in np.arange(-m + 2.5, m, 5): px, pz = x + math.cos(a) * t - math.sin(a) * s * (n_ + 1.6), z + math.sin(a) * t + math.cos(a) * s * (n_ + 1.6); coisas['cerca'].append((px, float(alt(px, pz)), pz, -a, 1))
-    for _ in range(2): t, u = rng.uniform(-m, m) * .8, rng.uniform(-n_, n_) * .8; px, pz = x + math.cos(a) * t - math.sin(a) * u, z + math.sin(a) * t + math.cos(a) * u; coisas['feno'].append((px, float(alt(px, pz)), pz, rng.uniform(0, TAU), 1.3))
+        k_ = max(1, round(2 * (m + 1.8) / 5)); e_ = 2 * (m + 1.8) / k_ / 5
+        for i in range(k_):
+            if s < 0 or i != k_ // 2: la('cerca', -m - 1.8 + (i + .5) * 5 * e_, s * (n_ + 1.8), e_)
+        k_ = max(1, round(2 * (n_ + 1.8) / 5)); e_ = 2 * (n_ + 1.8) / k_ / 5
+        for i in range(k_): la('cerca', s * (m + 1.8), -n_ - 1.8 + (i + .5) * 5 * e_, e_, math.pi / 2)
+    tipo = ('trigo', 'couve', 'milho', 'trigo', 'lavanda', 'abobora')[q_ % 6]; fil = int((n_ - .6) // 1.7)
+    for f in range(-fil, fil + 1) if math.hypot(x, z) < 430 else ():  # as de longe são só pintadas no chão
+        for t in np.arange(-m + 1.6, m - 1, 2.6):
+            if abs(t) < 1.4 and f > 0: continue  # o corredor da porteira até o meio
+            la(tipo, t + rng.uniform(-.12, .12), f * 1.7, rng.uniform(.92, 1.1), rng.choice([0, math.pi]))
+    la('espantalho', 0, 0, 1.35, math.pi); la('feno', -m * .55, n_ + 4.4, 1.15, .3); la('feno', -m * .55 - 3.2, n_ + 4.9, 1.15, 1.1)
 for px, pz in espalha(190, 430, 34, lambda x, z: livre(x, z, 6) * .5, 4000): coisas['pedrona'].append((px, float(alt(px, pz)), pz, rng.uniform(0, TAU), rng.uniform(.9, 2.2)))
 C, w = CAM[0]; i = int(np.argmin(perto(C[:, 0], C[:, 1], RIOC))); d = C[i + 1] - C[i - 1]; coisas['ponte'].append((C[i][0], float(alt(*C[i])) - .1, C[i][1], math.atan2(d[0], d[1]), 1.15))
 for k, (a, r) in NOVO.items(): px, pz = U(a + .035, 190); coisas['placa'].append((px, float(alt(px, pz)), pz, rng.uniform(0, TAU), 1.6))
@@ -313,18 +354,43 @@ for x, z in sorteia(40, 1, 10): bota('tenda', x, z, 1.25, math.atan2(-x, -z))
 for d, e in ((158, 1.7), (72, 1.35)): x, z = U(FS[0], FS[1] - d); bota('portal', x, z, e, math.atan2(-x, -z))
 for d in range(84, 152, 16):
     for s_ in (-1, 1): x, z = U(FS[0], FS[1] - d) + s_ * 10.5 * np.array([math.cos(FS[0]), math.sin(FS[0])]); bota('cristal', x, z, .8)
+GALINHAS = []
 # as vilas: casas novas em volta da rua, conforme o nível, e cerca no fim do terreno
 for v_ in VILAS:
-    l = LUG[v_]; a, r = NOVO[v_]; cx, cz = U(a, r); pos = [t for t in np.arange(16) / 16 * TAU + TAU / 32 if abs(W(t)) > .62 and abs(W(t - math.pi)) > .3]; pos = [pos[i] for i in np.argsort([(i * 5) % len(pos) for i in range(len(pos))])]; nivel = [1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 5, 5]
+    l = LUG[v_]; a, r = NOVO[v_]; cx, cz = U(a, r); pos = portas(v_); pos = [pos[i] for i in np.argsort([(i * 5) % len(pos) for i in range(len(pos))])]; nivel = [1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 5, 5]
     for nv in range(1, 6):
         pai = next(i for i, n in enumerate(N) if n['nome'] == f'vila_{v_}_{nv}')
         for tp in range(3):
             J = [(math.sin(t) * d / TAM, math.cos(t) * d / TAM, t + math.pi, e) for i, t in enumerate(pos) if nivel[min(i, 13)] == nv and i % 3 == tp for d, e in ((37 + 2.5 * (i % 2), 1.0 + .08 * (i % 3)),)]
-            if J: J = np.array(J); no(OB[f'{v_}{tp}'], 19, '', inst(J[:, 0], 0 * J[:, 0], J[:, 1], J[:, 2], J[:, 3]), pai=pai)
+            if J: J = np.array(J); [no(f_, m_, '', inst(J[:, 0], 0 * J[:, 0], J[:, 1], J[:, 2], J[:, 3]), pai=pai) for f_, m_ in ((OB[f'{v_}{tp}'], 19), (ACESO[f'{v_}{tp}'], 4))]
     for t in np.arange(0, TAU, 5.3 / 50):
         x, z = cx + math.sin(t) * 50 + math.sin(a) * 4, cz + math.cos(t) * 50 - math.cos(a) * 4
+        if v_ == 'forja' and np.hypot(x - cx - MINA[0], z - cz - MINA[1]) < 11: continue  # ali o morro da mina fecha a cerca
         if float(estrada(np.array([x]), np.array([z]))[0]) > 2.5 and float(roca(np.array([x]), np.array([z]))[0]) > 2: bota('cerca', x, z, 1.05, t)
-    for t in (.5, 2.3, 3.9, 5.2): bota(('barris', 'feno')[int(t) % 2], cx + math.sin(t) * 23, cz + math.cos(t) * 23, 1.3)
+    def V_(k, esq, fr, e=1.0, olha=0.0): x, z = np.array([cx, cz]) + local(v_, esq, fr); bota(k, float(x), float(z), e, olha - a)  # olha 0 = virado para o castelo
+    for i, t in enumerate(pos):  # no quintal de cada casa, uma coisa de quem mora ali
+        u = np.array([math.sin(t), math.cos(t)]); w = np.array([u[1], -u[0]]); oq = (('lenha', 'varal', 'galinhas', 'barris'), ('barris', 'minerio0', 'lenha', 'carvao'), ('lenha', 'toras', 'barris', 'varal'))[VILAS.index(v_)][i % 4]
+        x, z = np.array([cx, cz]) + u * (36 if oq != 'varal' else 44.5) + w * (8.2 if oq != 'varal' else 0)
+        if (x - cx) * -math.sin(a) + (z - cz) * math.cos(a) > 21 or float(estrada(np.array([x]), np.array([z]))[0]) < 1.2 or v_ == 'forja' and np.hypot(x - cx - MINA[0], z - cz - MINA[1]) < 14: continue
+        if oq == 'galinhas': GALINHAS.append((x, z))
+        else: bota(oq, x, z, .8 if oq == 'varal' else 1.1, t + math.pi)
+        for s_ in (-1, 1): bota('vaso', *(np.array([cx, cz]) + u * 31.8 + w * s_ * 2.6), 1.15)
+    V_('entrada_' + v_, 0, 38, 1.0)
+    if v_ == 'moinho':  # quem planta: pomar de macieiras, colmeias e horta
+        for i in range(3):
+            for j in range(3): V_('macieira', -12 - 6.6 * i, 32 + 6.2 * j - 1.5 * i, rng.uniform(1.25, 1.45), rng.uniform(0, 6)) if (i, j) != (2, 2) else None
+        V_('escada_pomar', -11.7, 35.6, 1, math.pi); V_('cesto', -14.6, 35.2); V_('cesto', -20.5, 35.8); V_('cesto', -9.3, 37.6)
+        for i in range(4): V_('colmeia', 10 + 3.1 * i, 42.5 - .9 * i, 1.1, .1 * i)
+        for i in range(4):
+            for j in range(4): V_(('couve', 'abobora', 'couve', 'lavanda')[i], 10.5 + 2.7 * j, 33 + 1.8 * i)
+    elif v_ == 'forja':  # quem trabalha o metal: mina com trilho, minério, carvão e a oficina
+        x, z = np.array([cx, cz]) + MINA; bota('mina', x, z, 1.0, -a); g = -a; VAGAO = [x, z, g]
+        V_('minerio0', -14.6, -31.5, 1.15, .3); V_('minerio1', -12.2, -35, 1.15, -.2); V_('minerio0', -24, -32.5, 1.1, .5); V_('carvao', 15.2, 14.5, 1.0); V_('minerio1', 19.5, 12.5, 1.1, .3)
+        V_('oficina', -15, 36, 1.15, .25); V_('minerio1', -9.2, 35, 1.0, .3); V_('barris', -21.5, 34, 1.1); V_('lenha', 13, 35, 1.1, .4); V_('lenha', 18, 33, 1.1, .2); V_('carvao', 15.5, 39, 1.05)
+    else:  # quem treina o arco: raia com alvos e o canto da madeira
+        for i in range(3): V_('alvo', -9.5 - 4.6 * i, 31.5 - .5 * i, 1.15)
+        V_('arcos_suporte', -12, 43, 1.1, math.pi); V_('feno', -24, 33, 1.0, .4); V_('feno', -24.5, 36, 1.0, 1.2)
+        V_('toras', 11, 36, 1.1, -.2); V_('lenha', 18.5, 35.5, 1.15, .2); V_('lenha', 18.9, 32.4, 1.15, .3); V_('lenha', 12, 41.5, 1.1, -.1)
     for t in np.arange(12) / 12 * TAU + .15: bota('flor%d' % (int(t * 7) % 3), cx + math.sin(t) * 32.5, cz + math.cos(t) * 32.5, 1.3)
     L = [(cx + math.sin(t) * 20, float(alt(cx, cz)), cz + math.cos(t) * 20, t, 1.25) for t in np.arange(6) / 6 * TAU + .5]; poe('lampiao', L); poe('lampiao_luz', L, mat=4)
 for k, L in coisas.items(): poe(k, L)
@@ -341,12 +407,31 @@ def limpa(nome, cores, teto=.3):
         if sai.any(): tirou += int(sai.sum()); n['forma'] = S.nova(escolhe(m, ~sai))
     print(nome, 'chapa fora:', tirou)
 for v_, pr in (('moinho', ('#a37a45', '#d9b878')), ('forja', ('#5f5b72', '#8f8aa0')), ('arqueiros', ('#84653c', '#c4a56c'))): limpa(f'vila_{v_}_1', ('#4a8237', '#5c9438', '#37672f') + pr); limpa(f'vila_{v_}_0', ('#55604f', '#3d463e'))
+def tira(nome, caixas):
+    """Tira do modelo antigo as peças soltas cujo meio cai nestas caixas (x0, x1, z0, z1)."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    pai = next(i for i, n in enumerate(N) if n['nome'] == nome); tirou = 0
+    for n in N:
+        if n['pai'] != pai or n['forma'] < 0 or n['inst'] >= 0: continue
+        m = S.malha(n['forma']); w = np.unique(m['p'].round(2), axis=0, return_inverse=True)[1].ravel(); e = w[m['t']]; q = w.max() + 1; l = connected_components(coo_matrix((np.ones(len(e) * 2), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 2]])), shape=(q, q)), directed=False)[1][w]
+        fora_ = np.zeros(len(w), bool)
+        for c in np.unique(l):
+            p = m['p'][l == c]; x, z = (p[:, 0].min() + p[:, 0].max()) / 2, (p[:, 2].min() + p[:, 2].max()) / 2
+            if any(a <= x <= b and c_ <= z <= d for a, b, c_, d in caixas): fora_[l == c] = True
+        sai = fora_[m['t']].all(1)
+        if sai.any(): tirou += int(sai.sum()); n['forma'] = S.nova(escolhe(m, ~sai)) if not sai.all() else -1
+    print(nome, 'peças soltas fora:', tirou)
+for k_ in range(1, 6): tira(f'vila_forja_{k_}', ((2, 13.2, 11.2, 14.3), (14.1, 18, 1, 5.2), (-13.3, -5.9, 7.5, 13.8), (-17.8, -13.6, 2, 6.6), (12.3, 16.4, -14.6, -11.4)))
 for v_ in REI: limpa(f'praca_{v_}_0', ('#4a8242',))
 
 # modelos soltos que andam pelo mapa, e por onde eles andam (pontos x, y, z nos eixos do Unity)
-for k in ('barco', 'ovelha', 'ovelha_preta', 'cervo', 'arqueiro', 'arco_do_arqueiro', 'enxada', 'obra'): no(OB[k], 19, 'vivo', nome=k)
+for k in ('barco', 'ovelha', 'ovelha_preta', 'cervo', 'arqueiro', 'arco_do_arqueiro', 'enxada', 'obra', 'vagonete', 'galinha'): no(OB[k], 19, 'vivo', nome=k)
+ROTAS2 = [dict(id='vagonete', p=[round(float(q), 3) for q in (VAGAO[0], alt(VAGAO[0], VAGAO[1]), VAGAO[1], VAGAO[2], -1.5, 11.4)])]
+for x, z in GALINHAS: ROTAS2.append(dict(id='galinhas', p=[round(float(v), 2) for v in (x, alt(x, z), z, 0, 0, 0)]))
 def rota(C): C = np.asarray(C); d = np.r_[0, np.cumsum(np.hypot(*np.diff(C, axis=0).T))]; t = np.linspace(0, d[-1], max(2, int(d[-1] / 4))); x, z = np.interp(t, d, C[:, 0]), np.interp(t, d, C[:, 1]); return [round(float(v), 2) for p in zip(x, alt(x, z), z) for v in p]
 idx = list(NOVO); A['rotas'] = [dict(id=k, p=rota(CAM[2 + idx.index(k)][0])) for k in idx if k != 'fortaleza'] + [dict(id='volta1', p=rota(CAM[0][0])), dict(id='volta2', p=rota(CAM[2 + len(idx) + 1][0]))]; A['rotas'] += [dict(id='lago', p=[round(float(x), 2), round(float(solo(x, z)) + .15, 2), round(float(z), 2), raio, 0, 0]) for x, z, raio in LAGOS[:3]]
+A['rotas'] += ROTAS2
 pasto = [p for p in espalha(185, 300, 62, lambda x, z: livre(x, z, 12) * 1.0, 6000)][:9]; A['rotas'] += [dict(id='pasto', p=[round(float(x), 2), round(float(alt(x, z)), 2), round(float(z), 2)]) for x, z in pasto]
 
 # onde o povo trabalha: plantações perto do castelo e três consertos de estrada
@@ -365,7 +450,7 @@ for nv_ in range(1, 6):
         if len(c) < 200: continue
         cx, cz = np.mean(c, 0)[[0, 2]]; a = math.atan2(cx, cz); T_.append(a); m = np.hypot(v[:, 0] - cx, v[:, 2] - cz); k = m[(v[:, 1] > 4.3) & (v[:, 1] < 7.2) & (m < 4)]; rr = float(np.percentile(k, 60)); f = 1.0
         for g, y in ((a + math.pi / 2, 4.15), (a - math.pi / 2, 4.15), (a + math.pi, 0)): J.append((cx + math.sin(g) * (rr - .12), y, cz + math.cos(g) * (rr - .12), g, 1.0 if y else 1.25))
-    J = np.array(J); no(OB['porta_muro'], 19, '', inst(*J.T), pai=pai); A['rotas'].append(dict(id=f'muro_{nv_}', p=[round(a, 4) for a in sorted(T_)])); print('muro', nv_, len(T_), 'torres, raio', round(rr, 2))
+    J = np.array(J); no(OB['porta_muro'], 19, '', inst(*J[J[:, 1] < 1].T), pai=pai); no(OB['vao_muro'], 19, '', inst(*J[J[:, 1] > 1].T), pai=pai); A['rotas'].append(dict(id=f'muro_{nv_}', p=[round(a, 4) for a in sorted(T_)])); print('muro', nv_, len(T_), 'torres, raio', round(rr, 2))
 
 def longe_das_estradas(x, z, muro):
     d = np.abs(np.hypot(x, z) - muro - 11) - 2.2; d = np.minimum(d, np.where(z < 0, np.abs(x) - 3.6, 99.0))
@@ -384,6 +469,7 @@ for k in NOVO:
 for a, r in ALDEIAS:
     for t_ in (.8, 2.4, 3.9, 5.5): x, z = U(a, r) + 10.5 * np.array([math.sin(t_), math.cos(t_)]); POSTES.append((x, z, 1.6))
 L = [(x, float(alt(x, z)), z, 0, e) for x, z, e in POSTES]; poe('lampiao', L); poe('lampiao_luz', L, mat=4); LUZ_F += [(x, y + 3.8 * e, z, 15) for x, y, z, _, e in L]
+for v_ in VILAS: LUZ_F += [(U(*NOVO[v_])[0] + math.sin(t) * 30.5, LUG[v_]['y'] + 2.5, U(*NOVO[v_])[1] + math.cos(t) * 30.5, 9) for t in portas(v_)] + [(*[float(q) for q in (U(*NOVO[v_])[0] + local(v_, e_, 38)[0], LUG[v_]['y'] + 4, U(*NOVO[v_])[1] + local(v_, e_, 38)[1])], 11) for e_ in (-3, 3)]
 for v_ in VILAS: LUZ_F += [(U(*NOVO[v_])[0] + math.sin(t) * 20, LUG[v_]['y'] + 4.7, U(*NOVO[v_])[1] + math.cos(t) * 20, 17) for t in np.arange(6) / 6 * TAU + .5]
 ROXA += [(x, z, 11 * e) for k in ('cristal', 'portal', 'tenda') for x, y, z, _, e in coisas[k]]
 TAMS = dict(pedrona=2.6, castelo0=15, castelo1=15, farol=5, tenda=4, portal=0, espinho=2.6, moinho=5, vigia=5, ponte=0, feno=1.1, toco=1.2, lp0=1.7, lp1=1.7, lc0=1.8, lc1=1.8, lc2=1.8, casa0=5.4, casa1=5, casa2=5.4, acampamento=4.5, ruina=4)

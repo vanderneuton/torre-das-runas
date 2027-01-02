@@ -70,7 +70,7 @@ namespace TorreDasRunas
     public class Moradores
     {
         class Um { public readonly Mola Mo = new Mola(); public float Y, Vy, Larg; public Transform T; public List<Cena.Anime> A; public float Escala, Nasce = -1, K, Falta, Tau, Dist = 1, Yaw, Espera; public int J, I; public bool Anda, Soltou; public float Pulo = 1; public CPasso[] Meu; public Vector2 Sep; public Vector3 De, Para, P; }
-        class Tipo { public DadoFamiliar D; public CRotina R; public CCasa Casa; public Transform C; public float Surge = -1; public readonly List<Um> L = new List<Um>(); }
+        class Tipo { public DadoFamiliar D; public CRotina R; public CCasa Casa; public Transform C; public IRecanto Canto; public float Surge = -1; public readonly List<Um> L = new List<Um>(); }
         readonly Cena _c; readonly Transform _raiz; readonly List<Tipo> _t = new List<Tipo>(); readonly Efeitos _ef; readonly Mundo _m;
         public const int Max = 4;
         public Moradores(Cena c, Transform raiz, Dados d, Efeitos ef, Mundo m)
@@ -93,7 +93,7 @@ namespace TorreDasRunas
         public void CameraDaCasa(int i)
         {
             var c = _t[i].Casa; float dir = 9, esq = 9, R = Mathf.Sqrt(c.x * c.x + c.z * c.z), alto = 0, soma = 0; int q = 0; foreach (var t in _t) { if (t.Casa == null || t == _t[i] || t.C == null) continue; float d = Eixo.Volta(t.Casa.a - c.a), r = Mathf.Sqrt(t.Casa.x * t.Casa.x + t.Casa.z * t.Casa.z); if (Mathf.Abs(r - R) > 9) continue; if (d > 0) dir = Mathf.Min(dir, d); else esq = Mathf.Min(esq, -d); }
-            foreach (var s in _t[i].R.seqs) foreach (var p in s.passos) { alto = Mathf.Max(alto, p.y); soma += Mathf.Max(0, p.y); q++; } Vista = i; _m.AproximaCasa(new Vector3(c.x, 0, -c.z), c.a, (6.6f + alto * 0.24f + (R > 45 ? 1.5f : 0)) * Mundo.Casa, Mathf.Clamp(soma / q * 0.85f, 2.2f, 7) * Mundo.Casa, dir >= esq ? 1 : -1);
+            foreach (var s in _t[i].R.seqs) foreach (var p in s.passos) { alto = Mathf.Max(alto, p.y); soma += Mathf.Max(0, p.y); q++; } Vista = i; if (_t[i].Canto != null) { _m.AproximaCasa(new Vector3(c.x, 0, -c.z), c.a, _t[i].Canto.Meia, _t[i].Canto.Altura, dir >= esq ? 0.34f : -0.34f); return; } _m.AproximaCasa(new Vector3(c.x, 0, -c.z), c.a, (6.6f + alto * 0.24f + (R > 45 ? 1.5f : 0)) * Mundo.Casa, Mathf.Clamp(soma / q * 0.85f, 2.2f, 7) * Mundo.Casa, dir >= esq ? 1 : -1);
         }
         /// <summary>A casa (ou o familiar) embaixo do dedo; -1 se não houver.</summary>
         public int Perto(Vector2 p, System.Func<Vector3, Vector3> tela, System.Func<Vector3, bool> tapado)
@@ -124,13 +124,13 @@ namespace TorreDasRunas
             for (int i = 0; i < _t.Count; i++)
             {
                 var t = _t[i]; int n = Cabe != null && !Cabe(i) ? 0 : Mathf.Min(Max, quantos[i]);
-                if (n == 0) { if (t.C != null) { Object.Destroy(t.C.gameObject); t.C = null; } foreach (var u in t.L) Object.Destroy(u.T.gameObject); t.L.Clear(); continue; }
+                if (n == 0) { if (t.Canto != null) { t.Canto.Limpa(); t.Canto.Coisas(0, 0, 0, false); } if (t.C != null) { Object.Destroy(t.C.gameObject); t.C = null; } foreach (var u in t.L) Object.Destroy(u.T.gameObject); t.L.Clear(); continue; }
                 if (t.C == null && t.Casa != null) { t.C = _c.Monta(_c.Raiz["casa_" + t.D.id], _raiz); t.Surge = magia ? 0 : -1; t.C.localScale = Vector3.one * (magia ? 0.001f : Mundo.Casa); if (magia) _ef.Estoura(new Vector3(t.Casa.x, 2, t.Casa.z), 26, Cor(t.D)); }
                 while (t.L.Count < n)
                 {
                     int raiz = _c.Raiz["fam_" + t.D.id]; var mapa = new Dictionary<int, Transform>(); var u = new Um { J = t.L.Count, T = _c.Monta(raiz, _raiz, mapa), Espera = 0.5f }; u.A = _c.Animes(raiz, mapa); u.Escala = _c.A.nos[raiz].s[0] * (t.Casa != null ? Mundo.Bicho : 1); u.Larg = _c.Largura(raiz); u.Nasce = magia ? 0 : -1;
                     if (t.Casa != null) { u.Yaw = t.Casa.a + Mathf.PI; var p = t.R.seqs[u.J % t.R.seqs.Length].passos[0]; p = Passo0(t.R, u, 0); u.De = u.Para = Ponto(t.Casa, p); u.Falta = p.seg * (0.35f + 0.3f * u.J); } else { u.P = u.De = u.Para = new Vector3(0, _m.TH + _c.A.medidas.CRY_Y, 2); u.K = 1; }
-                    t.L.Add(u); if (magia) _ef.Estoura(t.Casa != null ? Eixo.P(u.De.x, u.De.y + 1, u.De.z) : Lugar(i), 14, Cor(t.D));
+                    t.L.Add(u); if (t.D.id == "vela") { if (t.Canto == null) t.Canto = new CantoDoAprendiz(_c, _m, _ef, _raiz, t.Casa); t.Canto.Entra(u.J, u.T, mapa, raiz); } if (magia) _ef.Estoura(t.Casa != null ? Eixo.P(u.De.x, u.De.y + 1, u.De.z) : Lugar(i), 14, Cor(t.D));
                 }
             }
         }
@@ -140,12 +140,12 @@ namespace TorreDasRunas
             for (int i = 0; i < _t.Count; i++)
             {
                 var g = _t[i]; if (g.Surge >= 0) { g.Surge += dt / 0.9f; float x = Mathf.Min(1, g.Surge); g.C.localScale = Vector3.one * Mathf.Max(0.001f, Molinha(x) * Mundo.Casa); if (x >= 1) { g.C.localScale = Vector3.one * Mundo.Casa; g.Surge = -1; } }
-                if (g.Casa != null && !some) Separa(g, dt);
+                if (g.Canto != null && g.C != null) g.Canto.Coisas(dt, t, g.C.localScale.x / Mundo.Casa, Vista == i); else if (g.Casa != null && !some) Separa(g, dt);
                 foreach (var u in g.L)
                 {
-                    bool fora = some || (Vista >= 0 && i != Vista && (u.T.position - _m.Cam.transform.position).sqrMagnitude < 170); if (u.T.gameObject.activeSelf == fora) u.T.gameObject.SetActive(!fora); if (some) continue; float sc = 1; if (g.Casa == null) Faisca(u, t, dt); else sc = Rotina(g, u, t, dt);
+                    bool fora = some || (Vista >= 0 && i != Vista && (u.T.position - _m.Cam.transform.position).sqrMagnitude < 170); if (u.T.gameObject.activeSelf == fora) u.T.gameObject.SetActive(!fora); if (some) continue; float sc = 1; if (g.Casa == null) Faisca(u, t, dt); else if (g.Canto != null) { u.Pulo = Mathf.Min(1, u.Pulo + dt / 0.8f); u.De.y = u.Para.y = g.Canto.Passo(u.J, dt, t, u.Pulo); } else sc = Rotina(g, u, t, dt);
                     if (u.Nasce >= 0) { u.Nasce += dt / 0.7f; if (u.Nasce >= 1) u.Nasce = -1; else { sc = Mathf.Max(0.001f, Molinha(u.Nasce)); u.T.localRotation *= Quaternion.Euler(0, -(1 - u.Nasce) * 200, 0); } }
-                    u.T.localScale = g.Casa == null ? Vector3.one * u.Escala * sc * (1 - _abriga) : Estica(g, u, t, dt, u.Escala * sc * (1 - _abriga)); if (!fora) Cena.Anima(u.A, t + u.J * 1.7f + i);
+                    u.T.localScale = g.Casa == null ? Vector3.one * u.Escala * sc * (1 - _abriga) : Estica(g, u, t, dt, u.Escala * sc * (1 - _abriga)); if (!fora && g.Canto == null) Cena.Anima(u.A, t + u.J * 1.7f + i);
                 }
             }
         }

@@ -10,7 +10,7 @@ from PIL import Image
 from scipy.ndimage import distance_transform_edt
 sys.path.insert(0, str(__import__('pathlib').Path(__file__).parent))
 from cena_lib import *
-import torre_do_muro, objetos_do_mapa
+import torre_do_muro, casa_da_vela, objetos_do_mapa
 
 BASE = '8e3e890'; E = 1.6; CASA = 1.5; R1, RC, R2 = 21.0, 33.5, 45.0; MATA = 82 * E; FIM = 1000.0; AZ = 3.72
 TAU = math.tau; rng = np.random.default_rng(7); W = lambda a: (a + math.pi) % TAU - math.pi
@@ -41,7 +41,7 @@ for c in A['casas']:
     a0, x0, z0 = c['a'], c['x'], c['z']; a, r = LOTE[c['id']]; c.update(a=a, x=math.sin(a) * r, z=-math.cos(a) * r); n = acha('casa_' + c['id']); n['p'] = [c['x'], 0, c['z']]; n['q'] = giro(a)
     for h in A['chamines']:
         if h['id'] != c['id']: continue
-        d = a - a0; dx, dz = h['x'] - x0, h['z'] - z0; h['x'] = c['x'] + CASA * (dx * math.cos(d) - dz * math.sin(d)); h['z'] = c['z'] + CASA * (dz * math.cos(d) + dx * math.sin(d)); h['y'] *= CASA
+        d = a - a0; dx, dz = (h['x'] - x0) * 1000, (h['z'] - z0) * 1000; h['x'] = c['x'] + CASA * (dx * math.cos(d) - dz * math.sin(d)); h['z'] = c['z'] + CASA * (dz * math.cos(d) + dx * math.sin(d)); h['y'] *= CASA * 1000  # o original guardou a casa encolhida mil vezes
 M = A['medidas']; x, z = U(*LOTE['jardim']); M['jardimP'] = [x, 0, z]; M['jardimQ'] = giro(LOTE['jardim'][0]); M['jardimS'] = 1.95; N[50].update(p=[x, 0, z], q=M['jardimQ'], s=[1.95] * 3)
 x, z = U(*LOTE['poco']); M['poco'] = [x, M['poco'][1] * 1.5, z]; N[53].update(p=[x, 0, z], q=giro(LOTE['poco'][0]), s=[1.9] * 3)
 x, z = U(*LOTE['lago']); K = 1.62; x0, z0 = M['lago']; M['lago'] = [x, z]; M['lagoR'] *= K
@@ -63,6 +63,7 @@ def lotes(X, Z, folga=0):
         if k == 'lago': d = np.minimum(d, np.hypot(X - U(a, r)[0], Z - U(a, r)[1]) - 11.5); continue
         p = U(a, r); u = np.array([math.sin(a), -math.cos(a)]); v = np.array([math.cos(a), math.sin(a)]); m = (6.3, 5.6) if r < 40 else (7, 6.4); q0 = np.abs((X - p[0]) * v[0] + (Z - p[1]) * v[1]) - m[0] + 2; q1 = np.abs((X - p[0]) * u[0] + (Z - p[1]) * u[1]) - m[1] + 2
         d = np.minimum(d, np.hypot(np.maximum(q0, 0), np.maximum(q1, 0)) + np.minimum(np.maximum(q0, q1), 0) - 2)
+        if k == 'vela': q0 = np.abs((X - p[0]) * v[0] + (Z - p[1]) * v[1]) - 6.9; q1 = np.abs((X - p[0]) * u[0] + (Z - p[1]) * u[1] + 6.2) - 1.9; d = np.minimum(d, np.hypot(np.maximum(q0, 0), np.maximum(q1, 0)) + np.minimum(np.maximum(q0, q1), 0) - 2)  # o cantinho de estudo
     return d - folga
 def torto(X, Z): return .28 * np.sin(X * .8 + Z * .3) + .22 * np.sin(Z * 1.1 - X * .4)
 cod = lambda d: np.clip(127.5 - d * 16, 0, 255).astype('u1')
@@ -464,6 +465,17 @@ for nv_ in range(1, 6):
     for f_, mt in zip(TORRE, (19, 19, 83, DENTRO, 4)): no(f_, mt, '', inst(*J.T), pai=pai)
     A['rotas'].append(dict(id=f'muro_{nv_}', p=[round(math.atan2(*c), 4) for c in C])); print('muro', nv_, len(C), 'torres')
 
+# a casa do Aprendiz de Vela: casa nova no lugar da antiga (que fica encolhida 1,5 e de frente para -z) e as peças do cantinho de estudo
+def na_casa(m): m = {k: (None if v is None else v.copy()) for k, v in m.items()}; m['p'] = (m['p'] * [-1, 1, -1] / CASA).astype('<f4'); m['n'][:, [0, 2]] *= -1; m['o'][:, [0, 2]] *= -1; return m
+i = next(i for i, n in enumerate(N) if n['nome'] == 'casa_vela'); velhos = [n for n in N if n['pai'] == i]; cv = [na_casa(p.malha()) for p in casa_da_vela.casa()]; velhos[0].update(forma=S.nova(cv[0]), mat=19); velhos[1].update(forma=S.nova(cv[1]), mat=83); velhos[2].update(forma=S.nova(cv[2]), mat=4)
+no(S.nova(casa_da_vela.fino(casa_da_vela.canto().malha())), 19, 'vivo', nome='canto_vela_moveis'); no(S.nova(casa_da_vela.fogos().malha()), 4, 'vivo', nome='canto_vela_fogos'); A['rotas'].append(dict(id='canto_velas', p=[round(float(v), 2) for c in casa_da_vela.CHAMAS for v in c]))
+for k_, (m_, g_) in casa_da_vela.soltos().items():
+    no(S.nova(m_), 4 if k_ == 'canto_chama' else 19, 'vivo', nome=k_); p_ = len(N) - 1
+    if g_: no(S.nova(g_), 4, '', pai=p_)
+m = S.malha(N[next(i for i, n in enumerate(N) if n['nome'] == 'fam_vela') + 5]['forma']); l = partes(m); ce = m['p'][m['t']]; fica = ~np.isin(l, [k for k in np.unique(l) if ce[l == k][:, :, 1].max() > .07 and ce[l == k][:, :, 2].max() < -.2 or ce[l == k][:, :, 2].min() < -.42]); m = escolhe(m, fica); print('braço livre', len(m['t']))  # os braços sem a vela e sem o livro
+no(S.nova(m), 87, 'vivo', nome='canto_braco_d'); m = {k: (None if v is None else v.copy()) for k, v in m.items()}; m['p'][:, 0] *= -1; m['n'][:, 0] *= -1; m['o'][:, 0] *= -1; m['t'] = m['t'][:, ::-1]; no(S.nova(m), 87, 'vivo', nome='canto_braco')
+A['chamines'] = [h for h in A['chamines'] if h['id'] != 'vela']
+
 def longe_das_estradas(x, z, muro):
     d = np.abs(np.hypot(x, z) - muro - 11) - 2.2; d = np.minimum(d, np.where(z < 0, np.abs(x) - 3.6, 99.0))
     for a, w in [(v[0], 2.7) for v in NOVO.values()] + [(AZ, 10)]: d = np.minimum(d, np.where((np.hypot(x, z) > muro + 9) & (x * math.sin(a) - z * math.cos(a) > 0), np.abs(x * math.cos(a) + z * math.sin(a)) - w, 99.0))
@@ -504,12 +516,12 @@ for nivel, muro in enumerate(MUROS, 1):
         por('estandarte', s * 5.4 / 34.5, 34.5, math.pi / 2, 1.25); por('estandarte', s * 5.4 / 64, 64, math.pi / 2, 1.25)
     for a in (.857, 1.999, 3.142, 4.284, 5.426):
         por('lampiao', a + .1, 25.2); por('banco', a - .125, 25.0, math.pi)
-        for s in (-1, 1): por('lampiao', a + s * .3, 48.6); por('sebe', a + s * .09, 30.5, math.pi / 2, 1.1); por('sebe', a + s * .075, 36.5, math.pi / 2, 1.1)
+        for s in (-1, 1): por('lampiao', a + s * .3, 48.6); (por('sebe', a + s * .09, 30.5, math.pi / 2, 1.1), por('sebe', a + s * .075, 36.5, math.pi / 2, 1.1)) if (a, s) != (1.999, -1) else None
     por('barraca0', .33, 50.5, math.pi, 1.35); por('barraca1', .2, 51.5, math.pi, 1.35); por('barraca1', -.2, 51.5, math.pi, 1.35); por('barris', -.33, 50.5, 0, 1.3)
     por('barris', .30, 27.5, .4, 1.1); por('barris', 4.3, 38.5, 1, 1.1); por('feno', 2.1, 39, .5, 1); por('barris', 2.15, 50.5, .3, 1.3); por('canteiro', 3.14, 52, 0, 1.6); por('feno', 5.1, 51, .7, 1.2)
     # mais vida pelas ruas: fonte, estátuas, arcos de flores, mesas, carrinhos, vasos e bandeirinhas
     por('fonte', 4.855, 27.4, 0, .95); 
-    for a in (.3, 1.428, 2.57, 3.71, 5.98): por('estatua', a, 27.6, math.pi, 1.05)
+    for a in (.3, 2.57, 3.71, 5.98): por('estatua', a, 27.6, math.pi, 1.05)
     for a in (.857, 1.999, 3.142, 4.284, 5.426): por('arco', a, 41.2, 0, .62); por('vaso', a + .11, 23.9, 0, 1.15); por('vaso', a - .16, 23.9, 0, 1.15)
     for a in (.5, 1.2, 2.66, 3.62, 4.95): por('mesa', a, 49.6, a * 3, 1.15); por('vaso', a + .05, 48.3, 0, 1.3); por('vaso', a - .05, 48.3, 0, 1.3)
     por('carrinho', .62, 24.6, .6, 1.05); por('carrinho', 2.86, 24.4, -.5, 1.05); por('carrinho', 5.0, 49.2, .3, 1.2); por('carrinho', 1.9, 49.4, 2.6, 1.2)

@@ -67,12 +67,12 @@ def torre():
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if dentro(f) or f.calc_center_median().y < .01], context='FACES'); bmesh.ops.delete(fb, geom=[f for f in fb.faces if not dentro(f)], context='FACES')
     def cor(c, n):
         if math.hypot(c.x, c.z) < 2.19 and abs(n.y) < .99 or (abs(n.y) > .9 and c.y < 6.5): return MEDIA
-        return '#565d90' if c.y < .84 else '#6a71a4' if c.y < 6.6 else '#474d7e' if c.y < 7.05 else '#d59a2c' if c.y < 7.3 else '#959dcb' if c.y < 7.38 else '#6a71a4' if c.y < 8 else '#2b3058'
+        return '#565d90' if c.y < .84 else '#6a71a4' if c.y < 6.6 else '#474d7e' if c.y < 7.05 else '#d59a2c' if c.y < 7.275 else '#959dcb' if c.y < 7.38 else '#6a71a4' if c.y < 8 else '#2b3058'
     pinta(F, bm, cor); F = redondo(F.malha(), 1)
     pinta(D, fb, lambda c, n: '#6d5668' if n.y > .5 else '#3b2a45' if n.y < -.5 else '#5f4866' if c.y < 1 else '#765a78' if c.y < 4.2 else '#6a5070'); D = redondo(D.malha(), -1)
     # ---- portas, pedras e enfeites por fora
-    s = Peca(9); moldura(s, PX, .1, PY, 1.9, 2.86, .42, 9); s.caixa((0, .05, 2.75), (3.3, .18, 1.5), MEDIA, '#dcd6ea', chanfro=.05); s.caixa((0, .02, 3.5), (3.7, .1, .9), '#8f87ab', '#bdb6d2', chanfro=.03)
-    for k in range(5): s.caixa((s.r.uniform(-.35, .35), .0, 4.45 + k * .62), (s.r.uniform(1.3, 1.9), .1, .5), ('#a9a3c6', '#8f87ab')[k % 2], '#cfc8e0', gira=(0, s.r.uniform(-.15, .15), 0), chanfro=.04)
+    s = Peca(9); moldura(s, PX, .1, PY, 1.9, 2.86, .42, 9); s.caixa((0, .05, 2.75), (3.3, .18, 1.5), '#8a84a8', '#948eb2', chanfro=.05); s.caixa((0, .02, 3.5), (3.7, .1, .9), '#7d7799', '#8680a2', chanfro=.03)
+    for k in range(5): s.caixa((s.r.uniform(-.35, .35), .0, 4.45 + k * .62), (s.r.uniform(1.3, 1.9), .1, .5), ('#8a84a8', '#7d7799')[k % 2], '#8f88aa', gira=(0, s.r.uniform(-.15, .15), 0), chanfro=.04)
     for l in (-1, 1): moldura(s, VX, PISO, VY, 2.0, 2.42, .22, 7, l)
     for l in (-1, 1):  # folhas da porta abertas para fora, de tábuas com ferragem
         for k in range(3):  # três tábuas
